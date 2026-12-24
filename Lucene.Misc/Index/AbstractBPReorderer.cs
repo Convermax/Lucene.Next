@@ -1,3 +1,5 @@
+using Lucene.Index;
+
 namespace Lucene.Misc.Index;
 
 public abstract class AbstractBPReorderer : IndexReorderer
@@ -69,5 +71,5 @@ public abstract class AbstractBPReorderer : IndexReorderer
         }
     }
 
-    public abstract Lucene.Index.Sorter.DocMap ComputeDocMap(Lucene.Index.CodecReader reader, Lucene.Store.Directory tempDir, Executor executor);
+    public abstract Sorter.DocMap ComputeDocMap(CodecReader reader, Directory tempDir, Executor executor);
 }

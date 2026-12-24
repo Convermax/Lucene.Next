@@ -39,9 +39,9 @@ public sealed class BengaliAnalyzer : StopwordAnalyzerBase
             {
                 DEFAULT_STOP_SET = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(BengaliAnalyzer).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE), STOPWORDS_COMMENT);
             }
-            catch (System.IO.IOException ex)
+            catch (IOException ex)
             {
-                throw new System.IO.IOException("Unable to load default stopword set", ex);
+                throw new IOException("Unable to load default stopword set", ex);
             }
         }
     }

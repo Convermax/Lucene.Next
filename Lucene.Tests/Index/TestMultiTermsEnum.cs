@@ -1,3 +1,4 @@
+using System.Collections;
 using Lucene.Codecs;
 using Lucene.Documents;
 using Lucene.Store;
@@ -12,15 +13,15 @@ public class TestMultiTermsEnum : LuceneTestCase
     // LUCENE-6826
     public virtual void TestNoTermsInField()
     {
-        Lucene.Store.Directory directory = new ByteBuffersDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Directory directory = new ByteBuffersDirectory();
+        IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig(new MockAnalyzer(Random())));
+        Document document = new Document();
         document.Add(new StringField("deleted", "0", Field.Store.YES));
         writer.AddDocument(document);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+        DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
-        Lucene.Store.Directory directory2 = new ByteBuffersDirectory();
-        writer = new Lucene.Index.IndexWriter(directory2, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+        Directory directory2 = new ByteBuffersDirectory();
+        writer = new IndexWriter(directory2, new IndexWriterConfig(new MockAnalyzer(Random())));
         IList<LeafReaderContext> leaves = reader.Leaves();
         CodecReader[] codecReaders = new CodecReader[leaves.Count];
         for (int i = 0; i < leaves.Count; i++)
@@ -83,7 +84,7 @@ public class TestMultiTermsEnum : LuceneTestCase
                     this.value = value;
                 }
 
-                public override Lucene.Index.TermsEnum GetEnumerator()
+                public override TermsEnum GetEnumerator()
                 {
                     return new AnonymousFilteredTermsEnum(@delegate.GetEnumerator(), this);
                 }
@@ -121,9 +122,9 @@ public class TestMultiTermsEnum : LuceneTestCase
                         return null;
                     }
 
-                    private readonly Lucene.Index.TermsEnum tenum;
+                    private readonly TermsEnum tenum;
                     private readonly ValueFilteredTerms pclass;
-                    public AnonymousFilteredTermsEnum(Lucene.Index.TermsEnum tenum, ValueFilteredTerms pclass) : base(tenum)
+                    public AnonymousFilteredTermsEnum(TermsEnum tenum, ValueFilteredTerms pclass) : base(tenum)
                     {
                         this.pclass = pclass;
                     }
@@ -190,7 +191,7 @@ public class TestMultiTermsEnum : LuceneTestCase
             private sealed class AnonymousIEnumerator : IEnumerator<string>
             {
                 public string Current => fieldInfoIterator.Current.name;
-                object System.Collections.IEnumerator.Current => Current;
+                object IEnumerator.Current => Current;
                 public bool MoveNext() => fieldInfoIterator.MoveNext();
                 public void Reset() => fieldInfoIterator.Reset();
                 public void Dispose() => fieldInfoIterator.Dispose();

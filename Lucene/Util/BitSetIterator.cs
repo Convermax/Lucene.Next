@@ -5,11 +5,11 @@ namespace Lucene.Util;
 public class BitSetIterator : AbstractDocIdSetIterator
 {
     private static T GetBitSet<T>(DocIdSetIterator iterator, Type clazz)
-        where T : Lucene.Util.BitSet
+        where T : BitSet
     {
         if (iterator is BitSetIterator bsi)
         {
-            Lucene.Util.BitSet bits = bsi.bits;
+            BitSet bits = bsi.bits;
             if (Asserts.Enabled && !(bits != null))
                 throw new InvalidOperationException("bits!=null");
             if (clazz.IsInstance(bits))
@@ -40,7 +40,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
     // 16 DenseConjunctionBulkScorer windows, so callers using a prefix of a run don't scan it all
     internal static readonly int MAX_RUN_END_SCAN = 1 << 16;
 
-    private readonly Lucene.Util.BitSet bits;
+    private readonly BitSet bits;
     private readonly int length;
     private readonly long cost;
     private int runStart = -1, runEnd = -1;
@@ -48,7 +48,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public BitSetIterator(Lucene.Util.BitSet bits, long cost)
+    public BitSetIterator(BitSet bits, long cost)
     {
         if (cost < 0)
         {
@@ -63,7 +63,7 @@ public class BitSetIterator : AbstractDocIdSetIterator
     /// <summary>
     /// Return the wrapped {@link BitSet}.
     /// </summary>
-    public virtual Lucene.Util.BitSet GetBitSet()
+    public virtual BitSet GetBitSet()
     {
         return bits;
     }

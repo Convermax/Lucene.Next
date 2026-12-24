@@ -110,7 +110,7 @@ internal class QueryDocValues : FloatDocValues
         {
             return Exists(doc) ? scorer.Score() : defVal;
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             throw new Exception("caught exception in QueryDocVals(" + q + ") doc=" + doc, e);
         }
@@ -162,7 +162,7 @@ internal class QueryDocValues : FloatDocValues
                 return false;
             }
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             throw new Exception("caught exception in QueryDocVals(" + q + ") doc=" + doc, e);
         }
@@ -206,7 +206,7 @@ internal class QueryDocValues : FloatDocValues
                     mval.exists = false;
                 }
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception("caught exception in QueryDocVals(" + this.pclass.q + ") doc=" + doc, e);
             }

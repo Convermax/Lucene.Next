@@ -39,8 +39,8 @@ public class TestAtomicUpdate : LuceneTestCase
 
     private class IndexerThread : TimedThread
     {
-        internal Lucene.Index.IndexWriter writer;
-        public IndexerThread(Lucene.Index.IndexWriter writer, int numIterations) : base(numIterations)
+        internal IndexWriter writer;
+        public IndexerThread(IndexWriter writer, int numIterations) : base(numIterations)
         {
             this.writer = writer;
         }
@@ -50,7 +50,7 @@ public class TestAtomicUpdate : LuceneTestCase
             // Update all 100 docs...
             for (int i = 0; i < 100; i++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
                 d.Add(NewTextField("contents", English.IntToEnglish(i + 10 * currentIteration), Field.Store.NO));
                 d.Add(new IntPoint("doc", i));
@@ -62,8 +62,8 @@ public class TestAtomicUpdate : LuceneTestCase
 
     private class SearcherThread : TimedThread
     {
-        private Lucene.Store.Directory directory;
-        public SearcherThread(Lucene.Store.Directory directory, int numIterations) : base(numIterations)
+        private Directory directory;
+        public SearcherThread(Directory directory, int numIterations) : base(numIterations)
         {
             this.directory = directory;
         }
@@ -80,19 +80,19 @@ public class TestAtomicUpdate : LuceneTestCase
      * Run N indexer and N searchers against single index as
      * stress test.
      */
-    public virtual void RunTest(Lucene.Store.Directory directory)
+    public virtual void RunTest(Directory directory)
     {
         int indexThreads = TEST_NIGHTLY ? 2 : 1;
         int searchThreads = TEST_NIGHTLY ? 2 : 1;
         int indexIterations = TEST_NIGHTLY ? 10 : 1;
         int searchIterations = TEST_NIGHTLY ? 10 : 1;
-        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(7);
+        IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(7);
         ((TieredMergePolicy)(conf.GetMergePolicy())).SetSegmentsPerTier(3);
-        Lucene.Index.IndexWriter writer = RandomIndexWriter.MockIndexWriter(directory, conf, Random());
+        IndexWriter writer = RandomIndexWriter.MockIndexWriter(directory, conf, Random());
         // Establish a base index of 100 docs:
         for (int i = 0; i < 100; i++)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             d.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
             d.Add(NewTextField("contents", English.IntToEnglish(i), Field.Store.NO));
             if ((i - 1) % 7 == 0)
@@ -141,13 +141,13 @@ public class TestAtomicUpdate : LuceneTestCase
     /* */
     public virtual void TestAtomicUpdates()
     {
-        Lucene.Store.Directory directory;
+        Directory directory;
         // run against a random directory.
         directory = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
         RunTest(directory);
         directory.Dispose();
         // then against an FSDirectory.
-        System.IO.FileSystemInfo dirPath = CreateTempDir("lucene.test.atomic");
+        FileSystemInfo dirPath = CreateTempDir("lucene.test.atomic");
         directory = NewFSDirectory(dirPath);
         RunTest(directory);
         directory.Dispose();

@@ -10,10 +10,10 @@ public class TestLatLonLineShapeDVQueries : BaseLatLonShapeDocValueTestCase
         return ShapeType.LINE;
     }
 
-    protected override Lucene.Documents.Field[] CreateIndexableFields(string field, object shape)
+    protected override Field[] CreateIndexableFields(string field, object shape)
     {
         Line line = (Line)(shape);
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[1];
+        Field[] fields = new Field[1];
         fields[0] = LatLonShape.CreateDocValueField(FIELD_NAME, line);
         return fields;
     }

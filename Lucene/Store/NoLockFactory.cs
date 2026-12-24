@@ -12,12 +12,12 @@ public sealed class NoLockFactory : LockFactory
     {
     }
 
-    public override Lucene.Store.Lock ObtainLock(Lucene.Store.Directory dir, string lockName)
+    public override Lock ObtainLock(Directory dir, string lockName)
     {
         return SINGLETON_LOCK;
     }
 
-    private class NoLock : Lucene.Store.Lock
+    private class NoLock : Lock
     {
         public override void Dispose()
         {

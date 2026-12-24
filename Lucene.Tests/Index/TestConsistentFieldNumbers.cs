@@ -10,23 +10,23 @@ public class TestConsistentFieldNumbers : LuceneTestCase
     {
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Store.Directory dir = NewDirectory();
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
-            Lucene.Documents.Document d1 = new Lucene.Documents.Document();
+            Directory dir = NewDirectory();
+            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+            Document d1 = new Document();
             d1.Add(new TextField("f1", "first field", Field.Store.YES));
             d1.Add(new TextField("f2", "second field", Field.Store.YES));
             writer.AddDocument(d1);
             if (i == 1)
             {
                 writer.Dispose();
-                writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+                writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
             }
             else
             {
                 writer.Commit();
             }
 
-            Lucene.Documents.Document d2 = new Lucene.Documents.Document();
+            Document d2 = new Document();
             d2.Add(new TextField("f2", "second field", Field.Store.NO));
             d2.Add(new TextField("f1", "first field", Field.Store.YES));
             d2.Add(new TextField("f3", "third field", Field.Store.NO));
@@ -43,7 +43,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             AssertEquals("f2", fis2.FieldInfo(1).name);
             AssertEquals("f3", fis2.FieldInfo(2).name);
             AssertEquals("f4", fis2.FieldInfo(3).name);
-            writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+            writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
             writer.ForceMerge(1);
             writer.Dispose();
             sis = SegmentInfos.ReadLatestCommit(dir);
@@ -59,23 +59,23 @@ public class TestConsistentFieldNumbers : LuceneTestCase
 
     public virtual void TestAddIndexes()
     {
-        Lucene.Store.Directory dir1 = NewDirectory();
-        Lucene.Store.Directory dir2 = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
-        Lucene.Documents.Document d1 = new Lucene.Documents.Document();
+        Directory dir1 = NewDirectory();
+        Directory dir2 = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        Document d1 = new Document();
         d1.Add(new TextField("f1", "first field", Field.Store.YES));
         d1.Add(new TextField("f2", "second field", Field.Store.YES));
         writer.AddDocument(d1);
         writer.Dispose();
-        writer = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
-        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
+        writer = new IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        Document d2 = new Document();
         d2.Add(new TextField("f2", "second field", Field.Store.YES));
         d2.Add(new TextField("f1", "first field", Field.Store.YES));
         d2.Add(new TextField("f3", "third field", Field.Store.YES));
         d2.Add(new TextField("f4", "fourth field", Field.Store.YES));
         writer.AddDocument(d2);
         writer.Dispose();
-        writer = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         writer.AddIndexes(dir2);
         writer.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir1);
@@ -98,10 +98,10 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         int numIters = AtLeast(13);
         for (int i = 0; i < numIters; i++)
         {
-            Lucene.Store.Directory dir = NewDirectory();
+            Directory dir = NewDirectory();
             {
-                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                IndexWriter subwriter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+                Document d = new Document();
                 d.Add(new TextField("f1", "d1 first field", Field.Store.YES));
                 d.Add(new TextField("f2", "d1 second field", Field.Store.YES));
                 subwriter.AddDocument(d);
@@ -114,8 +114,8 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             }
 
             {
-                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                IndexWriter subwriter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+                Document d = new Document();
                 d.Add(new TextField("f1", "d2 first field", Field.Store.YES));
                 d.Add(new StoredField("f3", new byte[] { 1, 2, 3 }));
                 subwriter.AddDocument(d);
@@ -132,8 +132,8 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             }
 
             {
-                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                IndexWriter subwriter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+                Document d = new Document();
                 d.Add(new TextField("f1", "d3 first field", Field.Store.YES));
                 d.Add(new TextField("f2", "d3 second field", Field.Store.YES));
                 d.Add(new StoredField("f3", new byte[] { 1, 2, 3, 4, 5 }));
@@ -155,7 +155,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             }
 
             {
-                Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+                IndexWriter subwriter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
                 subwriter.DeleteDocuments(new Term("f1", "d1"));
                 // nuke the first segment entirely so that the segment with gaps is
                 // loaded first!
@@ -163,7 +163,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
                 subwriter.Dispose();
             }
 
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new LogByteSizeMergePolicy()).SetInfoStream(new FailOnNonBulkMergesInfoStream()));
+            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new LogByteSizeMergePolicy()).SetInfoStream(new FailOnNonBulkMergesInfoStream()));
             writer.ForceMerge(1);
             writer.Dispose();
             SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
@@ -190,11 +190,11 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             }
         }
 
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         for (int i = 0; i < NUM_DOCS; i++)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             for (int j = 0; j < docs[i].Length; j++)
             {
                 d.Add(GetField(docs[i][j]));
@@ -211,7 +211,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
             FieldInfos fis = IndexWriter.ReadFieldInfos(si);
             foreach (FieldInfo fi in fis)
             {
-                Lucene.Documents.Field expected = GetField(int.Parse(fi.name));
+                Field expected = GetField(int.Parse(fi.name));
                 AssertEquals(expected.FieldType().IndexOptions, fi.GetIndexOptions());
                 AssertEquals(expected.FieldType().StoreTermVectors, fi.HasTermVectors());
             }
@@ -220,7 +220,7 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         dir.Dispose();
     }
 
-    private Lucene.Documents.Field GetField(int number)
+    private Field GetField(int number)
     {
         int mode = number % 16;
         string fieldName = "" + number;
@@ -280,37 +280,37 @@ public class TestConsistentFieldNumbers : LuceneTestCase
         switch (mode)
         {
             case 0:
-                return new Lucene.Documents.Field(fieldName, "some text", customType);
+                return new Field(fieldName, "some text", customType);
             case 1:
                 return new TextField(fieldName, "some text", Field.Store.NO);
             case 2:
-                return new Lucene.Documents.Field(fieldName, "some text", customType2);
+                return new Field(fieldName, "some text", customType2);
             case 3:
-                return new Lucene.Documents.Field(fieldName, "some text", customType3);
+                return new Field(fieldName, "some text", customType3);
             case 4:
-                return new Lucene.Documents.Field(fieldName, "some text", customType4);
+                return new Field(fieldName, "some text", customType4);
             case 5:
-                return new Lucene.Documents.Field(fieldName, "some text", customType5);
+                return new Field(fieldName, "some text", customType5);
             case 6:
-                return new Lucene.Documents.Field(fieldName, "some text", customType6);
+                return new Field(fieldName, "some text", customType6);
             case 7:
-                return new Lucene.Documents.Field(fieldName, "some text", customType7);
+                return new Field(fieldName, "some text", customType7);
             case 8:
-                return new Lucene.Documents.Field(fieldName, "some text", customType8);
+                return new Field(fieldName, "some text", customType8);
             case 9:
-                return new Lucene.Documents.Field(fieldName, "some text", customType9);
+                return new Field(fieldName, "some text", customType9);
             case 10:
-                return new Lucene.Documents.Field(fieldName, "some text", customType10);
+                return new Field(fieldName, "some text", customType10);
             case 11:
-                return new Lucene.Documents.Field(fieldName, "some text", customType11);
+                return new Field(fieldName, "some text", customType11);
             case 12:
-                return new Lucene.Documents.Field(fieldName, "some text", customType12);
+                return new Field(fieldName, "some text", customType12);
             case 13:
-                return new Lucene.Documents.Field(fieldName, "some text", customType13);
+                return new Field(fieldName, "some text", customType13);
             case 14:
-                return new Lucene.Documents.Field(fieldName, "some text", customType14);
+                return new Field(fieldName, "some text", customType14);
             case 15:
-                return new Lucene.Documents.Field(fieldName, "some text", customType15);
+                return new Field(fieldName, "some text", customType15);
             default:
                 return null;
                 break;

@@ -16,6 +16,6 @@ public abstract class Compressor : IDisposable
     /// necessary information so that a {@link Decompressor} will know when to stop decompressing bytes
     /// from the stream.
     /// </summary>
-    public abstract void Compress(ByteBuffersDataInput buffersInput, Lucene.Store.DataOutput @out);
+    public abstract void Compress(ByteBuffersDataInput buffersInput, DataOutput @out);
     public abstract void Dispose();
 }

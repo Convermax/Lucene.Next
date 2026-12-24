@@ -21,9 +21,9 @@ public class MultiSimilarity : Similarity
         return sims[0].ComputeNorm(state);
     }
 
-    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
-        Lucene.Search.Similarities.Similarity.SimScorer[] subScorers = new Lucene.Search.Similarities.Similarity.SimScorer[sims.Length];
+        Similarity.SimScorer[] subScorers = new Similarity.SimScorer[sims.Length];
         for (int i = 0; i < subScorers.Length; i++)
         {
             subScorers[i] = sims[i].Scorer(boost, fieldStats, termStats);
@@ -32,10 +32,10 @@ public class MultiSimilarity : Similarity
         return new MultiSimScorer(subScorers);
     }
 
-    internal class MultiSimScorer : Lucene.Search.Similarities.Similarity.SimScorer
+    internal class MultiSimScorer : Similarity.SimScorer
     {
-        private readonly Lucene.Search.Similarities.Similarity.SimScorer[] subScorers;
-        internal MultiSimScorer(Lucene.Search.Similarities.Similarity.SimScorer[] subScorers)
+        private readonly Similarity.SimScorer[] subScorers;
+        internal MultiSimScorer(Similarity.SimScorer[] subScorers)
         {
             this.subScorers = subScorers;
         }
@@ -43,7 +43,7 @@ public class MultiSimilarity : Similarity
         public override float Score(float freq, long norm)
         {
             double sum = 0D;
-            foreach (Lucene.Search.Similarities.Similarity.SimScorer subScorer in subScorers)
+            foreach (Similarity.SimScorer subScorer in subScorers)
             {
                 sum += subScorer.Score(freq, norm);
             }
@@ -54,7 +54,7 @@ public class MultiSimilarity : Similarity
         public override Explanation Explain(Explanation freq, long norm)
         {
             IList<Explanation> subs = new List<Explanation>();
-            foreach (Lucene.Search.Similarities.Similarity.SimScorer subScorer in subScorers)
+            foreach (Similarity.SimScorer subScorer in subScorers)
             {
                 subs.Add(subScorer.Explain(freq, norm));
             }

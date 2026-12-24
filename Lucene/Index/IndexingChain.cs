@@ -45,7 +45,7 @@ internal sealed class IndexingChain : Accountable
     private readonly PerField parentPf;
     private readonly NumericDocValuesField parentField;
     private bool hasHitAbortingException;
-    internal IndexingChain(int indexCreatedVersionMajor, Lucene.Index.SegmentInfo segmentInfo, Lucene.Store.Directory directory, FieldInfos.Builder fieldInfos, LiveIndexWriterConfig indexWriterConfig, Action<Exception> abortingExceptionConsumer)
+    internal IndexingChain(int indexCreatedVersionMajor, SegmentInfo segmentInfo, Directory directory, FieldInfos.Builder fieldInfos, LiveIndexWriterConfig indexWriterConfig, Action<Exception> abortingExceptionConsumer)
     {
         this.indexCreatedVersionMajor = indexCreatedVersionMajor;
         byteBlockAllocator = new ByteBlockPool.DirectTrackingAllocator(bytesUsed);
@@ -206,23 +206,23 @@ internal sealed class IndexingChain : Accountable
             DocIdSetIterator readerValues = docValuesReader.GetNumericDocValues(state.fieldInfos.GetParentField());
             if (readerValues == null)
             {
-                throw new Lucene.Index.CorruptIndexException("missing doc values for parent field \"" + state.fieldInfos.GetParentField() + "\"", "IndexingChain");
+                throw new CorruptIndexException("missing doc values for parent field \"" + state.fieldInfos.GetParentField() + "\"", "IndexingChain");
             }
 
-            Lucene.Util.BitSet parents = Util.BitSet.Of(readerValues, state.segmentInfo.MaxDoc());
+            BitSet parents = BitSet.Of(readerValues, state.segmentInfo.MaxDoc());
             comparatorWrapper = ((@in) => ((docID1, docID2) => @in(parents.NextSetBit(docID1), parents.NextSetBit(docID2))));
         }
 
-        if (state.segmentInfo.GetHasBlocks() && state.fieldInfos.GetParentField() == null && indexCreatedVersionMajor >= Util.Version.LUCENE_10_0_0.major)
+        if (state.segmentInfo.GetHasBlocks() && state.fieldInfos.GetParentField() == null && indexCreatedVersionMajor >= Version.LUCENE_10_0_0.major)
         {
-            throw new Lucene.Index.CorruptIndexException("parent field is not set but the index has blocks and uses index sorting. indexCreatedVersionMajor: " + indexCreatedVersionMajor, "IndexingChain");
+            throw new CorruptIndexException("parent field is not set but the index has blocks and uses index sorting. indexCreatedVersionMajor: " + indexCreatedVersionMajor, "IndexingChain");
         }
 
         IList<IndexSorter.DocComparator> comparators = new List<IndexSorter.DocComparator>();
         for (int i = 0; i < indexSort.GetSort().Length; i++)
         {
             SortField sortField = indexSort.GetSort()[i];
-            Lucene.Index.IndexSorter idxsorter = sortField.GetIndexSorter();
+            IndexSorter idxsorter = sortField.GetIndexSorter();
             if (idxsorter == null)
             {
                 throw new NotSupportedException("Cannot sort index using sort field " + sortField);
@@ -232,7 +232,7 @@ internal sealed class IndexingChain : Accountable
             comparators.Add(comparatorWrapper.Apply(docComparator));
         }
 
-        Lucene.Index.Sorter sorter = new Lucene.Index.Sorter(indexSort);
+        Sorter sorter = new Sorter(indexSort);
         // returns null if the documents are already sorted
         return sorter.SortAndLeaveUnpacked(state.segmentInfo.MaxDoc(), comparators.ToArray());
     }
@@ -339,7 +339,7 @@ internal sealed class IndexingChain : Accountable
     /// <summary>
     /// Writes all buffered points.
     /// </summary>
-    private void WritePoints(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap)
+    private void WritePoints(SegmentWriteState state, Sorter.DocMap sortMap)
     {
         PointsWriter pointsWriter = null;
         try
@@ -392,7 +392,7 @@ internal sealed class IndexingChain : Accountable
     /// <summary>
     /// Writes all buffered doc values (called from {@link #flush}).
     /// </summary>
-    private void WriteDocValues(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap)
+    private void WriteDocValues(SegmentWriteState state, Sorter.DocMap sortMap)
     {
         DocValuesConsumer dvConsumer = null;
         try
@@ -460,7 +460,7 @@ internal sealed class IndexingChain : Accountable
         }
     }
 
-    private void WriteNorms(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap)
+    private void WriteNorms(SegmentWriteState state, Sorter.DocMap sortMap)
     {
         NormsConsumer normsConsumer = null;
         try
@@ -1759,7 +1759,7 @@ internal sealed class IndexingChain : Accountable
     {
         foreach (SortField sortField in indexSort.GetSort())
         {
-            Lucene.Index.IndexSorter sorter = sortField.GetIndexSorter();
+            IndexSorter sorter = sortField.GetIndexSorter();
             if (sorter == null)
             {
                 throw new InvalidOperationException("Cannot sort index with sort order " + sortField);

@@ -11,7 +11,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     {
         string input = "How the s a brown s cow d like A B thing?";
         WhitespaceTokenizer wt = new WhitespaceTokenizer();
-        wt.SetReader(new System.IO.StringReader(input));
+        wt.SetReader(new StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
         CharTermAttribute term = cgf.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         cgf.Reset();
@@ -24,7 +24,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
         AssertTrue(cgf.IncrementToken());
         AssertEquals("the_s", term.ToString());
         cgf.Dispose();
-        wt.SetReader(new System.IO.StringReader(input));
+        wt.SetReader(new StringReader(input));
         cgf.Reset();
         AssertTrue(cgf.IncrementToken());
         AssertEquals("How", term.ToString());
@@ -34,7 +34,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     {
         string input = "How the s a brown s cow d like A B thing?";
         WhitespaceTokenizer wt = new WhitespaceTokenizer();
-        wt.SetReader(new System.IO.StringReader(input));
+        wt.SetReader(new StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
         CommonGramsQueryFilter nsf = new CommonGramsQueryFilter(cgf);
         CharTermAttribute term = wt.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
@@ -44,7 +44,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
         AssertTrue(nsf.IncrementToken());
         AssertEquals("the_s", term.ToString());
         nsf.Dispose();
-        wt.SetReader(new System.IO.StringReader(input));
+        wt.SetReader(new StringReader(input));
         nsf.Reset();
         AssertTrue(nsf.IncrementToken());
         AssertEquals("How_the", term.ToString());
@@ -146,7 +146,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     {
         string input = "How The s a brown s cow d like A B thing?";
         MockTokenizer wt = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        wt.SetReader(new System.IO.StringReader(input));
+        wt.SetReader(new StringReader(input));
         TokenFilter cgf = new CommonGramsFilter(wt, commonWords);
         AssertTokenStreamContents(cgf, new string[] { "How", "The", "The_s", "s", "s_a", "a", "a_brown", "brown", "brown_s", "s", "s_cow", "cow", "cow_d", "d", "d_like", "like", "A", "B", "thing?" });
     }
@@ -158,7 +158,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     {
         string input = "dog the";
         MockTokenizer wt = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        wt.SetReader(new System.IO.StringReader(input));
+        wt.SetReader(new StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
         TokenFilter nsf = new CommonGramsQueryFilter(cgf);
         AssertTokenStreamContents(nsf, new string[] { "dog_the" });
@@ -171,7 +171,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     {
         string input = "the dog";
         MockTokenizer wt = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        wt.SetReader(new System.IO.StringReader(input));
+        wt.SetReader(new StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
         TokenFilter nsf = new CommonGramsQueryFilter(cgf);
         AssertTokenStreamContents(nsf, new string[] { "the_dog" });
@@ -184,7 +184,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     {
         string input = "the";
         MockTokenizer wt = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        wt.SetReader(new System.IO.StringReader(input));
+        wt.SetReader(new StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
         TokenFilter nsf = new CommonGramsQueryFilter(cgf);
         AssertTokenStreamContents(nsf, new string[] { "the" });
@@ -197,7 +197,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     {
         string input = "monster";
         MockTokenizer wt = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        wt.SetReader(new System.IO.StringReader(input));
+        wt.SetReader(new StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
         TokenFilter nsf = new CommonGramsQueryFilter(cgf);
         AssertTokenStreamContents(nsf, new string[] { "monster" });
@@ -210,7 +210,7 @@ public class TestCommonGramsFilter : BaseTokenStreamTestCase
     {
         string input = "the of";
         MockTokenizer wt = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        wt.SetReader(new System.IO.StringReader(input));
+        wt.SetReader(new StringReader(input));
         CommonGramsFilter cgf = new CommonGramsFilter(wt, commonWords);
         TokenFilter nsf = new CommonGramsQueryFilter(cgf);
         AssertTokenStreamContents(nsf, new string[] { "the_of" });

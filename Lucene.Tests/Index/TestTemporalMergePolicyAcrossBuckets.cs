@@ -8,12 +8,12 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
 {
     public virtual void TestMultipleYearBucketsNeverMerge()
     {
-        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Directory dir = new ByteBuffersDirectory();
         TemporalMergePolicy policy = new TemporalMergePolicy().SetTemporalField("timestamp_tl").SetBaseTimeInSeconds(TimeUnit.DAYS.ToSeconds(365)).SetMaxAgeSeconds(TimeUnit.DAYS.ToSeconds(365 * 10)).SetMinThreshold(2).SetMaxThreshold(10).DisableExponentialBuckets().SetCompactionRatio(1.0);
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig config = new IndexWriterConfig();
         config.SetMergePolicy(policy);
         config.SetMaxBufferedDocs(1000);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter writer = new IndexWriter(dir, config);
         // Create segments for 5 different years: 2020, 2021, 2022, 2023, 2024
         // Each year gets 3 segments with unique timestamps
         // 2020-01-01 00:00:00 UTC
@@ -40,7 +40,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
             {
                 for (int doc = 0; doc < 10; doc++)
                 {
-                    Lucene.Documents.Document d = new Lucene.Documents.Document();
+                    Document d = new Document();
                     long timestamp = yearTimestamp + (segInYear * 1000000L) + (doc * 1000L);
                     d.Add(new LongPoint("timestamp_tl", timestamp * 1000));
                     d.Add(new NumericDocValuesField("timestamp_tl", timestamp * 1000));
@@ -53,7 +53,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
 
         writer.ForceMerge(1, true);
         writer.Commit();
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        DirectoryReader reader = DirectoryReader.Open(dir);
         int finalSegmentCount = reader.Leaves().Count;
         for (int i = 0; i < reader.Leaves().Count; i++)
         {
@@ -88,12 +88,12 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
 
     public virtual void TestTenYearBucketsRemainSeparate()
     {
-        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Directory dir = new ByteBuffersDirectory();
         TemporalMergePolicy policy = new TemporalMergePolicy().SetTemporalField("timestamp_tl").SetBaseTimeInSeconds(TimeUnit.DAYS.ToSeconds(365)).SetMaxAgeSeconds(TimeUnit.DAYS.ToSeconds(365 * 10)).SetMinThreshold(2).SetMaxThreshold(10).DisableExponentialBuckets().SetCompactionRatio(1.0);
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig config = new IndexWriterConfig();
         config.SetMergePolicy(policy);
         config.SetMaxBufferedDocs(1000);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter writer = new IndexWriter(dir, config);
         // 2020-01-01 00:00:00 UTC
         long baseYear = 1577836800000L;
         long oneYearMillis = TimeUnit.DAYS.ToMillis(365);
@@ -104,7 +104,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
             {
                 for (int doc = 0; doc < 10; doc++)
                 {
-                    Lucene.Documents.Document d = new Lucene.Documents.Document();
+                    Document d = new Document();
                     long timestamp = yearTimestamp + (seg * 1000000L) + (doc * 1000L);
                     d.Add(new LongPoint("timestamp_tl", timestamp * 1000));
                     d.Add(new NumericDocValuesField("timestamp_tl", timestamp * 1000));
@@ -117,7 +117,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
 
         writer.ForceMerge(1, true);
         writer.Commit();
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        DirectoryReader reader = DirectoryReader.Open(dir);
         int finalSegmentCount = reader.Leaves().Count;
         reader.Dispose();
         writer.Dispose();
@@ -129,12 +129,12 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
 
     public virtual void TestOldDataBucketDoesNotMergeAcrossYearBoundaries()
     {
-        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Directory dir = new ByteBuffersDirectory();
         TemporalMergePolicy policy = new TemporalMergePolicy().SetTemporalField("timestamp_tl").SetBaseTimeInSeconds(TimeUnit.DAYS.ToSeconds(365)).SetMaxAgeSeconds(TimeUnit.DAYS.ToSeconds(365 * 10)).SetMinThreshold(2).SetMaxThreshold(10).DisableExponentialBuckets().SetCompactionRatio(1.0);
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig config = new IndexWriterConfig();
         config.SetMergePolicy(policy);
         config.SetMaxBufferedDocs(100);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter writer = new IndexWriter(dir, config);
         // Segment A: Contains data from 1970 to 2024 (max_timestamp = 2024)
         // Should be assigned to 2024 bucket
         // 2025-01-01 00:00:00 UTC in millis
@@ -142,7 +142,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         long timestamp1970 = 0L;
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             // Old data
             long timestamp = timestamp1970 + (i * 1000L);
             doc.Add(new LongPoint("timestamp_tl", timestamp * 1000));
@@ -151,7 +151,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         }
 
         // Add one recent doc to set max_timestamp = 2024
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Document d = new Document();
         d.Add(new LongPoint("timestamp_tl", timestamp2024 * 1000));
         d.Add(new NumericDocValuesField("timestamp_tl", timestamp2024 * 1000));
         writer.AddDocument(d);
@@ -162,7 +162,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         long timestamp2023 = 1704067200000L;
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+            Document doc2 = new Document();
             // Old data
             long timestamp = timestamp1970 + (i * 2000L);
             doc2.Add(new LongPoint("timestamp_tl", timestamp * 1000));
@@ -171,7 +171,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         }
 
         // Add one recent doc to set max_timestamp = 2023
-        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
+        Document d2 = new Document();
         d2.Add(new LongPoint("timestamp_tl", timestamp2023 * 1000));
         d2.Add(new NumericDocValuesField("timestamp_tl", timestamp2023 * 1000));
         writer.AddDocument(d2);
@@ -181,7 +181,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         writer.ForceMerge(1, true);
         writer.Commit();
         // Check final segment count
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        DirectoryReader reader = DirectoryReader.Open(dir);
         int finalSegmentCount = reader.Leaves().Count;
         reader.Dispose();
         writer.Dispose();
@@ -192,12 +192,12 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
 
     public virtual void TestOldDataBucketWithMultipleOldSegments()
     {
-        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Directory dir = new ByteBuffersDirectory();
         TemporalMergePolicy policy = new TemporalMergePolicy().SetTemporalField("timestamp_tl").SetBaseTimeInSeconds(TimeUnit.DAYS.ToSeconds(365)).SetMaxAgeSeconds(TimeUnit.DAYS.ToSeconds(365 * 3)).SetMinThreshold(2).SetMaxThreshold(10).DisableExponentialBuckets().SetCompactionRatio(1.0);
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig config = new IndexWriterConfig();
         config.SetMergePolicy(policy);
         config.SetMaxBufferedDocs(100);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter writer = new IndexWriter(dir, config);
         long now = 1769540949799L;
         long fiveYearsAgo = now - TimeUnit.DAYS.ToMillis(365 * 5);
         // Create 3 segments, all containing data older than 3 years
@@ -206,7 +206,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         {
             for (int i = 0; i < 10; i++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 long timestamp = fiveYearsAgo + (seg * 1000000L) + (i * 1000L);
                 d.Add(new LongPoint("timestamp_tl", timestamp * 1000));
                 d.Add(new NumericDocValuesField("timestamp_tl", timestamp * 1000));
@@ -218,7 +218,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
 
         writer.ForceMerge(1, true);
         writer.Commit();
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        DirectoryReader reader = DirectoryReader.Open(dir);
         int finalSegmentCount = reader.Leaves().Count;
         reader.Dispose();
         writer.Dispose();

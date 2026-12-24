@@ -12,23 +12,23 @@ public class TestSortedSetFieldSource : LuceneTestCase
 {
     public virtual void TestSimple()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE); // prevent merges for this test
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE); // prevent merges for this test
         // generate few segments
         conf.SetMaxBufferedDocs(2);
         // prevent merges for this test
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", new BytesRef("baz")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedSetDocValuesField("value", new BytesRef("foo")));
         doc.Add(new SortedSetDocValuesField("value", new BytesRef("bar")));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
         writer.Dispose();
-        Lucene.Index.DirectoryReader ir = DirectoryReader.Open(dir);
+        DirectoryReader ir = DirectoryReader.Open(dir);
         IndexSearcher searcher = NewSearcher(ir);
         LeafReader ar = GetOnlyLeafReader(ir);
         ValueSource vs = new SortedSetFieldSource("value");

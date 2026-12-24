@@ -1,5 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Documents.Columns;
+using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Bkd;
 
@@ -9,7 +10,7 @@ internal class PointValuesWriter
 {
     private readonly FieldInfo fieldInfo;
     private readonly PagedBytes bytes;
-    private readonly Lucene.Store.DataOutput bytesOut;
+    private readonly DataOutput bytesOut;
     private readonly Counter iwBytesUsed;
     private readonly SharedIndexingScratch sharedScratch;
     private int[] docIDs;
@@ -185,7 +186,7 @@ internal class PointValuesWriter
         return numDocs;
     }
 
-    public virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, PointsWriter writer)
+    public virtual void Flush(SegmentWriteState state, Sorter.DocMap sortMap, PointsWriter writer)
     {
         PagedBytes.Reader bytesReader = bytes.Freeze(false);
         MutablePointTree points = new AnonymousMutablePointTree(this, bytesReader);
@@ -292,7 +293,7 @@ internal class PointValuesWriter
             this.values = values;
         }
 
-        public override Lucene.Index.PointValues.PointTree GetPointTree()
+        public override PointValues.PointTree GetPointTree()
         {
             return values;
         }
@@ -367,8 +368,8 @@ internal class PointValuesWriter
     internal sealed class MutableSortingPointValues : MutablePointTree
     {
         private readonly MutablePointTree @in;
-        private readonly Lucene.Index.Sorter.DocMap docMap;
-        public MutableSortingPointValues(MutablePointTree @in, Lucene.Index.Sorter.DocMap docMap)
+        private readonly Sorter.DocMap docMap;
+        public MutableSortingPointValues(MutablePointTree @in, Sorter.DocMap docMap)
         {
             this.@in = @in;
             this.docMap = docMap;

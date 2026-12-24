@@ -32,7 +32,7 @@ public class SrndTermQuery : SimpleTerm
         Terms terms = MultiTerms.GetTerms(reader, fieldName);
         if (terms != null)
         {
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             TermsEnum.SeekStatus status = termsEnum.SeekCeil(new BytesRef(GetTermText()));
             if (status == TermsEnum.SeekStatus.FOUND)
             {

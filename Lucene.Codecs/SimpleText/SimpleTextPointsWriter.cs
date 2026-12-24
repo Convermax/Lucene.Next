@@ -1,3 +1,4 @@
+using Lucene.Store;
 using System.Globalization;
 using Lucene.Index;
 using Lucene.Util;
@@ -28,7 +29,7 @@ internal class SimpleTextPointsWriter : PointsWriter
     public static readonly BytesRef POINT_COUNT = new BytesRef("point count ");
     public static readonly BytesRef DOC_COUNT = new BytesRef("doc count ");
     public static readonly BytesRef END = new BytesRef("END");
-    private Lucene.Store.IndexOutput dataOut;
+    private IndexOutput dataOut;
     internal readonly BytesRefBuilder scratch = new BytesRefBuilder();
     internal readonly SegmentWriteState writeState;
     internal readonly Dictionary<string, long> indexFPs = new Dictionary<string, long>();
@@ -55,7 +56,7 @@ internal class SimpleTextPointsWriter : PointsWriter
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         private SimpleTextBKDWriter writer;
 
@@ -74,7 +75,7 @@ internal class SimpleTextPointsWriter : PointsWriter
             writer.Add(packedValue, docID);
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -95,7 +96,7 @@ internal class SimpleTextPointsWriter : PointsWriter
             dataOut = null;
             // Write index file
             string fileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, SimpleTextPointsFormat.POINT_INDEX_EXTENSION);
-            using (Lucene.Store.IndexOutput indexOut = writeState.directory.CreateOutput(fileName, writeState.context))
+            using (IndexOutput indexOut = writeState.directory.CreateOutput(fileName, writeState.context))
             {
                 int count = indexFPs.Count;
                 Write(indexOut, FIELD_COUNT);
@@ -116,17 +117,17 @@ internal class SimpleTextPointsWriter : PointsWriter
         }
     }
 
-    private void Write(Lucene.Store.IndexOutput @out, string s)
+    private void Write(IndexOutput @out, string s)
     {
         SimpleTextUtil.Write(@out, s, scratch);
     }
 
-    private void Write(Lucene.Store.IndexOutput @out, BytesRef b)
+    private void Write(IndexOutput @out, BytesRef b)
     {
         SimpleTextUtil.Write(@out, b);
     }
 
-    private void Newline(Lucene.Store.IndexOutput @out)
+    private void Newline(IndexOutput @out)
     {
         SimpleTextUtil.WriteNewline(@out);
     }

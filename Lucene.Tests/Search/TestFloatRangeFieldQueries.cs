@@ -77,38 +77,38 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
     /// </summary>
     public virtual void TestBasics()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // intersects (within)
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         document.Add(new FloatRange(FIELD_NAME, new float[] { -10.0F, -10.0F }, new float[] { 9.1F, 10.1F }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new FloatRange(FIELD_NAME, new float[] { 10.0F, -10.0F }, new float[] { 20.0F, 10.0F }));
         writer.AddDocument(document);
         // intersects (contains, crosses)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new FloatRange(FIELD_NAME, new float[] { -20.0F, -20.0F }, new float[] { 30.0F, 30.1F }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new FloatRange(FIELD_NAME, new float[] { -11.1F, -11.2F }, new float[] { 1.23F, 11.5F }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new FloatRange(FIELD_NAME, new float[] { 12.33F, 1.2F }, new float[] { 15.1F, 29.9F }));
         writer.AddDocument(document);
         // disjoint
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new FloatRange(FIELD_NAME, new float[] { -122.33F, 1.2F }, new float[] { -115.1F, 29.9F }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new FloatRange(FIELD_NAME, new float[] { float.NegativeInfinity, 1.2F }, new float[] { -11.0F, 29.9F }));
         writer.AddDocument(document);
         // equal (within, contains, intersects)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new FloatRange(FIELD_NAME, new float[] { -11F, -15F }, new float[] { 15F, 20F }));
         writer.AddDocument(document);
         // search

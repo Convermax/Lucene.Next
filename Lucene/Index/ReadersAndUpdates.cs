@@ -34,7 +34,7 @@ internal sealed class ReadersAndUpdates
     // written to the index
     private readonly Dictionary<string, IList<DocValuesFieldUpdates>> pendingDVUpdates = new Dictionary<string, IList<DocValuesFieldUpdates>>();
     // Only set if there are doc values updates against this segment, and the index is sorted:
-    internal Lucene.Index.Sorter.DocMap sortMap;
+    internal Sorter.DocMap sortMap;
     internal readonly AtomicInt64 ramBytesUsed = new AtomicInt64();
     internal ReadersAndUpdates(int indexCreatedVersionMajor, SegmentCommitInfo info, PendingDeletes pendingDeletes, LiveIndexWriterConfig config)
     {
@@ -160,7 +160,7 @@ internal sealed class ReadersAndUpdates
     /// <summary>
     /// Returns a {@link SegmentReader}.
     /// </summary>
-    public SegmentReader GetReader(Lucene.Store.IOContext context)
+    public SegmentReader GetReader(IOContext context)
     {
         lock (this)
         {
@@ -229,7 +229,7 @@ internal sealed class ReadersAndUpdates
     /// close()).
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-    public SegmentReader GetReadOnlyClone(Lucene.Store.IOContext context)
+    public SegmentReader GetReadOnlyClone(IOContext context)
     {
         lock (this)
         {
@@ -326,7 +326,7 @@ internal sealed class ReadersAndUpdates
     // Commit live docs (writes new _X_N.del files) and field updates (writes new
     // _X_N updates files) to the directory; returns true if it wrote any file
     // and false if there were no new deletes or updates to write:
-    public bool WriteLiveDocs(Lucene.Store.Directory dir)
+    public bool WriteLiveDocs(Directory dir)
     {
         lock (this)
         {
@@ -334,7 +334,7 @@ internal sealed class ReadersAndUpdates
         }
     }
 
-    private void HandleDVUpdates(FieldInfos infos, Lucene.Store.Directory dir, DocValuesFormat dvFormat, SegmentReader reader, Dictionary<int, ISet<string>> fieldFiles, Dictionary<int, long[]> newOverlays, long maxDelGen, InfoStream infoStream)
+    private void HandleDVUpdates(FieldInfos infos, Directory dir, DocValuesFormat dvFormat, SegmentReader reader, Dictionary<int, ISet<string>> fieldFiles, Dictionary<int, long[]> newOverlays, long maxDelGen, InfoStream infoStream)
     {
         lock (this)
         {
@@ -370,7 +370,7 @@ internal sealed class ReadersAndUpdates
 
                 long nextDocValuesGen = info.GetNextDocValuesGen();
                 string segmentSuffix = LongUtils.ToString(nextDocValuesGen, Character.MaxRadix);
-                Lucene.Store.IOContext updatesContext = IOContext.Flush(new FlushInfo(info.info.MaxDoc(), bytes));
+                IOContext updatesContext = IOContext.Flush(new FlushInfo(info.info.MaxDoc(), bytes));
                 FieldInfo fieldInfo = infos.FieldInfo(field);
                 if (Asserts.Enabled && !(fieldInfo != null))
                     throw new InvalidOperationException("fieldInfo!=null");
@@ -980,7 +980,7 @@ internal sealed class ReadersAndUpdates
         }
     }
 
-    private HashSet<string> WriteFieldInfosGen(FieldInfos fieldInfos, Lucene.Store.Directory dir, FieldInfosFormat infosFormat)
+    private HashSet<string> WriteFieldInfosGen(FieldInfos fieldInfos, Directory dir, FieldInfosFormat infosFormat)
     {
         lock (this)
         {
@@ -990,7 +990,7 @@ internal sealed class ReadersAndUpdates
             // HEADER + FOOTER: 40
             // 90 bytes per-field (over estimating long name and attributes map)
             long estInfosSize = 40 + 90L * fieldInfos.Count();
-            Lucene.Store.IOContext infosContext = IOContext.Flush(new FlushInfo(info.info.MaxDoc(), estInfosSize));
+            IOContext infosContext = IOContext.Flush(new FlushInfo(info.info.MaxDoc(), estInfosSize));
             // separately also track which files were created for this gen
             TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
             infosFormat.Write(trackingDir, info.info, segmentSuffix, fieldInfos, infosContext);
@@ -999,7 +999,7 @@ internal sealed class ReadersAndUpdates
         }
     }
 
-    public bool WriteFieldUpdates(Lucene.Store.Directory dir, FieldInfos.FieldNumbers fieldNumbers, long maxDelGen, InfoStream infoStream)
+    public bool WriteFieldUpdates(Directory dir, FieldInfos.FieldNumbers fieldNumbers, long maxDelGen, InfoStream infoStream)
     {
         lock (this)
         {
@@ -1304,7 +1304,7 @@ internal sealed class ReadersAndUpdates
         {
             reader = CreateNewReaderWithLatestLiveDocs(stale);
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             if (infoStream.IsEnabled("BD"))
             {
@@ -1318,7 +1318,7 @@ internal sealed class ReadersAndUpdates
         {
             stale.DecRef();
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             if (infoStream.IsEnabled("BD"))
             {
@@ -1330,7 +1330,7 @@ internal sealed class ReadersAndUpdates
     /// <summary>
     /// Returns a reader for merge, with the latest doc values updates and deletions.
     /// </summary>
-    internal MergePolicy.MergeReader GetReaderForMerge(Lucene.Store.IOContext context, IOConsumer<MergePolicy.MergeReader> readerConsumer)
+    internal MergePolicy.MergeReader GetReaderForMerge(IOContext context, IOConsumer<MergePolicy.MergeReader> readerConsumer)
     {
         lock (this)
         {

@@ -15,7 +15,7 @@ public abstract class AbstractAnalysisFactory
     /// <summary>
     /// the luceneVersion arg
     /// </summary>
-    protected readonly Lucene.Util.Version luceneMatchVersion;
+    protected readonly Version luceneMatchVersion;
     /// <summary>
     /// whether the luceneMatchVersion arg is explicitly specified in the serialized schema
     /// </summary>
@@ -57,13 +57,13 @@ public abstract class AbstractAnalysisFactory
         string version = Get(args, LUCENE_MATCH_VERSION_PARAM);
         if (version == null)
         {
-            luceneMatchVersion = Util.Version.LATEST;
+            luceneMatchVersion = Version.LATEST;
         }
         else
         {
             try
             {
-                luceneMatchVersion = Util.Version.ParseLeniently(version);
+                luceneMatchVersion = Version.ParseLeniently(version);
             }
             catch (ParseException pe)
             {
@@ -82,7 +82,7 @@ public abstract class AbstractAnalysisFactory
         return originalArgs;
     }
 
-    public Lucene.Util.Version GetLuceneMatchVersion()
+    public Version GetLuceneMatchVersion()
     {
         return this.luceneMatchVersion;
     }
@@ -212,13 +212,13 @@ public abstract class AbstractAnalysisFactory
 
     protected float RequireFloat(Dictionary<string, string> args, string name)
     {
-        return float.Parse(Require(args, name), System.Globalization.CultureInfo.InvariantCulture);
+        return float.Parse(Require(args, name), CultureInfo.InvariantCulture);
     }
 
     protected float GetFloat(Dictionary<string, string> args, string name, float defaultVal)
     {
         string s = args.RemoveAt(name);
-        return s == null ? defaultVal : float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+        return s == null ? defaultVal : float.Parse(s, CultureInfo.InvariantCulture);
     }
 
     public virtual char RequireChar(Dictionary<string, string> args, string name)
@@ -339,7 +339,7 @@ public abstract class AbstractAnalysisFactory
                 var decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
 
                 //CharsetDecoder decoder = StandardCharsets.UTF_8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
-                using (System.IO.StreamReader reader = new System.IO.StreamReader(loader.OpenResource(file.Trim()), decoder))
+                using (StreamReader reader = new StreamReader(loader.OpenResource(file.Trim()), decoder))
                 {
                     WordlistLoader.GetSnowballWordSet(reader, words);
                 }

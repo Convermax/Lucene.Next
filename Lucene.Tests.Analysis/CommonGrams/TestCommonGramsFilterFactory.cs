@@ -1,6 +1,5 @@
 using Lucene.Tests.Analysis;
 using Lucene.Util;
-using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.CommonGrams;
 
@@ -43,7 +42,7 @@ public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue(words.Contains("the"));
         Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        tokenizer.SetReader(new System.IO.StringReader("testing the factory"));
+        tokenizer.SetReader(new StringReader("testing the factory"));
         TokenStream stream = factory.Create(tokenizer);
         AssertTokenStreamContents(stream, new string[] { "testing", "testing_the", "the", "the_factory", "factory" });
     }
@@ -60,7 +59,7 @@ public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
         AssertTrue(words.Contains("the"));
         AssertTrue(words.Contains("The"));
         Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        tokenizer.SetReader(new System.IO.StringReader("testing The factory"));
+        tokenizer.SetReader(new StringReader("testing The factory"));
         TokenStream stream = factory.Create(tokenizer);
         AssertTokenStreamContents(stream, new string[] { "testing", "testing_The", "The", "The_factory", "factory" });
     }

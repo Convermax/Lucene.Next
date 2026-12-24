@@ -1,3 +1,4 @@
+using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Util;
 
@@ -13,7 +14,7 @@ public class TestDocIdsWriter : LuceneTestCase
     public virtual void TestRandom()
     {
         int numIters = AtLeast(100);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
@@ -33,7 +34,7 @@ public class TestDocIdsWriter : LuceneTestCase
     public virtual void TestSorted()
     {
         int numIters = AtLeast(100);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
@@ -53,7 +54,7 @@ public class TestDocIdsWriter : LuceneTestCase
     public virtual void TestCluster()
     {
         int numIters = AtLeast(100);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
@@ -74,7 +75,7 @@ public class TestDocIdsWriter : LuceneTestCase
     public virtual void TestBitSet()
     {
         int numIters = AtLeast(100);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
@@ -95,7 +96,7 @@ public class TestDocIdsWriter : LuceneTestCase
     public virtual void TestContinuousIds()
     {
         int numIters = AtLeast(100);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
@@ -112,13 +113,13 @@ public class TestDocIdsWriter : LuceneTestCase
         }
     }
 
-    private void Test(Lucene.Store.Directory dir, int[] ints)
+    private void Test(Directory dir, int[] ints)
     {
         long len;
         // It is hard to get BPV24-encoded docs in TextLuceneXXPointsFormat, test bwc here as well.
         int version = VERSIONS[Random().NextInt(VERSIONS.Length)];
         DocIdsWriter docIdsWriter = new DocIdsWriter(ints.Length, version);
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput("tmp", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("tmp", IOContext.DEFAULT))
         {
             docIdsWriter.WriteDocIds(ints, 0, ints.Length, @out);
             len = @out.GetFilePointer();
@@ -148,7 +149,7 @@ public class TestDocIdsWriter : LuceneTestCase
         dir.DeleteFile("tmp");
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         internal int i = 0;
         private int[] read;
@@ -168,7 +169,7 @@ public class TestDocIdsWriter : LuceneTestCase
             throw new NotSupportedException();
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             throw new NotSupportedException();
         }

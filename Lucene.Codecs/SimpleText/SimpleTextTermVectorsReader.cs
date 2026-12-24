@@ -12,7 +12,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
     private IndexInput @in;
     private BytesRefBuilder scratch = new BytesRefBuilder();
     private CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
-    public SimpleTextTermVectorsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
+    public SimpleTextTermVectorsReader(Directory directory, SegmentInfo si, IOContext context)
     {
         try
         {
@@ -39,7 +39,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
     // so we can seek to the data later.
     private void ReadIndex(int maxDoc)
     {
-        Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
+        ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
         offsets = new long[maxDoc];
         int upto = 0;
         while (!scratch.Get().Equals(END))
@@ -256,7 +256,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
             terms = new TreeMap<BytesRef, SimpleTVPostings>();
         }
 
-        public override Lucene.Index.TermsEnum GetEnumerator()
+        public override TermsEnum GetEnumerator()
         {
             // TODO: reuse
             return new SimpleTVTermsEnum(terms);
@@ -271,7 +271,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
         {
             // TODO: make it constant-time by pre-computing during indexing
             long ttf = 0;
-            Lucene.Index.TermsEnum iterator = GetEnumerator();
+            TermsEnum iterator = GetEnumerator();
             for (BytesRef b = iterator.Next(); b != null; b = iterator.Next())
             {
                 ttf += iterator.TotalTermFreq();
@@ -331,7 +331,7 @@ public class SimpleTextTermVectorsReader : TermVectorsReader
             this.iterator = terms.EntrySet().GetEnumerator().AsPeekable();
         }
 
-        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             iterator = terms.TailMap(text).EntrySet().GetEnumerator().AsPeekable();
             if (!iterator.HasNext())

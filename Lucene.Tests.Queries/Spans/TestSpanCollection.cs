@@ -10,7 +10,7 @@ namespace Lucene.Queries.Spans;
 public class TestSpanCollection : LuceneTestCase
 {
     protected IndexSearcher searcher;
-    protected Lucene.Store.Directory directory;
+    protected Directory directory;
     protected IndexReader reader;
     public static readonly string FIELD = "field";
     public static readonly FieldType OFFSETS = new FieldType(TextField.TYPE_STORED);
@@ -33,7 +33,7 @@ public class TestSpanCollection : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < docFields.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewField(FIELD, docFields[i], OFFSETS));
             writer.AddDocument(doc);
         }

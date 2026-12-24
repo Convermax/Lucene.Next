@@ -21,11 +21,11 @@ public class TestForUtil : LuceneTestCase
             }
         }
 
-        Lucene.Store.Directory d = new ByteBuffersDirectory();
+        Directory d = new ByteBuffersDirectory();
         long endPointer;
         {
             // encode
-            Lucene.Store.IndexOutput @out = d.CreateOutput("test.bin", IOContext.DEFAULT);
+            IndexOutput @out = d.CreateOutput("test.bin", IOContext.DEFAULT);
             ForUtil forUtil = new ForUtil();
             for (int i = 0; i < iterations; ++i)
             {

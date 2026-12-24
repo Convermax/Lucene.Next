@@ -66,9 +66,9 @@ public class BpVectorReorderer : AbstractBPReorderer
             {
                 this.vectors = vectors.Copy();
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
-                throw new System.IO.IOException(e.Message, e);
+                throw new IOException(e.Message, e);
             }
 
             leftCentroid = new float[vectors.Dimension()];
@@ -196,9 +196,9 @@ public class BpVectorReorderer : AbstractBPReorderer
                 ComputeCentroid(left, vectors, leftCentroid, vectorScore);
                 ComputeCentroid(right, vectors, rightCentroid, vectorScore);
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
-                throw new System.IO.IOException(e.Message, e);
+                throw new IOException(e.Message, e);
             }
 
             for (int iter = 0; iter < this.pclass.maxIters; ++iter)
@@ -208,9 +208,9 @@ public class BpVectorReorderer : AbstractBPReorderer
                 {
                     moved = Shuffle(vectors, ids, right.offset, leftCentroid, rightCentroid, scratch, biases);
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
-                    throw new System.IO.IOException(e.Message, e);
+                    throw new IOException(e.Message, e);
                 }
 
                 if (moved == 0)
@@ -227,9 +227,9 @@ public class BpVectorReorderer : AbstractBPReorderer
                         ComputeCentroid(left, vectors, leftCentroid, vectorScore);
                         ComputeCentroid(right, vectors, rightCentroid, vectorScore);
                     }
-                    catch (System.IO.IOException e)
+                    catch (IOException e)
                     {
-                        throw new System.IO.IOException(e.Message, e);
+                        throw new IOException(e.Message, e);
                     }
                 }
             }
@@ -379,9 +379,9 @@ public class BpVectorReorderer : AbstractBPReorderer
                     {
                         SwapIdsAndCentroids(this.pclass.ids, from, to, midPoint, vectors, leftCentroid, rightCentroid, scratch, count, this.pclass.vectorScore);
                     }
-                    catch (System.IO.IOException e)
+                    catch (IOException e)
                     {
-                        throw new System.IO.IOException(e.Message, e);
+                        throw new IOException(e.Message, e);
                     }
                 }
             }
@@ -505,9 +505,9 @@ public class BpVectorReorderer : AbstractBPReorderer
                         biases[i] = ComputeBias(vectors.VectorValue(ids[i]), leftCentroid, rightCentroid);
                     }
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
-                    throw new System.IO.IOException(e.Message, e);
+                    throw new IOException(e.Message, e);
                 }
             }
         }
@@ -527,7 +527,7 @@ public class BpVectorReorderer : AbstractBPReorderer
         }
     }
 
-    public override Lucene.Index.Sorter.DocMap ComputeDocMap(CodecReader reader, Lucene.Store.Directory tempDir, Executor executor)
+    public override Lucene.Index.Sorter.DocMap ComputeDocMap(CodecReader reader, Directory tempDir, Executor executor)
     {
         TaskExecutor taskExecutor;
         if (executor == null)
@@ -675,19 +675,19 @@ public class BpVectorReorderer : AbstractBPReorderer
             executor = null;
         }
 
-        using (Lucene.Store.Directory dir = FSDirectory.Open(new System.IO.DirectoryInfo(directory)))
+        using (Directory dir = FSDirectory.Open(new DirectoryInfo(directory)))
         {
             reorderer.ReorderIndexDirectory(dir, executor);
         }
     }
 
-    internal virtual void ReorderIndexDirectory(Lucene.Store.Directory directory, Executor executor)
+    internal virtual void ReorderIndexDirectory(Directory directory, Executor executor)
     {
         using (IndexReader reader = DirectoryReader.Open(directory))
         {
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+            IndexWriterConfig iwc = new IndexWriterConfig();
             iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, iwc))
+            using (IndexWriter writer = new IndexWriter(directory, iwc))
             {
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {

@@ -62,9 +62,9 @@ public class DoubleConstValueSource : ConstNumberSource
             return this.pclass.Description();
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly DoubleConstValueSource pclass;
-        public AnonymousDoubleDocValues(Lucene.Queries.Function.ValueSource vs, DoubleConstValueSource pclass) : base(vs)
+        public AnonymousDoubleDocValues(ValueSource vs, DoubleConstValueSource pclass) : base(vs)
         {
             this.pclass = pclass;
         }

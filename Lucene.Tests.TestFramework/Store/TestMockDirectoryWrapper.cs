@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Index;
 
@@ -5,7 +6,7 @@ namespace Lucene.Tests.Store;
 
 public class TestMockDirectoryWrapper : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
+    protected override Directory GetDirectory(FileSystemInfo path)
     {
         MockDirectoryWrapper dir;
         if (Random().NextBoolean())
@@ -37,14 +38,14 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
             1,
             2
         };
-        Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
         // first write should succeed
         @out.WriteBytes(bytes, bytes.Length);
         // close() to ensure the written bytes are not buffered and counted
         // against the directory size
         @out.Dispose();
-        Lucene.Store.IndexOutput out2 = dir.CreateOutput("bar", IOContext.DEFAULT);
-        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => out2.WriteBytes(bytes, bytes.Length)));
+        IndexOutput out2 = dir.CreateOutput("bar", IOContext.DEFAULT);
+        ExpectThrows<IOException>(typeof(IOException), (() => out2.WriteBytes(bytes, bytes.Length)));
         out2.Dispose();
         dir.Dispose();
         // test copyBytes
@@ -56,8 +57,8 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
         // close() to ensure the written bytes are not buffered and counted
         // against the directory size
         @out.Dispose();
-        Lucene.Store.IndexOutput out3 = dir.CreateOutput("bar", IOContext.DEFAULT);
-        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => out3.CopyBytes(new ByteArrayDataInput(bytes), bytes.Length)));
+        IndexOutput out3 = dir.CreateOutput("bar", IOContext.DEFAULT);
+        ExpectThrows<IOException>(typeof(IOException), (() => out3.CopyBytes(new ByteArrayDataInput(bytes), bytes.Length)));
         out3.Dispose();
         dir.Dispose();
     }
@@ -65,11 +66,11 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
     public virtual void TestMDWinsideOfMDW()
     {
         // add MDW inside another MDW
-        Lucene.Store.Directory dir = new MockDirectoryWrapper(Random(), NewMockDirectory());
+        Directory dir = new MockDirectoryWrapper(Random(), NewMockDirectory());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 20; i++)
         {
-            iw.AddDocument(new Lucene.Documents.Document());
+            iw.AddDocument(new Document());
         }
 
         iw.Commit();
@@ -80,7 +81,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
     // just shields the wrapped directory from being closed
     private class PreventCloseDirectoryWrapper : FilterDirectory
     {
-        public PreventCloseDirectoryWrapper(Lucene.Store.Directory @in) : base(@in)
+        public PreventCloseDirectoryWrapper(Directory @in) : base(@in)
         {
         }
 
@@ -91,8 +92,8 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
 
     public virtual void TestCorruptOnCloseIsWorkingFSDir()
     {
-        System.IO.FileSystemInfo path = CreateTempDir();
-        using (Lucene.Store.Directory dir = NewFSDirectory(path))
+        FileSystemInfo path = CreateTempDir();
+        using (Directory dir = NewFSDirectory(path))
         {
             TestCorruptOnCloseIsWorking(dir);
         }
@@ -100,13 +101,13 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
 
     public virtual void TestCorruptOnCloseIsWorkingOnByteBuffersDirectory()
     {
-        using (Lucene.Store.Directory dir = new ByteBuffersDirectory())
+        using (Directory dir = new ByteBuffersDirectory())
         {
             TestCorruptOnCloseIsWorking(dir);
         }
     }
 
-    private void TestCorruptOnCloseIsWorking(Lucene.Store.Directory dir)
+    private void TestCorruptOnCloseIsWorking(Directory dir)
     {
         dir = new PreventCloseDirectoryWrapper(dir);
         using (MockDirectoryWrapper wrapped = new MockDirectoryWrapper(Random(), dir))
@@ -115,10 +116,10 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
             wrapped.alwaysCorrupt = true;
             // MDW will only try to corrupt things if it sees an index:
             RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-            iw.AddDocument(new Lucene.Documents.Document());
+            iw.AddDocument(new Document());
             iw.Dispose();
             // not sync'd!
-            using (Lucene.Store.IndexOutput @out = wrapped.CreateOutput("foo", IOContext.DEFAULT))
+            using (IndexOutput @out = wrapped.CreateOutput("foo", IOContext.DEFAULT))
             {
                 for (int i = 0; i < 100; i++)
                 {
@@ -133,7 +134,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
         {
             @in = dir.OpenInput("foo", IOContext.DEFAULT);
         }
-        catch (System.IO.FileNotFoundException _)
+        catch (FileNotFoundException _)
         {
             // ok
             changed = true;
@@ -148,7 +149,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
                 {
                     x = @in.ReadInt();
                 }
-                catch (System.IO.EndOfStreamException _)
+                catch (EndOfStreamException _)
                 {
                     changed = true;
                     break;
@@ -170,7 +171,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
     public virtual void TestAbuseClosedIndexInput()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
-        Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
         @out.WriteByte((byte)(42));
         @out.Dispose();
         IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT);
@@ -182,7 +183,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
     public virtual void TestAbuseCloneAfterParentClosed()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
-        Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
         @out.WriteByte((byte)(42));
         @out.Dispose();
         IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT);
@@ -195,7 +196,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
     public virtual void TestAbuseCloneOfCloneAfterParentClosed()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
-        Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
         @out.WriteByte((byte)(42));
         @out.Dispose();
         IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT);

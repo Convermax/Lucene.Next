@@ -12,17 +12,17 @@ public class MMapDirectory : FSDirectory
     /// Argument for {@link #setPreload(BiPredicate)} that configures all files to be preloaded upon
     /// opening them.
     /// </summary>
-    public static readonly BiPredicate<string, Lucene.Store.IOContext> ALL_FILES = ((_, _) => true);
+    public static readonly BiPredicate<string, IOContext> ALL_FILES = ((_, _) => true);
     /// <summary>
     /// Argument for {@link #setPreload(BiPredicate)} that configures no files to be preloaded upon
     /// opening them.
     /// </summary>
-    public static readonly BiPredicate<string, Lucene.Store.IOContext> NO_FILES = ((_, _) => false);
+    public static readonly BiPredicate<string, IOContext> NO_FILES = ((_, _) => false);
     /// <summary>
     /// Argument for {@link #setPreload(BiPredicate)} that configures files to be preloaded when they
     /// are hinted to do so.
     /// </summary>
-    public static readonly BiPredicate<string, Lucene.Store.IOContext> PRELOAD_HINT = ((_, c) => c.Hints().Contains(PreloadHint.INSTANCE));
+    public static readonly BiPredicate<string, IOContext> PRELOAD_HINT = ((_, c) => c.Hints().Contains(PreloadHint.INSTANCE));
     /// <summary>
     /// This sysprop allows to control the total maximum number of mmapped files that can be associated
     /// with a single shared {@link java.lang.foreign.Arena foreign Arena}. For example, to set the max
@@ -77,7 +77,7 @@ public class MMapDirectory : FSDirectory
     ///   <li>Otherwise, {@link Constants#DEFAULT_READADVICE} is returned.
     /// </ol>
     /// </summary>
-    public static readonly Func<string, Lucene.Store.IOContext, Optional<ReadAdvice>> ADVISE_BY_CONTEXT = ((string _, Lucene.Store.IOContext context) =>
+    public static readonly Func<string, IOContext, Optional<ReadAdvice>> ADVISE_BY_CONTEXT = ((string _, IOContext context) =>
     {
         if (context.DoContext() == IOContext.Context.MERGE || context.DoContext() == IOContext.Context.FLUSH)
         {
@@ -96,8 +96,8 @@ public class MMapDirectory : FSDirectory
 
         return Optional<ReadAdvice>.Of(Constants.DEFAULT_READADVICE);
     });
-    private Func<string, Lucene.Store.IOContext, Optional<ReadAdvice>> readAdvice = ((_, _) => Optional<ReadAdvice>.Empty());
-    private BiPredicate<string, Lucene.Store.IOContext> preload = NO_FILES;
+    private Func<string, IOContext, Optional<ReadAdvice>> readAdvice = ((_, _) => Optional<ReadAdvice>.Empty());
+    private BiPredicate<string, IOContext> preload = NO_FILES;
     /// <summary>
     /// Default max chunk size:
     ///
@@ -119,7 +119,7 @@ public class MMapDirectory : FSDirectory
     /// <param name = "path">the path of the directory</param>
     /// <param name = "lockFactory">the lock factory to use</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public MMapDirectory(System.IO.FileSystemInfo path, LockFactory lockFactory) : this(path, lockFactory, DEFAULT_MAX_CHUNK_SIZE)
+    public MMapDirectory(FileSystemInfo path, LockFactory lockFactory) : this(path, lockFactory, DEFAULT_MAX_CHUNK_SIZE)
     {
     }
 
@@ -129,7 +129,7 @@ public class MMapDirectory : FSDirectory
     /// </summary>
     /// <param name = "path">the path of the directory</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public MMapDirectory(System.IO.FileSystemInfo path) : this(path, FSLockFactory.GetDefault())
+    public MMapDirectory(FileSystemInfo path) : this(path, FSLockFactory.GetDefault())
     {
     }
 
@@ -141,7 +141,7 @@ public class MMapDirectory : FSDirectory
     /// <param name = "maxChunkSize">maximum chunk size (for default see {@link #DEFAULT_MAX_CHUNK_SIZE}) used
     ///     for memory mapping.</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public MMapDirectory(System.IO.FileSystemInfo path, long maxChunkSize) : this(path, FSLockFactory.GetDefault(), maxChunkSize)
+    public MMapDirectory(FileSystemInfo path, long maxChunkSize) : this(path, FSLockFactory.GetDefault(), maxChunkSize)
     {
     }
 
@@ -165,7 +165,7 @@ public class MMapDirectory : FSDirectory
     /// <param name = "maxChunkSize">maximum chunk size (for default see {@link #DEFAULT_MAX_CHUNK_SIZE}) used
     ///     for memory mapping.</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public MMapDirectory(System.IO.FileSystemInfo path, LockFactory lockFactory, long maxChunkSize) : base(path, lockFactory)
+    public MMapDirectory(FileSystemInfo path, LockFactory lockFactory, long maxChunkSize) : base(path, lockFactory)
     {
         if (maxChunkSize <= 0L)
         {
@@ -190,7 +190,7 @@ public class MMapDirectory : FSDirectory
     /// @see#PRELOAD_HINT
     /// @see#NO_FILES
     /// </remarks>
-    public virtual void SetPreload(BiPredicate<string, Lucene.Store.IOContext> preload)
+    public virtual void SetPreload(BiPredicate<string, IOContext> preload)
     {
         this.preload = preload;
     }
@@ -203,7 +203,7 @@ public class MMapDirectory : FSDirectory
     ///     argument is the {@link IOContext} used to open the file. Returns {@code
     ///     Optional.of(ReadAdvice)} to use a specific read advice, or {@code Optional.empty()} if a
     ///     default should be used</param>
-    public virtual void SetReadAdvice(Func<string, Lucene.Store.IOContext, Optional<ReadAdvice>> toReadAdvice)
+    public virtual void SetReadAdvice(Func<string, IOContext, Optional<ReadAdvice>> toReadAdvice)
     {
         this.readAdvice = toReadAdvice;
     }
@@ -235,16 +235,16 @@ public class MMapDirectory : FSDirectory
     /// <summary>
     /// Creates an IndexInput for the file with the given name.
     /// </summary>
-    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, IOContext context)
     {
         EnsureOpen();
         EnsureCanRead(name);
-        System.IO.FileSystemInfo path = directory.Resolve(name);
+        FileSystemInfo path = directory.Resolve(name);
         string resourceDescription = "MemorySegmentIndexInput(path=\"" + path.ToString() + "\")";
         bool confined = context.Hints().Contains(ReadOnceHint.INSTANCE);
         // the function this input is opened with, even if setReadAdvice is called later
         var readAdviceFunction = readAdvice;
-        Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice = ((c) => readAdviceFunction(name, c).OrElse(Constants.DEFAULT_READADVICE));
+        Func<IOContext, ReadAdvice> toReadAdvice = ((c) => readAdviceFunction(name, c).OrElse(Constants.DEFAULT_READADVICE));
         Arena arena = confined ? Arena.OfConfined() : GetSharedArena(name, arenas);
         try
         {
@@ -282,7 +282,7 @@ public class MMapDirectory : FSDirectory
             {
                 segment = fc.Map(MapMode.READ_ONLY, startOffset, segSize, arena);
             }
-            catch (System.IO.IOException ioe)
+            catch (IOException ioe)
             {
                 throw ConvertMapFailedIOException(ioe, resourceDescription, segSize);
             }
@@ -345,7 +345,7 @@ public class MMapDirectory : FSDirectory
         }
     }
 
-    private static System.IO.IOException ConvertMapFailedIOException(System.IO.IOException ioe, string resourceDescription, long bufSize)
+    private static IOException ConvertMapFailedIOException(IOException ioe, string resourceDescription, long bufSize)
     {
         string originalMessage;
         Exception originalCause;
@@ -379,7 +379,7 @@ public class MMapDirectory : FSDirectory
             moreInfo = "Please review 'ulimit -v', 'ulimit -m' (both should return 'unlimited'). ";
         }
 
-        System.IO.IOException newIoe = new System.IO.IOException(String.Format(Locale.ENGLISH, "{0}: {1} [this may be caused by lack of enough unfragmented virtual address space " + "or too restrictive virtual memory limits enforced by the operating system, " + "preventing us to map a chunk of {2} bytes. {3}More information: " + "https://blog.thetaphi.de/2012/07/use-lucenes-mmapdirectory-on-64bit.html]", originalMessage, resourceDescription, bufSize, moreInfo), originalCause);
+        IOException newIoe = new IOException(String.Format(Locale.ENGLISH, "{0}: {1} [this may be caused by lack of enough unfragmented virtual address space " + "or too restrictive virtual memory limits enforced by the operating system, " + "preventing us to map a chunk of {2} bytes. {3}More information: " + "https://blog.thetaphi.de/2012/07/use-lucenes-mmapdirectory-on-64bit.html]", originalMessage, resourceDescription, bufSize, moreInfo), originalCause);
         //newIoe.SetStackTrace(ioe.GetStackTrace());
         return newIoe;
     }

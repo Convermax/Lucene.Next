@@ -9,7 +9,7 @@ namespace Lucene.Misc.Search;
 
 public class TestMemoryAccountingBitsetCollector : LuceneTestCase
 {
-    internal Lucene.Store.Directory dir;
+    internal Directory dir;
     internal IndexReader reader;
     public override void SetUp()
     {
@@ -18,7 +18,7 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 1000; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.NO));
             doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.NO));
             doc.Add(new SortedDocValuesField("field2", new BytesRef(Convert.ToString(i % 2 == 0))));

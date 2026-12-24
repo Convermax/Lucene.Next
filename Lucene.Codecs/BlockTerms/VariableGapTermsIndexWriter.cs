@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 using Lucene.Util;
 using Lucene.Util.Fst;
@@ -6,8 +7,8 @@ namespace Lucene.Codecs.BlockTerms;
 
 public class VariableGapTermsIndexWriter : TermsIndexWriterBase
 {
-    protected Lucene.Store.IndexOutput metaOut;
-    protected Lucene.Store.IndexOutput @out;
+    protected IndexOutput metaOut;
+    protected IndexOutput @out;
     /// <summary>
     /// Extension of terms index file
     /// </summary>

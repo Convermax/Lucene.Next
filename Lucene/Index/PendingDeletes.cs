@@ -171,7 +171,7 @@ public class PendingDeletes
     /// <summary>
     /// Writes the live docs to disk and returns <code>true</code> if any new docs were written.
     /// </summary>
-    internal virtual bool WriteLiveDocs(Lucene.Store.Directory dir)
+    internal virtual bool WriteLiveDocs(Directory dir)
     {
         if (pendingDeleteCount == 0)
         {

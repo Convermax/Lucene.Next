@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Tests.Util;
@@ -17,12 +18,12 @@ public class AssertingStoredFieldsFormat : StoredFieldsFormat
         this.@delegate = @delegate;
     }
 
-    public override StoredFieldsReader FieldsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, FieldInfos fn, Lucene.Store.IOContext context)
+    public override StoredFieldsReader FieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context)
     {
         return new AssertingStoredFieldsReader(@delegate.FieldsReader(directory, si, fn, context), si.MaxDoc(), false);
     }
 
-    public override StoredFieldsWriter FieldsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
+    public override StoredFieldsWriter FieldsWriter(Directory directory, SegmentInfo si, IOContext context)
     {
         return new AssertingStoredFieldsWriter(@delegate.FieldsWriter(directory, si, context));
     }

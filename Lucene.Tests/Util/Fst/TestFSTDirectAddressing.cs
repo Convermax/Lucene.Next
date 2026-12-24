@@ -149,7 +149,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
     private static void CountFSTArcs(string fstFilePath)
     {
         byte[] buf = Files.ReadAllBytes(new DirectoryInfo(fstFilePath));
-        Lucene.Store.DataInput @in = new ByteArrayDataInput(buf);
+        DataInput @in = new ByteArrayDataInput(buf);
         FST<BytesRef> fst = new FST<BytesRef>(FST.ReadMetadata(@in, ByteSequenceOutputs.GetSingleton()), @in);
         BytesRefFSTEnum<BytesRef> fstEnum = new BytesRefFSTEnum<BytesRef>(fst);
         int binarySearchArcCount = 0, directAddressingArcCount = 0, listArcCount = 0, continuousArcCount = 0;
@@ -181,7 +181,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
         int MAX_NUM_WORDS = 1000000;
         // Read real english words.
         IList<BytesRef> wordList = new List<BytesRef>();
-        using (System.IO.StreamReader reader = Files.NewBufferedReader(new DirectoryInfo(wordsFilePath)))
+        using (StreamReader reader = Files.NewBufferedReader(new DirectoryInfo(wordsFilePath)))
         {
             while (wordList.Count < MAX_NUM_WORDS)
             {
@@ -235,9 +235,9 @@ public class TestFSTDirectAddressing : LuceneTestCase
         }
     }
 
-    private static System.IO.Stream NewInputStream(System.IO.FileSystemInfo path)
+    private static Stream NewInputStream(FileSystemInfo path)
     {
-        System.IO.Stream @in = Files.NewInputStream(path);
+        Stream @in = Files.NewInputStream(path);
         string fileName = path.GetFileName().ToString();
         if (fileName.EndsWith("gz") || fileName.EndsWith("zip"))
         {

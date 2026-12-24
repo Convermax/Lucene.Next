@@ -97,7 +97,7 @@ public sealed class FieldReader : Terms
         return fieldInfo.HasPayloads();
     }
 
-    public override Lucene.Index.TermsEnum GetEnumerator()
+    public override TermsEnum GetEnumerator()
     {
         return new SegmentTermsEnum(this, NewReader());
     }
@@ -122,12 +122,12 @@ public sealed class FieldReader : Terms
         return docCount;
     }
 
-    public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+    public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
         return Intersect(compiled, startTerm, null);
     }
 
-    public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm, QueryTimeout queryTimeout)
+    public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm, QueryTimeout queryTimeout)
     {
         // if (DEBUG) System.out.println("  FieldReader.intersect startTerm=" +
         // ToStringUtils.bytesRefToString(startTerm));

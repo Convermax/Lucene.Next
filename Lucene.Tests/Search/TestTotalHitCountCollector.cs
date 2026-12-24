@@ -10,11 +10,11 @@ public class TestTotalHitCountCollector : LuceneTestCase
 {
     public virtual void TestBasics()
     {
-        Lucene.Store.Directory indexStore = NewDirectory();
+        Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("string", "a" + i, Field.Store.NO));
             doc.Add(new StringField("string", "b" + i, Field.Store.NO));
             writer.AddDocument(doc);

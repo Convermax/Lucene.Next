@@ -63,10 +63,10 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
     {
         private readonly MaxNonCompetitiveBoostAttribute maxBoostAtt;
         private readonly Dictionary<BytesRef, ScoreTerm> visitedTerms = new Dictionary<BytesRef, ScoreTerm>();
-        private Lucene.Index.TermsEnum termsEnum;
+        private TermsEnum termsEnum;
         private BoostAttribute boostAtt;
         private ScoreTerm st;
-        public override void SetNextEnum(Lucene.Index.TermsEnum termsEnum)
+        public override void SetNextEnum(TermsEnum termsEnum)
         {
             this.termsEnum = termsEnum;
             if (Asserts.Enabled && !(CompareToLastTerm(null)))

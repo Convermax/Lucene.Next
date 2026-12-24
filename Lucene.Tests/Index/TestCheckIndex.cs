@@ -13,7 +13,7 @@ namespace Lucene.Index;
 
 public class TestCheckIndex : BaseTestCheckIndex
 {
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     public override void SetUp()
     {
         base.SetUp();
@@ -48,19 +48,19 @@ public class TestCheckIndex : BaseTestCheckIndex
 
     public virtual void TestCheckIndexAllValid()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int liveDocCount = 1 + Random().NextInt(10);
-            Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
+            IndexWriterConfig config = NewIndexWriterConfig();
             config.SetIndexSort(new Sort(new SortField("sort_field", SortField.Type.INT, true)));
             config.SetSoftDeletesField("soft_delete");
             // preserves soft-deletes across merges
             config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.INSTANCE, config.GetMergePolicy()));
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
+            using (IndexWriter w = new IndexWriter(dir, config))
             {
                 for (int i = 0; i < liveDocCount; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     // stored field
                     doc.Add(new StringField("id", System.Convert.ToString(Random().NextInt()), Field.Store.YES));
                     doc.Add(new StoredField("field", "value" + TestUtil.RandomSimpleString(Random())));
@@ -82,17 +82,17 @@ public class TestCheckIndex : BaseTestCheckIndex
                     ft.SetStoreTermVectors(true);
                     ft.SetStoreTermVectorPositions(true);
                     ft.SetStoreTermVectorPayloads(true);
-                    doc.Add(new Lucene.Documents.Field("termvector", new CannedTokenStream(token1, token2), ft));
+                    doc.Add(new Field("termvector", new CannedTokenStream(token1, token2), ft));
                     w.AddDocument(doc);
                 }
 
-                Lucene.Documents.Document tombstone = new Lucene.Documents.Document();
+                Document tombstone = new Document();
                 tombstone.Add(new NumericDocValuesField("soft_delete", 1));
                 w.SoftUpdateDocument(new Term("id", "1"), tombstone, new NumericDocValuesField("soft_delete", 1));
                 w.ForceMerge(1);
             }
 
-            System.IO.MemoryStream output = new System.IO.MemoryStream();
+            MemoryStream output = new MemoryStream();
             CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS, true, true, output);
             AssertEquals(1, status.segmentInfos.Count);
             CheckIndex.Status.SegmentInfoStatus segStatus = status.segmentInfos[0];
@@ -215,11 +215,11 @@ public class TestCheckIndex : BaseTestCheckIndex
             // disable this normally useful test infra feature since this test intentionally leaves broken
             // indices:
             dir.SetCheckIndexOnClose(false);
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexDeletionPolicy(DeleteNothingIndexDeletionPolicy.INSTANCE);
-            using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
+            IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexDeletionPolicy(DeleteNothingIndexDeletionPolicy.INSTANCE);
+            using (IndexWriter iw = new IndexWriter(dir, iwc))
             {
                 // create first segment, and commit point referencing only segment 0
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new StringField("id", "a", Field.Store.NO));
                 iw.AddDocument(doc);
                 iw.Commit();
@@ -262,12 +262,12 @@ public class TestCheckIndex : BaseTestCheckIndex
                 // this test intentionally leaves a broken index behind
                 dir.SetCheckIndexOnClose(false);
 
-                Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
-                using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
+                IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+                using (IndexWriter iw = new IndexWriter(dir, iwc))
                 {
                     for (int seg = 0; seg < 2; seg++)
                     {
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         doc.Add(new StringField("id", "d" + seg, Field.Store.NO));
                         iw.AddDocument(doc);
                         iw.Commit();
@@ -297,7 +297,7 @@ public class TestCheckIndex : BaseTestCheckIndex
                 }
                 else
                 {
-                    AssertTrue(corruption + ": " + cause, cause is System.IO.IOException);
+                    AssertTrue(corruption + ": " + cause, cause is IOException);
                 }
 
                 // the file is named by this exception's message rather than the cause's: a truncated file
@@ -309,7 +309,7 @@ public class TestCheckIndex : BaseTestCheckIndex
                 MemoryStream @out = new MemoryStream();
                 using (CheckIndex checker = new CheckIndex(dir))
                 {
-                    checker.SetInfoStream(new System.IO.StreamWriter(@out, Encoding.UTF8).WithFlush(), false);
+                    checker.SetInfoStream(new StreamWriter(@out, Encoding.UTF8).WithFlush(), false);
                     CheckIndex.Status status = checker.DoCheckIndex();
 
                     AssertFalse(corruption, status.clean);
@@ -326,23 +326,23 @@ public class TestCheckIndex : BaseTestCheckIndex
     {
         foreach (string failure in ListUtils.Of("fail-open", "fail-read"))
         {
-            using (Lucene.Store.Directory dir = NewDirectory())
+            using (Directory dir = NewDirectory())
             {
-                Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
-                using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
+                IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+                using (IndexWriter iw = new IndexWriter(dir, iwc))
                 {
                     for (int seg = 0; seg < 2; seg++)
                     {
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         doc.Add(new StringField("id", "d" + seg, Field.Store.NO));
                         iw.AddDocument(doc);
                         iw.Commit();
                     }
                 }
 
-                Lucene.Store.Directory failingDir = new AnonymousFilterDirectory(failure, dir);
+                Directory failingDir = new AnonymousFilterDirectory(failure, dir);
 
-                System.IO.IOException e = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), () => SegmentInfos.ReadCommit(failingDir, SegmentInfos.GetLastCommitSegmentsFileName(failingDir), 0));
+                IOException e = ExpectThrows<IOException>(typeof(IOException), () => SegmentInfos.ReadCommit(failingDir, SegmentInfos.GetLastCommitSegmentsFileName(failingDir), 0));
                 AssertFalse(failure + ": " + e, e is CorruptIndexException);
                 AssertTrue(failure + ": " + e, e.GetMessage().StartsWith("simulated I/O failure"));
 
@@ -359,7 +359,7 @@ public class TestCheckIndex : BaseTestCheckIndex
         }
     }
 
-    private sealed class AnonymousFilterDirectory(string failure, Lucene.Store.Directory dir) : FilterDirectory(dir)
+    private sealed class AnonymousFilterDirectory(string failure, Directory dir) : FilterDirectory(dir)
     {
         public override IndexInput OpenInput(string name, IOContext context)
         {
@@ -370,7 +370,7 @@ public class TestCheckIndex : BaseTestCheckIndex
 
             if (failure.Equals("fail-open"))
             {
-                throw new System.IO.IOException("simulated I/O failure opening " + name);
+                throw new IOException("simulated I/O failure opening " + name);
             }
 
             IndexInput @in = base.OpenInput(name, context);
@@ -381,12 +381,12 @@ public class TestCheckIndex : BaseTestCheckIndex
         {
             public override byte ReadByte()
             {
-                throw new System.IO.IOException("simulated I/O failure reading " + name);
+                throw new IOException("simulated I/O failure reading " + name);
             }
 
             public override void ReadBytes(byte[] b, int offset, int len)
             {
-                throw new System.IO.IOException("simulated I/O failure reading " + name);
+                throw new IOException("simulated I/O failure reading " + name);
             }
         }
     }
@@ -394,7 +394,7 @@ public class TestCheckIndex : BaseTestCheckIndex
     /// <summary>
     /// Rewrites {@code name} keeping only its first 70% of bytes.
     /// </summary>
-    private static void Truncate(Lucene.Store.Directory dir, string name)
+    private static void Truncate(Directory dir, string name)
     {
         byte[] bytes;
         using (IndexInput @in = dir.OpenInput(name, IOContext.READONCE))
@@ -404,7 +404,7 @@ public class TestCheckIndex : BaseTestCheckIndex
         }
 
         dir.DeleteFile(name);
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
         {
             @out.WriteBytes(bytes, bytes.Length);
         }

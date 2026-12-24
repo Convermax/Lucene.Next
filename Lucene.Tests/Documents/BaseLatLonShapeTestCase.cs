@@ -11,27 +11,27 @@ namespace Lucene.Documents;
 
 public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
 {
-    protected override Query NewRectQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, double minLon, double maxLon, double minLat, double maxLat)
+    protected override Query NewRectQuery(string field, ShapeField.QueryRelation queryRelation, double minLon, double maxLon, double minLat, double maxLat)
     {
         return LatLonShape.NewBoxQuery(field, queryRelation, minLat, maxLat, minLon, maxLon);
     }
 
-    protected override Query NewLineQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params object[] lines)
+    protected override Query NewLineQuery(string field, ShapeField.QueryRelation queryRelation, params object[] lines)
     {
         return LatLonShape.NewLineQuery(field, queryRelation, Arrays.Stream(lines.Cast<Line>()).ToArray());
     }
 
-    protected override Query NewPolygonQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params object[] polygons)
+    protected override Query NewPolygonQuery(string field, ShapeField.QueryRelation queryRelation, params object[] polygons)
     {
         return LatLonShape.NewPolygonQuery(field, queryRelation, Arrays.Stream(polygons.Cast<Polygon>()).ToArray());
     }
 
-    protected override Query NewPointsQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params object[] points)
+    protected override Query NewPointsQuery(string field, ShapeField.QueryRelation queryRelation, params object[] points)
     {
         return LatLonShape.NewPointQuery(field, queryRelation, Arrays.Stream(points.Cast<double[]>()).ToArray());
     }
 
-    protected override Query NewDistanceQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, object circle)
+    protected override Query NewDistanceQuery(string field, ShapeField.QueryRelation queryRelation, object circle)
     {
         return LatLonShape.NewDistanceQuery(field, queryRelation, (Circle)(circle));
     }
@@ -39,7 +39,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
     public virtual void TestBoundingBoxQueriesEquivalence()
     {
         int numShapes = AtLeast(20);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < numShapes; i++)
         {
@@ -82,7 +82,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
     public virtual void TestBoxQueryEqualsAndHashcode()
     {
         Rectangle rectangle = GeoTestUtil.NextBox();
-        Lucene.Documents.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
+        ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
         string fieldName = "foo";
         Query q1 = NewRectQuery(fieldName, queryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
         Query q2 = NewRectQuery(fieldName, queryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
@@ -91,7 +91,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
         Query q3 = NewRectQuery("bar", queryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
         QueryUtils.CheckUnequal(q1, q3);
         // different query relation
-        Lucene.Documents.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
+        ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
         Query q4 = NewRectQuery(fieldName, newQueryRelation, rectangle.minLon, rectangle.maxLon, rectangle.minLat, rectangle.maxLat);
         if (queryRelation == newQueryRelation)
         {
@@ -118,7 +118,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
     public virtual void TestLineQueryEqualsAndHashcode()
     {
         Line line = NextLine();
-        Lucene.Documents.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), POINT_LINE_RELATIONS);
+        ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), POINT_LINE_RELATIONS);
         string fieldName = "foo";
         Query q1 = NewLineQuery(fieldName, queryRelation, line);
         Query q2 = NewLineQuery(fieldName, queryRelation, line);
@@ -127,7 +127,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
         Query q3 = NewLineQuery("bar", queryRelation, line);
         QueryUtils.CheckUnequal(q1, q3);
         // different query relation
-        Lucene.Documents.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), POINT_LINE_RELATIONS);
+        ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), POINT_LINE_RELATIONS);
         Query q4 = NewLineQuery(fieldName, newQueryRelation, line);
         if (queryRelation == newQueryRelation)
         {
@@ -154,7 +154,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
     public virtual void TestPolygonQueryEqualsAndHashcode()
     {
         Polygon polygon = GeoTestUtil.NextPolygon();
-        Lucene.Documents.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
+        ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
         string fieldName = "foo";
         Query q1 = NewPolygonQuery(fieldName, queryRelation, polygon);
         Query q2 = NewPolygonQuery(fieldName, queryRelation, polygon);
@@ -163,7 +163,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
         Query q3 = NewPolygonQuery("bar", queryRelation, polygon);
         QueryUtils.CheckUnequal(q1, q3);
         // different query relation
-        Lucene.Documents.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
+        ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), Enum.GetValues<QueryRelation>());
         Query q4 = NewPolygonQuery(fieldName, newQueryRelation, polygon);
         if (queryRelation == newQueryRelation)
         {

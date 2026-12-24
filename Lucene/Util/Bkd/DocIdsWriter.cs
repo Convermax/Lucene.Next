@@ -1,3 +1,4 @@
+using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
 
@@ -38,7 +39,7 @@ internal sealed class DocIdsWriter
         this.version = version;
     }
 
-    internal void WriteDocIds(int[] docIds, int start, int count, Lucene.Store.DataOutput @out)
+    internal void WriteDocIds(int[] docIds, int start, int count, DataOutput @out)
     {
         // docs can be sorted either when all docs in a block have the same value
         // or when a segment is sorted
@@ -190,7 +191,7 @@ internal sealed class DocIdsWriter
         }
     }
 
-    private static void WriteScalarInts24(int[] docIds, int start, int count, Lucene.Store.DataOutput @out)
+    private static void WriteScalarInts24(int[] docIds, int start, int count, DataOutput @out)
     {
         int i;
         for (i = 0; i < count - 7; i += 8)
@@ -218,7 +219,7 @@ internal sealed class DocIdsWriter
         }
     }
 
-    private static void WriteIdsAsBitSet(int[] docIds, int start, int count, Lucene.Store.DataOutput @out)
+    private static void WriteIdsAsBitSet(int[] docIds, int start, int count, DataOutput @out)
     {
         int min = docIds[start];
         int max = docIds[start + count - 1];
@@ -294,7 +295,7 @@ internal sealed class DocIdsWriter
                 ReadLegacyDeltaVInts(@in, count, docIDs);
                 break;
             default:
-                throw new System.IO.IOException("Unsupported number of bits per value: " + bpv);
+                throw new IOException("Unsupported number of bits per value: " + bpv);
                 break;
         }
     }
@@ -503,7 +504,7 @@ internal sealed class DocIdsWriter
     /// Read {@code count} integers and feed the result directly to {@link
     /// IntersectVisitor#visit(int)}.
     /// </summary>
-    internal void ReadInts(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor, int[] buffer)
+    internal void ReadInts(IndexInput @in, int count, PointValues.IntersectVisitor visitor, int[] buffer)
     {
         int bpv = @in.ReadByte();
         switch (bpv)
@@ -538,24 +539,24 @@ internal sealed class DocIdsWriter
                 ReadLegacyDeltaVInts(@in, count, visitor);
                 break;
             default:
-                throw new System.IO.IOException("Unsupported number of bits per value: " + bpv);
+                throw new IOException("Unsupported number of bits per value: " + bpv);
                 break;
         }
     }
 
-    private void ReadBitSet(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
+    private void ReadBitSet(IndexInput @in, int count, PointValues.IntersectVisitor visitor)
     {
         DocIdSetIterator bitSetIterator = ReadBitSetIterator(@in, count);
         visitor.Visit(bitSetIterator);
     }
 
-    private static void ReadContinuousIds(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
+    private static void ReadContinuousIds(IndexInput @in, int count, PointValues.IntersectVisitor visitor)
     {
         int start = @in.ReadVInt();
         visitor.Visit(DocIdSetIterator.Range(start, start + count));
     }
 
-    private static void ReadLegacyDeltaVInts(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
+    private static void ReadLegacyDeltaVInts(IndexInput @in, int count, PointValues.IntersectVisitor visitor)
     {
         int doc = 0;
         for (int i = 0; i < count; i++)
@@ -565,7 +566,7 @@ internal sealed class DocIdsWriter
         }
     }
 
-    private void ReadDelta16(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
+    private void ReadDelta16(IndexInput @in, int count, PointValues.IntersectVisitor visitor)
     {
         ReadDelta16(@in, count, scratch);
         scratchIntsRef.ints = scratch;
@@ -573,7 +574,7 @@ internal sealed class DocIdsWriter
         visitor.Visit(scratchIntsRef);
     }
 
-    private void ReadInts21(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor, int[] buffer)
+    private void ReadInts21(IndexInput @in, int count, PointValues.IntersectVisitor visitor, int[] buffer)
     {
         ReadInts21(@in, count, buffer);
         scratchIntsRef.ints = buffer;
@@ -581,7 +582,7 @@ internal sealed class DocIdsWriter
         visitor.Visit(scratchIntsRef);
     }
 
-    private void ReadInts24(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor, int[] buffer)
+    private void ReadInts24(IndexInput @in, int count, PointValues.IntersectVisitor visitor, int[] buffer)
     {
         ReadInts24(@in, count, buffer);
         scratchIntsRef.ints = buffer;
@@ -589,7 +590,7 @@ internal sealed class DocIdsWriter
         visitor.Visit(scratchIntsRef);
     }
 
-    private void ReadScalarInts24(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
+    private void ReadScalarInts24(IndexInput @in, int count, PointValues.IntersectVisitor visitor)
     {
         ReadScalarInts24(@in, count, scratch);
         scratchIntsRef.ints = scratch;
@@ -597,7 +598,7 @@ internal sealed class DocIdsWriter
         visitor.Visit(scratchIntsRef);
     }
 
-    private void ReadInts32(IndexInput @in, int count, Lucene.Index.PointValues.IntersectVisitor visitor)
+    private void ReadInts32(IndexInput @in, int count, PointValues.IntersectVisitor visitor)
     {
         @in.ReadInts(scratch, 0, count);
         scratchIntsRef.ints = scratch;

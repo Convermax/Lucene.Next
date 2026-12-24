@@ -23,7 +23,7 @@ public class TestGraphTokenFilter : BaseTokenStreamTestCase
         GraphTokenFilter graph = new TestFilter(tok);
         CharTermAttribute termAtt = graph.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         PositionIncrementAttribute posIncAtt = graph.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        tok.SetReader(new System.IO.StringReader("a b/c d e/f:3 g/h i j k"));
+        tok.SetReader(new StringReader("a b/c d e/f:3 g/h i j k"));
         tok.Reset();
         AssertFalse(graph.IncrementGraph());
         AssertEquals(0, graph.CachedTokenCount());

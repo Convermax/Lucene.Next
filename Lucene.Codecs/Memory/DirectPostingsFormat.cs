@@ -241,7 +241,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             BytesRef term;
             PostingsEnum postingsEnum = null;
             PostingsEnum docsAndPositionsEnum = null;
-            Lucene.Index.TermsEnum termsEnum = termsIn.GetEnumerator();
+            TermsEnum termsEnum = termsIn.GetEnumerator();
             int termOffset = 0;
             IntArrayWriter scratch = new IntArrayWriter();
             // Used for payloads, if any:
@@ -613,12 +613,12 @@ public sealed class DirectPostingsFormat : PostingsFormat
             }
         }
 
-        public override Lucene.Index.TermsEnum GetEnumerator()
+        public override TermsEnum GetEnumerator()
         {
             return new DirectTermsEnum(this);
         }
 
-        public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+        public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
         {
             if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
             {
@@ -737,7 +737,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 return -(low + 1);
             }
 
-            public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+            public override TermsEnum.SeekStatus SeekCeil(BytesRef term)
             {
                 // TODO: we should use the skip pointers; should be
                 // faster than bin search; we should also hold
@@ -1601,7 +1601,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 return new SlowImpactsEnum(Postings(null, flags));
             }
 
-            public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+            public override TermsEnum.SeekStatus SeekCeil(BytesRef term)
             {
                 throw new NotSupportedException();
             }

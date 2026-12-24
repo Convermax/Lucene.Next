@@ -139,7 +139,7 @@ public class FilterFileSystem : FileSystem
         return @delegate.SupportedFileAttributeViews();
     }
 
-    public override System.IO.FileSystemInfo GetPath(string first, params string[] more)
+    public override FileSystemInfo GetPath(string first, params string[] more)
     {
         return parent.WrapPath(@delegate.GetPath(first, more));
     }

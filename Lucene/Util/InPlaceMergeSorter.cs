@@ -1,6 +1,6 @@
 namespace Lucene.Util;
 
-public abstract class InPlaceMergeSorter : Lucene.Util.Sorter
+public abstract class InPlaceMergeSorter : Sorter
 {
     /// <summary>
     /// Create a new {@link InPlaceMergeSorter}

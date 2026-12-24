@@ -1,3 +1,4 @@
+using System.Collections;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Tests.Util.Fst;
@@ -150,17 +151,17 @@ public class TestFSTsMisc : LuceneTestCase
 
     private sealed class AnonymousFSTTester : FSTTester<object>
     {
-        public AnonymousFSTTester(Random random, Lucene.Store.Directory dir, int inputMode, IList<InputOutput<object>> pairs, Outputs<object> outputs) : base(random, dir, inputMode, pairs, outputs)
+        public AnonymousFSTTester(Random random, Directory dir, int inputMode, IList<InputOutput<object>> pairs, Outputs<object> outputs) : base(random, dir, inputMode, pairs, outputs)
         {
         }
 
         protected override bool OutputsEqual(object output1, object output2)
         {
-            if (output1 is TwoLongs t1 && output2 is System.Collections.IList list2)
+            if (output1 is TwoLongs t1 && output2 is IList list2)
             {
                 return list2.Count == 2 && object.Equals(t1.first, list2[0]) && object.Equals(t1.second, list2[1]);
             }
-            else if (output2 is TwoLongs t2 && output1 is System.Collections.IList list1)
+            else if (output2 is TwoLongs t2 && output1 is IList list1)
             {
                 return list1.Count == 2 && object.Equals(t2.first, list1[0]) && object.Equals(t2.second, list1[1]);
             }

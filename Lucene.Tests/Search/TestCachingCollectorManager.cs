@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
@@ -7,11 +8,11 @@ public class TestCachingCollectorManager : LuceneTestCase
 {
     public virtual void TestCacheOverflow()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < AtLeast(10); i++)
         {
-            iw.AddDocument(new Lucene.Documents.Document());
+            iw.AddDocument(new Document());
         }
 
         IndexSearcher searcher = NewSearcher(iw.GetReader());
@@ -37,11 +38,11 @@ public class TestCachingCollectorManager : LuceneTestCase
 
     public virtual void TestBasic()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 10; i++)
         {
-            iw.AddDocument(new Lucene.Documents.Document());
+            iw.AddDocument(new Document());
         }
 
         IndexSearcher searcher = NewSearcher(iw.GetReader());

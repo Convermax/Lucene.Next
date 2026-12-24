@@ -5,7 +5,7 @@ using Lucene.Search;
 
 namespace Lucene.Documents;
 
-public abstract class ShapeDocValuesField : Lucene.Documents.Field
+public abstract class ShapeDocValuesField : Field
 {
     /// <summary>
     /// the binary doc value format for this field
@@ -71,7 +71,7 @@ public abstract class ShapeDocValuesField : Lucene.Documents.Field
     /// <summary>
     /// Creates a geometry query for shape docvalues
     /// </summary>
-    public static Query NewGeometryQuery(string field, Lucene.Documents.ShapeField.QueryRelation relation, params object[] geometries)
+    public static Query NewGeometryQuery(string field, ShapeField.QueryRelation relation, params object[] geometries)
     {
         // TODO add general geometry query
         throw new InvalidOperationException("geometry queries not yet supported on shape doc values for field [" + field + "]");
@@ -89,7 +89,7 @@ public abstract class ShapeDocValuesField : Lucene.Documents.Field
     /// Retrieves the highest dimensional type (POINT, LINE, TRIANGLE) for computing the geometry(s)
     /// centroid
     /// </summary>
-    public virtual Lucene.Documents.ShapeField.DecodedTriangle.TYPE GetHighestDimensionType()
+    public virtual ShapeField.DecodedTriangle.TYPE GetHighestDimensionType()
     {
         return shapeDocValues.GetHighestDimension();
     }

@@ -9,7 +9,7 @@ public class TestHyphenationCompoundWordTokenFilterFactory : BaseTokenStreamFact
     /// </summary>
     public virtual void TestHyphenationWithDictionary()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("min veninde som er lidt af en læsehest");
+        TextReader reader = new StringReader("min veninde som er lidt af en læsehest");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("HyphenationCompoundWord", "hyphenator", "da_UTF8.xml", "dictionary", "da_compoundDictionary.txt").Create(stream);
@@ -22,7 +22,7 @@ public class TestHyphenationCompoundWordTokenFilterFactory : BaseTokenStreamFact
     /// </summary>
     public virtual void TestLucene8183()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("basketballkurv");
+        TextReader reader = new StringReader("basketballkurv");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("HyphenationCompoundWord", "hyphenator", "da_UTF8.xml", "dictionary", "compoundDictionary_lucene8183.txt", "onlyLongestMatch", "false", "noSubMatches", "true", "noOverlappingMatches", "false").Create(stream);
@@ -36,7 +36,7 @@ public class TestHyphenationCompoundWordTokenFilterFactory : BaseTokenStreamFact
     /// </summary>
     public virtual void TestHyphenationOnly()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("basketballkurv");
+        TextReader reader = new StringReader("basketballkurv");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("HyphenationCompoundWord", "hyphenator", "da_UTF8.xml", "minSubwordSize", "2", "maxSubwordSize", "4").Create(stream);

@@ -98,7 +98,7 @@ public class SynonymFilterFactory : TokenFilterFactory, ResourceLoaderAware
         }
         catch (ParseException e)
         {
-            throw new System.IO.IOException("Error parsing synonyms file:", e);
+            throw new IOException("Error parsing synonyms file:", e);
         }
     }
 
@@ -141,7 +141,7 @@ public class SynonymFilterFactory : TokenFilterFactory, ResourceLoaderAware
         foreach (string file in files)
         {
             //decoder.Reset();
-            using (System.IO.TextReader isr = new System.IO.StreamReader(loader.OpenResource(file), decoder))
+            using (TextReader isr = new StreamReader(loader.OpenResource(file), decoder))
             {
                 parser.Parse(isr);
             }

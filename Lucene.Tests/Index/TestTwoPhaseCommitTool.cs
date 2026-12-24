@@ -28,7 +28,7 @@ public class TestTwoPhaseCommitTool : LuceneTestCase
             AssertFalse("commit should not have been called before all prepareCommit were", commitCalled);
             if (failOnPrepare)
             {
-                throw new System.IO.IOException("failOnPrepare");
+                throw new IOException("failOnPrepare");
             }
 
             return 1;

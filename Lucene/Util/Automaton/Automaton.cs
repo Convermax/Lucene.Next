@@ -188,7 +188,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// Copies over all states/transitions from other. The states numbers are sequentially assigned
     /// (appended).
     /// </summary>
-    public virtual void Copy(Lucene.Util.Automaton.Automaton other)
+    public virtual void Copy(Automaton other)
     {
         // Bulk copy and then fixup the state pointers:
         int stateOffset = GetNumStates();
@@ -393,7 +393,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// <summary>
     /// Sorts transitions by dest, ascending, then min label ascending, then max label ascending
     /// </summary>
-    private readonly Lucene.Util.Sorter destMinMaxSorter;
+    private readonly Sorter destMinMaxSorter;
     private sealed class AnonymousInPlaceMergeSorter : InPlaceMergeSorter
     {
         int[] transitions;
@@ -483,7 +483,7 @@ public class Automaton : Accountable, TransitionAccessor
     /// <summary>
     /// Sorts transitions by min label, ascending, then max label ascending, then dest ascending
     /// </summary>
-    private readonly Lucene.Util.Sorter minMaxDestSorter;
+    private readonly Sorter minMaxDestSorter;
     private sealed class AnonymousInPlaceMergeSorter1 : InPlaceMergeSorter
     {
         int[] transitions;
@@ -899,7 +899,7 @@ public class Automaton : Accountable, TransitionAccessor
             return true;
         if (obj == null || GetType() != obj.GetType())
             return false;
-        Lucene.Util.Automaton.Automaton other = (Lucene.Util.Automaton.Automaton)(obj);
+        Automaton other = (Automaton)(obj);
         return nextState == other.nextState && nextTransition == other.nextTransition && deterministic == other.deterministic && isAccept.Equals(other.isAccept) && Arrays.Equals(states, 0, nextState, other.states, 0, other.nextState) && Arrays.Equals(transitions, 0, nextTransition, other.transitions, 0, other.nextTransition);
     }
 
@@ -982,7 +982,7 @@ public class Automaton : Accountable, TransitionAccessor
         /// Sorts transitions first then min label ascending, then max label ascending, then dest
         /// ascending
         /// </summary>
-        private readonly Lucene.Util.Sorter sorter;
+        private readonly Sorter sorter;
         private sealed class AnonymousInPlaceMergeSorter2 : InPlaceMergeSorter
         {
             int[] transitions;
@@ -1090,12 +1090,12 @@ public class Automaton : Accountable, TransitionAccessor
         /// <summary>
         /// Compiles all added states and transitions into a new {@code Automaton} and returns it.
         /// </summary>
-        public virtual Lucene.Util.Automaton.Automaton Finish()
+        public virtual Automaton Finish()
         {
             // Create automaton with the correct size.
             int numStates = nextState;
             int numTransitions = nextTransition / 4;
-            Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton(numStates, numTransitions);
+            Automaton a = new Automaton(numStates, numTransitions);
             // Create all states.
             for (int state = 0; state < numStates; state++)
             {
@@ -1150,7 +1150,7 @@ public class Automaton : Accountable, TransitionAccessor
         /// <summary>
         /// Copies over all states/transitions from other.
         /// </summary>
-        public virtual void Copy(Lucene.Util.Automaton.Automaton other)
+        public virtual void Copy(Automaton other)
         {
             int offset = GetNumStates();
             int otherNumStates = other.GetNumStates();
@@ -1172,7 +1172,7 @@ public class Automaton : Accountable, TransitionAccessor
         /// <summary>
         /// Copies over all states from other.
         /// </summary>
-        public virtual void CopyStates(Lucene.Util.Automaton.Automaton other)
+        public virtual void CopyStates(Automaton other)
         {
             int otherNumStates = other.GetNumStates();
             for (int s = 0; s < otherNumStates; s++)

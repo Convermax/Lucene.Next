@@ -1,3 +1,4 @@
+using System.Collections;
 using Lucene.Analysis;
 using Lucene.Documents;
 using Lucene.Search;
@@ -19,7 +20,7 @@ public class TestIndexableField : LuceneTestCase
 
             public bool IsTokenized => true;
 
-            public bool StoreTermVectors => IndexOptions != Index.IndexOptions.NONE && this.pclass.counter % 2 == 1 && this.pclass.counter % 10 != 9;
+            public bool StoreTermVectors => IndexOptions != IndexOptions.NONE && this.pclass.counter % 2 == 1 && this.pclass.counter % 10 != 9;
 
             public bool StoreTermVectorOffsets()
             {
@@ -35,7 +36,7 @@ public class TestIndexableField : LuceneTestCase
 
             public bool OmitNorms => false;
 
-            public IndexOptions IndexOptions => this.pclass.counter % 10 == 3 ? Index.IndexOptions.NONE : Index.IndexOptions.DOCS_AND_FREQS_AND_POSITIONS;
+            public IndexOptions IndexOptions => this.pclass.counter % 10 == 3 ? IndexOptions.NONE : IndexOptions.DOCS_AND_FREQS_AND_POSITIONS;
 
             public DocValuesType DocValuesType()
             {
@@ -131,11 +132,11 @@ public class TestIndexableField : LuceneTestCase
             }
         }
 
-        public virtual System.IO.TextReader ReaderValue()
+        public virtual TextReader ReaderValue()
         {
             if (counter % 10 == 7)
             {
-                return new System.IO.StringReader("text " + counter);
+                return new StringReader("text " + counter);
             }
             else
             {
@@ -155,7 +156,7 @@ public class TestIndexableField : LuceneTestCase
 
         public virtual TokenStream TokenStream(Analyzer analyzer, TokenStream previous)
         {
-            return ReaderValue() != null ? analyzer.TokenStream(Name(), ReaderValue()) : analyzer.TokenStream(Name(), new System.IO.StringReader(StringValue()));
+            return ReaderValue() != null ? analyzer.TokenStream(Name(), ReaderValue()) : analyzer.TokenStream(Name(), new StringReader(StringValue()));
         }
 
         public virtual StoredValue StoredValue()
@@ -184,7 +185,7 @@ public class TestIndexableField : LuceneTestCase
     // Document nor Field class
     public virtual void TestArbitraryFields()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int NUM_DOCS = AtLeast(27);
         if (VERBOSE)
@@ -226,7 +227,7 @@ public class TestIndexableField : LuceneTestCase
             TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
             AssertEquals(1, hits.totalHits.value);
             int docID = hits.scoreDocs[0].doc;
-            Lucene.Documents.Document doc = storedFields.Document(docID);
+            Document doc = storedFields.Document(docID);
             int endCounter = counter + fieldsPerDoc[id];
             while (counter < endCounter)
             {
@@ -276,7 +277,7 @@ public class TestIndexableField : LuceneTestCase
                     {
                         Terms tfv = termVectors[docID].Terms(name);
                         AssertNotNull(tfv);
-                        Lucene.Index.TermsEnum termsEnum = tfv.GetEnumerator();
+                        TermsEnum termsEnum = tfv.GetEnumerator();
                         AssertEquals(NewBytesRef("" + counter), termsEnum.Next());
                         AssertEquals(1, termsEnum.TotalTermFreq());
                         PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.ALL);
@@ -335,7 +336,7 @@ public class TestIndexableField : LuceneTestCase
         }
 
         public IndexableField Current => current;
-        object System.Collections.IEnumerator.Current => current;
+        object IEnumerator.Current => current;
 
         public bool MoveNext()
         {
@@ -375,7 +376,7 @@ public class TestIndexableField : LuceneTestCase
             return new AnonymousIEnumerator(fieldCount, finalDocCount, finalBaseCount);
         }
 
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     }
 
     private class CustomField : IndexableField
@@ -390,7 +391,7 @@ public class TestIndexableField : LuceneTestCase
             return "foobar";
         }
 
-        public virtual System.IO.TextReader ReaderValue()
+        public virtual TextReader ReaderValue()
         {
             return null;
         }
@@ -432,7 +433,7 @@ public class TestIndexableField : LuceneTestCase
     // LUCENE-5611
     public virtual void TestNotIndexedTermVectors()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(Collections.SingletonList(new CustomField()))));
         w.Dispose();

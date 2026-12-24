@@ -16,12 +16,12 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
 
     public virtual void TestFileLengthOrdering()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Setup the test segment
         string segment = "_123";
         // internal buffer size used by the stream
         int chunk = 1024;
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, segment);
+        SegmentInfo si = NewSegmentInfo(dir, segment);
         byte[] segId = si.GetId();
         IList<string> orderedFiles = new List<string>();
         int randomFileSize = Random().NextInt(0, chunk);
@@ -40,7 +40,7 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
         // entries file should contain files ordered by their size
         string entriesFileName = IndexFileNames.SegmentFileName(si.name, "", Lucene90CompoundFormat.ENTRIES_EXTENSION);
-        using (Lucene.Store.ChecksumIndexInput entriesStream = dir.OpenChecksumInput(entriesFileName))
+        using (ChecksumIndexInput entriesStream = dir.OpenChecksumInput(entriesFileName))
         {
             Exception priorE = null;
             try
@@ -82,12 +82,12 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
         IOContext normal = IOContext.DEFAULT;
         foreach (IList<IOContext> order in ListUtils.Of(ListUtils.Of(RANDOM, normal, SEQUENTIAL), ListUtils.Of(SEQUENTIAL, normal, RANDOM), ListUtils.Of(normal, RANDOM, SEQUENTIAL)))
         {
-            using (Lucene.Store.Directory @base = NewDirectory())
+            using (Directory @base = NewDirectory())
             {
-                Lucene.Index.SegmentInfo si = WriteCompound(@base);
+                SegmentInfo si = WriteCompound(@base);
                 DataOpens dir = new DataOpens(@base);
                 int mappings = order.GetFirst() == normal ? 1 : 2;
-                using (Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
+                using (Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
                 {
                     foreach (string file in ListUtils.Of("_123.0", "_123.1"))
                     {
@@ -127,11 +127,11 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
     /// </summary>
     public virtual void TestNoSecondMappingWhenNotNeeded()
     {
-        using (Lucene.Store.Directory @base = NewDirectory())
+        using (Directory @base = NewDirectory())
         {
-            Lucene.Index.SegmentInfo si = WriteCompound(@base);
+            SegmentInfo si = WriteCompound(@base);
             DataOpens dir = new DataOpens(@base, false);
-            using (Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
+            using (Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
             using (IndexInput search = cfs.OpenInput("_123.0", RANDOM))
             using (IndexInput sequential = cfs.OpenInput("_123.0", SEQUENTIAL))
             {
@@ -151,11 +151,11 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
 
     public virtual void TestFallBackToTheReaderMappingWhenTheFileIsGone()
     {
-        using (Lucene.Store.Directory @base = NewDirectory())
+        using (Directory @base = NewDirectory())
         {
-            Lucene.Index.SegmentInfo si = WriteCompound(@base);
+            SegmentInfo si = WriteCompound(@base);
             DataOpens dir = new DataOpens(@base);
-            using (Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
+            using (Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
             {
                 string file = "_123.0";
                 using (IndexInput search = cfs.OpenInput(file, RANDOM))
@@ -189,8 +189,8 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
         {
             dir.SetReadAdvice(MMapDirectory.ADVISE_BY_CONTEXT);
             // larger than a page, so that inner files get advised
-            Lucene.Index.SegmentInfo si = WriteCompound(dir, 1 << 17);
-            using (Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
+            SegmentInfo si = WriteCompound(dir, 1 << 17);
+            using (Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
             using (IndexInput search = cfs.OpenInput("_123.0", RANDOM))
             using (IndexInput otherSearch = cfs.OpenInput("_123.0", RANDOM))
             using (IndexInput sequential = cfs.OpenInput("_123.0", SEQUENTIAL))
@@ -212,11 +212,11 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
 
     public virtual void TestNoOpenOnceClosed()
     {
-        using (Lucene.Store.Directory @base = NewDirectory())
+        using (Directory @base = NewDirectory())
         {
-            Lucene.Index.SegmentInfo si = WriteCompound(@base);
+            SegmentInfo si = WriteCompound(@base);
             DataOpens dir = new DataOpens(@base);
-            Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+            Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
             cfs.Dispose();
             ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => cfs.OpenInput("_123.0", SEQUENTIAL));
             AssertEquals(1, dir.opens.Count);
@@ -226,15 +226,15 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
 
     public virtual void TestAFailedOpenKeepsNothingOpen()
     {
-        using (Lucene.Store.Directory @base = NewDirectory())
+        using (Directory @base = NewDirectory())
         {
-            Lucene.Index.SegmentInfo si = WriteCompound(@base);
+            SegmentInfo si = WriteCompound(@base);
             DataOpens dir = new DataOpens(@base);
-            using (Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
+            using (Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
             using (IndexInput search = cfs.OpenInput("_123.0", RANDOM))
             {
                 dir.failNextOpen = true;
-                ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), () => cfs.OpenInput("_123.0", SEQUENTIAL));
+                ExpectThrows<IOException>(typeof(IOException), () => cfs.OpenInput("_123.0", SEQUENTIAL));
                 AssertEquals(1, dir.opens.Count);
                 using (IndexInput sequential = cfs.OpenInput("_123.0", SEQUENTIAL))
                 using (IndexInput expected = @base.OpenInput("_123.0", IOContext.DEFAULT))
@@ -255,11 +255,11 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
 
     public virtual void TestConcurrentOpensMapOnce()
     {
-        using (Lucene.Store.Directory @base = NewDirectory())
+        using (Directory @base = NewDirectory())
         {
-            Lucene.Index.SegmentInfo si = WriteCompound(@base);
+            SegmentInfo si = WriteCompound(@base);
             DataOpens dir = new DataOpens(@base);
-            using (Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
+            using (Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
             using (IndexInput first = cfs.OpenInput("_123.0", RANDOM))
             using (IndexInput second = cfs.OpenInput("_123.1", RANDOM))
             {
@@ -310,14 +310,14 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
     private static readonly IOContext RANDOM = IOContext.DEFAULT.WithHints(DataAccessHint.RANDOM);
     private static readonly IOContext SEQUENTIAL = IOContext.DEFAULT.WithHints(DataAccessHint.SEQUENTIAL);
 
-    private static Lucene.Index.SegmentInfo WriteCompound(Lucene.Store.Directory dir)
+    private static SegmentInfo WriteCompound(Directory dir)
     {
         return WriteCompound(dir, Random().NextInt(1, 4096));
     }
 
-    private static Lucene.Index.SegmentInfo WriteCompound(Lucene.Store.Directory dir, int length)
+    private static SegmentInfo WriteCompound(Directory dir, int length)
     {
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
         IList<string> files = new List<string>();
         for (int i = 0; i < 2; i++)
         {
@@ -345,11 +345,11 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
         internal volatile bool gone;
         internal volatile bool failNextOpen;
 
-        internal DataOpens(Lucene.Store.Directory @in) : this(@in, true)
+        internal DataOpens(Directory @in) : this(@in, true)
         {
         }
 
-        internal DataOpens(Lucene.Store.Directory @in, bool advises) : base(@in)
+        internal DataOpens(Directory @in, bool advises) : base(@in)
         {
             this.advises = advises;
         }
@@ -369,7 +369,7 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
             if (failNextOpen)
             {
                 failNextOpen = false;
-                throw new System.IO.IOException("simulated failure opening " + name);
+                throw new IOException("simulated failure opening " + name);
             }
 
             opens.Add(context);
@@ -445,13 +445,13 @@ public class TestLucene90CompoundFormat : BaseCompoundFormatTestCase
     /// </summary>
     public virtual void TestClosingAnInputKeepsTheOthers()
     {
-        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir(), FSLockFactory.GetDefault(), 1 << 10))
+        using (Directory dir = new MMapDirectory(CreateTempDir(), FSLockFactory.GetDefault(), 1 << 10))
         {
-            Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+            SegmentInfo si = NewSegmentInfo(dir, "_123");
             CreateSequenceFile(dir, "_123.d1", (byte)0, 10_000, si.GetId(), "suffix");
             si.SetFiles(ListUtils.Of("_123.d1"));
             si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
-            using (Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
+            using (Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si))
             using (IndexInput expected = dir.OpenInput("_123.d1", IOContext.DEFAULT))
             {
                 IOContext context = IOContext.DEFAULT.WithHints(DataAccessHint.RANDOM);

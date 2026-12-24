@@ -33,12 +33,12 @@ public class UniformSplitTerms : Terms
         this.dictionaryBrowserSupplier = dictionaryBrowserSupplier;
     }
 
-    public override Lucene.Index.TermsEnum GetEnumerator()
+    public override TermsEnum GetEnumerator()
     {
         return new BlockReader(dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder);
     }
 
-    public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+    public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
         CheckIntersectAutomatonType(compiled);
         return new IntersectBlockReader(compiled, startTerm, dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder);

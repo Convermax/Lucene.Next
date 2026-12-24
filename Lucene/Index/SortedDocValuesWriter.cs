@@ -27,7 +27,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         this.fieldInfo = fieldInfo;
         this.iwBytesUsed = iwBytesUsed;
         this.scratch = scratch;
-        hash = new BytesRefHash(pool, BytesRefHash.DEFAULT_CAPACITY, new Lucene.Util.BytesRefHash.DirectBytesStartArray(BytesRefHash.DEFAULT_CAPACITY, iwBytesUsed));
+        hash = new BytesRefHash(pool, BytesRefHash.DEFAULT_CAPACITY, new BytesRefHash.DirectBytesStartArray(BytesRefHash.DEFAULT_CAPACITY, iwBytesUsed));
         pending = PackedLongValues.DeltaPackedBuilder(PackedInts.COMPACT);
         docsWithField = new DocsWithFieldSet();
         bytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed();
@@ -210,7 +210,7 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         return new BufferedSortedDocValues(hash, finalOrds, finalSortedValues, finalOrdMap, docsWithField.GetEnumerator());
     }
 
-    private static int[] SortDocValues(int maxDoc, Lucene.Index.Sorter.DocMap sortMap, SortedDocValues oldValues)
+    private static int[] SortDocValues(int maxDoc, Sorter.DocMap sortMap, SortedDocValues oldValues)
     {
         int[] ords = new int[maxDoc];
         Arrays.Fill(ords, -1);
@@ -224,13 +224,13 @@ internal class SortedDocValuesWriter : DocValuesWriter<SortedDocValues>
         return ords;
     }
 
-    public virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    public virtual void Flush(SegmentWriteState state, Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         Finish();
         dvConsumer.AddSortedField(fieldInfo, GetDocValuesProducer(fieldInfo, hash, finalOrds, finalSortedValues, finalOrdMap, docsWithField, sortMap));
     }
 
-    internal static DocValuesProducer GetDocValuesProducer(FieldInfo writerFieldInfo, BytesRefHash hash, PackedLongValues ords, int[] sortedValues, int[] ordMap, DocsWithFieldSet docsWithField, Lucene.Index.Sorter.DocMap sortMap)
+    internal static DocValuesProducer GetDocValuesProducer(FieldInfo writerFieldInfo, BytesRefHash hash, PackedLongValues ords, int[] sortedValues, int[] ordMap, DocsWithFieldSet docsWithField, Sorter.DocMap sortMap)
     {
         int[] sorted;
         if (sortMap != null)

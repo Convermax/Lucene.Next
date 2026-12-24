@@ -919,7 +919,7 @@ public class GeoTestUtil
         internal static readonly Loader LOADER = new Loader();
         internal virtual string ReadShape(string name)
         {
-            System.IO.Stream @is = GetType().GetResourceAsStream($"Lucene.TestFramework.Util.{name}");
+            Stream @is = GetType().GetResourceAsStream($"Lucene.TestFramework.Util.{name}");
             if (@is == null)
             {
                 throw new FileNotFoundException("classpath resource not found: " + name);
@@ -930,7 +930,7 @@ public class GeoTestUtil
                 @is = new GZIPInputStream(@is);
             }
 
-            System.IO.StreamReader reader = new System.IO.StreamReader(@is, Encoding.UTF8);
+            StreamReader reader = new StreamReader(@is, Encoding.UTF8);
             StringBuilder builder = new StringBuilder();
             reader.Lines().ForEach(((s) => builder.Append(s)));
             return builder.ToString();

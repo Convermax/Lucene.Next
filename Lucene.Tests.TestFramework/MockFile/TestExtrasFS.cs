@@ -2,12 +2,12 @@ namespace Lucene.Tests.MockFile;
 
 public class TestExtrasFS : MockFileSystemTestCase
 {
-    protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)
+    protected override FileSystemInfo Wrap(FileSystemInfo path)
     {
         return Wrap(path, Random().NextBoolean(), Random().NextBoolean());
     }
 
-    internal virtual System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path, bool active, bool createDirectory)
+    internal virtual FileSystemInfo Wrap(FileSystemInfo path, bool active, bool createDirectory)
     {
         ExtrasFS provider = new ExtrasFS(path.GetFileSystem(), active, createDirectory);
         return provider.WrapPath(path);
@@ -18,12 +18,12 @@ public class TestExtrasFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestExtraFile()
     {
-        System.IO.FileSystemInfo dir = Wrap(CreateTempDir(), true, false);
+        FileSystemInfo dir = Wrap(CreateTempDir(), true, false);
         Files.CreateDirectory(dir.Resolve("foobar"));
         IList<string> seen = new List<string>();
-        using (DirectoryStream<System.IO.FileSystemInfo> stream = Files.NewDirectoryStream(dir.Resolve("foobar")))
+        using (DirectoryStream<FileSystemInfo> stream = Files.NewDirectoryStream(dir.Resolve("foobar")))
         {
-            foreach (System.IO.FileSystemInfo path in stream)
+            foreach (FileSystemInfo path in stream)
             {
                 seen.Add(path.GetFileName().ToString());
             }
@@ -38,12 +38,12 @@ public class TestExtrasFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestExtraDirectory()
     {
-        System.IO.FileSystemInfo dir = Wrap(CreateTempDir(), true, true);
+        FileSystemInfo dir = Wrap(CreateTempDir(), true, true);
         Files.CreateDirectory(dir.Resolve("foobar"));
         IList<string> seen = new List<string>();
-        using (DirectoryStream<System.IO.FileSystemInfo> stream = Files.NewDirectoryStream(dir.Resolve("foobar")))
+        using (DirectoryStream<FileSystemInfo> stream = Files.NewDirectoryStream(dir.Resolve("foobar")))
         {
-            foreach (System.IO.FileSystemInfo path in stream)
+            foreach (FileSystemInfo path in stream)
             {
                 seen.Add(path.GetFileName().ToString());
             }
@@ -58,11 +58,11 @@ public class TestExtrasFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestNoExtras()
     {
-        System.IO.FileSystemInfo dir = Wrap(CreateTempDir(), false, false);
+        FileSystemInfo dir = Wrap(CreateTempDir(), false, false);
         Files.CreateDirectory(dir.Resolve("foobar"));
-        using (DirectoryStream<System.IO.FileSystemInfo> stream = Files.NewDirectoryStream(dir.Resolve("foobar")))
+        using (DirectoryStream<FileSystemInfo> stream = Files.NewDirectoryStream(dir.Resolve("foobar")))
         {
-            foreach (System.IO.FileSystemInfo path in stream)
+            foreach (FileSystemInfo path in stream)
             {
                 Fail("should not have found file: " + path);
             }

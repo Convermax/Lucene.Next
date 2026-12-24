@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 using Lucene.Util;
 using Lucene.Util.Bkd;
@@ -10,7 +11,7 @@ public class Lucene90PointsWriter : PointsWriter
     /// <summary>
     /// Outputs used to write the BKD tree data files.
     /// </summary>
-    protected readonly Lucene.Store.IndexOutput metaOut, indexOut, dataOut;
+    protected readonly IndexOutput metaOut, indexOut, dataOut;
     internal readonly SegmentWriteState writeState;
     internal readonly int maxPointsInLeafNode;
     internal readonly double maxMBSortInHeap;
@@ -94,7 +95,7 @@ public class Lucene90PointsWriter : PointsWriter
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         private BKDWriter writer;
 
@@ -113,7 +114,7 @@ public class Lucene90PointsWriter : PointsWriter
             writer.Add(packedValue, docID);
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }

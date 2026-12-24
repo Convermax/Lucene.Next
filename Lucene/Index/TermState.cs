@@ -32,7 +32,7 @@ public abstract class TermState : ICloneable
         return "TermState";
     }
 
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }

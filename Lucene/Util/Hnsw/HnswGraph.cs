@@ -57,7 +57,7 @@ public abstract class HnswGraph
     /// </summary>
     /// <param name = "level">level for which to get all nodes</param>
     /// <returns>an iterator over nodes where {@code nextInt} returns a next node on the level</returns>
-    public abstract Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level);
+    public abstract HnswGraph.NodesIterator GetNodesOnLevel(int level);
     public abstract int NeighborCount();
     /// <summary>
     /// Empty graph value
@@ -99,20 +99,20 @@ public abstract class HnswGraph
             return UNKNOWN_MAX_CONN;
         }
 
-        public override Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
+        public override HnswGraph.NodesIterator GetNodesOnLevel(int level)
         {
             return DenseNodesIterator.EMPTY;
         }
     }
 
-    public virtual Lucene.Util.Hnsw.HnswGraph.NodesIterator GetSortedNodes(int level)
+    public virtual HnswGraph.NodesIterator GetSortedNodes(int level)
     {
         if (level == 0)
         {
             return new DenseNodesIterator(Size());
         }
 
-        Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = GetNodesOnLevel(level);
+        HnswGraph.NodesIterator nodesOnLevel = GetNodesOnLevel(level);
         int[] sortedNodes = new int[nodesOnLevel.Size()];
         for (int n = 0; nodesOnLevel.HasNext(); n++)
         {
@@ -158,7 +158,7 @@ public abstract class HnswGraph
     /// <summary>
     /// NodesIterator that accepts nodes as an integer array.
     /// </summary>
-    public class ArrayNodesIterator : Lucene.Util.Hnsw.HnswGraph.NodesIterator
+    public class ArrayNodesIterator : HnswGraph.NodesIterator
     {
         private readonly int[] nodes;
         private int cur = 0;
@@ -209,9 +209,9 @@ public abstract class HnswGraph
     /// <summary>
     /// NodesIterator that enumerates [0, size)
     /// </summary>
-    public class DenseNodesIterator : Lucene.Util.Hnsw.HnswGraph.NodesIterator
+    public class DenseNodesIterator : HnswGraph.NodesIterator
     {
-        internal static readonly Lucene.Util.Hnsw.HnswGraph.NodesIterator EMPTY = new DenseNodesIterator(0);
+        internal static readonly HnswGraph.NodesIterator EMPTY = new DenseNodesIterator(0);
         private int cur = 0;
         /// <summary>
         /// Sole constructor
@@ -255,7 +255,7 @@ public abstract class HnswGraph
     /// <summary>
     /// Nodes iterator based on set representation of nodes.
     /// </summary>
-    public class CollectionNodesIterator : Lucene.Util.Hnsw.HnswGraph.NodesIterator
+    public class CollectionNodesIterator : HnswGraph.NodesIterator
     {
         internal IPeekableEnumerator<IntCursor> nodes;
         /// <summary>

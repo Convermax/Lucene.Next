@@ -9,19 +9,19 @@ public class TestIndexWriterFromReader : LuceneTestCase
     // Pull NRT reader immediately after writer has committed
     public virtual void TestRightAfterCommit()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Documents.Document());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Document());
         w.Commit();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.MaxDoc());
         w.Dispose();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w2 = new IndexWriter(dir, iwc);
         r.Dispose();
         AssertEquals(1, w2.GetDocStats().maxDoc);
-        w2.AddDocument(new Lucene.Documents.Document());
+        w2.AddDocument(new Document());
         AssertEquals(2, w2.GetDocStats().maxDoc);
         w2.Dispose();
         IndexReader r2 = DirectoryReader.Open(dir);
@@ -33,19 +33,19 @@ public class TestIndexWriterFromReader : LuceneTestCase
     // Open from non-NRT reader
     public virtual void TestFromNonNRTReader()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Documents.Document());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Document());
         w.Dispose();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        DirectoryReader r = DirectoryReader.Open(dir);
         AssertEquals(1, r.MaxDoc());
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w2 = new IndexWriter(dir, iwc);
         AssertEquals(1, r.MaxDoc());
         r.Dispose();
         AssertEquals(1, w2.GetDocStats().maxDoc);
-        w2.AddDocument(new Lucene.Documents.Document());
+        w2.AddDocument(new Document());
         AssertEquals(2, w2.GetDocStats().maxDoc);
         w2.Dispose();
         IndexReader r2 = DirectoryReader.Open(dir);
@@ -57,16 +57,16 @@ public class TestIndexWriterFromReader : LuceneTestCase
     // Pull NRT reader from a writer on a new index with no commit:
     public virtual void TestWithNoFirstCommit()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Document());
+        DirectoryReader r = DirectoryReader.Open(w);
         w.Rollback();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new Lucene.Index.IndexWriter(dir, iwc);
+            new IndexWriter(dir, iwc);
         }));
         AssertEquals("cannot use IndexWriterConfig.setIndexCommit() when index has no commit", expected.GetMessage());
         r.Dispose();
@@ -76,19 +76,19 @@ public class TestIndexWriterFromReader : LuceneTestCase
     // Pull NRT reader after writer has committed and then indexed another doc:
     public virtual void TestAfterCommitThenIndex()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Documents.Document());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Document());
         w.Commit();
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        w.AddDocument(new Document());
+        DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(2, r.MaxDoc());
         w.Dispose();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new Lucene.Index.IndexWriter(dir, iwc);
+            new IndexWriter(dir, iwc);
         }));
         AssertTrue(expected.GetMessage().Contains("the provided reader is stale: its prior commit file"));
         r.Dispose();
@@ -98,21 +98,21 @@ public class TestIndexWriterFromReader : LuceneTestCase
     // NRT rollback: pull NRT reader after writer has committed and then before indexing another doc
     public virtual void TestNRTRollback()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Documents.Document());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Document());
         w.Commit();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.MaxDoc());
         // Add another doc
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         AssertEquals(2, w.GetDocStats().maxDoc);
         w.Dispose();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new Lucene.Index.IndexWriter(dir, iwc);
+            new IndexWriter(dir, iwc);
         }));
         AssertTrue(expected.GetMessage().Contains("the provided reader is stale: its prior commit file"));
         r.Dispose();
@@ -121,13 +121,13 @@ public class TestIndexWriterFromReader : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int numOps = AtLeast(100);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // We must have a starting commit for this test because whenever we rollback with
         // an NRT reader, the commit before that NRT reader must exist
         w.Commit();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         int nrtReaderNumDocs = 0;
         int writerNumDocs = 0;
         bool commitAfterNRT = false;
@@ -151,7 +151,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                     }
 
                     // add doc
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(NewStringField("id", "" + op, Field.Store.NO));
                     w.AddDocument(doc);
                     liveIDs.Add(op);
@@ -199,7 +199,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                         JavaSystem.@out.Println("  reopen NRT reader");
                     }
 
-                    Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
+                    DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
                     if (r2 != null)
                     {
                         r.Dispose();
@@ -252,9 +252,9 @@ public class TestIndexWriterFromReader : LuceneTestCase
                             w.Rollback();
                         }
 
-                        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+                        IndexWriterConfig iwc = NewIndexWriterConfig();
                         iwc.SetIndexCommit(r.GetIndexCommit());
-                        w = new Lucene.Index.IndexWriter(dir, iwc);
+                        w = new IndexWriter(dir, iwc);
                         writerNumDocs = nrtReaderNumDocs;
                         liveIDs = new HashSet<int>(nrtLiveIDs);
                         r.Dispose();
@@ -279,28 +279,28 @@ public class TestIndexWriterFromReader : LuceneTestCase
 
     public virtual void TestConsistentFieldNumbers()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // Empty first commit:
         w.Commit();
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("f0", "foo", Field.Store.NO));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.MaxDoc());
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewStringField("f1", "foo", Field.Store.NO));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
+        DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
         AssertNotNull(r2);
         r.Dispose();
         AssertEquals(2, r2.MaxDoc());
         w.Rollback();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r2.GetIndexCommit());
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w2 = new IndexWriter(dir, iwc);
         r2.Dispose();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewStringField("f1", "foo", Field.Store.NO));
         doc.Add(NewStringField("f0", "foo", Field.Store.NO));
         w2.AddDocument(doc);
@@ -310,19 +310,19 @@ public class TestIndexWriterFromReader : LuceneTestCase
 
     public virtual void TestInvalidOpenMode()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Documents.Document());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Document());
         w.Commit();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.MaxDoc());
         w.Dispose();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
         iwc.SetIndexCommit(r.GetIndexCommit());
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            new Lucene.Index.IndexWriter(dir, iwc);
+            new IndexWriter(dir, iwc);
         }));
         AssertEquals("cannot use IndexWriterConfig.setIndexCommit() with OpenMode.CREATE", expected.GetMessage());
         IOUtils.Dispose(r, dir);
@@ -330,46 +330,46 @@ public class TestIndexWriterFromReader : LuceneTestCase
 
     public virtual void TestOnClosedReader()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Documents.Document());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Document());
         w.Commit();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.MaxDoc());
         IndexCommit commit = r.GetIndexCommit();
         r.Dispose();
         w.Dispose();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(commit);
         ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
         {
-            new Lucene.Index.IndexWriter(dir, iwc);
+            new IndexWriter(dir, iwc);
         }));
         IOUtils.Dispose(r, dir);
     }
 
     public virtual void TestStaleNRTReader()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Documents.Document());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Document());
         w.Commit();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.MaxDoc());
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
+        w.AddDocument(new Document());
+        DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
         AssertNotNull(r2);
         r2.Dispose();
         w.Rollback();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());
-        w = new Lucene.Index.IndexWriter(dir, iwc);
+        w = new IndexWriter(dir, iwc);
         AssertEquals(1, w.GetDocStats().numDocs);
         r.Dispose();
-        Lucene.Index.DirectoryReader r3 = DirectoryReader.Open(w);
+        DirectoryReader r3 = DirectoryReader.Open(w);
         AssertEquals(1, r3.NumDocs());
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Index.DirectoryReader r4 = DirectoryReader.OpenIfChanged(r3);
+        w.AddDocument(new Document());
+        DirectoryReader r4 = DirectoryReader.OpenIfChanged(r3);
         r3.Dispose();
         AssertEquals(2, r4.NumDocs());
         r4.Dispose();
@@ -379,21 +379,21 @@ public class TestIndexWriterFromReader : LuceneTestCase
 
     public virtual void TestAfterRollback()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Documents.Document());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Document());
         w.Commit();
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        w.AddDocument(new Document());
+        DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(2, r.MaxDoc());
         w.Rollback();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());
-        w = new Lucene.Index.IndexWriter(dir, iwc);
+        w = new IndexWriter(dir, iwc);
         AssertEquals(2, w.GetDocStats().numDocs);
         r.Dispose();
         w.Dispose();
-        Lucene.Index.DirectoryReader r2 = DirectoryReader.Open(dir);
+        DirectoryReader r2 = DirectoryReader.Open(dir);
         AssertEquals(2, r2.NumDocs());
         IOUtils.Dispose(r2, dir);
     }
@@ -401,25 +401,25 @@ public class TestIndexWriterFromReader : LuceneTestCase
     // Pull NRT reader after writer has committed and then indexed another doc:
     public virtual void TestAfterCommitThenIndexKeepCommits()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         // Keep all commits:
         iwc.SetIndexDeletionPolicy(new AnonymousIndexDeletionPolicy());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        w.AddDocument(new Lucene.Documents.Document());
+        IndexWriter w = new IndexWriter(dir, iwc);
+        w.AddDocument(new Document());
         w.Commit();
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        w.AddDocument(new Document());
+        DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(2, r.MaxDoc());
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Index.DirectoryReader r2 = DirectoryReader.Open(w);
+        w.AddDocument(new Document());
+        DirectoryReader r2 = DirectoryReader.Open(w);
         AssertEquals(3, r2.MaxDoc());
         IOUtils.Dispose(r2, w);
         // r is not stale because, even though we've committed the original writer since it was open, we
         // are keeping all commit points:
         iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w2 = new IndexWriter(dir, iwc);
         AssertEquals(2, w2.GetDocStats().maxDoc);
         IOUtils.Dispose(r, w2, dir);
     }

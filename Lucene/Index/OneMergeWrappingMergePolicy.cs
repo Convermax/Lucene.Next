@@ -2,33 +2,33 @@ namespace Lucene.Index;
 
 public class OneMergeWrappingMergePolicy : FilterMergePolicy
 {
-    private readonly UnaryOperator<Lucene.Index.MergePolicy.OneMerge> wrapOneMerge;
+    private readonly UnaryOperator<MergePolicy.OneMerge> wrapOneMerge;
     /// <summary>
     /// Constructor
     /// </summary>
     /// <param name = "in">- the wrapped merge policy</param>
     /// <param name = "wrapOneMerge">- operator for wrapping OneMerge objects</param>
-    public OneMergeWrappingMergePolicy(MergePolicy @in, UnaryOperator<Lucene.Index.MergePolicy.OneMerge> wrapOneMerge) : base(@in)
+    public OneMergeWrappingMergePolicy(MergePolicy @in, UnaryOperator<MergePolicy.OneMerge> wrapOneMerge) : base(@in)
     {
         this.wrapOneMerge = wrapOneMerge;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return WrapSpec(@in.FindMerges(mergeTrigger, segmentInfos, mergeContext));
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         return WrapSpec(@in.FindForcedMerges(segmentInfos, maxSegmentCount, segmentsToMerge, mergeContext));
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return WrapSpec(@in.FindForcedDeletesMerges(segmentInfos, mergeContext));
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return WrapSpec(@in.FindFullFlushMerges(mergeTrigger, segmentInfos, mergeContext));
     }
@@ -39,7 +39,7 @@ public class OneMergeWrappingMergePolicy : FilterMergePolicy
     /// rather than left to be discovered as missing data. Extend {@link MergePolicy.FilterOneMerge} to
     /// forward automatically.
     /// </summary>
-    private static void CheckPreserved(Lucene.Index.MergePolicy.OneMerge original, Lucene.Index.MergePolicy.OneMerge wrapped)
+    private static void CheckPreserved(MergePolicy.OneMerge original, MergePolicy.OneMerge wrapped)
     {
         if (original.IsPartitioned() && wrapped.IsPartitioned() == false)
         {
@@ -47,14 +47,14 @@ public class OneMergeWrappingMergePolicy : FilterMergePolicy
         }
     }
 
-    private Lucene.Index.MergePolicy.MergeSpecification WrapSpec(Lucene.Index.MergePolicy.MergeSpecification spec)
+    private MergePolicy.MergeSpecification WrapSpec(MergePolicy.MergeSpecification spec)
     {
-        Lucene.Index.MergePolicy.MergeSpecification wrapped = spec == null ? null : new Lucene.Index.MergePolicy.MergeSpecification();
+        MergePolicy.MergeSpecification wrapped = spec == null ? null : new MergePolicy.MergeSpecification();
         if (wrapped != null)
         {
-            foreach (Lucene.Index.MergePolicy.OneMerge merge in spec.merges)
+            foreach (MergePolicy.OneMerge merge in spec.merges)
             {
-                Lucene.Index.MergePolicy.OneMerge w = wrapOneMerge(merge);
+                MergePolicy.OneMerge w = wrapOneMerge(merge);
                 CheckPreserved(merge, w);
                 wrapped.Add(w);
             }

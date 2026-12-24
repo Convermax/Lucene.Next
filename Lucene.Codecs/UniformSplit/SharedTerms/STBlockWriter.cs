@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit.SharedTerms;
@@ -5,7 +6,7 @@ namespace Lucene.Codecs.UniformSplit.SharedTerms;
 public class STBlockWriter : BlockWriter
 {
     protected readonly HashSet<FieldMetadata> fieldsInBlock;
-    public STBlockWriter(Lucene.Store.IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder) : base(blockOutput, targetNumBlockLines, deltaNumLines, blockEncoder)
+    public STBlockWriter(IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder) : base(blockOutput, targetNumBlockLines, deltaNumLines, blockEncoder)
     {
         fieldsInBlock = new HashSet<FieldMetadata>();
     }

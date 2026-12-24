@@ -15,10 +15,10 @@ public class TestLatLonPointPointQueries : BaseLatLonPointTestCase
         return new TestLatLonPointShapeQueries.PointValidator(this.ENCODER);
     }
 
-    protected override Lucene.Documents.Field[] CreateIndexableFields(string name, object o)
+    protected override Field[] CreateIndexableFields(string name, object o)
     {
         Point point = (Point)(o);
-        return new Lucene.Documents.Field[]
+        return new Field[]
         {
             new LatLonPoint(FIELD_NAME, point.GetLat(), point.GetLon())
         };

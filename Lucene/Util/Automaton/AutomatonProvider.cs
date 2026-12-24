@@ -6,4 +6,4 @@ namespace Lucene.Util.Automaton;
 /// <param name = "name">automaton name</param>
 /// <returns>automaton</returns>
 /// <exception cref = "IOException">if errors occur</exception>
-public delegate Lucene.Util.Automaton.Automaton AutomatonProvider(string name);
+public delegate Automaton AutomatonProvider(string name);

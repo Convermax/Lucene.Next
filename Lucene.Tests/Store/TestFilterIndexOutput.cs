@@ -21,7 +21,7 @@ public class TestFilterIndexOutput : BaseDataOutputTestCase<FilterIndexOutput>
             if (m.DeclaringType == typeof(FilterIndexOutput))
             {
                 // verify that only abstract methods are overridden
-                MethodInfo indexOutputMethod = typeof(Lucene.Store.IndexOutput).GetMethod(m.Name, m.GetParameters().Select(p => p.ParameterType).ToArray());
+                MethodInfo indexOutputMethod = typeof(IndexOutput).GetMethod(m.Name, m.GetParameters().Select(p => p.ParameterType).ToArray());
                 if (indexOutputMethod != null)
                 {
                     AssertTrue("Non-abstract method " + m.Name + " is overridden", indexOutputMethod.IsAbstract);
@@ -32,8 +32,8 @@ public class TestFilterIndexOutput : BaseDataOutputTestCase<FilterIndexOutput>
 
     public virtual void TestUnwrap()
     {
-        Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir());
-        Lucene.Store.IndexOutput output = dir.CreateOutput("test", IOContext.DEFAULT);
+        Directory dir = FSDirectory.Open(CreateTempDir());
+        IndexOutput output = dir.CreateOutput("test", IOContext.DEFAULT);
         FilterIndexOutput filterIndexOutput = new FilterIndexOutput("wrapper of test", "FilterDirectory{test}", output);
         AssertEquals(output, filterIndexOutput.GetDelegate());
         AssertEquals(output, FilterIndexOutput.Unwrap(filterIndexOutput));

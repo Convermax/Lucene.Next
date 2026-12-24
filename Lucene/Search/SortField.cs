@@ -1,3 +1,4 @@
+using Lucene.Store;
 using System.Text;
 using Lucene.Index;
 using Lucene.Search.Comparators;
@@ -187,7 +188,7 @@ public class SortField : IEquatable<object>
         {
         }
 
-        public override SortField ReadSortField(Lucene.Store.DataInput @in)
+        public override SortField ReadSortField(DataInput @in)
         {
             string field = @in.ReadString();
             Type type = ReadType(@in);
@@ -230,13 +231,13 @@ public class SortField : IEquatable<object>
             return new SortField(field, type, reverse, null);
         }
 
-        public override void WriteSortField(SortField sf, Lucene.Store.DataOutput @out)
+        public override void WriteSortField(SortField sf, DataOutput @out)
         {
             sf.Serialize(@out);
         }
     }
 
-    protected static Type ReadType(Lucene.Store.DataInput @in)
+    protected static Type ReadType(DataInput @in)
     {
         string type = @in.ReadString();
         try
@@ -249,7 +250,7 @@ public class SortField : IEquatable<object>
         }
     }
 
-    private void Serialize(Lucene.Store.DataOutput @out)
+    private void Serialize(DataOutput @out)
     {
         @out.WriteString(field);
         @out.WriteString(type.ToString());
@@ -552,7 +553,7 @@ public class SortField : IEquatable<object>
     /// SortFieldProvider} to serialize and deserialize the sort in index segment headers
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    public virtual Lucene.Index.IndexSorter GetIndexSorter()
+    public virtual IndexSorter GetIndexSorter()
     {
         switch (type)
         {

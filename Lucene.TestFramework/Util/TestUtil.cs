@@ -15,9 +15,9 @@ using Lucene.Tests.Codecs.Asserting;
 using Lucene.Tests.Codecs.BlockTerms;
 using Lucene.Tests.MockFile;
 using Lucene.Util;
+using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
 using static Lucene.Support.MatcherAssert;
 using static Lucene.Support.MatcherAssert.Matchers;
-using static Lucene.Codecs.Lucene99.Lucene99HnswVectorsFormat;
 
 namespace Lucene.Tests.Util;
 
@@ -66,22 +66,22 @@ public sealed class TestUtil
     ///
     /// <p>Closes the given InputStream after extracting!
     /// </summary>
-    public static void Unzip(System.IO.Stream @in, System.IO.FileSystemInfo destDir)
+    public static void Unzip(Stream @in, FileSystemInfo destDir)
     {
-        @in = new System.IO.BufferedStream(@in);
+        @in = new BufferedStream(@in);
         using (ZipInputStream zipInput = new ZipInputStream(@in))
         {
             ZipEntry entry;
             byte[] buffer = new byte[8192];
             while ((entry = zipInput.GetNextEntry()) != null)
             {
-                System.IO.FileSystemInfo targetFile = destDir.Resolve(entry.GetName());
+                FileSystemInfo targetFile = destDir.Resolve(entry.GetName());
                 // be on the safe side: do not rely on that directories are always extracted
                 // before their children (although this makes sense, but is it guaranteed?)
                 Files.CreateDirectories(targetFile.GetParent());
                 if (!entry.IsDirectory())
                 {
-                    System.IO.Stream @out = Files.NewOutputStream(targetFile);
+                    Stream @out = Files.NewOutputStream(targetFile);
                     int len;
                     while ((len = zipInput.Read(buffer)) > 0)
                     {
@@ -210,7 +210,7 @@ public sealed class TestUtil
         CheckIterator(coll.GetEnumerator());
     }
 
-    public static void SyncConcurrentMerges(Lucene.Index.IndexWriter writer)
+    public static void SyncConcurrentMerges(IndexWriter writer)
     {
         SyncConcurrentMerges(writer.GetConfig().GetMergeScheduler());
     }
@@ -225,12 +225,12 @@ public sealed class TestUtil
     /// This runs the CheckIndex tool on the index in. If any issues are hit, a RuntimeException is
     /// thrown; else, true is returned.
     /// </summary>
-    public static CheckIndex.Status CheckIndex(Lucene.Store.Directory dir)
+    public static CheckIndex.Status CheckIndex(Directory dir)
     {
         return CheckIndex(dir, Lucene.Index.CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS);
     }
 
-    public static CheckIndex.Status CheckIndex(Lucene.Store.Directory dir, int level)
+    public static CheckIndex.Status CheckIndex(Directory dir, int level)
     {
         return CheckIndex(dir, level, false, true, null);
     }
@@ -239,11 +239,11 @@ public sealed class TestUtil
     /// If failFast is true, then throw the first exception when index corruption is hit, instead of
     /// moving on to other fields/segments to look for any other corruption.
     /// </summary>
-    public static CheckIndex.Status CheckIndex(Lucene.Store.Directory dir, int level, bool failFast, bool concurrent, System.IO.MemoryStream output)
+    public static CheckIndex.Status CheckIndex(Directory dir, int level, bool failFast, bool concurrent, MemoryStream output)
     {
         if (output == null)
         {
-            output = new System.IO.MemoryStream(1024);
+            output = new MemoryStream(1024);
         }
 
         // TODO: actually use the dir's locking, unless test uses a special method?
@@ -252,7 +252,7 @@ public sealed class TestUtil
         {
             checker.SetLevel(level);
             checker.SetFailFast(failFast);
-            checker.SetInfoStream(new System.IO.StreamWriter(output, Encoding.UTF8).WithFlush(), false);
+            checker.SetInfoStream(new StreamWriter(output, Encoding.UTF8).WithFlush(), false);
             if (concurrent)
             {
                 checker.SetThreadCount(RandomNumbers.RandomIntBetween(LuceneTestCase.Random(), 2, 5));
@@ -295,8 +295,8 @@ public sealed class TestUtil
 
     public static void CheckReader(LeafReader reader, int level)
     {
-        System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
-        System.IO.StreamWriter infoStream = new System.IO.StreamWriter(bos, Encoding.UTF8);
+        MemoryStream bos = new MemoryStream(1024);
+        StreamWriter infoStream = new StreamWriter(bos, Encoding.UTF8);
         CodecReader codecReader;
         if (reader is CodecReader)
         {
@@ -1876,7 +1876,7 @@ public sealed class TestUtil
         return new Lucene99HnswVectorsFormat(DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, 0);
     }
 
-    public static bool AnyFilesExceptWriteLock(Lucene.Store.Directory dir)
+    public static bool AnyFilesExceptWriteLock(Directory dir)
     {
         string[] files = dir.ListAll();
         if (files.Length > 1 || (files.Length == 1 && !files[0].Equals("write.lock")))
@@ -1889,10 +1889,10 @@ public sealed class TestUtil
         }
     }
 
-    public static void AddIndexesSlowly(Lucene.Index.IndexWriter writer, params Lucene.Index.DirectoryReader[] readers)
+    public static void AddIndexesSlowly(IndexWriter writer, params DirectoryReader[] readers)
     {
         IList<CodecReader> leaves = new List<CodecReader>();
-        foreach (Lucene.Index.DirectoryReader reader in readers)
+        foreach (DirectoryReader reader in readers)
         {
             foreach (LeafReaderContext context in reader.Leaves())
             {
@@ -1906,7 +1906,7 @@ public sealed class TestUtil
     /// <summary>
     /// just tries to configure things to keep the open file count lowish
     /// </summary>
-    public static void ReduceOpenFiles(Lucene.Index.IndexWriter w)
+    public static void ReduceOpenFiles(IndexWriter w)
     {
         // keep number of open files lowish
         MergePolicy mp = w.GetConfig().GetMergePolicy();
@@ -1994,13 +1994,13 @@ public sealed class TestUtil
     // NOTE: this is likely buggy, and cannot clone fields
     // with tokenStreamValues, etc.  Use at your own risk!!
     // TODO: is there a pre-existing way to do this!!!
-    public static Lucene.Documents.Document CloneDocument(Lucene.Documents.Document doc1)
+    public static Document CloneDocument(Document doc1)
     {
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         foreach (IndexableField f in doc1.GetFields())
         {
-            Lucene.Documents.Field field1 = (Lucene.Documents.Field)(f);
-            Lucene.Documents.Field field2;
+            Field field1 = (Field)(f);
+            Field field2;
             DocValuesType dvType = field1.FieldType().DocValuesType();
             int dimCount = field1.FieldType().PointDimensionCount();
             if (f is KeywordField)
@@ -2041,7 +2041,7 @@ public sealed class TestUtil
             }
             else
             {
-                field2 = new Lucene.Documents.Field(field1.Name(), field1.StringValue(), field1.FieldType());
+                field2 = new Field(field1.Name(), field1.StringValue(), field1.FieldType());
             }
 
             doc2.Add(field2);
@@ -2061,7 +2061,7 @@ public sealed class TestUtil
             return null;
         }
 
-        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetEnumerator();
         if (!termsEnum.SeekExact(term))
         {
             return null;
@@ -2071,7 +2071,7 @@ public sealed class TestUtil
     }
 
     // Returns a PostingsEnum with random features available
-    public static PostingsEnum Docs(Random random, Lucene.Index.TermsEnum termsEnum, PostingsEnum reuse, int flags)
+    public static PostingsEnum Docs(Random random, TermsEnum termsEnum, PostingsEnum reuse, int flags)
     {
         // TODO: simplify this method? it would be easier to randomly either use the flags passed, or do
         // the random selection,
@@ -2325,9 +2325,9 @@ public sealed class TestUtil
     /// <summary>
     /// Returns a copy of the source directory, with file contents stored in RAM.
     /// </summary>
-    public static Lucene.Store.Directory RamCopyOf(Lucene.Store.Directory dir)
+    public static Directory RamCopyOf(Directory dir)
     {
-        Lucene.Store.Directory ram = new ByteBuffersDirectory();
+        Directory ram = new ByteBuffersDirectory();
         foreach (string file in dir.ListAll())
         {
             if (file.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) || IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches())
@@ -2339,12 +2339,12 @@ public sealed class TestUtil
         return ram;
     }
 
-    public static bool HasWindowsFS(Lucene.Store.Directory dir)
+    public static bool HasWindowsFS(Directory dir)
     {
         dir = FilterDirectory.Unwrap(dir);
         if (dir is FSDirectory)
         {
-            System.IO.FileSystemInfo path = ((FSDirectory)(dir)).GetDirectory();
+            FileSystemInfo path = ((FSDirectory)(dir)).GetDirectory();
             FileSystem fs = path.GetFileSystem();
             while (fs is FilterFileSystem)
             {
@@ -2361,7 +2361,7 @@ public sealed class TestUtil
         return false;
     }
 
-    public static bool HasWindowsFS(System.IO.FileSystemInfo path)
+    public static bool HasWindowsFS(FileSystemInfo path)
     {
         FileSystem fs = path.GetFileSystem();
         while (fs is FilterFileSystem)
@@ -2378,7 +2378,7 @@ public sealed class TestUtil
         return false;
     }
 
-    public static bool HasVirusChecker(Lucene.Store.Directory dir)
+    public static bool HasVirusChecker(Directory dir)
     {
         dir = FilterDirectory.Unwrap(dir);
         if (dir is FSDirectory)
@@ -2391,7 +2391,7 @@ public sealed class TestUtil
         }
     }
 
-    public static bool HasVirusChecker(System.IO.FileSystemInfo path)
+    public static bool HasVirusChecker(FileSystemInfo path)
     {
         FileSystem fs = path.GetFileSystem();
         while (fs is FilterFileSystem)
@@ -2411,9 +2411,9 @@ public sealed class TestUtil
     /// <summary>
     /// Returns true if VirusCheckingFS is in use and was in fact already enabled
     /// </summary>
-    public static bool DisableVirusChecker(Lucene.Store.Directory @in)
+    public static bool DisableVirusChecker(Directory @in)
     {
-        Lucene.Store.Directory dir = FilterDirectory.Unwrap(@in);
+        Directory dir = FilterDirectory.Unwrap(@in);
         if (dir is FSDirectory)
         {
             FileSystem fs = ((FSDirectory)(dir)).GetDirectory().GetFileSystem();
@@ -2435,9 +2435,9 @@ public sealed class TestUtil
         return false;
     }
 
-    public static void EnableVirusChecker(Lucene.Store.Directory @in)
+    public static void EnableVirusChecker(Directory @in)
     {
-        Lucene.Store.Directory dir = FilterDirectory.Unwrap(@in);
+        Directory dir = FilterDirectory.Unwrap(@in);
         if (dir is FSDirectory)
         {
             FileSystem fs = ((FSDirectory)(dir)).GetDirectory().GetFileSystem();

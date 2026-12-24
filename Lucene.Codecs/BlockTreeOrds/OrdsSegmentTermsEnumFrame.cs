@@ -13,7 +13,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     internal bool hasTerms;
     internal bool hasTermsOrig;
     internal bool isFloor;
-    internal FST.Arc<Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output> arc;
+    internal FST.Arc<FSTOrdsOutputs.Output> arc;
     // File pointer where this block was loaded from
     internal long fp;
     internal long fpOrig;
@@ -548,7 +548,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     }
 
     // NOTE: sets startBytePos/suffix as a side effect
-    public Lucene.Index.TermsEnum.SeekStatus ScanToTerm(BytesRef target, bool exactOnly)
+    public TermsEnum.SeekStatus ScanToTerm(BytesRef target, bool exactOnly)
     {
         return isLeafBlock ? ScanToTermLeaf(target, exactOnly) : ScanToTermNonLeaf(target, exactOnly);
     }
@@ -558,7 +558,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
     private long subCode;
     // Target's prefix matches this block's prefix; we
     // scan the entries check if the suffix matches.
-    public Lucene.Index.TermsEnum.SeekStatus ScanToTermLeaf(BytesRef target, bool exactOnly)
+    public TermsEnum.SeekStatus ScanToTermLeaf(BytesRef target, bool exactOnly)
     {
         if (Asserts.Enabled && !(nextEnt != -1))
             throw new InvalidOperationException("nextEnt!=-1");
@@ -628,7 +628,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
 
     // Target's prefix matches this block's prefix; we
     // scan the entries check if the suffix matches.
-    public Lucene.Index.TermsEnum.SeekStatus ScanToTermNonLeaf(BytesRef target, bool exactOnly)
+    public TermsEnum.SeekStatus ScanToTermNonLeaf(BytesRef target, bool exactOnly)
     {
         if (Asserts.Enabled && !(nextEnt != -1))
             throw new InvalidOperationException("nextEnt!=-1");

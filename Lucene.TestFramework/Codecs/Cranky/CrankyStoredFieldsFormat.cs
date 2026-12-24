@@ -1,5 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Index;
+using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Tests.Codecs.Cranky;
@@ -14,16 +15,16 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
         this.random = random;
     }
 
-    public override StoredFieldsReader FieldsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, FieldInfos fn, Lucene.Store.IOContext context)
+    public override StoredFieldsReader FieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context)
     {
         return @delegate.FieldsReader(directory, si, fn, context);
     }
 
-    public override StoredFieldsWriter FieldsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
+    public override StoredFieldsWriter FieldsWriter(Directory directory, SegmentInfo si, IOContext context)
     {
         if (random.NextInt(100) == 0)
         {
-            throw new System.IO.IOException("Fake IOException from StoredFieldsFormat.fieldsWriter()");
+            throw new IOException("Fake IOException from StoredFieldsFormat.fieldsWriter()");
         }
 
         return new CrankyStoredFieldsWriter(@delegate.FieldsWriter(directory, si, context), random);
@@ -43,7 +44,7 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from StoredFieldsWriter.finish()");
+                throw new IOException("Fake IOException from StoredFieldsWriter.finish()");
             }
 
             @delegate.Finish(numDocs);
@@ -53,7 +54,7 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from StoredFieldsWriter.merge()");
+                throw new IOException("Fake IOException from StoredFieldsWriter.merge()");
             }
 
             return base.Merge(mergeState);
@@ -64,7 +65,7 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
             @delegate.Dispose();
             if (random.NextInt(1000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from StoredFieldsWriter.close()");
+                throw new IOException("Fake IOException from StoredFieldsWriter.close()");
             }
         }
 
@@ -72,7 +73,7 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from StoredFieldsWriter.startDocument()");
+                throw new IOException("Fake IOException from StoredFieldsWriter.startDocument()");
             }
 
             @delegate.StartDocument();
@@ -82,7 +83,7 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from StoredFieldsWriter.finishDocument()");
+                throw new IOException("Fake IOException from StoredFieldsWriter.finishDocument()");
             }
 
             @delegate.FinishDocument();
@@ -92,7 +93,7 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from StoredFieldsWriter.writeField()");
+                throw new IOException("Fake IOException from StoredFieldsWriter.writeField()");
             }
 
             @delegate.WriteField(info, value);
@@ -102,7 +103,7 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from StoredFieldsWriter.writeField()");
+                throw new IOException("Fake IOException from StoredFieldsWriter.writeField()");
             }
 
             @delegate.WriteField(info, value);
@@ -112,7 +113,7 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from StoredFieldsWriter.writeField()");
+                throw new IOException("Fake IOException from StoredFieldsWriter.writeField()");
             }
 
             @delegate.WriteField(info, value);
@@ -122,7 +123,7 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from StoredFieldsWriter.writeField()");
+                throw new IOException("Fake IOException from StoredFieldsWriter.writeField()");
             }
 
             @delegate.WriteField(info, value);
@@ -132,7 +133,7 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from StoredFieldsWriter.writeField()");
+                throw new IOException("Fake IOException from StoredFieldsWriter.writeField()");
             }
 
             @delegate.WriteField(info, value);
@@ -142,7 +143,7 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from StoredFieldsWriter.writeField()");
+                throw new IOException("Fake IOException from StoredFieldsWriter.writeField()");
             }
 
             @delegate.WriteField(info, value);
@@ -152,7 +153,7 @@ internal class CrankyStoredFieldsFormat : StoredFieldsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from StoredFieldsWriter.writeField()");
+                throw new IOException("Fake IOException from StoredFieldsWriter.writeField()");
             }
 
             @delegate.WriteField(info, value);

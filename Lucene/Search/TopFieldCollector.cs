@@ -159,11 +159,11 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 }
             }
 
-            private readonly Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue;
-            private readonly Lucene.Search.Sort sort;
-            private readonly Lucene.Index.LeafReaderContext context;
+            private readonly FieldValueHitQueue<FieldValueHitQueue.Entry> queue;
+            private readonly Sort sort;
+            private readonly LeafReaderContext context;
             private readonly SimpleFieldCollector pclass;
-            public AnonymousTopFieldLeafCollector(Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, context, false, pclass)
+            public AnonymousTopFieldLeafCollector(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Sort sort, LeafReaderContext context, SimpleFieldCollector pclass) : base(queue, context, false, pclass)
             {
                 this.queue = queue;
                 this.sort = sort;
@@ -251,12 +251,12 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
                 }
             }
 
-            private readonly Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue;
-            private readonly Lucene.Search.Sort sort;
-            private readonly Lucene.Index.LeafReaderContext context;
+            private readonly FieldValueHitQueue<FieldValueHitQueue.Entry> queue;
+            private readonly Sort sort;
+            private readonly LeafReaderContext context;
             private readonly PagingFieldCollector pclass;
             private readonly int afterDoc;
-            public AnonymousTopFieldLeafCollector1(Lucene.Search.FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Lucene.Search.Sort sort, Lucene.Index.LeafReaderContext context, PagingFieldCollector pclass, int afterDoc) : base(queue, context, true, pclass)
+            public AnonymousTopFieldLeafCollector1(FieldValueHitQueue<FieldValueHitQueue.Entry> queue, Sort sort, LeafReaderContext context, PagingFieldCollector pclass, int afterDoc) : base(queue, context, true, pclass)
             {
                 this.queue = queue;
                 this.sort = sort;

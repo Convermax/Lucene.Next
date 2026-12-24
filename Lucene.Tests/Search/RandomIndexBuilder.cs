@@ -47,7 +47,7 @@ internal class RandomIndexBuilder
     private int dvKeywordMissingOneIn;
     private int dvNumericMissingOneIn;
 
-    internal virtual IList<FieldSpec> Build(Lucene.Store.Directory dir)
+    internal virtual IList<FieldSpec> Build(Directory dir)
     {
         numDocs = ChooseDocCount();
         layout = RandomPicks.RandomFrom(random, Enum.GetValues<ValueLayout>());
@@ -62,7 +62,7 @@ internal class RandomIndexBuilder
         {
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
                 foreach (FieldSpec spec in specs)
                 {
@@ -88,7 +88,7 @@ internal class RandomIndexBuilder
                 for (int i = 0; i < toUpdate; i++)
                 {
                     int id = random.NextInt(numDocs);
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new StringField("id", Convert.ToString(id), Field.Store.NO));
                     foreach (FieldSpec spec in specs)
                     {
@@ -165,7 +165,7 @@ internal class RandomIndexBuilder
         };
     }
 
-    private void AddFieldValue(Lucene.Documents.Document doc, FieldSpec spec, int docId)
+    private void AddFieldValue(Document doc, FieldSpec spec, int docId)
     {
         switch (spec.kind)
         {

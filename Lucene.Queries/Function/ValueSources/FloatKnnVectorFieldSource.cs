@@ -63,9 +63,9 @@ public class FloatKnnVectorFieldSource : ValueSource
             return iterator;
         }
 
-        private readonly Lucene.Queries.Function.ValueSource valueSource;
+        private readonly ValueSource valueSource;
         private readonly FloatVectorValues vectorValues;
-        public AnonymousVectorFieldFunction1(Lucene.Queries.Function.ValueSource valueSource, FloatVectorValues vectorValues) : base(valueSource)
+        public AnonymousVectorFieldFunction1(ValueSource valueSource, FloatVectorValues vectorValues) : base(valueSource)
         {
             this.vectorValues = vectorValues;
             iterator = vectorValues.GetEnumerator();

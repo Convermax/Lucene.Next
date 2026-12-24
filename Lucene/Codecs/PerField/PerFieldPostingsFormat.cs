@@ -113,16 +113,16 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             }
         }
 
-        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterFields : Lucene.Index.FilterLeafReader.FilterFields
+        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterFields : FilterLeafReader.FilterFields
         {
             public override IEnumerator<string> GetEnumerator()
             {
                 return group.fields.GetEnumerator();
             }
 
-            private readonly Lucene.Index.Fields fields;
+            private readonly Fields fields;
             private readonly FieldsGroup group;
-            public AnonymousLuceneIndexFilterLeafReaderFilterFields(Lucene.Index.Fields fields, FieldsGroup group) : base(fields)
+            public AnonymousLuceneIndexFilterLeafReaderFilterFields(Fields fields, FieldsGroup group) : base(fields)
             {
                 this.fields = fields;
                 this.group = group;

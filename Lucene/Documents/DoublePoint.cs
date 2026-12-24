@@ -4,7 +4,7 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
-public sealed class DoublePoint : Lucene.Documents.Field
+public sealed class DoublePoint : Field
 {
     /// <summary>
     /// Return the least double that compares greater than {@code d} consistently with {@link

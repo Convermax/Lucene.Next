@@ -11,7 +11,7 @@ public class TestThaiTokenizerFactory : BaseTokenStreamFactoryTestCase
     {
         AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DBBI_AVAILABLE);
         Tokenizer tokenizer = TokenizerFactory("Thai").Create(NewAttributeFactory());
-        tokenizer.SetReader(new System.IO.StringReader("การที่ได้ต้องแสดงว่างานดี"));
+        tokenizer.SetReader(new StringReader("การที่ได้ต้องแสดงว่างานดี"));
         AssertTokenStreamContents(tokenizer, new string[] { "การ", "ที่", "ได้", "ต้อง", "แสดง", "ว่า", "งาน", "ดี" });
     }
 
@@ -19,7 +19,7 @@ public class TestThaiTokenizerFactory : BaseTokenStreamFactoryTestCase
     {
         AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DBBI_AVAILABLE);
         Tokenizer tokenizer = TokenizerFactory("Thai", "dictionary", "customThaiDictionary.txt").Create(NewAttributeFactory());
-        tokenizer.SetReader(new System.IO.StringReader("ไปพารากอน"));
+        tokenizer.SetReader(new StringReader("ไปพารากอน"));
         AssertTokenStreamContents(tokenizer, new string[] { "ไป", "พารากอน" });
     }
 

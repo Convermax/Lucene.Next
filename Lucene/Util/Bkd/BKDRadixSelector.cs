@@ -19,7 +19,7 @@ public sealed class BKDRadixSelector
     // scratch array to hold temporary data
     private readonly byte[] scratch;
     // Directory to create new Offline writer
-    private readonly Lucene.Store.Directory tempDir;
+    private readonly Directory tempDir;
     // prefix for temp files
     private readonly string tempFileNamePrefix;
     // BKD tree configuration
@@ -27,7 +27,7 @@ public sealed class BKDRadixSelector
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public BKDRadixSelector(BKDConfig config, int maxPointsSortInHeap, Lucene.Store.Directory tempDir, string tempFileNamePrefix)
+    public BKDRadixSelector(BKDConfig config, int maxPointsSortInHeap, Directory tempDir, string tempFileNamePrefix)
     {
         this.config = config;
         this.maxPointsSortInHeap = maxPointsSortInHeap;
@@ -535,7 +535,7 @@ public sealed class BKDRadixSelector
             points.Swap(i, j);
         }
 
-        protected override Lucene.Util.Sorter GetFallbackSorter(int k)
+        protected override Sorter GetFallbackSorter(int k)
         {
             int skypedBytes = k + commonPrefixLength;
             int dimStart = dim * this.pclass.config.bytesPerDim;

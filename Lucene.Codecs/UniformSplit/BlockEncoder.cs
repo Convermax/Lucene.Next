@@ -1,3 +1,5 @@
+using Lucene.Store;
+
 namespace Lucene.Codecs.UniformSplit;
 
 /// <summary>
@@ -7,7 +9,7 @@ namespace Lucene.Codecs.UniformSplit;
 /// <param name = "length">The number of bytes to read from the input.</param>
 /// <returns>The encoded block bytes.</returns>
 /// <exception cref = "IOException">If an encoding error occurs.</exception>
-public delegate WritableBytes BlockEncoder(Lucene.Store.DataInput blockBytes, long length);
+public delegate WritableBytes BlockEncoder(DataInput blockBytes, long length);
 /// <summary>
 /// Writable byte buffer.
 /// </summary
@@ -21,5 +23,5 @@ public interface WritableBytes
     /// <summary>
     /// Writes the bytes to the provided {@link DataOutput}.
     /// </summary>
-    void WriteTo(Lucene.Store.DataOutput dataOutput);
+    void WriteTo(DataOutput dataOutput);
 }

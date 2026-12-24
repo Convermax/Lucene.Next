@@ -143,7 +143,7 @@ public class TestConstantScoreScorer : LuceneTestCase
 
     internal class TestConstantScoreScorerIndex : IDisposable
     {
-        private readonly Lucene.Store.Directory directory;
+        private readonly Directory directory;
         private readonly RandomIndexWriter writer;
         private readonly IndexReader reader;
         internal TestConstantScoreScorerIndex()
@@ -153,7 +153,7 @@ public class TestConstantScoreScorer : LuceneTestCase
             writer.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
             foreach (string VALUE in VALUES)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewTextField(FIELD, VALUE, Field.Store.YES));
                 writer.AddDocument(doc);
             }
@@ -352,13 +352,13 @@ public class TestConstantScoreScorer : LuceneTestCase
     public virtual void TestEarlyTermination()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
         int numDocs = 50;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            Lucene.Documents.Field f = NewTextField("key", i % 2 == 0 ? "foo bar" : "baz", Field.Store.YES);
+            Document doc = new Document();
+            Field f = NewTextField("key", i % 2 == 0 ? "foo bar" : "baz", Field.Store.YES);
             doc.Add(f);
             iw.AddDocument(doc);
         }

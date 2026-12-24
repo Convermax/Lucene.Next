@@ -103,12 +103,12 @@ public abstract class LongDocValues : FunctionValues
             return val >= ll && val <= uu;
         }
 
-        private readonly Lucene.Index.LeafReaderContext readerContext;
-        private readonly Lucene.Queries.Function.FunctionValues values;
+        private readonly LeafReaderContext readerContext;
+        private readonly FunctionValues values;
         private readonly LongDocValues pclass;
         private readonly long ll;
         private readonly long uu;
-        public AnonymousValueSourceScorer(Lucene.Index.LeafReaderContext readerContext, Lucene.Queries.Function.FunctionValues values, LongDocValues pclass, long ll, long uu) : base(readerContext, values)
+        public AnonymousValueSourceScorer(LeafReaderContext readerContext, FunctionValues values, LongDocValues pclass, long ll, long uu) : base(readerContext, values)
         {
             this.readerContext = readerContext;
             this.pclass = pclass;

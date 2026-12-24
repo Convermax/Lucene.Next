@@ -19,9 +19,9 @@ public class TestCachingTokenFilter : BaseTokenStreamTestCase
     };
     public virtual void TestCaching()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         AtomicInt32 resetCount = new AtomicInt32(0);
         TokenStream stream = new AnonymousTokenStream(this, resetCount);
         stream = new CachingTokenFilter(stream);

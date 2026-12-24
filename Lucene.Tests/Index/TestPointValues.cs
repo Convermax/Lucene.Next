@@ -15,15 +15,15 @@ public class TestPointValues : LuceneTestCase
     // Suddenly add points to an existing field:
     public virtual void TestUpgradeFieldToPoints()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(NewStringField("dim", "foo", Field.Store.NO));
         w.AddDocument(doc);
         w.Dispose();
         iwc = NewIndexWriterConfig();
-        w = new Lucene.Index.IndexWriter(dir, iwc);
+        w = new IndexWriter(dir, iwc);
         doc.Add(new BinaryPoint("dim", new byte[4]));
         w.Dispose();
         dir.Dispose();
@@ -31,10 +31,10 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalDimChangeOneDoc()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         doc.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
@@ -45,13 +45,13 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalDimChangeTwoDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         w.AddDocument(doc);
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         doc2.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
         AssertEquals("Inconsistency of field data structures across documents for field [dim] of doc [1]." + " point dimension: expected '1', but it has '2'.", expected.GetMessage());
@@ -61,14 +61,14 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalDimChangeTwoSegments()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         w.AddDocument(doc);
         w.Commit();
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         doc2.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=1, indexDimensionCount=1, numBytes=4 " + "to inconsistent dimensionCount=2, indexDimensionCount=2, numBytes=4", expected.GetMessage());
@@ -78,16 +78,16 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalDimChangeTwoWriters()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         w.AddDocument(doc);
         w.Dispose();
-        iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w2 = new IndexWriter(dir, iwc);
+        Document doc2 = new Document();
         doc2.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddDocument(doc2)));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=1, indexDimensionCount=1, numBytes=4 " + "to inconsistent dimensionCount=2, indexDimensionCount=2, numBytes=4", expected.GetMessage());
@@ -97,16 +97,16 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalDimChangeViaAddIndexesDirectory()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         w.AddDocument(doc);
         w.Dispose();
-        Lucene.Store.Directory dir2 = NewDirectory();
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        doc = new Lucene.Documents.Document();
+        Directory dir2 = NewDirectory();
+        IndexWriter w2 = new IndexWriter(dir2, new IndexWriterConfig(new MockAnalyzer(Random())));
+        doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
         w2.AddDocument(doc);
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes(dir)));
@@ -116,19 +116,19 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalDimChangeViaAddIndexesCodecReader()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         w.AddDocument(doc);
         w.Dispose();
-        Lucene.Store.Directory dir2 = NewDirectory();
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        doc = new Lucene.Documents.Document();
+        Directory dir2 = NewDirectory();
+        IndexWriter w2 = new IndexWriter(dir2, new IndexWriterConfig(new MockAnalyzer(Random())));
+        doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
         w2.AddDocument(doc);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        DirectoryReader r = DirectoryReader.Open(dir);
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes((CodecReader)(GetOnlyLeafReader(r)))));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=2, indexDimensionCount=2, numBytes=4 " + "to inconsistent dimensionCount=1, indexDimensionCount=1, numBytes=4", expected.GetMessage());
         IOUtils.Dispose(r, w2, dir, dir2);
@@ -136,20 +136,20 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalDimChangeViaAddIndexesSlowCodecReader()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         w.AddDocument(doc);
         w.Dispose();
-        Lucene.Store.Directory dir2 = NewDirectory();
-        iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, iwc);
-        doc = new Lucene.Documents.Document();
+        Directory dir2 = NewDirectory();
+        iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w2 = new IndexWriter(dir2, iwc);
+        doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
         w2.AddDocument(doc);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        DirectoryReader r = DirectoryReader.Open(dir);
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TestUtil.AddIndexesSlowly(w2, r)));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=2, indexDimensionCount=2, numBytes=4 " + "to inconsistent dimensionCount=1, indexDimensionCount=1, numBytes=4", expected.GetMessage());
         IOUtils.Dispose(r, w2, dir, dir2);
@@ -157,10 +157,10 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalNumBytesChangeOneDoc()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         doc.Add(new BinaryPoint("dim", new byte[6]));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
@@ -171,13 +171,13 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalNumBytesChangeTwoDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         w.AddDocument(doc);
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         doc2.Add(new BinaryPoint("dim", new byte[6]));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
         AssertEquals("Inconsistency of field data structures across documents for field [dim] of doc [1]." + " point num bytes: expected '4', but it has '6'.", expected.GetMessage());
@@ -187,14 +187,14 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalNumBytesChangeTwoSegments()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         w.AddDocument(doc);
         w.Commit();
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         doc2.Add(new BinaryPoint("dim", new byte[6]));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=1, indexDimensionCount=1, numBytes=4 " + "to inconsistent dimensionCount=1, indexDimensionCount=1, numBytes=6", expected.GetMessage());
@@ -204,16 +204,16 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalNumBytesChangeTwoWriters()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         w.AddDocument(doc);
         w.Dispose();
-        iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w2 = new IndexWriter(dir, iwc);
+        Document doc2 = new Document();
         doc2.Add(new BinaryPoint("dim", new byte[6]));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddDocument(doc2)));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=1, indexDimensionCount=1, numBytes=4 " + "to inconsistent dimensionCount=1, indexDimensionCount=1, numBytes=6", expected.GetMessage());
@@ -223,17 +223,17 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalNumBytesChangeViaAddIndexesDirectory()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         w.AddDocument(doc);
         w.Dispose();
-        Lucene.Store.Directory dir2 = NewDirectory();
-        iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, iwc);
-        doc = new Lucene.Documents.Document();
+        Directory dir2 = NewDirectory();
+        iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w2 = new IndexWriter(dir2, iwc);
+        doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[6]));
         w2.AddDocument(doc);
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes(dir)));
@@ -243,20 +243,20 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalNumBytesChangeViaAddIndexesCodecReader()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         w.AddDocument(doc);
         w.Dispose();
-        Lucene.Store.Directory dir2 = NewDirectory();
-        iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, iwc);
-        doc = new Lucene.Documents.Document();
+        Directory dir2 = NewDirectory();
+        iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w2 = new IndexWriter(dir2, iwc);
+        doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[6]));
         w2.AddDocument(doc);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        DirectoryReader r = DirectoryReader.Open(dir);
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes((CodecReader)(GetOnlyLeafReader(r)))));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=1, indexDimensionCount=1, numBytes=6 " + "to inconsistent dimensionCount=1, indexDimensionCount=1, numBytes=4", expected.GetMessage());
         IOUtils.Dispose(r, w2, dir, dir2);
@@ -264,20 +264,20 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalNumBytesChangeViaAddIndexesSlowCodecReader()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         w.AddDocument(doc);
         w.Dispose();
-        Lucene.Store.Directory dir2 = NewDirectory();
-        iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, iwc);
-        doc = new Lucene.Documents.Document();
+        Directory dir2 = NewDirectory();
+        iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w2 = new IndexWriter(dir2, iwc);
+        doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[6]));
         w2.AddDocument(doc);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        DirectoryReader r = DirectoryReader.Open(dir);
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TestUtil.AddIndexesSlowly(w2, r)));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=1, indexDimensionCount=1, numBytes=6 " + "to inconsistent dimensionCount=1, indexDimensionCount=1, numBytes=4", expected.GetMessage());
         IOUtils.Dispose(r, w2, dir, dir2);
@@ -285,12 +285,12 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalTooManyBytes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => doc.Add(new BinaryPoint("dim", new byte[PointValues.MAX_NUM_BYTES + 1]))));
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         doc2.Add(new IntPoint("dim", 17));
         w.AddDocument(doc2);
         w.Dispose();
@@ -299,10 +299,10 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestIllegalTooManyDimensions()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         byte[][] values = new byte[PointValues.MAX_INDEX_DIMENSIONS + 1][];
         for (int i = 0; i < values.Length; i++)
         {
@@ -310,7 +310,7 @@ public class TestPointValues : LuceneTestCase
         }
 
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => doc.Add(new BinaryPoint("dim", values))));
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         doc2.Add(new IntPoint("dim", 17));
         w.AddDocument(doc2);
         w.Dispose();
@@ -321,18 +321,18 @@ public class TestPointValues : LuceneTestCase
     // SimpleText
     public virtual void TestDifferentCodecs1()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetCodec(TestUtil.GetDefaultCodec());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new IntPoint("int", 1));
         w.AddDocument(doc);
         w.Dispose();
-        iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetCodec(Codec.ForName("SimpleText"));
-        w = new Lucene.Index.IndexWriter(dir, iwc);
-        doc = new Lucene.Documents.Document();
+        w = new IndexWriter(dir, iwc);
+        doc = new Document();
         doc.Add(new IntPoint("int", 1));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -344,18 +344,18 @@ public class TestPointValues : LuceneTestCase
     // Lucene84
     public virtual void TestDifferentCodecs2()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetCodec(Codec.ForName("SimpleText"));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new IntPoint("int", 1));
         w.AddDocument(doc);
         w.Dispose();
-        iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetCodec(TestUtil.GetDefaultCodec());
-        w = new Lucene.Index.IndexWriter(dir, iwc);
-        doc = new Lucene.Documents.Document();
+        w = new IndexWriter(dir, iwc);
+        doc = new Document();
         doc.Add(new IntPoint("int", 1));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -393,10 +393,10 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestTieBreakByDocID()
     {
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewFSDirectory(CreateTempDir());
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new IntPoint("int", 17));
         int numDocs = TEST_NIGHTLY ? 300000 : 3000;
         for (int i = 0; i < numDocs; i++)
@@ -420,7 +420,7 @@ public class TestPointValues : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         internal int lastDocID = -1;
         public override void Visit(int docID)
@@ -438,7 +438,7 @@ public class TestPointValues : LuceneTestCase
             Visit(docID);
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             if (Random().NextBoolean())
             {
@@ -453,18 +453,18 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestDeleteAllPointDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         doc.Add(new IntPoint("int", 17));
         w.AddDocument(doc);
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         w.Commit();
         w.DeleteDocuments(new Term("id", "0"));
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         AssertNull(r.Leaves()[0].Reader().GetPointValues("int"));
         w.Dispose();
         r.Dispose();
@@ -473,15 +473,15 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestPointsFieldMissingFromOneSegment()
     {
-        Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir());
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = FSDirectory.Open(CreateTempDir());
+        IndexWriterConfig iwc = new IndexWriterConfig(null);
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         doc.Add(new IntPoint("int0", 0));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new IntPoint("int1", 17));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -491,7 +491,7 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestSparsePoints()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int numDocs = AtLeast(1000);
         int numFields = TestUtil.NextInt(Random(), 1, 10);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
@@ -499,7 +499,7 @@ public class TestPointValues : LuceneTestCase
         int[] fieldSizes = new int[numFields];
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             for (int field = 0; field < numFields; field++)
             {
                 string fieldName = "int" + field;
@@ -547,17 +547,17 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestCheckIndexIncludesPoints()
     {
-        Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = new ByteBuffersDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null));
+        Document doc = new Document();
         doc.Add(new IntPoint("int1", 17));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new IntPoint("int1", 44));
         doc.Add(new IntPoint("int2", -17));
         w.AddDocument(doc);
         w.Dispose();
-        System.IO.MemoryStream output = new System.IO.MemoryStream();
+        MemoryStream output = new MemoryStream();
         CheckIndex.Status status = TestUtil.CheckIndex(dir, CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS, true, true, output);
         AssertEquals(1, status.segmentInfos.Count);
         CheckIndex.Status.SegmentInfoStatus segStatus = status.segmentInfos[0];
@@ -581,11 +581,11 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestMergedStatsOneSegmentWithoutPoints()
     {
-        Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null).SetMergePolicy(NoMergePolicy.INSTANCE));
-        w.AddDocument(new Lucene.Documents.Document());
+        Directory dir = new ByteBuffersDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null).SetMergePolicy(NoMergePolicy.INSTANCE));
+        w.AddDocument(new Document());
         DirectoryReader.Open(w).Dispose();
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new IntPoint("field", int.MinValue));
         w.AddDocument(doc);
         IndexReader reader = DirectoryReader.Open(w);
@@ -601,16 +601,16 @@ public class TestPointValues : LuceneTestCase
 
     public virtual void TestMergedStatsAllPointsDeleted()
     {
-        Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = new ByteBuffersDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null));
+        w.AddDocument(new Document());
+        Document doc = new Document();
         doc.Add(new IntPoint("field", int.MinValue));
         doc.Add(new StringField("delete", "yes", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);
         w.DeleteDocuments(new Term("delete", "yes"));
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         w.ForceMerge(1);
         IndexReader reader = DirectoryReader.Open(w);
         AssertNull(PointValues.GetMinPackedValue(reader, "field"));
@@ -644,12 +644,12 @@ public class TestPointValues : LuceneTestCase
     {
         int numDims = TestUtil.NextInt(Random(), 1, 8);
         int numBytesPerDim = TestUtil.NextInt(Random(), 1, 16);
-        Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
+        Directory dir = new ByteBuffersDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null));
         int numDocs = TestUtil.NextInt(Random(), 10, 20);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             int numPoints = Random().NextInt(3);
             for (int j = 0; j < numPoints; ++j)
             {

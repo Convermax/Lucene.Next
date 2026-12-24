@@ -38,7 +38,7 @@ public class MoreLikeThisQuery : Query
 
         mlt.SetMaxQueryTerms(maxQueryTerms);
         mlt.SetStopWords(stopWords);
-        BooleanQuery bq = (BooleanQuery)(mlt.Like(fieldName, new System.IO.StringReader(likeText)));
+        BooleanQuery bq = (BooleanQuery)(mlt.Like(fieldName, new StringReader(likeText)));
         BooleanQuery.Builder newBq = new BooleanQuery.Builder();
         foreach (BooleanClause clause in bq)
         {

@@ -11,7 +11,7 @@ public class TestMixedCodecs : LuceneTestCase
     public virtual void Test()
     {
         int NUM_DOCS = AtLeast(1000);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = null;
         int docsLeftInThisSegment = 0;
         int docUpto = 0;
@@ -24,7 +24,7 @@ public class TestMixedCodecs : LuceneTestCase
 
             if (docsLeftInThisSegment == 0)
             {
-                Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+                IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
                 if (Random().NextBoolean())
                 {
                     // Make sure we aggressively mix in SimpleText
@@ -42,7 +42,7 @@ public class TestMixedCodecs : LuceneTestCase
                 docsLeftInThisSegment = TestUtil.NextInt(Random(), 10, 100);
             }
 
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("id", Convert.ToString(docUpto), Field.Store.YES));
             w.AddDocument(doc);
             docUpto++;

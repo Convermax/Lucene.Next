@@ -27,7 +27,7 @@ public class TestRollingCharBuffer : LuceneTestCase
                 JavaSystem.@out.Println("\nTEST: iter=" + iter + " s.length()=" + s.Length);
             }
 
-            buffer.Reset(new System.IO.StringReader(s));
+            buffer.Reset(new StringReader(s));
             int nextRead = 0;
             int availCount = 0;
             while (nextRead < s.Length)

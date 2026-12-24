@@ -2,7 +2,7 @@ using Lucene.Store;
 
 namespace Lucene.Util.Packed;
 
-public sealed class DirectMonotonicReader : Lucene.Util.LongValues
+public sealed class DirectMonotonicReader : LongValues
 {
     /// <summary>
     /// In-memory metadata that needs to be kept around for {@link DirectMonotonicReader} to read data
@@ -72,7 +72,7 @@ public sealed class DirectMonotonicReader : Lucene.Util.LongValues
     /// </summary>
     public static DirectMonotonicReader GetInstance(Meta meta, RandomAccessInput data, bool merging)
     {
-        Lucene.Util.LongValues[] readers = new Lucene.Util.LongValues[meta.numBlocks];
+        LongValues[] readers = new LongValues[meta.numBlocks];
         for (int i = 0; i < meta.numBlocks; ++i)
         {
             if (meta.bpvs[i] == 0)
@@ -94,11 +94,11 @@ public sealed class DirectMonotonicReader : Lucene.Util.LongValues
 
     private readonly int blockShift;
     private readonly long blockMask;
-    private readonly Lucene.Util.LongValues[] readers;
+    private readonly LongValues[] readers;
     private readonly long[] mins;
     private readonly float[] avgs;
     private readonly byte[] bpvs;
-    private DirectMonotonicReader(int blockShift, Lucene.Util.LongValues[] readers, long[] mins, float[] avgs, byte[] bpvs)
+    private DirectMonotonicReader(int blockShift, LongValues[] readers, long[] mins, float[] avgs, byte[] bpvs)
     {
         this.blockShift = blockShift;
         this.blockMask = (1L << blockShift) - 1;

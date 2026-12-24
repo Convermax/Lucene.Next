@@ -73,9 +73,9 @@ internal class IntervalScorer : Scorer
             return this.pclass.intervals.MatchCost();
         }
 
-        private readonly Lucene.Search.DocIdSetIterator intervals;
+        private readonly DocIdSetIterator intervals;
         private readonly IntervalScorer pclass;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator intervals, IntervalScorer pclass) : base(intervals)
+        public AnonymousTwoPhaseIterator(DocIdSetIterator intervals, IntervalScorer pclass) : base(intervals)
         {
             this.intervals = intervals;
             this.pclass = pclass;

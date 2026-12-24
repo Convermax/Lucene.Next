@@ -10,23 +10,23 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
 {
     // Use enough docs to span at least 4 skip blocks (default skip block size = 4096 docs).
     private static readonly int DOC_COUNT = 4096 * 4;
-    private Lucene.Store.Directory dir;
-    private Lucene.Index.DirectoryReader reader;
+    private Directory dir;
+    private DirectoryReader reader;
     private IndexSearcher searcher;
     private long[] values;
     public override void SetUp()
     {
         base.SetUp();
         dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig iwc = new IndexWriterConfig();
         iwc.SetCodec(new Lucene104Codec());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         values = new long[DOC_COUNT];
         for (int i = 0; i < DOC_COUNT; i++)
         {
             // deterministic: 0..99 repeating
             values[i] = i % 100;
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NumericDocValuesField.IndexedField("age", values[i]));
             doc.Add(SortedNumericDocValuesField.IndexedField("multi_age", values[i] - 1000));
             doc.Add(SortedNumericDocValuesField.IndexedField("multi_age", values[i]));
@@ -188,17 +188,17 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     [Nightly]
     public virtual void TestIntoBitSetMatchesLinearScanHuge()
     {
-        using (Lucene.Store.Directory hugeDir = NewDirectory())
+        using (Directory hugeDir = NewDirectory())
         {
             BuildIndex(hugeDir, 4096 * 100);
-            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(hugeDir))
+            using (DirectoryReader r = DirectoryReader.Open(hugeDir))
             {
                 DoTestIntoBitSetMatchesLinearScan(r);
             }
         }
     }
 
-    private void DoTestIntoBitSetMatchesLinearScan(Lucene.Index.DirectoryReader r)
+    private void DoTestIntoBitSetMatchesLinearScan(DirectoryReader r)
     {
         LeafReaderContext ctx = r.Leaves()[0];
         int maxDoc = ctx.Reader().MaxDoc();
@@ -238,17 +238,17 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     [Nightly]
     public virtual void TestIntoBitSetAllMatchRangeHuge()
     {
-        using (Lucene.Store.Directory hugeDir = NewDirectory())
+        using (Directory hugeDir = NewDirectory())
         {
             BuildIndex(hugeDir, 4096 * 100);
-            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(hugeDir))
+            using (DirectoryReader r = DirectoryReader.Open(hugeDir))
             {
                 DoTestIntoBitSetAllMatchRange(r);
             }
         }
     }
 
-    private void DoTestIntoBitSetAllMatchRange(Lucene.Index.DirectoryReader r)
+    private void DoTestIntoBitSetAllMatchRange(DirectoryReader r)
     {
         LeafReaderContext ctx = r.Leaves()[0];
         int maxDoc = ctx.Reader().MaxDoc();
@@ -273,17 +273,17 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     [Nightly]
     public virtual void TestIntoBitSetNoMatchRangeHuge()
     {
-        using (Lucene.Store.Directory hugeDir = NewDirectory())
+        using (Directory hugeDir = NewDirectory())
         {
             BuildIndex(hugeDir, 4096 * 100);
-            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(hugeDir))
+            using (DirectoryReader r = DirectoryReader.Open(hugeDir))
             {
                 DoTestIntoBitSetNoMatchRange(r);
             }
         }
     }
 
-    private void DoTestIntoBitSetNoMatchRange(Lucene.Index.DirectoryReader r)
+    private void DoTestIntoBitSetNoMatchRange(DirectoryReader r)
     {
         LeafReaderContext ctx = r.Leaves()[0];
         int maxDoc = ctx.Reader().MaxDoc();
@@ -313,14 +313,14 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
 
     private void DoTestIntoBitSetSparseField(int numDocs)
     {
-        using (Lucene.Store.Directory sparseDir = NewDirectory())
+        using (Directory sparseDir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
-            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(sparseDir, iwc);
+            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+            IndexWriter w = new IndexWriter(sparseDir, iwc);
             IList<int> expectedDocs = new List<int>();
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 if (i % 2 == 0)
                 {
                     // All values within [20, 40] so blocks are YES_IF_PRESENT (not MAYBE)
@@ -333,7 +333,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
             }
 
             w.ForceMerge(1);
-            using (Lucene.Index.DirectoryReader sparseReader = DirectoryReader.Open(w))
+            using (DirectoryReader sparseReader = DirectoryReader.Open(w))
             {
                 w.Dispose();
                 LeafReaderContext ctx = sparseReader.Leaves()[0];
@@ -365,17 +365,17 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     [Nightly]
     public virtual void TestIterationCorrectnessHuge()
     {
-        using (Lucene.Store.Directory hugeDir = NewDirectory())
+        using (Directory hugeDir = NewDirectory())
         {
             BuildIndex(hugeDir, 4096 * 100);
-            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(hugeDir))
+            using (DirectoryReader r = DirectoryReader.Open(hugeDir))
             {
                 DoTestIterationCorrectness(r);
             }
         }
     }
 
-    private void DoTestIterationCorrectness(Lucene.Index.DirectoryReader r)
+    private void DoTestIterationCorrectness(DirectoryReader r)
     {
         LeafReaderContext ctx = r.Leaves()[0];
         IList<int> expected = new List<int>();
@@ -453,14 +453,14 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     /// <summary>
     /// Helper: builds an index with {@code numDocs} docs, values = i % 100.
     /// </summary>
-    private void BuildIndex(Lucene.Store.Directory dir, int numDocs)
+    private void BuildIndex(Directory dir, int numDocs)
     {
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+        using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NumericDocValuesField.IndexedField("age", i % 100));
                 w.AddDocument(doc);
             }
@@ -562,14 +562,14 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
             // Random range selectivity
             long rangeMin = rng.NextLong(0, maxValue / 2);
             long rangeMax = rangeMin + rng.NextLong(1, maxValue / 2);
-            using (Lucene.Store.Directory dir = NewDirectory())
+            using (Directory dir = NewDirectory())
             {
-                Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
-                using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+                IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+                using (IndexWriter w = new IndexWriter(dir, iwc))
                 {
                     for (int i = 0; i < numDocs; i++)
                     {
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         doc.Add(NumericDocValuesField.IndexedField("val", rng.NextLong(0, maxValue)));
                         w.AddDocument(doc);
                     }
@@ -577,7 +577,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
                     w.ForceMerge(1);
                 }
 
-                using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+                using (DirectoryReader reader = DirectoryReader.Open(dir))
                 {
                     LeafReaderContext ctx = reader.Leaves()[0];
                     // Slow path: per-doc evaluation
@@ -730,14 +730,14 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     private void DoTestSortedNumericRangeIntoBitSet(bool dense, bool fixedCardinality, int fixedCardinalityValue)
     {
         int numDocs = 4096 * 2;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int docID = 0; docID < numDocs; docID++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (dense || docID % 3 != 0)
                     {
                         int valueCount = fixedCardinality ? fixedCardinalityValue : 1 + (docID & 3);
@@ -754,7 +754,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
                 w.ForceMerge(1);
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 LeafReaderContext ctx = reader.Leaves()[0];
                 FixedBitSet expected = new FixedBitSet(numDocs);
@@ -885,14 +885,14 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         int numDocs = 4096 * 2;
         long gcd = 100;
         long offset = 500_000L;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int docID = 0; docID < numDocs; docID++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     long @base = ((docID * 13L) % 100) * gcd + offset;
                     int cardinality = (docID % 3) + 1;
                     for (int i = 0; i < cardinality; i++)
@@ -950,14 +950,14 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         int numDocs = 4096 * 2;
         long gcd = 1000;
         long offset = 500_000L;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int docID = 0; docID < numDocs; docID++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     long @base = ((docID * 13L) % 100) * gcd + offset;
                     for (int i = 0; i < 3; i++)
                     {
@@ -986,14 +986,14 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
     private void DoTestSortedNumericGcdRangeIntoBitSet(bool dense, int cardinality, long gcd, long offset)
     {
         int numDocs = 4096 * 2;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int docID = 0; docID < numDocs; docID++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (dense || docID % 3 != 0)
                     {
                         long @base = ((docID * 13L) % 100) * gcd + offset;
@@ -1056,14 +1056,14 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
             long offset = rng.NextLong(0, 1_000_000_000L);
             int numDocs = rng.NextInt(4096, 4096 * 3);
 
-            using (Lucene.Store.Directory dir = NewDirectory())
+            using (Directory dir = NewDirectory())
             {
-                Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
-                using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+                IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+                using (IndexWriter w = new IndexWriter(dir, iwc))
                 {
                     for (int docID = 0; docID < numDocs; docID++)
                     {
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         if (dense || docID % 3 != 0)
                         {
                             long @base = rng.NextLong(0, 100) * gcd + offset;
@@ -1134,14 +1134,14 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
 
     private void AssertRangeIntoBitSetMatchesPerDocEvaluation(string message, long[] values, long rangeMin, long rangeMax)
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 foreach (long value in values)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(NumericDocValuesField.IndexedField("val", value));
                     w.AddDocument(doc);
                 }
@@ -1149,7 +1149,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
                 w.ForceMerge(1);
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 LeafReaderContext ctx = reader.Leaves()[0];
                 FixedBitSet expected = new FixedBitSet(values.Length);
@@ -1517,16 +1517,16 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
             long rangeMin = rng.NextLong(0, maxValue / 2);
             long rangeMax = rangeMin + rng.NextLong(1, maxValue / 2);
 
-            using (Lucene.Store.Directory dir = NewDirectory())
+            using (Directory dir = NewDirectory())
             {
-                Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
+                IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
                 long[] values = new long[numDocs];
-                using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+                using (IndexWriter w = new IndexWriter(dir, iwc))
                 {
                     for (int i = 0; i < numDocs; i++)
                     {
                         values[i] = rng.NextLong(0, maxValue);
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         doc.Add(NumericDocValuesField.IndexedField("val", values[i]));
                         w.AddDocument(doc);
                     }

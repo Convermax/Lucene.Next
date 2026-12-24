@@ -12,7 +12,7 @@ public class TestHumanReadableQuery : LuceneTestCase
 {
     private static IndexSearcher searcher;
     private static IndexReader reader;
-    private static Lucene.Store.Directory directory;
+    private static Directory directory;
     private static readonly string field = "field";
     public TestHumanReadableQuery()
     {
@@ -21,7 +21,7 @@ public class TestHumanReadableQuery : LuceneTestCase
         // writer.infoStream = System.out;
         for (int i = 0; i < 1000; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField(field, English.IntToEnglish(i), Field.Store.YES));
             writer.AddDocument(doc);
         }

@@ -4,7 +4,7 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
-public class SortedSetDocValuesField : Lucene.Documents.Field
+public class SortedSetDocValuesField : Field
 {
     /// <summary>
     /// Type for sorted bytes DocValues

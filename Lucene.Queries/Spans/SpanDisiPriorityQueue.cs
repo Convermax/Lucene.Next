@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace Lucene.Queries.Spans;
 
 internal sealed class SpanDisiPriorityQueue : IEnumerable<SpanDisiWrapper>
@@ -171,7 +173,7 @@ internal sealed class SpanDisiPriorityQueue : IEnumerable<SpanDisiWrapper>
         return Arrays.AsList(heap).SubList(0, size).GetEnumerator();
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

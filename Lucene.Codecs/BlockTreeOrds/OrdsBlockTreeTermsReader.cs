@@ -30,7 +30,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
             int indexVersion = CodecUtil.CheckIndexHeader(indexIn, OrdsBlockTreeTermsWriter.TERMS_INDEX_CODEC_NAME, OrdsBlockTreeTermsWriter.VERSION_START, OrdsBlockTreeTermsWriter.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             if (indexVersion != version)
             {
-                throw new Lucene.Index.CorruptIndexException("mixmatched version files: " + @in + "=" + version + "," + indexIn + "=" + indexVersion, indexIn);
+                throw new CorruptIndexException("mixmatched version files: " + @in + "=" + version + "," + indexIn + "=" + indexVersion, indexIn);
             }
 
             // verify
@@ -48,7 +48,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
             int numFields = @in.ReadVInt();
             if (numFields < 0)
             {
-                throw new Lucene.Index.CorruptIndexException("invalid numFields: " + numFields, @in);
+                throw new CorruptIndexException("invalid numFields: " + numFields, @in);
             }
 
             for (int i = 0; i < numFields; i++)
@@ -62,7 +62,7 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
                 BytesRef code = new BytesRef(new byte[numBytes]);
                 @in.ReadBytes(code.bytes, 0, numBytes);
                 code.length = numBytes;
-                Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output rootCode = OrdsBlockTreeTermsWriter.FST_OUTPUTS.NewOutput(code, 0, numTerms);
+                FSTOrdsOutputs.Output rootCode = OrdsBlockTreeTermsWriter.FST_OUTPUTS.NewOutput(code, 0, numTerms);
                 FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                 if (Asserts.Enabled && !(fieldInfo != null))
                     throw new InvalidOperationException("field=" + field);
@@ -77,26 +77,26 @@ public sealed class OrdsBlockTreeTermsReader : FieldsProducer
                 if (docCount < 0 || docCount > state.segmentInfo.MaxDoc())
                 {
                     // #docs with field must be <= #docs
-                    throw new Lucene.Index.CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.segmentInfo.MaxDoc(), @in);
+                    throw new CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.segmentInfo.MaxDoc(), @in);
                 }
 
                 if (sumDocFreq < docCount)
                 {
                     // #postings must be >= #docs with field
-                    throw new Lucene.Index.CorruptIndexException("invalid sumDocFreq: " + sumDocFreq + " docCount: " + docCount, @in);
+                    throw new CorruptIndexException("invalid sumDocFreq: " + sumDocFreq + " docCount: " + docCount, @in);
                 }
 
                 if (sumTotalTermFreq < sumDocFreq)
                 {
                     // #positions must be >= #postings
-                    throw new Lucene.Index.CorruptIndexException("invalid sumTotalTermFreq: " + sumTotalTermFreq + " sumDocFreq: " + sumDocFreq, @in);
+                    throw new CorruptIndexException("invalid sumTotalTermFreq: " + sumTotalTermFreq + " sumDocFreq: " + sumDocFreq, @in);
                 }
 
                 long indexStartFP = indexIn.ReadVLong();
                 OrdsFieldReader previous = fields.Put(fieldInfo.name, new OrdsFieldReader(this, fieldInfo, numTerms, rootCode, sumTotalTermFreq, sumDocFreq, docCount, indexStartFP, indexIn, minTerm, maxTerm));
                 if (previous != null)
                 {
-                    throw new Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, @in);
+                    throw new CorruptIndexException("duplicate field: " + fieldInfo.name, @in);
                 }
             }
 

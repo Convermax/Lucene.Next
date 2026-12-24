@@ -52,9 +52,9 @@ public class MatchNoDocsQuery : Query
             return 0;
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly MatchNoDocsQuery pclass;
-        public AnonymousWeight(Lucene.Search.Query query, MatchNoDocsQuery pclass) : base(query)
+        public AnonymousWeight(Query query, MatchNoDocsQuery pclass) : base(query)
         {
             this.pclass = pclass;
         }

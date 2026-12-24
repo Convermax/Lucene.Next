@@ -16,12 +16,12 @@ internal sealed class OrdsFieldReader : Terms
     internal readonly int docCount;
     internal readonly long indexStartFP;
     internal readonly long rootBlockFP;
-    internal readonly Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output rootCode;
+    internal readonly FSTOrdsOutputs.Output rootCode;
     internal readonly BytesRef minTerm;
     internal readonly BytesRef maxTerm;
     internal readonly OrdsBlockTreeTermsReader parent;
-    internal readonly FST<Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output> index;
-    internal OrdsFieldReader(OrdsBlockTreeTermsReader parent, FieldInfo fieldInfo, long numTerms, Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output rootCode, long sumTotalTermFreq, long sumDocFreq, int docCount, long indexStartFP, IndexInput indexIn, BytesRef minTerm, BytesRef maxTerm)
+    internal readonly FST<FSTOrdsOutputs.Output> index;
+    internal OrdsFieldReader(OrdsBlockTreeTermsReader parent, FieldInfo fieldInfo, long numTerms, FSTOrdsOutputs.Output rootCode, long sumTotalTermFreq, long sumDocFreq, int docCount, long indexStartFP, IndexInput indexIn, BytesRef minTerm, BytesRef maxTerm)
     {
         if (Asserts.Enabled && !(numTerms > 0))
             throw new InvalidOperationException("numTerms>0");
@@ -96,7 +96,7 @@ internal sealed class OrdsFieldReader : Terms
         return fieldInfo.HasPayloads();
     }
 
-    public override Lucene.Index.TermsEnum GetEnumerator()
+    public override TermsEnum GetEnumerator()
     {
         return new OrdsSegmentTermsEnum(this);
     }
@@ -121,7 +121,7 @@ internal sealed class OrdsFieldReader : Terms
         return docCount;
     }
 
-    public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+    public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
         if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
         {

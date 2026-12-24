@@ -12,7 +12,7 @@ namespace Lucene.QueryParsers.ComplexPhrase;
 
 public class TestComplexPhraseQuery : LuceneTestCaseJupiter
 {
-    internal Lucene.Store.Directory rd;
+    internal Directory rd;
     internal Analyzer analyzer;
     internal DocData[] docsContent = new[]
     {
@@ -139,7 +139,7 @@ public class TestComplexPhraseQuery : LuceneTestCaseJupiter
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < sd.Length; i++)
         {
-            Lucene.Documents.Document doc = storedFields.Document(sd[i].doc);
+            Document doc = storedFields.Document(sd[i].doc);
             string id = doc["id"];
             AssertTrue(qString + "matched doc#" + id + " not expected", expecteds.Contains(id));
             expecteds.Remove(id);
@@ -219,10 +219,10 @@ public class TestComplexPhraseQuery : LuceneTestCaseJupiter
         base.SetUp();
         analyzer = new MockAnalyzer(Random());
         rd = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(rd, NewIndexWriterConfig(analyzer));
+        IndexWriter w = new IndexWriter(rd, NewIndexWriterConfig(analyzer));
         for (int i = 0; i < docsContent.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("name", docsContent[i].name, Field.Store.YES));
             doc.Add(NewTextField("id", docsContent[i].id, Field.Store.YES));
             doc.Add(NewTextField("role", docsContent[i].role, Field.Store.YES));

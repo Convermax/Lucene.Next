@@ -58,7 +58,7 @@ public class TestLongPostings : LuceneTestCase
     {
         // Don't use _TestUtil.getTempDir so that we own the
         // randomness (ie same seed will point to same dir):
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("longpostings" + "." + Random().NextLong()));
+        Directory dir = NewFSDirectory(CreateTempDir("longpostings" + "." + Random().NextLong()));
         int NUM_DOCS = AtLeast(1000);
         if (VERBOSE)
         {
@@ -82,15 +82,15 @@ public class TestLongPostings : LuceneTestCase
         }
 
         IndexReader r;
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
         iwc.SetRAMBufferSizeMB(16.0 + 16.0 * Random().NextDouble());
         iwc.SetMaxBufferedDocs(-1);
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
         for (int idx = 0; idx < NUM_DOCS; idx++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             string s = isS1[idx] ? s1 : s2;
-            Lucene.Documents.Field f = NewTextField("field", s, Field.Store.NO);
+            Field f = NewTextField("field", s, Field.Store.NO);
             int count = TestUtil.NextInt(Random(), 1, 4);
             for (int ct = 0; ct < count; ct++)
             {
@@ -278,7 +278,7 @@ public class TestLongPostings : LuceneTestCase
     {
         // Don't use _TestUtil.getTempDir so that we own the
         // randomness (ie same seed will point to same dir):
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("longpostings" + "." + Random().NextLong()));
+        Directory dir = NewFSDirectory(CreateTempDir("longpostings" + "." + Random().NextLong()));
         int NUM_DOCS = AtLeast(1000);
         if (VERBOSE)
         {
@@ -304,7 +304,7 @@ public class TestLongPostings : LuceneTestCase
         IndexReader r;
         if (true)
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy());
             iwc.SetRAMBufferSizeMB(16.0 + 16.0 * Random().NextDouble());
             iwc.SetMaxBufferedDocs(-1);
             RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
@@ -312,9 +312,9 @@ public class TestLongPostings : LuceneTestCase
             ft.SetIndexOptions(options);
             for (int idx = 0; idx < NUM_DOCS; idx++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 string s = isS1[idx] ? s1 : s2;
-                Lucene.Documents.Field f = NewField("field", s, ft);
+                Field f = NewField("field", s, ft);
                 int count = TestUtil.NextInt(Random(), 1, 4);
                 for (int ct = 0; ct < count; ct++)
                 {

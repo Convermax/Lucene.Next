@@ -14,9 +14,9 @@ public class TestPositionIncrement : LuceneTestCase
     public virtual void TestSetPosition()
     {
         Analyzer analyzer = new AnonymousAnalyzer();
-        Lucene.Store.Directory store = NewDirectory();
+        Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store, analyzer);
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Document d = new Document();
         d.Add(NewTextField("field", "bogus", Field.Store.YES));
         writer.AddDocument(d);
         IndexReader reader = writer.GetReader();

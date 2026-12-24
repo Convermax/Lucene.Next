@@ -30,7 +30,7 @@ public abstract class BinaryDictionaryWriter<T>
     /// Write whole dictionary in a directory.
     /// </summary>
     /// <exception cref = "IOException">if an I/O error occurs writing the dictionary files</exception>
-    public abstract void Write(System.IO.DirectoryInfo baseDir);
+    public abstract void Write(DirectoryInfo baseDir);
     protected virtual void AddMapping(int sourceId, int wordId)
     {
         if (wordId <= lastWordId)
@@ -64,7 +64,7 @@ public abstract class BinaryDictionaryWriter<T>
     /// [entry...], [entry...].....
     /// </summary>
     /// <exception cref = "IOException">if an I/O error occurs writing the dictionary files</exception>
-    protected virtual void Write(System.IO.DirectoryInfo baseDir, string targetMapCodecHeader, string posDictCodecHeader, string dictCodecHeader, int dictCodecVersion)
+    protected virtual void Write(DirectoryInfo baseDir, string targetMapCodecHeader, string posDictCodecHeader, string dictCodecHeader, int dictCodecVersion)
     {
         string baseName = GetBaseFileName();
         entryWriter.WriteDictionary((DirectoryInfo)baseDir.Resolve(baseName + BinaryDictionary.DICT_FILENAME_SUFFIX), dictCodecHeader, dictCodecVersion);
@@ -78,13 +78,13 @@ public abstract class BinaryDictionaryWriter<T>
     }
 
     // TODO: maybe this int[] should instead be the output to the FST...
-    private void WriteTargetMap(System.IO.DirectoryInfo path, string targetMapCodecHeader, int dictCodecVersion)
+    private void WriteTargetMap(DirectoryInfo path, string targetMapCodecHeader, int dictCodecVersion)
     {
         Files.CreateDirectories(path.GetParent());
-        using (System.IO.Stream os = Files.NewOutputStream(path))
-        using (System.IO.Stream bos = new System.IO.BufferedStream(os))
+        using (Stream os = Files.NewOutputStream(path))
+        using (Stream bos = new BufferedStream(os))
         {
-            Lucene.Store.DataOutput @out = new OutputStreamDataOutput(bos);
+            DataOutput @out = new OutputStreamDataOutput(bos);
             CodecUtil.WriteHeader(@out, targetMapCodecHeader, dictCodecVersion);
             int numSourceIds = lastSourceId + 1;
             // <-- size of main array

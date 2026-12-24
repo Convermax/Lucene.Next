@@ -6,7 +6,7 @@ public class TestCJKWidthFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void Test()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("Ｔｅｓｔ １２３４");
+        TextReader reader = new StringReader("Ｔｅｓｔ １２３４");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("CJKWidth").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Test", "1234" });

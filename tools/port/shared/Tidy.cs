@@ -4,8 +4,8 @@ using System.Text.RegularExpressions;
 /// <summary>Takes out the using lines that the compiler does not need, sorts the rest, and puts white space in order.</summary>
 static partial class Tidy
 {
-    /// <summary>The tools, which belong to no project, and the generated stemmers.</summary>
-    static readonly string[] LeftAlone = ["tools/", "Snowball/Ext/"];
+    /// <summary>The tools, which belong to no project, the generated stemmers, and a table of ten thousand pieces that is too much for dotnet format.</summary>
+    static readonly string[] LeftAlone = ["tools/", "Snowball/Ext/", "Lucene.Analysis/Email/UAX29URLEmailTokenizerImpl.cs"];
 
     static readonly string[] Usual =
     [

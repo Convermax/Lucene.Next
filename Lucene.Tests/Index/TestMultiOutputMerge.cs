@@ -36,26 +36,26 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// <summary>
     /// Segment boundaries are explicit, so every input segment holds at least OUTPUTS docs.
     /// </summary>
-    private Lucene.Index.IndexWriterConfig NoAutoFlush()
+    private IndexWriterConfig NoAutoFlush()
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         iwc.SetRAMBufferSizeMB(64);
         return iwc;
     }
 
-    private Lucene.Index.IndexWriterConfig Config()
+    private IndexWriterConfig Config()
     {
-        Lucene.Index.IndexWriterConfig iwc = NoAutoFlush();
+        IndexWriterConfig iwc = NoAutoFlush();
         // A contiguous doc range is a contiguous key range only when sorted.
         iwc.SetIndexSort(new Sort(new SortField("sort", SortField.Type.STRING)));
         iwc.SetMergePolicy(new PartitioningMergePolicy(this));
         return iwc;
     }
 
-    private static Lucene.Documents.Document Doc(string id, long val)
+    private static Document Doc(string id, long val)
     {
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Document d = new Document();
         d.Add(new StringField("id", id, Field.Store.NO));
         d.Add(new SortedDocValuesField("sort", new BytesRef(id)));
         d.Add(new StoredField("id", id));
@@ -66,9 +66,9 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// <summary>
     /// A document whose vector is derived from its id, so a mismatch after a merge is detectable.
     /// </summary>
-    private static Lucene.Documents.Document VectorDoc(string id, float[] vector)
+    private static Document VectorDoc(string id, float[] vector)
     {
-        Lucene.Documents.Document d = Doc(id, 0);
+        Document d = Doc(id, 0);
         d.Add(new KnnFloatVectorField("vec", vector, VectorSimilarityFunction.EUCLIDEAN));
         return d;
     }
@@ -82,9 +82,9 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// Every value here is derived from {@code ord}, so any value that ends up on the wrong document
     /// after a partitioned merge is a mismatch rather than merely a plausible-looking number.
     /// </summary>
-    private static Lucene.Documents.Document EveryTypeDoc(string id, int ord)
+    private static Document EveryTypeDoc(string id, int ord)
     {
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Document d = new Document();
         d.Add(new StringField("id", id, Field.Store.NO));
         d.Add(new StoredField("id", id));
         d.Add(new SortedDocValuesField("sort", new BytesRef(id)));
@@ -96,7 +96,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         text.SetStoreTermVectorPositions(true);
         text.SetStoreTermVectorOffsets(true);
         text.Freeze();
-        d.Add(new Lucene.Documents.Field("text", TextFor(ord), text));
+        d.Add(new Field("text", TextFor(ord), text));
 
         d.Add(new NumericDocValuesField("num", ord));
         d.Add(new BinaryDocValuesField("bin", new BytesRef(BinFor(ord))));
@@ -221,10 +221,10 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestProducesMultipleOutputs()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             HashSet<string> expected = new HashSet<string>();
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, Config()))
+            using (IndexWriter w = new IndexWriter(dir, Config()))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
@@ -270,9 +270,9 @@ public class TestMultiOutputMerge : LuceneTestCase
         }
     }
 
-    private Lucene.Index.IndexWriterConfig FullFlushConfig()
+    private IndexWriterConfig FullFlushConfig()
     {
-        Lucene.Index.IndexWriterConfig iwc = Config();
+        IndexWriterConfig iwc = Config();
         iwc.SetMergePolicy(new FullFlushPartitioningMergePolicy(this));
         iwc.SetMaxFullFlushMergeWaitMillis(30_000);
         return iwc;
@@ -283,10 +283,10 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestPartitionedMergeOnCommit()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             HashSet<string> expected = new HashSet<string>();
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, FullFlushConfig()))
+            using (IndexWriter w = new IndexWriter(dir, FullFlushConfig()))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
@@ -322,10 +322,10 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestPartitionedMergeOnRefresh()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             HashSet<string> expected = new HashSet<string>();
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, FullFlushConfig()))
+            using (IndexWriter w = new IndexWriter(dir, FullFlushConfig()))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
@@ -359,10 +359,10 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestAddIndexesRefusesAPartitionedMerge()
     {
-        using (Lucene.Store.Directory src = NewDirectory())
-        using (Lucene.Store.Directory dest = NewDirectory())
+        using (Directory src = NewDirectory())
+        using (Directory dest = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(src, NewIndexWriterConfig(analyzer)))
+            using (IndexWriter w = new IndexWriter(src, NewIndexWriterConfig(analyzer)))
             {
                 for (int d = 0; d < PER_SEGMENT; d++)
                 {
@@ -370,10 +370,10 @@ public class TestMultiOutputMerge : LuceneTestCase
                 }
             }
 
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+            IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
             iwc.SetMergePolicy(new AnonymousMergePolicy());
 
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dest, iwc))
+            using (IndexWriter w = new IndexWriter(dest, iwc))
             using (DirectoryReader r = DirectoryReader.Open(src))
             {
                 CodecReader[] readers = new CodecReader[r.Leaves().Count];
@@ -438,11 +438,11 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestOutputDroppedDuringCommitKeepsTheInputs()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             HashSet<string> expected = new HashSet<string>();
             IList<string> doomed = new List<string>();
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, FullFlushConfig()))
+            using (IndexWriter w = new IndexWriter(dir, FullFlushConfig()))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
@@ -517,11 +517,11 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestConcurrentDeletes()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             HashSet<string> expected = new HashSet<string>();
             IList<string> deleted = new List<string>();
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, Config()))
+            using (IndexWriter w = new IndexWriter(dir, Config()))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
@@ -588,10 +588,10 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestConcurrentDocValuesUpdates()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             Dictionary<string, long> expected = new Dictionary<string, long>();
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, Config()))
+            using (IndexWriter w = new IndexWriter(dir, Config()))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
@@ -673,13 +673,13 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestSoftDeletes()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = Config();
+            IndexWriterConfig iwc = Config();
             iwc.SetSoftDeletesField(SOFT);
             iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy(SOFT, () => MatchAllDocsQuery.INSTANCE, new PartitioningMergePolicy(this)));
             HashSet<string> originals = new HashSet<string>();
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
@@ -696,7 +696,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                 {
                     for (int d = 3; d < PER_SEGMENT; d += 23)
                     {
-                        Lucene.Documents.Document tomb = Doc(Id(seg, d), 0);
+                        Document tomb = Doc(Id(seg, d), 0);
                         tomb.Add(new NumericDocValuesField(SOFT, 1));
                         w.SoftUpdateDocument(new Term("id", Id(seg, d)), tomb, new NumericDocValuesField(SOFT, 1));
                     }
@@ -724,13 +724,13 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestHardDeletesDoNotSurviveRetention()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = Config();
+            IndexWriterConfig iwc = Config();
             iwc.SetSoftDeletesField(SOFT);
             iwc.SetMergePolicy(new SoftDeletesRetentionMergePolicy(SOFT, () => MatchAllDocsQuery.INSTANCE, new PartitioningMergePolicy(this)));
             HashSet<string> hardDeleted = new HashSet<string>();
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
@@ -747,7 +747,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                 {
                     for (int d = 3; d < PER_SEGMENT; d += 23)
                     {
-                        Lucene.Documents.Document tomb = Doc(Id(seg, d), 0);
+                        Document tomb = Doc(Id(seg, d), 0);
                         tomb.Add(new NumericDocValuesField(SOFT, 1));
                         w.SoftUpdateDocument(new Term("id", Id(seg, d)), tomb, new NumericDocValuesField(SOFT, 1));
                     }
@@ -782,9 +782,9 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestRejectsBadPartitions()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = Config();
+            IndexWriterConfig iwc = Config();
             iwc.SetMergePolicy(new BadPartitioningMergePolicy(this));
             // Serial, so the validation failure surfaces on this thread rather than
             // on a merge thread where the assertion could not observe it.
@@ -792,7 +792,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             Exception caught = null;
             try
             {
-                using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+                using (IndexWriter w = new IndexWriter(dir, iwc))
                 {
                     for (int seg = 0; seg < 2; seg++)
                     {
@@ -873,12 +873,12 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestIOExceptionWritingAnOutput()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             HashSet<string> committed = new HashSet<string>();
-            Lucene.Index.IndexWriterConfig iwc = Config();
+            IndexWriterConfig iwc = Config();
             iwc.SetMergeScheduler(new SerialMergeScheduler());
-            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+            IndexWriter w = new IndexWriter(dir, iwc);
             for (int seg = 0; seg < SEGMENTS; seg++)
             {
                 for (int d = 0; d < PER_SEGMENT; d++)
@@ -947,7 +947,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             if (CallStackContains(typeof(IndexWriter), "MultiOutputMergeMiddle"))
             {
                 fired.Set(true);
-                throw new System.IO.IOException("injected while writing a partitioned output");
+                throw new IOException("injected while writing a partitioned output");
             }
         }
     }
@@ -957,10 +957,10 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestRollbackDuringPartitionedMerge()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             HashSet<string> committed = new HashSet<string>();
-            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, Config());
+            IndexWriter w = new IndexWriter(dir, Config());
             for (int seg = 0; seg < SEGMENTS; seg++)
             {
                 for (int d = 0; d < PER_SEGMENT; d++)
@@ -1024,15 +1024,15 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestWrappingMustPreservePartitioning()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = Config();
+            IndexWriterConfig iwc = Config();
             iwc.SetMergeScheduler(new SerialMergeScheduler());
             iwc.SetMergePolicy(new OneMergeWrappingMergePolicy(new PartitioningMergePolicy(this), toWrap => /* Deliberately forgets to forward isPartitioned(). */ new AnonymousMergePolicy1(toWrap)));
             Exception caught = null;
             try
             {
-                using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+                using (IndexWriter w = new IndexWriter(dir, iwc))
                 {
                     for (int seg = 0; seg < 2; seg++)
                     {
@@ -1095,12 +1095,12 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestFilterOneMergePreservesPartitioning()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = Config();
+            IndexWriterConfig iwc = Config();
             iwc.SetMergePolicy(new OneMergeWrappingMergePolicy(new PartitioningMergePolicy(this), x => new MergePolicy.FilterOneMerge(x)));
             HashSet<string> expected = new HashSet<string>();
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
@@ -1139,10 +1139,10 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestVectorsSurvivePartitionedMerge()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             Dictionary<string, float[]> expected = new Dictionary<string, float[]>();
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, Config()))
+            using (IndexWriter w = new IndexWriter(dir, Config()))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
@@ -1215,10 +1215,10 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestEveryFieldTypeSurvivesPartitionedMerge()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             Dictionary<string, int> expected = new Dictionary<string, int>();
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, Config()))
+            using (IndexWriter w = new IndexWriter(dir, Config()))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
@@ -1345,9 +1345,9 @@ public class TestMultiOutputMerge : LuceneTestCase
     {
         // The same text is indexed twice here, so the analyzer must give identical terms each time.
         analyzer = new StandardAnalyzer();
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, Config()))
+            using (IndexWriter w = new IndexWriter(dir, Config()))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
@@ -1380,11 +1380,11 @@ public class TestMultiOutputMerge : LuceneTestCase
                         ids.Add(stored.Document(doc).Get("id"));
                     }
 
-                    using (Lucene.Store.Directory reference = NewDirectory())
+                    using (Directory reference = NewDirectory())
                     {
-                        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+                        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
                         iwc.SetIndexSort(new Sort(new SortField("sort", SortField.Type.STRING)));
-                        using (Lucene.Index.IndexWriter rw = new Lucene.Index.IndexWriter(reference, iwc))
+                        using (IndexWriter rw = new IndexWriter(reference, iwc))
                         {
                             foreach (string id in ids)
                             {
@@ -1412,15 +1412,15 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestRefusesToSplitDocumentBlocks()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = MisalignedBlockConfig();
+            IndexWriterConfig iwc = MisalignedBlockConfig();
             // Serial, so the validation failure surfaces on this thread.
             iwc.SetMergeScheduler(new SerialMergeScheduler());
             Exception caught = null;
             try
             {
-                using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+                using (IndexWriter w = new IndexWriter(dir, iwc))
                 {
                     // 3 does not divide the cut points the policy chooses, so a boundary lands inside a block.
                     IndexBlocks(w, 3);
@@ -1471,9 +1471,9 @@ public class TestMultiOutputMerge : LuceneTestCase
     public virtual void TestBlocksSurviveBoundariesThatRespectThem()
     {
         int blockSize = 4; // divides the policy's cut points (0, 40, 80, 120)
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, BlockConfig()))
+            using (IndexWriter w = new IndexWriter(dir, BlockConfig()))
             {
                 IndexBlocks(w, blockSize);
                 enabled = true;
@@ -1512,23 +1512,23 @@ public class TestMultiOutputMerge : LuceneTestCase
         }
     }
 
-    private void IndexBlocks(Lucene.Index.IndexWriter w, int blockSize)
+    private void IndexBlocks(IndexWriter w, int blockSize)
     {
         for (int seg = 0; seg < SEGMENTS; seg++)
         {
             for (int b = 0; b < PER_SEGMENT / blockSize; b++)
             {
-                IList<Lucene.Documents.Document> block = new List<Lucene.Documents.Document>();
+                IList<Document> block = new List<Document>();
                 string parentId = Id(seg, b);
                 for (int c = 0; c < blockSize - 1; c++)
                 {
-                    Lucene.Documents.Document child = new Lucene.Documents.Document();
+                    Document child = new Document();
                     child.Add(new StringField("kind", "child", Field.Store.NO));
                     child.Add(new StoredField("parent", parentId));
                     block.Add(child);
                 }
 
-                Lucene.Documents.Document parent = new Lucene.Documents.Document();
+                Document parent = new Document();
                 parent.Add(new StringField("kind", "parent", Field.Store.NO));
                 parent.Add(new StoredField("parent", parentId));
                 parent.Add(new SortedDocValuesField("sort", new BytesRef(parentId)));
@@ -1545,9 +1545,9 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// <summary>
     /// Boundaries snapped to block ends, as a policy partitioning a block index must do.
     /// </summary>
-    private Lucene.Index.IndexWriterConfig BlockConfig()
+    private IndexWriterConfig BlockConfig()
     {
-        Lucene.Index.IndexWriterConfig iwc = MisalignedBlockConfig();
+        IndexWriterConfig iwc = MisalignedBlockConfig();
         iwc.SetMergePolicy(new BlockAlignedPartitioningMergePolicy(this));
         return iwc;
     }
@@ -1555,9 +1555,9 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// <summary>
     /// Boundaries on even document counts, which take no notice of blocks.
     /// </summary>
-    private Lucene.Index.IndexWriterConfig MisalignedBlockConfig()
+    private IndexWriterConfig MisalignedBlockConfig()
     {
-        Lucene.Index.IndexWriterConfig iwc = NoAutoFlush();
+        IndexWriterConfig iwc = NoAutoFlush();
         iwc.SetIndexSort(new Sort(new SortField("sort", SortField.Type.STRING)));
         iwc.SetParentField("_parent");
         iwc.SetMergePolicy(new PartitioningMergePolicy(this));
@@ -1620,12 +1620,12 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestPartitionsAnUnsortedIndex()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+            IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
             iwc.SetMergePolicy(new PartitioningMergePolicy(this)); // deliberately no index sort
             HashSet<string> expected = new HashSet<string>();
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
@@ -1743,9 +1743,9 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// A config that leaves everything written in one segment, for tests that address doc ids
     /// directly. Randomized flushing would otherwise spread the documents over several segments.
     /// </summary>
-    private Lucene.Index.IndexWriterConfig OneSegmentConfig()
+    private IndexWriterConfig OneSegmentConfig()
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer, NoMergePolicy.INSTANCE);
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer, NoMergePolicy.INSTANCE);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         iwc.SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
         return iwc;
@@ -1759,9 +1759,9 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestAdvanceExactPastTheRangeEndsTheIteration()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, OneSegmentConfig()))
+            using (IndexWriter w = new IndexWriter(dir, OneSegmentConfig()))
             {
                 for (int d = 0; d < PER_SEGMENT; d++)
                 {
@@ -1801,9 +1801,9 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyRangeReadsNothing()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, OneSegmentConfig()))
+            using (IndexWriter w = new IndexWriter(dir, OneSegmentConfig()))
             {
                 for (int d = 0; d < PER_SEGMENT; d++)
                 {
@@ -1840,20 +1840,20 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestBoundariesOnAKeyGiveDisjointKeyRanges()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+            IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
             iwc.SetIndexSort(new Sort(new SortField("tenant", SortField.Type.STRING)));
             iwc.SetMergePolicy(new KeyPartitioningMergePolicy());
             Random random = Random();
             int expected = 0;
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
                     for (int d = 0; d < PER_SEGMENT; d++)
                     {
-                        Lucene.Documents.Document doc = Doc(Id(seg, d), 0);
+                        Document doc = Doc(Id(seg, d), 0);
                         // Tenants land in every segment, so no input holds a key range of its own.
                         doc.Add(new SortedDocValuesField("tenant", new BytesRef(Tenant(random.NextInt(10)))));
                         w.AddDocument(doc);
@@ -1910,20 +1910,20 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// </summary>
     public virtual void TestBoundariesOnAKeyWithMissingLastSort()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+            IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
             iwc.SetIndexSort(new Sort(new SortField("tenant", SortField.Type.STRING, false, SortField.STRING_LAST)));
             iwc.SetMergePolicy(new KeyPartitioningMergePolicy());
             Random random = Random();
             int expected = 0;
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int seg = 0; seg < SEGMENTS; seg++)
                 {
                     for (int d = 0; d < PER_SEGMENT; d++)
                     {
-                        Lucene.Documents.Document doc = Doc(Id(seg, d), 0);
+                        Document doc = Doc(Id(seg, d), 0);
                         doc.Add(new SortedDocValuesField("tenant", new BytesRef(Tenant(random.NextInt(10)))));
                         w.AddDocument(doc);
                         expected++;
@@ -2171,7 +2171,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             catch (System.Threading.ThreadInterruptedException e)
             {
                 Thread.CurrentThread.Interrupt();
-                throw new System.IO.IOException(e.Message, e);
+                throw new IOException(e.Message, e);
             }
 
             return reader;

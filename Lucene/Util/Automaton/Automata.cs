@@ -18,9 +18,9 @@ public sealed class Automata
     /// <summary>
     /// Returns a new (deterministic) automaton with the empty language.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeEmpty()
+    public static Automaton MakeEmpty()
     {
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         a.FinishState();
         return a;
     }
@@ -28,9 +28,9 @@ public sealed class Automata
     /// <summary>
     /// Returns a new (deterministic) automaton that accepts only the empty string.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeEmptyString()
+    public static Automaton MakeEmptyString()
     {
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         a.CreateState();
         a.SetAccept(0, true);
         return a;
@@ -39,9 +39,9 @@ public sealed class Automata
     /// <summary>
     /// Returns a new (deterministic) automaton that accepts all strings.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeAnyString()
+    public static Automaton MakeAnyString()
     {
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         int s = a.CreateState();
         a.SetAccept(s, true);
         a.AddTransition(s, s, Character.MinCodePoint, Character.MaxCodePoint);
@@ -52,9 +52,9 @@ public sealed class Automata
     /// <summary>
     /// Returns a new (deterministic) automaton that accepts all binary terms.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeAnyBinary()
+    public static Automaton MakeAnyBinary()
     {
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         int s = a.CreateState();
         a.SetAccept(s, true);
         a.AddTransition(s, s, 0, 255);
@@ -65,9 +65,9 @@ public sealed class Automata
     /// <summary>
     /// Returns a new (deterministic) automaton that accepts all binary terms except the empty string.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeNonEmptyBinary()
+    public static Automaton MakeNonEmptyBinary()
     {
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         int s1 = a.CreateState();
         int s2 = a.CreateState();
         a.SetAccept(s2, true);
@@ -80,7 +80,7 @@ public sealed class Automata
     /// <summary>
     /// Returns a new (deterministic) automaton that accepts any single codepoint.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeAnyChar()
+    public static Automaton MakeAnyChar()
     {
         return MakeCharRange(Character.MinCodePoint, Character.MaxCodePoint);
     }
@@ -88,7 +88,7 @@ public sealed class Automata
     /// <summary>
     /// Accept any single character starting from the specified state, returning the new state
     /// </summary>
-    public static int AppendAnyChar(Lucene.Util.Automaton.Automaton a, int state)
+    public static int AppendAnyChar(Automaton a, int state)
     {
         int newState = a.CreateState();
         a.AddTransition(state, newState, Character.MinCodePoint, Character.MaxCodePoint);
@@ -98,7 +98,7 @@ public sealed class Automata
     /// <summary>
     /// Returns a new (deterministic) automaton that accepts a single codepoint of the given value.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeChar(int c)
+    public static Automaton MakeChar(int c)
     {
         return MakeCharRange(c, c);
     }
@@ -107,7 +107,7 @@ public sealed class Automata
     /// Returns a new (deterministic and minimal) automaton that accepts potentially multiple
     /// codepoints of the given value that are case-insensitive equivalents.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeCaseInsensitiveChar(int c)
+    public static Automaton MakeCaseInsensitiveChar(int c)
     {
         return MakeCharSet(ToCaseInsensitiveChar(c));
     }
@@ -115,7 +115,7 @@ public sealed class Automata
     /// <summary>
     /// Appends the specified character to the specified state, returning a new state.
     /// </summary>
-    public static int AppendChar(Lucene.Util.Automaton.Automaton a, int state, int c)
+    public static int AppendChar(Automaton a, int state, int c)
     {
         int newState = a.CreateState();
         a.AddTransition(state, newState, c, c);
@@ -126,14 +126,14 @@ public sealed class Automata
     /// Returns a new (deterministic) automaton that accepts a single codepoint whose value is in the
     /// given interval (including both end points).
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeCharRange(int min, int max)
+    public static Automaton MakeCharRange(int min, int max)
     {
         if (min > max)
         {
             return MakeEmpty();
         }
 
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         int s1 = a.CreateState();
         int s2 = a.CreateState();
         a.SetAccept(s2, true);
@@ -145,7 +145,7 @@ public sealed class Automata
     /// <summary>
     /// Returns a new minimal automaton that accepts any of the provided codepoints
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeCharSet(int[] codepoints)
+    public static Automaton MakeCharSet(int[] codepoints)
     {
         return MakeCharClass(codepoints, codepoints);
     }
@@ -153,7 +153,7 @@ public sealed class Automata
     /// <summary>
     /// Returns a new minimal automaton that accepts any of the codepoint ranges
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeCharClass(int[] starts, int[] ends)
+    public static Automaton MakeCharClass(int[] starts, int[] ends)
     {
         Objects.RequireNonNull(starts);
         Objects.RequireNonNull(ends);
@@ -167,7 +167,7 @@ public sealed class Automata
             return MakeEmpty();
         }
 
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         int s1 = a.CreateState();
         int s2 = a.CreateState();
         a.SetAccept(s2, true);
@@ -311,7 +311,7 @@ public sealed class Automata
     /// special case where min == max, and both are inclusive, the automata will be finite and accept
     /// exactly one term.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeBinaryInterval(BytesRef min, bool minInclusive, BytesRef max, bool maxInclusive)
+    public static Automaton MakeBinaryInterval(BytesRef min, bool minInclusive, BytesRef max, bool maxInclusive)
     {
         if (min == null && minInclusive == false)
         {
@@ -391,7 +391,7 @@ public sealed class Automata
                 }
             }
 
-            Lucene.Util.Automaton.Automaton au = new Lucene.Util.Automaton.Automaton();
+            Automaton au = new Automaton();
             int lastCreatedState = au.CreateState();
             for (int i = 0; i < min.length; i++)
             {
@@ -418,7 +418,7 @@ public sealed class Automata
             return au;
         }
 
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         int startState = a.CreateState();
         int sinkState = a.CreateState();
         a.SetAccept(sinkState, true);
@@ -575,7 +575,7 @@ public sealed class Automata
     ///     is accepted)</param>
     /// <exception cref = "IllegalArgumentException">if min &gt; max or if numbers in the interval cannot be
     ///     expressed with the given fixed number of digits</exception>
-    public static Lucene.Util.Automaton.Automaton MakeDecimalInterval(int min, int max, int digits)
+    public static Automaton MakeDecimalInterval(int min, int max, int digits)
     {
         // TODO: can this be improved to always return a DFA?
         string x = Convert.ToString(min, CultureInfo.InvariantCulture);
@@ -615,7 +615,7 @@ public sealed class Automata
 
         ICollection<int> initials = new List<int>();
         Between(builder, x, y, 0, initials, digits <= 0);
-        Lucene.Util.Automaton.Automaton a1 = builder.Finish();
+        Automaton a1 = builder.Finish();
         if (digits <= 0)
         {
             a1.AddTransition(0, 0, '0');
@@ -633,9 +633,9 @@ public sealed class Automata
     /// <summary>
     /// Returns a new (deterministic) automaton that accepts the single given string.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeString(string s)
+    public static Automaton MakeString(string s)
     {
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         int lastState = a.CreateState();
         for (int i = 0, cp = 0; i < s.Length; i += Character.CharCount(cp))
         {
@@ -658,9 +658,9 @@ public sealed class Automata
     /// Returns a new (deterministic and minimal) automaton that accepts the single given string and
     /// the case-insensitive equivalents.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeCaseInsensitiveString(string s)
+    public static Automaton MakeCaseInsensitiveString(string s)
     {
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         int lastState = a.CreateState();
         for (int i = 0, cp = 0; i < s.Length; i += Character.CharCount(cp))
         {
@@ -686,9 +686,9 @@ public sealed class Automata
     /// <summary>
     /// Returns a new (deterministic) automaton that accepts the single given binary term.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeBinary(BytesRef term)
+    public static Automaton MakeBinary(BytesRef term)
     {
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         int lastState = a.CreateState();
         for (int i = 0; i < term.length; i++)
         {
@@ -711,9 +711,9 @@ public sealed class Automata
     /// Returns a new (deterministic) automaton that accepts the single given string from the specified
     /// unicode code points.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton MakeString(int[] word, int offset, int length)
+    public static Automaton MakeString(int[] word, int offset, int length)
     {
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         a.CreateState();
         int s = 0;
         for (int i = offset; i < offset + length; i++)
@@ -735,7 +735,7 @@ public sealed class Automata
     /// <param name = "utf8Strings">The input strings, UTF-8 encoded. The collection must be in sorted order.</param>
     /// <returns>An {@link Automaton} accepting all input strings. The resulting automaton is codepoint
     ///     based (full unicode codepoints on transitions).</returns>
-    public static Lucene.Util.Automaton.Automaton MakeStringUnion(IEnumerable<BytesRef> utf8Strings)
+    public static Automaton MakeStringUnion(IEnumerable<BytesRef> utf8Strings)
     {
         if (utf8Strings.Any() == false)
         {
@@ -755,7 +755,7 @@ public sealed class Automata
     /// <param name = "utf8Strings">The input strings, UTF-8 encoded. The collection must be in sorted order.</param>
     /// <returns>An {@link Automaton} accepting all input strings. The resulting automaton is binary
     ///     based (UTF-8 encoded byte transition labels).</returns>
-    public static Lucene.Util.Automaton.Automaton MakeBinaryStringUnion(IEnumerable<BytesRef> utf8Strings)
+    public static Automaton MakeBinaryStringUnion(IEnumerable<BytesRef> utf8Strings)
     {
         if (utf8Strings.Any() == false)
         {
@@ -774,7 +774,7 @@ public sealed class Automata
     /// <param name = "utf8Strings">The input strings, UTF-8 encoded. The iterator must be in sorted order.</param>
     /// <returns>An {@link Automaton} accepting all input strings. The resulting automaton is codepoint
     ///     based (full unicode codepoints on transitions).</returns>
-    public static Lucene.Util.Automaton.Automaton MakeStringUnion(BytesRefIterator utf8Strings)
+    public static Automaton MakeStringUnion(BytesRefIterator utf8Strings)
     {
         return StringsToAutomaton.Build(utf8Strings, false);
     }
@@ -787,7 +787,7 @@ public sealed class Automata
     /// <param name = "utf8Strings">The input strings, UTF-8 encoded. The iterator must be in sorted order.</param>
     /// <returns>An {@link Automaton} accepting all input strings. The resulting automaton is binary
     ///     based (UTF-8 encoded byte transition labels).</returns>
-    public static Lucene.Util.Automaton.Automaton MakeBinaryStringUnion(BytesRefIterator utf8Strings)
+    public static Automaton MakeBinaryStringUnion(BytesRefIterator utf8Strings)
     {
         return StringsToAutomaton.Build(utf8Strings, true);
     }

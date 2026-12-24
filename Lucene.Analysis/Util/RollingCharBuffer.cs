@@ -4,7 +4,7 @@ namespace Lucene.Analysis.Util;
 
 public sealed class RollingCharBuffer
 {
-    private System.IO.TextReader reader;
+    private TextReader reader;
     private char[] buffer = new char[512];
     // Next array index to write to in buffer:
     private int nextWrite;
@@ -17,7 +17,7 @@ public sealed class RollingCharBuffer
     /// <summary>
     /// Clear array and switch to new reader.
     /// </summary>
-    public void Reset(System.IO.TextReader reader)
+    public void Reset(TextReader reader)
     {
         this.reader = reader;
         nextPos = 0;

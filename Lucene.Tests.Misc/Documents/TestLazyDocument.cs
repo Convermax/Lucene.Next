@@ -25,7 +25,7 @@ public class TestLazyDocument : LuceneTestCase
         "k"
     };
     public readonly int NUM_VALUES = AtLeast(100);
-    public Lucene.Store.Directory dir;
+    public Directory dir;
     public override void Dispose()
     {
         if (null != dir)
@@ -47,12 +47,12 @@ public class TestLazyDocument : LuceneTestCase
     {
         dir = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer));
         try
         {
             for (int docid = 0; docid < NUM_DOCS; docid++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(NewStringField("docid", "" + docid, Field.Store.YES));
                 d.Add(NewStringField("never_load", "fail", Field.Store.YES));
                 foreach (string f in FIELDS)
@@ -85,7 +85,7 @@ public class TestLazyDocument : LuceneTestCase
             AssertEquals("Too many docs", 1, hits.Length);
             LazyTestingStoredFieldVisitor visitor = new LazyTestingStoredFieldVisitor(new LazyDocument(reader, hits[0].doc), FIELDS);
             reader.StoredFields().Document(hits[0].doc, visitor);
-            Lucene.Documents.Document d = visitor.doc;
+            Document d = visitor.doc;
             int numFieldValues = 0;
             Dictionary<string, int> fieldValueCounts = new Dictionary<string, int>();
             // at this point, all FIELDS should be Lazy and unrealized
@@ -193,7 +193,7 @@ public class TestLazyDocument : LuceneTestCase
 
     private class LazyTestingStoredFieldVisitor : StoredFieldVisitor
     {
-        public readonly Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        public readonly Document doc = new Document();
         public readonly LazyDocument lazyDoc;
         public readonly HashSet<string> lazyFieldNames;
         internal LazyTestingStoredFieldVisitor(LazyDocument l, params string[] fields)
@@ -230,7 +230,7 @@ public class TestLazyDocument : LuceneTestCase
             ft.SetOmitNorms(fieldInfo.OmitsNorms());
             ft.SetIndexOptions(fieldInfo.GetIndexOptions());
             Objects.RequireNonNull(value, "String value should not be null");
-            doc.Add(new Lucene.Documents.Field(fieldInfo.name, value, ft));
+            doc.Add(new Field(fieldInfo.name, value, ft));
         }
     }
 }

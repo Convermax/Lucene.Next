@@ -1,10 +1,10 @@
+using System.Collections;
 using Lucene.Codecs;
 using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using Version = Lucene.Util.Version;
 
 namespace Lucene.Index;
 
@@ -185,9 +185,9 @@ public class TestCodecs : LuceneTestCase
             field
         };
         FieldInfos fieldInfos = builder.Finish();
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Codec codec = Codec.GetDefault();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, SEGMENT, 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.LATEST, Version.LATEST, SEGMENT, 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         this.Write(si, fieldInfos, dir, fields);
         FieldsProducer reader = codec.PostingsFormat().FieldsProducer(new SegmentReadState(dir, si, fieldInfos, NewIOContext(Random())));
         IEnumerator<string> fieldsEnum = reader.GetEnumerator();
@@ -195,7 +195,7 @@ public class TestCodecs : LuceneTestCase
         AssertNotNull(fieldName);
         Terms terms2 = reader.Terms(fieldName);
         AssertNotNull(terms2);
-        Lucene.Index.TermsEnum termsEnum = terms2.GetEnumerator();
+        TermsEnum termsEnum = terms2.GetEnumerator();
         PostingsEnum postingsEnum = null;
         for (int i = 0; i < NUM_TERMS; i++)
         {
@@ -235,7 +235,7 @@ public class TestCodecs : LuceneTestCase
             fields[i] = new FieldData(fieldNames[i], builder, this.MakeRandomTerms(omitTF, storePayloads), omitTF, storePayloads);
         }
 
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         FieldInfos fieldInfos = builder.Finish();
         if (VERBOSE)
         {
@@ -243,7 +243,7 @@ public class TestCodecs : LuceneTestCase
         }
 
         Codec codec = Codec.GetDefault();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, SEGMENT, 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(dir, Version.LATEST, Version.LATEST, SEGMENT, 10000, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         this.Write(si, fieldInfos, dir, fields);
         if (VERBOSE)
         {
@@ -276,7 +276,7 @@ public class TestCodecs : LuceneTestCase
         internal readonly Fields termsDict;
         internal readonly FieldData[] fields;
         internal volatile bool failed;
-        internal Verify(Lucene.Index.SegmentInfo si, FieldData[] fields, Fields termsDict)
+        internal Verify(SegmentInfo si, FieldData[] fields, Fields termsDict)
         {
             this.fields = fields;
             this.termsDict = termsDict;
@@ -339,7 +339,7 @@ public class TestCodecs : LuceneTestCase
             for (int iter = 0; iter < NUM_TEST_ITER; iter++)
             {
                 FieldData field = fields[Random().NextInt(fields.Length)];
-                Lucene.Index.TermsEnum termsEnum = termsDict.Terms(field.fieldInfo.name).GetEnumerator();
+                TermsEnum termsEnum = termsDict.Terms(field.fieldInfo.name).GetEnumerator();
                 int upto = 0;
                 // Test straight enum of the terms:
                 while (true)
@@ -552,7 +552,7 @@ public class TestCodecs : LuceneTestCase
         {
             internal int upto = -1;
             public string Current => this.pclass.fields[upto].fieldInfo.name;
-            object System.Collections.IEnumerator.Current => Current;
+            object IEnumerator.Current => Current;
             public bool MoveNext()
             {
                 if (upto + 1 < this.pclass.fields.Length)
@@ -601,7 +601,7 @@ public class TestCodecs : LuceneTestCase
             this.fieldData = fieldData;
         }
 
-        public override Lucene.Index.TermsEnum GetEnumerator()
+        public override TermsEnum GetEnumerator()
         {
             return new DataTermsEnum(fieldData);
         }
@@ -672,7 +672,7 @@ public class TestCodecs : LuceneTestCase
             return fieldData.terms[upto].text;
         }
 
-        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             // Stupid linear impl:
             for (int i = 0; i < fieldData.terms.Length; i++)
@@ -795,7 +795,7 @@ public class TestCodecs : LuceneTestCase
         }
     }
 
-    private void Write(Lucene.Index.SegmentInfo si, FieldInfos fieldInfos, Lucene.Store.Directory dir, FieldData[] fields)
+    private void Write(SegmentInfo si, FieldInfos fieldInfos, Directory dir, FieldData[] fields)
     {
         Codec codec = si.GetCodec();
         SegmentWriteState state = new SegmentWriteState(InfoStream.GetDefault(), dir, si, fieldInfos, null, NewIOContext(Random()));
@@ -897,21 +897,21 @@ public class TestCodecs : LuceneTestCase
     {
         // tests that when fields are indexed with DOCS_ONLY, the Codec
         // returns 1 in docsEnum.freq()
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Random random = Random();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)));
         // we don't need many documents to assert this, but don't use one document either
         int numDocs = AtLeast(random, 50);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("f", "doc", Field.Store.NO));
             writer.AddDocument(doc);
         }
 
         writer.Dispose();
         Term term = new Term("f", new BytesRef("doc"));
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        DirectoryReader reader = DirectoryReader.Open(dir);
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
             PostingsEnum de = ctx.Reader().Postings(term);

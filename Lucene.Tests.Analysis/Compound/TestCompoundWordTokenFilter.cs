@@ -78,7 +78,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     {
         CharArraySet dict = MakeDictionary("ab", "cd", "ef");
         Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        tokenizer.SetReader(new System.IO.StringReader("abcdef"));
+        tokenizer.SetReader(new StringReader("abcdef"));
         DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(tokenizer, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false);
         AssertTokenStreamContents(tf, new string[] { "abcdef", "ab", "cd", "ef" }, new int[] { 0, 0, 0, 0 }, new int[] { 6, 6, 6, 6 }, new int[] { 1, 0, 0, 0 });
     }
@@ -87,7 +87,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     {
         CharArraySet dict = MakeDictionary("abc", "d", "efg");
         Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        tokenizer.SetReader(new System.IO.StringReader("abcdefg"));
+        tokenizer.SetReader(new StringReader("abcdefg"));
         DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(tokenizer, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false);
         // since "d" is shorter than the minimum subword size, it should not be added to the token
         // stream
@@ -100,7 +100,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         MockTokenizer wsTokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         // we will reset in a strange place
         wsTokenizer.SetEnableChecks(false);
-        wsTokenizer.SetReader(new System.IO.StringReader("Rindfleischüberwachungsgesetz"));
+        wsTokenizer.SetReader(new StringReader("Rindfleischüberwachungsgesetz"));
         DictionaryCompoundWordTokenFilter tf = new DictionaryCompoundWordTokenFilter(wsTokenizer, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false);
         CharTermAttribute termAtt = tf.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         tf.Reset();
@@ -110,7 +110,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
         AssertEquals("Rind", termAtt.ToString());
         tf.End();
         tf.Dispose();
-        wsTokenizer.SetReader(new System.IO.StringReader("Rindfleischüberwachungsgesetz"));
+        wsTokenizer.SetReader(new StringReader("Rindfleischüberwachungsgesetz"));
         tf.Reset();
         AssertTrue(tf.IncrementToken());
         AssertEquals("Rindfleischüberwachungsgesetz", termAtt.ToString());
@@ -120,7 +120,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
     {
         CharArraySet dict = MakeDictionary("abc", "d", "efg");
         Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        tokenizer.SetReader(new System.IO.StringReader("abcdefg"));
+        tokenizer.SetReader(new StringReader("abcdefg"));
         TokenStream stream = new MockRetainAttributeFilter(tokenizer);
         stream = new DictionaryCompoundWordTokenFilter(stream, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, false);
         MockRetainAttribute retAtt = stream.AddAttribute<MockRetainAttribute>(typeof(MockRetainAttribute));
@@ -279,7 +279,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, filter);
         }
 
-        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new MappingCharFilter(normMap, reader);
         }
@@ -404,7 +404,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
 
     private DictionaryCompoundWordTokenFilter GetDictionaryCompoundWordTokenFilter(Tokenizer tokenizer, string searchTerm, CharArraySet dict)
     {
-        tokenizer.SetReader(new System.IO.StringReader(searchTerm));
+        tokenizer.SetReader(new StringReader(searchTerm));
         return new DictionaryCompoundWordTokenFilter(tokenizer, dict, CompoundWordTokenFilterBase.DEFAULT_MIN_WORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MIN_SUBWORD_SIZE, CompoundWordTokenFilterBase.DEFAULT_MAX_SUBWORD_SIZE, true);
     }
 }

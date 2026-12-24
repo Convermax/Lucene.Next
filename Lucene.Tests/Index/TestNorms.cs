@@ -12,15 +12,15 @@ public class TestNorms : LuceneTestCase
     internal static readonly string BYTE_TEST_FIELD = "normsTestByte";
     public virtual void TestMaxByteNorms()
     {
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("TestNorms.testMaxByteNorms"));
+        Directory dir = NewFSDirectory(CreateTempDir("TestNorms.testMaxByteNorms"));
         BuildIndex(dir);
-        Lucene.Index.DirectoryReader open = DirectoryReader.Open(dir);
+        DirectoryReader open = DirectoryReader.Open(dir);
         NumericDocValues normValues = MultiDocValues.GetNormValues(open, BYTE_TEST_FIELD);
         AssertNotNull(normValues);
         StoredFields storedFields = open.StoredFields();
         for (int i = 0; i < open.MaxDoc(); i++)
         {
-            Lucene.Documents.Document document = storedFields.Document(i);
+            Document document = storedFields.Document(i);
             int expected = int.Parse(document[BYTE_TEST_FIELD].Split(" ")[0]);
             AssertEquals(i, normValues.NextDoc());
             AssertEquals(expected, normValues.LongValue());
@@ -30,23 +30,23 @@ public class TestNorms : LuceneTestCase
         dir.Dispose();
     }
 
-    public virtual void BuildIndex(Lucene.Store.Directory dir)
+    public virtual void BuildIndex(Directory dir)
     {
         Random random = Random();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         // we need at least 3 for maxTokenLength otherwise norms are messed up
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 3, IndexWriter.MAX_TERM_LENGTH));
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig config = NewIndexWriterConfig(analyzer);
         Similarity provider = new MySimProvider();
         config.SetSimilarity(provider);
         RandomIndexWriter writer = new RandomIndexWriter(random, dir, config);
         int num = AtLeast(100);
         for (int i = 0; i < num; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             int boost = TestUtil.NextInt(random, 1, 255);
             string value = IntStream.Range(0, boost).MapToObj(((_) => Convert.ToString(boost))).Collect(Collectors.Joining(" "));
-            Lucene.Documents.Field f = new TextField(BYTE_TEST_FIELD, value, Field.Store.YES);
+            Field f = new TextField(BYTE_TEST_FIELD, value, Field.Store.YES);
             doc.Add(f);
             writer.AddDocument(doc);
             doc.RemoveField(BYTE_TEST_FIELD);
@@ -79,7 +79,7 @@ public class TestNorms : LuceneTestCase
             return state.GetLength();
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }
@@ -87,10 +87,10 @@ public class TestNorms : LuceneTestCase
 
     public virtual void TestEmptyValueVsNoValue()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig cfg = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, cfg);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig cfg = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        IndexWriter w = new IndexWriter(dir, cfg);
+        Document doc = new Document();
         w.AddDocument(doc);
         doc.Add(NewTextField("foo", "", Field.Store.NO));
         w.AddDocument(doc);

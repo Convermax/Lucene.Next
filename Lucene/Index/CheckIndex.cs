@@ -18,7 +18,7 @@ namespace Lucene.Index;
 
 public sealed class CheckIndex : IDisposable
 {
-    private readonly Lucene.Store.Directory dir;
+    private readonly Directory dir;
     private readonly Lucene.Store.Lock writeLock;
     private readonly NumberFormat nf = NumberFormat.GetInstance(Locale.ROOT);
     private TextWriter infoStream;
@@ -73,7 +73,7 @@ public sealed class CheckIndex : IDisposable
         /// <summary>
         /// Directory index is in.
         /// </summary>
-        public Lucene.Store.Directory dir;
+        public Directory dir;
         /// <summary>
         /// SegmentInfos instance containing only segments that had no problems (this is used with the
         /// {@link CheckIndex#exorciseIndex} method to repair the index).
@@ -186,7 +186,7 @@ public sealed class CheckIndex : IDisposable
             /// <summary>
             /// Status for testing of DocValues (null if DocValues could not be tested).
             /// </summary>
-            public Lucene.Index.CheckIndex.Status.DocValuesStatus docValuesStatus;
+            public CheckIndex.Status.DocValuesStatus docValuesStatus;
             /// <summary>
             /// Status for testing of PointValues (null if PointValues could not be tested).
             /// </summary>
@@ -514,7 +514,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Create a new CheckIndex on the directory.
     /// </summary>
-    public CheckIndex(Lucene.Store.Directory dir) : this(dir, dir.ObtainLock(IndexWriter.WRITE_LOCK_NAME))
+    public CheckIndex(Directory dir) : this(dir, dir.ObtainLock(IndexWriter.WRITE_LOCK_NAME))
     {
     }
 
@@ -524,7 +524,7 @@ public sealed class CheckIndex : IDisposable
     /// that would otherwise be more complicated to debug if they had to close the writer for each
     /// check.
     /// </summary>
-    public CheckIndex(Lucene.Store.Directory dir, Lucene.Store.Lock writeLock)
+    public CheckIndex(Directory dir, Lucene.Store.Lock writeLock)
     {
         this.dir = dir;
         this.writeLock = writeLock;
@@ -615,7 +615,7 @@ public sealed class CheckIndex : IDisposable
         SetInfoStream(@out, false);
     }
 
-    private static void Msg(TextWriter @out, System.IO.MemoryStream msg)
+    private static void Msg(TextWriter @out, MemoryStream msg)
     {
         if (@out != null)
         {
@@ -803,12 +803,12 @@ public sealed class CheckIndex : IDisposable
         }
 
         // find the oldest and newest segment versions
-        Lucene.Util.Version oldest = null;
-        Lucene.Util.Version newest = null;
+        Version oldest = null;
+        Version newest = null;
         string oldSegs = null;
         foreach (SegmentCommitInfo si in lastCommit)
         {
-            Lucene.Util.Version version = si.info.GetVersion();
+            Version version = si.info.GetVersion();
             if (version == null)
             {
                 // pre-3.1 segment
@@ -900,7 +900,7 @@ public sealed class CheckIndex : IDisposable
         }
         else
         {
-            System.IO.MemoryStream[] outputs = new System.IO.MemoryStream[numSegments];
+            MemoryStream[] outputs = new MemoryStream[numSegments];
             CompletableFuture<Status.SegmentInfoStatus>[] futures = new CompletableFuture<Status.SegmentInfoStatus>[numSegments];
             // checks segments concurrently
             IList<SegmentCommitInfo> segmentCommitInfos = new List<SegmentCommitInfo>();
@@ -917,7 +917,7 @@ public sealed class CheckIndex : IDisposable
                 {
                     return info1.SizeInBytes().CompareTo(info2.SizeInBytes());
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     Msg(infoStream, "ERROR: IOException occurred when comparing SegmentCommitInfo file sizes");
                     if (infoStream != null)
@@ -936,7 +936,7 @@ public sealed class CheckIndex : IDisposable
                 }
 
                 SegmentInfos finalSis = lastCommit;
-                System.IO.MemoryStream output = new System.IO.MemoryStream();
+                MemoryStream output = new MemoryStream();
                 StreamWriter stream = new StreamWriter(output, Encoding.UTF8);
                 stream.AutoFlush = true;
                 Msg(stream, (1 + i) + " of " + numSegments + ": name=" + info.info.name + " maxDoc=" + info.info.MaxDoc());
@@ -952,7 +952,7 @@ public sealed class CheckIndex : IDisposable
                     continue;
                 }
 
-                System.IO.MemoryStream output = outputs[i];
+                MemoryStream output = outputs[i];
                 // print segment results in order
                 Status.SegmentInfoStatus segmentInfoStatus = null;
                 try
@@ -1056,7 +1056,7 @@ public sealed class CheckIndex : IDisposable
         Status.SegmentInfoStatus segInfoStat = new Status.SegmentInfoStatus();
         segInfoStat.name = info.info.name;
         segInfoStat.maxDoc = info.info.MaxDoc();
-        Lucene.Util.Version version = info.info.GetVersion();
+        Version version = info.info.GetVersion();
         if (info.info.MaxDoc() <= 0)
         {
             throw new CheckIndexException("illegal number of documents: maxDoc=" + info.info.MaxDoc());
@@ -1295,7 +1295,7 @@ public sealed class CheckIndex : IDisposable
             {
                 LeafMetaData metaData = reader.GetMetaData();
                 FieldInfos fieldInfos = reader.GetFieldInfos();
-                if (metaData.hasBlocks && fieldInfos.GetParentField() == null && metaData.createdVersionMajor >= Util.Version.LUCENE_10_0_0.major)
+                if (metaData.hasBlocks && fieldInfos.GetParentField() == null && metaData.createdVersionMajor >= Version.LUCENE_10_0_0.major)
                 {
                     throw new InvalidOperationException("parent field is not set but the index has document blocks and was created with version: " + metaData.createdVersionMajor);
                 }
@@ -1679,7 +1679,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             bool hasOrd = true;
             long termCountStart = status.delTermCount + status.termCount;
             BytesRefBuilder lastTerm = null;
@@ -2421,7 +2421,7 @@ public sealed class CheckIndex : IDisposable
 
                 // Test Terms#intersect
                 // An automaton that should match a good number of terms
-                Lucene.Util.Automaton.Automaton automaton = Operations.Concatenate(Arrays.AsList(Automata.MakeAnyBinary(), Automata.MakeCharRange('a', 'e'), Automata.MakeAnyBinary()));
+                Automaton automaton = Operations.Concatenate(Arrays.AsList(Automata.MakeAnyBinary(), Automata.MakeCharRange('a', 'e'), Automata.MakeAnyBinary()));
                 BytesRef startTerm = null;
                 CheckTermsIntersect(terms, automaton, startTerm);
                 startTerm = new BytesRef();
@@ -2466,13 +2466,13 @@ public sealed class CheckIndex : IDisposable
         return status;
     }
 
-    private static void CheckTermsIntersect(Terms terms, Lucene.Util.Automaton.Automaton automaton, BytesRef startTerm)
+    private static void CheckTermsIntersect(Terms terms, Automaton automaton, BytesRef startTerm)
     {
-        Lucene.Index.TermsEnum allTerms = terms.GetEnumerator();
+        TermsEnum allTerms = terms.GetEnumerator();
         automaton = Operations.Determinize(automaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         CompiledAutomaton compiledAutomaton = new CompiledAutomaton(automaton, false, true, true);
         ByteRunAutomaton runAutomaton = new ByteRunAutomaton(automaton, true);
-        Lucene.Index.TermsEnum filteredTerms = terms.Intersect(compiledAutomaton, startTerm);
+        TermsEnum filteredTerms = terms.Intersect(compiledAutomaton, startTerm);
         BytesRef term;
         if (startTerm != null)
         {
@@ -2872,7 +2872,7 @@ public sealed class CheckIndex : IDisposable
     /// <summary>
     /// Test the HNSW graph.
     /// </summary>
-    public static Status.HnswGraphsStatus TestHnswGraphs(CodecReader reader, System.IO.TextWriter infoStream, bool failFast)
+    public static Status.HnswGraphsStatus TestHnswGraphs(CodecReader reader, TextWriter infoStream, bool failFast)
     {
         if (infoStream != null)
         {
@@ -2922,7 +2922,7 @@ public sealed class CheckIndex : IDisposable
         return status;
     }
 
-    private static void PrintHnswInfo(System.IO.TextWriter infoStream, Dictionary<string, CheckIndex.Status.HnswGraphStatus> fieldsStatus)
+    private static void PrintHnswInfo(TextWriter infoStream, Dictionary<string, CheckIndex.Status.HnswGraphStatus> fieldsStatus)
     {
         foreach (KeyValuePair<string, CheckIndex.Status.HnswGraphStatus> entry in fieldsStatus.EntrySet())
         {
@@ -2951,7 +2951,7 @@ public sealed class CheckIndex : IDisposable
             for (int level = numLevels - 1; level >= 0; level--)
             {
                 // Collect BitSet of all nodes on this level
-                Lucene.Util.BitSet nodesOnThisLevel = new FixedBitSet(hnswGraph.Size());
+                BitSet nodesOnThisLevel = new FixedBitSet(hnswGraph.Size());
                 HnswGraph.NodesIterator nodesIterator = hnswGraph.GetNodesOnLevel(level);
                 while (nodesIterator.HasNext())
                 {
@@ -3171,7 +3171,7 @@ public sealed class CheckIndex : IDisposable
         private readonly int numDataDims;
         private readonly int numIndexDims;
         private readonly int bytesPerDim;
-        private readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
+        private readonly ArrayUtil.ByteArrayComparator comparator;
         private readonly string fieldName;
         /// <summary>
         /// Sole constructor
@@ -3351,7 +3351,7 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
-    private class ConstantRelationIntersectVisitor(Lucene.Index.PointValues.Relation relation) : Lucene.Index.PointValues.IntersectVisitor
+    private class ConstantRelationIntersectVisitor(PointValues.Relation relation) : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -3363,7 +3363,7 @@ public sealed class CheckIndex : IDisposable
             throw new NotSupportedException();
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return relation;
         }
@@ -3397,7 +3397,7 @@ public sealed class CheckIndex : IDisposable
                 }
 
                 storedFields.Document(j, visitor);
-                Lucene.Documents.Document doc = visitor.GetDocument();
+                Document doc = visitor.GetDocument();
                 if (liveDocs == null || liveDocs[j])
                 {
                     status.docCount++;
@@ -3931,7 +3931,7 @@ public sealed class CheckIndex : IDisposable
         }
     }
 
-    private static void CheckDocValues(FieldInfo fi, int maxDoc, DocValuesProducer dvReader, Lucene.Index.CheckIndex.Status.DocValuesStatus status)
+    private static void CheckDocValues(FieldInfo fi, int maxDoc, DocValuesProducer dvReader, CheckIndex.Status.DocValuesStatus status)
     {
         if (fi.DocValuesSkipIndexType() != DocValuesSkipIndexType.NONE)
         {
@@ -4059,7 +4059,7 @@ public sealed class CheckIndex : IDisposable
                             if (level >= Level.MIN_LEVEL_FOR_SLOW_CHECKS)
                             {
                                 Terms terms = tfv.Terms(field);
-                                Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+                                TermsEnum termsEnum = terms.GetEnumerator();
                                 bool postingsHasFreq = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
                                 bool postingsHasPayload = fieldInfo.HasPayloads();
                                 bool vectorsHasPayload = terms.HasPayloads();
@@ -4074,7 +4074,7 @@ public sealed class CheckIndex : IDisposable
                                     throw new CheckIndexException("vector field=" + field + " does not exist in postings; doc=" + j);
                                 }
 
-                                Lucene.Index.TermsEnum postingsTermsEnum = postingsTerms.GetEnumerator();
+                                TermsEnum postingsTermsEnum = postingsTerms.GetEnumerator();
                                 bool hasProx = terms.HasOffsets() || terms.HasPositions();
                                 int seekExactCounter = 0;
                                 BytesRef term;

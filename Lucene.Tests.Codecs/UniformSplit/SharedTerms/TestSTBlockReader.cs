@@ -27,7 +27,7 @@ public class TestSTBlockReader : LuceneTestCase
         vocab.Add(BlockLineDef(6, "frienchies", "f3"));
         blockLines = GenerateBlockLines(vocab);
         directory = new ByteBuffersDirectory();
-        using (Lucene.Store.IndexOutput blockOutput = directory.CreateOutput(MOCK_BLOCK_OUTPUT_NAME, IOContext.DEFAULT))
+        using (IndexOutput blockOutput = directory.CreateOutput(MOCK_BLOCK_OUTPUT_NAME, IOContext.DEFAULT))
         {
             blockOutput.WriteVInt(5);
         }
@@ -165,7 +165,7 @@ public class TestSTBlockReader : LuceneTestCase
     private class MockSTBlockReader : STBlockReader
     {
         internal IList<MockSTBlockLine> lines;
-        internal MockSTBlockReader(IndexDictionary.BrowserSupplier supplier, IList<MockSTBlockLine> lines, Lucene.Store.Directory directory, FieldInfo fieldInfo, FieldInfos fieldInfos) : base(supplier, directory.OpenInput(MOCK_BLOCK_OUTPUT_NAME, IOContext.DEFAULT), GetMockPostingReaderBase(), MockFieldMetadata(fieldInfo, GetLastTermForField(lines, fieldInfo.name)), null, fieldInfos)
+        internal MockSTBlockReader(IndexDictionary.BrowserSupplier supplier, IList<MockSTBlockLine> lines, Directory directory, FieldInfo fieldInfo, FieldInfos fieldInfos) : base(supplier, directory.OpenInput(MOCK_BLOCK_OUTPUT_NAME, IOContext.DEFAULT), GetMockPostingReaderBase(), MockFieldMetadata(fieldInfo, GetLastTermForField(lines, fieldInfo.name)), null, fieldInfos)
         {
             this.lines = lines;
         }
@@ -186,7 +186,7 @@ public class TestSTBlockReader : LuceneTestCase
                 return null;
             }
 
-            public override void DecodeTerm(Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState state, bool absolute)
+            public override void DecodeTerm(DataInput @in, FieldInfo fieldInfo, BlockTermState state, bool absolute)
             {
             }
 

@@ -17,7 +17,7 @@ public class TestBagOfPositions : LuceneTestCase
         int numTerms = AtLeast(100);
         int maxTermsPerDoc = TestUtil.NextInt(Random(), 10, 20);
         bool isSimpleText = "SimpleText".Equals(TestUtil.GetPostingsFormat("field"));
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
         if ((isSimpleText || iwc.GetMergePolicy() is MockRandomMergePolicy) && (TEST_NIGHTLY || RANDOM_MULTIPLIER > 1))
         {
             // Otherwise test can take way too long (> 2 hours)
@@ -41,7 +41,7 @@ public class TestBagOfPositions : LuceneTestCase
 
         Collections.Shuffle(postingsList, Random());
         ConcurrentQueue<string> postings = new ConcurrentQueue<string>(postingsList);
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("bagofpositions"));
+        Directory dir = NewFSDirectory(CreateTempDir("bagofpositions"));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int threadCount = TestUtil.NextInt(Random(), 1, 5);
         if (VERBOSE)
@@ -73,8 +73,8 @@ public class TestBagOfPositions : LuceneTestCase
         for (int threadID = 0; threadID < threadCount; threadID++)
         {
             Random threadRandom = new Random(Random().NextInt());
-            Lucene.Documents.Document document = new Lucene.Documents.Document();
-            Lucene.Documents.Field field = new Lucene.Documents.Field("field", "", fieldType);
+            Document document = new Document();
+            Field field = new Field("field", "", fieldType);
             document.Add(field);
             threads[threadID] = new AnonymousThreadWrapper(startingGun, postings, threadRandom, maxTermsPerDoc, field, iw, document);
             threads[threadID].Start();
@@ -87,13 +87,13 @@ public class TestBagOfPositions : LuceneTestCase
         }
 
         iw.ForceMerge(1);
-        Lucene.Index.DirectoryReader ir = iw.GetReader();
+        DirectoryReader ir = iw.GetReader();
         AssertEquals(1, ir.Leaves().Count);
         LeafReader air = ir.Leaves()[0].Reader();
         Terms terms = air.Terms("field");
         // numTerms-1 because there cannot be a term 0 with 0 postings:
         AssertEquals(numTerms - 1, terms.Size());
-        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetEnumerator();
         BytesRef term;
         while ((term = termsEnum.Next()) != null)
         {
@@ -145,10 +145,10 @@ public class TestBagOfPositions : LuceneTestCase
         private readonly ConcurrentQueue<string> postings;
         private readonly Random threadRandom;
         private readonly int maxTermsPerDoc;
-        private readonly Lucene.Documents.Field field;
+        private readonly Field field;
         private readonly RandomIndexWriter iw;
-        private readonly Lucene.Documents.Document document;
-        public AnonymousThreadWrapper(CountDownLatch startingGun, ConcurrentQueue<string> postings, Random threadRandom, int maxTermsPerDoc, Lucene.Documents.Field field, RandomIndexWriter iw, Lucene.Documents.Document document)
+        private readonly Document document;
+        public AnonymousThreadWrapper(CountDownLatch startingGun, ConcurrentQueue<string> postings, Random threadRandom, int maxTermsPerDoc, Field field, RandomIndexWriter iw, Document document)
         {
             this.startingGun = startingGun;
             this.postings = postings;

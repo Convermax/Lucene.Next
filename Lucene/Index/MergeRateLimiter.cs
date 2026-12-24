@@ -12,11 +12,11 @@ public class MergeRateLimiter : RateLimiter
     private /*volatile*/ long minPauseCheckBytes;
     private AtomicInt64 lastNS = new AtomicInt64(0);
     private AtomicInt64 totalBytesWritten = new AtomicInt64();
-    private readonly Lucene.Index.MergePolicy.OneMergeProgress mergeProgress;
+    private readonly MergePolicy.OneMergeProgress mergeProgress;
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public MergeRateLimiter(Lucene.Index.MergePolicy.OneMergeProgress mergeProgress)
+    public MergeRateLimiter(MergePolicy.OneMergeProgress mergeProgress)
     {
         // Initially no IO limit; use setter here so minPauseCheckBytes is set:
         this.mergeProgress = mergeProgress;

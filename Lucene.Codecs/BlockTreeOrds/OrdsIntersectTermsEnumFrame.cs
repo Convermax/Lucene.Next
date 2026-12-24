@@ -43,13 +43,13 @@ internal sealed class OrdsIntersectTermsEnumFrame
     internal int curTransitionMax;
     internal int transitionIndex;
     internal int transitionCount;
-    internal FST.Arc<Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output> arc;
+    internal FST.Arc<FSTOrdsOutputs.Output> arc;
     internal readonly BlockTermState termState;
     // metadata
     public byte[] bytes;
     internal ByteArrayDataInput bytesReader;
     // Cumulative output so far
-    internal Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output outputPrefix;
+    internal FSTOrdsOutputs.Output outputPrefix;
     internal int startBytePos;
     internal int suffix;
     private readonly OrdsIntersectTermsEnum ite;
@@ -103,7 +103,7 @@ internal sealed class OrdsIntersectTermsEnumFrame
         }
     }
 
-    internal void Load(Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output output)
+    internal void Load(FSTOrdsOutputs.Output output)
     {
         if (output != null && output.bytes != null && transitionCount != 0)
         {

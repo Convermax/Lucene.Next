@@ -1,3 +1,4 @@
+using System.Collections;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -32,7 +33,7 @@ public sealed class MatchesUtils
             return Collections.EmptyIterator<string>();
         }
 
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+        IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();
         }
@@ -91,7 +92,7 @@ public sealed class MatchesUtils
             return subMatches;
         }
 
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+        IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();
         }
@@ -148,7 +149,7 @@ public sealed class MatchesUtils
             return Collections.EmptyList<Matches>();
         }
 
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+        IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();
         }

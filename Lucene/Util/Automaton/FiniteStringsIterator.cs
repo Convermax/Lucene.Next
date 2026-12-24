@@ -9,7 +9,7 @@ public class FiniteStringsIterator
     /// <summary>
     /// Automaton to create finite string from.
     /// </summary>
-    private readonly Lucene.Util.Automaton.Automaton a;
+    private readonly Automaton a;
     /// <summary>
     /// The state where each path should stop or -1 if only accepted states should be final.
     /// </summary>
@@ -34,7 +34,7 @@ public class FiniteStringsIterator
     /// Constructor.
     /// </summary>
     /// <param name = "a">Automaton to create finite string from.</param>
-    public FiniteStringsIterator(Lucene.Util.Automaton.Automaton a) : this(a, 0, -1)
+    public FiniteStringsIterator(Automaton a) : this(a, 0, -1)
     {
     }
 
@@ -45,7 +45,7 @@ public class FiniteStringsIterator
     /// <param name = "startState">The starting state for each path.</param>
     /// <param name = "endState">The state where each path should stop or -1 if only accepted states should be
     ///     final.</param>
-    public FiniteStringsIterator(Lucene.Util.Automaton.Automaton a, int startState, int endState)
+    public FiniteStringsIterator(Automaton a, int startState, int endState)
     {
         this.a = a;
         this.endState = endState;
@@ -173,7 +173,7 @@ public class FiniteStringsIterator
         /// </summary>
         public int label;
         private readonly Transition t = new Transition();
-        public virtual void ResetState(Lucene.Util.Automaton.Automaton a, int state)
+        public virtual void ResetState(Automaton a, int state)
         {
             if (Asserts.Enabled && !(a.GetNumTransitions(state) != 0))
                 throw new InvalidOperationException("a.GetNumTransitions(state)!=0");
@@ -188,7 +188,7 @@ public class FiniteStringsIterator
         /// Returns next label of current transition, or advances to next transition and returns its
         /// first label, if current one is exhausted. If there are no more transitions, returns -1.
         /// </summary>
-        public virtual int NextLabel(Lucene.Util.Automaton.Automaton a)
+        public virtual int NextLabel(Automaton a)
         {
             if (label > t.max)
             {

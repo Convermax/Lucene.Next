@@ -20,8 +20,8 @@ public class Test2BNumericDocValues : LuceneTestCase
             ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec(false)));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec(false)));
+        Document doc = new Document();
         NumericDocValuesField dvField = new NumericDocValuesField("dv", 0);
         doc.Add(dvField);
         for (int i = 0; i < IndexWriter.MAX_DOCS; i++)
@@ -39,7 +39,7 @@ public class Test2BNumericDocValues : LuceneTestCase
         w.Dispose();
         JavaSystem.@out.Println("verifying...");
         JavaSystem.@out.Flush();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        DirectoryReader r = DirectoryReader.Open(dir);
         long expectedValue = 0;
         foreach (LeafReaderContext context in r.Leaves())
         {

@@ -26,7 +26,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         secondaryDir.SetCheckIndexOnClose(false);
         FileSwitchDirectory fsd = new FileSwitchDirectory(fileExtensions, primaryDir, secondaryDir, true);
         // for now we wire the default codec because we rely upon its specific impl
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(fsd, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetCodec(TestUtil.GetDefaultCodec()).SetUseCompoundFile(false));
+        IndexWriter writer = new IndexWriter(fsd, new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetCodec(TestUtil.GetDefaultCodec()).SetUseCompoundFile(false));
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         TestIndexWriterReader.CreateIndexNoClose(true, "ram", writer);
         IndexReader reader = DirectoryReader.Open(writer);
@@ -61,36 +61,36 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         fsd.Dispose();
     }
 
-    private Lucene.Store.Directory NewFSSwitchDirectory(ISet<string> primaryExtensions)
+    private Directory NewFSSwitchDirectory(ISet<string> primaryExtensions)
     {
-        System.IO.FileSystemInfo primDir = CreateTempDir("foo");
-        System.IO.FileSystemInfo secondDir = CreateTempDir("bar");
+        FileSystemInfo primDir = CreateTempDir("foo");
+        FileSystemInfo secondDir = CreateTempDir("bar");
         return NewFSSwitchDirectory(primDir, secondDir, primaryExtensions);
     }
 
-    private Lucene.Store.Directory NewFSSwitchDirectory(System.IO.FileSystemInfo aDir, System.IO.FileSystemInfo bDir, ISet<string> primaryExtensions)
+    private Directory NewFSSwitchDirectory(FileSystemInfo aDir, FileSystemInfo bDir, ISet<string> primaryExtensions)
     {
-        Lucene.Store.Directory a = new NIOFSDirectory(aDir);
-        Lucene.Store.Directory b = new NIOFSDirectory(bDir);
+        Directory a = new NIOFSDirectory(aDir);
+        Directory b = new NIOFSDirectory(bDir);
         return new FileSwitchDirectory(primaryExtensions, a, b, true);
     }
 
     // LUCENE-3380 -- make sure we get exception if the directory really does not exist.
     public override void TestNoDir()
     {
-        System.IO.FileSystemInfo primDir = CreateTempDir("foo");
-        System.IO.FileSystemInfo secondDir = CreateTempDir("bar");
-        Lucene.Store.Directory dir = NewFSSwitchDirectory(primDir, secondDir, Collections.EmptySet<string>());
+        FileSystemInfo primDir = CreateTempDir("foo");
+        FileSystemInfo secondDir = CreateTempDir("bar");
+        Directory dir = NewFSSwitchDirectory(primDir, secondDir, Collections.EmptySet<string>());
         ExpectThrows<IndexNotFoundException>(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir)));
         dir.Dispose();
     }
 
     public virtual void TestRenameTmpFile()
     {
-        using (Lucene.Store.Directory directory = GetDirectory(CreateTempDir()))
+        using (Directory directory = GetDirectory(CreateTempDir()))
         {
             string name;
-            using (Lucene.Store.IndexOutput @out = directory.CreateTempOutput("foo.cfs", "", IOContext.DEFAULT))
+            using (IndexOutput @out = directory.CreateTempOutput("foo.cfs", "", IOContext.DEFAULT))
             {
                 @out.WriteInt(1);
                 name = @out.GetName();
@@ -103,10 +103,10 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
             AssertEquals(0, Arrays.Stream(directory.ListAll()).Filter(((f) => f.Equals(name))).Count());
         }
 
-        using (Lucene.Store.Directory directory = NewFSSwitchDirectory(Collections.Singleton("bar")))
+        using (Directory directory = NewFSSwitchDirectory(Collections.Singleton("bar")))
         {
             string brokenName;
-            using (Lucene.Store.IndexOutput @out = directory.CreateTempOutput("foo", "bar", IOContext.DEFAULT))
+            using (IndexOutput @out = directory.CreateTempOutput("foo", "bar", IOContext.DEFAULT))
             {
                 @out.WriteInt(1);
                 brokenName = @out.GetName();
@@ -117,7 +117,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         }
     }
 
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
+    protected override Directory GetDirectory(FileSystemInfo path)
     {
         HashSet<string> extensions = new HashSet<string>();
         if (Random().NextBoolean())
@@ -156,9 +156,9 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
     public virtual void TestDeleteAndList()
     {
         // relies on windows semantics
-        System.IO.FileSystemInfo path = CreateTempDir();
+        FileSystemInfo path = CreateTempDir();
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
-        System.IO.FileSystemInfo indexPath = provider.WrapPath(path);
+        FileSystemInfo indexPath = provider.WrapPath(path);
         using (FileSwitchDirectory dir = new FileSwitchDirectory(Collections.Singleton("tim"), new NIOFSDirectory(indexPath), new NIOFSDirectory(indexPath), true))
         {
             dir.CreateOutput("foo.tim", IOContext.DEFAULT).Dispose();

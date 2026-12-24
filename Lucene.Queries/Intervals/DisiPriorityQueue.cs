@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace Lucene.Queries.Intervals;
 
 internal sealed class DisiPriorityQueue : IEnumerable<DisiWrapper>
@@ -171,7 +173,7 @@ internal sealed class DisiPriorityQueue : IEnumerable<DisiWrapper>
         return Arrays.AsList(heap).SubList(0, size).GetEnumerator();
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

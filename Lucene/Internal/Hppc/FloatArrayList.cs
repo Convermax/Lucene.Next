@@ -1,3 +1,4 @@
+using System.Collections;
 using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
 
@@ -505,12 +506,12 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
         return list;
     }
 
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

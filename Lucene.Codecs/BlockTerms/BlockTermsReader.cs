@@ -45,7 +45,7 @@ public class BlockTermsReader : FieldsProducer
             return field.GetHashCode() * 31 + term.GetHashCode();
         }
 
-        object System.ICloneable.Clone()
+        object ICloneable.Clone()
         {
             return Clone();
         }
@@ -71,7 +71,7 @@ public class BlockTermsReader : FieldsProducer
             int numFields = @in.ReadVInt();
             if (numFields < 0)
             {
-                throw new Lucene.Index.CorruptIndexException("invalid number of fields: " + numFields, @in);
+                throw new CorruptIndexException("invalid number of fields: " + numFields, @in);
             }
 
             for (int i = 0; i < numFields; i++)
@@ -89,25 +89,25 @@ public class BlockTermsReader : FieldsProducer
                 if (docCount < 0 || docCount > state.segmentInfo.MaxDoc())
                 {
                     // #docs with field must be <= #docs
-                    throw new Lucene.Index.CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.segmentInfo.MaxDoc(), @in);
+                    throw new CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.segmentInfo.MaxDoc(), @in);
                 }
 
                 if (sumDocFreq < docCount)
                 {
                     // #postings must be >= #docs with field
-                    throw new Lucene.Index.CorruptIndexException("invalid sumDocFreq: " + sumDocFreq + " docCount: " + docCount, @in);
+                    throw new CorruptIndexException("invalid sumDocFreq: " + sumDocFreq + " docCount: " + docCount, @in);
                 }
 
                 if (sumTotalTermFreq < sumDocFreq)
                 {
                     // #positions must be >= #postings
-                    throw new Lucene.Index.CorruptIndexException("invalid sumTotalTermFreq: " + sumTotalTermFreq + " sumDocFreq: " + sumDocFreq, @in);
+                    throw new CorruptIndexException("invalid sumTotalTermFreq: " + sumTotalTermFreq + " sumDocFreq: " + sumDocFreq, @in);
                 }
 
                 FieldReader previous = fields.Put(fieldInfo.name, new FieldReader(fieldInfo, numTerms, termsStartPointer, sumTotalTermFreq, sumDocFreq, docCount, this));
                 if (previous != null)
                 {
-                    throw new Lucene.Index.CorruptIndexException("duplicate fields: " + fieldInfo.name, @in);
+                    throw new CorruptIndexException("duplicate fields: " + fieldInfo.name, @in);
                 }
             }
         }
@@ -194,7 +194,7 @@ public class BlockTermsReader : FieldsProducer
             return FIELD_READER_RAM_BYTES_USED;
         }
 
-        public override Lucene.Index.TermsEnum GetEnumerator()
+        public override TermsEnum GetEnumerator()
         {
             return new SegmentTermsEnum(this);
         }
@@ -294,7 +294,7 @@ public class BlockTermsReader : FieldsProducer
             // (usually) just immediately call seek again if we
             // return NOT_FOUND so it's a waste for us to fill in
             // the term that was actually NOT_FOUND
-            public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
+            public override TermsEnum.SeekStatus SeekCeil(BytesRef target)
             {
                 if (indexEnum == null)
                 {

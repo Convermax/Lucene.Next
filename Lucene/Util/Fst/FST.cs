@@ -1,5 +1,6 @@
 using System.Text;
 using Lucene.Codecs;
+using Lucene.Index;
 using Lucene.Store;
 
 namespace Lucene.Util.Fst;
@@ -419,7 +420,7 @@ public sealed partial class FST<T> : FST, Accountable
     /// Load a previously saved FST with a DataInput for metadata using an {@link OnHeapFSTStore} with
     /// maxBlockBits set to {@link #DEFAULT_MAX_BLOCK_BITS}
     /// </summary>
-    public FST(FSTMetadata<T> metadata, Lucene.Store.DataInput @in) : this(metadata, new OnHeapFSTStore(FST.DEFAULT_MAX_BLOCK_BITS, @in, metadata.numBytes))
+    public FST(FSTMetadata<T> metadata, DataInput @in) : this(metadata, new OnHeapFSTStore(FST.DEFAULT_MAX_BLOCK_BITS, @in, metadata.numBytes))
     {
     }
 
@@ -464,7 +465,7 @@ public partial class FST
     /// <returns>the FST metadata</returns>
     /// <param name = "<T>">the output type</param>
     /// <exception cref = "IOException">if exception occurred during parsing</exception>
-    public static FSTMetadata<T> ReadMetadata<T>(Lucene.Store.DataInput metaIn, Outputs<T> outputs)
+    public static FSTMetadata<T> ReadMetadata<T>(DataInput metaIn, Outputs<T> outputs)
          where T : class
     {
         // NOTE: only reads formats VERSION_START up to VERSION_CURRENT; we don't have
@@ -503,7 +504,7 @@ public partial class FST
             0 => INPUT_TYPE.BYTE1,
             1 => INPUT_TYPE.BYTE2,
             2 => INPUT_TYPE.BYTE4,
-            _ => throw new Lucene.Index.CorruptIndexException("invalid input type " + t, metaIn)
+            _ => throw new CorruptIndexException("invalid input type " + t, metaIn)
         };
         long startNode = metaIn.ReadVLong();
         long numBytes = metaIn.ReadVLong();
@@ -543,7 +544,7 @@ public sealed partial class FST<T> : FST, Accountable
     /// </summary>
     /// <param name = "metaOut">the DataOutput to write the metadata to</param>
     /// <param name = "out">the DataOutput to write the FST bytes to</param>
-    public void Save(Lucene.Store.DataOutput metaOut, Lucene.Store.DataOutput @out)
+    public void Save(DataOutput metaOut, DataOutput @out)
     {
         metadata.Save(metaOut);
         fstReader.WriteTo(@out);
@@ -552,11 +553,11 @@ public sealed partial class FST<T> : FST, Accountable
     /// <summary>
     /// Writes an automaton to a file.
     /// </summary>
-    public void Save(System.IO.FileSystemInfo path)
+    public void Save(FileSystemInfo path)
     {
-        using (System.IO.Stream os = new System.IO.BufferedStream(Files.NewOutputStream(path)))
+        using (Stream os = new BufferedStream(Files.NewOutputStream(path)))
         {
-            Lucene.Store.DataOutput @out = new OutputStreamDataOutput(os);
+            DataOutput @out = new OutputStreamDataOutput(os);
             Save(@out, @out);
         }
     }
@@ -564,12 +565,12 @@ public sealed partial class FST<T> : FST, Accountable
     /// <summary>
     /// Reads an automaton from a file.
     /// </summary>
-    public static FST<T> Read<T>(System.IO.FileSystemInfo path, Outputs<T> outputs)
+    public static FST<T> Read<T>(FileSystemInfo path, Outputs<T> outputs)
         where T : class
     {
-        using (System.IO.Stream @is = Files.NewInputStream(path))
+        using (Stream @is = Files.NewInputStream(path))
         {
-            Lucene.Store.DataInput @in = new InputStreamDataInput(new System.IO.BufferedStream(@is));
+            DataInput @in = new InputStreamDataInput(new BufferedStream(@is));
             return new FST<T>(FST<T>.ReadMetadata<T>(@in, outputs), @in);
         }
     }
@@ -577,7 +578,7 @@ public sealed partial class FST<T> : FST, Accountable
     /// <summary>
     /// Reads one BYTE1/2/4 label from the provided {@link DataInput}.
     /// </summary>
-    public int ReadLabel(Lucene.Store.DataInput @in)
+    public int ReadLabel(DataInput @in)
     {
         int v;
         if (metadata.inputType == INPUT_TYPE.BYTE1)
@@ -1373,7 +1374,7 @@ public partial class FST
     /// <summary>
     /// Reads bytes stored in an FST.
     /// </summary>
-    public abstract class BytesReader : Lucene.Store.DataInput
+    public abstract class BytesReader : DataInput
     {
         /// <summary>
         /// Get current read position.
@@ -1433,7 +1434,7 @@ public partial class FST
         /// Save the metadata to a DataOutput
         /// </summary>
         /// <param name = "metaOut">the DataOutput to write the metadata to</param>
-        public void Save(Lucene.Store.DataOutput metaOut)
+        public void Save(DataOutput metaOut)
         {
             CodecUtil.WriteHeader(metaOut, FILE_FORMAT_NAME, VERSION_CURRENT);
             // TODO: really we should encode this as an arc, arriving

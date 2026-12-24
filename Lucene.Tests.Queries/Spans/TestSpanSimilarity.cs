@@ -112,9 +112,9 @@ public class TestSpanSimilarity : LuceneTestCase
     public virtual void TestCrazySpans()
     {
         // historically this was a problem, but sim's no longer have to score terms that dont exist
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         doc.Add(NewField("foo", "bar", ft));
         iw.AddDocument(doc);

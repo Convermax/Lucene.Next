@@ -10,24 +10,24 @@ namespace Lucene.Search;
 public class TestSortRescorer : LuceneTestCase
 {
     internal IndexSearcher searcher;
-    internal Lucene.Index.DirectoryReader reader;
-    internal Lucene.Store.Directory dir;
+    internal DirectoryReader reader;
+    internal Directory dir;
     public override void SetUp()
     {
         base.SetUp();
         dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetSimilarity(new ClassicSimilarity()));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         doc.Add(NewTextField("body", "some contents and more contents", Field.Store.NO));
         doc.Add(new NumericDocValuesField("popularity", 5));
         iw.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         doc.Add(NewTextField("body", "another document with different contents", Field.Store.NO));
         doc.Add(new NumericDocValuesField("popularity", 20));
         iw.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         doc.Add(NewTextField("body", "crappy contents", Field.Store.NO));
         doc.Add(new NumericDocValuesField("popularity", 2));
@@ -105,14 +105,14 @@ public class TestSortRescorer : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int numDocs = AtLeast(1000);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int[] idToNum = new int[numDocs];
         int maxValue = TestUtil.NextInt(Random(), 10, 1000000);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.YES));
             int numTokens = TestUtil.NextInt(Random(), 1, 10);
             StringBuilder b = new StringBuilder();
@@ -182,7 +182,7 @@ public class TestSortRescorer : LuceneTestCase
                     return a - b;
                 }
             }
-            catch (System.IO.IOException ioe)
+            catch (IOException ioe)
             {
                 throw new Exception(nameof(IOException), ioe);
             }

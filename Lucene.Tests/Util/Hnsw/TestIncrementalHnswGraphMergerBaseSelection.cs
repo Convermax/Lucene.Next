@@ -34,7 +34,7 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
     {
         AssertTrue(A_DELETES > 0);
         AssertTrue(A_DOCS - A_DELETES < B_DOCS && B_DOCS < A_DOCS);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             BuildIndex(dir, new int[] { A_DOCS, B_DOCS }, new int[] { A_DELETES, 0 });
             using (DirectoryReader reader = DirectoryReader.Open(dir))
@@ -79,7 +79,7 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
             deletes[s] = TestUtil.NextInt(Random(), 0, maxDeletes);
         }
 
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             BuildIndex(dir, docs, deletes);
             using (DirectoryReader reader = DirectoryReader.Open(dir))
@@ -158,18 +158,18 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
     /// <summary>
     /// Flushes one segment per entry of {@code docs}, then deletes the first docs of each segment.
     /// </summary>
-    private void BuildIndex(Lucene.Store.Directory dir, int[] docs, int[] deletes)
+    private void BuildIndex(Directory dir, int[] docs, int[] deletes)
     {
-        Lucene.Index.IndexWriterConfig cfg = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig cfg = new IndexWriterConfig();
         cfg.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(M, BEAM_WIDTH, 0)));
         cfg.SetMergePolicy(NoMergePolicy.INSTANCE);
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, cfg))
+        using (IndexWriter w = new IndexWriter(dir, cfg))
         {
             for (int s = 0; s < docs.Length; s++)
             {
                 for (int i = 0; i < docs[s]; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new StringField(ID_FIELD, s + "_" + i, Field.Store.NO));
                     float[] v = new float[DIM];
                     for (int j = 0; j < DIM; j++)

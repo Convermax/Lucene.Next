@@ -497,7 +497,7 @@ public class TernaryTree : ICloneable
                 return new Item(parent, child);
             }
 
-            object System.ICloneable.Clone()
+            object ICloneable.Clone()
             {
                 return Clone();
             }
@@ -680,7 +680,7 @@ public class TernaryTree : ICloneable
         private readonly TernaryTree pclass;
     }
 
-    public virtual void PrintStats(System.IO.Stream @out)
+    public virtual void PrintStats(Stream @out)
     {
         @out.Println("Number of keys = " + Convert.ToString(length, CultureInfo.InvariantCulture));
         @out.Println("Node count = " + Convert.ToString(freenode));
@@ -706,7 +706,7 @@ public class TernaryTree : ICloneable
   }
   */
 
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }

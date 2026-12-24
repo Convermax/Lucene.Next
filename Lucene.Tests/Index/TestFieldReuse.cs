@@ -9,17 +9,17 @@ public class TestFieldReuse : BaseTokenStreamTestCase
 {
     public virtual void TestStringField()
     {
-        Lucene.Documents.Field stringField = new Lucene.Documents.Field("foo", "bar", StringField.TYPE_NOT_STORED);
+        Field stringField = new Field("foo", "bar", StringField.TYPE_NOT_STORED);
         // passing null
         TokenStream ts = stringField.TokenStream(null, null);
         AssertTokenStreamContents(ts, new string[] { "bar" }, new int[] { 0 }, new int[] { 3 });
         // now reuse previous stream
-        stringField = new Lucene.Documents.Field("foo", "baz", StringField.TYPE_NOT_STORED);
+        stringField = new Field("foo", "baz", StringField.TYPE_NOT_STORED);
         TokenStream ts2 = stringField.TokenStream(null, ts);
         AssertSame(ts, ts2);
         AssertTokenStreamContents(ts, new string[] { "baz" }, new int[] { 0 }, new int[] { 3 });
         // pass a bogus stream and ensure it's still ok
-        stringField = new Lucene.Documents.Field("foo", "beer", StringField.TYPE_NOT_STORED);
+        stringField = new Field("foo", "beer", StringField.TYPE_NOT_STORED);
         TokenStream bogus = new CannedTokenStream();
         ts = stringField.TokenStream(null, bogus);
         AssertNotSame(ts, bogus);
@@ -56,7 +56,7 @@ public class TestFieldReuse : BaseTokenStreamTestCase
             return null;
         }
 
-        public virtual System.IO.TextReader ReaderValue()
+        public virtual TextReader ReaderValue()
         {
             return null;
         }
@@ -79,9 +79,9 @@ public class TestFieldReuse : BaseTokenStreamTestCase
 
     public virtual void TestIndexWriterActuallyReuses()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(null);
+        IndexWriter iw = new IndexWriter(dir, iwc);
         MyField field1 = new MyField();
         iw.AddDocument(Collections.SingletonList(field1));
         TokenStream previous = field1.lastReturned;

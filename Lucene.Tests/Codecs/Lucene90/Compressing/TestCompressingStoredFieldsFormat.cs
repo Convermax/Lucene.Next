@@ -26,14 +26,14 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
 
     public virtual void TestDictionaryReuse()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new LZ4WithPresetCompressingCodec(4096, 2, false, 8)).SetMaxBufferedDocs(Lucene.Index.IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(Lucene.Index.IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB).SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(new LZ4WithPresetCompressingCodec(4096, 2, false, 8)).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB).SetMergePolicy(NoMergePolicy.INSTANCE)))
             {
                 string[] values = new string[] { "a".Repeat(512), "b".Repeat(512), null, "c".Repeat(512), "d".Repeat(512), "e".Repeat(512), "f".Repeat(512) };
                 foreach (string value in values)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (value != null)
                     {
                         doc.Add(new StoredField("text", value));
@@ -277,20 +277,20 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
     /// </summary>
     public virtual void TestChunkCleanup()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         // we have to enforce certain things like maxDocsPerChunk to cause dirty chunks to be created
         // by this test.
         iwConf.SetCodec(CompressingCodec.RandomInstance(Random(), 4 * 1024, 4, false, 8));
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwConf);
-        Lucene.Index.DirectoryReader ir = DirectoryReader.Open(iw);
+        IndexWriter iw = new IndexWriter(dir, iwConf);
+        DirectoryReader ir = DirectoryReader.Open(iw);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
+            Document subdoc = new Document();
             subdoc.Add(new StoredField("text", "not very long at all"));
             iw.AddDocument(subdoc);
             // force flush
-            Lucene.Index.DirectoryReader subir2 = DirectoryReader.OpenIfChanged(ir);
+            DirectoryReader subir2 = DirectoryReader.OpenIfChanged(ir);
             AssertNotNull(subir2);
             ir.Dispose();
             ir = subir2;
@@ -309,11 +309,11 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         iw.GetConfig().SetMergePolicy(NewLogMergePolicy());
         iw.ForceMerge(1);
         // add a single doc and merge again
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StoredField("text", "not very long at all"));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
-        Lucene.Index.DirectoryReader ir2 = DirectoryReader.OpenIfChanged(ir);
+        DirectoryReader ir2 = DirectoryReader.OpenIfChanged(ir);
         AssertNotNull(ir2);
         ir.Dispose();
         ir = ir2;

@@ -96,7 +96,7 @@ public class BlockReader : BaseTermsEnum, Accountable
         scratchTermState = postingsReader.NewTermState();
     }
 
-    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef searchedTerm)
+    public override TermsEnum.SeekStatus SeekCeil(BytesRef searchedTerm)
     {
         if (IsCurrentTerm(searchedTerm))
         {
@@ -111,7 +111,7 @@ public class BlockReader : BaseTermsEnum, Accountable
             return SeekStatus.END;
         }
 
-        Lucene.Index.TermsEnum.SeekStatus seekStatus = SeekInBlock(searchedTerm, blockStartFP);
+        TermsEnum.SeekStatus seekStatus = SeekInBlock(searchedTerm, blockStartFP);
         if (seekStatus != SeekStatus.END)
         {
             return seekStatus;
@@ -159,7 +159,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     /// Seeks to the provided term in the block starting at the provided file pointer. Does not exceed
     /// the block.
     /// </summary>
-    internal virtual Lucene.Index.TermsEnum.SeekStatus SeekInBlock(BytesRef searchedTerm, long blockStartFP)
+    internal virtual TermsEnum.SeekStatus SeekInBlock(BytesRef searchedTerm, long blockStartFP)
     {
         InitializeHeader(searchedTerm, blockStartFP);
         if (blockHeader == null)
@@ -181,7 +181,7 @@ public class BlockReader : BaseTermsEnum, Accountable
     ///
     /// <p>Scans linearly the terms. Updates the current block line with the current term.
     /// </summary>
-    internal virtual Lucene.Index.TermsEnum.SeekStatus SeekInBlock(BytesRef searchedTerm)
+    internal virtual TermsEnum.SeekStatus SeekInBlock(BytesRef searchedTerm)
     {
         if (CompareToMiddleAndJump(searchedTerm) == 0)
         {
@@ -566,8 +566,8 @@ public class BlockReader : BaseTermsEnum, Accountable
         termStateForced = false;
     }
 
-    protected virtual Lucene.Index.CorruptIndexException NewCorruptIndexException(string msg, long? fp)
+    protected virtual CorruptIndexException NewCorruptIndexException(string msg, long? fp)
     {
-        return new Lucene.Index.CorruptIndexException(msg + (fp == null ? "" : " at FP " + fp) + " for field \"" + fieldMetadata.GetFieldInfo().name + "\"", blockInput);
+        return new CorruptIndexException(msg + (fp == null ? "" : " at FP " + fp) + " for field \"" + fieldMetadata.GetFieldInfo().name + "\"", blockInput);
     }
 }

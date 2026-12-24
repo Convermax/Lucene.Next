@@ -129,7 +129,7 @@ public class Test2BTerms : LuceneTestCase
         dir.SetCheckIndexOnClose(false);
         if (true)
         {
-            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+            IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
             w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
             MergePolicy mp = w.GetConfig().GetMergePolicy();
             if (mp is LogByteSizeMergePolicy)
@@ -138,12 +138,12 @@ public class Test2BTerms : LuceneTestCase
                 ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
             }
 
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             MyTokenStream ts = new MyTokenStream(Random(), TERMS_PER_DOC);
             FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
             customType.SetIndexOptions(IndexOptions.DOCS);
             customType.SetOmitNorms(true);
-            Lucene.Documents.Field field = new Lucene.Documents.Field("field", ts, customType);
+            Field field = new Field("field", ts, customType);
             doc.Add(field);
             // w.setInfoStream(System.out);
             int numDocs = (int)((TERM_COUNT / TERMS_PER_DOC));
@@ -188,7 +188,7 @@ public class Test2BTerms : LuceneTestCase
     private IList<BytesRef> FindTerms(IndexReader r)
     {
         JavaSystem.@out.Println("TEST: findTerms");
-        Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
         IList<BytesRef> savedTerms = new List<BytesRef>();
         int nextSave = TestUtil.NextInt(Random(), 500000, 1000000);
         BytesRef term;
@@ -210,7 +210,7 @@ public class Test2BTerms : LuceneTestCase
         JavaSystem.@out.Println("TEST: run " + terms.Count + " terms on reader=" + r);
         IndexSearcher s = NewSearcher(r);
         Collections.Shuffle(terms, Random());
-        Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
         bool failed = false;
         for (int iter = 0; iter < 10 * terms.Count; iter++)
         {

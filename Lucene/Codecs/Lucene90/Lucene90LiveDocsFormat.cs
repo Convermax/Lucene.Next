@@ -34,14 +34,14 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     }
 
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-    public override Bits ReadLiveDocs(Lucene.Store.Directory dir, SegmentCommitInfo info, Lucene.Store.IOContext context)
+    public override Bits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
     {
         long gen = info.GetDelGen();
         string name = IndexFileNames.FileNameFromGeneration(info.info.name, EXTENSION, gen);
         int maxDoc = info.info.MaxDoc();
         int delCount = info.GetDelCount();
         double deletionRate = (double)(delCount) / maxDoc;
-        using (Lucene.Store.ChecksumIndexInput input = dir.OpenChecksumInput(name))
+        using (ChecksumIndexInput input = dir.OpenChecksumInput(name))
         {
             Exception priorE = null;
             try
@@ -86,7 +86,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
 
         if (actualDelCount != expectedDelCount)
         {
-            throw new Lucene.Index.CorruptIndexException("bits.deleted=" + actualDelCount + " info.delcount=" + expectedDelCount, input);
+            throw new CorruptIndexException("bits.deleted=" + actualDelCount + " info.delcount=" + expectedDelCount, input);
         }
 
         return liveDocs;
@@ -133,12 +133,12 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
     }
 
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-    public override void WriteLiveDocs(Bits bits, Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Lucene.Store.IOContext context)
+    public override void WriteLiveDocs(Bits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
     {
         long gen = info.GetNextDelGen();
         string name = IndexFileNames.FileNameFromGeneration(info.info.name, EXTENSION, gen);
         int delCount;
-        using (Lucene.Store.IndexOutput output = dir.CreateOutput(name, context))
+        using (IndexOutput output = dir.CreateOutput(name, context))
         {
             CodecUtil.WriteIndexHeader(output, CODEC_NAME, VERSION_CURRENT, info.info.GetId(), LongUtils.ToString(gen, Character.MaxRadix));
             delCount = WriteBits(output, bits);
@@ -147,11 +147,11 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
 
         if (delCount != info.GetDelCount() + newDelCount)
         {
-            throw new Lucene.Index.CorruptIndexException("bits.deleted=" + delCount + " info.delcount=" + info.GetDelCount() + " newdelcount=" + newDelCount, name);
+            throw new CorruptIndexException("bits.deleted=" + delCount + " info.delcount=" + info.GetDelCount() + " newdelcount=" + newDelCount, name);
         }
     }
 
-    private int WriteBits(Lucene.Store.IndexOutput output, Bits bits)
+    private int WriteBits(IndexOutput output, Bits bits)
     {
         int delCount = bits.Length();
         // Copy bits in batches of 1024 bits at once using Bits#applyMask, which is faster than checking

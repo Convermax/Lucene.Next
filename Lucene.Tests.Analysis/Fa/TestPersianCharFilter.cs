@@ -18,7 +18,7 @@ public class TestPersianCharFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(new MockTokenizer());
         }
 
-        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new PersianCharFilter(reader);
         }

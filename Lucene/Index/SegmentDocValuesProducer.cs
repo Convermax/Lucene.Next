@@ -12,7 +12,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     internal readonly LongArrayList dvGens = new LongArrayList();
 
     private readonly SegmentCommitInfo si;
-    private readonly Lucene.Store.Directory dir;
+    private readonly Directory dir;
     private readonly FieldInfos coreInfos;
     private readonly SegmentDocValues segDocValues;
     // producers opened for this reader, keyed by generation, so each generation is opened (and
@@ -27,7 +27,7 @@ internal class SegmentDocValuesProducer : DocValuesProducer
     /// <param name = "coreInfos">fieldinfos for the segment</param>
     /// <param name = "allInfos">all fieldinfos including updated ones</param>
     /// <param name = "segDocValues">producer map</param>
-    internal SegmentDocValuesProducer(SegmentCommitInfo si, Lucene.Store.Directory dir, FieldInfos coreInfos, FieldInfos allInfos, SegmentDocValues segDocValues)
+    internal SegmentDocValuesProducer(SegmentCommitInfo si, Directory dir, FieldInfos coreInfos, FieldInfos allInfos, SegmentDocValues segDocValues)
     {
         this.si = si;
         this.dir = dir;

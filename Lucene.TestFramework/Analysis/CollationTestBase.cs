@@ -17,9 +17,9 @@ public abstract class CollationTestBase : LuceneTestCase
     protected string secondRangeEndOriginal = "ظ";
     public virtual void TestFarsiRangeFilterCollating(Analyzer analyzer, BytesRef firstBeg, BytesRef firstEnd, BytesRef secondBeg, BytesRef secondEnd)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(analyzer));
+        Document doc = new Document();
         doc.Add(new TextField("content", "ساب", Field.Store.YES));
         doc.Add(new StringField("body", "body", Field.Store.YES));
         writer.AddDocument(doc);
@@ -48,9 +48,9 @@ public abstract class CollationTestBase : LuceneTestCase
 
     public virtual void TestFarsiRangeQueryCollating(Analyzer analyzer, BytesRef firstBeg, BytesRef firstEnd, BytesRef secondBeg, BytesRef secondEnd)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(analyzer));
+        Document doc = new Document();
         // Unicode order would include U+0633 in [ U+062F - U+0698 ], but Farsi
         // orders the U+0698 character before the U+0633 character, so the single
         // index Term below should NOT be returned by a TermRangeQuery with a Farsi
@@ -72,9 +72,9 @@ public abstract class CollationTestBase : LuceneTestCase
 
     public virtual void TestFarsiTermRangeQuery(Analyzer analyzer, BytesRef firstBeg, BytesRef firstEnd, BytesRef secondBeg, BytesRef secondEnd)
     {
-        Lucene.Store.Directory farsiIndex = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(farsiIndex, new Lucene.Index.IndexWriterConfig(analyzer));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory farsiIndex = NewDirectory();
+        IndexWriter writer = new IndexWriter(farsiIndex, new IndexWriterConfig(analyzer));
+        Document doc = new Document();
         doc.Add(new TextField("content", "ساب", Field.Store.YES));
         doc.Add(new StringField("body", "body", Field.Store.YES));
         writer.AddDocument(doc);
@@ -154,7 +154,7 @@ public abstract class CollationTestBase : LuceneTestCase
                     }
                 }
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }

@@ -138,7 +138,7 @@ public class TestIndexWriterUnicode : LuceneTestCase
 
     private void CheckTermsOrder(IndexReader r, HashSet<string> allTerms, bool isTop)
     {
-        Lucene.Index.TermsEnum terms = MultiTerms.GetTerms(r, "f").GetEnumerator();
+        TermsEnum terms = MultiTerms.GetTerms(r, "f").GetEnumerator();
         BytesRefBuilder last = new BytesRefBuilder();
         HashSet<string> seenTerms = new HashSet<string>();
         while (true)
@@ -232,12 +232,12 @@ public class TestIndexWriterUnicode : LuceneTestCase
 
     public virtual void TestEmbeddedFFFF()
     {
-        Lucene.Store.Directory d = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory d = NewDirectory();
+        IndexWriter w = new IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(NewTextField("field", "a a\uffffb", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewTextField("field", "a", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
@@ -250,16 +250,16 @@ public class TestIndexWriterUnicode : LuceneTestCase
     // LUCENE-510
     public virtual void TestInvalidUTF16()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new TestIndexWriter.StringSplitAnalyzer()));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new TestIndexWriter.StringSplitAnalyzer()));
+        Document doc = new Document();
         int count = utf8Data.Length / 2;
         for (int i = 0; i < count; i++)
             doc.Add(NewTextField("f" + i, utf8Data[2 * i], Field.Store.YES));
         w.AddDocument(doc);
         w.Dispose();
         IndexReader ir = DirectoryReader.Open(dir);
-        Lucene.Documents.Document doc2 = ir.StoredFields().Document(0);
+        Document doc2 = ir.StoredFields().Document(0);
         for (int i = 0; i < count; i++)
         {
             AssertEquals("field " + i + " was not indexed correctly", 1, ir.DocFreq(new Term("f" + i, utf8Data[2 * i + 1])));
@@ -275,11 +275,11 @@ public class TestIndexWriterUnicode : LuceneTestCase
     public virtual void TestTermUTF16SortOrder()
     {
         Random rnd = Random();
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(rnd, dir);
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Document d = new Document();
         // Single segment
-        Lucene.Documents.Field f = NewStringField("f", "", Field.Store.NO);
+        Field f = NewStringField("f", "", Field.Store.NO);
         d.Add(f);
         char[] chars = new char[2];
         HashSet<string> allTerms = new HashSet<string>();

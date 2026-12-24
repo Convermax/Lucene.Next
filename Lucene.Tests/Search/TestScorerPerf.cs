@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -105,11 +106,11 @@ public class TestScorerPerf : LuceneTestCase
                 return false;
             }
 
-            private readonly Lucene.Search.Query query;
+            private readonly Query query;
             private readonly float boost;
             private readonly BitSetQuery pclass;
             private readonly ScoreMode scoreMode;
-            public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, BitSetQuery pclass, ScoreMode scoreMode) : base(query, boost)
+            public AnonymousConstantScoreWeight(Query query, float boost, BitSetQuery pclass, ScoreMode scoreMode) : base(query, boost)
             {
                 this.boost = boost;
                 this.pclass = pclass;
@@ -216,12 +217,12 @@ public class TestScorerPerf : LuceneTestCase
     public virtual void TestConjunctions()
     {
         // test many small sets... the bugs will be found on boundary conditions
-        using (Lucene.Store.Directory d = NewDirectory())
+        using (Directory d = NewDirectory())
         {
-            Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
-            iw.AddDocument(new Lucene.Documents.Document());
+            IndexWriter iw = new IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
+            iw.AddDocument(new Document());
             iw.Dispose();
-            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(d))
+            using (DirectoryReader r = DirectoryReader.Open(d))
             {
                 IndexSearcher s = NewSearcher(r);
                 s.SetQueryCache(null);

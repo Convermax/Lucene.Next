@@ -25,7 +25,7 @@ public abstract class PhraseWeight : Weight
     protected void Init()
     {
         this.similarity = searcher.GetSimilarity();
-        Lucene.Search.Similarities.Similarity.SimScorer stats = GetStats(searcher);
+        Similarity.SimScorer stats = GetStats(searcher);
         if (stats == null)
         {
             // Means no terms or scores are not needed
@@ -35,7 +35,7 @@ public abstract class PhraseWeight : Weight
         this.stats = stats;
     }
 
-    private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Lucene.Search.Similarities.Similarity.SimScorer
+    private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Similarity.SimScorer
     {
         public override float Score(float freq, long norm)
         {
@@ -44,7 +44,7 @@ public abstract class PhraseWeight : Weight
     }
 
     protected abstract Similarity.SimScorer GetStats(IndexSearcher searcher);
-    protected abstract PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Lucene.Search.Similarities.Similarity.SimScorer scorer, bool exposeOffsets);
+    protected abstract PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Similarity.SimScorer scorer, bool exposeOffsets);
     public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
     {
         PhraseMatcher matcher = GetPhraseMatcher(context, stats, false);

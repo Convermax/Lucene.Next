@@ -30,12 +30,12 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     /// Fake TermsEnum that iterates over a fixed array of ordinals. Only {@code next()} and {@code
     /// ord()} are needed by {@code DocValuesRangeIterator#forOrdinalSet()}.
     /// </summary>
-    private static Lucene.Index.TermsEnum FakeTermsEnum(long[] ordinals)
+    private static TermsEnum FakeTermsEnum(long[] ordinals)
     {
         return new AnonymousLuceneIndexTermsEnum(ordinals);
     }
 
-    private sealed class AnonymousLuceneIndexTermsEnum : Lucene.Index.TermsEnum
+    private sealed class AnonymousLuceneIndexTermsEnum : TermsEnum
     {
         internal int idx = -1;
         public override BytesRef Next()
@@ -69,7 +69,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
             throw new NotSupportedException();
         }
 
-        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             throw new NotSupportedException();
         }
@@ -798,14 +798,14 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     public virtual void TestOrdinalSetDocIDRunEndFalsePositive()
     {
         int maxDoc = DenseConjunctionBulkScorer.WINDOW_SIZE + 1;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(new Lucene104Codec());
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(new Lucene104Codec());
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < maxDoc; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     // Last doc gets "bbb" (ord 1): inside the bounding range [0,2] but not in the set {0,2}.
                     string val = (i == maxDoc - 1) ? "bbb" : (i % 100 == 0 ? "ccc" : "aaa");
                     doc.Add(SortedDocValuesField.IndexedField("field", new BytesRef(val)));

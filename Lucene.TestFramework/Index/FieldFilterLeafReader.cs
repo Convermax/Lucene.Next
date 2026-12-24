@@ -175,7 +175,7 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
         return sb.Append(fields).Append(')').ToString();
     }
 
-    private class FieldFilterFields : Lucene.Index.FilterLeafReader.FilterFields
+    private class FieldFilterFields : FilterLeafReader.FilterFields
     {
         public FieldFilterFields(FieldFilterLeafReader pclass, Fields @in) : base(@in)
         {
@@ -200,9 +200,9 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
                 return this.pclass.pclass.HasField(field);
             }
 
-            private readonly System.Collections.Generic.IEnumerator<string> baseIterator;
+            private readonly IEnumerator<string> baseIterator;
             private readonly FieldFilterFields pclass;
-            public AnonymousFilterIterator(System.Collections.Generic.IEnumerator<string> baseIterator, FieldFilterFields pclass) : base(baseIterator)
+            public AnonymousFilterIterator(IEnumerator<string> baseIterator, FieldFilterFields pclass) : base(baseIterator)
             {
                 this.pclass = pclass;
             }

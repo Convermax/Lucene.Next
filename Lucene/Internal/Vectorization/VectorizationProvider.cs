@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using System.Globalization;
 using System.Numerics;
 using Lucene.Codecs.Hnsw;
@@ -53,7 +55,7 @@ public abstract class VectorizationProvider
     /// runtime.
     /// </summary>
     /// <exception cref = "IllegalCallerException">if the singleton getter is not called from known Lucene classes.</exception>
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    [MethodImpl(MethodImplOptions.NoInlining)]
     public static VectorizationProvider GetInstance()
     {
         EnsureCaller();
@@ -208,10 +210,10 @@ public abstract class VectorizationProvider
 
     // add all possible callers here as FQCN:
     private static readonly HashSet<string> VALID_CALLERS = Set.Of("Lucene.Codecs.Hnsw.FlatVectorScorerUtil", "Lucene.Util.VectorUtil", "Lucene.Codecs.Lucene104.Lucene104PostingsReader", "Lucene.Codecs.Lucene104.PostingIndexInput", "Lucene.Codecs.Lucene90.Lucene90DocValuesProducer", "Lucene.Tests.Util.TestSysoutsLimits");
-    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    [MethodImpl(MethodImplOptions.NoInlining)]
     private static void EnsureCaller()
     {
-        var trace = new System.Diagnostics.StackTrace();
+        var trace = new StackTrace();
         bool validCaller = trace.GetFrames().Skip(2).Take(1).Any(f => VALID_CALLERS.Contains(f.GetMethod().DeclaringType.FullName));
         if (!validCaller)
         {

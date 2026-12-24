@@ -70,8 +70,8 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         {
             if (CallStackContainsAnyOf("DoMerge"))
             {
-                System.IO.IOException ioe = new System.IO.IOException("now failing during merge");
-                System.IO.StringWriter sw = new System.IO.StringWriter();
+                IOException ioe = new IOException("now failing during merge");
+                StringWriter sw = new StringWriter();
                 ioe.PrintStackTrace(sw);
                 if (this.pclass.infoStream.IsEnabled("IW"))
                 {
@@ -95,17 +95,17 @@ public class TestMergeSchedulerExternal : LuceneTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(new FailOnlyOnMerge(this));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.YES);
+        Document doc = new Document();
+        Field idField = NewStringField("id", "", Field.Store.YES);
         doc.Add(idField);
         MyMergeScheduler mergeScheduler = new MyMergeScheduler(this);
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(mergeScheduler).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NewLogMergePolicy());
-        System.IO.MemoryStream baos = new System.IO.MemoryStream();
-        System.IO.StreamWriter baoswriter = new System.IO.StreamWriter(baos, Encoding.UTF8);
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(mergeScheduler).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NewLogMergePolicy());
+        MemoryStream baos = new MemoryStream();
+        StreamWriter baoswriter = new StreamWriter(baos, Encoding.UTF8);
         baoswriter.AutoFlush = true;
         infoStream = new PrintStreamInfoStream(baoswriter);
         iwc.SetInfoStream(infoStream);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter writer = new IndexWriter(dir, iwc);
         LogMergePolicy logMP = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
         logMP.SetMergeFactor(10);
         try
@@ -141,7 +141,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
     {
         public override void Merge(MergeSource mergeSource, MergeTrigger trigger)
         {
-            Lucene.Index.MergePolicy.OneMerge merge;
+            MergePolicy.OneMerge merge;
             while ((merge = mergeSource.GetNextMerge()) != null)
             {
                 if (VERBOSE)
@@ -163,14 +163,14 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         // we don't really need to execute anything, just to make sure the custom MS
         // compiles. But ensure that it can be used as well, e.g., no other hidden
         // dependencies or something. Therefore, don't use any random API !
-        Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(null);
+        Directory dir = new ByteBuffersDirectory();
+        IndexWriterConfig conf = new IndexWriterConfig(null);
         conf.SetMergeScheduler(new ReportingMergeScheduler());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        writer.AddDocument(new Lucene.Documents.Document());
+        IndexWriter writer = new IndexWriter(dir, conf);
+        writer.AddDocument(new Document());
         // trigger flush
         writer.Commit();
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         // trigger flush
         writer.Commit();
         writer.ForceMerge(1);

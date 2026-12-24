@@ -11,11 +11,11 @@ public sealed class ModuleResourceLoader : ResourceLoader
         this.module = module;
     }
 
-    public System.IO.Stream OpenResource(string resource)
+    public Stream OpenResource(string resource)
     {
         var stream = module.GetResourceAsStream(resource);
         if (stream == null)
-            throw new System.IO.IOException("Resource not found: " + resource);
+            throw new IOException("Resource not found: " + resource);
         return stream;
     }
 

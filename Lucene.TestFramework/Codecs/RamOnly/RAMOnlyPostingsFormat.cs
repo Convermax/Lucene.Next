@@ -73,7 +73,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
             return docCount;
         }
 
-        public override Lucene.Index.TermsEnum GetEnumerator()
+        public override TermsEnum GetEnumerator()
         {
             return new RAMTermsEnum(this);
         }
@@ -159,7 +159,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
                     continue;
                 }
 
-                Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+                TermsEnum termsEnum = terms.GetEnumerator();
                 FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                 if (fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS))
                 {
@@ -400,7 +400,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
             }
         }
 
-        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+        public override TermsEnum.SeekStatus SeekCeil(BytesRef term)
         {
             current = term.Utf8ToString();
             it = null;
@@ -549,7 +549,7 @@ public sealed class RAMOnlyPostingsFormat : PostingsFormat
         // on close....?  should be ok?
         // Write our ID:
         string idFileName = IndexFileNames.SegmentFileName(writeState.segmentInfo.name, writeState.segmentSuffix, ID_EXTENSION);
-        Lucene.Store.IndexOutput @out = writeState.directory.CreateOutput(idFileName, writeState.context);
+        IndexOutput @out = writeState.directory.CreateOutput(idFileName, writeState.context);
         bool success = false;
         try
         {

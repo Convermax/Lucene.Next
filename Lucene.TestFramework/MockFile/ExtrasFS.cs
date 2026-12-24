@@ -17,7 +17,7 @@ public class ExtrasFS : FilterFileSystemProvider
         this.createDirectory = createDirectory;
     }
 
-    public override void CreateDirectory(System.IO.FileSystemInfo dir, params FileAttribute<object>[] attrs)
+    public override void CreateDirectory(FileSystemInfo dir, params FileAttribute<object>[] attrs)
     {
         base.CreateDirectory(dir, attrs);
         if (active)
@@ -25,7 +25,7 @@ public class ExtrasFS : FilterFileSystemProvider
             // lets add a bogus file... if this fails, we don't care, its best effort.
             try
             {
-                System.IO.FileSystemInfo target = dir.Resolve(EXTRA_FILE_NAME);
+                FileSystemInfo target = dir.Resolve(EXTRA_FILE_NAME);
                 if (createDirectory)
                 {
                     base.CreateDirectory(target, new FileAttribute<object>[0]);

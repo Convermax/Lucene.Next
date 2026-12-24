@@ -1,3 +1,4 @@
+using Lucene.Index;
 using System.Globalization;
 using Lucene.Store;
 using Lucene.Util;
@@ -36,7 +37,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     protected readonly FixedBitSet docsSeen;
     private PointWriter pointWriter;
     private bool finished;
-    private Lucene.Store.IndexOutput tempInput;
+    private IndexOutput tempInput;
     private readonly int maxPointsSortInHeap;
     /// <summary>
     /// Minimum per-dim values, packed
@@ -52,7 +53,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     /// </summary>
     private readonly long totalPointCount;
     private readonly int maxDoc;
-    public SimpleTextBKDWriter(int maxDoc, Lucene.Store.Directory tempDir, string tempFileNamePrefix, BKDConfig config, double maxMBSortInHeap, long totalPointCount)
+    public SimpleTextBKDWriter(int maxDoc, Directory tempDir, string tempFileNamePrefix, BKDConfig config, double maxMBSortInHeap, long totalPointCount)
     {
         VerifyParams(maxMBSortInHeap, totalPointCount);
         this.config = config;
@@ -160,7 +161,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     /// before writing them to disk. This method does not use transient disk in order to reorder
     /// points.
     /// </summary>
-    public long WriteField(Lucene.Store.IndexOutput @out, string fieldName, MutablePointTree reader)
+    public long WriteField(IndexOutput @out, string fieldName, MutablePointTree reader)
     {
         if (config.numIndexDims == 1)
         {
@@ -174,7 +175,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
 
     /* In the 2+D case, we recursively pick the split dimension, compute the
      * median value and partition other values around it. */
-    private long WriteFieldNDims(Lucene.Store.IndexOutput @out, string fieldName, MutablePointTree values)
+    private long WriteFieldNDims(IndexOutput @out, string fieldName, MutablePointTree values)
     {
         if (pointCount != 0)
         {
@@ -232,7 +233,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
 
     /* In the 1D case, we can simply sort points in ascending order and use the
      * same writing logic as we use at merge time. */
-    private long WriteField1Dim(Lucene.Store.IndexOutput @out, string fieldName, MutablePointTree reader)
+    private long WriteField1Dim(IndexOutput @out, string fieldName, MutablePointTree reader)
     {
         MutablePointTreeReaderUtils.Sort(config, maxDoc, reader, 0, checked((int)reader.Size()));
         OneDimensionBKDWriter oneDimWriter = new OneDimensionBKDWriter(@out, this);
@@ -240,7 +241,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         return oneDimWriter.Finish();
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         private OneDimensionBKDWriter oneDimWriter;
 
@@ -259,7 +260,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
             throw new InvalidOperationException();
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -267,14 +268,14 @@ internal sealed class SimpleTextBKDWriter : IDisposable
 
     private class OneDimensionBKDWriter
     {
-        internal readonly Lucene.Store.IndexOutput @out;
+        internal readonly IndexOutput @out;
         internal readonly IList<long> leafBlockFPs = new List<long>();
         internal readonly IList<byte[]> leafBlockStartValues = new List<byte[]>();
         internal readonly byte[] leafValues;
         internal readonly int[] leafDocs;
         internal long valueCount;
         internal int leafCount;
-        internal OneDimensionBKDWriter(Lucene.Store.IndexOutput @out, SimpleTextBKDWriter pclass)
+        internal OneDimensionBKDWriter(IndexOutput @out, SimpleTextBKDWriter pclass)
         {
             this.pclass = pclass;
             if (this.pclass.config.numIndexDims != 1)
@@ -487,7 +488,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     /// Writes the BKD tree to the provided {@link IndexOutput} and returns the file offset where index
     /// was written.
     /// </summary>
-    public long Finish(Lucene.Store.IndexOutput @out)
+    public long Finish(IndexOutput @out)
     {
         // System.out.println("\nBKDTreeWriter.finish pointCount=" + pointCount + " out=" + out + "
         // heapWriter=" + heapPointWriter);
@@ -559,7 +560,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     /// <summary>
     /// Subclass can change how it writes the index.
     /// </summary>
-    private void WriteIndex(Lucene.Store.IndexOutput @out, long[] leafBlockFPs, byte[] splitPackedValues, int maxPointsInLeafNode)
+    private void WriteIndex(IndexOutput @out, long[] leafBlockFPs, byte[] splitPackedValues, int maxPointsInLeafNode)
     {
         Write(@out, NUM_DATA_DIMS);
         WriteInt(@out, config.numDims);
@@ -617,7 +618,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         }
     }
 
-    protected void WriteLeafBlockDocs(Lucene.Store.IndexOutput @out, int[] docIDs, int start, int count)
+    protected void WriteLeafBlockDocs(IndexOutput @out, int[] docIDs, int start, int count)
     {
         Write(@out, BLOCK_COUNT);
         WriteInt(@out, count);
@@ -630,7 +631,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         }
     }
 
-    protected void WriteLeafBlockPackedValues(Lucene.Store.IndexOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues)
+    protected void WriteLeafBlockPackedValues(IndexOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues)
     {
         for (int i = 0; i < count; ++i)
         {
@@ -675,7 +676,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         {
             // We are reading from a temp file; go verify the checksum:
             string tempFileName = opw.name;
-            using (Lucene.Store.ChecksumIndexInput @in = tempDir.OpenChecksumInput(tempFileName))
+            using (ChecksumIndexInput @in = tempDir.OpenChecksumInput(tempFileName))
             {
                 CodecUtil.CheckFooter(@in, priorException);
             }
@@ -754,7 +755,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     }
 
     /* Recursively reorders the provided reader and writes the bkd-tree on the fly. */
-    private void Build(int nodeID, int leafNodeOffset, MutablePointTree reader, int from, int to, Lucene.Store.IndexOutput @out, byte[] minPackedValue, byte[] maxPackedValue, byte[] splitPackedValues, long[] leafBlockFPs, int[] spareDocIds)
+    private void Build(int nodeID, int leafNodeOffset, MutablePointTree reader, int from, int to, IndexOutput @out, byte[] minPackedValue, byte[] maxPackedValue, byte[] splitPackedValues, long[] leafBlockFPs, int[] spareDocIds)
     {
         if (nodeID >= leafNodeOffset)
         {
@@ -894,7 +895,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     /// <summary>
     /// The array (sized numDims) of PathSlice describe the cell we have currently recursed to.
     /// </summary>
-    private void Build(int nodeID, int leafNodeOffset, BKDRadixSelector.PathSlice points, Lucene.Store.IndexOutput @out, BKDRadixSelector radixSelector, byte[] minPackedValue, byte[] maxPackedValue, byte[] splitPackedValues, long[] leafBlockFPs, int[] spareDocIds)
+    private void Build(int nodeID, int leafNodeOffset, BKDRadixSelector.PathSlice points, IndexOutput @out, BKDRadixSelector radixSelector, byte[] minPackedValue, byte[] maxPackedValue, byte[] splitPackedValues, long[] leafBlockFPs, int[] spareDocIds)
     {
         if (nodeID >= leafNodeOffset)
         {
@@ -1136,27 +1137,27 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         return true;
     }
 
-    private void Write(Lucene.Store.IndexOutput @out, string s)
+    private void Write(IndexOutput @out, string s)
     {
         SimpleTextUtil.Write(@out, s, scratch);
     }
 
-    private void WriteInt(Lucene.Store.IndexOutput @out, int x)
+    private void WriteInt(IndexOutput @out, int x)
     {
         SimpleTextUtil.Write(@out, Convert.ToString(x, CultureInfo.InvariantCulture), scratch);
     }
 
-    private void WriteLong(Lucene.Store.IndexOutput @out, long x)
+    private void WriteLong(IndexOutput @out, long x)
     {
         SimpleTextUtil.Write(@out, Convert.ToString(x, CultureInfo.InvariantCulture), scratch);
     }
 
-    private void Write(Lucene.Store.IndexOutput @out, BytesRef b)
+    private void Write(IndexOutput @out, BytesRef b)
     {
         SimpleTextUtil.Write(@out, b);
     }
 
-    private void Newline(Lucene.Store.IndexOutput @out)
+    private void Newline(IndexOutput @out)
     {
         SimpleTextUtil.WriteNewline(@out);
     }

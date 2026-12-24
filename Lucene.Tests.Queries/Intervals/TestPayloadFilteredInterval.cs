@@ -13,9 +13,9 @@ public class TestPayloadFilteredInterval : LuceneTestCase
     public virtual void DoTestPayloadFilteredInterval()
     {
         Analyzer analyzer = new AnonymousAnalyzer();
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000)).SetMergePolicy(NewLogMergePolicy()));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("field", "a sentence with words repeated words words quite often words", Field.Store.NO));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();

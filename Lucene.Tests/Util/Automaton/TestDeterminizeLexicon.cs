@@ -6,7 +6,7 @@ namespace Lucene.Util.Automaton;
 
 public class TestDeterminizeLexicon : LuceneTestCase
 {
-    private IList<Lucene.Util.Automaton.Automaton> automata = new List<Lucene.Util.Automaton.Automaton>();
+    private IList<Automaton> automata = new List<Automaton>();
     private IList<string> terms = new List<string>();
     public virtual void TestLexicon()
     {
@@ -29,7 +29,7 @@ public class TestDeterminizeLexicon : LuceneTestCase
     public virtual void AssertLexicon()
     {
         Collections.Shuffle(automata, Random());
-        Lucene.Util.Automaton.Automaton lex = Operations.Union(automata);
+        Automaton lex = Operations.Union(automata);
         lex = Operations.Determinize(lex, 1000000);
         AssertTrue(AutomatonTestUtil.IsFinite(lex));
         foreach (string s in terms)

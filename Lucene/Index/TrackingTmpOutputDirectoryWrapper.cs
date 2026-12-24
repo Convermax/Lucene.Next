@@ -6,32 +6,32 @@ namespace Lucene.Index;
 internal sealed class TrackingTmpOutputDirectoryWrapper : FilterDirectory
 {
     private readonly Dictionary<string, string> fileNames = new Dictionary<string, string>();
-    internal TrackingTmpOutputDirectoryWrapper(Lucene.Store.Directory @in) : base(@in)
+    internal TrackingTmpOutputDirectoryWrapper(Directory @in) : base(@in)
     {
     }
 
-    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
+    public override IndexOutput CreateOutput(string name, IOContext context)
     {
-        Lucene.Store.IndexOutput output = base.CreateTempOutput(name, "", context);
+        IndexOutput output = base.CreateTempOutput(name, "", context);
         fileNames.Put(name, output.GetName());
         return output;
     }
 
-    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, IOContext context)
     {
         // keep the original file name if no match, it might be a temp file already
         string tmpName = fileNames.GetOrDefault(name, name);
         return base.OpenInput(tmpName, context);
     }
 
-    public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
+    public override void CopyFrom(Directory from, string src, string dest, IOContext context)
     {
         // the inherited failure cleanup would delete dest, but createOutput() redirects dest to a
         // temp file; on failure remove the mapping and delete the temp file instead
         try
         {
-            using (IndexInput @is = from.OpenInput(src, Lucene.Store.IOContext.READONCE))
-            using (Lucene.Store.IndexOutput os = CreateOutput(dest, context))
+            using (IndexInput @is = from.OpenInput(src, IOContext.READONCE))
+            using (IndexOutput os = CreateOutput(dest, context))
             {
                 os.CopyBytes(@is, @is.Length());
             }

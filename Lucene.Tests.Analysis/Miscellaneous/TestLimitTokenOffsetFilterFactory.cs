@@ -14,7 +14,7 @@ public class TestLimitTokenOffsetFilterFactory : BaseTokenStreamFactoryTestCase
 
         )
         {
-            System.IO.TextReader reader = new System.IO.StringReader("A1 B2 C3 D4 E5 F6");
+            TextReader reader = new StringReader("A1 B2 C3 D4 E5 F6");
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             tokenizer.SetReader(reader);
             tokenizer.SetEnableChecks(consumeAll);

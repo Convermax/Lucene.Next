@@ -1,18 +1,18 @@
 namespace Lucene.Tests.MockFile;
 
-public class FilterInputStream2 : System.IO.Stream, IDisposable
+public class FilterInputStream2 : Stream, IDisposable
 {
     /// <summary>
     /// The underlying {@code InputStream} instance.
     /// </summary>
-    protected readonly System.IO.Stream @delegate;
+    protected readonly Stream @delegate;
     /// <summary>
     /// Construct a {@code FilterInputStream2} based on the specified base stream.
     ///
     /// <p>Note that base stream is closed if this stream is closed.
     /// </summary>
     /// <param name = "delegate">specified base stream.</param>
-    public FilterInputStream2(System.IO.Stream @delegate)
+    public FilterInputStream2(Stream @delegate)
     {
         this.@delegate = Objects.RequireNonNull(@delegate);
     }

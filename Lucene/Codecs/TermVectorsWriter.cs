@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;
@@ -79,7 +80,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
     /// <remarks>@lucene.internal</remarks>
      // TODO: we should probably nuke this and make a more efficient 4.x format
     // PreFlex-RW could then be slow and buffer (it's only used in tests...)
-    public virtual void AddProx(int numProx, Lucene.Store.DataInput positions, Lucene.Store.DataInput offsets)
+    public virtual void AddProx(int numProx, DataInput positions, DataInput offsets)
     {
         int position = 0;
         int lastOffset = 0;
@@ -237,7 +238,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
 
         StartDocument(numFields);
         string lastFieldName = null;
-        Lucene.Index.TermsEnum termsEnum = null;
+        TermsEnum termsEnum = null;
         PostingsEnum docsAndPositionsEnum = null;
         int fieldCount = 0;
         foreach (string fieldName in vectors)

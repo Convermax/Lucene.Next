@@ -3,7 +3,7 @@ using Lucene.Search;
 
 namespace Lucene.Util;
 
-public sealed class FixedBitSet : Lucene.Util.BitSet, Bits
+public sealed class FixedBitSet : BitSet, Bits
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(FixedBitSet));
     // An array that is small enough to use reasonable amounts of RAM and large enough to allow

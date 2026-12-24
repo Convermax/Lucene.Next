@@ -83,7 +83,7 @@ public class TFValueSource : TermFreqValueSource
         internal PostingsEnum docs;
         internal int atDoc;
         internal int lastDocRequested = -1;
-        public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, TFValueSource pclass, Terms terms, TFIDFSimilarity similarity) : base(vs)
+        public AnonymousFloatDocValues(ValueSource vs, TFValueSource pclass, Terms terms, TFIDFSimilarity similarity) : base(vs)
         {
             this.pclass = pclass;
             this.terms = terms;
@@ -93,7 +93,7 @@ public class TFValueSource : TermFreqValueSource
 
         public void Reset()
         {
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             if (termsEnum.SeekExact(this.pclass.indexedBytes))
             {
                 docs = termsEnum.Postings(null);
@@ -137,13 +137,13 @@ public class TFValueSource : TermFreqValueSource
                 // a match!
                 return similarity.Tf(docs.Freq());
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception("caught exception in function " + this.pclass.Description() + " : doc=" + doc, e);
             }
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly TFValueSource pclass;
         private readonly Terms terms;
         private readonly TFIDFSimilarity similarity;

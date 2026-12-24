@@ -21,13 +21,13 @@ public class QueryParser : QueryParserConstants
         return parser.Parse2(query);
     }
 
-    public QueryParser() : this(new FastCharStream(new System.IO.StringReader("")))
+    public QueryParser() : this(new FastCharStream(new StringReader("")))
     {
     }
 
     public virtual SrndQuery Parse2(string query)
     {
-        ReInit(new FastCharStream(new System.IO.StringReader(query)));
+        ReInit(new FastCharStream(new StringReader(query)));
         try
         {
             return TopSrndQuery();
@@ -653,7 +653,7 @@ public class QueryParser : QueryParserConstants
             float f;
             try
             {
-                f = float.Parse(weight.image, System.Globalization.CultureInfo.InvariantCulture);
+                f = float.Parse(weight.image, CultureInfo.InvariantCulture);
             }
             catch (Exception floatExc)
             {

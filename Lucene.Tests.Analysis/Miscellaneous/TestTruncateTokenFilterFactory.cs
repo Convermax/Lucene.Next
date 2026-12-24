@@ -2,8 +2,6 @@ using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;
 
-using Version = Lucene.Util.Version;
-
 public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestCharTruncating()
@@ -14,7 +12,7 @@ public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
 
     private void TestCharTruncating(string param)
     {
-        System.IO.TextReader reader = new System.IO.StringReader("abcdefg 1234567 ABCDEFG abcde abc 12345 123 1234567 1234😃5");
+        TextReader reader = new StringReader("abcdefg 1234567 ABCDEFG abcde abc 12345 123 1234567 1234😃5");
         var tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         tokenizer.SetReader(reader);
         TokenStream stream = (param == null ? TokenFilterFactory("truncate", Version.LUCENE_10_0_0) : TokenFilterFactory("Truncate", Version.LUCENE_10_0_0, param, "5")).Create(tokenizer);
@@ -29,7 +27,7 @@ public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestCodePointTruncating(string param)
     {
-        System.IO.TextReader reader = new System.IO.StringReader("abcdefg 1234567 ABCDEFG abcde abc 12345 123 1234😃5 1 😃 😃12345 😃😃 😃😃😃 😃😃😃😃 😃😃😃😃😃 😃😃😃😃😃😃");
+        TextReader reader = new StringReader("abcdefg 1234567 ABCDEFG abcde abc 12345 123 1234😃5 1 😃 😃12345 😃😃 😃😃😃 😃😃😃😃 😃😃😃😃😃 😃😃😃😃😃😃");
         var tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         tokenizer.SetReader(reader);
         TokenStream stream = (param == null ? TokenFilterFactory("truncate", Version.LATEST) : TokenFilterFactory("Truncate", Version.LATEST, param, "5")).Create(tokenizer);

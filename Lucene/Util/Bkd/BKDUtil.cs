@@ -10,7 +10,7 @@ internal sealed class BKDUtil
     /// Return a comparator that computes the common prefix length across the next {@code numBytes} of
     /// the provided arrays.
     /// </summary>
-    public static Lucene.Util.ArrayUtil.ByteArrayComparator GetPrefixLengthComparator(int numBytes)
+    public static ArrayUtil.ByteArrayComparator GetPrefixLengthComparator(int numBytes)
     {
         if (numBytes == sizeof(long))
         {
@@ -74,7 +74,7 @@ internal sealed class BKDUtil
     /// <summary>
     /// Return a predicate that tells whether the next {@code numBytes} bytes are equal.
     /// </summary>
-    public static Lucene.Util.Bkd.BKDUtil.ByteArrayPredicate GetEqualsPredicate(int numBytes)
+    public static BKDUtil.ByteArrayPredicate GetEqualsPredicate(int numBytes)
     {
         if (numBytes == sizeof(long))
         {

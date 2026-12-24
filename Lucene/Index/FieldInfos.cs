@@ -1,3 +1,4 @@
+using System.Collections;
 using Lucene.Internal.Hppc;
 using static Lucene.Index.FieldInfo;
 
@@ -179,7 +180,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         {
             string softDeletesField = leaves.Stream().Map(((l) => l.Reader().GetFieldInfos().GetSoftDeletesField())).Filter(Objects.NonNull).FindAny().OrElse(null);
             string parentField = GetAndValidateParentField(leaves);
-            Builder builder = new Builder(new Lucene.Index.FieldInfos.FieldNumbers(softDeletesField, parentField));
+            Builder builder = new Builder(new FieldInfos.FieldNumbers(softDeletesField, parentField));
             foreach (LeafReaderContext ctx in leaves)
             {
                 foreach (FieldInfo fieldInfo in ctx.Reader().GetFieldInfos())
@@ -644,12 +645,12 @@ public class FieldInfos : IEnumerable<FieldInfo>
     internal sealed class Builder
     {
         private readonly Dictionary<string, FieldInfo> byName = new Dictionary<string, FieldInfo>();
-        internal readonly Lucene.Index.FieldInfos.FieldNumbers globalFieldNumbers;
+        internal readonly FieldInfos.FieldNumbers globalFieldNumbers;
         private bool finished;
         /// <summary>
         /// Creates a new instance with the given {@link FieldNumbers}.
         /// </summary>
-        internal Builder(Lucene.Index.FieldInfos.FieldNumbers globalFieldNumbers)
+        internal Builder(FieldInfos.FieldNumbers globalFieldNumbers)
         {
             if (Asserts.Enabled && !(globalFieldNumbers != null))
                 throw new InvalidOperationException("globalFieldNumbers!=null");
@@ -772,7 +773,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         }
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

@@ -19,10 +19,10 @@ public class TestIndexWriterWithThreads : LuceneTestCase
     {
         private readonly CyclicBarrier syncStart;
         internal Exception error;
-        internal Lucene.Index.IndexWriter writer;
+        internal IndexWriter writer;
         internal bool noErrors;
         internal volatile int addCount;
-        public IndexerThread(Lucene.Index.IndexWriter writer, bool noErrors, CyclicBarrier syncStart)
+        public IndexerThread(IndexWriter writer, bool noErrors, CyclicBarrier syncStart)
         {
             this.writer = writer;
             this.noErrors = noErrors;
@@ -46,7 +46,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 throw new Exception(nameof(System.Threading.ThreadInterruptedException), e);
             }
 
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             FieldType customType = new FieldType(TextField.TYPE_STORED);
             customType.SetStoreTermVectors(true);
             customType.SetStoreTermVectorPositions(true);
@@ -62,7 +62,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                     writer.UpdateDocument(new Term("id", "" + (idUpto++)), doc);
                     addCount++;
                 }
-                catch (System.IO.IOException ioe)
+                catch (IOException ioe)
                 {
                     if (VERBOSE)
                     {
@@ -128,7 +128,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             }
 
             MockDirectoryWrapper dir = NewMockDirectory();
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false));
+            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false));
             ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
             dir.SetMaxSizeInBytes(4 * 1024 + 20 * iter);
             CyclicBarrier syncStart = new CyclicBarrier(NUM_THREADS + 1);
@@ -184,10 +184,10 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
-            using (Lucene.Store.Directory dir = NewDirectory())
+            using (Directory dir = NewDirectory())
             {
                 IndexerThread[] threads = new IndexerThread[NUM_THREADS];
-                using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false)))
+                using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false)))
                 {
                     ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
                     CyclicBarrier syncStart = new CyclicBarrier(NUM_THREADS + 1);
@@ -264,7 +264,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             }
 
             MockDirectoryWrapper dir = NewMockDirectory();
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false));
+            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false));
             ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
             CyclicBarrier syncStart = new CyclicBarrier(NUM_THREADS + 1);
             IndexerThread[] threads = new IndexerThread[NUM_THREADS];
@@ -295,7 +295,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 // OK: abort closes the writer
                 AssertTrue(writer.IsDeleterClosed());
             }
-            catch (System.IO.IOException _)
+            catch (IOException _)
             {
                 writer.Rollback();
                 failure.ClearDoFail();
@@ -337,14 +337,14 @@ public class TestIndexWriterWithThreads : LuceneTestCase
     public virtual void _testSingleThreadFailure(MockDirectoryWrapper.Failure failure)
     {
         MockDirectoryWrapper dir = NewMockDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetCommitOnClose(false);
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetCommitOnClose(false);
         if (iwc.GetMergeScheduler() is ConcurrentMergeScheduler)
         {
             iwc.SetMergeScheduler(new AnonymousSuppressingConcurrentMergeScheduler());
         }
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -354,7 +354,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             writer.AddDocument(doc);
         dir.FailOn(failure);
         failure.SetDoFail();
-        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
+        ExpectThrows<IOException>(typeof(IOException), (() =>
         {
             writer.AddDocument(doc);
             writer.AddDocument(doc);
@@ -405,7 +405,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
                     // System.out.println(Thread.currentThread().getName() + ": now fail");
                     // new Throwable().printStackTrace(System.out);
-                    throw new System.IO.IOException("now failing on purpose");
+                    throw new IOException("now failing on purpose");
                 }
             }
         }
@@ -459,7 +459,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                     // System.out.println(Thread.currentThread().getName() + ": NOW FAIL: onlyOnce=" +
                     // onlyOnce);
                     // new Throwable().printStackTrace(System.out);
-                    throw new System.IO.IOException("now failing on purpose");
+                    throw new IOException("now failing on purpose");
                 }
             }
         }
@@ -495,7 +495,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
     //  we should see both documents
     public virtual void TestOpenTwoIndexWritersOnDifferentThreads()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             CyclicBarrier syncStart = new CyclicBarrier(2);
             DelayedIndexAndCloseRunnable thread1 = new DelayedIndexAndCloseRunnable(dir, syncStart);
@@ -521,11 +521,11 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
     internal class DelayedIndexAndCloseRunnable : ThreadWrapper
     {
-        private readonly Lucene.Store.Directory dir;
+        private readonly Directory dir;
         internal bool failed = false;
         internal Exception failure = null;
         private CyclicBarrier syncStart;
-        public DelayedIndexAndCloseRunnable(Lucene.Store.Directory dir, CyclicBarrier syncStart)
+        public DelayedIndexAndCloseRunnable(Directory dir, CyclicBarrier syncStart)
         {
             this.dir = dir;
             this.syncStart = syncStart;
@@ -535,11 +535,11 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         {
             try
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
-                Lucene.Documents.Field field = NewTextField("field", "testData", Field.Store.YES);
+                Document doc = new Document();
+                Field field = NewTextField("field", "testData", Field.Store.YES);
                 doc.Add(field);
                 syncStart.Await();
-                Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+                IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
                 writer.AddDocument(doc);
                 writer.Dispose();
             }
@@ -556,10 +556,10 @@ public class TestIndexWriterWithThreads : LuceneTestCase
     {
         BaseDirectoryWrapper d = NewDirectory();
         int threadCount = TestUtil.NextInt(Random(), 2, 6);
-        AtomicReference<Lucene.Index.IndexWriter> writerRef = new AtomicReference<IndexWriter>();
+        AtomicReference<IndexWriter> writerRef = new AtomicReference<IndexWriter>();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        writerRef.Set(new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(analyzer)));
+        writerRef.Set(new IndexWriter(d, NewIndexWriterConfig(analyzer)));
         // Make initial commit so the test doesn't trip "corrupt first commit" when virus checker
         // refuses to delete partial segments_N file:
         writerRef.Get().Commit();
@@ -611,7 +611,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                                     JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": rollback done; now open new writer");
                                 }
 
-                                writerRef.Set(new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random()))));
+                                writerRef.Set(new IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random()))));
                             }
                             finally
                             {
@@ -681,11 +681,11 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         private readonly int iters;
         private readonly AtomicBoolean failed;
         private readonly System.Threading.Lock rollbackLock;
-        private readonly AtomicReference<Lucene.Index.IndexWriter> writerRef;
+        private readonly AtomicReference<IndexWriter> writerRef;
         private readonly BaseDirectoryWrapper d;
         private readonly System.Threading.Lock commitLock;
         private readonly LineFileDocs docs;
-        public AnonymousThreadWrapper(int iters, AtomicBoolean failed, System.Threading.Lock rollbackLock, AtomicReference<Lucene.Index.IndexWriter> writerRef, BaseDirectoryWrapper d, System.Threading.Lock commitLock, LineFileDocs docs)
+        public AnonymousThreadWrapper(int iters, AtomicBoolean failed, System.Threading.Lock rollbackLock, AtomicReference<IndexWriter> writerRef, BaseDirectoryWrapper d, System.Threading.Lock commitLock, LineFileDocs docs)
         {
             this.iters = iters;
             this.failed = failed;
@@ -709,14 +709,14 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
     public virtual void StressUpdateSingleDocWithThreads(bool useSoftDeletes, bool forceMerge)
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(0.00001), useSoftDeletes))
         {
             int numThreads = TEST_NIGHTLY ? 3 + Random().NextInt(3) : 3;
             ThreadWrapper[] threads = new ThreadWrapper[numThreads];
             AtomicInt32 done = new AtomicInt32(0);
             CyclicBarrier barrier = new CyclicBarrier(threads.Length + 1);
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", "1", Field.Store.NO));
             writer.UpdateDocument(new Term("id", "1"), doc);
             int itersPerThread = 100 + Random().NextInt(2000);
@@ -729,7 +729,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                         barrier.Await();
                         for (int iters = 0; iters < itersPerThread; iters++)
                         {
-                            Lucene.Documents.Document d = new Lucene.Documents.Document();
+                            Document d = new Document();
                             d.Add(new StringField("id", "1", Field.Store.NO));
                             writer.UpdateDocument(new Term("id", "1"), d);
                         }
@@ -746,7 +746,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 threads[i].Start();
             }
 
-            Lucene.Index.DirectoryReader open = DirectoryReader.Open(writer.w);
+            DirectoryReader open = DirectoryReader.Open(writer.w);
             AssertEquals(open.NumDocs(), 1);
             barrier.Await();
             try
@@ -758,7 +758,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                         writer.ForceMerge(1);
                     }
 
-                    Lucene.Index.DirectoryReader newReader = DirectoryReader.OpenIfChanged(open);
+                    DirectoryReader newReader = DirectoryReader.OpenIfChanged(open);
                     if (newReader != null)
                     {
                         open.Dispose();

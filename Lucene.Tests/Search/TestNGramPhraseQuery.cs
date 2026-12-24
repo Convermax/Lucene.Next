@@ -7,7 +7,7 @@ namespace Lucene.Search;
 public class TestNGramPhraseQuery : LuceneTestCase
 {
     private static IndexReader reader;
-    private static Lucene.Store.Directory directory;
+    private static Directory directory;
     private static IndexSearcher searcher;
     public TestNGramPhraseQuery()
     {

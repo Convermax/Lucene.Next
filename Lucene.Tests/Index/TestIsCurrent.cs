@@ -7,7 +7,7 @@ namespace Lucene.Index;
 public class TestIsCurrent : LuceneTestCase
 {
     private RandomIndexWriter writer;
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     public override void SetUp()
     {
         base.SetUp();
@@ -15,7 +15,7 @@ public class TestIsCurrent : LuceneTestCase
         directory = NewDirectory();
         writer = new RandomIndexWriter(Random(), directory);
         // write document
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("UUID", "1", Field.Store.YES));
         writer.AddDocument(doc);
         writer.Commit();
@@ -34,7 +34,7 @@ public class TestIsCurrent : LuceneTestCase
     public virtual void TestDeleteByTermIsCurrent()
     {
         // get reader
-        Lucene.Index.DirectoryReader reader = writer.GetReader();
+        DirectoryReader reader = writer.GetReader();
         // assert index has a document and reader is up2date
         AssertEquals("One document should be in the index", 1, writer.GetDocStats().numDocs);
         AssertTrue("One document added, reader should be current", reader.IsCurrent());
@@ -54,7 +54,7 @@ public class TestIsCurrent : LuceneTestCase
     public virtual void TestDeleteAllIsCurrent()
     {
         // get reader
-        Lucene.Index.DirectoryReader reader = writer.GetReader();
+        DirectoryReader reader = writer.GetReader();
         // assert index has a document and reader is up2date
         AssertEquals("One document should be in the index", 1, writer.GetDocStats().numDocs);
         AssertTrue("Document added, reader should be stale ", reader.IsCurrent());

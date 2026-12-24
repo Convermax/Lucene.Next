@@ -1,8 +1,10 @@
+using Xunit.Sdk;
+
 namespace Lucene.Tests.Util;
 
 public class TestExpectThrows : LuceneTestCase
 {
-    private class HuperDuperException : System.IO.IOException
+    private class HuperDuperException : IOException
     {
         public HuperDuperException()
         {
@@ -16,7 +18,7 @@ public class TestExpectThrows : LuceneTestCase
     public virtual void TestPass()
     {
         AtomicBoolean ran = new AtomicBoolean(false);
-        System.IO.IOException returned = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
+        IOException returned = ExpectThrows<IOException>(typeof(IOException), (() =>
         {
             ran.GetAndSet(true);
             throw new HuperDuperException();
@@ -34,17 +36,17 @@ public class TestExpectThrows : LuceneTestCase
     public virtual void TestFail()
     {
         AtomicBoolean ran = new AtomicBoolean(false);
-        Xunit.Sdk.XunitException caught = null;
+        XunitException caught = null;
         try
         {
-            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
+            ExpectThrows<IOException>(typeof(IOException), (() =>
             {
                 ran.GetAndSet(true);
             }));
             // NOTE: we don't use expectThrows to test expectThrows
             Fail("must not complete");
         }
-        catch (Xunit.Sdk.XunitException ae)
+        catch (XunitException ae)
         {
             caught = ae;
         }
@@ -61,10 +63,10 @@ public class TestExpectThrows : LuceneTestCase
     public virtual void TestNestedFail()
     {
         AtomicBoolean ran = new AtomicBoolean(false);
-        Xunit.Sdk.FailException caught = null;
+        FailException caught = null;
         try
         {
-            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
+            ExpectThrows<IOException>(typeof(IOException), (() =>
             {
                 ran.GetAndSet(true);
                 Fail("this failure should propagate");
@@ -72,7 +74,7 @@ public class TestExpectThrows : LuceneTestCase
             // NOTE: we don't use expectThrows to test expectThrows
             Fail("must not complete");
         }
-        catch (Xunit.Sdk.FailException ae)
+        catch (FailException ae)
         {
             caught = ae;
         }
@@ -90,10 +92,10 @@ public class TestExpectThrows : LuceneTestCase
     public virtual void TestNestedAssume()
     {
         AtomicBoolean ran = new AtomicBoolean(false);
-        Xunit.Sdk.TrueException caught = null;
+        TrueException caught = null;
         try
         {
-            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
+            ExpectThrows<IOException>(typeof(IOException), (() =>
             {
                 ran.GetAndSet(true);
                 AssumeTrue("this assumption should propagate", false);
@@ -101,7 +103,7 @@ public class TestExpectThrows : LuceneTestCase
             // NOTE: we don't use expectThrows to test expectThrows
             Fail("must not complete");
         }
-        catch (Xunit.Sdk.TrueException ave)
+        catch (TrueException ave)
         {
             caught = ave;
         }
@@ -119,16 +121,16 @@ public class TestExpectThrows : LuceneTestCase
     public virtual void TestExpectingNestedFail()
     {
         AtomicBoolean ran = new AtomicBoolean(false);
-        Xunit.Sdk.FailException returned = null;
+        FailException returned = null;
         try
         {
-            returned = ExpectThrows<Xunit.Sdk.FailException>(typeof(Xunit.Sdk.FailException), (() =>
+            returned = ExpectThrows<FailException>(typeof(FailException), (() =>
             {
                 ran.GetAndSet(true);
                 Fail("this failure should be returned, not propagated");
             }));
         }
-        catch (Xunit.Sdk.FailException caught)
+        catch (FailException caught)
         {
             // NOTE: we don't use expectThrows to test expectThrows
             AssertNull("An exception should not have been thrown", caught);
@@ -147,16 +149,16 @@ public class TestExpectThrows : LuceneTestCase
     public virtual void TestExpectingNestedAssume()
     {
         AtomicBoolean ran = new AtomicBoolean(false);
-        Xunit.Sdk.TrueException returned = null;
+        TrueException returned = null;
         try
         {
-            returned = ExpectThrows<Xunit.Sdk.TrueException>(typeof(Xunit.Sdk.TrueException), (() =>
+            returned = ExpectThrows<TrueException>(typeof(TrueException), (() =>
             {
                 ran.GetAndSet(true);
                 AssumeTrue("this assumption should be returned, not propagated", false);
             }));
         }
-        catch (Xunit.Sdk.TrueException caught)
+        catch (TrueException caught)
         {
             // NOTE: we don't use expectThrows to test expectThrows
             AssertNull("An exception should not have been thrown", caught);

@@ -19,7 +19,7 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
 
     private sealed class AnonymousRewritingWeight : RewritingWeight
     {
-        protected override WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms, long leadCost)
+        protected override WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, TermsEnum termsEnum, IList<TermAndState> collectedTerms, long leadCost)
         {
             DocIdSetBuilder otherTerms = new DocIdSetBuilder(context.Reader().MaxDoc(), terms);
             PriorityQueue<PostingsEnum> highFrequencyTerms = PriorityQueue<PostingsEnum>.UsingComparator(collectedTerms.Count, Comparator.ComparingLong<PostingsEnum>(v => v.Cost()));
@@ -27,7 +27,7 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
             PostingsEnum reuse = null;
             if (collectedTerms.IsEmpty() == false)
             {
-                Lucene.Index.TermsEnum termsEnum2 = terms.GetEnumerator();
+                TermsEnum termsEnum2 = terms.GetEnumerator();
                 foreach (TermAndState t in collectedTerms)
                 {
                     termsEnum2.SeekExact(t.term, t.state);
@@ -92,12 +92,12 @@ internal sealed class MultiTermQueryConstantScoreBlendedWrapper<Q> : AbstractMul
             return new WeightOrDocIdSetIterator(new DisjunctionDISIApproximation(subs, leadCost));
         }
 
-        private readonly Lucene.Search.MultiTermQuery query;
+        private readonly MultiTermQuery query;
         private readonly float boost;
-        private readonly Lucene.Search.ScoreMode scoreMode;
-        private readonly Lucene.Search.IndexSearcher searcher;
+        private readonly ScoreMode scoreMode;
+        private readonly IndexSearcher searcher;
         private readonly MultiTermQueryConstantScoreBlendedWrapper<Q> pclass;
-        public AnonymousRewritingWeight(Lucene.Search.MultiTermQuery query, float boost, Lucene.Search.ScoreMode scoreMode, Lucene.Search.IndexSearcher searcher, MultiTermQueryConstantScoreBlendedWrapper<Q> pclass) : base(query, boost, scoreMode, searcher)
+        public AnonymousRewritingWeight(MultiTermQuery query, float boost, ScoreMode scoreMode, IndexSearcher searcher, MultiTermQueryConstantScoreBlendedWrapper<Q> pclass) : base(query, boost, scoreMode, searcher)
         {
             this.query = query;
             this.boost = boost;

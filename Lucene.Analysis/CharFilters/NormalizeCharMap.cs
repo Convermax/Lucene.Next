@@ -37,7 +37,7 @@ public class NormalizeCharMap
                     }
                 } // System.out.println("cached " + cachedRootArcs.size() + " root arcs");
             }
-            catch (System.IO.IOException ioe)
+            catch (IOException ioe)
             {
                 // Bogus FST IOExceptions!!  (will never happen)
                 throw new Exception(nameof(IOException), ioe);
@@ -95,7 +95,7 @@ public class NormalizeCharMap
                 map = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
                 pendingPairs.Clear();
             }
-            catch (System.IO.IOException ioe)
+            catch (IOException ioe)
             {
                 // Bogus FST IOExceptions!!  (will never happen)
                 throw new Exception(nameof(IOException), ioe);

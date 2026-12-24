@@ -58,7 +58,7 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
         }
     }
 
-    protected override void AssertMerge(MergePolicy policy, Lucene.Index.MergePolicy.MergeSpecification merge)
+    protected override void AssertMerge(MergePolicy policy, MergePolicy.MergeSpecification merge)
     {
         // should never happen
         Fail();

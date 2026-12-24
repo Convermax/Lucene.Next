@@ -15,13 +15,13 @@ public class STUniformSplitTerms : UniformSplitTerms
         this.fieldInfos = fieldInfos;
     }
 
-    public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+    public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
         CheckIntersectAutomatonType(compiled);
         return new STIntersectBlockReader(compiled, startTerm, dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder, fieldInfos);
     }
 
-    public override Lucene.Index.TermsEnum GetEnumerator()
+    public override TermsEnum GetEnumerator()
     {
         return new STBlockReader(dictionaryBrowserSupplier, blockInput, postingsReader, fieldMetadata, blockDecoder, fieldInfos);
     }

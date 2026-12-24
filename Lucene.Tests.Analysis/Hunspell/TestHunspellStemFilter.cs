@@ -11,9 +11,9 @@ public class TestHunspellStemFilter : BaseTokenStreamTestCase
     public TestHunspellStemFilter()
     {
         // no multiple try-with to workaround bogus VerifyError
-        System.IO.Stream affixStream = typeof(TestStemmer).GetResourceAsStream("simple.aff");
-        System.IO.Stream dictStream = typeof(TestStemmer).GetResourceAsStream("simple.dic");
-        Lucene.Store.Directory tempDir = GetDirectory();
+        Stream affixStream = typeof(TestStemmer).GetResourceAsStream("simple.aff");
+        Stream dictStream = typeof(TestStemmer).GetResourceAsStream("simple.dic");
+        Directory tempDir = GetDirectory();
         try
         {
             dictionary = new Dictionary(tempDir, "dictionary", affixStream, dictStream);
@@ -98,9 +98,9 @@ public class TestHunspellStemFilter : BaseTokenStreamTestCase
     {
         Dictionary d;
         // no multiple try-with to workaround bogus VerifyError
-        System.IO.Stream affixStream = typeof(TestStemmer).GetResourceAsStream("simple.aff");
-        System.IO.Stream dictStream = typeof(TestStemmer).GetResourceAsStream("simple.dic");
-        Lucene.Store.Directory tempDir = GetDirectory();
+        Stream affixStream = typeof(TestStemmer).GetResourceAsStream("simple.aff");
+        Stream dictStream = typeof(TestStemmer).GetResourceAsStream("simple.dic");
+        Directory tempDir = GetDirectory();
         try
         {
             d = new Dictionary(tempDir, "dictionary", affixStream, Collections.SingletonList(dictStream), true);
@@ -131,7 +131,7 @@ public class TestHunspellStemFilter : BaseTokenStreamTestCase
         }
     }
 
-    private static Lucene.Store.Directory GetDirectory()
+    private static Directory GetDirectory()
     {
         return NewDirectory();
     }

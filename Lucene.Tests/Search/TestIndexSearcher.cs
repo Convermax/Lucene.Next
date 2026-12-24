@@ -9,7 +9,7 @@ namespace Lucene.Search;
 
 public class TestIndexSearcher : LuceneTestCase
 {
-    internal Lucene.Store.Directory dir;
+    internal Directory dir;
     internal IndexReader reader;
     public override void SetUp()
     {
@@ -19,7 +19,7 @@ public class TestIndexSearcher : LuceneTestCase
         Random random = Random();
         for (int i = 0; i < 100; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.NO));
             doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.NO));
             doc.Add(new SortedDocValuesField("field2", NewBytesRef(Convert.ToString(i % 2 == 0))));
@@ -94,9 +94,9 @@ public class TestIndexSearcher : LuceneTestCase
     public virtual void TestSearchAfterPassedMaxDoc()
     {
         // LUCENE-5128: ensure we get a meaningful message if searchAfter exceeds maxDoc
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         IndexReader r = w.GetReader();
         w.Dispose();
         IndexSearcher s = new IndexSearcher(r);
@@ -109,12 +109,12 @@ public class TestIndexSearcher : LuceneTestCase
 
     public virtual void TestCount()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             if (Random().NextBoolean())
             {
                 doc.Add(new StringField("foo", "bar", Field.Store.NO));
@@ -223,11 +223,11 @@ public class TestIndexSearcher : LuceneTestCase
 
     public virtual void TestGetSlices()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 10; i++)
         {
-            w.AddDocument(new Lucene.Documents.Document());
+            w.AddDocument(new Document());
             // manually flush, so we get to create multiple segments almost all the times, as well as
             // multiple slices
             w.Flush();

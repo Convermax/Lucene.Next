@@ -11,14 +11,14 @@ public class TestMultiPhraseEnum : LuceneTestCase
     /// </summary>
     public virtual void TestOneDocument()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new TextField("field", "foo bar", Field.Store.NO));
         writer.AddDocument(doc);
-        Lucene.Index.DirectoryReader ir = DirectoryReader.Open(writer);
+        DirectoryReader ir = DirectoryReader.Open(writer);
         writer.Dispose();
         PostingsEnum p1 = GetOnlyLeafReader(ir).Postings(new Term("field", "foo"), PostingsEnum.POSITIONS);
         PostingsEnum p2 = GetOnlyLeafReader(ir).Postings(new Term("field", "bar"), PostingsEnum.POSITIONS);
@@ -38,22 +38,22 @@ public class TestMultiPhraseEnum : LuceneTestCase
     /// </summary>
     public virtual void TestSomeDocuments()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new TextField("field", "foo", Field.Store.NO));
         writer.AddDocument(doc);
-        writer.AddDocument(new Lucene.Documents.Document());
-        doc = new Lucene.Documents.Document();
+        writer.AddDocument(new Document());
+        doc = new Document();
         doc.Add(new TextField("field", "foo bar", Field.Store.NO));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new TextField("field", "bar", Field.Store.NO));
         writer.AddDocument(doc);
         writer.ForceMerge(1);
-        Lucene.Index.DirectoryReader ir = DirectoryReader.Open(writer);
+        DirectoryReader ir = DirectoryReader.Open(writer);
         writer.Dispose();
         PostingsEnum p1 = GetOnlyLeafReader(ir).Postings(new Term("field", "foo"), PostingsEnum.POSITIONS);
         PostingsEnum p2 = GetOnlyLeafReader(ir).Postings(new Term("field", "bar"), PostingsEnum.POSITIONS);

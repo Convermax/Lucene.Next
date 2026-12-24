@@ -53,7 +53,7 @@ public class TestIndexOutputAlignment : LuceneTestCase
     {
         try
         {
-            using (Lucene.Store.IndexOutput @out = new OutputStreamIndexOutput("test output", "test", new System.IO.MemoryStream(), 8192))
+            using (IndexOutput @out = new OutputStreamIndexOutput("test output", "test", new MemoryStream(), 8192))
             {
                 for (int i = 0; i < 10 * RANDOM_MULTIPLIER; i++)
                 {
@@ -70,7 +70,7 @@ public class TestIndexOutputAlignment : LuceneTestCase
                 }
             }
         }
-        catch (System.IO.IOException ioe)
+        catch (IOException ioe)
         {
             throw new InvalidOperationException(nameof(IOException), ioe);
         }

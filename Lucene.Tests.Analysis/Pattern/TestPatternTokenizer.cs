@@ -74,7 +74,7 @@ public class TestPatternTokenizer : BaseTokenStreamTestCase
         foreach (string[] test in tests)
         {
             Tokenizer stream = new PatternTokenizer(NewAttributeFactory(), new Regex(test[1], RegexOptions.Compiled), int.Parse(test[0]));
-            stream.SetReader(new System.IO.StringReader(test[2]));
+            stream.SetReader(new StringReader(test[2]));
             string @out = TsToString(stream);
             AssertEquals("pattern: " + test[1] + " with input: " + test[2], test[3], @out); // Make sure it is the same as if we called 'split'
                                                                                             // test disabled, as we remove empty tokens
@@ -97,12 +97,12 @@ public class TestPatternTokenizer : BaseTokenStreamTestCase
         NormalizeCharMap.Builder builder = new NormalizeCharMap.Builder();
         builder.Add("&uuml;", "ü");
         NormalizeCharMap normMap = builder.Build();
-        CharFilter charStream = new MappingCharFilter(normMap, new System.IO.StringReader(INPUT));
+        CharFilter charStream = new MappingCharFilter(normMap, new StringReader(INPUT));
         // create PatternTokenizer
         Tokenizer stream = new PatternTokenizer(NewAttributeFactory(), new Regex("[,;/\\s]+", RegexOptions.Compiled), -1);
         stream.SetReader(charStream);
         AssertTokenStreamContents(stream, new string[] { "Günther", "Günther", "is", "here" }, new int[] { 0, 13, 26, 29 }, new int[] { 12, 25, 28, 33 }, INPUT.Length);
-        charStream = new MappingCharFilter(normMap, new System.IO.StringReader(INPUT));
+        charStream = new MappingCharFilter(normMap, new StringReader(INPUT));
         stream = new PatternTokenizer(NewAttributeFactory(), new Regex("Günther", RegexOptions.Compiled), 0);
         stream.SetReader(charStream);
         AssertTokenStreamContents(stream, new string[] { "Günther", "Günther" }, new int[] { 0, 13 }, new int[] { 12, 25 }, INPUT.Length);
@@ -189,7 +189,7 @@ public class TestPatternTokenizer : BaseTokenStreamTestCase
         {
             Tokenizer stream = new PatternTokenizer(x, -1);
             tokenizers.Add(stream);
-            stream.SetReader(new System.IO.StringReader(big));
+            stream.SetReader(new StringReader(big));
             stream.Reset();
             for (int j = 0; j < 1024; j++)
             {

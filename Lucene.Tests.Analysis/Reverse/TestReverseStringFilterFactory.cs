@@ -9,7 +9,7 @@ public class TestReverseStringFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestReversing()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("simple test");
+        TextReader reader = new StringReader("simple test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("ReverseString").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "elpmis", "tset" });

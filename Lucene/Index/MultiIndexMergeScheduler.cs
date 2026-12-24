@@ -4,13 +4,13 @@ namespace Lucene.Index;
 
 internal class MultiIndexMergeScheduler : MergeScheduler
 {
-    private readonly Lucene.Store.Directory directory;
+    private readonly Directory directory;
     private readonly CombinedMergeScheduler combinedMergeScheduler;
     private readonly bool manageSingleton;
     /// <summary>
     /// The main MultiIndexMergeScheduler constructor -- use this one.
     /// </summary>
-    public MultiIndexMergeScheduler(Lucene.Store.Directory directory)
+    public MultiIndexMergeScheduler(Directory directory)
     {
         this.directory = directory;
         this.combinedMergeScheduler = CombinedMergeScheduler.AcquireSingleton();
@@ -20,14 +20,14 @@ internal class MultiIndexMergeScheduler : MergeScheduler
     /// <summary>
     /// Alternate MultiIndexMergeScheduler constructor for unit testing. Does not close() the CMS.
     /// </summary>
-    internal MultiIndexMergeScheduler(Lucene.Store.Directory directory, CombinedMergeScheduler combinedMergeScheduler)
+    internal MultiIndexMergeScheduler(Directory directory, CombinedMergeScheduler combinedMergeScheduler)
     {
         this.directory = directory;
         this.combinedMergeScheduler = combinedMergeScheduler;
         this.manageSingleton = false;
     }
 
-    public virtual Lucene.Store.Directory GetDirectory()
+    public virtual Directory GetDirectory()
     {
         return directory;
     }
@@ -43,7 +43,7 @@ internal class MultiIndexMergeScheduler : MergeScheduler
         this.combinedMergeScheduler.Merge(taggedMergeSource, trigger);
     }
 
-    public override Lucene.Store.Directory WrapForMerge(MergePolicy.OneMerge merge, Lucene.Store.Directory @in)
+    public override Directory WrapForMerge(MergePolicy.OneMerge merge, Directory @in)
     {
         return this.combinedMergeScheduler.WrapForMerge(merge, @in);
     }
@@ -125,14 +125,14 @@ internal class MultiIndexMergeScheduler : MergeScheduler
         internal class TaggedMergeSource : MergeScheduler.MergeSource
         {
             private readonly MergeScheduler.MergeSource @in;
-            private readonly Lucene.Store.Directory directory;
-            internal TaggedMergeSource(MergeScheduler.MergeSource @in, Lucene.Store.Directory directory)
+            private readonly Directory directory;
+            internal TaggedMergeSource(MergeScheduler.MergeSource @in, Directory directory)
             {
                 this.@in = @in;
                 this.directory = directory;
             }
 
-            public virtual Lucene.Store.Directory GetDirectory()
+            public virtual Directory GetDirectory()
             {
                 return this.directory;
             }
@@ -163,7 +163,7 @@ internal class MultiIndexMergeScheduler : MergeScheduler
             this.infoStream = infoStream;
         }
 
-        public virtual void Sync(Lucene.Store.Directory directory)
+        public virtual void Sync(Directory directory)
         {
             bool interrupted = false;
             try

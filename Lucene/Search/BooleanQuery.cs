@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Text;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -32,7 +33,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         /// optional clauses.
         /// </summary>
         /// <param name = "min">the number of optional clauses that must match</param>
-        public virtual Lucene.Search.BooleanQuery.Builder SetMinimumNumberShouldMatch(int min)
+        public virtual BooleanQuery.Builder SetMinimumNumberShouldMatch(int min)
         {
             this.minimumNumberShouldMatch = min;
             return this;
@@ -44,7 +45,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         /// </summary>
         /// <exception cref = "IndexSearcher.TooManyClauses">if the new number of clauses exceeds the maximum clause
         ///     number</exception>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(BooleanClause clause)
+        public virtual BooleanQuery.Builder Add(BooleanClause clause)
         {
             // We do the final deep check for max clauses count limit during
             // <code>IndexSearcher.rewrite</code> but do this check to short
@@ -68,7 +69,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         /// </summary>
         /// <exception cref = "IndexSearcher.TooManyClauses">if the new number of clauses exceeds the maximum clause
         ///     number</exception>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(ICollection<BooleanClause> collection)
+        public virtual BooleanQuery.Builder Add(ICollection<BooleanClause> collection)
         {
             // see #addClause(BooleanClause)
             if ((clauses.Count + collection.Count) > IndexSearcher.maxClauseCount)
@@ -86,7 +87,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         /// </summary>
         /// <exception cref = "IndexSearcher.TooManyClauses">if the new number of clauses exceeds the maximum clause
         ///     number</exception>
-        public virtual Lucene.Search.BooleanQuery.Builder Add(Query query, Lucene.Search.BooleanClause.Occur occur)
+        public virtual BooleanQuery.Builder Add(Query query, BooleanClause.Occur occur)
         {
             return Add(new BooleanClause(query, occur));
         }
@@ -105,12 +106,12 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     private readonly IList<BooleanClause> clauses;
     // WARNING: Do not let clauseSets escape from this class as it breaks immutability:
     // used for equals/hashCode
-    private readonly Dictionary<Lucene.Search.BooleanClause.Occur, ICollection<Query>> clauseSets;
+    private readonly Dictionary<BooleanClause.Occur, ICollection<Query>> clauseSets;
     private BooleanQuery(int minimumNumberShouldMatch, IList<BooleanClause> clauses)
     {
         this.minimumNumberShouldMatch = minimumNumberShouldMatch;
         this.clauses = clauses;
-        clauseSets = new EnumMap<Lucene.Search.BooleanClause.Occur, ICollection<Query>>(typeof(Lucene.Search.BooleanClause.Occur));
+        clauseSets = new EnumMap<BooleanClause.Occur, ICollection<Query>>(typeof(BooleanClause.Occur));
         // duplicates matter for SHOULD and MUST, but not for FILTER and MUST_NOT
         // in the order of the enum, which is how Java's EnumMap lists them
         clauseSets.Put(Occur.MUST, new Multiset<Query>());
@@ -142,7 +143,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     /// <summary>
     /// Return the collection of queries for the given {@link Occur}.
     /// </summary>
-    public virtual ICollection<Query> GetClauses(Lucene.Search.BooleanClause.Occur occur)
+    public virtual ICollection<Query> GetClauses(BooleanClause.Occur occur)
     {
         // turn this immutable here, because we need to preserve the correct collection types for
         // equals/hashCode!
@@ -383,7 +384,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                 rewritten.SetMinimumNumberShouldMatch(minimumNumberShouldMatch);
                 foreach (var entry in clauseSets.EntrySet())
                 {
-                    Lucene.Search.BooleanClause.Occur occur = entry.GetKey();
+                    BooleanClause.Occur occur = entry.GetKey();
                     foreach (Query query in entry.GetValue())
                     {
                         rewritten.Add(query, occur);
@@ -626,7 +627,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                         actuallyRewritten = true;
                         foreach (BooleanClause innerClause in innerQuery)
                         {
-                            Lucene.Search.BooleanClause.Occur innerOccur = innerClause.occur;
+                            BooleanClause.Occur innerOccur = innerClause.occur;
                             if (innerOccur == Occur.FILTER || innerOccur == Occur.MUST_NOT || outerClause.occur == Occur.MUST)
                             {
                                 builder.Add(innerClause);
@@ -848,7 +849,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     /// </summary>
     /// <returns>a rewritten {@link BooleanQuery} if duplicates were found, or {@code null} if no
     ///     deduplication was needed.</returns>
-    private Query DeduplicateClauses(IndexSearcher indexSearcher, Lucene.Search.BooleanClause.Occur occur)
+    private Query DeduplicateClauses(IndexSearcher indexSearcher, BooleanClause.Occur occur)
     {
         Dictionary<Query, double> boosts = new Dictionary<Query, double>();
         HashSet<Query> boostedClauses = new HashSet<Query>();
@@ -923,7 +924,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         return hashCode;
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

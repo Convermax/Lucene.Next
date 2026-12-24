@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 
 namespace Lucene.Codecs;
@@ -178,11 +179,11 @@ public abstract class CompoundFormat
     /// <summary>
     /// Returns a Directory view (read-only) for the compound files in this segment
     /// </summary>
-    public abstract CompoundDirectory GetCompoundReader(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si);
+    public abstract CompoundDirectory GetCompoundReader(Directory dir, SegmentInfo si);
     /// <summary>
     /// Packs the provided segment's files into a compound format. All files referenced by the provided
     /// {@link SegmentInfo} must have {@link CodecUtil#writeIndexHeader} and {@link
     /// CodecUtil#writeFooter}.
     /// </summary>
-    public abstract void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context);
+    public abstract void Write(Directory dir, SegmentInfo si, IOContext context);
 }

@@ -64,8 +64,8 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         int iters = 5;
         for (int iter = 0; iter < iters; iter++)
         {
-            System.IO.FileSystemInfo path = CreateTempDir("testPostingsFormat");
-            Lucene.Store.Directory dir = NewFSDirectory(path);
+            FileSystemInfo path = CreateTempDir("testPostingsFormat");
+            Directory dir = NewFSDirectory(path);
             bool indexPayloads = Random().NextBoolean();
             // TODO test thread safety of buildIndex too
             FieldsProducer fieldsProducer = postingsTester.BuildIndex(GetCodec(), dir, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, indexPayloads, false);
@@ -86,13 +86,13 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
 
     public virtual void TestPostingsEnumReuse()
     {
-        System.IO.FileSystemInfo path = CreateTempDir("testPostingsEnumReuse");
-        Lucene.Store.Directory dir = NewFSDirectory(path);
+        FileSystemInfo path = CreateTempDir("testPostingsEnumReuse");
+        Directory dir = NewFSDirectory(path);
         FieldsProducer fieldsProducer = postingsTester.BuildIndex(GetCodec(), dir, IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS, Random().NextBoolean(), true);
         Collections.Shuffle(postingsTester.allTerms, Random());
         RandomPostingsTester.FieldAndTerm fieldAndTerm = postingsTester.allTerms[0];
         Terms terms = fieldsProducer.Terms(fieldAndTerm.field);
-        Lucene.Index.TermsEnum te = terms.GetEnumerator();
+        TermsEnum te = terms.GetEnumerator();
         te.SeekExact(fieldAndTerm.term);
         CheckReuse(te, PostingsEnum.FREQS, PostingsEnum.ALL, false);
         if (IsPostingsEnumReuseImplemented())
@@ -104,7 +104,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         dir.Dispose();
     }
 
-    protected static void CheckReuse(Lucene.Index.TermsEnum termsEnum, int firstFlags, int secondFlags, bool shouldReuse)
+    protected static void CheckReuse(TermsEnum termsEnum, int firstFlags, int secondFlags, bool shouldReuse)
     {
         PostingsEnum postings1 = termsEnum.Postings(null, firstFlags);
         PostingsEnum postings2 = termsEnum.Postings(postings1, secondFlags);
@@ -120,19 +120,19 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
 
     public virtual void TestJustEmptyField()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("", "something", Field.Store.NO));
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader ir = iw.GetReader();
+        DirectoryReader ir = iw.GetReader();
         LeafReader ar = GetOnlyLeafReader(ir);
         AssertEquals(1, ar.GetFieldInfos().Size());
         Terms terms = ar.Terms("");
         AssertNotNull(terms);
-        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetEnumerator();
         AssertNotNull(termsEnum.Next());
         AssertEquals(termsEnum.Term(), new BytesRef("something"));
         AssertNull(termsEnum.Next());
@@ -143,19 +143,19 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
 
     public virtual void TestEmptyFieldAndEmptyTerm()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("", "", Field.Store.NO));
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader ir = iw.GetReader();
+        DirectoryReader ir = iw.GetReader();
         LeafReader ar = GetOnlyLeafReader(ir);
         AssertEquals(1, ar.GetFieldInfos().Size());
         Terms terms = ar.Terms("");
         AssertNotNull(terms);
-        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetEnumerator();
         AssertNotNull(termsEnum.Next());
         AssertEquals(termsEnum.Term(), new BytesRef(""));
         AssertNull(termsEnum.Next());
@@ -166,17 +166,17 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
 
     public virtual void TestDidntWantFreqsButAskedAnyway()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetCodec(GetCodec());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("field", "value", Field.Store.NO));
         iw.AddDocument(doc);
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader ir = iw.GetReader();
+        DirectoryReader ir = iw.GetReader();
         LeafReader ar = GetOnlyLeafReader(ir);
-        Lucene.Index.TermsEnum termsEnum = ar.Terms("field").GetEnumerator();
+        TermsEnum termsEnum = ar.Terms("field").GetEnumerator();
         AssertTrue(termsEnum.SeekExact(new BytesRef("value")));
         PostingsEnum docsEnum = termsEnum.Postings(null, PostingsEnum.NONE);
         AssertEquals(0, docsEnum.NextDoc());
@@ -190,17 +190,17 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
 
     public virtual void TestAskForPositionsWhenNotThere()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetCodec(GetCodec());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("field", "value", Field.Store.NO));
         iw.AddDocument(doc);
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader ir = iw.GetReader();
+        DirectoryReader ir = iw.GetReader();
         LeafReader ar = GetOnlyLeafReader(ir);
-        Lucene.Index.TermsEnum termsEnum = ar.Terms("field").GetEnumerator();
+        TermsEnum termsEnum = ar.Terms("field").GetEnumerator();
         AssertTrue(termsEnum.SeekExact(new BytesRef("value")));
         PostingsEnum docsEnum = termsEnum.Postings(null, PostingsEnum.POSITIONS);
         AssertEquals(0, docsEnum.NextDoc());
@@ -216,12 +216,12 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     // TODO: can this be improved?
     public virtual void TestGhosts()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         iw.AddDocument(doc);
         doc.Add(NewStringField("ghostField", "something", Field.Store.NO));
         iw.AddDocument(doc);
@@ -229,7 +229,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         // delete the only term for the field
         iw.DeleteDocuments(new Term("ghostField", "something"));
         iw.ForceMerge(1);
-        Lucene.Index.DirectoryReader ir = iw.GetReader();
+        DirectoryReader ir = iw.GetReader();
         LeafReader ar = GetOnlyLeafReader(ir);
         // Ghost busting terms dict impls will have
         // fields.size() == 0; all others must be == 1:
@@ -237,7 +237,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Terms terms = ar.Terms("ghostField");
         if (terms != null)
         {
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             BytesRef term = termsEnum.Next();
             if (term != null)
             {
@@ -254,22 +254,22 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     // Test seek in disorder.
     public virtual void TestDisorder()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         iwc.SetMergePolicy(NewTieredMergePolicy());
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter iw = new IndexWriter(dir, iwc);
         for (int i = 0; i < 1000; i++)
         {
-            Lucene.Documents.Document document = new Lucene.Documents.Document();
+            Document document = new Document();
             document.Add(new StringField("id", i + "", Field.Store.NO));
             iw.AddDocument(document);
         }
 
         iw.Commit();
         iw.ForceMerge(1);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
-        Lucene.Index.TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("id").GetEnumerator();
+        DirectoryReader reader = DirectoryReader.Open(iw);
+        TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("id").GetEnumerator();
         for (int i = 0; i < 2000; i++)
         {
             int n = Random().NextInt(0, 1000);
@@ -287,23 +287,23 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         dir.Dispose();
     }
 
-    protected virtual void SubCheckBinarySearch(Lucene.Index.TermsEnum termsEnum)
+    protected virtual void SubCheckBinarySearch(TermsEnum termsEnum)
     {
     }
 
     public virtual void TestBinarySearchTermLeaf()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         iwc.SetMergePolicy(NewTieredMergePolicy());
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter iw = new IndexWriter(dir, iwc);
         for (int i = 100000; i <= 100400; i++)
         {
             // only add odd number
             if (i % 2 == 1)
             {
-                Lucene.Documents.Document document = new Lucene.Documents.Document();
+                Document document = new Document();
                 document.Add(new StringField("id", i + "", Field.Store.NO));
                 iw.AddDocument(document);
             }
@@ -311,8 +311,8 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
 
         iw.Commit();
         iw.ForceMerge(1);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
-        Lucene.Index.TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("id").GetEnumerator();
+        DirectoryReader reader = DirectoryReader.Open(iw);
+        TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("id").GetEnumerator();
         // test seekExact
         for (int i = 100000; i <= 100400; i++)
         {
@@ -358,19 +358,19 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     // tests that level 2 ghost fields still work
     public virtual void TestLevel2Ghosts()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         iwc.SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        IndexWriter iw = new IndexWriter(dir, iwc);
+        Document document = new Document();
         document.Add(new StringField("id", "0", Field.Store.NO));
         document.Add(new StringField("suggest_field", "apples", Field.Store.NO));
         iw.AddDocument(document);
         // need another document so whole segment isn't deleted
-        iw.AddDocument(new Lucene.Documents.Document());
+        iw.AddDocument(new Document());
         iw.Commit();
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new StringField("id", "1", Field.Store.NO));
         document.Add(new StringField("suggest_field2", "apples", Field.Store.NO));
         iw.AddDocument(document);
@@ -381,9 +381,9 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         // second force merge creates a level 2 ghost field, causing MultiFields to include
         // "suggest_field" in its iteration, yet a null Terms is returned (no documents have
         // this field anymore)
-        iw.AddDocument(new Lucene.Documents.Document());
+        iw.AddDocument(new Document());
         iw.ForceMerge(1);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
+        DirectoryReader reader = DirectoryReader.Open(iw);
         IndexSearcher indexSearcher = new IndexSearcher(reader);
         AssertEquals(1, indexSearcher.Count(new TermQuery(new Term("id", "1"))));
         reader.Dispose();
@@ -401,10 +401,10 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     // during flush/merge
     public virtual void TestInvertedWrite()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         // Must be concurrent because thread(s) can be merging
         // while up to one thread flushes, and each of those
         // threads iterates over the map while the flushing
@@ -419,8 +419,8 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         int bytesIndexed = 0;
         while (bytesIndexed < bytesToIndex)
         {
-            Lucene.Documents.Document doc = docs.NextDoc();
-            Lucene.Documents.Document justBodyDoc = new Lucene.Documents.Document();
+            Document doc = docs.NextDoc();
+            Document justBodyDoc = new Document();
             justBodyDoc.Add(doc.GetField("body"));
             w.AddDocument(justBodyDoc);
             bytesIndexed += (int)RamUsageTester.RamUsed(justBodyDoc);
@@ -431,7 +431,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Terms terms = MultiTerms.GetTerms(r, "body");
         AssertEquals(sumDocFreq.Get(), terms.GetSumDocFreq());
         AssertEquals(sumTotalTermFreq.Get(), terms.GetSumTotalTermFreq());
-        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetEnumerator();
         long termCount = 0;
         bool supportsOrds = true;
         while (termsEnum.Next() != null)
@@ -488,7 +488,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
             Terms terms = fields.Terms("body");
             if (Asserts.Enabled && !(terms != null))
                 throw new InvalidOperationException("terms!=null");
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             PostingsEnum docs = null;
             while (termsEnum.Next() != null)
             {
@@ -604,7 +604,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
             for (int iter = 0; iter < 10; iter++)
             {
                 BytesRef term = new BytesRef(TestUtil.RandomRealisticUnicodeString(Random()));
-                Lucene.Index.TermsEnum.SeekStatus status = termsEnum.SeekCeil(term);
+                TermsEnum.SeekStatus status = termsEnum.SeekCeil(term);
                 if (status == SeekStatus.NOT_FOUND)
                 {
                     AssertTrue(term.CompareTo(termsEnum.Term()) < 0);
@@ -696,13 +696,13 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
 
     public virtual void TestPostingsEnumDocsOnly()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(null);
+        IndexWriter iw = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
+        DirectoryReader reader = DirectoryReader.Open(iw);
         // sugar method (FREQS)
         PostingsEnum postings = GetOnlyLeafReader(reader).Postings(new Term("foo", "bar"));
         AssertEquals(-1, postings.DocID());
@@ -710,7 +710,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         AssertEquals(1, postings.Freq());
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
         // termsenum reuse (FREQS)
-        Lucene.Index.TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("foo").GetEnumerator();
+        TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("foo").GetEnumerator();
         termsEnum.SeekExact(new BytesRef("bar"));
         PostingsEnum postings2 = termsEnum.Postings(postings);
         AssertNotNull(postings2);
@@ -756,15 +756,15 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
 
     public virtual void TestPostingsEnumFreqs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new AnonymousAnalyzer());
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new AnonymousAnalyzer());
+        IndexWriter iw = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
-        doc.Add(new Lucene.Documents.Field("foo", "bar bar", ft));
+        doc.Add(new Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
+        DirectoryReader reader = DirectoryReader.Open(iw);
         // sugar method (FREQS)
         PostingsEnum postings = GetOnlyLeafReader(reader).Postings(new Term("foo", "bar"));
         AssertEquals(-1, postings.DocID());
@@ -772,7 +772,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         AssertEquals(2, postings.Freq());
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
         // termsenum reuse (FREQS)
-        Lucene.Index.TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("foo").GetEnumerator();
+        TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("foo").GetEnumerator();
         termsEnum.SeekExact(new BytesRef("bar"));
         PostingsEnum postings2 = termsEnum.Postings(postings);
         AssertNotNull(postings2);
@@ -851,13 +851,13 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
 
     public virtual void TestPostingsEnumPositions()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new AnonymousAnalyzer1());
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new AnonymousAnalyzer1());
+        IndexWriter iw = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new TextField("foo", "bar bar", Field.Store.NO));
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
+        DirectoryReader reader = DirectoryReader.Open(iw);
         // sugar method (FREQS)
         PostingsEnum postings = GetOnlyLeafReader(reader).Postings(new Term("foo", "bar"));
         AssertEquals(-1, postings.DocID());
@@ -865,7 +865,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         AssertEquals(2, postings.Freq());
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
         // termsenum reuse (FREQS)
-        Lucene.Index.TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("foo").GetEnumerator();
+        TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("foo").GetEnumerator();
         termsEnum.SeekExact(new BytesRef("bar"));
         PostingsEnum postings2 = termsEnum.Postings(postings);
         AssertNotNull(postings2);
@@ -1024,15 +1024,15 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
 
     public virtual void TestPostingsEnumOffsets()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new AnonymousAnalyzer2());
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new AnonymousAnalyzer2());
+        IndexWriter iw = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
-        doc.Add(new Lucene.Documents.Field("foo", "bar bar", ft));
+        doc.Add(new Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
+        DirectoryReader reader = DirectoryReader.Open(iw);
         // sugar method (FREQS)
         PostingsEnum postings = GetOnlyLeafReader(reader).Postings(new Term("foo", "bar"));
         AssertEquals(-1, postings.DocID());
@@ -1040,7 +1040,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         AssertEquals(2, postings.Freq());
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
         // termsenum reuse (FREQS)
-        Lucene.Index.TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("foo").GetEnumerator();
+        TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("foo").GetEnumerator();
         termsEnum.SeekExact(new BytesRef("bar"));
         PostingsEnum postings2 = termsEnum.Postings(postings);
         AssertNotNull(postings2);
@@ -1207,17 +1207,17 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
 
     public virtual void TestPostingsEnumPayloads()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(null);
+        IndexWriter iw = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         Token token1 = new Token("bar", 0, 3);
         token1.SetPayload(new BytesRef("pay1"));
         Token token2 = new Token("bar", 4, 7);
         token2.SetPayload(new BytesRef("pay2"));
         doc.Add(new TextField("foo", new CannedTokenStream(token1, token2)));
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
+        DirectoryReader reader = DirectoryReader.Open(iw);
         // sugar method (FREQS)
         PostingsEnum postings = GetOnlyLeafReader(reader).Postings(new Term("foo", "bar"));
         AssertEquals(-1, postings.DocID());
@@ -1225,7 +1225,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         AssertEquals(2, postings.Freq());
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
         // termsenum reuse (FREQS)
-        Lucene.Index.TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("foo").GetEnumerator();
+        TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("foo").GetEnumerator();
         termsEnum.SeekExact(new BytesRef("bar"));
         PostingsEnum postings2 = termsEnum.Postings(postings);
         AssertNotNull(postings2);
@@ -1383,19 +1383,19 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
 
     public virtual void TestPostingsEnumAll()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(null);
+        IndexWriter iw = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         Token token1 = new Token("bar", 0, 3);
         token1.SetPayload(new BytesRef("pay1"));
         Token token2 = new Token("bar", 4, 7);
         token2.SetPayload(new BytesRef("pay2"));
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
-        doc.Add(new Lucene.Documents.Field("foo", new CannedTokenStream(token1, token2), ft));
+        doc.Add(new Field("foo", new CannedTokenStream(token1, token2), ft));
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
+        DirectoryReader reader = DirectoryReader.Open(iw);
         // sugar method (FREQS)
         PostingsEnum postings = GetOnlyLeafReader(reader).Postings(new Term("foo", "bar"));
         AssertEquals(-1, postings.DocID());
@@ -1403,7 +1403,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         AssertEquals(2, postings.Freq());
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, postings.NextDoc());
         // termsenum reuse (FREQS)
-        Lucene.Index.TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("foo").GetEnumerator();
+        TermsEnum termsEnum = GetOnlyLeafReader(reader).Terms("foo").GetEnumerator();
         termsEnum.SeekExact(new BytesRef("bar"));
         PostingsEnum postings2 = termsEnum.Postings(postings);
         AssertNotNull(postings2);
@@ -1567,7 +1567,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         dir.Dispose();
     }
 
-    protected override void AddRandomFields(Lucene.Documents.Document doc)
+    protected override void AddRandomFields(Document doc)
     {
         foreach (IndexOptions opts in Enum.GetValues<IndexOptions>())
         {
@@ -1582,7 +1582,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
             int numFields = Random().NextInt(5);
             for (int j = 0; j < numFields; ++j)
             {
-                doc.Add(new Lucene.Documents.Field("f_" + opts, TestUtil.RandomSimpleString(Random(), 2), ft));
+                doc.Add(new Field("f_" + opts, TestUtil.RandomSimpleString(Random(), 2), ft));
             }
         }
     }
@@ -1594,17 +1594,17 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     public virtual void TestLineFileDocs()
     {
         // Use a FS dir and a non-randomized IWC to not slow down indexing
-        using (Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir()))
+        using (Directory dir = NewFSDirectory(CreateTempDir()))
         {
             using (LineFileDocs docs = new LineFileDocs(Random()))
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig()))
             {
                 int numDocs = AtLeast(10000);
                 for (int i = 0; i < numDocs; ++i)
                 {
                     // Only keep the body field, and don't index term vectors on it, we only care about
                     // postings
-                    Lucene.Documents.Document doc = docs.NextDoc();
+                    Document doc = docs.NextDoc();
                     IndexableField body = doc.GetField("body");
                     AssertNotNull(body);
                     AssertNotNull(body.StringValue());
@@ -1622,17 +1622,17 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
 
     public virtual void TestMismatchedFields()
     {
-        Lucene.Store.Directory dir1 = NewDirectory();
-        Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir1 = NewDirectory();
+        IndexWriter w1 = new IndexWriter(dir1, NewIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new StringField("f", "a", Field.Store.NO));
         doc.Add(new StringField("g", "b", Field.Store.NO));
         w1.AddDocument(doc);
-        Lucene.Store.Directory dir2 = NewDirectory();
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
+        Directory dir2 = NewDirectory();
+        IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
         w2.AddDocument(doc);
         w2.Commit();
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w1);
+        DirectoryReader reader = DirectoryReader.Open(w1);
         w1.Dispose();
         w2.AddIndexes(new MismatchedCodecReader((CodecReader)(GetOnlyLeafReader(reader)), Random()));
         reader.Dispose();
@@ -1640,7 +1640,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         reader = DirectoryReader.Open(w2);
         w2.Dispose();
         LeafReader leafReader = GetOnlyLeafReader(reader);
-        Lucene.Index.TermsEnum te = leafReader.Terms("f").GetEnumerator();
+        TermsEnum te = leafReader.Terms("f").GetEnumerator();
         AssertEquals("a", te.Next().Utf8ToString());
         AssertEquals(2, te.DocFreq());
         AssertNull(te.Next());
@@ -1655,10 +1655,10 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     [Nightly]
     public virtual void TestDocIDRunEnd()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         for (int iter = 0; iter < 100; ++iter)
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetOpenMode(OpenMode.CREATE);
+            IndexWriterConfig iwc = NewIndexWriterConfig().SetOpenMode(OpenMode.CREATE);
             iwc.SetCodec(GetCodec());
             // Prevent randomization from slowing down indexing too much
             if (iwc.GetMaxBufferedDocs() < 1000)
@@ -1666,9 +1666,9 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
                 iwc.SetMaxBufferedDocs(1000);
             }
 
-            Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Documents.Document emptyDoc = new Lucene.Documents.Document();
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            IndexWriter iw = new IndexWriter(dir, iwc);
+            Document emptyDoc = new Document();
+            Document doc = new Document();
             doc.Add(new StringField("", "something", Field.Store.NO));
             int numEmptyDocs = TestUtil.NextInt(Random(), 0, 5000);
             int numDocs = TestUtil.NextInt(Random(), 4096, 20000);
@@ -1683,7 +1683,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
             }
 
             iw.ForceMerge(1);
-            Lucene.Index.DirectoryReader ir = DirectoryReader.Open(iw);
+            DirectoryReader ir = DirectoryReader.Open(iw);
             LeafReader ar = GetOnlyLeafReader(ir);
             TestUtil.CheckReader(ar);
             ir.Dispose();

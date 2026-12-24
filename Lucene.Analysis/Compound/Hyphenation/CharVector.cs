@@ -127,7 +127,7 @@ public class CharVector : ICloneable
         }
     }
 
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }

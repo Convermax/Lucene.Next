@@ -4,16 +4,16 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
-public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
+public sealed class StandardDirectoryReader : DirectoryReader
 {
-    internal readonly Lucene.Index.IndexWriter writer;
+    internal readonly IndexWriter writer;
     internal readonly SegmentInfos segmentInfos;
     private readonly bool applyAllDeletes;
     private readonly bool writeAllDeletes;
     /// <summary>
     /// package private constructor, called only from static open() methods.
     /// </summary>
-    internal StandardDirectoryReader(Lucene.Store.Directory directory, IReadOnlyList<LeafReader> readers, Lucene.Index.IndexWriter writer, SegmentInfos sis, IComparer<LeafReader> leafSorter, bool applyAllDeletes, bool writeAllDeletes) : base(directory, readers.ToArray(), leafSorter)
+    internal StandardDirectoryReader(Directory directory, IReadOnlyList<LeafReader> readers, IndexWriter writer, SegmentInfos sis, IComparer<LeafReader> leafSorter, bool applyAllDeletes, bool writeAllDeletes) : base(directory, readers.ToArray(), leafSorter)
     {
         this.writer = writer;
         this.segmentInfos = sis;
@@ -22,26 +22,26 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         cacheHelper = new AnonymousCacheHelper(this);
     }
 
-    internal static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, IndexCommit commit, IComparer<LeafReader> leafSorter, ExecutorService executor)
+    internal static DirectoryReader Open(Directory directory, IndexCommit commit, IComparer<LeafReader> leafSorter, ExecutorService executor)
     {
-        return Open(directory, Lucene.Util.Version.MIN_SUPPORTED_MAJOR, commit, leafSorter, executor);
+        return Open(directory, Version.MIN_SUPPORTED_MAJOR, commit, leafSorter, executor);
     }
 
     /// <summary>
     /// called from DirectoryReader.open(...) methods
     /// </summary>
-    internal static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, int minSupportedMajorVersion, IndexCommit commit, IComparer<LeafReader> leafSorter, ExecutorService executor)
+    internal static DirectoryReader Open(Directory directory, int minSupportedMajorVersion, IndexCommit commit, IComparer<LeafReader> leafSorter, ExecutorService executor)
     {
         return new AnonymousFindSegmentsFile(directory, minSupportedMajorVersion, executor, leafSorter).Run(commit);
     }
 
-    private sealed class AnonymousFindSegmentsFile : SegmentInfos.FindSegmentsFile<Lucene.Index.DirectoryReader>
+    private sealed class AnonymousFindSegmentsFile : SegmentInfos.FindSegmentsFile<DirectoryReader>
     {
-        protected override Lucene.Index.DirectoryReader DoBody(string segmentFileName)
+        protected override DirectoryReader DoBody(string segmentFileName)
         {
-            if (minSupportedMajorVersion > Util.Version.LATEST.major || minSupportedMajorVersion < 0)
+            if (minSupportedMajorVersion > Version.LATEST.major || minSupportedMajorVersion < 0)
             {
-                throw new ArgumentException("minSupportedMajorVersion must be positive and <= " + Util.Version.LATEST.major + " but was: " + minSupportedMajorVersion);
+                throw new ArgumentException("minSupportedMajorVersion must be positive and <= " + Version.LATEST.major + " but was: " + minSupportedMajorVersion);
             }
 
             SegmentInfos sis = SegmentInfos.ReadCommit(directory, segmentFileName, minSupportedMajorVersion);
@@ -59,11 +59,11 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
             }
         }
 
-        private readonly Lucene.Store.Directory directory;
+        private readonly Directory directory;
         private readonly int minSupportedMajorVersion;
         private readonly ExecutorService executor;
         private readonly IComparer<LeafReader> leafSorter;
-        public AnonymousFindSegmentsFile(Lucene.Store.Directory directory, int minSupportedMajorVersion, ExecutorService executor, IComparer<LeafReader> leafSorter) : base(directory)
+        public AnonymousFindSegmentsFile(Directory directory, int minSupportedMajorVersion, ExecutorService executor, IComparer<LeafReader> leafSorter) : base(directory)
         {
             this.directory = directory;
             this.minSupportedMajorVersion = minSupportedMajorVersion;
@@ -75,14 +75,14 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
     /// <summary>
     /// Used by near real-time search
     /// </summary>
-    internal static StandardDirectoryReader Open(Lucene.Index.IndexWriter writer, IOFunction<SegmentCommitInfo, SegmentReader> readerFunction, SegmentInfos infos, bool applyAllDeletes, bool writeAllDeletes)
+    internal static StandardDirectoryReader Open(IndexWriter writer, IOFunction<SegmentCommitInfo, SegmentReader> readerFunction, SegmentInfos infos, bool applyAllDeletes, bool writeAllDeletes)
     {
         // IndexWriter synchronizes externally before calling
         // us, which ensures infos will not change; so there's
         // no need to process segments in reverse order
         int numSegments = infos.Count();
         IList<SegmentReader> readers = new List<SegmentReader>(numSegments);
-        Lucene.Store.Directory dir = writer.GetDirectory();
+        Directory dir = writer.GetDirectory();
         SegmentInfos segmentInfos = infos.Clone();
         int infosUpto = 0;
         try
@@ -133,7 +133,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
     /// NRT replication
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, SegmentInfos infos, IReadOnlyList<LeafReader> oldReaders, IComparer<LeafReader> leafSorter, ExecutorService executor)
+    public static DirectoryReader Open(Directory directory, SegmentInfos infos, IReadOnlyList<LeafReader> oldReaders, IComparer<LeafReader> leafSorter, ExecutorService executor)
     {
         SegmentReader[] newReaders = CreateSegmentReaders(infos, oldReaders, executor);
         return new StandardDirectoryReader(directory, newReaders, null, infos, leafSorter, false, false);
@@ -181,9 +181,9 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
                 DecRefWhileSuppressingException(firstException, readers);
                 // Unwrap IOExceptions
                 Exception cause = firstException.GetCause();
-                if (cause is ExecutionException && (cause).GetCause() is System.IO.IOException)
+                if (cause is ExecutionException && (cause).GetCause() is IOException)
                 {
-                    throw (System.IO.IOException)((cause).GetCause());
+                    throw (IOException)((cause).GetCause());
                 }
 
                 throw firstException;
@@ -347,17 +347,17 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         return buffer.ToString();
     }
 
-    internal override Lucene.Index.DirectoryReader DoOpenIfChanged()
+    internal override DirectoryReader DoOpenIfChanged()
     {
         return DoOpenIfChanged((IndexCommit)(null), null);
     }
 
-    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(ExecutorService executorService)
+    internal override DirectoryReader DoOpenIfChanged(ExecutorService executorService)
     {
         return DoOpenIfChanged((IndexCommit)(null), executorService);
     }
 
-    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit)
+    internal override DirectoryReader DoOpenIfChanged(IndexCommit commit)
     {
         EnsureOpen();
         // If we were obtained by writer.getReader(), re-ask the
@@ -372,7 +372,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         }
     }
 
-    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit, ExecutorService executorService)
+    internal override DirectoryReader DoOpenIfChanged(IndexCommit commit, ExecutorService executorService)
     {
         EnsureOpen();
         // If we were obtained by writer.getReader(), re-ask the
@@ -387,7 +387,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         }
     }
 
-    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes)
+    internal override DirectoryReader DoOpenIfChanged(IndexWriter writer, bool applyAllDeletes)
     {
         EnsureOpen();
         if (writer == this.writer && applyAllDeletes == this.applyAllDeletes)
@@ -400,7 +400,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         }
     }
 
-    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes, ExecutorService executorService)
+    internal override DirectoryReader DoOpenIfChanged(IndexWriter writer, bool applyAllDeletes, ExecutorService executorService)
     {
         EnsureOpen();
         if (writer == this.writer && applyAllDeletes == this.applyAllDeletes)
@@ -413,7 +413,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         }
     }
 
-    private Lucene.Index.DirectoryReader DoOpenFromWriter(IndexCommit commit, ExecutorService executorService)
+    private DirectoryReader DoOpenFromWriter(IndexCommit commit, ExecutorService executorService)
     {
         if (commit != null)
         {
@@ -425,7 +425,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
             return null;
         }
 
-        Lucene.Index.DirectoryReader reader = writer.GetReader(applyAllDeletes, writeAllDeletes);
+        DirectoryReader reader = writer.GetReader(applyAllDeletes, writeAllDeletes);
         // If in fact no changes took place, return null:
         if (reader.GetVersion() == segmentInfos.GetVersion())
         {
@@ -436,7 +436,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         return reader;
     }
 
-    private Lucene.Index.DirectoryReader DoOpenNoWriter(IndexCommit commit, ExecutorService executorService)
+    private DirectoryReader DoOpenNoWriter(IndexCommit commit, ExecutorService executorService)
     {
         if (commit == null)
         {
@@ -449,7 +449,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         {
             if (directory != commit.GetDirectory())
             {
-                throw new System.IO.IOException("the specified commit does not match the specified Directory");
+                throw new IOException("the specified commit does not match the specified Directory");
             }
 
             if (segmentInfos != null && commit.GetSegmentsFileName().Equals(segmentInfos.GetSegmentsFileName()))
@@ -461,24 +461,24 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         return DoOpenFromCommit(commit, executorService);
     }
 
-    private Lucene.Index.DirectoryReader DoOpenFromCommit(IndexCommit commit, ExecutorService executorService)
+    private DirectoryReader DoOpenFromCommit(IndexCommit commit, ExecutorService executorService)
     {
         return new AnonymousFindSegmentsFile1(directory, executorService, this).Run(commit);
     }
 
-    private sealed class AnonymousFindSegmentsFile1 : SegmentInfos.FindSegmentsFile<Lucene.Index.DirectoryReader>
+    private sealed class AnonymousFindSegmentsFile1 : SegmentInfos.FindSegmentsFile<DirectoryReader>
     {
-        protected override Lucene.Index.DirectoryReader DoBody(string segmentFileName)
+        protected override DirectoryReader DoBody(string segmentFileName)
         {
             SegmentInfos infos = SegmentInfos.ReadCommit(directory, segmentFileName);
             return this.pclass.DoOpenIfChanged(infos, executorService);
         }
 
-        private readonly Lucene.Store.Directory directory;
+        private readonly Directory directory;
         private readonly ExecutorService executorService;
         private readonly StandardDirectoryReader pclass;
 
-        public AnonymousFindSegmentsFile1(Lucene.Store.Directory directory, ExecutorService executorService, StandardDirectoryReader pclass) : base(directory)
+        public AnonymousFindSegmentsFile1(Directory directory, ExecutorService executorService, StandardDirectoryReader pclass) : base(directory)
         {
             this.directory = directory;
             this.executorService = executorService;
@@ -486,7 +486,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         }
     }
 
-    internal Lucene.Index.DirectoryReader DoOpenIfChanged(SegmentInfos infos, ExecutorService executorService)
+    internal DirectoryReader DoOpenIfChanged(SegmentInfos infos, ExecutorService executorService)
     {
         return StandardDirectoryReader.Open(directory, infos, GetSequentialSubReaders(), subReadersSorter, executorService);
     }
@@ -566,12 +566,12 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
     {
         private string segmentsFileName;
         internal ICollection<string> files;
-        internal Lucene.Store.Directory dir;
+        internal Directory dir;
         internal long generation;
         internal readonly IDictionary<string, string> userData;
         private readonly int segmentCount;
         private readonly StandardDirectoryReader reader;
-        internal ReaderCommit(StandardDirectoryReader reader, SegmentInfos infos, Lucene.Store.Directory dir)
+        internal ReaderCommit(StandardDirectoryReader reader, SegmentInfos infos, Directory dir)
         {
             segmentsFileName = infos.GetSegmentsFileName();
             this.dir = dir;
@@ -603,7 +603,7 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
             return files;
         }
 
-        public override Lucene.Store.Directory GetDirectory()
+        public override Directory GetDirectory()
         {
             return dir;
         }
@@ -634,17 +634,17 @@ public sealed class StandardDirectoryReader : Lucene.Index.DirectoryReader
         }
     }
 
-    private readonly CopyOnWriteArraySet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<Lucene.Index.IndexReader.ClosedListener>();
+    private readonly CopyOnWriteArraySet<IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<IndexReader.ClosedListener>();
     private readonly CacheHelper cacheHelper;
     private sealed class AnonymousCacheHelper : CacheHelper
     {
-        private readonly Lucene.Index.IndexReader.CacheKey cacheKey = new Lucene.Index.IndexReader.CacheKey();
-        public Lucene.Index.IndexReader.CacheKey GetKey()
+        private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();
+        public IndexReader.CacheKey GetKey()
         {
             return cacheKey;
         }
 
-        public void AddClosedListener(Lucene.Index.IndexReader.ClosedListener listener)
+        public void AddClosedListener(IndexReader.ClosedListener listener)
         {
             this.pclass.EnsureOpen();
             this.pclass.readerClosedListeners.Add(listener);

@@ -11,23 +11,23 @@ public class TestDocValuesIndexing : LuceneTestCase
 {
     public virtual void TestAddIndexes()
     {
-        Lucene.Store.Directory d1 = NewDirectory();
+        Directory d1 = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d1);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         doc.Add(new NumericDocValuesField("dv", 1));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader r1 = w.GetReader();
+        DirectoryReader r1 = w.GetReader();
         w.Dispose();
-        Lucene.Store.Directory d2 = NewDirectory();
+        Directory d2 = NewDirectory();
         w = new RandomIndexWriter(Random(), d2);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         doc.Add(new NumericDocValuesField("dv", 2));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader r2 = w.GetReader();
+        DirectoryReader r2 = w.GetReader();
         w.Dispose();
-        Lucene.Store.Directory d3 = NewDirectory();
+        Directory d3 = NewDirectory();
         w = new RandomIndexWriter(Random(), d3);
         w.AddIndexes(SlowCodecReaderWrapper.Wrap(GetOnlyLeafReader(r1)), SlowCodecReaderWrapper.Wrap(GetOnlyLeafReader(r2)));
         r1.Dispose();
@@ -35,7 +35,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         r2.Dispose();
         d2.Dispose();
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r3 = w.GetReader();
+        DirectoryReader r3 = w.GetReader();
         w.Dispose();
         LeafReader sr = GetOnlyLeafReader(r3);
         AssertEquals(2, sr.NumDocs());
@@ -47,10 +47,10 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestMultiValuedDocValuesField()
     {
-        Lucene.Store.Directory d = NewDirectory();
+        Directory d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field f = new NumericDocValuesField("field", 17);
+        Document doc = new Document();
+        Field f = new NumericDocValuesField("field", 17);
         doc.Add(f);
         // add the doc
         w.AddDocument(doc);
@@ -61,7 +61,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         {
             w.AddDocument(doc);
         }));
-        Lucene.Index.DirectoryReader r = w.GetReader();
+        DirectoryReader r = w.GetReader();
         w.Dispose();
         NumericDocValues values = DocValues.GetNumeric(GetOnlyLeafReader(r), "field");
         AssertEquals(0, values.NextDoc());
@@ -72,9 +72,9 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestDifferentTypedDocValuesField()
     {
-        Lucene.Store.Directory d = NewDirectory();
+        Directory d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("field", 17));
         w.AddDocument(doc);
         // Index doc values are single-valued so we should not
@@ -84,7 +84,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         {
             w.AddDocument(doc);
         }));
-        Lucene.Index.DirectoryReader r = w.GetReader();
+        DirectoryReader r = w.GetReader();
         w.Dispose();
         NumericDocValues values = DocValues.GetNumeric(GetOnlyLeafReader(r), "field");
         AssertEquals(0, values.NextDoc());
@@ -95,9 +95,9 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestDifferentTypedDocValuesField2()
     {
-        Lucene.Store.Directory d = NewDirectory();
+        Directory d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("field", 17));
         w.AddDocument(doc);
         // Index doc values are single-valued so we should not
@@ -107,7 +107,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         {
             w.AddDocument(doc);
         }));
-        Lucene.Index.DirectoryReader r = w.GetReader();
+        DirectoryReader r = w.GetReader();
         NumericDocValues values = DocValues.GetNumeric(GetOnlyLeafReader(r), "field");
         AssertEquals(0, values.NextDoc());
         AssertEquals(17, values.LongValue());
@@ -119,9 +119,9 @@ public class TestDocValuesIndexing : LuceneTestCase
     // LUCENE-3870
     public virtual void TestLengthPrefixAcrossTwoPages()
     {
-        Lucene.Store.Directory d = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory d = NewDirectory();
+        IndexWriter w = new IndexWriter(d, new IndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         byte[] bytes = new byte[32764];
         BytesRef b = new BytesRef();
         b.bytes = bytes;
@@ -131,7 +131,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         bytes[0] = 1;
         w.AddDocument(doc);
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         SortedDocValues s = DocValues.GetSorted(GetOnlyLeafReader(r), "field");
         AssertEquals(0, s.NextDoc());
         BytesRef bytes1 = s.LookupOrd(s.OrdValue());
@@ -150,19 +150,19 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestDocValuesUnstored()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwconfig.SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwconfig);
+        IndexWriter writer = new IndexWriter(dir, iwconfig);
         for (int i = 0; i < 50; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new NumericDocValuesField("dv", i));
             doc.Add(new TextField("docId", "" + i, Field.Store.YES));
             writer.AddDocument(doc);
         }
 
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer);
+        DirectoryReader r = DirectoryReader.Open(writer);
         FieldInfos fi = FieldInfos.GetMergedFieldInfos(r);
         FieldInfo dvInfo = fi.FieldInfo("dv");
         AssertTrue(dvInfo.GetDocValuesType() != DocValuesType.NONE);
@@ -172,7 +172,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         {
             AssertEquals(i, dv.NextDoc());
             AssertEquals(i, dv.LongValue());
-            Lucene.Documents.Document d = storedFields.Document(i);
+            Document d = storedFields.Document(i);
             // cannot use d.get("dv") due to another bug!
             AssertNull(d.GetField("dv"));
             AssertEquals(Convert.ToString(i), d["docId"]);
@@ -186,10 +186,10 @@ public class TestDocValuesIndexing : LuceneTestCase
     // Same field in one document as different types:
     public virtual void TestMixedTypesSameDocument()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        w.AddDocument(new Document());
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", 0));
         doc.Add(new SortedDocValuesField("foo", NewBytesRef("hello")));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
@@ -206,12 +206,12 @@ public class TestDocValuesIndexing : LuceneTestCase
     // Two documents with same field as different types:
     public virtual void TestMixedTypesDifferentDocuments()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", 0));
         w.AddDocument(doc);
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         doc2.Add(new SortedDocValuesField("foo", NewBytesRef("hello")));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -227,12 +227,12 @@ public class TestDocValuesIndexing : LuceneTestCase
     public virtual void TestAddSortedTwice()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         // we don't use RandomIndexWriter because it might add more docvalues than we expect !!!!1
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         iwc.SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter iwriter = new IndexWriter(directory, iwc);
+        Document doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo!")));
         iwriter.AddDocument(doc);
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("bar!")));
@@ -250,12 +250,12 @@ public class TestDocValuesIndexing : LuceneTestCase
     public virtual void TestAddBinaryTwice()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         // we don't use RandomIndexWriter because it might add more docvalues than we expect !!!!1
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         iwc.SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter iwriter = new IndexWriter(directory, iwc);
+        Document doc = new Document();
         doc.Add(new BinaryDocValuesField("dv", NewBytesRef("foo!")));
         iwriter.AddDocument(doc);
         doc.Add(new BinaryDocValuesField("dv", NewBytesRef("bar!")));
@@ -273,12 +273,12 @@ public class TestDocValuesIndexing : LuceneTestCase
     public virtual void TestAddNumericTwice()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         // we don't use RandomIndexWriter because it might add more docvalues than we expect !!!!1
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         iwc.SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter iwriter = new IndexWriter(directory, iwc);
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 1));
         iwriter.AddDocument(doc);
         doc.Add(new NumericDocValuesField("dv", 2));
@@ -296,15 +296,15 @@ public class TestDocValuesIndexing : LuceneTestCase
     public virtual void TestTooLargeSortedBytes()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         // we don't use RandomIndexWriter because it might add more docvalues than we expect !!!!1
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         iwc.SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter iwriter = new IndexWriter(directory, iwc);
+        Document doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("just fine")));
         iwriter.AddDocument(doc);
-        Lucene.Documents.Document hugeDoc = new Lucene.Documents.Document();
+        Document hugeDoc = new Document();
         byte[] bytes = new byte[100000];
         BytesRef b = NewBytesRef(bytes);
         Random().NextBytes(bytes);
@@ -323,15 +323,15 @@ public class TestDocValuesIndexing : LuceneTestCase
     public virtual void TestTooLargeTermSortedSetBytes()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         // we don't use RandomIndexWriter because it might add more docvalues than we expect !!!!1
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         iwc.SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter iwriter = new IndexWriter(directory, iwc);
+        Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("dv", NewBytesRef("just fine")));
         iwriter.AddDocument(doc);
-        Lucene.Documents.Document hugeDoc = new Lucene.Documents.Document();
+        Document hugeDoc = new Document();
         byte[] bytes = new byte[100000];
         BytesRef b = NewBytesRef(bytes);
         Random().NextBytes(bytes);
@@ -350,13 +350,13 @@ public class TestDocValuesIndexing : LuceneTestCase
     // Two documents across segments
     public virtual void TestMixedTypesDifferentSegments()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", 0));
         w.AddDocument(doc);
         w.Commit();
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         doc2.Add(new SortedDocValuesField("foo", NewBytesRef("hello")));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -369,13 +369,13 @@ public class TestDocValuesIndexing : LuceneTestCase
     // Add inconsistent document after deleteAll
     public virtual void TestMixedTypesAfterDeleteAll()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", 0));
         w.AddDocument(doc);
         w.DeleteAll();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("foo", NewBytesRef("hello")));
         w.AddDocument(doc);
         w.Dispose();
@@ -385,16 +385,16 @@ public class TestDocValuesIndexing : LuceneTestCase
     // Add inconsistent document after reopening IW w/ create
     public virtual void TestMixedTypesAfterReopenCreate()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", 0));
         w.AddDocument(doc);
         w.Dispose();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
-        w = new Lucene.Index.IndexWriter(dir, iwc);
-        doc = new Lucene.Documents.Document();
+        w = new IndexWriter(dir, iwc);
+        doc = new Document();
         w.AddDocument(doc);
         w.Dispose();
         dir.Dispose();
@@ -402,14 +402,14 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestMixedTypesAfterReopenAppend1()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", 0));
         w.AddDocument(doc);
         w.Dispose();
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        IndexWriter w2 = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc2 = new Document();
         doc2.Add(new SortedDocValuesField("foo", NewBytesRef("hello")));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -421,14 +421,14 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestMixedTypesAfterReopenAppend2()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("foo")));
         w.AddDocument(doc);
         w.Dispose();
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc2 = new Document();
+        IndexWriter w2 = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         doc2.Add(new StringField("foo", "bar", Field.Store.NO));
         doc2.Add(new BinaryDocValuesField("foo", NewBytesRef("foo")));
         // NOTE: this case follows a different code path inside
@@ -445,14 +445,14 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestMixedTypesAfterReopenAppend3()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("foo")));
         w.AddDocument(doc);
         w.Dispose();
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc2 = new Document();
+        IndexWriter w2 = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         doc2.Add(new StringField("foo", "bar", Field.Store.NO));
         doc2.Add(new BinaryDocValuesField("foo", NewBytesRef("foo")));
         // NOTE: this case follows a different code path inside
@@ -463,7 +463,7 @@ public class TestDocValuesIndexing : LuceneTestCase
             w2.AddDocument(doc2);
         }));
         // Also add another document so there is a segment to write here:
-        w2.AddDocument(new Lucene.Documents.Document());
+        w2.AddDocument(new Document());
         w2.ForceMerge(1);
         w2.Dispose();
         dir.Dispose();
@@ -473,14 +473,14 @@ public class TestDocValuesIndexing : LuceneTestCase
     // from separate threads:
     public virtual void TestMixedTypesDifferentThreads()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         CountDownLatch startingGun = new CountDownLatch(1);
         AtomicBoolean hitExc = new AtomicBoolean();
         ThreadWrapper[] threads = new ThreadWrapper[3];
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Documents.Field field;
+            Field field;
             if (i == 0)
             {
                 field = new SortedDocValuesField("foo", NewBytesRef("hello"));
@@ -494,7 +494,7 @@ public class TestDocValuesIndexing : LuceneTestCase
                 field = new BinaryDocValuesField("foo", NewBytesRef("bazz"));
             }
 
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(field);
             threads[i] = new AnonymousThreadWrapper(startingGun, w, doc, hitExc);
             threads[i].Start();
@@ -532,10 +532,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         }
 
         private readonly CountDownLatch startingGun;
-        private readonly Lucene.Index.IndexWriter w;
-        private readonly Lucene.Documents.Document doc;
+        private readonly IndexWriter w;
+        private readonly Document doc;
         private readonly AtomicBoolean hitExc;
-        public AnonymousThreadWrapper(CountDownLatch startingGun, Lucene.Index.IndexWriter w, Lucene.Documents.Document doc, AtomicBoolean hitExc)
+        public AnonymousThreadWrapper(CountDownLatch startingGun, IndexWriter w, Document doc, AtomicBoolean hitExc)
         {
             this.startingGun = startingGun;
             this.w = w;
@@ -547,23 +547,23 @@ public class TestDocValuesIndexing : LuceneTestCase
     // Adding documents via addIndexes
     public virtual void TestMixedTypesViaAddIndexes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", 0));
         w.AddDocument(doc);
         // Make 2nd index w/ inconsistent field
-        Lucene.Store.Directory dir2 = NewDirectory();
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        doc = new Lucene.Documents.Document();
+        Directory dir2 = NewDirectory();
+        IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        doc = new Document();
         doc.Add(new SortedDocValuesField("foo", NewBytesRef("hello")));
         w2.AddDocument(doc);
         w2.Dispose();
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            w.AddIndexes(new Lucene.Store.Directory[] { dir2 });
+            w.AddIndexes(new Directory[] { dir2 });
         }));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir2);
+        DirectoryReader r = DirectoryReader.Open(dir2);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TestUtil.AddIndexesSlowly(w, r);
@@ -576,13 +576,13 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestIllegalTypeChange()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         doc2.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -597,16 +597,16 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestIllegalTypeChangeAcrossSegments()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Dispose();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer2 = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        IndexWriter writer2 = new IndexWriter(dir, conf);
+        Document doc2 = new Document();
         doc2.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -618,17 +618,17 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestTypeChangeAfterCloseAndDeleteAll()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Dispose();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        writer = new Lucene.Index.IndexWriter(dir, conf);
+        writer = new IndexWriter(dir, conf);
         writer.DeleteAll();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
         writer.AddDocument(doc);
         writer.Dispose();
@@ -637,14 +637,14 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestTypeChangeAfterDeleteAll()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.DeleteAll();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
         writer.AddDocument(doc);
         writer.Dispose();
@@ -653,15 +653,15 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestTypeChangeAfterCommitAndDeleteAll()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Commit();
         writer.DeleteAll();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
         writer.AddDocument(doc);
         writer.Dispose();
@@ -670,17 +670,17 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestTypeChangeAfterOpenCreate()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Dispose();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
-        writer = new Lucene.Index.IndexWriter(dir, conf);
-        doc = new Lucene.Documents.Document();
+        writer = new IndexWriter(dir, conf);
+        doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
         writer.AddDocument(doc);
         writer.Dispose();
@@ -689,17 +689,17 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestTypeChangeViaAddIndexes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Dispose();
-        Lucene.Store.Directory dir2 = NewDirectory();
+        Directory dir2 = NewDirectory();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer2 = new Lucene.Index.IndexWriter(dir2, conf);
-        doc = new Lucene.Documents.Document();
+        IndexWriter writer2 = new IndexWriter(dir2, conf);
+        doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
         writer2.AddDocument(doc);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
@@ -713,20 +713,20 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestTypeChangeViaAddIndexesIR()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Dispose();
-        Lucene.Store.Directory dir2 = NewDirectory();
+        Directory dir2 = NewDirectory();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer2 = new Lucene.Index.IndexWriter(dir2, conf);
-        doc = new Lucene.Documents.Document();
+        IndexWriter writer2 = new IndexWriter(dir2, conf);
+        doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
         writer2.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        DirectoryReader reader = DirectoryReader.Open(dir);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             TestUtil.AddIndexesSlowly(writer2, reader);
@@ -739,18 +739,18 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestTypeChangeViaAddIndexes2()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Dispose();
-        Lucene.Store.Directory dir2 = NewDirectory();
+        Directory dir2 = NewDirectory();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer2 = new Lucene.Index.IndexWriter(dir2, conf);
+        IndexWriter writer2 = new IndexWriter(dir2, conf);
         writer2.AddIndexes(dir);
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         doc2.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -763,20 +763,20 @@ public class TestDocValuesIndexing : LuceneTestCase
 
     public virtual void TestTypeChangeViaAddIndexesIR2()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 0L));
         writer.AddDocument(doc);
         writer.Dispose();
-        Lucene.Store.Directory dir2 = NewDirectory();
+        Directory dir2 = NewDirectory();
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer2 = new Lucene.Index.IndexWriter(dir2, conf);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        IndexWriter writer2 = new IndexWriter(dir2, conf);
+        DirectoryReader reader = DirectoryReader.Open(dir);
         TestUtil.AddIndexesSlowly(writer2, reader);
         reader.Dispose();
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         doc2.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -792,15 +792,15 @@ public class TestDocValuesIndexing : LuceneTestCase
         // LUCENE-5192: FieldInfos.Builder neglected to update
         // globalFieldNumbers.docValuesType map if the field existed, resulting in
         // potentially adding the same field with different DV types.
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc = new Document();
         doc.Add(new StringField("f", "mock-value", Field.Store.NO));
         doc.Add(new NumericDocValuesField("f", 5));
         writer.AddDocument(doc);
         writer.Commit();
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         doc2.Add(new BinaryDocValuesField("f", NewBytesRef("mock")));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -813,20 +813,20 @@ public class TestDocValuesIndexing : LuceneTestCase
     // LUCENE-6049
     public virtual void TestExcIndexingDocBeforeDocValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         FieldType ft = new FieldType(StringField.TYPE_NOT_STORED);
         ft.SetDocValuesType(DocValuesType.SORTED);
         ft.Freeze();
-        Lucene.Documents.Field field = new AnonymousLuceneDocumentField("test", new BytesRef("value"), ft);
+        Field field = new AnonymousLuceneDocumentField("test", new BytesRef("value"), ft);
         doc.Add(field);
         ExpectThrows<Exception>(typeof(Exception), (() =>
         {
             w.AddDocument(doc);
         }));
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         w.Dispose();
         dir.Dispose();
     }
@@ -839,7 +839,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneDocumentField : Lucene.Documents.Field
+    private sealed class AnonymousLuceneDocumentField : Field
     {
         public AnonymousLuceneDocumentField(string name, BytesRef bytes, IndexableFieldType type) : base(name, bytes, type)
         {

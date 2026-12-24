@@ -23,7 +23,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         string vectorFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextKnnVectorsFormat.VECTOR_EXTENSION);
         try
         {
-            using (Lucene.Store.ChecksumIndexInput @in = readState.directory.OpenChecksumInput(metaFileName))
+            using (ChecksumIndexInput @in = readState.directory.OpenChecksumInput(metaFileName))
             {
                 int fieldNumber = ReadInt(@in, FIELD_NUMBER);
                 while (fieldNumber != -1)
@@ -248,7 +248,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
         // checksum is fixed-width encoded with 20 bytes, plus 1 byte for newline (the space is included
         // in SimpleTextUtil.CHECKSUM):
         long footerStartPos = dataIn.Length() - (SimpleTextUtil.CHECKSUM.length + 21);
-        Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
+        ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
         // when there's no actual vector data written (e.g. tested in
         // TestSimpleTextKnnVectorsFormat#testDeleteAllVectorDocs)
         // the first line in dataInput will be, checksum 00000000000000000000
@@ -266,7 +266,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                 // Make sure we landed at precisely the right location:
                 if (input.GetFilePointer() != footerStartPos)
                 {
-                    throw new Lucene.Index.CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.GetFilePointer() + " vs expected=" + footerStartPos, input);
+                    throw new CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.GetFilePointer() + " vs expected=" + footerStartPos, input);
                 }
 
                 SimpleTextUtil.CheckFooter(input);
@@ -422,7 +422,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                 throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
-                value[i] = float.Parse(floatStrings[i], System.Globalization.CultureInfo.InvariantCulture);
+                value[i] = float.Parse(floatStrings[i], CultureInfo.InvariantCulture);
             }
         }
 
@@ -531,7 +531,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                 throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " shorts");
             for (int i = 0; i < shortStrings.Length; i++)
             {
-                value[i] = short.Parse(shortStrings[i].Trim(), System.Globalization.CultureInfo.InvariantCulture);
+                value[i] = short.Parse(shortStrings[i].Trim(), CultureInfo.InvariantCulture);
             }
         }
 
@@ -655,7 +655,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                 throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
-                value[i] = (byte)(int)(float.Parse(floatStrings[i], System.Globalization.CultureInfo.InvariantCulture));
+                value[i] = (byte)(int)(float.Parse(floatStrings[i], CultureInfo.InvariantCulture));
             }
         }
 

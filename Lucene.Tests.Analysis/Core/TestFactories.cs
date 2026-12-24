@@ -5,7 +5,6 @@ using Lucene.Analysis.Th;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Core;
 
@@ -136,7 +135,7 @@ public class TestFactories : BaseTokenStreamTestCase
             {
                 ((ResourceLoaderAware)(factory)).Inform(new StringMockResourceLoader(""));
             }
-            catch (System.IO.IOException _)
+            catch (IOException _)
             {
             }
             catch (ArgumentException _)
@@ -188,7 +187,7 @@ public class TestFactories : BaseTokenStreamTestCase
             }
         }
 
-        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override TextReader InitReader(string fieldName, TextReader reader)
         {
             if (charFilter != null)
             {

@@ -10,7 +10,7 @@ public class STMergingBlockReader : STBlockReader
     {
     }
 
-    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef searchedTerm)
+    public override TermsEnum.SeekStatus SeekCeil(BytesRef searchedTerm)
     {
         throw new NotSupportedException();
     }

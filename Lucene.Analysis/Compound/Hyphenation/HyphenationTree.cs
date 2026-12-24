@@ -474,7 +474,7 @@ public class HyphenationTree : TernaryTree, PatternConsumer
         Insert(pattern, (char)(k));
     }
 
-    public override void PrintStats(System.IO.Stream @out)
+    public override void PrintStats(Stream @out)
     {
         @out.Println("Value space size = " + Convert.ToString(vspace.Length()));
         base.PrintStats(@out);

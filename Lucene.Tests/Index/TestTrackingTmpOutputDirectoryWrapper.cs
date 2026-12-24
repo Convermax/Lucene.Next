@@ -8,10 +8,10 @@ public class TestTrackingTmpOutputDirectoryWrapper : LuceneTestCase
 {
     public virtual void TestCopyFromTracksLogicalNameInTemporaryFiles()
     {
-        using (Lucene.Store.Directory source = NewDirectory())
-        using (Lucene.Store.Directory backing = NewDirectory())
+        using (Directory source = NewDirectory())
+        using (Directory backing = NewDirectory())
         {
-            using (Lucene.Store.IndexOutput @out = source.CreateOutput("src", IOContext.DEFAULT))
+            using (IndexOutput @out = source.CreateOutput("src", IOContext.DEFAULT))
             {
                 @out.WriteBytes(new byte[] { 1, 2, 3 }, 3);
             }
@@ -31,25 +31,25 @@ public class TestTrackingTmpOutputDirectoryWrapper : LuceneTestCase
 
     public virtual void TestCopyFromCleansUpOnFailure()
     {
-        using (Lucene.Store.Directory source = NewDirectory())
-        using (Lucene.Store.Directory backing = NewDirectory())
+        using (Directory source = NewDirectory())
+        using (Directory backing = NewDirectory())
         {
-            using (Lucene.Store.IndexOutput @out = source.CreateOutput("src", IOContext.DEFAULT))
+            using (IndexOutput @out = source.CreateOutput("src", IOContext.DEFAULT))
             {
                 @out.WriteBytes(new byte[] { 1, 2, 3 }, 3);
             }
             // Source whose reads always throw, so copyBytes fails after createOutput succeeds.
-            Lucene.Store.Directory failingSource = new AnonymousFilterDirectory(source);
+            Directory failingSource = new AnonymousFilterDirectory(source);
 
             TrackingTmpOutputDirectoryWrapper wrapper = new TrackingTmpOutputDirectoryWrapper(backing);
-            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), () => wrapper.CopyFrom(failingSource, "src", "dest", IOContext.DEFAULT));
+            ExpectThrows<IOException>(typeof(IOException), () => wrapper.CopyFrom(failingSource, "src", "dest", IOContext.DEFAULT));
 
             AssertFalse("dest must not remain in getTemporaryFiles() after failed copyFrom", wrapper.GetTemporaryFiles().ContainsKey("dest"));
             AssertEquals("temp file must be deleted from backing dir after failed copyFrom", ListUtils.Of<string>(), Arrays.Stream(backing.ListAll()).Filter(f => ExtrasFS.IsExtra(f) == false).ToList());
         }
     }
 
-    private sealed class AnonymousFilterDirectory(Lucene.Store.Directory source) : FilterDirectory(source)
+    private sealed class AnonymousFilterDirectory(Directory source) : FilterDirectory(source)
     {
         public override IndexInput OpenInput(string name, IOContext context)
         {
@@ -60,7 +60,7 @@ public class TestTrackingTmpOutputDirectoryWrapper : LuceneTestCase
         {
             public override void ReadBytes(byte[] b, int offset, int len)
             {
-                throw new System.IO.IOException("simulated read failure");
+                throw new IOException("simulated read failure");
             }
         }
     }

@@ -1351,7 +1351,7 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
     /// <summary>
     /// A {@link BitSet} that counts how many bits {@link #nextClearBit(int, int)} scans.
     /// </summary>
-    private class ScanCountingBitSet : Lucene.Util.BitSet
+    private class ScanCountingBitSet : BitSet
     {
         internal readonly FixedBitSet @in;
         internal long scannedBits;

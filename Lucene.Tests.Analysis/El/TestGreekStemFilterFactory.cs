@@ -6,7 +6,7 @@ public class TestGreekStemFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("άνθρωπος");
+        TextReader reader = new StringReader("άνθρωπος");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("GreekLowerCase").Create(stream);
         stream = TokenFilterFactory("GreekStem").Create(stream);

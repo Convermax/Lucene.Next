@@ -19,7 +19,7 @@ public interface DocValuesRangeSupport
     /// <param name = "maxValue">upper bound of the range (inclusive)</param>
     /// <param name = "bitSet">the bitset to fill</param>
     /// <param name = "offset">subtracted from each doc ID before setting the bit</param>
-    void RangeIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset);
+    void RangeIntoBitSet(LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset);
 
     /// <summary>
     /// Fills {@code bitSet} with docs in {@code [fromDoc, toDoc)} whose sorted numeric values contain
@@ -33,7 +33,7 @@ public interface DocValuesRangeSupport
     /// Otherwise, the behavior is undefined and implementations may throw exceptions.
     /// </summary>
     /// <param name = "cardinality">number of values per document (must be &gt; 0)</param>
-    void SortedNumericRangeIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, int cardinality, long minValue, long maxValue, FixedBitSet bitSet, int offset)
+    void SortedNumericRangeIntoBitSet(LongValues values, int fromDoc, int toDoc, int cardinality, long minValue, long maxValue, FixedBitSet bitSet, int offset)
     {
         for (int doc = fromDoc; doc < toDoc; doc++)
         {

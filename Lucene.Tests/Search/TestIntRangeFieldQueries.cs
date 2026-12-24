@@ -56,7 +56,7 @@ public class TestIntRangeFieldQueries : BaseRangeFieldQueryTestCase
         return new IntTestRange(min, max);
     }
 
-    protected override Lucene.Documents.IntRange NewRangeField(Range r)
+    protected override IntRange NewRangeField(Range r)
     {
         return new IntRange(FIELD_NAME, ((IntTestRange)(r)).min, ((IntTestRange)(r)).max);
     }
@@ -86,38 +86,38 @@ public class TestIntRangeFieldQueries : BaseRangeFieldQueryTestCase
     /// </summary>
     public virtual void TestBasics()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // intersects (within)
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         document.Add(new IntRange(FIELD_NAME, new int[] { -10, -10 }, new int[] { 9, 10 }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new IntRange(FIELD_NAME, new int[] { 10, -10 }, new int[] { 20, 10 }));
         writer.AddDocument(document);
         // intersects (contains / crosses)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new IntRange(FIELD_NAME, new int[] { -20, -20 }, new int[] { 30, 30 }));
         writer.AddDocument(document);
         // intersects (within)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new IntRange(FIELD_NAME, new int[] { -11, -11 }, new int[] { 1, 11 }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new IntRange(FIELD_NAME, new int[] { 12, 1 }, new int[] { 15, 29 }));
         writer.AddDocument(document);
         // disjoint
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new IntRange(FIELD_NAME, new int[] { -122, 1 }, new int[] { -115, 29 }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new IntRange(FIELD_NAME, new int[] { int.MinValue, 1 }, new int[] { -11, 29 }));
         writer.AddDocument(document);
         // equal (within, contains, intersects)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new IntRange(FIELD_NAME, new int[] { -11, -15 }, new int[] { 15, 20 }));
         writer.AddDocument(document);
         // search

@@ -13,10 +13,10 @@ public class TestCustomNorms : LuceneTestCase
     internal static readonly string EXCEPTION_TEST_FIELD = "normsTestExcp";
     public virtual void TestFloatNorms()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 2, IndexWriter.MAX_TERM_LENGTH));
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig config = NewIndexWriterConfig(analyzer);
         Similarity provider = new MySimProvider();
         config.SetSimilarity(provider);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
@@ -24,10 +24,10 @@ public class TestCustomNorms : LuceneTestCase
         int num = AtLeast(100);
         for (int i = 0; i < num; i++)
         {
-            Lucene.Documents.Document doc = docs.NextDoc();
+            Document doc = docs.NextDoc();
             int boost = TestUtil.NextInt(Random(), 1, 10);
             string value = IntStream.Range(0, boost).MapToObj(((_) => Convert.ToString(boost))).Collect(Collectors.Joining(" "));
-            Lucene.Documents.Field f = new TextField(FLOAT_TEST_FIELD, value, Field.Store.YES);
+            Field f = new TextField(FLOAT_TEST_FIELD, value, Field.Store.YES);
             doc.Add(f);
             writer.AddDocument(doc);
             doc.RemoveField(FLOAT_TEST_FIELD);
@@ -39,13 +39,13 @@ public class TestCustomNorms : LuceneTestCase
 
         writer.Commit();
         writer.Dispose();
-        Lucene.Index.DirectoryReader open = DirectoryReader.Open(dir);
+        DirectoryReader open = DirectoryReader.Open(dir);
         NumericDocValues norms = MultiDocValues.GetNormValues(open, FLOAT_TEST_FIELD);
         AssertNotNull(norms);
         StoredFields storedFields = open.StoredFields();
         for (int i = 0; i < open.MaxDoc(); i++)
         {
-            Lucene.Documents.Document document = storedFields.Document(i);
+            Document document = storedFields.Document(i);
             int expected = int.Parse(document[FLOAT_TEST_FIELD].Split(" ")[0]);
             AssertEquals(i, norms.NextDoc());
             AssertEquals(expected, norms.LongValue());
@@ -79,7 +79,7 @@ public class TestCustomNorms : LuceneTestCase
             return state.GetLength();
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }

@@ -46,11 +46,11 @@ public class TestNoDeletionPolicy : LuceneTestCase
 
     public virtual void TestAllCommitsRemain()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE));
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE));
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("c", "a" + i, Field.Store.YES));
             writer.AddDocument(doc);
             writer.Commit();

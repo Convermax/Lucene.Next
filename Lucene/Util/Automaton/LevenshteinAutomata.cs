@@ -19,7 +19,7 @@ public class LevenshteinAutomata
     internal readonly int[] rangeLower;
     internal readonly int[] rangeUpper;
     internal int numRanges = 0;
-    internal Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription[] descriptions;
+    internal LevenshteinAutomata.ParametricDescription[] descriptions;
     /// <summary>
     /// Create a new LevenshteinAutomata for some input String. Optionally count transpositions as a
     /// primitive edit.
@@ -77,7 +77,7 @@ public class LevenshteinAutomata
             numRanges++;
         }
 
-        descriptions = new Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription[]
+        descriptions = new LevenshteinAutomata.ParametricDescription[]
         {
             null,
             withTranspositions ? new Lev1TParametricDescription(word.Length) : new Lev1ParametricDescription(word.Length),
@@ -108,7 +108,7 @@ public class LevenshteinAutomata
     ///   <li>They are not minimal (some transitions could be combined).
     /// </ul>
     /// </summary>
-    public virtual Lucene.Util.Automaton.Automaton ToAutomaton(int n)
+    public virtual Automaton ToAutomaton(int n)
     {
         return ToAutomaton(n, "");
     }
@@ -125,7 +125,7 @@ public class LevenshteinAutomata
     ///   <li>They are not minimal (some transitions could be combined).
     /// </ul>
     /// </summary>
-    public virtual Lucene.Util.Automaton.Automaton ToAutomaton(int n, string prefix)
+    public virtual Automaton ToAutomaton(int n, string prefix)
     {
         if (Asserts.Enabled && !(prefix != null))
             throw new InvalidOperationException("prefix!=null");
@@ -137,12 +137,12 @@ public class LevenshteinAutomata
         if (n >= descriptions.Length)
             return null;
         int range = 2 * n + 1;
-        Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription description = descriptions[n];
+        LevenshteinAutomata.ParametricDescription description = descriptions[n];
         // the number of states is based on the length of the word and n
         int numStates = description.Size();
         int numTransitions = numStates * Math.Min(1 + 2 * n, alphabet.Length);
         int prefixStates = prefix != null ? prefix.CodePointCount(0, prefix.Length) : 0;
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton(numStates + prefixStates, numTransitions);
+        Automaton a = new Automaton(numStates + prefixStates, numTransitions);
         int lastState;
         if (prefix != null)
         {
@@ -206,7 +206,7 @@ public class LevenshteinAutomata
         }
 
         a.FinishState();
-        Lucene.Util.Automaton.Automaton automaton = Operations.RemoveDeadStates(a);
+        Automaton automaton = Operations.RemoveDeadStates(a);
         if (Asserts.Enabled && !(automaton.IsDeterministic()))
             throw new InvalidOperationException("automaton.IsDeterministic()");
         return automaton;

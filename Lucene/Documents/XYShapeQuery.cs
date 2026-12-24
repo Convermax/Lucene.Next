@@ -1,4 +1,5 @@
 using Lucene.Geo;
+using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Documents.ShapeField;
 using static Lucene.Geo.XYEncodingUtils;
@@ -10,7 +11,7 @@ internal sealed class XYShapeQuery : SpatialQuery
     /// <summary>
     /// Creates a query that matches all indexed shapes to the provided polygons
     /// </summary>
-    internal XYShapeQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params XYGeometry[] geometries) : base(field, queryRelation, geometries)
+    internal XYShapeQuery(string field, ShapeField.QueryRelation queryRelation, params XYGeometry[] geometries) : base(field, queryRelation, geometries)
     {
     }
 
@@ -26,7 +27,7 @@ internal sealed class XYShapeQuery : SpatialQuery
 
     private sealed class AnonymousSpatialVisitor : SpatialVisitor
     {
-        protected override Lucene.Index.PointValues.Relation Relate(byte[] minTriangle, byte[] maxTriangle)
+        protected override PointValues.Relation Relate(byte[] minTriangle, byte[] maxTriangle)
         {
             double minY = XYEncodingUtils.Decode(NumericUtils.SortableBytesToInt(minTriangle, 0));
             double minX = XYEncodingUtils.Decode(NumericUtils.SortableBytesToInt(minTriangle, ShapeField.BYTES));

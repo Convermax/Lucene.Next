@@ -14,13 +14,13 @@ public class Test2BFSTOffHeap : LuceneTestCase
         int[] ints = new int[7];
         IntsRef input = new IntsRef(ints, 0, ints.Length);
         int seed = Random().NextInt();
-        Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("2BFSTOffHeap"));
+        Directory dir = new MMapDirectory(CreateTempDir("2BFSTOffHeap"));
         // Build FST w/ NoOutputs and stop when nodeCount > 2.2B
         {
             JavaSystem.@out.Println("\nTEST: ~2.2B nodes; output=NO_OUTPUTS");
             Outputs<object> outputs = NoOutputs.GetSingleton();
             object NO_OUTPUT = outputs.GetNoOutput();
-            Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
+            IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
             FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();
             int count = 0;
             Random r = new Random(seed);
@@ -117,7 +117,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
         // size = 3GB
         {
             JavaSystem.@out.Println("\nTEST: 3 GB size; outputs=bytes");
-            Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
+            IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
             Outputs<BytesRef> outputs = ByteSequenceOutputs.GetSingleton();
             FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();
             byte[] outputBytes = new byte[20];
@@ -206,7 +206,7 @@ public class Test2BFSTOffHeap : LuceneTestCase
         // Build FST w/ PositiveIntOutputs and stop when FST
         // size = 3GB
         {
-            Lucene.Store.IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
+            IndexOutput indexOutput = dir.CreateOutput("fst", IOContext.DEFAULT);
             JavaSystem.@out.Println("\nTEST: 3 GB size; outputs=long");
             Outputs<Long> outputs = PositiveIntOutputs.GetSingleton();
             FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).DataOutput(indexOutput).Build();

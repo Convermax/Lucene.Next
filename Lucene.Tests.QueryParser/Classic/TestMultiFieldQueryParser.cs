@@ -34,7 +34,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
             "b",
             "t"
         };
-        Lucene.Search.BooleanClause.Occur[] occur = new[]
+        BooleanClause.Occur[] occur = new[]
         {
             Occur.SHOULD,
             Occur.SHOULD
@@ -344,9 +344,9 @@ public class TestMultiFieldQueryParser : LuceneTestCase
     public virtual void TestStopWordSearching()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory ramDir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(ramDir, NewIndexWriterConfig(analyzer));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory ramDir = NewDirectory();
+        IndexWriter iw = new IndexWriter(ramDir, NewIndexWriterConfig(analyzer));
+        Document doc = new Document();
         doc.Add(NewTextField("body", "blah the footest blah", Field.Store.NO));
         iw.AddDocument(doc);
         iw.Dispose();
@@ -371,14 +371,14 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         {
         }
 
-        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override TextReader InitReader(string fieldName, TextReader reader)
         {
             if ("f1".Equals(fieldName))
             {
                 // we don't use the reader, so close it:
                 IOUtils.CloseWhileHandlingException(reader);
                 // return empty reader, so MockTokenizer returns no tokens:
-                return new System.IO.StringReader("");
+                return new StringReader("");
             }
             else
             {

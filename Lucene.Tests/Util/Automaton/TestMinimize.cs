@@ -13,9 +13,9 @@ public class TestMinimize : LuceneTestCase
         int num = AtLeast(200);
         for (int i = 0; i < num; i++)
         {
-            Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
-            Lucene.Util.Automaton.Automaton la = Operations.Determinize(Operations.RemoveDeadStates(a), int.MaxValue);
-            Lucene.Util.Automaton.Automaton lb = MinimizationOperations.Minimize(a, int.MaxValue);
+            Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
+            Automaton la = Operations.Determinize(Operations.RemoveDeadStates(a), int.MaxValue);
+            Automaton lb = MinimizationOperations.Minimize(a, int.MaxValue);
             AssertTrue(AutomatonTestUtil.SameLanguage(la, lb));
         }
     }
@@ -29,9 +29,9 @@ public class TestMinimize : LuceneTestCase
         int num = AtLeast(200);
         for (int i = 0; i < num; i++)
         {
-            Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
+            Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
             a = AutomatonTestUtil.MinimizeSimple(a);
-            Lucene.Util.Automaton.Automaton b = MinimizationOperations.Minimize(a, int.MaxValue);
+            Automaton b = MinimizationOperations.Minimize(a, int.MaxValue);
             AssertTrue(AutomatonTestUtil.SameLanguage(a, b));
             AssertEquals(a.GetNumStates(), b.GetNumStates());
             int numStates = a.GetNumStates();
@@ -57,8 +57,8 @@ public class TestMinimize : LuceneTestCase
     [Nightly]
     public virtual void TestMinimizeHuge()
     {
-        Lucene.Util.Automaton.Automaton a = new RegExp("+-*(A|.....|BC)*]", RegExp.NONE).ToAutomaton();
-        Lucene.Util.Automaton.Automaton b = MinimizationOperations.Minimize(a, 1000000);
+        Automaton a = new RegExp("+-*(A|.....|BC)*]", RegExp.NONE).ToAutomaton();
+        Automaton b = MinimizationOperations.Minimize(a, 1000000);
         AssertTrue(b.IsDeterministic());
     }
 }

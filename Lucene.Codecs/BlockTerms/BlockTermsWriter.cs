@@ -14,7 +14,7 @@ public class BlockTermsWriter : FieldsConsumer
     /// Extension of terms file
     /// </summary>
     internal static readonly string TERMS_EXTENSION = "tib";
-    protected Lucene.Store.IndexOutput @out;
+    protected IndexOutput @out;
     internal readonly PostingsWriterBase postingsWriter;
     internal readonly FieldInfos fieldInfos;
     internal FieldInfo currentField;
@@ -64,7 +64,7 @@ public class BlockTermsWriter : FieldsConsumer
                 continue;
             }
 
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             TermsWriter termsWriter = AddField(fieldInfos.FieldInfo(field));
             while (true)
             {
@@ -166,7 +166,7 @@ public class BlockTermsWriter : FieldsConsumer
         }
 
         private readonly BytesRefBuilder lastPrevTerm = new BytesRefBuilder();
-        internal virtual void Write(BytesRef text, Lucene.Index.TermsEnum termsEnum, NormsProducer norms)
+        internal virtual void Write(BytesRef text, TermsEnum termsEnum, NormsProducer norms)
         {
             BlockTermState state = postingsWriter.WriteTerm(text, termsEnum, docsSeen, norms);
             if (state == null)

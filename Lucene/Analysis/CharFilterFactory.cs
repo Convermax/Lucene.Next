@@ -99,13 +99,13 @@ public abstract class CharFilterFactory : AbstractAnalysisFactory
     /// <summary>
     /// Wraps the given Reader with a CharFilter.
     /// </summary>
-    public abstract System.IO.TextReader Create(System.IO.TextReader input);
+    public abstract TextReader Create(TextReader input);
     /// <summary>
     /// Normalize the specified input Reader While the default implementation returns input unchanged,
     /// char filters that should be applied at normalization time can delegate to {@code create}
     /// method.
     /// </summary>
-    public virtual System.IO.TextReader Normalize(System.IO.TextReader input)
+    public virtual TextReader Normalize(TextReader input)
     {
         return input;
     }

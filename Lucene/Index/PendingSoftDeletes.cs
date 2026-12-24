@@ -86,7 +86,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
             throw new InvalidOperationException(GetDelCount() + " > " + info.info.MaxDoc());
     }
 
-    internal override bool WriteLiveDocs(Lucene.Store.Directory dir)
+    internal override bool WriteLiveDocs(Directory dir)
     {
         // we need to set this here to make sure our stats in SCI are up-to-date otherwise we might hit
         // an assertion
@@ -227,8 +227,8 @@ public sealed class PendingSoftDeletes : PendingDeletes
 
     private FieldInfos ReadFieldInfos()
     {
-        Lucene.Index.SegmentInfo segInfo = info.info;
-        Lucene.Store.Directory dir = segInfo.dir;
+        SegmentInfo segInfo = info.info;
+        Directory dir = segInfo.dir;
         if (info.HasFieldUpdates() == false)
         {
             // updates always outside of CFS

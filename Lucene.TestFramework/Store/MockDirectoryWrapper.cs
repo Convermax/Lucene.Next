@@ -25,7 +25,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     internal ConcurrentDictionary<string, Exception> openLocks = new ConcurrentDictionary<string, Exception>();
     internal volatile bool crashed;
     private ThrottledIndexOutput throttledOutput;
-    private Lucene.Tests.Store.MockDirectoryWrapper.Throttling throttling = LuceneTestCase.TEST_NIGHTLY ? Throttling.SOMETIMES : Throttling.NEVER;
+    private MockDirectoryWrapper.Throttling throttling = LuceneTestCase.TEST_NIGHTLY ? Throttling.SOMETIMES : Throttling.NEVER;
     // for testing
     internal bool alwaysCorrupt;
     internal readonly AtomicInt32 inputCloneCount = new AtomicInt32();
@@ -57,7 +57,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         }
     }
 
-    public MockDirectoryWrapper(Random random, Lucene.Store.Directory @delegate) : base(@delegate)
+    public MockDirectoryWrapper(Random random, Directory @delegate) : base(@delegate)
     {
         // must make a private random since our methods are
         // called from different threads; else test failures may
@@ -126,7 +126,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         NEVER
     }
 
-    public virtual void SetThrottling(Lucene.Tests.Store.MockDirectoryWrapper.Throttling throttling)
+    public virtual void SetThrottling(MockDirectoryWrapper.Throttling throttling)
     {
         this.throttling = throttling;
     }
@@ -149,7 +149,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             MaybeThrowDeterministicException();
             if (crashed)
             {
-                throw new System.IO.IOException("cannot sync after crash");
+                throw new IOException("cannot sync after crash");
             }
 
             // always pass thru fsync, directories rely on this.
@@ -172,7 +172,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             MaybeThrowDeterministicException();
             if (crashed)
             {
-                throw new System.IO.IOException("cannot rename after crash");
+                throw new IOException("cannot rename after crash");
             }
 
             if (openFiles.ContainsKey(source) && assertNoDeleteOpenFile)
@@ -218,7 +218,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             MaybeThrowDeterministicException();
             if (crashed)
             {
-                throw new System.IO.IOException("cannot sync metadata after crash");
+                throw new IOException("cannot sync metadata after crash");
             }
 
             @in.SyncMetaData();
@@ -268,7 +268,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                     {
                         infos = SegmentInfos.ReadCommit(this, fileName);
                     }
-                    catch (System.IO.IOException ioe)
+                    catch (IOException ioe)
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
@@ -351,7 +351,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         {
                             length = FileLength(name);
                         }
-                        catch (System.IO.IOException ioe)
+                        catch (IOException ioe)
                         {
                             throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
                         }
@@ -362,7 +362,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         long upto = 0;
                         try
                         {
-                            using (Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
+                            using (IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
                             {
                                 while (upto < length)
                                 {
@@ -372,7 +372,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                                 }
                             }
                         }
-                        catch (System.IO.IOException ioe)
+                        catch (IOException ioe)
                         {
                             throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
                         }
@@ -387,14 +387,14 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                             string tempFileName = null;
                             try
                             {
-                                using (Lucene.Store.IndexOutput tempOut = @in.CreateTempOutput("name", "mdw_corrupt", LuceneTestCase.NewIOContext(randomState)))
+                                using (IndexOutput tempOut = @in.CreateTempOutput("name", "mdw_corrupt", LuceneTestCase.NewIOContext(randomState)))
                                 using (IndexInput ii = @in.OpenInput(name, LuceneTestCase.NewIOContext(randomState)))
                                 {
                                     tempFileName = tempOut.GetName();
                                     tempOut.CopyBytes(ii, ii.Length() / 2);
                                 }
                             }
-                            catch (System.IO.IOException ioe)
+                            catch (IOException ioe)
                             {
                                 throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
                             }
@@ -403,13 +403,13 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                             DeleteFile(name);
                             try
                             {
-                                using (Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
+                                using (IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
                                 using (IndexInput ii = @in.OpenInput(tempFileName, LuceneTestCase.NewIOContext(randomState)))
                                 {
                                     @out.CopyBytes(ii, ii.Length());
                                 }
                             }
-                            catch (System.IO.IOException ioe)
+                            catch (IOException ioe)
                             {
                                 throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
                             }
@@ -427,7 +427,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                             string tempFileName = null;
                             try
                             {
-                                using (Lucene.Store.IndexOutput tempOut = @in.CreateTempOutput("name", "mdw_corrupt", LuceneTestCase.NewIOContext(randomState)))
+                                using (IndexOutput tempOut = @in.CreateTempOutput("name", "mdw_corrupt", LuceneTestCase.NewIOContext(randomState)))
                                 using (IndexInput ii = @in.OpenInput(name, LuceneTestCase.NewIOContext(randomState)))
                                 {
                                     tempFileName = tempOut.GetName();
@@ -459,7 +459,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                                     }
                                 }
                             }
-                            catch (System.IO.IOException ioe)
+                            catch (IOException ioe)
                             {
                                 throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
                             }
@@ -468,13 +468,13 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                             DeleteFile(name);
                             try
                             {
-                                using (Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
+                                using (IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
                                 using (IndexInput ii = @in.OpenInput(tempFileName, LuceneTestCase.NewIOContext(randomState)))
                                 {
                                     @out.CopyBytes(ii, ii.Length());
                                 }
                             }
-                            catch (System.IO.IOException ioe)
+                            catch (IOException ioe)
                             {
                                 throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
                             }
@@ -489,13 +489,13 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         DeleteFile(name);
                         try
                         {
-                            using (Lucene.Store.IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
+                            using (IndexOutput @out = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState)))
                             {
                                 // just fake access to prevent compiler warning
                                 @out.GetFilePointer();
                             }
                         }
-                        catch (System.IO.IOException ioe)
+                        catch (IOException ioe)
                         {
                             throw new Exception("hit unexpected IOException while trying to corrupt file " + name, ioe);
                         }
@@ -622,7 +622,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     {
         if (randomState.NextDouble() < randomIOExceptionRate)
         {
-            System.IO.IOException ioe = new System.IO.IOException("a random IOException" + (message == null ? "" : " (" + message + ")"));
+            IOException ioe = new IOException("a random IOException" + (message == null ? "" : " (" + message + ")"));
             if (LuceneTestCase.VERBOSE)
             {
                 JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": MockDirectoryWrapper: now throw random exception" + (message == null ? "" : " (" + message + ")"));
@@ -645,11 +645,11 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
             if (allowRandomFileNotFoundException == false || randomState.NextBoolean())
             {
-                throw new System.IO.IOException("a random IOException (" + name + ")");
+                throw new IOException("a random IOException (" + name + ")");
             }
             else
             {
-                throw randomState.NextBoolean() ? new FileNotFoundException("a random IOException (" + name + ")") : new System.IO.FileNotFoundException("a random IOException (" + name + ")");
+                throw randomState.NextBoolean() ? new FileNotFoundException("a random IOException (" + name + ")") : new FileNotFoundException("a random IOException (" + name + ")");
             }
         }
     }
@@ -673,7 +673,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             MaybeThrowDeterministicException();
             if (crashed)
             {
-                throw new System.IO.IOException("cannot delete after crash");
+                throw new IOException("cannot delete after crash");
             }
 
             if (openFiles.ContainsKey(name))
@@ -681,7 +681,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                 openFilesDeleted.Add(name);
                 if (assertNoDeleteOpenFile)
                 {
-                    throw FillOpenTrace(new System.IO.IOException("MockDirectoryWrapper: file \"" + name + "\" is still open: cannot delete"), name, true);
+                    throw FillOpenTrace(new IOException("MockDirectoryWrapper: file \"" + name + "\" is still open: cannot delete"), name, true);
                 }
             }
             else
@@ -742,7 +742,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         failOnCreateOutput = v;
     }
 
-    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
+    public override IndexOutput CreateOutput(string name, IOContext context)
     {
         lock (this)
         {
@@ -756,7 +756,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
             if (crashed)
             {
-                throw new System.IO.IOException("cannot createOutput after crash");
+                throw new IOException("cannot createOutput after crash");
             }
 
             Init();
@@ -773,15 +773,15 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
             unSyncedFiles.Add(name);
             createdFiles.Add(name);
             // System.out.println(Thread.currentThread().getName() + ": MDW: create " + name);
-            Lucene.Store.IndexOutput delegateOutput = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState, context));
-            Lucene.Store.IndexOutput io = new MockIndexOutputWrapper(this, delegateOutput, name);
+            IndexOutput delegateOutput = @in.CreateOutput(name, LuceneTestCase.NewIOContext(randomState, context));
+            IndexOutput io = new MockIndexOutputWrapper(this, delegateOutput, name);
             AddFileHandle(io, name, Handle.Output);
             openFilesForWrite.Add(name);
             return MaybeThrottle(name, io);
         }
     }
 
-    private Lucene.Store.IndexOutput MaybeThrottle(string name, Lucene.Store.IndexOutput output)
+    private IndexOutput MaybeThrottle(string name, IndexOutput output)
     {
         // throttling REALLY slows down tests, so don't do it very often for SOMETIMES.
         if (throttling == Throttling.ALWAYS || (throttling == Throttling.SOMETIMES && randomState.NextInt(200) == 0))
@@ -799,7 +799,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         }
     }
 
-    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
+    public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
     {
         lock (this)
         {
@@ -813,11 +813,11 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
             if (crashed)
             {
-                throw new System.IO.IOException("cannot createTempOutput after crash");
+                throw new IOException("cannot createTempOutput after crash");
             }
 
             Init();
-            Lucene.Store.IndexOutput delegateOutput = @in.CreateTempOutput(prefix, suffix, LuceneTestCase.NewIOContext(randomState, context));
+            IndexOutput delegateOutput = @in.CreateTempOutput(prefix, suffix, LuceneTestCase.NewIOContext(randomState, context));
             string name = delegateOutput.GetName();
             if (name.ToLowerCase(Locale.ROOT).EndsWith(".tmp", StringComparison.Ordinal) == false)
             {
@@ -826,7 +826,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
             unSyncedFiles.Add(name);
             createdFiles.Add(name);
-            Lucene.Store.IndexOutput io = new MockIndexOutputWrapper(this, delegateOutput, name);
+            IndexOutput io = new MockIndexOutputWrapper(this, delegateOutput, name);
             AddFileHandle(io, name, Handle.Output);
             openFilesForWrite.Add(name);
             return MaybeThrottle(name, io);
@@ -865,7 +865,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         failOnOpenInput = v;
     }
 
-    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, IOContext context)
     {
         lock (this)
         {
@@ -879,7 +879,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
 
             if (!LuceneTestCase.SlowFileExists(@in, name))
             {
-                throw randomState.NextBoolean() ? new FileNotFoundException(name + " in dir=" + @in) : new System.IO.FileNotFoundException(name + " in dir=" + @in);
+                throw randomState.NextBoolean() ? new FileNotFoundException(name + " in dir=" + @in) : new FileNotFoundException(name + " in dir=" + @in);
             }
 
             // cannot open a file for input if it's still open for output.
@@ -1024,12 +1024,12 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         // now look for unreferenced files: discount ones that we tried to delete but could not
                         HashSet<string> allFiles = new HashSet<string>(Arrays.AsList(ListAll()));
                         string[] startFiles = allFiles.ToArray();
-                        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
+                        IndexWriterConfig iwc = new IndexWriterConfig(null);
                         iwc.SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE);
                         // We must do this before opening writer otherwise writer will be angry if there are
                         // pending deletions:
                         TestUtil.DisableVirusChecker(@in);
-                        new Lucene.Index.IndexWriter(@in, iwc).Rollback();
+                        new IndexWriter(@in, iwc).Rollback();
                         string[] endFiles = @in.ListAll();
                         TreeSet<string> startSet = new TreeSet<string>(Arrays.AsList(startFiles));
                         TreeSet<string> endSet = new TreeSet<string>(Arrays.AsList(endFiles));
@@ -1073,12 +1073,12 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                             throw new Exception("unreferenced files: before delete:\n    " + Arrays.ToString(startFiles) + "\n  after delete:\n    " + Arrays.ToString(endFiles) + extras);
                         }
 
-                        Lucene.Index.DirectoryReader ir1 = DirectoryReader.Open(this);
+                        DirectoryReader ir1 = DirectoryReader.Open(this);
                         int numDocs1 = ir1.NumDocs();
                         ir1.Dispose();
                         // Don't commit on close, so that no merges will be scheduled.
-                        new Lucene.Index.IndexWriter(this, new Lucene.Index.IndexWriterConfig(null).SetCommitOnClose(false)).Dispose();
-                        Lucene.Index.DirectoryReader ir2 = DirectoryReader.Open(this);
+                        new IndexWriter(this, new IndexWriterConfig(null).SetCommitOnClose(false)).Dispose();
+                        DirectoryReader ir2 = DirectoryReader.Open(this);
                         int numDocs2 = ir2.NumDocs();
                         ir2.Dispose();
                         if (Asserts.Enabled && !(numDocs1 == numDocs2))
@@ -1125,7 +1125,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         }
     }
 
-    public virtual void RemoveIndexOutput(Lucene.Store.IndexOutput @out, string name)
+    public virtual void RemoveIndexOutput(IndexOutput @out, string name)
     {
         lock (this)
         {
@@ -1260,7 +1260,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     /// Use this when throwing fake {@code IOException}, e.g. from {@link
     /// MockDirectoryWrapper.Failure}.
     /// </summary>
-    public class FakeIOException : System.IO.IOException
+    public class FakeIOException : IOException
     {
     }
 
@@ -1279,12 +1279,12 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
     // Pin the FilterDirectory default impls below so subclasses can't accidentally override them;
     // copyFrom routes through createOutput, which is where disk-full simulation happens.
 
-    public override Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
+    public override ChecksumIndexInput OpenChecksumInput(string name)
     {
         return base.OpenChecksumInput(name);
     }
 
-    public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
+    public override void CopyFrom(Directory from, string src, string dest, IOContext context)
     {
         base.CopyFrom(from, src, dest, context);
     }

@@ -53,7 +53,7 @@ public abstract class AcceptDocs
         return new DocIdSetIteratorAcceptDocs(iteratorSupplier, liveDocs, maxDoc);
     }
 
-    private static Lucene.Util.BitSet CreateBitSet(DocIdSetIterator iterator, Bits liveDocs, int maxDoc)
+    private static BitSet CreateBitSet(DocIdSetIterator iterator, Bits liveDocs, int maxDoc)
     {
         if (liveDocs == null && iterator is BitSetIterator bitSetIterator)
         {
@@ -78,7 +78,7 @@ public abstract class AcceptDocs
             }
             else
             {
-                return Lucene.Util.BitSet.Of(AcceptDocs.GetFilteredDocIdSetIterator(iterator, liveDocs), maxDoc); // create a sparse bitset
+                return BitSet.Of(AcceptDocs.GetFilteredDocIdSetIterator(iterator, liveDocs), maxDoc); // create a sparse bitset
             }
         }
     }
@@ -99,7 +99,7 @@ public abstract class AcceptDocs
             }
 
             this.bits = bits;
-            if (bits is Lucene.Util.BitSet bitSet)
+            if (bits is BitSet bitSet)
             {
                 this.maxDoc = Objects.RequireNonNull(bitSet).Cardinality();
             }
@@ -116,7 +116,7 @@ public abstract class AcceptDocs
 
         public override DocIdSetIterator GetEnumerator()
         {
-            if (bits is Lucene.Util.BitSet bitSet)
+            if (bits is BitSet bitSet)
             {
                 return new BitSetIterator(bitSet, maxDoc);
             }
@@ -141,7 +141,7 @@ public abstract class AcceptDocs
         private readonly IOSupplier<DocIdSetIterator> iteratorSupplier;
         private readonly Bits liveDocs;
         private readonly int maxDoc;
-        private Lucene.Util.BitSet acceptBitSet;
+        private BitSet acceptBitSet;
         private int cardinality;
         internal DocIdSetIteratorAcceptDocs(IOSupplier<DocIdSetIterator> iteratorSupplier, Bits liveDocs, int maxDoc)
         {
@@ -203,9 +203,9 @@ public abstract class AcceptDocs
             return liveDocs[doc];
         }
 
-        private readonly Lucene.Search.DocIdSetIterator iterator;
+        private readonly DocIdSetIterator iterator;
         private readonly Bits liveDocs;
-        public AnonymousFilteredDocIdSetIterator(Lucene.Search.DocIdSetIterator iterator, Bits liveDocs) : base(iterator)
+        public AnonymousFilteredDocIdSetIterator(DocIdSetIterator iterator, Bits liveDocs) : base(iterator)
         {
             this.iterator = iterator;
             this.liveDocs = liveDocs;

@@ -3,7 +3,7 @@ using Lucene.Util;
 
 namespace Lucene.Tests.MockFile;
 
-public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ Unwrappable<System.IO.FileSystemInfo>
+public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ Unwrappable<FileSystemInfo>
 {
     /// <summary>
     /// The underlying {@code Path} instance.
@@ -19,7 +19,7 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
     /// </summary>
     /// <param name = "delegate">specified base path.</param>
     /// <param name = "fileSystem">parent fileSystem.</param>
-    public FilterPath(System.IO.FileSystemInfo @delegate, FilterFileSystem fileSystem)
+    public FilterPath(FileSystemInfo @delegate, FilterFileSystem fileSystem)
     {
         this.@delegate = @delegate;
         this.fileSystem = fileSystem;
@@ -29,12 +29,12 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
     /// Get the underlying wrapped path.
     /// </summary>
     /// <returns>wrapped path.</returns>
-    public virtual System.IO.FileSystemInfo GetDelegate()
+    public virtual FileSystemInfo GetDelegate()
     {
         return @delegate;
     }
 
-    public virtual System.IO.FileSystemInfo Unwrap()
+    public virtual FileSystemInfo Unwrap()
     {
         return @delegate;
     }
@@ -49,9 +49,9 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
         return @delegate.IsAbsolute();
     }
 
-    public override System.IO.FileSystemInfo GetRoot()
+    public override FileSystemInfo GetRoot()
     {
-        System.IO.FileSystemInfo root = @delegate.GetRoot();
+        FileSystemInfo root = @delegate.GetRoot();
         if (root == null)
         {
             return null;
@@ -60,9 +60,9 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
         return Wrap(root);
     }
 
-    public override System.IO.FileSystemInfo GetFileName()
+    public override FileSystemInfo GetFileName()
     {
-        System.IO.FileSystemInfo fileName = @delegate.GetFileName();
+        FileSystemInfo fileName = @delegate.GetFileName();
         if (fileName == null)
         {
             return null;
@@ -71,9 +71,9 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
         return Wrap(fileName);
     }
 
-    public override System.IO.FileSystemInfo GetParent()
+    public override FileSystemInfo GetParent()
     {
-        System.IO.FileSystemInfo parent = @delegate.GetParent();
+        FileSystemInfo parent = @delegate.GetParent();
         if (parent == null)
         {
             return null;
@@ -87,17 +87,17 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
         return @delegate.GetNameCount();
     }
 
-    public override System.IO.FileSystemInfo GetName(int index)
+    public override FileSystemInfo GetName(int index)
     {
         return Wrap(@delegate.GetName(index));
     }
 
-    public override System.IO.FileSystemInfo Subpath(int beginIndex, int endIndex)
+    public override FileSystemInfo Subpath(int beginIndex, int endIndex)
     {
         return Wrap(@delegate.Subpath(beginIndex, endIndex));
     }
 
-    public override bool StartsWith(System.IO.FileSystemInfo other)
+    public override bool StartsWith(FileSystemInfo other)
     {
         return @delegate.StartsWith(ToDelegate(other));
     }
@@ -107,7 +107,7 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
         return base.StartsWith(other);
     }
 
-    public override bool EndsWith(System.IO.FileSystemInfo other)
+    public override bool EndsWith(FileSystemInfo other)
     {
         return @delegate.EndsWith(ToDelegate(other));
     }
@@ -117,32 +117,32 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
         return base.EndsWith(other);
     }
 
-    public override System.IO.FileSystemInfo Normalize()
+    public override FileSystemInfo Normalize()
     {
         return Wrap(@delegate.Normalize());
     }
 
-    public override System.IO.FileSystemInfo Resolve(System.IO.FileSystemInfo other)
+    public override FileSystemInfo Resolve(FileSystemInfo other)
     {
         return Wrap(@delegate.Resolve(ToDelegate(other)));
     }
 
-    public override System.IO.FileSystemInfo Resolve(string other)
+    public override FileSystemInfo Resolve(string other)
     {
         return base.Resolve(other);
     }
 
-    public override System.IO.FileSystemInfo ResolveSibling(System.IO.FileSystemInfo other)
+    public override FileSystemInfo ResolveSibling(FileSystemInfo other)
     {
         return Wrap(@delegate.ResolveSibling(ToDelegate(other)));
     }
 
-    public override System.IO.FileSystemInfo ResolveSibling(string other)
+    public override FileSystemInfo ResolveSibling(string other)
     {
         return base.ResolveSibling(other);
     }
 
-    public override System.IO.FileSystemInfo Relativize(System.IO.FileSystemInfo other)
+    public override FileSystemInfo Relativize(FileSystemInfo other)
     {
         return Wrap(@delegate.Relativize(ToDelegate(other)));
     }
@@ -157,12 +157,12 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
         return @delegate.ToString();
     }
 
-    public override System.IO.FileSystemInfo ToAbsolutePath()
+    public override FileSystemInfo ToAbsolutePath()
     {
         return Wrap(@delegate.ToAbsolutePath());
     }
 
-    public override System.IO.FileSystemInfo ToRealPath(params LinkOption[] options)
+    public override FileSystemInfo ToRealPath(params LinkOption[] options)
     {
         return Wrap(@delegate.ToRealPath(options));
     }
@@ -184,20 +184,20 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
         return @delegate.Register(watcher, events);
     }
 
-    public override IEnumerator<System.IO.FileSystemInfo> GetEnumerator()
+    public override IEnumerator<FileSystemInfo> GetEnumerator()
     {
-        IEnumerator<System.IO.FileSystemInfo> iterator = @delegate.GetEnumerator();
+        IEnumerator<FileSystemInfo> iterator = @delegate.GetEnumerator();
         return new AnonymousIEnumerator(this, iterator);
     }
 
-    private sealed class AnonymousIEnumerator : JavaIteratorAdapter<System.IO.FileSystemInfo>, IEnumerator<System.IO.FileSystemInfo>
+    private sealed class AnonymousIEnumerator : JavaIteratorAdapter<FileSystemInfo>, IEnumerator<FileSystemInfo>
     {
         public override bool HasNext()
         {
             return iterator.HasNext();
         }
 
-        public override System.IO.FileSystemInfo Next()
+        public override FileSystemInfo Next()
         {
             return this.pclass.Wrap(iterator.Next());
         }
@@ -207,16 +207,16 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
         //    iterator.Remove();
         //}
 
-        private readonly IPeekableEnumerator<System.IO.FileSystemInfo> iterator;
+        private readonly IPeekableEnumerator<FileSystemInfo> iterator;
         private readonly FilterPath pclass;
-        public AnonymousIEnumerator(FilterPath pclass, IEnumerator<System.IO.FileSystemInfo> iterator)
+        public AnonymousIEnumerator(FilterPath pclass, IEnumerator<FileSystemInfo> iterator)
         {
             this.pclass = pclass;
             this.iterator = iterator.AsPeekable();
         }
     }
 
-    public override int CompareTo(System.IO.FileSystemInfo other)
+    public override int CompareTo(FileSystemInfo other)
     {
         return @delegate.CompareTo(ToDelegate(other));
     }
@@ -259,12 +259,12 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
     /// </summary>
     /// <param name = "path">specified path.</param>
     /// <returns>innermost Path instance</returns>
-    public static System.IO.FileSystemInfo Unwrap(System.IO.FileSystemInfo path)
+    public static FileSystemInfo Unwrap(FileSystemInfo path)
     {
         return Unwrappable<FileSystemInfo>.UnwrapAll(path);
     }
 
-    protected System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo other)
+    protected FileSystemInfo Wrap(FileSystemInfo other)
     {
         return fileSystem.parent.WrapPath(other);
     }
@@ -272,7 +272,7 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
     /// <summary>
     /// Override this to customize the unboxing of Path from various operations
     /// </summary>
-    protected virtual System.IO.FileSystemInfo ToDelegate(System.IO.FileSystemInfo path)
+    protected virtual FileSystemInfo ToDelegate(FileSystemInfo path)
     {
         if (path is FilterPath fp)
         {

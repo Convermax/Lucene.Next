@@ -251,7 +251,7 @@ public class SnapshotDeletionPolicy : IndexDeletionPolicy
             }
         }
 
-        public override Lucene.Store.Directory GetDirectory()
+        public override Directory GetDirectory()
         {
             return cp.GetDirectory();
         }

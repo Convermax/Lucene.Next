@@ -6,7 +6,7 @@ public class CharacterRunAutomaton : RunAutomaton
     /// Construct from a DFA
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
-    public CharacterRunAutomaton(Lucene.Util.Automaton.Automaton a) : base(a, Character.MaxCodePoint + 1)
+    public CharacterRunAutomaton(Automaton a) : base(a, Character.MaxCodePoint + 1)
     {
     }
 

@@ -125,7 +125,7 @@ public class TestTopDocsMerge : LuceneTestCase
     internal virtual void TestSort(bool useFrom)
     {
         IndexReader reader = null;
-        Lucene.Store.Directory dir = null;
+        Directory dir = null;
         int numDocs = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(100);
         string[] tokens = new string[]
         {
@@ -158,7 +158,7 @@ public class TestTopDocsMerge : LuceneTestCase
 
             for (int docIDX = 0; docIDX < numDocs; docIDX++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new SortedDocValuesField("string", new BytesRef(TestUtil.RandomRealisticUnicodeString(Random()))));
                 doc.Add(NewTextField("text", content[Random().NextInt(content.Length)], Field.Store.NO));
                 doc.Add(new FloatDocValuesField("float", Random().NextFloat()));

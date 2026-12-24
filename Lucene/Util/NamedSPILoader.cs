@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace Lucene.Util;
 
 public sealed class NamedSPILoader<S> : IEnumerable<S>
@@ -113,7 +115,7 @@ public sealed class NamedSPILoader<S> : IEnumerable<S>
         string GetName();
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

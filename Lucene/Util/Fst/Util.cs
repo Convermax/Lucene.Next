@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Globalization;
 using Lucene.Internal.Hppc;
 
@@ -447,7 +448,7 @@ public sealed class Util
             return topN.GetEnumerator();
         }
 
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+        IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();
         }

@@ -141,7 +141,7 @@ public class ComplexPhraseQueryParser : QueryParser
 
     protected override Query NewRangeQuery(string field, string part1, string part2, bool startInclusive, bool endInclusive)
     {
-        Lucene.Search.MultiTermQuery.RewriteMethod originalRewriteMethod = GetMultiTermRewriteMethod();
+        MultiTermQuery.RewriteMethod originalRewriteMethod = GetMultiTermRewriteMethod();
         try
         {
             if (isPass2ResolvingPhrases)

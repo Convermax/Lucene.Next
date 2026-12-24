@@ -192,12 +192,12 @@ public sealed class SpanNotQuery : SpanQuery
                 }
             }
 
-            private readonly Lucene.Queries.Spans.Spans includeSpans;
+            private readonly Spans includeSpans;
             private readonly SpanNotWeight pclass;
             private readonly Spans excludeSpans;
             private readonly TwoPhaseIterator excludeTwoPhase;
             private readonly DocIdSetIterator excludeApproximation;
-            public AnonymousFilterSpans(Lucene.Queries.Spans.Spans includeSpans, SpanNotWeight pclass, Spans excludeSpans, TwoPhaseIterator excludeTwoPhase, DocIdSetIterator excludeApproximation) : base(includeSpans)
+            public AnonymousFilterSpans(Spans includeSpans, SpanNotWeight pclass, Spans excludeSpans, TwoPhaseIterator excludeTwoPhase, DocIdSetIterator excludeApproximation) : base(includeSpans)
             {
                 this.includeSpans = includeSpans;
                 this.pclass = pclass;

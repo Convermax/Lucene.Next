@@ -315,7 +315,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
                 TermState state = supplier == null ? null : supplier();
                 if (state != null)
                 {
-                    Lucene.Index.TermsEnum termsEnum = context.Reader().Terms(this.pclass.fieldTerms[i].Field()).GetEnumerator();
+                    TermsEnum termsEnum = context.Reader().Terms(this.pclass.fieldTerms[i].Field()).GetEnumerator();
                     termsEnum.SeekExact(this.pclass.fieldTerms[i].Bytes(), state);
                     PostingsEnum postingsEnum = termsEnum.Postings(null, PostingsEnum.FREQS);
                     iterators.Add(postingsEnum);

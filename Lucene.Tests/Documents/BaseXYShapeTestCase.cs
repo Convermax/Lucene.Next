@@ -17,7 +17,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
     /// <summary>
     /// factory method to create a new bounding box query
     /// </summary>
-    protected override Query NewRectQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, double minX, double maxX, double minY, double maxY)
+    protected override Query NewRectQuery(string field, ShapeField.QueryRelation queryRelation, double minX, double maxX, double minY, double maxY)
     {
         return XYShape.NewBoxQuery(field, queryRelation, (float)(minX), (float)(maxX), (float)(minY), (float)(maxY));
     }
@@ -25,7 +25,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
     /// <summary>
     /// factory method to create a new line query
     /// </summary>
-    protected override Query NewLineQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params object[] lines)
+    protected override Query NewLineQuery(string field, ShapeField.QueryRelation queryRelation, params object[] lines)
     {
         return XYShape.NewLineQuery(field, queryRelation, Arrays.Stream(lines.Cast<XYLine>()).ToArray());
     }
@@ -33,17 +33,17 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
     /// <summary>
     /// factory method to create a new polygon query
     /// </summary>
-    protected override Query NewPolygonQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params object[] polygons)
+    protected override Query NewPolygonQuery(string field, ShapeField.QueryRelation queryRelation, params object[] polygons)
     {
         return XYShape.NewPolygonQuery(field, queryRelation, Arrays.Stream(polygons.Cast<XYPolygon>()).ToArray());
     }
 
-    protected override Query NewPointsQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params object[] points)
+    protected override Query NewPointsQuery(string field, ShapeField.QueryRelation queryRelation, params object[] points)
     {
         return XYShape.NewPointQuery(field, queryRelation, Arrays.Stream(points.Cast<float[]>()).ToArray());
     }
 
-    protected override Query NewDistanceQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, object circle)
+    protected override Query NewDistanceQuery(string field, ShapeField.QueryRelation queryRelation, object circle)
     {
         return XYShape.NewDistanceQuery(field, queryRelation, (XYCircle)(circle));
     }

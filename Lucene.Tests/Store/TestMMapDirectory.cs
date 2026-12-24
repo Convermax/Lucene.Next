@@ -5,7 +5,7 @@ namespace Lucene.Store;
 
 public class TestMMapDirectory : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
+    protected override Directory GetDirectory(FileSystemInfo path)
     {
         MMapDirectory m = new MMapDirectory(path);
         m.SetPreload(((_, _) => Random().NextBoolean()));
@@ -15,9 +15,9 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     public virtual void TestAceWithThreads()
     {
         int nInts = 8 * 1024 * 1024;
-        using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testAceWithThreads")))
+        using (Directory dir = GetDirectory(CreateTempDir("testAceWithThreads")))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 Random random = NonAssertingRandom(Random());
                 for (int i = 0; i < nInts; i++)
@@ -51,7 +51,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                     {
                         throw new Exception(nameof(System.Threading.ThreadInterruptedException), e);
                     }
-                    catch (System.IO.IOException e)
+                    catch (IOException e)
                     {
                         throw new Exception(nameof(IOException), e);
                     }
@@ -67,9 +67,9 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
     public virtual void TestNullParamsIndexInput()
     {
-        using (Lucene.Store.Directory mmapDir = GetDirectory(CreateTempDir("testNullParamsIndexInput")))
+        using (Directory mmapDir = GetDirectory(CreateTempDir("testNullParamsIndexInput")))
         {
-            using (Lucene.Store.IndexOutput @out = mmapDir.CreateOutput("bytes", NewIOContext(Random())))
+            using (IndexOutput @out = mmapDir.CreateOutput("bytes", NewIOContext(Random())))
             {
                 @out.AlignFilePointer(16);
             }
@@ -96,7 +96,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         Random().NextBytes(bytes);
         using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testWithRandom")))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
@@ -141,14 +141,14 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     }
 
     // trivially exercises MMapDirectory.ADVISE_BY_CONTEXT with different contexts
-    internal virtual void TestWithAdviseByContext(IList<Lucene.Store.IOContext> contexts)
+    internal virtual void TestWithAdviseByContext(IList<IOContext> contexts)
     {
         int size = 8 * 1024;
         byte[] bytes = new byte[size];
         Random().NextBytes(bytes);
         using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testWithAdviseByContext")))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
@@ -177,7 +177,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         int size = 1 << 17;
         using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testIsEfficientFor")))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 @out.WriteBytes(new byte[size], 0, size);
             }
@@ -206,7 +206,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 AssertTrue("too small to be advised", @in.Slice("small", 0, 1, sequential).IsEfficientFor(random));
             }
 
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("small", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("small", IOContext.DEFAULT))
             {
                 @out.WriteByte((byte)0);
             }
@@ -233,7 +233,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testPreload")))
         {
             dir.SetPreload(MMapDirectory.PRELOAD_HINT);
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT.WithHints(PreloadHint.INSTANCE)))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT.WithHints(PreloadHint.INSTANCE)))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
@@ -255,9 +255,9 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         int size = 16;
         byte[] bytes = new byte[size];
         Random().NextBytes(bytes);
-        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testConfined")))
+        using (Directory dir = new MMapDirectory(CreateTempDir("testConfined")))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
@@ -318,7 +318,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         {
             foreach (var name in names)
             {
-                using (Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+                using (IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
                 {
                     @out.WriteBytes(bytes, 0, bytes.Length);
                 }
@@ -345,8 +345,8 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     internal class IndicesOpenTask /*: Callable<JavaVoid>*/
     {
         internal readonly IList<string> names;
-        internal readonly Lucene.Store.Directory dir;
-        internal IndicesOpenTask(IList<string> names, Lucene.Store.Directory dir)
+        internal readonly Directory dir;
+        internal IndicesOpenTask(IList<string> names, Directory dir)
         {
             this.names = names;
             this.dir = dir;
@@ -382,7 +382,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
         {
             foreach (var name in names)
             {
-                using (Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+                using (IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
                 {
                     @out.WriteBytes(bytes, 0, bytes.Length);
                 }
@@ -413,7 +413,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
         using (var dir = new MMapDirectory(CreateTempDir("testArenasOldArenaCloseKeepsNewerArena")))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
@@ -514,9 +514,9 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     // a context.
     public virtual void TestSliceWithContextBoundsCheck()
     {
-        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testSliceWithContextBoundsCheck")))
+        using (Directory dir = new MMapDirectory(CreateTempDir("testSliceWithContextBoundsCheck")))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 @out.WriteBytes(new byte[64], 0, 64);
             }
@@ -567,7 +567,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     {
         using (MMapDirectory dir = new MMapDirectory(CreateTempDir("testClonesSampleAtDifferentOffsets")))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 @out.WriteBytes(new byte[64], 0, 64);
             }
@@ -605,9 +605,9 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     internal virtual void TestPrefetchWithSegments(int maxChunkSize)
     {
         byte[] bytes = new byte[(maxChunkSize * 2) + 1];
-        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("testPrefetchWithSegments"), maxChunkSize))
+        using (Directory dir = new MMapDirectory(CreateTempDir("testPrefetchWithSegments"), maxChunkSize))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }

@@ -15,7 +15,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
         internal long length;
     }
 
-    private readonly Lucene.Store.Directory directory;
+    private readonly Directory directory;
     private readonly string segmentName;
     private readonly string dataFileName;
     private readonly IDictionary<string, FileEntry> entries;
@@ -37,7 +37,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     /// </summary>
      // TODO: we should just pre-strip "entries" and append segment name up-front like simpletext?
     // this need not be a "general purpose" directory anymore (it only writes index files)
-    public Lucene90CompoundReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si)
+    public Lucene90CompoundReader(Directory directory, SegmentInfo si)
     {
         this.directory = directory;
         this.segmentName = si.name;
@@ -60,7 +60,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
             // would not detect it:
             if (handle.Length() != expectedLength)
             {
-                throw new Lucene.Index.CorruptIndexException("length should be " + expectedLength + " bytes, but is " + handle.Length() + " instead", handle);
+                throw new CorruptIndexException("length should be " + expectedLength + " bytes, but is " + handle.Length() + " instead", handle);
             }
         }
         catch (Exception t)
@@ -73,10 +73,10 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
     /// <summary>
     /// Helper method that reads CFS entries from an input stream
     /// </summary>
-    private IDictionary<string, FileEntry> ReadEntries(byte[] segmentID, Lucene.Store.Directory dir, string entriesFileName)
+    private IDictionary<string, FileEntry> ReadEntries(byte[] segmentID, Directory dir, string entriesFileName)
     {
         Dictionary<string, FileEntry> mapping = null;
-        using (Lucene.Store.ChecksumIndexInput entriesStream = dir.OpenChecksumInput(entriesFileName))
+        using (ChecksumIndexInput entriesStream = dir.OpenChecksumInput(entriesFileName))
         {
             Exception priorE = null;
             try
@@ -108,7 +108,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
             FileEntry previous = mapping.Put(id, fileEntry);
             if (previous != null)
             {
-                throw new Lucene.Index.CorruptIndexException("Duplicate cfs entry id=" + id + " in CFS ", entriesStream);
+                throw new CorruptIndexException("Duplicate cfs entry id=" + id + " in CFS ", entriesStream);
             }
 
             fileEntry.offset = entriesStream.ReadLong();
@@ -135,7 +135,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
         IOUtils.Dispose(toClose);
     }
 
-    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, IOContext context)
     {
         EnsureOpen();
         string id = IndexFileNames.StripSegmentName(name);

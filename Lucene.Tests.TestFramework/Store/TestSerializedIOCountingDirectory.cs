@@ -5,7 +5,7 @@ namespace Lucene.Tests.Store;
 
 public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
+    protected override Directory GetDirectory(FileSystemInfo path)
     {
         return new SerialIOCountingDirectory(NewDirectory());
     }
@@ -14,7 +14,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
     {
         using (SerialIOCountingDirectory dir = new SerialIOCountingDirectory(NewDirectory()))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 for (int i = 0; i < 10; ++i)
                 {
@@ -54,7 +54,7 @@ public class TestSerializedIOCountingDirectory : BaseDirectoryTestCase
     {
         using (SerialIOCountingDirectory dir = new SerialIOCountingDirectory(NewDirectory()))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 for (int i = 0; i < 10; ++i)
                 {

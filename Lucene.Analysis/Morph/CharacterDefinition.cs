@@ -10,11 +10,11 @@ public abstract class CharacterDefinition
     protected readonly byte[] characterCategoryMap = new byte[0x10000];
     private readonly bool[] invokeMap;
     private readonly bool[] groupMap;
-    protected CharacterDefinition(IOSupplier<System.IO.Stream> charDefResource, string charDefCodecHeader, int charDefCodecVersion, int classCount)
+    protected CharacterDefinition(IOSupplier<Stream> charDefResource, string charDefCodecHeader, int charDefCodecVersion, int classCount)
     {
-        using (System.IO.Stream @is = charDefResource())
+        using (Stream @is = charDefResource())
         {
-            Lucene.Store.DataInput @in = new InputStreamDataInput(@is);
+            DataInput @in = new InputStreamDataInput(@is);
             CodecUtil.CheckHeader(@in, charDefCodecHeader, charDefCodecVersion, charDefCodecVersion);
             @in.ReadBytes(characterCategoryMap, 0, characterCategoryMap.Length);
             this.invokeMap = new bool[classCount];

@@ -24,13 +24,13 @@ public class TestXYMultiPolygonShapeQueries : BaseXYShapeTestCase
         return polygons;
     }
 
-    protected override Lucene.Documents.Field[] CreateIndexableFields(string name, object o)
+    protected override Field[] CreateIndexableFields(string name, object o)
     {
         XYPolygon[] polygons = (XYPolygon[])(o);
-        IList<Lucene.Documents.Field> allFields = new List<Lucene.Documents.Field>();
+        IList<Field> allFields = new List<Field>();
         foreach (XYPolygon polygon in polygons)
         {
-            Lucene.Documents.Field[] fields = XYShape.CreateIndexableFields(name, polygon);
+            Field[] fields = XYShape.CreateIndexableFields(name, polygon);
             Collections.AddAll(allFields, fields);
         }
 
@@ -50,7 +50,7 @@ public class TestXYMultiPolygonShapeQueries : BaseXYShapeTestCase
             POLYGONVALIDATOR = new TestXYPolygonShapeQueries.PolygonValidator(encoder);
         }
 
-        public override Validator SetRelation(Lucene.Documents.ShapeField.QueryRelation relation)
+        public override Validator SetRelation(ShapeField.QueryRelation relation)
         {
             base.SetRelation(relation);
             POLYGONVALIDATOR.queryRelation = relation;

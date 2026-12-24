@@ -1,6 +1,5 @@
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
-using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Miscellaneous;
 
@@ -9,7 +8,7 @@ public class TestStemmerOverrideFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestKeywords()
     {
         // our stemdict stems dogs to 'cat'
-        System.IO.TextReader reader = new System.IO.StringReader("testing dogs");
+        TextReader reader = new StringReader("testing dogs");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("StemmerOverride", Version.LATEST, new StringMockResourceLoader("dogs\tcat"), "dictionary", "stemdict.txt").Create(stream);
         stream = TokenFilterFactory("PorterStem").Create(stream);
@@ -18,7 +17,7 @@ public class TestStemmerOverrideFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestKeywordsCaseInsensitive()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("testing DoGs");
+        TextReader reader = new StringReader("testing DoGs");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("StemmerOverride", Version.LATEST, new StringMockResourceLoader("dogs\tcat"), "dictionary", "stemdict.txt", "ignoreCase", "true").Create(stream);
         stream = TokenFilterFactory("PorterStem").Create(stream);

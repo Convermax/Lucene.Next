@@ -250,8 +250,8 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
 
         string smallDict = "1\n" + String.Join("\n", words.SubList(0, words.Count / 4));
         string largerDict = "1\n" + String.Join("\n", words);
-        Dictionary small = LoadDictionary(false, new System.IO.MemoryStream(new byte[0]), new System.IO.MemoryStream(smallDict.GetBytes(Encoding.UTF8)));
-        Dictionary larger = LoadDictionary(false, new System.IO.MemoryStream(new byte[0]), new System.IO.MemoryStream(largerDict.GetBytes(Encoding.UTF8)));
+        Dictionary small = LoadDictionary(false, new MemoryStream(new byte[0]), new MemoryStream(smallDict.GetBytes(Encoding.UTF8)));
+        Dictionary larger = LoadDictionary(false, new MemoryStream(new byte[0]), new MemoryStream(largerDict.GetBytes(Encoding.UTF8)));
         AssertFalse(new Hunspell(small).Spell(original));
         IList<string> smallSug = LoadNoTimeout(small).Suggest(original);
         IList<string> largerSug = LoadNoTimeout(larger).Suggest(original);

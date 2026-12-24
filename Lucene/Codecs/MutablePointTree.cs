@@ -1,8 +1,9 @@
+using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Codecs;
 
-public abstract class MutablePointTree : Lucene.Index.PointValues.PointTree
+public abstract class MutablePointTree : PointValues.PointTree
 {
     /// <summary>
     /// Sole constructor.
@@ -35,7 +36,7 @@ public abstract class MutablePointTree : Lucene.Index.PointValues.PointTree
     /// Restore values between i-th and j-th(excluding) in temporary storage into original storage.
     /// </summary>
     public abstract void Restore(int i, int j);
-    public Lucene.Index.PointValues.PointTree Clone()
+    public PointValues.PointTree Clone()
     {
         throw new NotSupportedException();
     }
@@ -65,14 +66,14 @@ public abstract class MutablePointTree : Lucene.Index.PointValues.PointTree
         throw new NotSupportedException();
     }
 
-    public virtual void VisitDocIDs(Lucene.Index.PointValues.IntersectVisitor visitor)
+    public virtual void VisitDocIDs(PointValues.IntersectVisitor visitor)
     {
         throw new NotSupportedException();
     }
 
     public abstract long Size();
-    public abstract void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor visitor);
-    object System.ICloneable.Clone()
+    public abstract void VisitDocValues(PointValues.IntersectVisitor visitor);
+    object ICloneable.Clone()
     {
         return Clone();
     }

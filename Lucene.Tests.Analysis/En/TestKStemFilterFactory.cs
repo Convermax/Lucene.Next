@@ -6,7 +6,7 @@ public class TestKStemFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("bricks");
+        TextReader reader = new StringReader("bricks");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("KStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "brick" });

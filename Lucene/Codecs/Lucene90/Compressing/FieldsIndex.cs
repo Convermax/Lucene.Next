@@ -30,7 +30,7 @@ internal abstract class FieldsIndex : ICloneable, IDisposable
     internal abstract void CheckIntegrity(MergePolicy.OneMerge merge);
     public abstract FieldsIndex Clone();
     public abstract void Dispose();
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }

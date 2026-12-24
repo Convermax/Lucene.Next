@@ -25,7 +25,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
     private InfoStream infoStream = InfoStream.GetDefault();
     private bool frozen;
 
-    public HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int beamWidth, OnHeapHnswGraph hnsw, Lucene.Util.BitSet initializedNodes) : this(taskExecutor, numWorker, scorerSupplier, beamWidth, hnsw, initializedNodes, null, ListUtils.Of<IOSupplier<HnswGraph>>(), new int[0][])
+    public HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int beamWidth, OnHeapHnswGraph hnsw, BitSet initializedNodes) : this(taskExecutor, numWorker, scorerSupplier, beamWidth, hnsw, initializedNodes, null, ListUtils.Of<IOSupplier<HnswGraph>>(), new int[0][])
     {
     }
 
@@ -34,7 +34,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
     /// nodes across the worker pool and rebalances it before inserting the remaining vectors.
     /// </summary>
     /// <param name = "prunedGraph">the deferred repair state, or null when the reused graph had no deletes</param>
-    internal HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int beamWidth, OnHeapHnswGraph hnsw, Lucene.Util.BitSet initializedNodes, InitializedHnswGraphBuilder.PrunedGraph prunedGraph) : this(taskExecutor, numWorker, scorerSupplier, beamWidth, hnsw, initializedNodes, prunedGraph, ListUtils.Of<IOSupplier<HnswGraph>>(), new int[0][])
+    internal HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int beamWidth, OnHeapHnswGraph hnsw, BitSet initializedNodes, InitializedHnswGraphBuilder.PrunedGraph prunedGraph) : this(taskExecutor, numWorker, scorerSupplier, beamWidth, hnsw, initializedNodes, prunedGraph, ListUtils.Of<IOSupplier<HnswGraph>>(), new int[0][])
     {
     }
 
@@ -52,7 +52,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
     /// every call, since every worker reads a graph through its own instance.</param>
     /// <param name = "ordMaps">for each of {@code graphs}, the mapping from its ordinals to ordinals of {@code
     /// hnsw}</param>
-    internal HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int beamWidth, OnHeapHnswGraph hnsw, Lucene.Util.BitSet initializedNodes, InitializedHnswGraphBuilder.PrunedGraph prunedGraph, IList<IOSupplier<HnswGraph>> graphs, int[][] ordMaps)
+    internal HnswConcurrentMergeBuilder(TaskExecutor taskExecutor, int numWorker, RandomVectorScorerSupplier scorerSupplier, int beamWidth, OnHeapHnswGraph hnsw, BitSet initializedNodes, InitializedHnswGraphBuilder.PrunedGraph prunedGraph, IList<IOSupplier<HnswGraph>> graphs, int[][] ordMaps)
     {
         if (graphs.Count != ordMaps.Length)
         {
@@ -421,7 +421,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         /// be added to the graph.
         /// </summary>
         private readonly AtomicInt32 workProgress;
-        private readonly Lucene.Util.BitSet initializedNodes;
+        private readonly BitSet initializedNodes;
         internal int batchSize = DEFAULT_BATCH_SIZE;
 
         /// <summary>
@@ -434,7 +434,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         /// </summary>
         internal HnswGraph joinedGraph;
 
-        internal ConcurrentMergeWorker(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, Lucene.Util.BitSet initializedNodes, AtomicInt32 workProgress) : base(scorerSupplier, beamWidth, seed, hnsw, hnswLock, new MergeSearcher(new NeighborQueue(beamWidth, true), hnswLock, new FixedBitSet(hnsw.MaxNodeId() + 1)))
+        internal ConcurrentMergeWorker(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, BitSet initializedNodes, AtomicInt32 workProgress) : base(scorerSupplier, beamWidth, seed, hnsw, hnswLock, new MergeSearcher(new NeighborQueue(beamWidth, true), hnswLock, new FixedBitSet(hnsw.MaxNodeId() + 1)))
         {
             this.workProgress = workProgress;
             this.initializedNodes = initializedNodes;
@@ -547,7 +547,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         private int[] nodeBuffer;
         private int upto;
         private int size;
-        internal MergeSearcher(NeighborQueue candidates, HnswLock hnswLock, Lucene.Util.BitSet visited) : base(candidates, visited)
+        internal MergeSearcher(NeighborQueue candidates, HnswLock hnswLock, BitSet visited) : base(candidates, visited)
         {
             this.hnswLock = hnswLock;
         }

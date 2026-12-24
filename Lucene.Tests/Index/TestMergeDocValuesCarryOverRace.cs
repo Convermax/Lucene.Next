@@ -16,13 +16,13 @@ public class TestMergeDocValuesCarryOverRace : LuceneTestCase
         CountDownLatch releasePacket = new CountDownLatch(1);
         AtomicReference<ThreadWrapper> pauseThread = new AtomicReference<ThreadWrapper>();
         MergeScheduler.MergeSource[] source = new MergeScheduler.MergeSource[1];
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()) /* With overlays enabled, updates resolved during a merge are carried over from the */  /* on-disk columns, the path this test exercises. */ .SetMaxDocValuesOverlays(16).SetMergeScheduler(new AnonymousMergeScheduler(source)).SetMergedSegmentWarmer(_ =>
+        IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()) /* With overlays enabled, updates resolved during a merge are carried over from the */  /* on-disk columns, the path this test exercises. */ .SetMaxDocValuesOverlays(16).SetMergeScheduler(new AnonymousMergeScheduler(source)).SetMergedSegmentWarmer(_ =>
         {
             mergeWarming.CountDown();
             Await(releaseMerge);
         }).SetInfoStream(new AnonymousInfoStream(pauseThread, packetApplied, releasePacket));
-        using (Lucene.Store.Directory dir = new ByteBuffersDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        using (Directory dir = new ByteBuffersDirectory())
+        using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             w.AddDocument(Doc("k0"));
             w.AddDocument(Doc("k1"));
@@ -94,9 +94,9 @@ public class TestMergeDocValuesCarryOverRace : LuceneTestCase
         }
     }
 
-    private static Lucene.Documents.Document Doc(string key)
+    private static Document Doc(string key)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("key", key, Field.Store.NO));
         doc.Add(new NumericDocValuesField("n", 0));
         return doc;

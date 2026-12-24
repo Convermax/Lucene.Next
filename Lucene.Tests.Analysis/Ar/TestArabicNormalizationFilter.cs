@@ -78,7 +78,7 @@ public class TestArabicNormalizationFilter : BaseTokenStreamTestCase
     private void Check(string input, string expected)
     {
         MockTokenizer tokenStream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        tokenStream.SetReader(new System.IO.StringReader(input));
+        tokenStream.SetReader(new StringReader(input));
         ArabicNormalizationFilter filter = new ArabicNormalizationFilter(tokenStream);
         AssertTokenStreamContents(filter, new string[] { expected });
     }

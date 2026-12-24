@@ -12,15 +12,15 @@ public class TestReadOnlyIndex : LuceneTestCase, IDisposable
 {
     private static readonly string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
     private static readonly string text = "This is the text to be indexed. " + longTerm;
-    private static System.IO.FileSystemInfo indexPath;
+    private static FileSystemInfo indexPath;
     public TestReadOnlyIndex()
     {
         indexPath = Files.CreateTempDirectory("readonlyindex").ToAbsolutePath();
         // borrows from TestDemo, but not important to keep in sync with demo
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewFSDirectory(indexPath);
+        Directory directory = NewFSDirectory(indexPath);
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, analyzer);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("fieldname", text, Field.Store.YES));
         iwriter.AddDocument(doc);
         iwriter.Dispose();
@@ -36,7 +36,7 @@ public class TestReadOnlyIndex : LuceneTestCase, IDisposable
 
     public virtual void DoTestReadOnlyIndex()
     {
-        Lucene.Store.Directory dir = FSDirectory.Open(indexPath);
+        Directory dir = FSDirectory.Open(indexPath);
         IndexReader ireader = DirectoryReader.Open(dir);
         IndexSearcher isearcher = NewSearcher(ireader);
         AssertEquals(1, isearcher.Count(new TermQuery(new Term("fieldname", longTerm))));
@@ -47,7 +47,7 @@ public class TestReadOnlyIndex : LuceneTestCase, IDisposable
         StoredFields storedFields = isearcher.StoredFields();
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
-            Lucene.Documents.Document hitDoc = storedFields.Document(hits.scoreDocs[i].doc);
+            Document hitDoc = storedFields.Document(hits.scoreDocs[i].doc);
             AssertEquals(text, hitDoc["fieldname"]);
         }
 

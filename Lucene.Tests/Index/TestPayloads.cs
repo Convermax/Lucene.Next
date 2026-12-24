@@ -30,10 +30,10 @@ public class TestPayloads : LuceneTestCase
     // payload bit in the FieldInfo
     public virtual void TestPayloadFieldBit()
     {
-        Lucene.Store.Directory ram = NewDirectory();
+        Directory ram = NewDirectory();
         PayloadAnalyzer analyzer = new PayloadAnalyzer();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer));
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer));
+        Document d = new Document();
         // this field won't have any payloads
         d.Add(NewTextField("f1", "This field has no payloads", Field.Store.NO));
         // this field will have payloads in all docs, however not for all term positions,
@@ -60,8 +60,8 @@ public class TestPayloads : LuceneTestCase
         // enabled payloads for that field
         // Clear payload state for each field
         analyzer = new PayloadAnalyzer();
-        writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE));
-        d = new Lucene.Documents.Document();
+        writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE));
+        d = new Document();
         d.Add(NewTextField("f1", "This field has no payloads", Field.Store.NO));
         d.Add(NewTextField("f2", "This field has payloads in all docs", Field.Store.NO));
         d.Add(NewTextField("f2", "This field has payloads in all docs", Field.Store.NO));
@@ -86,17 +86,17 @@ public class TestPayloads : LuceneTestCase
     // Tests if payloads are correctly stored and loaded.
     public virtual void TestPayloadsEncoding()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         PerformTest(dir);
         dir.Dispose();
     }
 
     // builds an index with payloads in the given Directory and performs
     // different tests to verify the payload encoding
-    private void PerformTest(Lucene.Store.Directory dir)
+    private void PerformTest(Directory dir)
     {
         PayloadAnalyzer analyzer = new PayloadAnalyzer();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE).SetMergePolicy(NewLogMergePolicy()));
         // should be in sync with value in TermInfosWriter
         int skipInterval = 16;
         int numTerms = 5;
@@ -114,7 +114,7 @@ public class TestPayloads : LuceneTestCase
         string content = sb.ToString();
         int payloadDataLength = numTerms * numDocs * 2 + numTerms * numDocs * (numDocs - 1) / 2;
         byte[] payloadData = GenerateRandomData(payloadDataLength);
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Document d = new Document();
         d.Add(NewTextField(fieldName, content, Field.Store.NO));
         // add the same document multiple times to have the same payload lengths for all
         // occurrences within two consecutive skip intervals
@@ -217,9 +217,9 @@ public class TestPayloads : LuceneTestCase
         reader.Dispose();
         // test long payload
         analyzer = new PayloadAnalyzer();
-        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE));
         string singleTerm = "lucene";
-        d = new Lucene.Documents.Document();
+        d = new Document();
         d.Add(NewTextField(fieldName, singleTerm, Field.Store.NO));
         // add a payload whose length is greater than the buffer size of BufferedIndexOutput
         payloadData = GenerateRandomData(2000);
@@ -403,8 +403,8 @@ public class TestPayloads : LuceneTestCase
         int numThreads = 5;
         int numDocs = AtLeast(50);
         ByteArrayPool pool = new ByteArrayPool(numThreads, 5);
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         string field = "test";
         ThreadWrapper[] ingesters = new ThreadWrapper[numThreads];
         for (int i = 0; i < numThreads; i++)
@@ -420,7 +420,7 @@ public class TestPayloads : LuceneTestCase
 
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
-        Lucene.Index.TermsEnum terms = MultiTerms.GetTerms(reader, field).GetEnumerator();
+        TermsEnum terms = MultiTerms.GetTerms(reader, field).GetEnumerator();
         PostingsEnum tp = null;
         while (terms.Next() != null)
         {
@@ -451,7 +451,7 @@ public class TestPayloads : LuceneTestCase
             {
                 for (int j = 0; j < numDocs; j++)
                 {
-                    Lucene.Documents.Document d = new Lucene.Documents.Document();
+                    Document d = new Document();
                     d.Add(new TextField(field, new PoolingPayloadTokenStream(pclass, pool)));
                     writer.AddDocument(d);
                 }
@@ -467,8 +467,8 @@ public class TestPayloads : LuceneTestCase
         private readonly int numDocs;
         private readonly string field;
         private readonly ByteArrayPool pool;
-        private readonly Lucene.Index.IndexWriter writer;
-        public AnonymousThreadWrapper(TestPayloads pclass, int numDocs, string field, ByteArrayPool pool, Lucene.Index.IndexWriter writer)
+        private readonly IndexWriter writer;
+        public AnonymousThreadWrapper(TestPayloads pclass, int numDocs, string field, ByteArrayPool pool, IndexWriter writer)
         {
             this.pclass = pclass;
             this.numDocs = numDocs;
@@ -556,14 +556,14 @@ public class TestPayloads : LuceneTestCase
 
     public virtual void TestAcrossFields()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, true));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new TextField("hasMaybepayload", "here we go", Field.Store.YES));
         writer.AddDocument(doc);
         writer.Dispose();
         writer = new RandomIndexWriter(Random(), dir, new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, true));
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new TextField("hasMaybepayload2", "here we go", Field.Store.YES));
         writer.AddDocument(doc);
         writer.AddDocument(doc);
@@ -577,14 +577,14 @@ public class TestPayloads : LuceneTestCase
     /// </summary>
     public virtual void TestMixupDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        ((Tokenizer)(ts)).SetReader(new System.IO.StringReader("here we go"));
-        Lucene.Documents.Field field = new Lucene.Documents.Field("field", ts, TextField.TYPE_NOT_STORED);
+        ((Tokenizer)(ts)).SetReader(new StringReader("here we go"));
+        Field field = new Field("field", ts, TextField.TYPE_NOT_STORED);
         doc.Add(field);
         writer.AddDocument(doc);
         Token withPayload = new Token("withPayload", 0, 11);
@@ -594,11 +594,11 @@ public class TestPayloads : LuceneTestCase
         field.SetTokenStream(ts);
         writer.AddDocument(doc);
         ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        ((Tokenizer)(ts)).SetReader(new System.IO.StringReader("another"));
+        ((Tokenizer)(ts)).SetReader(new StringReader("another"));
         field.SetTokenStream(ts);
         writer.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = writer.GetReader();
-        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(reader, "field").GetEnumerator();
+        DirectoryReader reader = writer.GetReader();
+        TermsEnum te = MultiTerms.GetTerms(reader, "field").GetEnumerator();
         AssertTrue(te.SeekExact(new BytesRef("withPayload")));
         PostingsEnum de = te.Postings(null, PostingsEnum.PAYLOADS);
         de.NextDoc();
@@ -614,26 +614,26 @@ public class TestPayloads : LuceneTestCase
     /// </summary>
     public virtual void TestMixupMultiValued()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        Lucene.Documents.Field field = new Lucene.Documents.Field("field", ts, TextField.TYPE_NOT_STORED);
-        ((Tokenizer)(ts)).SetReader(new System.IO.StringReader("here we go"));
+        Field field = new Field("field", ts, TextField.TYPE_NOT_STORED);
+        ((Tokenizer)(ts)).SetReader(new StringReader("here we go"));
         field.SetTokenStream(ts);
         doc.Add(field);
         Token withPayload = new Token("withPayload", 0, 11);
         withPayload.SetPayload(new BytesRef("test"));
         ts = new CannedTokenStream(withPayload);
         AssertTrue(ts.HasAttribute(typeof(PayloadAttribute)));
-        Lucene.Documents.Field field2 = new Lucene.Documents.Field("field", ts, TextField.TYPE_NOT_STORED);
+        Field field2 = new Field("field", ts, TextField.TYPE_NOT_STORED);
         doc.Add(field2);
         ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        ((Tokenizer)(ts)).SetReader(new System.IO.StringReader("nopayload"));
-        Lucene.Documents.Field field3 = new Lucene.Documents.Field("field", ts, TextField.TYPE_NOT_STORED);
+        ((Tokenizer)(ts)).SetReader(new StringReader("nopayload"));
+        Field field3 = new Field("field", ts, TextField.TYPE_NOT_STORED);
         doc.Add(field3);
         writer.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = writer.GetReader();
+        DirectoryReader reader = writer.GetReader();
         LeafReader sr = GetOnlyLeafReader(reader);
         PostingsEnum de = sr.Postings(new Term("field", "withPayload"), PostingsEnum.PAYLOADS);
         de.NextDoc();

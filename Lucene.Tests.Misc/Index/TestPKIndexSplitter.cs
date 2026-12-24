@@ -13,11 +13,11 @@ public class TestPKIndexSplitter : LuceneTestCase
     public virtual void TestSplit()
     {
         NumberFormat format = new DecimalFormat("000000000", DecimalFormatSymbols.GetInstance(Locale.ROOT));
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false), NoMergePolicy.INSTANCE).SetOpenMode(OpenMode.CREATE));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false), NoMergePolicy.INSTANCE).SetOpenMode(OpenMode.CREATE));
         for (int x = 0; x < 11; x++)
         {
-            Lucene.Documents.Document doc = CreateDocument(x, "1", 3, format);
+            Document doc = CreateDocument(x, "1", 3, format);
             w.AddDocument(doc);
             if (x % 3 == 0)
                 w.Commit();
@@ -25,7 +25,7 @@ public class TestPKIndexSplitter : LuceneTestCase
 
         for (int x = 11; x < 20; x++)
         {
-            Lucene.Documents.Document doc = CreateDocument(x, "2", 3, format);
+            Document doc = CreateDocument(x, "2", 3, format);
             w.AddDocument(doc);
             if (x % 3 == 0)
                 w.Commit();
@@ -35,7 +35,7 @@ public class TestPKIndexSplitter : LuceneTestCase
         Term midTerm = new Term("id", format.Format(11));
         CheckSplitting(dir, midTerm, 11, 9);
         // delete some documents
-        w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false), NoMergePolicy.INSTANCE).SetOpenMode(OpenMode.APPEND));
+        w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false), NoMergePolicy.INSTANCE).SetOpenMode(OpenMode.APPEND));
         w.DeleteDocuments(midTerm);
         w.DeleteDocuments(new Term("id", format.Format(2)));
         w.Dispose();
@@ -43,10 +43,10 @@ public class TestPKIndexSplitter : LuceneTestCase
         dir.Dispose();
     }
 
-    private void CheckSplitting(Lucene.Store.Directory dir, Term splitTerm, int leftCount, int rightCount)
+    private void CheckSplitting(Directory dir, Term splitTerm, int leftCount, int rightCount)
     {
-        Lucene.Store.Directory dir1 = NewDirectory();
-        Lucene.Store.Directory dir2 = NewDirectory();
+        Directory dir1 = NewDirectory();
+        Directory dir2 = NewDirectory();
         PKIndexSplitter splitter = new PKIndexSplitter(dir, dir1, dir2, splitTerm, NewIndexWriterConfig(new MockAnalyzer(Random())), NewIndexWriterConfig(new MockAnalyzer(Random())));
         splitter.Split();
         IndexReader ir1 = DirectoryReader.Open(dir1);
@@ -73,10 +73,10 @@ public class TestPKIndexSplitter : LuceneTestCase
         }
     }
 
-    private Lucene.Documents.Document CreateDocument(int n, string indexName, int numFields, NumberFormat format)
+    private Document CreateDocument(int n, string indexName, int numFields, NumberFormat format)
     {
         StringBuilder sb = new StringBuilder();
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         string id = format.Format(n);
         doc.Add(NewStringField("id", id, Field.Store.YES));
         doc.Add(NewStringField("indexname", indexName, Field.Store.YES));

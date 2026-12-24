@@ -1,9 +1,9 @@
 namespace Lucene.Store;
 
-public class OutputStreamDataOutput : Lucene.Store.DataOutput, IDisposable
+public class OutputStreamDataOutput : DataOutput, IDisposable
 {
-    private readonly System.IO.Stream os;
-    public OutputStreamDataOutput(System.IO.Stream os)
+    private readonly Stream os;
+    public OutputStreamDataOutput(Stream os)
     {
         this.os = os;
     }

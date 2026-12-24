@@ -15,13 +15,13 @@ public class TestDemo : LuceneTestCase
     {
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlong" + "termlongtermlongtermlongtermlongtermlongtermlongtermlongterm" + "longtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
-        System.IO.FileSystemInfo indexPath = Files.CreateTempDirectory("tempIndex");
-        using (Lucene.Store.Directory dir = FSDirectory.Open(indexPath))
+        FileSystemInfo indexPath = Files.CreateTempDirectory("tempIndex");
+        using (Directory dir = FSDirectory.Open(indexPath))
         {
             Analyzer analyzer = new StandardAnalyzer();
-            using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer)))
+            using (IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig(analyzer)))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewTextField("fieldname", text, Field.Store.YES));
                 iw.AddDocument(doc);
             }
@@ -38,7 +38,7 @@ public class TestDemo : LuceneTestCase
                 StoredFields storedFields = searcher.StoredFields();
                 for (int i = 0; i < hits.scoreDocs.Length; i++)
                 {
-                    Lucene.Documents.Document hitDoc = storedFields.Document(hits.scoreDocs[i].doc);
+                    Document hitDoc = storedFields.Document(hits.scoreDocs[i].doc);
                     AssertEquals(text, hitDoc["fieldname"]);
                 }
 

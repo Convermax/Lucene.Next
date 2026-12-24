@@ -19,7 +19,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     /// <summary>
     /// Creates a new {@link TermInSetQuery} from the given collection of terms.
     /// </summary>
-    public TermInSetQuery(Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod, string field, ICollection<BytesRef> terms) : base(field, rewriteMethod)
+    public TermInSetQuery(MultiTermQuery.RewriteMethod rewriteMethod, string field, ICollection<BytesRef> terms) : base(field, rewriteMethod)
     {
         this.field = field;
         this.termData = PackTerms(field, terms);
@@ -35,7 +35,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     /// <param name = "indexRewriteMethod">rewrite method used for indexed query.</param>
     /// <param name = "terms">collection of {@link BytesRef}. Note: passing {@link SortedSet} with default
     ///     comparator let to bypass terms sorting.</param>
-    public static IndexOrDocValuesQuery NewIndexOrDocValuesQuery(Lucene.Search.MultiTermQuery.RewriteMethod indexRewriteMethod, string field, ICollection<BytesRef> terms)
+    public static IndexOrDocValuesQuery NewIndexOrDocValuesQuery(MultiTermQuery.RewriteMethod indexRewriteMethod, string field, ICollection<BytesRef> terms)
     {
         PrefixCodedTerms packed = PackTerms(field, terms);
         Query indexQuery = new TermInSetQuery(indexRewriteMethod, field, packed);
@@ -47,7 +47,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     {
     }
 
-    private TermInSetQuery(Lucene.Search.MultiTermQuery.RewriteMethod rewrite, string field, PrefixCodedTerms termData) : base(field, rewrite)
+    private TermInSetQuery(MultiTermQuery.RewriteMethod rewrite, string field, PrefixCodedTerms termData) : base(field, rewrite)
     {
         this.field = field;
         this.termData = termData;
@@ -102,9 +102,9 @@ public class TermInSetQuery : MultiTermQuery, Accountable
             sortedTerms[j] = b;
         }
 
-        private readonly System.Collections.Generic.IComparer<Lucene.Util.BytesRef> cmp;
+        private readonly IComparer<BytesRef> cmp;
         private readonly BytesRef[] sortedTerms;
-        public AnonymousStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> cmp, BytesRef[] sortedTerms) : base(cmp)
+        public AnonymousStringSorter(IComparer<BytesRef> cmp, BytesRef[] sortedTerms) : base(cmp)
         {
             this.sortedTerms = sortedTerms;
         }
@@ -121,7 +121,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     /// <remarks>@lucene.experimental</remarks>
     public virtual BytesRefIterator GetBytesRefIterator()
     {
-        Lucene.Index.PrefixCodedTerms.TermIterator iterator = this.termData.GetEnumerator();
+        PrefixCodedTerms.TermIterator iterator = this.termData.GetEnumerator();
         return BytesRefIterator.Create(() => iterator.Next());
     }
 
@@ -149,14 +149,14 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     {
         try
         {
-            Lucene.Util.Automaton.Automaton a = Automata.MakeBinaryStringUnion(termData.GetEnumerator());
+            Automaton a = Automata.MakeBinaryStringUnion(termData.GetEnumerator());
             return new ByteRunAutomaton(a, true);
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             // Shouldn't happen since termData.iterator() provides an iterator implementation that
             // never throws:
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
     }
 
@@ -182,7 +182,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         StringBuilder builder = new StringBuilder();
         builder.Append(field);
         builder.Append(":(");
-        Lucene.Index.PrefixCodedTerms.TermIterator iterator = termData.GetEnumerator();
+        PrefixCodedTerms.TermIterator iterator = termData.GetEnumerator();
         bool first = true;
         for (BytesRef term = iterator.Next(); term != null; term = iterator.Next())
         {
@@ -209,7 +209,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
         return Collections.EmptyList<Accountable>();
     }
 
-    protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+    protected override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
     {
         return new SetEnum(this, terms.GetEnumerator());
     }
@@ -220,9 +220,9 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     /// </summary>
     private class SetEnum : FilteredTermsEnum
     {
-        private readonly Lucene.Index.PrefixCodedTerms.TermIterator iterator;
+        private readonly PrefixCodedTerms.TermIterator iterator;
         private BytesRef seekTerm;
-        internal SetEnum(TermInSetQuery pclass, Lucene.Index.TermsEnum termsEnum) : base(termsEnum)
+        internal SetEnum(TermInSetQuery pclass, TermsEnum termsEnum) : base(termsEnum)
         {
             this.pclass = pclass;
             iterator = this.pclass.termData.GetEnumerator();

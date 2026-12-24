@@ -16,7 +16,7 @@ public sealed class OfflinePointReader : PointReader
     // File name we are reading
     internal readonly string name;
     private readonly OfflinePointValue pointValue;
-    public OfflinePointReader(BKDConfig config, Lucene.Store.Directory tempDir, string tempFileName, long start, long length, byte[] reusableBuffer)
+    public OfflinePointReader(BKDConfig config, Directory tempDir, string tempFileName, long start, long length, byte[] reusableBuffer)
     {
         this.config = config;
         if ((start + length) * config.BytesPerDoc() + CodecUtil.FooterLength() > tempDir.FileLength(tempFileName))
@@ -88,7 +88,7 @@ public sealed class OfflinePointReader : PointReader
 
                 this.offset = 0;
             }
-            catch (System.IO.EndOfStreamException _)
+            catch (EndOfStreamException _)
             {
                 if (Asserts.Enabled && !(countLeft == -1))
                     throw new InvalidOperationException("countLeft==-1");
@@ -114,7 +114,7 @@ public sealed class OfflinePointReader : PointReader
     {
         try
         {
-            if (countLeft == 0 && @in is Lucene.Store.ChecksumIndexInput cii && @checked == false)
+            if (countLeft == 0 && @in is ChecksumIndexInput cii && @checked == false)
             {
                 // System.out.println("NOW CHECK: " + name);
                 @checked = true;

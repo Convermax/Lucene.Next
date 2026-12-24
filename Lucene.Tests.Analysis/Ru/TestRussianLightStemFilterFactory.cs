@@ -6,7 +6,7 @@ public class TestRussianLightStemFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("журналы");
+        TextReader reader = new StringReader("журналы");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("RussianLightStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "журнал" });

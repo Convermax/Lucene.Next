@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lucene.Index;
 using Lucene.Util.Mutable;
 
@@ -66,7 +67,7 @@ public abstract class DoubleDocValues : FunctionValues
         }
         else
         {
-            lower = double.Parse(lowerVal, System.Globalization.CultureInfo.InvariantCulture);
+            lower = double.Parse(lowerVal, CultureInfo.InvariantCulture);
         }
 
         if (upperVal == null)
@@ -75,7 +76,7 @@ public abstract class DoubleDocValues : FunctionValues
         }
         else
         {
-            upper = double.Parse(upperVal, System.Globalization.CultureInfo.InvariantCulture);
+            upper = double.Parse(upperVal, CultureInfo.InvariantCulture);
         }
 
         double l = lower;
@@ -108,12 +109,12 @@ public abstract class DoubleDocValues : FunctionValues
             return docVal >= l && docVal <= u;
         }
 
-        private readonly Lucene.Index.LeafReaderContext readerContext;
-        private readonly Lucene.Queries.Function.FunctionValues values;
+        private readonly LeafReaderContext readerContext;
+        private readonly FunctionValues values;
         private readonly DoubleDocValues pclass;
         private readonly double l;
         private readonly double u;
-        public AnonymousValueSourceScorer(Lucene.Index.LeafReaderContext readerContext, Lucene.Queries.Function.FunctionValues values, DoubleDocValues pclass, double l, double u) : base(readerContext, values)
+        public AnonymousValueSourceScorer(LeafReaderContext readerContext, FunctionValues values, DoubleDocValues pclass, double l, double u) : base(readerContext, values)
         {
             this.readerContext = readerContext;
             this.pclass = pclass;
@@ -132,12 +133,12 @@ public abstract class DoubleDocValues : FunctionValues
             return docVal >= l && docVal < u;
         }
 
-        private readonly Lucene.Index.LeafReaderContext readerContext;
-        private readonly Lucene.Queries.Function.FunctionValues values;
+        private readonly LeafReaderContext readerContext;
+        private readonly FunctionValues values;
         private readonly DoubleDocValues pclass;
         private readonly double l;
         private readonly double u;
-        public AnonymousValueSourceScorer1(Lucene.Index.LeafReaderContext readerContext, Lucene.Queries.Function.FunctionValues values, DoubleDocValues pclass, double l, double u) : base(readerContext, values)
+        public AnonymousValueSourceScorer1(LeafReaderContext readerContext, FunctionValues values, DoubleDocValues pclass, double l, double u) : base(readerContext, values)
         {
             this.readerContext = readerContext;
             this.pclass = pclass;
@@ -156,12 +157,12 @@ public abstract class DoubleDocValues : FunctionValues
             return docVal > l && docVal <= u;
         }
 
-        private readonly Lucene.Index.LeafReaderContext readerContext;
-        private readonly Lucene.Queries.Function.FunctionValues values;
+        private readonly LeafReaderContext readerContext;
+        private readonly FunctionValues values;
         private readonly DoubleDocValues pclass;
         private readonly double l;
         private readonly double u;
-        public AnonymousValueSourceScorer2(Lucene.Index.LeafReaderContext readerContext, Lucene.Queries.Function.FunctionValues values, DoubleDocValues pclass, double l, double u) : base(readerContext, values)
+        public AnonymousValueSourceScorer2(LeafReaderContext readerContext, FunctionValues values, DoubleDocValues pclass, double l, double u) : base(readerContext, values)
         {
             this.readerContext = readerContext;
             this.pclass = pclass;
@@ -180,12 +181,12 @@ public abstract class DoubleDocValues : FunctionValues
             return docVal > l && docVal < u;
         }
 
-        private readonly Lucene.Index.LeafReaderContext readerContext;
-        private readonly Lucene.Queries.Function.FunctionValues values;
+        private readonly LeafReaderContext readerContext;
+        private readonly FunctionValues values;
         private readonly DoubleDocValues pclass;
         private readonly double l;
         private readonly double u;
-        public AnonymousValueSourceScorer3(Lucene.Index.LeafReaderContext readerContext, Lucene.Queries.Function.FunctionValues values, DoubleDocValues pclass, double l, double u) : base(readerContext, values)
+        public AnonymousValueSourceScorer3(LeafReaderContext readerContext, FunctionValues values, DoubleDocValues pclass, double l, double u) : base(readerContext, values)
         {
             this.readerContext = readerContext;
             this.pclass = pclass;

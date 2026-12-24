@@ -13,14 +13,14 @@ public class TestPerSegmentDeletes : LuceneTestCase
     public virtual void TestDeletes1()
     {
         // IndexWriter.debug2 = System.out;
-        Lucene.Store.Directory dir = new MockDirectoryWrapper(new Random(Random().NextInt()), new ByteBuffersDirectory());
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = new MockDirectoryWrapper(new Random(Random().NextInt()), new ByteBuffersDirectory());
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         iwc.SetMaxBufferedDocs(5000);
         iwc.SetRAMBufferSizeMB(100);
         RangeMergePolicy fsmp = new RangeMergePolicy();
         iwc.SetMergePolicy(fsmp);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter writer = new IndexWriter(dir, iwc);
         for (int x = 0; x < 5; x++)
         {
             writer.AddDocument(DocHelper.CreateDocument(x, "1", 2)); // System.out.println("numRamDocs(" + x + ")" + writer.numRamDocs());
@@ -135,7 +135,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
     /// static boolean hasPendingDeletes(SegmentInfos infos) { for (SegmentInfo info : infos) { if
     /// (info.deletes.any()) { return true; } } return false; }
     /// </summary>
-    internal virtual void Part2(Lucene.Index.IndexWriter writer, RangeMergePolicy fsmp)
+    internal virtual void Part2(IndexWriter writer, RangeMergePolicy fsmp)
     {
         for (int x = 20; x < 25; x++)
         {
@@ -186,7 +186,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
 
     public virtual int[] ToDocsArray(Term term, Bits bits, IndexReader reader)
     {
-        Lucene.Index.TermsEnum ctermsEnum = MultiTerms.GetTerms(reader, term.field).GetEnumerator();
+        TermsEnum ctermsEnum = MultiTerms.GetTerms(reader, term.field).GetEnumerator();
         if (ctermsEnum.SeekExact(new BytesRef(term.Text())))
         {
             PostingsEnum postingsEnum = TestUtil.Docs(Random(), ctermsEnum, null, PostingsEnum.NONE);
@@ -219,12 +219,12 @@ public class TestPerSegmentDeletes : LuceneTestCase
         {
         }
 
-        public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
         {
-            Lucene.Index.MergePolicy.MergeSpecification ms = new Lucene.Index.MergePolicy.MergeSpecification();
+            MergePolicy.MergeSpecification ms = new MergePolicy.MergeSpecification();
             if (doMerge)
             {
-                Lucene.Index.MergePolicy.OneMerge om = new Lucene.Index.MergePolicy.OneMerge(segmentInfos.AsList().SubList(start, start + length));
+                MergePolicy.OneMerge om = new MergePolicy.OneMerge(segmentInfos.AsList().SubList(start, start + length));
                 ms.Add(om);
                 doMerge = false;
                 return ms;
@@ -233,12 +233,12 @@ public class TestPerSegmentDeletes : LuceneTestCase
             return null;
         }
 
-        public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
         {
             return null;
         }
 
-        public override Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+        public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
         {
             return null;
         }

@@ -496,7 +496,7 @@ public class TestMatchesIterator : MatchesTestBase
             return new AnonymousLuceneIndexFilterLeafReaderFilterTerms(terms, this);
         }
 
-        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
+        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : FilterLeafReader.FilterTermsEnum
         {
             public override bool SeekExact(BytesRef text)
             {
@@ -504,15 +504,15 @@ public class TestMatchesIterator : MatchesTestBase
                 return base.SeekExact(text);
             }
 
-            private readonly Lucene.Index.TermsEnum @in;
+            private readonly TermsEnum @in;
             private readonly SeekCountingLeafReader pclass;
-            public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(Lucene.Index.TermsEnum @in, SeekCountingLeafReader pclass) : base(@in)
+            public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(TermsEnum @in, SeekCountingLeafReader pclass) : base(@in)
             {
                 this.pclass = pclass;
             }
         }
 
-        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : Lucene.Index.FilterLeafReader.FilterTerms
+        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : FilterLeafReader.FilterTerms
         {
             private readonly SeekCountingLeafReader pclass;
             public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms @in, SeekCountingLeafReader pclass) : base(@in)
@@ -520,7 +520,7 @@ public class TestMatchesIterator : MatchesTestBase
                 this.pclass = pclass;
             }
 
-            public override Lucene.Index.TermsEnum GetEnumerator()
+            public override TermsEnum GetEnumerator()
             {
                 return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(base.GetEnumerator(), pclass);
             }

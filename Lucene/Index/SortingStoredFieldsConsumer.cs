@@ -16,7 +16,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
         {
         }
 
-        public override void Compress(ByteBuffersDataInput buffersInput, Lucene.Store.DataOutput @out)
+        public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
             @out.CopyBytes(buffersInput, buffersInput.Length());
         }
@@ -24,7 +24,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
 
     private sealed class AnonymousDecompressor : Decompressor
     {
-        public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
+        public override void Decompress(DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
             bytes.bytes = ArrayUtil.GrowNoCopy(bytes.bytes, length);
             @in.SkipBytes(offset);
@@ -59,7 +59,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
     /// time when segments do not contain any stored fields.
     /// </summary>
     private bool hasStoredFields;
-    internal SortingStoredFieldsConsumer(Codec codec, Lucene.Store.Directory directory, Lucene.Index.SegmentInfo info) : base(codec, directory, info)
+    internal SortingStoredFieldsConsumer(Codec codec, Directory directory, SegmentInfo info) : base(codec, directory, info)
     {
     }
 
@@ -78,7 +78,7 @@ internal sealed class SortingStoredFieldsConsumer : StoredFieldsConsumer
         hasStoredFields = true;
     }
 
-    internal override void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap)
+    internal override void Flush(SegmentWriteState state, Sorter.DocMap sortMap)
     {
         base.Flush(state, sortMap);
         StoredFieldsReader reader = TEMP_STORED_FIELDS_FORMAT.FieldsReader(tmpDirectory, state.segmentInfo, state.fieldInfos, IOContext.READONCE_SINGLETHREAD.OverrideHints(DataAccessHint.RANDOM));

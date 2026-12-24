@@ -1,5 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Index;
+using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Tests.Codecs.Cranky;
@@ -14,16 +15,16 @@ internal class CrankyTermVectorsFormat : TermVectorsFormat
         this.random = random;
     }
 
-    public override TermVectorsReader VectorsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, FieldInfos fieldInfos, Lucene.Store.IOContext context)
+    public override TermVectorsReader VectorsReader(Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, IOContext context)
     {
         return @delegate.VectorsReader(directory, segmentInfo, fieldInfos, context);
     }
 
-    public override TermVectorsWriter VectorsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, Lucene.Store.IOContext context)
+    public override TermVectorsWriter VectorsWriter(Directory directory, SegmentInfo segmentInfo, IOContext context)
     {
         if (random.NextInt(100) == 0)
         {
-            throw new System.IO.IOException("Fake IOException from TermVectorsFormat.vectorsWriter()");
+            throw new IOException("Fake IOException from TermVectorsFormat.vectorsWriter()");
         }
 
         return new CrankyTermVectorsWriter(@delegate.VectorsWriter(directory, segmentInfo, context), random);
@@ -43,7 +44,7 @@ internal class CrankyTermVectorsFormat : TermVectorsFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from TermVectorsWriter.merge()");
+                throw new IOException("Fake IOException from TermVectorsWriter.merge()");
             }
 
             return base.Merge(mergeState);
@@ -53,7 +54,7 @@ internal class CrankyTermVectorsFormat : TermVectorsFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from TermVectorsWriter.finish()");
+                throw new IOException("Fake IOException from TermVectorsWriter.finish()");
             }
 
             @delegate.Finish(numDocs);
@@ -64,7 +65,7 @@ internal class CrankyTermVectorsFormat : TermVectorsFormat
             @delegate.Dispose();
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from TermVectorsWriter.close()");
+                throw new IOException("Fake IOException from TermVectorsWriter.close()");
             }
         }
 
@@ -72,7 +73,7 @@ internal class CrankyTermVectorsFormat : TermVectorsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from TermVectorsWriter.startDocument()");
+                throw new IOException("Fake IOException from TermVectorsWriter.startDocument()");
             }
 
             @delegate.StartDocument(numVectorFields);
@@ -82,7 +83,7 @@ internal class CrankyTermVectorsFormat : TermVectorsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from TermVectorsWriter.finishDocument()");
+                throw new IOException("Fake IOException from TermVectorsWriter.finishDocument()");
             }
 
             @delegate.FinishDocument();
@@ -92,7 +93,7 @@ internal class CrankyTermVectorsFormat : TermVectorsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from TermVectorsWriter.startField()");
+                throw new IOException("Fake IOException from TermVectorsWriter.startField()");
             }
 
             @delegate.StartField(info, numTerms, positions, offsets, payloads);
@@ -102,7 +103,7 @@ internal class CrankyTermVectorsFormat : TermVectorsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from TermVectorsWriter.finishField()");
+                throw new IOException("Fake IOException from TermVectorsWriter.finishField()");
             }
 
             @delegate.FinishField();
@@ -112,7 +113,7 @@ internal class CrankyTermVectorsFormat : TermVectorsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from TermVectorsWriter.startTerm()");
+                throw new IOException("Fake IOException from TermVectorsWriter.startTerm()");
             }
 
             @delegate.StartTerm(term, freq);
@@ -122,7 +123,7 @@ internal class CrankyTermVectorsFormat : TermVectorsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from TermVectorsWriter.finishTerm()");
+                throw new IOException("Fake IOException from TermVectorsWriter.finishTerm()");
             }
 
             @delegate.FinishTerm();
@@ -132,17 +133,17 @@ internal class CrankyTermVectorsFormat : TermVectorsFormat
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from TermVectorsWriter.addPosition()");
+                throw new IOException("Fake IOException from TermVectorsWriter.addPosition()");
             }
 
             @delegate.AddPosition(position, startOffset, endOffset, payload);
         }
 
-        public override void AddProx(int numProx, Lucene.Store.DataInput positions, Lucene.Store.DataInput offsets)
+        public override void AddProx(int numProx, DataInput positions, DataInput offsets)
         {
             if (random.NextInt(10000) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from TermVectorsWriter.addProx()");
+                throw new IOException("Fake IOException from TermVectorsWriter.addProx()");
             }
 
             base.AddProx(numProx, positions, offsets);

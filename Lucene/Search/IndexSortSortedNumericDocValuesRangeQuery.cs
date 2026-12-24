@@ -173,12 +173,12 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return fallbackWeight.Count(context);
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly float boost;
         private readonly IndexSortSortedNumericDocValuesRangeQuery pclass;
         private readonly ScoreMode scoreMode;
         private readonly Weight fallbackWeight;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, IndexSortSortedNumericDocValuesRangeQuery pclass, ScoreMode scoreMode, Weight fallbackWeight) : base(query, boost)
+        public AnonymousConstantScoreWeight(Query query, float boost, IndexSortSortedNumericDocValuesRangeQuery pclass, ScoreMode scoreMode, Weight fallbackWeight) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;
@@ -200,7 +200,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// {@code allowEqual}) {@code value}, and return the next greater value on this block. Upon
     /// returning, the {@code pointTree} must be on the leaf node where the value was found.
     /// </summary>
-    private static ValueAndDoc FindNextValue(Lucene.Index.PointValues.PointTree pointTree, byte[] value, bool allowEqual, Lucene.Util.ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
+    private static ValueAndDoc FindNextValue(PointValues.PointTree pointTree, byte[] value, bool allowEqual, ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
     {
         int cmp = comparator(pointTree.GetMaxPackedValue(), 0, value, 0);
         if (cmp < 0 || (cmp == 0 && allowEqual == false))
@@ -238,7 +238,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         return null;
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         private ValueAndDoc vd;
         private ByteArrayComparator comparator;
@@ -287,7 +287,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             throw new NotSupportedException();
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -298,7 +298,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// its first doc ID or last doc ID depending on {@code lastDoc}. This method returns -1 if there
     /// is no greater value in the dataset.
     /// </summary>
-    private static int NextDoc(Lucene.Index.PointValues.PointTree pointTree, byte[] value, bool allowEqual, Lucene.Util.ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
+    private static int NextDoc(PointValues.PointTree pointTree, byte[] value, bool allowEqual, ArrayUtil.ByteArrayComparator comparator, bool lastDoc)
     {
         ValueAndDoc vd = FindNextValue(pointTree, value, allowEqual, comparator, lastDoc);
         if (vd == null)
@@ -329,13 +329,13 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     /// greater than the current leaf node that the provided {@link PointTree} is positioned on. This
     /// returns -1 if no other leaf node contains the provided {@code value}.
     /// </summary>
-    private static int LastDoc(Lucene.Index.PointValues.PointTree pointTree, byte[] value, Lucene.Util.ArrayUtil.ByteArrayComparator comparator)
+    private static int LastDoc(PointValues.PointTree pointTree, byte[] value, ArrayUtil.ByteArrayComparator comparator)
     {
         // Create a stack of nodes that may contain value that we'll use to search for the last leaf
         // node that contains `value`.
         // While the logic looks a bit complicated due to the fact that the PointTree API doesn't allow
         // moving back to previous siblings, this effectively performs a binary search.
-        Deque<Lucene.Index.PointValues.PointTree> stack = new Deque<PointTree>();
+        Deque<PointValues.PointTree> stack = new Deque<PointTree>();
         while (true)
         {
             // Move to the next node
@@ -361,7 +361,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
         while (stack.IsEmpty() == false)
         {
-            Lucene.Index.PointValues.PointTree next = stack.Pop();
+            PointValues.PointTree next = stack.Pop();
             if (next.MoveToChild() == false)
             {
                 int[] lastDoc = new[]
@@ -394,7 +394,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         return -1;
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : PointValues.IntersectVisitor
     {
         private ByteArrayComparator comparator;
         private byte[] value;
@@ -421,7 +421,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             }
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -431,7 +431,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     {
         if (Asserts.Enabled && !(points.GetNumDimensions() == 1))
             throw new InvalidOperationException("points.GetNumDimensions()==1");
-        Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
+        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
         return comparator(points.GetMinPackedValue(), 0, queryUpperPoint, 0) > 0 || comparator(points.GetMaxPackedValue(), 0, queryLowerPoint, 0) < 0;
     }
 
@@ -439,7 +439,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
     {
         if (Asserts.Enabled && !(points.GetNumDimensions() == 1))
             throw new InvalidOperationException("points.GetNumDimensions()==1");
-        Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
+        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
         return comparator(points.GetMinPackedValue(), 0, queryLowerPoint, 0) >= 0 && comparator(points.GetMaxPackedValue(), 0, queryUpperPoint, 0) <= 0;
     }
 
@@ -507,7 +507,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         }
 
         int minDocId, maxDocId;
-        Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
+        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(points.GetBytesPerDimension());
         if (reverse)
         {
             minDocId = NextDoc(points.GetPointTree(), queryUpperPoint, false, comparator, true) + 1;

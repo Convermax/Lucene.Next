@@ -9,7 +9,7 @@ namespace Lucene.Search;
 
 public class TestBooleanMinShouldMatch : LuceneTestCase
 {
-    private static Lucene.Store.Directory index;
+    private static Directory index;
     private static IndexReader r;
     private static IndexSearcher s;
     public TestBooleanMinShouldMatch()
@@ -29,7 +29,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), index);
         for (int i = 0; i < data.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES)); // Field.Keyword("id",String.valueOf(i)));
             // Field.Keyword("all","all"));
             doc.Add(NewStringField("all", "all", Field.Store.YES));
@@ -490,7 +490,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < h.Length; i++)
         {
-            Lucene.Documents.Document d = storedFields.Document(h[i].doc);
+            Document d = storedFields.Document(h[i].doc);
             float score = h[i].score;
             JavaSystem.err.Println("#" + i + ": " + f.Format(score) + " - " + d["id"] + " - " + d["data"]);
         }

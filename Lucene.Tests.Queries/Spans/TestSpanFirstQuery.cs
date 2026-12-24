@@ -14,15 +14,15 @@ public class TestSpanFirstQuery : LuceneTestCase
 {
     public virtual void TestStartPositions()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // mimic StopAnalyzer
         CharacterRunAutomaton stopSet = new CharacterRunAutomaton(new RegExp("the|a|of").ToAutomaton());
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, stopSet);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, analyzer);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("field", "the quick brown fox", Field.Store.NO));
         writer.AddDocument(doc);
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         doc2.Add(NewTextField("field", "quick brown fox", Field.Store.NO));
         writer.AddDocument(doc2);
         IndexReader reader = writer.GetReader();

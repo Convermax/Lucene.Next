@@ -14,7 +14,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         string testFile = "i-pod, ipod, ipoooood\n" + "foo => foo bar\n" + "foo => baz\n" + "this test, that testing";
         Analyzer analyzer = new MockAnalyzer(Random());
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        parser.Parse(new System.IO.StringReader(testFile));
+        parser.Parse(new StringReader(testFile));
         SynonymMap map = parser.Build();
         analyzer.Dispose();
         analyzer = new AnonymousAnalyzer(map);
@@ -50,7 +50,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
         ExpectThrows<ParseException>(typeof(ParseException), (() =>
         {
-            parser.Parse(new System.IO.StringReader(testFile));
+            parser.Parse(new StringReader(testFile));
         }));
         analyzer.Dispose();
     }
@@ -65,7 +65,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
         ExpectThrows<ParseException>(typeof(ParseException), (() =>
         {
-            parser.Parse(new System.IO.StringReader(testFile));
+            parser.Parse(new StringReader(testFile));
         }));
         analyzer.Dispose();
     }
@@ -80,7 +80,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
         ExpectThrows<ParseException>(typeof(ParseException), (() =>
         {
-            parser.Parse(new System.IO.StringReader(testFile));
+            parser.Parse(new StringReader(testFile));
         }));
         analyzer.Dispose();
     }
@@ -95,7 +95,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
         ExpectThrows<ParseException>(typeof(ParseException), (() =>
         {
-            parser.Parse(new System.IO.StringReader(testFile));
+            parser.Parse(new StringReader(testFile));
         }));
         analyzer.Dispose();
     }
@@ -110,7 +110,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
         ExpectThrows<ParseException>(typeof(ParseException), (() =>
         {
-            parser.Parse(new System.IO.StringReader(testFile));
+            parser.Parse(new StringReader(testFile));
         }));
         analyzer.Dispose();
     }
@@ -123,7 +123,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         string testFile = "a\\=>a => b\\=>b\n" + "a\\,a => b\\,b";
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false);
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        parser.Parse(new System.IO.StringReader(testFile));
+        parser.Parse(new StringReader(testFile));
         SynonymMap map = parser.Build();
         analyzer.Dispose();
         analyzer = new AnonymousAnalyzer1(map);
@@ -156,7 +156,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         string testFile = "spider man, spiderman";
         Analyzer analyzer = new MockAnalyzer(Random());
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        parser.Parse(new System.IO.StringReader(testFile));
+        parser.Parse(new StringReader(testFile));
         SynonymMap map = parser.Build();
         analyzer.Dispose();
         analyzer = new AnonymousAnalyzer2(map);
@@ -186,7 +186,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         string testFile = "woods, wood, forest";
         Analyzer analyzer = new MockAnalyzer(Random());
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        parser.Parse(new System.IO.StringReader(testFile));
+        parser.Parse(new StringReader(testFile));
         SynonymMap map = parser.Build();
         analyzer.Dispose();
         analyzer = new AnonymousAnalyzer3(map);
@@ -216,7 +216,7 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         string testFile = "spider man, spiderman\n" + "usa,united states,u s a,united states of america\n" + "mystyped, mistyped => mistyped\n" + "foo => foo bar\n" + "foo => baz";
         Analyzer analyzer = new MockAnalyzer(Random());
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        parser.Parse(new System.IO.StringReader(testFile));
+        parser.Parse(new StringReader(testFile));
         SynonymMap map = parser.Build();
         analyzer.Dispose();
         AssertEntryEquals(map, "spiderman", true, "spider man");

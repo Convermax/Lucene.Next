@@ -8,15 +8,14 @@ using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
-using Version = Lucene.Util.Version;
 
 namespace Lucene.Index;
 
 public class TestDoc : LuceneTestCase
 {
-    private System.IO.FileSystemInfo workDir;
-    private System.IO.FileSystemInfo indexDir;
-    private IList<System.IO.FileSystemInfo> files;
+    private FileSystemInfo workDir;
+    private FileSystemInfo indexDir;
+    private IList<FileSystemInfo> files;
     /// <summary>
     /// Set the test case. This test case needs a few text files created in the current working
     /// directory.
@@ -31,21 +30,21 @@ public class TestDoc : LuceneTestCase
 
         workDir = CreateTempDir("TestDoc");
         indexDir = CreateTempDir("testIndex");
-        Lucene.Store.Directory directory = NewFSDirectory(indexDir);
+        Directory directory = NewFSDirectory(indexDir);
         directory.Dispose();
-        files = new List<System.IO.FileSystemInfo>();
+        files = new List<FileSystemInfo>();
         files.Add(CreateOutput("test.txt", "This is the first test file"));
         files.Add(CreateOutput("test2.txt", "This is the second test file"));
     }
 
-    private System.IO.FileSystemInfo CreateOutput(string name, string text)
+    private FileSystemInfo CreateOutput(string name, string text)
     {
         TextWriter fw = null;
         try
         {
-            System.IO.FileSystemInfo path = workDir.Resolve(name);
+            FileSystemInfo path = workDir.Resolve(name);
             Files.DeleteIfExists(path);
-            fw = new System.IO.StreamWriter(Files.NewOutputStream(path), Encoding.UTF8);
+            fw = new StreamWriter(Files.NewOutputStream(path), Encoding.UTF8);
             fw.Println(text);
             return path;
         }
@@ -66,9 +65,9 @@ public class TestDoc : LuceneTestCase
     /// </summary>
     public virtual void TestIndexAndMerge()
     {
-        System.IO.StringWriter sw = new System.IO.StringWriter();
+        StringWriter sw = new StringWriter();
         TextWriter @out = sw;
-        Lucene.Store.Directory directory = NewFSDirectory(indexDir);
+        Directory directory = NewFSDirectory(indexDir);
         if (directory is MockDirectoryWrapper)
         {
             // We create unreferenced files (we don't even write
@@ -76,7 +75,7 @@ public class TestDoc : LuceneTestCase
             ((MockDirectoryWrapper)(directory)).SetAssertNoUnrefencedFilesOnClose(false);
         }
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
+        IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
         SegmentCommitInfo si1 = IndexDoc(writer, "test.txt");
         PrintSegment(@out, si1);
         SegmentCommitInfo si2 = IndexDoc(writer, "test2.txt");
@@ -92,7 +91,7 @@ public class TestDoc : LuceneTestCase
         @out.Dispose();
         sw.Dispose();
         string multiFileOutput = sw.ToString();
-        sw = new System.IO.StringWriter();
+        sw = new StringWriter();
         @out = sw;
         directory = NewFSDirectory(indexDir);
         if (directory is MockDirectoryWrapper)
@@ -102,7 +101,7 @@ public class TestDoc : LuceneTestCase
             ((MockDirectoryWrapper)(directory)).SetAssertNoUnrefencedFilesOnClose(false);
         }
 
-        writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
+        writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
         si1 = IndexDoc(writer, "test.txt");
         PrintSegment(@out, si1);
         si2 = IndexDoc(writer, "test2.txt");
@@ -121,11 +120,11 @@ public class TestDoc : LuceneTestCase
         AssertEquals(multiFileOutput, singleFileOutput);
     }
 
-    private SegmentCommitInfo IndexDoc(Lucene.Index.IndexWriter writer, string fileName)
+    private SegmentCommitInfo IndexDoc(IndexWriter writer, string fileName)
     {
-        System.IO.FileSystemInfo path = workDir.Resolve(fileName);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        System.IO.StreamReader @is = new System.IO.StreamReader(Files.NewInputStream(path), Encoding.UTF8);
+        FileSystemInfo path = workDir.Resolve(fileName);
+        Document doc = new Document();
+        StreamReader @is = new StreamReader(Files.NewInputStream(path), Encoding.UTF8);
         doc.Add(new TextField("contents", @is));
         writer.AddDocument(doc);
         writer.Commit();
@@ -133,14 +132,14 @@ public class TestDoc : LuceneTestCase
         return writer.NewestSegment();
     }
 
-    private SegmentCommitInfo Merge(Lucene.Store.Directory dir, SegmentCommitInfo si1, SegmentCommitInfo si2, string merged, bool useCompoundFile)
+    private SegmentCommitInfo Merge(Directory dir, SegmentCommitInfo si1, SegmentCommitInfo si2, string merged, bool useCompoundFile)
     {
-        Lucene.Store.IOContext context = NewIOContext(Random(), IOContext.Merge(new MergeInfo(-1, -1, false, -1)));
+        IOContext context = NewIOContext(Random(), IOContext.Merge(new MergeInfo(-1, -1, false, -1)));
         SegmentReader r1 = new SegmentReader(si1, Version.LATEST.major, context);
         SegmentReader r2 = new SegmentReader(si2, Version.LATEST.major, context);
         Codec codec = Codec.GetDefault();
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(si1.info.dir);
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(si1.info.dir, Version.LATEST, null, merged, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(si1.info.dir, Version.LATEST, null, merged, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentMerger merger = new SegmentMerger(Arrays.AsList(r1, r2), si, InfoStream.GetDefault(), trackingDir, new FieldInfos.FieldNumbers(null, null), context, new SameThreadExecutorService(), null);
         merger.Merge();
         merger.CleanupMerge();
@@ -179,7 +178,7 @@ public class TestDoc : LuceneTestCase
 
             Terms terms = reader.Terms(fieldInfo.name);
             AssertNotNull(terms);
-            Lucene.Index.TermsEnum tis = terms.GetEnumerator();
+            TermsEnum tis = terms.GetEnumerator();
             while (tis.Next() != null)
             {
                 @out.Print("  term=" + fieldInfo.name + ":" + tis.Term());

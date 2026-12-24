@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -11,9 +12,9 @@ public class TestIndexSplitter : LuceneTestCase
 {
     public virtual void Test()
     {
-        System.IO.FileSystemInfo dir = CreateTempDir(LuceneTestCase.GetTestClass().GetSimpleName());
-        System.IO.FileSystemInfo destDir = CreateTempDir(LuceneTestCase.GetTestClass().GetSimpleName());
-        Lucene.Store.Directory fsDir = NewFSDirectory(dir);
+        FileSystemInfo dir = CreateTempDir(LuceneTestCase.GetTestClass().GetSimpleName());
+        FileSystemInfo destDir = CreateTempDir(LuceneTestCase.GetTestClass().GetSimpleName());
+        Directory fsDir = NewFSDirectory(dir);
         // IndexSplitter.split makes its own commit directly with SIPC/SegmentInfos,
         // so the unreferenced files are expected.
         if (fsDir is MockDirectoryWrapper)
@@ -22,31 +23,31 @@ public class TestIndexSplitter : LuceneTestCase
         }
 
         MergePolicy mergePolicy = new LogByteSizeMergePolicy();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(fsDir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMergePolicy(mergePolicy));
+        IndexWriter iw = new IndexWriter(fsDir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMergePolicy(mergePolicy));
         iw.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
         iw.GetConfig().GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
         for (int x = 0; x < 100; x++)
         {
-            Lucene.Documents.Document doc = DocHelper.CreateDocument(x, "index", 5);
+            Document doc = DocHelper.CreateDocument(x, "index", 5);
             iw.AddDocument(doc);
         }
 
         iw.Commit();
         for (int x = 100; x < 150; x++)
         {
-            Lucene.Documents.Document doc = DocHelper.CreateDocument(x, "index2", 5);
+            Document doc = DocHelper.CreateDocument(x, "index2", 5);
             iw.AddDocument(doc);
         }
 
         iw.Commit();
         for (int x = 150; x < 200; x++)
         {
-            Lucene.Documents.Document doc = DocHelper.CreateDocument(x, "index3", 5);
+            Document doc = DocHelper.CreateDocument(x, "index3", 5);
             iw.AddDocument(doc);
         }
 
         iw.Commit();
-        Lucene.Index.DirectoryReader iwReader = DirectoryReader.Open(iw);
+        DirectoryReader iwReader = DirectoryReader.Open(iw);
         AssertEquals(3, iwReader.Leaves().Count);
         iwReader.Dispose();
         iw.Dispose();
@@ -54,15 +55,15 @@ public class TestIndexSplitter : LuceneTestCase
         IndexSplitter @is = new IndexSplitter(dir);
         string splitSegName = @is.infos.Info(1).info.name;
         @is.Split(destDir, new string[] { splitSegName });
-        Lucene.Store.Directory fsDirDest = NewFSDirectory(destDir);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(fsDirDest);
+        Directory fsDirDest = NewFSDirectory(destDir);
+        DirectoryReader r = DirectoryReader.Open(fsDirDest);
         AssertEquals(50, r.MaxDoc());
         r.Dispose();
         fsDirDest.Dispose();
         // now test cmdline
-        System.IO.FileSystemInfo destDir2 = CreateTempDir(LuceneTestCase.GetTestClass().GetSimpleName());
+        FileSystemInfo destDir2 = CreateTempDir(LuceneTestCase.GetTestClass().GetSimpleName());
         IndexSplitter.Main(new string[] { dir.ToAbsolutePath().ToString(), destDir2.ToAbsolutePath().ToString(), splitSegName });
-        Lucene.Store.Directory fsDirDest2 = NewFSDirectory(destDir2);
+        Directory fsDirDest2 = NewFSDirectory(destDir2);
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(fsDirDest2);
         AssertEquals(1, sis.Size());
         r = DirectoryReader.Open(fsDirDest2);

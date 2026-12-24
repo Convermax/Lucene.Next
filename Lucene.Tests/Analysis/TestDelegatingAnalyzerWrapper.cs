@@ -24,9 +24,9 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
             return analyzer1;
         }
 
-        private readonly Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy;
+        private readonly Analyzer.ReuseStrategy fallbackStrategy;
         private readonly Analyzer analyzer1;
-        public AnonymousDelegatingAnalyzerWrapper(Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
+        public AnonymousDelegatingAnalyzerWrapper(Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
         {
             this.analyzer1 = analyzer1;
         }
@@ -39,9 +39,9 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
             return analyzer2;
         }
 
-        private readonly Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy;
+        private readonly Analyzer.ReuseStrategy fallbackStrategy;
         private readonly Analyzer analyzer2;
-        public AnonymousDelegatingAnalyzerWrapper1(Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer2) : base(fallbackStrategy)
+        public AnonymousDelegatingAnalyzerWrapper1(Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer2) : base(fallbackStrategy)
         {
             this.analyzer2 = analyzer2;
         }
@@ -61,9 +61,9 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
             return analyzer1;
         }
 
-        private readonly Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy;
+        private readonly Analyzer.ReuseStrategy fallbackStrategy;
         private readonly Analyzer analyzer1;
-        public AnonymousDelegatingAnalyzerWrapper2(Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
+        public AnonymousDelegatingAnalyzerWrapper2(Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
         {
             this.analyzer1 = analyzer1;
         }
@@ -78,7 +78,7 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
 
     private sealed class AnonymousAnalyzer : Analyzer
     {
-        public override System.IO.TextReader InitReaderForNormalization(string fieldName, System.IO.TextReader reader)
+        public override TextReader InitReaderForNormalization(string fieldName, TextReader reader)
         {
             return new DummyCharFilter(reader, 'b', 'z');
         }
@@ -97,9 +97,9 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
             return analyzer1;
         }
 
-        private readonly Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy;
+        private readonly Analyzer.ReuseStrategy fallbackStrategy;
         private readonly Analyzer analyzer1;
-        public AnonymousDelegatingAnalyzerWrapper3(Lucene.Analysis.Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
+        public AnonymousDelegatingAnalyzerWrapper3(Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
         {
             this.analyzer1 = analyzer1;
         }
@@ -108,7 +108,7 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
     private class DummyCharFilter : CharFilter
     {
         private readonly char match, repl;
-        public DummyCharFilter(System.IO.TextReader input, char match, char repl) : base(input)
+        public DummyCharFilter(TextReader input, char match, char repl) : base(input)
         {
             this.match = match;
             this.repl = repl;

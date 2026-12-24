@@ -26,7 +26,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
     internal static readonly int FLAGS_BITS = DirectWriter.BitsRequired(POSITIONS | OFFSETS | PAYLOADS);
     private readonly string segment;
     private FieldsIndexWriter indexWriter;
-    private Lucene.Store.IndexOutput metaStream, vectorsStream;
+    private IndexOutput metaStream, vectorsStream;
     private readonly CompressionMode compressionMode;
     private readonly Compressor compressor;
     private readonly int chunkSize;
@@ -207,7 +207,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    internal Lucene90CompressingTermVectorsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, string segmentSuffix, Lucene.Store.IOContext context, string formatName, CompressionMode compressionMode, int chunkSize, int maxDocsPerChunk, int blockShift)
+    internal Lucene90CompressingTermVectorsWriter(Directory directory, SegmentInfo si, string segmentSuffix, IOContext context, string formatName, CompressionMode compressionMode, int chunkSize, int maxDocsPerChunk, int blockShift)
     {
         if (Asserts.Enabled && !(directory != null))
             throw new InvalidOperationException("directory!=null");
@@ -779,7 +779,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
         CodecUtil.WriteFooter(vectorsStream);
     }
 
-    public override void AddProx(int numProx, Lucene.Store.DataInput positions, Lucene.Store.DataInput offsets)
+    public override void AddProx(int numProx, DataInput positions, DataInput offsets)
     {
         if (Asserts.Enabled && !((curField.hasPositions) == (positions != null)))
             throw new InvalidOperationException("(curField.hasPositions)==(positions!=null)");
@@ -923,7 +923,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
                 int @base = rawDocs.ReadVInt();
                 if (@base != docID)
                 {
-                    throw new Lucene.Index.CorruptIndexException("invalid state: base=" + @base + ", docID=" + docID, rawDocs);
+                    throw new CorruptIndexException("invalid state: base=" + @base + ", docID=" + docID, rawDocs);
                 }
 
                 int code = rawDocs.ReadVInt();
@@ -937,7 +937,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
                 numDocs += bufferedDocs;
                 if (docID > toDocID)
                 {
-                    throw new Lucene.Index.CorruptIndexException("invalid state: base=" + @base + ", count=" + bufferedDocs + ", toDocID=" + toDocID, rawDocs);
+                    throw new CorruptIndexException("invalid state: base=" + @base + ", count=" + bufferedDocs + ", toDocID=" + toDocID, rawDocs);
                 }
 
                 // copy bytes until the next chunk boundary (or end of chunk data).

@@ -23,9 +23,9 @@ public class WordlistLoader
     /// <param name = "reader">Reader containing the wordlist</param>
     /// <param name = "result">the {@link CharArraySet} to fill with the readers words</param>
     /// <returns>the given {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetWordSet(System.IO.TextReader reader, CharArraySet result)
+    public static CharArraySet GetWordSet(TextReader reader, CharArraySet result)
     {
-        using (System.IO.TextReader br = GetBufferedReader(reader))
+        using (TextReader br = GetBufferedReader(reader))
         {
             string word = null;
             while ((word = br.ReadLine()) != null)
@@ -49,7 +49,7 @@ public class WordlistLoader
     /// </summary>
     /// <param name = "reader">Reader containing the wordlist</param>
     /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetWordSet(System.IO.TextReader reader)
+    public static CharArraySet GetWordSet(TextReader reader)
     {
         return CharArraySet.UnmodifiableSet(GetWordSet(reader, new CharArraySet(INITIAL_CAPACITY, false)));
     }
@@ -62,7 +62,7 @@ public class WordlistLoader
     /// </summary>
     /// <param name = "stream">InputStream containing the wordlist</param>
     /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetWordSet(System.IO.Stream stream)
+    public static CharArraySet GetWordSet(Stream stream)
     {
         return GetWordSet(stream, Encoding.UTF8);
     }
@@ -76,7 +76,7 @@ public class WordlistLoader
     /// <param name = "stream">InputStream containing the wordlist</param>
     /// <param name = "charset">Charset of the wordlist</param>
     /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetWordSet(System.IO.Stream stream, Encoding charset)
+    public static CharArraySet GetWordSet(Stream stream, Encoding charset)
     {
         return GetWordSet(IOUtils.GetDecodingReader(stream, charset));
     }
@@ -91,9 +91,9 @@ public class WordlistLoader
     /// <param name = "comment">The string representing a comment.</param>
     /// <param name = "result">the {@link CharArraySet} to fill with the readers words</param>
     /// <returns>the given {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetWordSet(System.IO.TextReader reader, string comment, CharArraySet result)
+    public static CharArraySet GetWordSet(TextReader reader, string comment, CharArraySet result)
     {
-        using (System.IO.TextReader br = GetBufferedReader(reader))
+        using (TextReader br = GetBufferedReader(reader))
         {
             string word = null;
             while ((word = br.ReadLine()) != null)
@@ -121,7 +121,7 @@ public class WordlistLoader
     /// <param name = "reader">Reader containing the wordlist</param>
     /// <param name = "comment">The string representing a comment.</param>
     /// <returns>An unmodifiable CharArraySet with the reader's words</returns>
-    public static CharArraySet GetWordSet(System.IO.TextReader reader, string comment)
+    public static CharArraySet GetWordSet(TextReader reader, string comment)
     {
         return CharArraySet.UnmodifiableSet(GetWordSet(reader, comment, new CharArraySet(INITIAL_CAPACITY, false)));
     }
@@ -135,7 +135,7 @@ public class WordlistLoader
     /// <param name = "stream">InputStream in UTF-8 encoding containing the wordlist</param>
     /// <param name = "comment">The string representing a comment.</param>
     /// <returns>An unmodifiable CharArraySet with the reader's words</returns>
-    public static CharArraySet GetWordSet(System.IO.Stream stream, string comment)
+    public static CharArraySet GetWordSet(Stream stream, string comment)
     {
         return GetWordSet(stream, Encoding.UTF8, comment);
     }
@@ -150,7 +150,7 @@ public class WordlistLoader
     /// <param name = "charset">Charset of the wordlist</param>
     /// <param name = "comment">The string representing a comment.</param>
     /// <returns>An unmodifiable CharArraySet with the reader's words</returns>
-    public static CharArraySet GetWordSet(System.IO.Stream stream, Encoding charset, string comment)
+    public static CharArraySet GetWordSet(Stream stream, Encoding charset, string comment)
     {
         return GetWordSet(IOUtils.GetDecodingReader(stream, charset), comment);
     }
@@ -170,9 +170,9 @@ public class WordlistLoader
     /// <param name = "reader">Reader containing a Snowball stopword list</param>
     /// <param name = "result">the {@link CharArraySet} to fill with the readers words</param>
     /// <returns>the given {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetSnowballWordSet(System.IO.TextReader reader, CharArraySet result)
+    public static CharArraySet GetSnowballWordSet(TextReader reader, CharArraySet result)
     {
-        using (System.IO.TextReader br = GetBufferedReader(reader))
+        using (TextReader br = GetBufferedReader(reader))
         {
             string line = null;
             while ((line = br.ReadLine()) != null)
@@ -205,7 +205,7 @@ public class WordlistLoader
     /// </summary>
     /// <param name = "reader">Reader containing a Snowball stopword list</param>
     /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetSnowballWordSet(System.IO.TextReader reader)
+    public static CharArraySet GetSnowballWordSet(TextReader reader)
     {
         return CharArraySet.UnmodifiableSet(GetSnowballWordSet(reader, new CharArraySet(INITIAL_CAPACITY, false)));
     }
@@ -223,7 +223,7 @@ public class WordlistLoader
     /// </summary>
     /// <param name = "stream">InputStream in UTF-8 encoding containing a Snowball stopword list</param>
     /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetSnowballWordSet(System.IO.Stream stream)
+    public static CharArraySet GetSnowballWordSet(Stream stream)
     {
         return GetSnowballWordSet(stream, Encoding.UTF8);
     }
@@ -242,7 +242,7 @@ public class WordlistLoader
     /// <param name = "stream">InputStream containing a Snowball stopword list</param>
     /// <param name = "charset">Charset of the stopword list</param>
     /// <returns>An unmodifiable {@link CharArraySet} with the reader's words</returns>
-    public static CharArraySet GetSnowballWordSet(System.IO.Stream stream, Encoding charset)
+    public static CharArraySet GetSnowballWordSet(Stream stream, Encoding charset)
     {
         return GetSnowballWordSet(IOUtils.GetDecodingReader(stream, charset));
     }
@@ -256,9 +256,9 @@ public class WordlistLoader
     /// </summary>
     /// <returns>stem dictionary that overrules the stemming algorithm</returns>
     /// <exception cref = "IOException">If there is a low-level I/O error.</exception>
-    public static CharArrayMap<string> GetStemDict(System.IO.TextReader reader, CharArrayMap<string> result)
+    public static CharArrayMap<string> GetStemDict(TextReader reader, CharArrayMap<string> result)
     {
-        using (System.IO.TextReader br = GetBufferedReader(reader))
+        using (TextReader br = GetBufferedReader(reader))
         {
             string line;
             while ((line = br.ReadLine()) != null)
@@ -279,10 +279,10 @@ public class WordlistLoader
     /// </summary>
     /// <returns>a list of non-blank non-comment lines with whitespace trimmed</returns>
     /// <exception cref = "IOException">If there is a low-level I/O error.</exception>
-    public static IList<string> GetLines(System.IO.Stream stream, Encoding charset)
+    public static IList<string> GetLines(Stream stream, Encoding charset)
     {
         List<string> lines;
-        using (System.IO.TextReader input = GetBufferedReader(IOUtils.GetDecodingReader(stream, charset)))
+        using (TextReader input = GetBufferedReader(IOUtils.GetDecodingReader(stream, charset)))
         {
             lines = new List<string>();
             for (string word = null; (word = input.ReadLine()) != null;)
@@ -304,8 +304,8 @@ public class WordlistLoader
         }
     }
 
-    private static System.IO.TextReader GetBufferedReader(System.IO.TextReader reader)
+    private static TextReader GetBufferedReader(TextReader reader)
     {
-        return (reader is System.IO.StreamReader br) ? br : reader;
+        return (reader is StreamReader br) ? br : reader;
     }
 }

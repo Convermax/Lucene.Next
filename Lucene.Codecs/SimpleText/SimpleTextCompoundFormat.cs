@@ -15,7 +15,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
     {
     }
 
-    public override CompoundDirectory GetCompoundReader(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si)
+    public override CompoundDirectory GetCompoundReader(Directory dir, SegmentInfo si)
     {
         string dataFile = IndexFileNames.SegmentFileName(si.name, "", DATA_EXTENSION);
         IndexInput @in = dir.OpenInput(dataFile, IOContext.DEFAULT.WithHints(FileTypeHint.DATA));
@@ -34,7 +34,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         }
         catch (ParseException e)
         {
-            throw new Lucene.Index.CorruptIndexException("can't parse CFS trailer, got: " + scratch.Get().Utf8ToString(), @in, e);
+            throw new CorruptIndexException("can't parse CFS trailer, got: " + scratch.Get().Utf8ToString(), @in, e);
         }
 
         // seek to TOC and read it
@@ -98,7 +98,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
             return endOffsets[index] - startOffsets[index];
         }
 
-        public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+        public override IndexInput OpenInput(string name, IOContext context)
         {
             EnsureOpen();
             int index = GetIndex(name);
@@ -132,7 +132,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         }
     }
 
-    public override void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
+    public override void Write(Directory dir, SegmentInfo si, IOContext context)
     {
         string dataFile = IndexFileNames.SegmentFileName(si.name, "", DATA_EXTENSION);
         int numFiles = si.Files().Count;
@@ -141,7 +141,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         long[] startOffsets = new long[numFiles];
         long[] endOffsets = new long[numFiles];
         BytesRefBuilder scratch = new BytesRefBuilder();
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput(dataFile, context))
+        using (IndexOutput @out = dir.CreateOutput(dataFile, context))
         {
             for (int i = 0; i < names.Length; i++)
             {

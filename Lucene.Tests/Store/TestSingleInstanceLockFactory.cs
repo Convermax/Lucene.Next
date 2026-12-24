@@ -1,3 +1,4 @@
+using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
 using static Lucene.Index.IndexWriterConfig;
@@ -6,7 +7,7 @@ namespace Lucene.Store;
 
 public class TestSingleInstanceLockFactory : BaseLockFactoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
+    protected override Directory GetDirectory(FileSystemInfo path)
     {
         return NewDirectory(Random(), new SingleInstanceLockFactory());
     }
@@ -16,11 +17,11 @@ public class TestSingleInstanceLockFactory : BaseLockFactoryTestCase
     {
         ByteBuffersDirectory dir = new ByteBuffersDirectory();
         AssertTrue(dir.lockFactory is SingleInstanceLockFactory);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
         // Create a 2nd IndexWriter.  This should fail.
-        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
+        ExpectThrows<IOException>(typeof(IOException), (() =>
         {
-            new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+            new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
         }));
         writer.Dispose();
     }

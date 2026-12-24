@@ -7,11 +7,11 @@ public abstract class Tokenizer : TokenStream
     /// <summary>
     /// The text source for this Tokenizer.
     /// </summary>
-    protected System.IO.TextReader input = ILLEGAL_STATE_READER;
+    protected TextReader input = ILLEGAL_STATE_READER;
     /// <summary>
     /// Pending reader: not actually assigned to input until reset()
     /// </summary>
-    private System.IO.TextReader inputPending = ILLEGAL_STATE_READER;
+    private TextReader inputPending = ILLEGAL_STATE_READER;
     /// <summary>
     /// Construct a tokenizer with no input, awaiting a call to {@link #setReader(java.io.Reader)} to
     /// provide input.
@@ -59,7 +59,7 @@ public abstract class Tokenizer : TokenStream
     /// Expert: Set a new reader on the Tokenizer. Typically, an analyzer (in its tokenStream method)
     /// will use this to re-use a previously created tokenizer.
     /// </summary>
-    public void SetReader(System.IO.TextReader input)
+    public void SetReader(TextReader input)
     {
         if (input == null)
         {
@@ -88,8 +88,8 @@ public abstract class Tokenizer : TokenStream
     {
     }
 
-    private static readonly System.IO.TextReader ILLEGAL_STATE_READER = new AnonymousSystemIOTextReader();
-    private sealed class AnonymousSystemIOTextReader : System.IO.TextReader
+    private static readonly TextReader ILLEGAL_STATE_READER = new AnonymousSystemIOTextReader();
+    private sealed class AnonymousSystemIOTextReader : TextReader
     {
         public override int Read()
         {

@@ -9,7 +9,7 @@ public class TestThaiCharFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestCharFilter()
     {
-        System.IO.TextReader reader = CharFilterFactory("Thai").Create(new System.IO.StringReader("เเมว"));
+        TextReader reader = CharFilterFactory("Thai").Create(new StringReader("เเมว"));
         TokenStream ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "แมว" });
     }

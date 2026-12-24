@@ -1,3 +1,4 @@
+using Lucene.Index;
 using static Lucene.Geo.Component2D;
 using static Lucene.Index.PointValues;
 
@@ -73,7 +74,7 @@ internal sealed class Line2D : Component2D
         return false;
     }
 
-    public Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
+    public PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
     {
         if (Component2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
@@ -218,17 +219,17 @@ internal sealed class Line2D : Component2D
         return new Line2D(line);
     }
 
-    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinPoint(double x, double y)
+    Component2D.WithinRelation Component2D.WithinPoint(double x, double y)
     {
         return WithinPoint(x, y);
     }
 
-    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
+    Component2D.WithinRelation Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         return WithinLine(minX, maxX, minY, maxY, aX, aY, ab, bX, bY);
     }
 
-    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
+    Component2D.WithinRelation Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
         return WithinTriangle(minX, maxX, minY, maxY, aX, aY, ab, bX, bY, bc, cX, cY, ca);
     }

@@ -8,7 +8,7 @@ public class TestStoredFieldsInt : LuceneTestCase
     public virtual void TestRandom()
     {
         int numIters = AtLeast(100);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             for (int iter = 0; iter < numIters; ++iter)
             {
@@ -26,7 +26,7 @@ public class TestStoredFieldsInt : LuceneTestCase
 
     public virtual void TestAllEquals()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int[] docIDs = new int[Random().NextInt(5000) + 1];
             int bpv = TestUtil.NextInt(Random(), 1, 31);
@@ -35,10 +35,10 @@ public class TestStoredFieldsInt : LuceneTestCase
         }
     }
 
-    private void Test(Lucene.Store.Directory dir, int[] ints)
+    private void Test(Directory dir, int[] ints)
     {
         long len;
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput("tmp", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("tmp", IOContext.DEFAULT))
         {
             StoredFieldsInts.WriteInts(ints, 0, ints.Length, @out);
             len = @out.GetFilePointer();

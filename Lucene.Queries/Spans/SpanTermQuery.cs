@@ -118,7 +118,7 @@ public class SpanTermQuery : SpanQuery
                 return null;
             if (terms.HasPositions() == false)
                 throw new InvalidOperationException("field \"" + this.pclass.term.Field() + "\" was indexed without position data; cannot run SpanTermQuery (term=" + this.pclass.term.Text() + ")");
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             termsEnum.SeekExact(this.pclass.term.Bytes(), state);
             PostingsEnum postings = termsEnum.Postings(null, requiredPostings.GetRequiredPostings());
             float positionsCost = TermPositionsCost(termsEnum) * PHRASE_TO_SPAN_TERM_POSITIONS_COST;
@@ -143,7 +143,7 @@ public class SpanTermQuery : SpanQuery
     ///     <p>This is a copy of org.apache.lucene.search.PhraseQuery.termPositionsCost(). <br>
     ///     TODO: keep only a single copy of this method and the constants used in it when
     ///     SpanTermQuery moves to the o.a.l.search package.</param>
-    internal static float TermPositionsCost(Lucene.Index.TermsEnum termsEnum)
+    internal static float TermPositionsCost(TermsEnum termsEnum)
     {
         int docFreq = termsEnum.DocFreq();
         if (Asserts.Enabled && !(docFreq > 0))

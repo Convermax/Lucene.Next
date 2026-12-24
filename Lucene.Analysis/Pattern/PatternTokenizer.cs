@@ -125,7 +125,7 @@ public sealed class PatternTokenizer : Tokenizer
     // TODO: we should see if we can make this tokenizer work without reading
     // the entire document into RAM, perhaps with Matcher.hitEnd/requireEnd ?
     internal readonly char[] buffer = new char[8192];
-    private void FillBuffer(System.IO.TextReader input)
+    private void FillBuffer(TextReader input)
     {
         int len;
         str.SetLength(0);

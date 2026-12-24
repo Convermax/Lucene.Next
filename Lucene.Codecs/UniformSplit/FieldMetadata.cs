@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -188,7 +189,7 @@ public class FieldMetadata
         /// Stateless singleton.
         /// </summary>
         public static readonly Serializer INSTANCE = new Serializer();
-        public virtual void Write(Lucene.Store.DataOutput output, FieldMetadata fieldMetadata)
+        public virtual void Write(DataOutput output, FieldMetadata fieldMetadata)
         {
             if (Asserts.Enabled && !(fieldMetadata.dictionaryStartFP >= 0))
                 throw new InvalidOperationException("fieldMetadata.dictionaryStartFP>=0");
@@ -227,20 +228,20 @@ public class FieldMetadata
             }
         }
 
-        public virtual FieldMetadata Read(Lucene.Store.DataInput input, FieldInfos fieldInfos, int maxNumDocs)
+        public virtual FieldMetadata Read(DataInput input, FieldInfos fieldInfos, int maxNumDocs)
         {
             int fieldId = input.ReadVInt();
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldId);
             if (fieldInfo == null)
             {
-                throw new Lucene.Index.CorruptIndexException("Illegal field id= " + fieldId, input);
+                throw new CorruptIndexException("Illegal field id= " + fieldId, input);
             }
 
             FieldMetadata fieldMetadata = new FieldMetadata(fieldInfo, 0, false);
             fieldMetadata.numTerms = input.ReadVLong();
             if (fieldMetadata.numTerms <= 0)
             {
-                throw new Lucene.Index.CorruptIndexException("Illegal number of terms= " + fieldMetadata.numTerms + " for field= " + fieldId, input);
+                throw new CorruptIndexException("Illegal number of terms= " + fieldMetadata.numTerms + " for field= " + fieldId, input);
             }
 
             fieldMetadata.sumDocFreq = input.ReadVLong();
@@ -251,7 +252,7 @@ public class FieldMetadata
                 if (fieldMetadata.sumTotalTermFreq < fieldMetadata.sumDocFreq)
                 {
                     // #positions must be >= #postings.
-                    throw new Lucene.Index.CorruptIndexException("Illegal sumTotalTermFreq= " + fieldMetadata.sumTotalTermFreq + " sumDocFreq= " + fieldMetadata.sumDocFreq + " for field= " + fieldId, input);
+                    throw new CorruptIndexException("Illegal sumTotalTermFreq= " + fieldMetadata.sumTotalTermFreq + " sumDocFreq= " + fieldMetadata.sumDocFreq + " for field= " + fieldId, input);
                 }
             }
 
@@ -259,13 +260,13 @@ public class FieldMetadata
             if (fieldMetadata.docCount < 0 || fieldMetadata.docCount > maxNumDocs)
             {
                 // #docs with field must be <= #docs.
-                throw new Lucene.Index.CorruptIndexException("Illegal number of docs= " + fieldMetadata.docCount + " maxNumDocs= " + maxNumDocs + " for field=" + fieldId, input);
+                throw new CorruptIndexException("Illegal number of docs= " + fieldMetadata.docCount + " maxNumDocs= " + maxNumDocs + " for field=" + fieldId, input);
             }
 
             if (fieldMetadata.sumDocFreq < fieldMetadata.docCount)
             {
                 // #postings must be >= #docs with field.
-                throw new Lucene.Index.CorruptIndexException("Illegal sumDocFreq= " + fieldMetadata.sumDocFreq + " docCount= " + fieldMetadata.docCount + " for field= " + fieldId, input);
+                throw new CorruptIndexException("Illegal sumDocFreq= " + fieldMetadata.sumDocFreq + " docCount= " + fieldMetadata.docCount + " for field= " + fieldId, input);
             }
 
             fieldMetadata.dictionaryStartFP = input.ReadVLong();
@@ -280,7 +281,7 @@ public class FieldMetadata
             }
             else if (lastTermLength < 0)
             {
-                throw new Lucene.Index.CorruptIndexException("Illegal last term length= " + lastTermLength + " for field= " + fieldId, input);
+                throw new CorruptIndexException("Illegal last term length= " + lastTermLength + " for field= " + fieldId, input);
             }
 
             fieldMetadata.SetLastTerm(lastTerm);

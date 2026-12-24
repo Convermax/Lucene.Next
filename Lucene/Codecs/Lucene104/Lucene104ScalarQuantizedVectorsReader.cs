@@ -30,7 +30,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104ScalarQuantizedVectorsFormat.META_EXTENSION);
         try
         {
-            using (Lucene.Store.ChecksumIndexInput meta = state.directory.OpenChecksumInput(metaFileName))
+            using (ChecksumIndexInput meta = state.directory.OpenChecksumInput(metaFileName))
             {
                 Exception priorE = null;
                 try
@@ -88,14 +88,14 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         rawVectorsReader.FinishMerge();
     }
 
-    private void ReadFields(Lucene.Store.ChecksumIndexInput meta, FieldInfos infos)
+    private void ReadFields(ChecksumIndexInput meta, FieldInfos infos)
     {
         for (int fieldNumber = meta.ReadInt(); fieldNumber != -1; fieldNumber = meta.ReadInt())
         {
             FieldInfo info = infos.FieldInfo(fieldNumber);
             if (info == null)
             {
-                throw new Lucene.Index.CorruptIndexException("Invalid field number: " + fieldNumber, meta);
+                throw new CorruptIndexException("Invalid field number: " + fieldNumber, meta);
             }
 
             FieldEntry fieldEntry = ReadField(meta, info);
@@ -360,7 +360,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         return null;
     }
 
-    private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileExtension, string codecName, Lucene.Store.IOContext context)
+    private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileExtension, string codecName, IOContext context)
     {
         string fileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, fileExtension);
         IndexInput @in = state.directory.OpenInput(fileName, context);
@@ -369,7 +369,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             int versionVectorData = CodecUtil.CheckIndexHeader(@in, codecName, Lucene104ScalarQuantizedVectorsFormat.VERSION_START, Lucene104ScalarQuantizedVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             if (versionMeta != versionVectorData)
             {
-                throw new Lucene.Index.CorruptIndexException("Format versions mismatch: meta=" + versionMeta + ", " + codecName + "=" + versionVectorData, @in);
+                throw new CorruptIndexException("Format versions mismatch: meta=" + versionMeta + ", " + codecName + "=" + versionVectorData, @in);
             }
 
             CodecUtil.RetrieveChecksum(@in);
@@ -450,7 +450,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         DocsWithFieldSet docsWithField;
         try
         {
-            using (Lucene.Store.IndexOutput tempScoreQuantizedVector = segmentWriteState.directory.CreateTempOutput(segmentWriteState.segmentInfo.name, "queries", segmentWriteState.context))
+            using (IndexOutput tempScoreQuantizedVector = segmentWriteState.directory.CreateTempOutput(segmentWriteState.segmentInfo.name, "queries", segmentWriteState.context))
             {
                 tempScoreQuantizedVectorName = tempScoreQuantizedVector.GetName();
                 docsWithField = WriteBinarizedQueryData(vectorValues, fi.scalarEncoding, tempScoreQuantizedVector, floatVectorValues, quantizer);
@@ -480,7 +480,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
     /// <p>This method takes ownership of the file. The returned supplier deletes it when closed, and
     /// this method deletes it if supplier construction fails.
     /// </summary>
-    internal static CloseableRandomVectorScorerSupplier MergeScorerSupplier(FieldInfo fieldInfo, QuantizedByteVectorValues indexVectors, Lucene104ScalarQuantizedVectorScorer vectorScorer, Lucene.Store.Directory directory, Lucene.Store.IOContext context, string queryDataName)
+    internal static CloseableRandomVectorScorerSupplier MergeScorerSupplier(FieldInfo fieldInfo, QuantizedByteVectorValues indexVectors, Lucene104ScalarQuantizedVectorScorer vectorScorer, Directory directory, IOContext context, string queryDataName)
     {
         IndexInput queryData = null;
         try
@@ -517,7 +517,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         }
     }
 
-    internal static DocsWithFieldSet WriteBinarizedQueryData(QuantizedByteVectorValues quantizedByteVectorValues, ScalarEncoding encoding, Lucene.Store.IndexOutput binarizedQueryData, FloatVectorValues floatVectorValues, OptimizedScalarQuantizer binaryQuantizer)
+    internal static DocsWithFieldSet WriteBinarizedQueryData(QuantizedByteVectorValues quantizedByteVectorValues, ScalarEncoding encoding, IndexOutput binarizedQueryData, FloatVectorValues floatVectorValues, OptimizedScalarQuantizer binaryQuantizer)
     {
         if (encoding.IsAsymmetric() == false)
         {
@@ -709,7 +709,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
         }
     }
 
-    Lucene.Util.Quantization.BaseQuantizedByteVectorValues Lucene.Util.Quantization.QuantizedVectorsReader.GetQuantizedVectorValues(string fieldName)
+    BaseQuantizedByteVectorValues QuantizedVectorsReader.GetQuantizedVectorValues(string fieldName)
     {
         return GetQuantizedVectorValues(fieldName);
     }

@@ -18,7 +18,7 @@ public sealed class CrankyTokenFilter : TokenFilter
     {
         if (thingToDo == 0 && random.NextBoolean())
         {
-            throw new System.IO.IOException("Fake IOException from TokenStream.incrementToken()");
+            throw new IOException("Fake IOException from TokenStream.incrementToken()");
         }
 
         return input.IncrementToken();
@@ -29,7 +29,7 @@ public sealed class CrankyTokenFilter : TokenFilter
         base.End();
         if (thingToDo == 1 && random.NextBoolean())
         {
-            throw new System.IO.IOException("Fake IOException from TokenStream.end()");
+            throw new IOException("Fake IOException from TokenStream.end()");
         }
     }
 
@@ -39,7 +39,7 @@ public sealed class CrankyTokenFilter : TokenFilter
         thingToDo = random.NextInt(100);
         if (thingToDo == 2 && random.NextBoolean())
         {
-            throw new System.IO.IOException("Fake IOException from TokenStream.reset()");
+            throw new IOException("Fake IOException from TokenStream.reset()");
         }
     }
 
@@ -48,7 +48,7 @@ public sealed class CrankyTokenFilter : TokenFilter
         base.Dispose();
         if (thingToDo == 3 && random.NextBoolean())
         {
-            throw new System.IO.IOException("Fake IOException from TokenStream.close()");
+            throw new IOException("Fake IOException from TokenStream.close()");
         }
     }
 }

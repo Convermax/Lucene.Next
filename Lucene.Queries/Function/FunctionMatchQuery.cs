@@ -62,10 +62,10 @@ public sealed class FunctionMatchQuery : Query
             return this.pclass.matchCost;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator approximation;
+        private readonly DocIdSetIterator approximation;
         private readonly FunctionMatchQuery pclass;
         private readonly DoubleValues values;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, FunctionMatchQuery pclass, DoubleValues values) : base(approximation)
+        public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, FunctionMatchQuery pclass, DoubleValues values) : base(approximation)
         {
             this.approximation = approximation;
             this.pclass = pclass;
@@ -89,12 +89,12 @@ public sealed class FunctionMatchQuery : Query
             return this.pclass.source.IsCacheable(ctx);
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly float boost;
         private readonly FunctionMatchQuery pclass;
         private readonly DoubleValuesSource vs;
         private readonly ScoreMode scoreMode;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, FunctionMatchQuery pclass, DoubleValuesSource vs, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Query query, float boost, FunctionMatchQuery pclass, DoubleValuesSource vs, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

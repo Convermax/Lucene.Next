@@ -15,7 +15,7 @@ public class TestRegExp : LuceneTestCase
     public virtual void TestSmoke()
     {
         RegExp r = new RegExp("a(b+|c+)d");
-        Lucene.Util.Automaton.Automaton a = r.ToAutomaton();
+        Automaton a = r.ToAutomaton();
         AssertTrue(a.IsDeterministic());
         CharacterRunAutomaton run = new CharacterRunAutomaton(a);
         AssertTrue(run.Run("abbbbbd"));
@@ -67,14 +67,14 @@ public class TestRegExp : LuceneTestCase
     // LUCENE-6046
     public virtual void TestRepeatWithEmptyString()
     {
-        Lucene.Util.Automaton.Automaton a = new RegExp("[^y]*{1,2}").ToAutomaton();
+        Automaton a = new RegExp("[^y]*{1,2}").ToAutomaton();
         // paranoia:
         AssertThat(a, HasToString(Not(EmptyString())));
     }
 
     public virtual void TestRepeatWithEmptyLanguage()
     {
-        Lucene.Util.Automaton.Automaton a = new RegExp("#*").ToAutomaton();
+        Automaton a = new RegExp("#*").ToAutomaton();
         // paranoia:
         AssertThat(a, HasToString(Not(EmptyString())));
         a = new RegExp("#+").ToAutomaton();
@@ -281,14 +281,14 @@ public class TestRegExp : LuceneTestCase
         AssertTrue($"[{docValue}] should match regex [{regexPattern}]", pattern.IsMatch(caseSensitiveQuery ? docValue : docValue.Replace('ς', 'σ')));
         int matchFlags = caseSensitiveQuery ? 0 : RegExp.CASE_INSENSITIVE;
         RegExp regex = new RegExp(regexPattern, RegExp.ALL, matchFlags);
-        Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(regex.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Automaton automaton = Operations.Determinize(regex.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         ByteRunAutomaton bytesMatcher = new ByteRunAutomaton(automaton);
         BytesRef br = NewBytesRef(docValue);
         AssertTrue("[" + regexPattern + "]should match [" + docValue + "]" + substitutionPoint + "-" + substitutionLength + "/" + docValue.Length, ((ByteRunnable)bytesMatcher).Run(br.bytes, br.offset, br.length));
         if (caseSensitiveQuery == false)
         {
             RegExp caseSensitiveRegex = new RegExp(regexPattern);
-            Lucene.Util.Automaton.Automaton csAutomaton = caseSensitiveRegex.ToAutomaton();
+            Automaton csAutomaton = caseSensitiveRegex.ToAutomaton();
             csAutomaton = Operations.Determinize(csAutomaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
             ByteRunAutomaton csBytesMatcher = new ByteRunAutomaton(csAutomaton);
             AssertFalse("[" + regexPattern + "] with case sensitive setting should not match [" + docValue + "]", ((ByteRunnable)csBytesMatcher).Run(br.bytes, br.offset, br.length));

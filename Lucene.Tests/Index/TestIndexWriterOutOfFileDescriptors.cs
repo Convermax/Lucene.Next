@@ -16,14 +16,14 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
         dir.SetRandomIOExceptionRateOnOpen(rate);
         int iters = AtLeast(20);
         LineFileDocs docs = new LineFileDocs(Random());
-        Lucene.Index.DirectoryReader r = null;
-        Lucene.Index.DirectoryReader r2 = null;
+        DirectoryReader r = null;
+        DirectoryReader r2 = null;
         bool any = false;
         MockDirectoryWrapper dirCopy = null;
         int lastNumDocs = 0;
         for (int iter = 0; iter < iters; iter++)
         {
-            Lucene.Index.IndexWriter w = null;
+            IndexWriter w = null;
             if (VERBOSE)
             {
                 JavaSystem.@out.Println("TEST: iter=" + iter);
@@ -33,7 +33,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
             {
                 MockAnalyzer analyzer = new MockAnalyzer(Random());
                 analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-                Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+                IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
                 if (VERBOSE)
                 {
                     // Do this ourselves instead of relying on LTC so
@@ -47,7 +47,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                     ((ConcurrentMergeScheduler)(ms)).SetSuppressExceptions();
                 }
 
-                w = new Lucene.Index.IndexWriter(dir, iwc);
+                w = new IndexWriter(dir, iwc);
                 if (r != null && Random().NextInt(5) == 3)
                 {
                     if (Random().NextBoolean())
@@ -66,7 +66,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                             JavaSystem.@out.Println("TEST: addIndexes Directory[]");
                         }
 
-                        w.AddIndexes(new Lucene.Store.Directory[] { dirCopy });
+                        w.AddIndexes(new Directory[] { dirCopy });
                     }
                 }
                 else
@@ -106,7 +106,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 }
                 else
                 {
-                    Lucene.Index.DirectoryReader r3 = DirectoryReader.OpenIfChanged(r2);
+                    DirectoryReader r3 = DirectoryReader.OpenIfChanged(r2);
                     if (r3 != null)
                     {
                         r2.Dispose();
@@ -140,7 +140,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                     w.Rollback();
                 }
             }
-            catch (System.IO.IOException ioe)
+            catch (IOException ioe)
             {
                 if (VERBOSE)
                 {
@@ -179,7 +179,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 // files ... we can easily have leftover files at
                 // the time we take a copy because we are holding
                 // open a reader:
-                new Lucene.Index.IndexWriter(dirCopy, NewIndexWriterConfig(new MockAnalyzer(Random()))).Dispose();
+                new IndexWriter(dirCopy, NewIndexWriterConfig(new MockAnalyzer(Random()))).Dispose();
                 dirCopy.SetRandomIOExceptionRate(rate);
                 dir.SetRandomIOExceptionRateOnOpen(rate);
             }

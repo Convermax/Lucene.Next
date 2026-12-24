@@ -34,12 +34,12 @@ public class TestBlockMaxConjunction : LuceneTestCase
     [Nightly]
     public virtual void TestRandom()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             int numValues = Random().NextInt(1 << Random().NextInt(5));
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)

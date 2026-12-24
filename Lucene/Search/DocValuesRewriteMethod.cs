@@ -67,7 +67,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
                 this.values = values;
             }
 
-            public override Lucene.Index.TermsEnum GetEnumerator()
+            public override TermsEnum GetEnumerator()
             {
                 return values.TermsEnum();
             }
@@ -119,7 +119,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             {
                 // Create a TermsEnum that will provide the intersection of the terms specified in the
                 // query with the values present in the doc values:
-                Lucene.Index.TermsEnum termsEnum = this.aclass.GetTermsEnum(values);
+                TermsEnum termsEnum = this.aclass.GetTermsEnum(values);
                 if (Asserts.Enabled && !(termsEnum != null))
                     throw new InvalidOperationException("termsEnum!=null");
                 // Leverage a DV skipper if one was indexed for the field:
@@ -162,7 +162,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             /// Create a TermsEnum that provides the intersection of the query terms with the terms
             /// present in the doc values.
             /// </summary>
-            internal Lucene.Index.TermsEnum GetTermsEnum(SortedSetDocValues values)
+            internal TermsEnum GetTermsEnum(SortedSetDocValues values)
             {
                 return this.pclass.query.GetTermsEnum(new AnonymousTerms(values));
             }

@@ -35,11 +35,11 @@ public sealed class DanishAnalyzer : StopwordAnalyzerBase
             {
                 DEFAULT_STOP_SET = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE));
             }
-            catch (System.IO.IOException ex)
+            catch (IOException ex)
             {
                 // default set should always be present as it is part of the
                 // distribution (JAR)
-                throw new System.IO.IOException("Unable to load default stopword set", ex);
+                throw new IOException("Unable to load default stopword set", ex);
             }
         }
     }

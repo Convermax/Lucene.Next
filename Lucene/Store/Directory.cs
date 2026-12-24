@@ -38,7 +38,7 @@ public abstract class Directory : IDisposable
     /// </summary>
     /// <param name = "name">the name of the file to create.</param>
     /// <exception cref = "IOException">in case of I/O error</exception>
-    public abstract Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context);
+    public abstract IndexOutput CreateOutput(string name, IOContext context);
     /// <summary>
     /// Creates a new, empty, temporary file in the directory and returns an {@link IndexOutput}
     /// instance for appending data to this file.
@@ -46,7 +46,7 @@ public abstract class Directory : IDisposable
     /// <p>The temporary file name (accessible via {@link IndexOutput#getName()}) will start with
     /// {@code prefix}, end with {@code suffix} and have a reserved file extension {@code .tmp}.
     /// </summary>
-    public abstract Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context);
+    public abstract IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context);
     /// <summary>
     /// Ensures that any writes to these files are moved to stable storage (made durable).
     ///
@@ -81,7 +81,7 @@ public abstract class Directory : IDisposable
     /// </summary>
     /// <param name = "name">the name of an existing file.</param>
     /// <exception cref = "IOException">in case of I/O error</exception>
-    public abstract IndexInput OpenInput(string name, Lucene.Store.IOContext context);
+    public abstract IndexInput OpenInput(string name, IOContext context);
     /// <summary>
     /// Opens a checksum-computing stream for reading an existing file.
     ///
@@ -90,7 +90,7 @@ public abstract class Directory : IDisposable
     /// </summary>
     /// <param name = "name">the name of an existing file.</param>
     /// <exception cref = "IOException">in case of I/O error</exception>
-    public virtual Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
+    public virtual ChecksumIndexInput OpenChecksumInput(string name)
     {
         return new BufferedChecksumIndexInput(OpenInput(name, IOContext.READONCE));
     }
@@ -102,7 +102,7 @@ public abstract class Directory : IDisposable
     /// <exception cref = "LockObtainFailedException">(optional specific exception) if the lock could not be
     ///     obtained because it is currently held elsewhere.</exception>
     /// <exception cref = "IOException">if any i/o error occurs attempting to gain the lock</exception>
-    public abstract Lucene.Store.Lock ObtainLock(string name);
+    public abstract Lock ObtainLock(string name);
     /// <summary>
     /// Closes the directory.
     /// </summary>
@@ -114,7 +114,7 @@ public abstract class Directory : IDisposable
     /// <p>Any per-file bookkeeping performed by {@link #createOutput} must also cover copied files;
     /// most implementations should delegate to {@link #copyThroughCreateOutput}.
     /// </summary>
-    public abstract void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context);
+    public abstract void CopyFrom(Directory from, string src, string dest, IOContext context);
 
     /// <summary>
     /// Copies {@code src} from {@code from} to {@code dest} in this directory via {@link
@@ -122,12 +122,12 @@ public abstract class Directory : IDisposable
     /// whose {@link #createOutput} maps {@code dest} to a different physical file must override {@link
     /// #copyFrom} and clean up that file instead.
     /// </summary>
-    protected void CopyThroughCreateOutput(Lucene.Store.Directory from, string src, string dest, IOContext context)
+    protected void CopyThroughCreateOutput(Directory from, string src, string dest, IOContext context)
     {
         try
         {
             using (IndexInput @is = from.OpenInput(src, IOContext.READONCE))
-            using (Lucene.Store.IndexOutput os = CreateOutput(dest, context))
+            using (IndexOutput os = CreateOutput(dest, context))
             {
                 os.CopyBytes(@is, @is.Length());
             }

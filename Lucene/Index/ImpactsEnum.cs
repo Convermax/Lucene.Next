@@ -10,5 +10,5 @@ public abstract class ImpactsEnum : PostingsEnum, ImpactsSource
     }
 
     public abstract void AdvanceShallow(int target);
-    public abstract Lucene.Index.Impacts GetImpacts();
+    public abstract Impacts GetImpacts();
 }

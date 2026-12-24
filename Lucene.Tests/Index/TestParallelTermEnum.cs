@@ -10,22 +10,22 @@ public class TestParallelTermEnum : LuceneTestCase
 {
     private LeafReader ir1;
     private LeafReader ir2;
-    private Lucene.Store.Directory rd1;
-    private Lucene.Store.Directory rd2;
+    private Directory rd1;
+    private Directory rd2;
     public override void SetUp()
     {
         base.SetUp();
-        Lucene.Documents.Document doc;
+        Document doc;
         rd1 = NewDirectory();
-        Lucene.Index.IndexWriter iw1 = new Lucene.Index.IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        doc = new Lucene.Documents.Document();
+        IndexWriter iw1 = new IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        doc = new Document();
         doc.Add(NewTextField("field1", "the quick brown fox jumps", Field.Store.YES));
         doc.Add(NewTextField("field2", "the quick brown fox jumps", Field.Store.YES));
         iw1.AddDocument(doc);
         iw1.Dispose();
         rd2 = NewDirectory();
-        Lucene.Index.IndexWriter iw2 = new Lucene.Index.IndexWriter(rd2, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        doc = new Lucene.Documents.Document();
+        IndexWriter iw2 = new IndexWriter(rd2, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        doc = new Document();
         doc.Add(NewTextField("field1", "the fox jumps over the lazy dog", Field.Store.YES));
         doc.Add(NewTextField("field3", "the fox jumps over the lazy dog", Field.Store.YES));
         iw2.AddDocument(doc);
@@ -46,7 +46,7 @@ public class TestParallelTermEnum : LuceneTestCase
     private void CheckTerms(Terms terms, params string[] termsList)
     {
         AssertNotNull(terms);
-        Lucene.Index.TermsEnum te = terms.GetEnumerator();
+        TermsEnum te = terms.GetEnumerator();
         foreach (string t in termsList)
         {
             BytesRef b = te.Next();

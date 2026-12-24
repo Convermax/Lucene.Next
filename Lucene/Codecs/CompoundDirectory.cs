@@ -1,6 +1,8 @@
+using Lucene.Store;
+
 namespace Lucene.Codecs;
 
-public abstract class CompoundDirectory : Lucene.Store.Directory
+public abstract class CompoundDirectory : Directory
 {
     /// <summary>
     /// Sole constructor.
@@ -38,17 +40,17 @@ public abstract class CompoundDirectory : Lucene.Store.Directory
     {
     }
 
-    public sealed override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
+    public sealed override void CopyFrom(Directory from, string src, string dest, IOContext context)
     {
         throw new NotSupportedException();
     }
 
-    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
+    public override IndexOutput CreateOutput(string name, IOContext context)
     {
         throw new NotSupportedException();
     }
 
-    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
+    public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
     {
         throw new NotSupportedException();
     }

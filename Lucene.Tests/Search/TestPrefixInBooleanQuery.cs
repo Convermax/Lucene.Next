@@ -8,15 +8,15 @@ namespace Lucene.Search;
 public class TestPrefixInBooleanQuery : LuceneTestCase, IDisposable
 {
     private static readonly string FIELD = "name";
-    private static Lucene.Store.Directory directory;
+    private static Directory directory;
     private static IndexReader reader;
     private static IndexSearcher searcher;
     public TestPrefixInBooleanQuery()
     {
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field field = NewStringField(FIELD, "meaninglessnames", Field.Store.NO);
+        Document doc = new Document();
+        Field field = NewStringField(FIELD, "meaninglessnames", Field.Store.NO);
         doc.Add(field);
         for (int i = 0; i < 5137; ++i)
         {

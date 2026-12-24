@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 
 namespace Lucene.Codecs.UniformSplit.SharedTerms;
@@ -39,7 +40,7 @@ public class STBlockLine : BlockLine
         /// Writes all the {@link BlockTermState} of the provided {@link STBlockLine} to the given
         /// output.
         /// </summary>
-        public virtual void WriteLineTermStates(Lucene.Store.DataOutput termStatesOutput, STBlockLine line, DeltaBaseTermStateSerializer encoder)
+        public virtual void WriteLineTermStates(DataOutput termStatesOutput, STBlockLine line, DeltaBaseTermStateSerializer encoder)
         {
             FieldMetadataTermState fieldMetadataTermState;
             int size = line.termStates.Count;
@@ -80,7 +81,7 @@ public class STBlockLine : BlockLine
         /// <param name = "reuse">A previous {@link BlockTermState} to reuse; or null to create a new one.</param>
         /// <returns>The {@link BlockTermState} corresponding to the provided field id; or null if the
         ///     field does not occur in the line.</returns>
-        public virtual BlockTermState ReadTermStateForField(int fieldId, Lucene.Store.DataInput termStatesInput, DeltaBaseTermStateSerializer termStateSerializer, BlockHeader blockHeader, FieldInfos fieldInfos, BlockTermState reuse)
+        public virtual BlockTermState ReadTermStateForField(int fieldId, DataInput termStatesInput, DeltaBaseTermStateSerializer termStateSerializer, BlockHeader blockHeader, FieldInfos fieldInfos, BlockTermState reuse)
         {
             if (Asserts.Enabled && !(fieldId >= 0))
                 throw new InvalidOperationException("fieldId>=0");
@@ -136,7 +137,7 @@ public class STBlockLine : BlockLine
         /// <param name = "fieldTermStatesMap">Map filled with the term states for each field. It is cleared
         ///     first.</param>
         /// <remarks>@see#readTermStateForField</remarks>
-        public virtual void ReadFieldTermStatesMap(Lucene.Store.DataInput termStatesInput, DeltaBaseTermStateSerializer termStateSerializer, BlockHeader blockHeader, FieldInfos fieldInfos, Dictionary<string, BlockTermState> fieldTermStatesMap)
+        public virtual void ReadFieldTermStatesMap(DataInput termStatesInput, DeltaBaseTermStateSerializer termStateSerializer, BlockHeader blockHeader, FieldInfos fieldInfos, Dictionary<string, BlockTermState> fieldTermStatesMap)
         {
             fieldTermStatesMap.Clear();
             int numFields = termStatesInput.ReadZInt();
@@ -156,7 +157,7 @@ public class STBlockLine : BlockLine
         /// <summary>
         /// Reads all the field ids in the current block line of the provided input.
         /// </summary>
-        public virtual int[] ReadFieldIds(Lucene.Store.DataInput termStatesInput, int numFields)
+        public virtual int[] ReadFieldIds(DataInput termStatesInput, int numFields)
         {
             int[] fieldIds = new int[numFields];
             for (int i = 0; i < numFields; i++)

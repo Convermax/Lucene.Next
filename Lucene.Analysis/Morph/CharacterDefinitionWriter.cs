@@ -56,13 +56,13 @@ public sealed class CharacterDefinitionWriter<T>
         return implClazz.GetName().Replace('.', '/');
     }
 
-    public void Write(System.IO.DirectoryInfo baseDir, string charDefCodecHeader, int charDefCodecVersion)
+    public void Write(DirectoryInfo baseDir, string charDefCodecHeader, int charDefCodecVersion)
     {
-        System.IO.DirectoryInfo path = (DirectoryInfo)baseDir.Resolve(GetBaseFileName() + CharacterDefinition.FILENAME_SUFFIX);
+        DirectoryInfo path = (DirectoryInfo)baseDir.Resolve(GetBaseFileName() + CharacterDefinition.FILENAME_SUFFIX);
         Files.CreateDirectories(path.GetParent());
-        using (System.IO.Stream os = new System.IO.BufferedStream(Files.NewOutputStream(path)))
+        using (Stream os = new BufferedStream(Files.NewOutputStream(path)))
         {
-            Lucene.Store.DataOutput @out = new OutputStreamDataOutput(os);
+            DataOutput @out = new OutputStreamDataOutput(os);
             CodecUtil.WriteHeader(@out, charDefCodecHeader, charDefCodecVersion);
             @out.WriteBytes(characterCategoryMap, 0, characterCategoryMap.Length);
             for (int i = 0; i < classCount; i++)

@@ -11,7 +11,7 @@ namespace Lucene.Search;
 public class TestLongValuesSource : LuceneTestCase
 {
     private static readonly long LEAST_LONG_VALUE = 45L;
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     private IndexReader reader;
     private IndexSearcher searcher;
     public override void SetUp()
@@ -22,7 +22,7 @@ public class TestLongValuesSource : LuceneTestCase
         int numDocs = TestUtil.NextInt(Random(), 2049, 4000);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document document = new Lucene.Documents.Document();
+            Document document = new Document();
             document.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.NO));
             document.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.NO));
             document.Add(new NumericDocValuesField("int", Random().NextInt()));

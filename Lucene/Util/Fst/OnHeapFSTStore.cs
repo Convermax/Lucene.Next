@@ -1,3 +1,5 @@
+using Lucene.Store;
+
 namespace Lucene.Util.Fst;
 
 public sealed class OnHeapFSTStore : FSTReader
@@ -12,7 +14,7 @@ public sealed class OnHeapFSTStore : FSTReader
     /// Used at read time when the FST fits into a single byte[].
     /// </summary>
     private readonly byte[] bytesArray;
-    public OnHeapFSTStore(int maxBlockBits, Lucene.Store.DataInput @in, long numBytes)
+    public OnHeapFSTStore(int maxBlockBits, DataInput @in, long numBytes)
     {
         if (maxBlockBits < 1 || maxBlockBits > 30)
         {
@@ -62,7 +64,7 @@ public sealed class OnHeapFSTStore : FSTReader
         }
     }
 
-    public void WriteTo(Lucene.Store.DataOutput @out)
+    public void WriteTo(DataOutput @out)
     {
         if (dataOutput != null)
         {

@@ -15,7 +15,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
 {
     private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99FlatVectorsWriter));
     private readonly SegmentWriteState segmentWriteState;
-    private readonly Lucene.Store.IndexOutput meta, vectorData;
+    private readonly IndexOutput meta, vectorData;
     private readonly IOFunction<FieldInfo, FlatFieldVectorsWriter> fieldWriterFactory;
     private record FieldData(FlatFieldVectorsWriter fieldWriter, FieldInfo fieldInfo)
     {
@@ -130,7 +130,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     /// straddles a page boundary and a rescoring read touches no extra page. Also a multiple of the
     /// 64-byte alignment that is optimal for Arm Neoverse machines.
     /// </summary>
-    private static long AlignOutput(Lucene.Store.IndexOutput output)
+    private static long AlignOutput(IndexOutput output)
     {
         return output.AlignFilePointer(4096);
     }
@@ -394,7 +394,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     /// Writes the byte vector values to the output and returns a set of documents that contains
     /// vectors.
     /// </summary>
-    private static DocsWithFieldSet WriteByteVectorData(Lucene.Store.IndexOutput output, ByteVectorValues byteVectorValues)
+    private static DocsWithFieldSet WriteByteVectorData(IndexOutput output, ByteVectorValues byteVectorValues)
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
         KnnVectorValues.DocIndexIterator iter = byteVectorValues.GetEnumerator();
@@ -414,7 +414,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     /// <summary>
     /// Writes the vector values to the output and returns a set of documents that contains vectors.
     /// </summary>
-    private static DocsWithFieldSet WriteVectorData(Lucene.Store.IndexOutput output, FloatVectorValues floatVectorValues)
+    private static DocsWithFieldSet WriteVectorData(IndexOutput output, FloatVectorValues floatVectorValues)
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
         byte[] buffer = new byte[floatVectorValues.Dimension() * VectorEncoding.FLOAT32.ByteSize()];
@@ -434,7 +434,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     /// <summary>
     /// Writes the vector values to the output and returns a set of documents that contains vectors.
     /// </summary>
-    private static DocsWithFieldSet WriteFloat16VectorData(Lucene.Store.IndexOutput output, Float16VectorValues float16VectorValues)
+    private static DocsWithFieldSet WriteFloat16VectorData(IndexOutput output, Float16VectorValues float16VectorValues)
     {
         DocsWithFieldSet docsWithField = new DocsWithFieldSet();
         byte[] buffer = new byte[float16VectorValues.Dimension() * VectorEncoding.FLOAT16.ByteSize()];
@@ -494,16 +494,16 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
                 return new byte[dim];
             }
 
-            private readonly Lucene.Index.FieldInfo fieldInfo;
+            private readonly FieldInfo fieldInfo;
             private readonly int dim;
-            public AnonymousDefaultFieldWriter(Lucene.Index.FieldInfo fieldInfo, int dim) : base(fieldInfo)
+            public AnonymousDefaultFieldWriter(FieldInfo fieldInfo, int dim) : base(fieldInfo)
             {
                 this.fieldInfo = fieldInfo;
                 this.dim = dim;
             }
         }
 
-        private sealed class AnonymousDefaultFieldWriter1(Lucene.Index.FieldInfo fieldInfo, int dim) : DefaultFieldWriter<short[]>(fieldInfo)
+        private sealed class AnonymousDefaultFieldWriter1(FieldInfo fieldInfo, int dim) : DefaultFieldWriter<short[]>(fieldInfo)
         {
             public override short[] CopyValue(short[] value)
             {
@@ -528,9 +528,9 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
                 return new float[dim];
             }
 
-            private readonly Lucene.Index.FieldInfo fieldInfo;
+            private readonly FieldInfo fieldInfo;
             private readonly int dim;
-            public AnonymousDefaultFieldWriter2(Lucene.Index.FieldInfo fieldInfo, int dim) : base(fieldInfo)
+            public AnonymousDefaultFieldWriter2(FieldInfo fieldInfo, int dim) : base(fieldInfo)
             {
                 this.fieldInfo = fieldInfo;
                 this.dim = dim;

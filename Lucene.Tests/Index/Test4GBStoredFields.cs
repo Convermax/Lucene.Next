@@ -17,7 +17,7 @@ public class Test4GBStoredFields : LuceneTestCase
     {
         MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), new MMapDirectory(CreateTempDir("4GBStoredFields")));
         dir.SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         iwc.SetRAMBufferSizeMB(256.0);
         iwc.SetMergeScheduler(new ConcurrentMergeScheduler());
@@ -33,7 +33,7 @@ public class Test4GBStoredFields : LuceneTestCase
             iwc.SetCodec(CompressingCodec.ReasonableInstance(Random()));
         }
 
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
         if (mp is LogByteSizeMergePolicy)
         {
@@ -41,7 +41,7 @@ public class Test4GBStoredFields : LuceneTestCase
             ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
         }
 
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType ft = new FieldType();
         ft.SetStored(true);
         ft.Freeze();
@@ -53,7 +53,7 @@ public class Test4GBStoredFields : LuceneTestCase
             value[i] = (byte)(Random().NextInt(256));
         }
 
-        Lucene.Documents.Field f = new Lucene.Documents.Field("fld", value, ft);
+        Field f = new Field("fld", value, ft);
         doc.Add(f);
         int numDocs = (int)(((1L << 32) / valueLength + 100));
         for (int i = 0; i < numDocs; ++i)
@@ -90,8 +90,8 @@ public class Test4GBStoredFields : LuceneTestCase
             }
         }
 
-        Lucene.Index.DirectoryReader rd = DirectoryReader.Open(dir);
-        Lucene.Documents.Document sd = rd.StoredFields().Document(numDocs - 1);
+        DirectoryReader rd = DirectoryReader.Open(dir);
+        Document sd = rd.StoredFields().Document(numDocs - 1);
         AssertNotNull(sd);
         AssertEquals(1, sd.GetFields().Count);
         BytesRef valueRef = sd.GetBinaryValue("fld");

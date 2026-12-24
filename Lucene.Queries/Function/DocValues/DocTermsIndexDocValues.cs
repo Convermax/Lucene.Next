@@ -141,12 +141,12 @@ public abstract class DocTermsIndexDocValues : FunctionValues
             return docVal >= ll && docVal <= uu;
         }
 
-        private readonly Lucene.Index.LeafReaderContext readerContext;
-        private readonly Lucene.Queries.Function.FunctionValues values;
+        private readonly LeafReaderContext readerContext;
+        private readonly FunctionValues values;
         private readonly DocTermsIndexDocValues pclass;
         private readonly int ll;
         private readonly int uu;
-        public AnonymousValueSourceScorer(Lucene.Index.LeafReaderContext readerContext, Lucene.Queries.Function.FunctionValues values, DocTermsIndexDocValues pclass, int ll, int uu) : base(readerContext, values)
+        public AnonymousValueSourceScorer(LeafReaderContext readerContext, FunctionValues values, DocTermsIndexDocValues pclass, int ll, int uu) : base(readerContext, values)
         {
             this.readerContext = readerContext;
             this.pclass = pclass;

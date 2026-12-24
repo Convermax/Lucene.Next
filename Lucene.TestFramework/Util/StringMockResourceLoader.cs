@@ -23,8 +23,8 @@ public class StringMockResourceLoader : ResourceLoader
         }
     }
 
-    public virtual System.IO.Stream OpenResource(string resource)
+    public virtual Stream OpenResource(string resource)
     {
-        return new System.IO.MemoryStream(text.GetBytes(Encoding.UTF8));
+        return new MemoryStream(text.GetBytes(Encoding.UTF8));
     }
 }

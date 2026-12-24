@@ -9,5 +9,5 @@ public abstract class FieldTermIterator : BytesRefIterator
     /// may use == to detect a change in field.
     /// </summary>
     internal abstract string Field();
-    public abstract Lucene.Util.BytesRef Next();
+    public abstract BytesRef Next();
 }

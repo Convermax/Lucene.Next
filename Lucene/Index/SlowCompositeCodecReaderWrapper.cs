@@ -40,7 +40,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         }
 
         int majorVersion = -1;
-        Lucene.Util.Version minVersion = null;
+        Version minVersion = null;
         bool hasBlocks = false;
         foreach (CodecReader reader in codecReaders)
         {
@@ -651,7 +651,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             return new AnonymousPointValues(values);
         }
 
-        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
         {
             public override void Visit(int docID, byte[] packedValue)
             {
@@ -663,7 +663,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 visitor.Visit(docStart + docID);
             }
 
-            public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+            public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
             {
                 return visitor.Compare(minPackedValue, maxPackedValue);
             }
@@ -673,16 +673,16 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 visitor.Grow(count);
             }
 
-            private readonly Lucene.Index.PointValues.IntersectVisitor visitor;
+            private readonly PointValues.IntersectVisitor visitor;
             private readonly int docStart;
-            public AnonymousLuceneIndexPointValuesIntersectVisitor(Lucene.Index.PointValues.IntersectVisitor visitor, int docStart)
+            public AnonymousLuceneIndexPointValuesIntersectVisitor(PointValues.IntersectVisitor visitor, int docStart)
             {
                 this.visitor = visitor;
                 this.docStart = docStart;
             }
         }
 
-        private sealed class AnonymousLuceneIndexPointValuesPointTree : Lucene.Index.PointValues.PointTree
+        private sealed class AnonymousLuceneIndexPointValuesPointTree : PointValues.PointTree
         {
             private IList<PointValuesSub> values;
 
@@ -691,12 +691,12 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 this.values = values;
             }
 
-            public Lucene.Index.PointValues.PointTree Clone()
+            public PointValues.PointTree Clone()
             {
                 return this;
             }
 
-            public void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor visitor)
+            public void VisitDocValues(PointValues.IntersectVisitor visitor)
             {
                 foreach (PointValuesSub sub in values)
                 {
@@ -704,7 +704,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 }
             }
 
-            public void VisitDocIDs(Lucene.Index.PointValues.IntersectVisitor visitor)
+            public void VisitDocIDs(PointValues.IntersectVisitor visitor)
             {
                 foreach (PointValuesSub sub in values)
                 {
@@ -712,7 +712,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 }
             }
 
-            private Lucene.Index.PointValues.IntersectVisitor WrapIntersectVisitor(Lucene.Index.PointValues.IntersectVisitor visitor, int docStart)
+            private PointValues.IntersectVisitor WrapIntersectVisitor(PointValues.IntersectVisitor visitor, int docStart)
             {
                 return new AnonymousLuceneIndexPointValuesIntersectVisitor(visitor, docStart);
             }
@@ -799,7 +799,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 return maxPackedValue;
             }
 
-            object System.ICloneable.Clone()
+            object ICloneable.Clone()
             {
                 return Clone();
             }
@@ -807,7 +807,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
         private sealed class AnonymousPointValues : PointValues
         {
-            public override Lucene.Index.PointValues.PointTree GetPointTree()
+            public override PointValues.PointTree GetPointTree()
             {
                 return new AnonymousLuceneIndexPointValuesPointTree(values);
             }

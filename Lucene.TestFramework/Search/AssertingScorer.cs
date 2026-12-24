@@ -233,9 +233,9 @@ public class AssertingScorer : Scorer
             return nextNonMatchingDocID;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator @in;
+        private readonly DocIdSetIterator @in;
         private readonly AssertingScorer pclass;
-        public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator @in, AssertingScorer pclass) : base(@in)
+        public AnonymousFilterDocIdSetIterator(DocIdSetIterator @in, AssertingScorer pclass) : base(@in)
         {
             this.@in = @in;
             this.pclass = pclass;
@@ -308,9 +308,9 @@ public class AssertingScorer : Scorer
             return this.pclass.doc = advanced;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator inApproximation;
+        private readonly DocIdSetIterator inApproximation;
         private readonly AssertingScorer pclass;
-        public AnonymousFilterDocIdSetIterator1(Lucene.Search.DocIdSetIterator inApproximation, AssertingScorer pclass) : base(inApproximation)
+        public AnonymousFilterDocIdSetIterator1(DocIdSetIterator inApproximation, AssertingScorer pclass) : base(inApproximation)
         {
             this.inApproximation = inApproximation;
             this.pclass = pclass;
@@ -362,11 +362,11 @@ public class AssertingScorer : Scorer
             return "AssertingScorer@asTwoPhaseIterator(" + this.pclass.@in + ")";
         }
 
-        private readonly Lucene.Search.DocIdSetIterator assertingApproximation;
+        private readonly DocIdSetIterator assertingApproximation;
         private readonly AssertingScorer pclass;
         private readonly DocIdSetIterator inApproximation;
         private readonly TwoPhaseIterator @in;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator assertingApproximation, AssertingScorer pclass, DocIdSetIterator inApproximation, TwoPhaseIterator @in) : base(assertingApproximation)
+        public AnonymousTwoPhaseIterator(DocIdSetIterator assertingApproximation, AssertingScorer pclass, DocIdSetIterator inApproximation, TwoPhaseIterator @in) : base(assertingApproximation)
         {
             this.assertingApproximation = assertingApproximation;
             this.pclass = pclass;

@@ -36,7 +36,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
         {
             if (JavaSystem.SystemPropertyAsBoolean(SYSPROP_NIGHTLY, false))
             {
-                Timeout = Lucene.Tests.Util.LuceneXunitMethodProvider.TestTimeoutMs;
+                Timeout = LuceneXunitMethodProvider.TestTimeoutMs;
             }
             else
             {
@@ -100,7 +100,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// for example).
     /// </summary>
     [AttributeUsage(AttributeTargets.Class)]
-    public class SuppressCodecsAttribute : System.Attribute
+    public class SuppressCodecsAttribute : Attribute
     {
         public string[] value { get; private init; }
 
@@ -118,7 +118,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// </code> to disable all mock filesystems.
     /// </summary>
     [AttributeUsage(AttributeTargets.Class)]
-    public class SuppressFileSystemsAttribute : System.Attribute
+    public class SuppressFileSystemsAttribute : Attribute
     {
         public string[] value { get; private init; }
 
@@ -134,7 +134,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// </summary>
     /// <remarks>@seeorg.apache.lucene.tests.codecs.asserting.AssertingCodec.Format</remarks>
     [AttributeUsage(AttributeTargets.Class)]
-    public class SuppressAssertingFormatsAttribute : System.Attribute
+    public class SuppressAssertingFormatsAttribute : Attribute
     {
         public AssertingCodec.Format[] value { get; private init; }
 
@@ -151,7 +151,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// <p>This can be useful, e.g. if they make many lucene commits.
     /// </summary>
     [AttributeUsage(AttributeTargets.Class)]
-    public class SuppressFsyncAttribute : System.Attribute
+    public class SuppressFsyncAttribute : Attribute
     {
     }
 
@@ -164,7 +164,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// @seeLuceneTestCase#createTempFile(String, String)
     /// </remarks>
     [AttributeUsage(AttributeTargets.Class)]
-    public class SuppressTempFileChecksAttribute : System.Attribute
+    public class SuppressTempFileChecksAttribute : Attribute
     {
         public string bugUrl { get; private init; }
 
@@ -180,7 +180,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// </summary>
     /// <remarks>@seeTestRuleLimitSysouts</remarks>
     [AttributeUsage(AttributeTargets.Class)]
-    public class SuppressSysoutChecksAttribute : System.Attribute
+    public class SuppressSysoutChecksAttribute : Attribute
     {
         public string bugUrl { get; private init; }
 
@@ -195,7 +195,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
     /// needed for your build.
     /// </summary>
     [AttributeUsage(AttributeTargets.Class)]
-    public class SuppressReproduceLineAttribute : System.Attribute
+    public class SuppressReproduceLineAttribute : Attribute
     {
     }
 
@@ -294,7 +294,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
             return suiteFailureMarker;
         }
 
-        public Lucene.Documents.Field NewField(Random random, string name, object value, FieldType type)
+        public Field NewField(Random random, string name, object value, FieldType type)
         {
             return fieldToType.NewField(random, name, value, type);
         }

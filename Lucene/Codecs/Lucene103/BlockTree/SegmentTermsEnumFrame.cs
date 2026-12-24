@@ -158,7 +158,7 @@ internal sealed class SegmentTermsEnumFrame
         }
         catch (ArgumentException e)
         {
-            throw new Lucene.Index.CorruptIndexException(e.GetMessage(), ste.@in, e);
+            throw new CorruptIndexException(e.GetMessage(), ste.@in, e);
         }
 
         compressionAlg.Read(ste.@in, suffixBytes, numSuffixBytes);
@@ -563,7 +563,7 @@ internal sealed class SegmentTermsEnumFrame
     }
 
     // NOTE: sets startBytePos/suffix as a side effect
-    public Lucene.Index.TermsEnum.SeekStatus ScanToTerm(BytesRef target, bool exactOnly)
+    public TermsEnum.SeekStatus ScanToTerm(BytesRef target, bool exactOnly)
     {
         if (isLeafBlock)
         {
@@ -588,7 +588,7 @@ internal sealed class SegmentTermsEnumFrame
     internal CompressionAlgorithm compressionAlg = CompressionAlgorithm.NO_COMPRESSION;
     // Target's prefix matches this block's prefix; we
     // scan the entries to check if the suffix matches.
-    public Lucene.Index.TermsEnum.SeekStatus ScanToTermLeaf(BytesRef target, bool exactOnly)
+    public TermsEnum.SeekStatus ScanToTermLeaf(BytesRef target, bool exactOnly)
     {
         if (Asserts.Enabled && !(nextEnt != -1))
             throw new InvalidOperationException("nextEnt!=-1");
@@ -658,7 +658,7 @@ internal sealed class SegmentTermsEnumFrame
     // Target's prefix matches this block's prefix;
     // And all suffixes have the same length in this block,
     // we binary search the entries to check if the suffix matches.
-    public Lucene.Index.TermsEnum.SeekStatus BinarySearchTermLeaf(BytesRef target, bool exactOnly)
+    public TermsEnum.SeekStatus BinarySearchTermLeaf(BytesRef target, bool exactOnly)
     {
         if (Asserts.Enabled && !(nextEnt != -1))
             throw new InvalidOperationException("nextEnt!=-1");
@@ -718,7 +718,7 @@ internal sealed class SegmentTermsEnumFrame
         // was fooz (and, eg, first term in the next block will
         // bee fop).
         // if (DEBUG) System.out.println("      block end");
-        Lucene.Index.TermsEnum.SeekStatus seekStatus;
+        TermsEnum.SeekStatus seekStatus;
         if (end < entCount - 1)
         {
             seekStatus = SeekStatus.NOT_FOUND;
@@ -751,7 +751,7 @@ internal sealed class SegmentTermsEnumFrame
 
     // Target's prefix matches this block's prefix; we
     // scan the entries to check if the suffix matches.
-    public Lucene.Index.TermsEnum.SeekStatus ScanToTermNonLeaf(BytesRef target, bool exactOnly)
+    public TermsEnum.SeekStatus ScanToTermNonLeaf(BytesRef target, bool exactOnly)
     {
         if (Asserts.Enabled && !(nextEnt != -1))
             throw new InvalidOperationException("nextEnt!=-1");

@@ -9,16 +9,16 @@ namespace Lucene.Search.Similarities;
 
 public class TestClassicSimilarity : BaseSimilarityTestCase
 {
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     private IndexReader indexReader;
     private IndexSearcher indexSearcher;
     public override void SetUp()
     {
         base.SetUp();
         directory = NewDirectory();
-        using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig()))
+        using (IndexWriter indexWriter = new IndexWriter(directory, NewIndexWriterConfig()))
         {
-            Lucene.Documents.Document document = new Lucene.Documents.Document();
+            Document document = new Document();
             document.Add(new StringField("test", "hit", Field.Store.NO));
             indexWriter.AddDocument(document);
             indexWriter.Commit();
@@ -140,7 +140,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
             int numOverlaps = Random().NextInt(length);
             int maxTermFrequency = 1;
             int uniqueTermCount = 1;
-            FieldInvertState state = new FieldInvertState(Util.Version.LATEST.major, "foo", IndexOptions.DOCS_AND_FREQS, position, length, numOverlaps, 100, maxTermFrequency, uniqueTermCount);
+            FieldInvertState state = new FieldInvertState(Version.LATEST.major, "foo", IndexOptions.DOCS_AND_FREQS, position, length, numOverlaps, 100, maxTermFrequency, uniqueTermCount);
             AssertEquals(sim2.ComputeNorm(state), sim1.ComputeNorm(state));
         }
     }

@@ -17,13 +17,13 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
     public virtual void TestBasic()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("field", "a b c", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
-        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
         // Test next()
         AssertEquals(new BytesRef("a"), te.Next());
         AssertEquals(0L, te.Ord());
@@ -53,12 +53,12 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
     public virtual void TestTwoBlocks()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         IList<string> terms = new List<string>();
         for (int i = 0; i < 36; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             string term = "" + (char)((97 + i));
             terms.Add(term);
             if (VERBOSE)
@@ -72,7 +72,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         for (int i = 0; i < 36; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             string term = "m" + (char)((97 + i));
             terms.Add(term);
             if (VERBOSE)
@@ -91,7 +91,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         w.ForceMerge(1);
         IndexReader r = w.GetReader();
-        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
         AssertTrue(te.SeekExact(new BytesRef("mo")));
         AssertEquals(27, te.Ord());
         te.SeekExact(54);
@@ -139,12 +139,12 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
     public virtual void TestThreeBlocks()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         IList<string> terms = new List<string>();
         for (int i = 0; i < 36; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             string term = "" + (char)((97 + i));
             terms.Add(term);
             if (VERBOSE)
@@ -158,7 +158,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         for (int i = 0; i < 36; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             string term = "m" + (char)((97 + i));
             terms.Add(term);
             if (VERBOSE)
@@ -172,7 +172,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         for (int i = 0; i < 36; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             string term = "mo" + (char)((97 + i));
             terms.Add(term);
             if (VERBOSE)
@@ -186,7 +186,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         w.ForceMerge(1);
         IndexReader r = w.GetReader();
-        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
         if (VERBOSE)
         {
             while (te.Next() != null)
@@ -205,7 +205,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         dir.Dispose();
     }
 
-    private void TestEnum(Lucene.Index.TermsEnum te, IList<string> terms)
+    private void TestEnum(TermsEnum te, IList<string> terms)
     {
         Collections.Sort(terms);
         for (int i = terms.Count - 1; i >= 0; i--)
@@ -239,12 +239,12 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
     public virtual void TestFloorBlocks()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
         for (int i = 0; i < 128; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             string term = "" + (char)(i);
             if (VERBOSE)
             {
@@ -257,7 +257,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         w.ForceMerge(1);
         IndexReader r = DirectoryReader.Open(w);
-        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
         if (VERBOSE)
         {
             BytesRef term;
@@ -280,13 +280,13 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
     public virtual void TestNonRootFloorBlocks()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
         IList<string> terms = new List<string>();
         for (int i = 0; i < 36; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             string firstterm = "" + (char)((97 + i));
             terms.Add(firstterm);
             if (VERBOSE)
@@ -300,7 +300,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         for (int i = 0; i < 128; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             string secondterm = "m" + (char)(i);
             terms.Add(secondterm);
             if (VERBOSE)
@@ -314,7 +314,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         w.ForceMerge(1);
         IndexReader r = DirectoryReader.Open(w);
-        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
         BytesRef term;
         int ord = 0;
         while ((term = te.Next()) != null)
@@ -336,15 +336,15 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
     public virtual void TestSeveralNonRootBlocks()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
         IList<string> terms = new List<string>();
         for (int i = 0; i < 30; i++)
         {
             for (int j = 0; j < 30; j++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 string term = "" + (char)((97 + i)) + (char)((97 + j));
                 terms.Add(term);
                 if (VERBOSE)
@@ -359,7 +359,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         w.ForceMerge(1);
         IndexReader r = DirectoryReader.Open(w);
-        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "body").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, "body").GetEnumerator();
         for (int i = 0; i < 30; i++)
         {
             for (int j = 0; j < 30; j++)
@@ -385,15 +385,15 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
     public virtual void TestSeekCeilNotFound()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         // Get empty string in there!
         doc.Add(NewStringField("field", "", Field.Store.NO));
         w.AddDocument(doc);
         for (int i = 0; i < 36; i++)
         {
-            doc = new Lucene.Documents.Document();
+            doc = new Document();
             string term = "" + (char)((97 + i));
             string term2 = "a" + (char)((97 + i));
             doc.Add(NewStringField("field", term, Field.Store.NO));
@@ -403,7 +403,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         w.ForceMerge(1);
         IndexReader r = w.GetReader();
-        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
         AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef(new byte[] { 0x22 })));
         AssertEquals("a", te.Term().Utf8ToString());
         AssertEquals(1L, te.Ord());

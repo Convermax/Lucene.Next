@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Tests.Index;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
@@ -9,18 +10,18 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
     public virtual void TestDeadlockExcNRTReaderCommit()
     {
         MockDirectoryWrapper dir = NewMockDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         if (iwc.GetMergeScheduler() is ConcurrentMergeScheduler)
         {
             iwc.SetMergeScheduler(new AnonymousSuppressingConcurrentMergeScheduler());
         }
 
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         CountDownLatch startingGun = new CountDownLatch(1);
         AtomicBoolean done = new AtomicBoolean();
         ThreadWrapper commitThread = new AnonymousThreadWrapper(startingGun, done, w);
         commitThread.Start();
-        Lucene.Index.DirectoryReader r0 = DirectoryReader.Open(w);
+        DirectoryReader r0 = DirectoryReader.Open(w);
         ThreadWrapper nrtThread = new AnonymousThreadWrapper1(r0, startingGun, done);
         nrtThread.Start();
         dir.SetRandomIOExceptionRate(.1);
@@ -49,7 +50,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
                 startingGun.Await();
                 while (done.Get() == false)
                 {
-                    w.AddDocument(new Lucene.Documents.Document());
+                    w.AddDocument(new Document());
                     w.Commit();
                 }
             }
@@ -62,8 +63,8 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
 
         private readonly CountDownLatch startingGun;
         private readonly AtomicBoolean done;
-        private readonly Lucene.Index.IndexWriter w;
-        public AnonymousThreadWrapper(CountDownLatch startingGun, AtomicBoolean done, Lucene.Index.IndexWriter w)
+        private readonly IndexWriter w;
+        public AnonymousThreadWrapper(CountDownLatch startingGun, AtomicBoolean done, IndexWriter w)
         {
             this.startingGun = startingGun;
             this.done = done;
@@ -75,7 +76,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
     {
         public override void Run()
         {
-            Lucene.Index.DirectoryReader r = r0;
+            DirectoryReader r = r0;
             try
             {
                 try
@@ -83,8 +84,8 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
                     startingGun.Await();
                     while (done.Get() == false)
                     {
-                        Lucene.Index.DirectoryReader oldReader = r;
-                        Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(oldReader);
+                        DirectoryReader oldReader = r;
+                        DirectoryReader r2 = DirectoryReader.OpenIfChanged(oldReader);
                         if (r2 != null)
                         {
                             r = r2;
@@ -104,10 +105,10 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
             }
         }
 
-        private readonly Lucene.Index.DirectoryReader r0;
+        private readonly DirectoryReader r0;
         private readonly CountDownLatch startingGun;
         private readonly AtomicBoolean done;
-        public AnonymousThreadWrapper1(Lucene.Index.DirectoryReader r0, CountDownLatch startingGun, AtomicBoolean done)
+        public AnonymousThreadWrapper1(DirectoryReader r0, CountDownLatch startingGun, AtomicBoolean done)
         {
             this.r0 = r0;
             this.startingGun = startingGun;
@@ -128,8 +129,8 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
 
     private void DoTestDeadlockStalledMerges(bool mergeOnFlush)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetMaxFullFlushMergeWaitMillis(mergeOnFlush ? 1000 : 0);
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig().SetMaxFullFlushMergeWaitMillis(mergeOnFlush ? 1000 : 0);
         // so we merge every 2 segments:
         LogMergePolicy mp = new LogDocMergePolicy();
         mp.SetMergeFactor(2);
@@ -141,17 +142,17 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
         iwc.SetMergeScheduler(cms);
         // so we write a segment every 2 indexed docs:
         iwc.SetMaxBufferedDocs(2);
-        Lucene.Index.IndexWriter w = new AnonymousLuceneIndexIndexWriter(dir, iwc);
-        w.AddDocument(new Lucene.Documents.Document());
-        w.AddDocument(new Lucene.Documents.Document());
+        IndexWriter w = new AnonymousLuceneIndexIndexWriter(dir, iwc);
+        w.AddDocument(new Document());
+        w.AddDocument(new Document());
         // w writes first segment
-        w.AddDocument(new Lucene.Documents.Document());
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
+        w.AddDocument(new Document());
         // w writes second segment, and kicks off merge, that takes forever (done.await)
-        w.AddDocument(new Lucene.Documents.Document());
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
+        w.AddDocument(new Document());
         // w writes third segment
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => w.Commit()));
         AssertTrue(e.GetMessage(), e.GetMessage().StartsWith("this writer hit an unrecoverable error"));
         // w writes fourth segment, and commit flushes and kicks off merge that stalls
@@ -168,10 +169,10 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
             {
                 done.Await();
             }
-            catch (System.Threading.ThreadInterruptedException ie)
+            catch (ThreadInterruptedException ie)
             {
                 Thread.CurrentThread.Interrupt();
-                throw new Exception(nameof(System.Threading.ThreadInterruptedException), ie);
+                throw new Exception(nameof(ThreadInterruptedException), ie);
             }
 
             base.DoMerge(mergeSource, merge);
@@ -197,9 +198,9 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexIndexWriter : Lucene.Index.IndexWriter
+    private sealed class AnonymousLuceneIndexIndexWriter : IndexWriter
     {
-        public AnonymousLuceneIndexIndexWriter(Store.Directory d, IndexWriterConfig conf) : base(d, conf)
+        public AnonymousLuceneIndexIndexWriter(Directory d, IndexWriterConfig conf) : base(d, conf)
         {
         }
 

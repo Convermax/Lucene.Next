@@ -291,7 +291,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         "1969\tARCHIES\tSUGAR, SUGAR\t4"
     };
     private static readonly Dictionary<string, Record> parsedRecords = new Dictionary<string, Record>();
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     private IndexReader reader;
     private IndexSearcher searcher;
     internal class Record
@@ -389,14 +389,14 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         // populate an index with documents - artist, song and weeksAtNumberOne
         dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field yearField = NewTextField("year", "", Field.Store.NO);
+        Document doc = new Document();
+        Field yearField = NewTextField("year", "", Field.Store.NO);
         SortedDocValuesField artistField = new SortedDocValuesField("artist", new BytesRef(""));
-        Lucene.Documents.Field weeksAtNumberOneField = new FloatDocValuesField("weeksAtNumberOne", 0.0F);
-        Lucene.Documents.Field weeksStoredField = new StoredField("weeks", 0.0F);
-        Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.YES);
-        Lucene.Documents.Field songField = NewTextField("song", "", Field.Store.NO);
-        Lucene.Documents.Field storedArtistField = NewTextField("artistName", "", Field.Store.NO);
+        Field weeksAtNumberOneField = new FloatDocValuesField("weeksAtNumberOne", 0.0F);
+        Field weeksStoredField = new StoredField("weeks", 0.0F);
+        Field idField = NewStringField("id", "", Field.Store.YES);
+        Field songField = NewTextField("song", "", Field.Store.NO);
+        Field storedArtistField = NewTextField("artistName", "", Field.Store.NO);
         doc.Add(idField);
         doc.Add(weeksAtNumberOneField);
         doc.Add(storedArtistField);
@@ -444,7 +444,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         Dictionary<string, int> artistCounts = new Dictionary<string, int>();
         for (int i = 0; i < sd.Length; i++)
         {
-            Lucene.Documents.Document doc = reader.StoredFields().Document(sd[i].doc);
+            Document doc = reader.StoredFields().Document(sd[i].doc);
             Record record = parsedRecords[doc["id"]];
             int? count = artistCounts.GetValueOrDefaultNullable(record.artist);
             int newCount = 1;
@@ -550,8 +550,8 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
             }
 
             private readonly NumericDocValues scoreFactors;
-            private readonly Lucene.Search.Scorer innerScorer;
-            public AnonymousScorer(NumericDocValues scoreFactors, Lucene.Search.Scorer innerScorer)
+            private readonly Scorer innerScorer;
+            public AnonymousScorer(NumericDocValues scoreFactors, Scorer innerScorer)
             {
                 this.scoreFactors = scoreFactors;
                 this.innerScorer = innerScorer;
@@ -591,10 +591,10 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
                 return Explanation.NoMatch("no match");
             }
 
-            private readonly Lucene.Search.Query query;
+            private readonly Query query;
             private readonly DocValueScoreQuery pclass;
             private readonly Weight inner;
-            public AnonymousWeight(Lucene.Search.Query query, DocValueScoreQuery pclass, Weight inner) : base(query)
+            public AnonymousWeight(Query query, DocValueScoreQuery pclass, Weight inner) : base(query)
             {
                 this.pclass = pclass;
                 this.inner = inner;

@@ -1,3 +1,4 @@
+using Lucene.Codecs;
 using Lucene.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -8,9 +9,9 @@ public class TestStoredFieldsConsumer : LuceneTestCase
 {
     public virtual void TestFinish()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, null, "_0", -1, false, false, iwc.GetCodec(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig();
+        SegmentInfo si = new SegmentInfo(dir, Version.LATEST, null, "_0", -1, false, false, iwc.GetCodec(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         AtomicInt32 startDocCounter = new AtomicInt32(), finishDocCounter = new AtomicInt32();
         StoredFieldsConsumer consumer = new AnonymousStoredFieldsConsumer(iwc.GetCodec(), dir, si, startDocCounter, finishDocCounter);
         int numDocs = 3;
@@ -37,12 +38,12 @@ public class TestStoredFieldsConsumer : LuceneTestCase
             finishDocCounter.IncrementAndGet();
         }
 
-        private readonly Lucene.Codecs.Codec codec;
-        private readonly Lucene.Store.Directory dir;
-        private readonly Lucene.Index.SegmentInfo si;
+        private readonly Codec codec;
+        private readonly Directory dir;
+        private readonly SegmentInfo si;
         private readonly AtomicInt32 startDocCounter;
         private readonly AtomicInt32 finishDocCounter;
-        public AnonymousStoredFieldsConsumer(Lucene.Codecs.Codec codec, Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, AtomicInt32 startDocCounter, AtomicInt32 finishDocCounter) : base(codec, dir, si)
+        public AnonymousStoredFieldsConsumer(Codec codec, Directory dir, SegmentInfo si, AtomicInt32 startDocCounter, AtomicInt32 finishDocCounter) : base(codec, dir, si)
         {
             this.dir = dir;
             this.si = si;

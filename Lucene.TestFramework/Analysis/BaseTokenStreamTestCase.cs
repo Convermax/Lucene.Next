@@ -8,6 +8,7 @@ using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Tests.Util.Automaton;
 using Lucene.Util;
+using Lucene.Util.Automaton;
 
 namespace Lucene.Tests.Analysis;
 
@@ -672,7 +673,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         CheckResetException(a, "best effort");
         long seed = random.NextLong();
         bool useCharFilter = random.NextBoolean();
-        Lucene.Store.Directory dir = null;
+        Directory dir = null;
         RandomIndexWriter iw = null;
         string postingsFormat = TestUtil.GetPostingsFormat("dummy");
         bool codecOk = iterations * maxWordLength < 100000 && !(postingsFormat.Equals("SimpleText"));
@@ -746,12 +747,12 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
     private static void CheckRandomData(Random random, Analyzer a, int iterations, int maxWordLength, bool useCharFilter, bool simple, bool graphOffsetsAreCorrect, RandomIndexWriter iw)
     {
-        Lucene.Documents.Document doc = null;
-        Lucene.Documents.Field field = null, currentField = null;
-        System.IO.StringReader bogus = new System.IO.StringReader("");
+        Document doc = null;
+        Field field = null, currentField = null;
+        StringReader bogus = new StringReader("");
         if (iw != null)
         {
-            doc = new Lucene.Documents.Document();
+            doc = new Document();
             FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
             if (random.NextBoolean())
             {
@@ -785,7 +786,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     break;
             }
 
-            currentField = field = new Lucene.Documents.Field("dummy", bogus, ft);
+            currentField = field = new Field("dummy", bogus, ft);
             doc.Add(currentField);
         }
 
@@ -801,7 +802,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     {
                         // pile up a multivalued field
                         IndexableFieldType ft = field.FieldType();
-                        currentField = new Lucene.Documents.Field("dummy", bogus, ft);
+                        currentField = new Field("dummy", bogus, ft);
                         doc.Add(currentField);
                     }
                     else
@@ -881,7 +882,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         CheckAnalysisConsistency(random, a, useCharFilter, text, graphOffsetsAreCorrect, null);
     }
 
-    private static void CheckAnalysisConsistency(Random random, Analyzer a, bool useCharFilter, string text, bool graphOffsetsAreCorrect, Lucene.Documents.Field field)
+    private static void CheckAnalysisConsistency(Random random, Analyzer a, bool useCharFilter, string text, bool graphOffsetsAreCorrect, Field field)
     {
         if (VERBOSE)
         {
@@ -889,7 +890,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         }
 
         int remainder = random.NextInt(10);
-        System.IO.TextReader reader = new System.IO.StringReader(text);
+        TextReader reader = new StringReader(text);
         TokenStream ts = a.TokenStream("dummy", useCharFilter ? new MockCharFilter(reader, remainder) : reader);
         CharTermAttribute termAtt = ts.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         OffsetAttribute offsetAtt = ts.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
@@ -939,7 +940,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                         JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis w/ exception");
                     }
 
-                    MockReaderWrapper evilReader = new MockReaderWrapper(random, new System.IO.StringReader(text));
+                    MockReaderWrapper evilReader = new MockReaderWrapper(random, new StringReader(text));
                     evilReader.ThrowExcAfterChar(random.NextInt(text.Length + 1));
                     reader = evilReader;
                     try
@@ -998,7 +999,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                         JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis, only consuming " + numTokensToRead + " of " + tokens.Count + " tokens");
                     }
 
-                    reader = new System.IO.StringReader(text);
+                    reader = new StringReader(text);
                     ts = a.TokenStream("dummy", useCharFilter ? new MockCharFilter(reader, remainder) : reader);
                     ts.Reset();
                     for (int tokenCount = 0; tokenCount < numTokensToRead; tokenCount++)
@@ -1033,7 +1034,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis; " + tokens.Count + " tokens");
         }
 
-        reader = new System.IO.StringReader(text);
+        reader = new StringReader(text);
         long seed = random.NextLong();
         random = new Random((int)seed);
         if (random.NextInt(30) == 7)
@@ -1081,7 +1082,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         a.Normalize("dummy", text);
         if (field != null)
         {
-            reader = new System.IO.StringReader(text);
+            reader = new StringReader(text);
             random = new Random((int)seed);
             if (random.NextInt(30) == 7)
             {
@@ -1099,7 +1100,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
     protected virtual string ToDot(Analyzer a, string inputText)
     {
-        System.IO.StringWriter sw = new System.IO.StringWriter();
+        StringWriter sw = new StringWriter();
         TokenStream ts = a.TokenStream("field", inputText);
         ts.Reset();
         new TokenStreamToDot(inputText, ts, sw).ToDot();
@@ -1120,7 +1121,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         return list.Stream().MapToInt(v => v).ToArray();
     }
 
-    protected static MockTokenizer WhitespaceMockTokenizer(System.IO.TextReader input)
+    protected static MockTokenizer WhitespaceMockTokenizer(TextReader input)
     {
         MockTokenizer mockTokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         mockTokenizer.SetReader(input);
@@ -1130,11 +1131,11 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     protected static MockTokenizer WhitespaceMockTokenizer(string input)
     {
         MockTokenizer mockTokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        mockTokenizer.SetReader(new System.IO.StringReader(input));
+        mockTokenizer.SetReader(new StringReader(input));
         return mockTokenizer;
     }
 
-    protected static MockTokenizer KeywordMockTokenizer(System.IO.TextReader input)
+    protected static MockTokenizer KeywordMockTokenizer(TextReader input)
     {
         MockTokenizer mockTokenizer = new MockTokenizer(MockTokenizer.KEYWORD, false);
         mockTokenizer.SetReader(input);
@@ -1144,7 +1145,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     protected static MockTokenizer KeywordMockTokenizer(string input)
     {
         MockTokenizer mockTokenizer = new MockTokenizer(MockTokenizer.KEYWORD, false);
-        mockTokenizer.SetReader(new System.IO.StringReader(input));
+        mockTokenizer.SetReader(new StringReader(input));
         return mockTokenizer;
     }
 
@@ -1214,7 +1215,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     /// </summary>
     public static void AssertGraphStrings(TokenStream tokenStream, params string[] expectedStrings)
     {
-        Lucene.Util.Automaton.Automaton automaton = new TokenStreamToAutomaton().ToAutomaton(tokenStream);
+        Automaton automaton = new TokenStreamToAutomaton().ToAutomaton(tokenStream);
         HashSet<IntsRef> actualStringPaths = AutomatonTestUtil.GetFiniteStringsRecursive(automaton, -1);
         HashSet<string> expectedStringsSet = new HashSet<string>(Arrays.AsList(expectedStrings));
         BytesRefBuilder scratchBytesRefBuilder = new BytesRefBuilder();
@@ -1254,7 +1255,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     /// </summary>
     public static HashSet<string> GetGraphStrings(TokenStream tokenStream)
     {
-        Lucene.Util.Automaton.Automaton automaton = new TokenStreamToAutomaton().ToAutomaton(tokenStream);
+        Automaton automaton = new TokenStreamToAutomaton().ToAutomaton(tokenStream);
         HashSet<IntsRef> actualStringPaths = AutomatonTestUtil.GetFiniteStringsRecursive(automaton, -1);
         BytesRefBuilder scratchBytesRefBuilder = new BytesRefBuilder();
         HashSet<string> paths = new HashSet<string>();

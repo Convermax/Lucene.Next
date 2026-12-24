@@ -27,8 +27,8 @@ public class UniformSplitTermsWriter : FieldsConsumer
     protected readonly int deltaNumLines;
     protected readonly BlockEncoder blockEncoder;
     protected readonly FieldMetadata.Serializer fieldMetadataWriter;
-    protected readonly Lucene.Store.IndexOutput blockOutput;
-    protected readonly Lucene.Store.IndexOutput dictionaryOutput;
+    protected readonly IndexOutput blockOutput;
+    protected readonly IndexOutput dictionaryOutput;
     /// <summary>
     /// </summary>
     /// <param name = "blockEncoder">Optional block encoder, may be null if none. It can be used for compression
@@ -60,8 +60,8 @@ public class UniformSplitTermsWriter : FieldsConsumer
     protected UniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState state, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder, FieldMetadata.Serializer fieldMetadataWriter, string codecName, int versionCurrent, string termsBlocksExtension, string dictionaryExtension)
     {
         ValidateSettings(targetNumBlockLines, deltaNumLines);
-        Lucene.Store.IndexOutput blockOutput = null;
-        Lucene.Store.IndexOutput dictionaryOutput = null;
+        IndexOutput blockOutput = null;
+        IndexOutput dictionaryOutput = null;
         try
         {
             this.fieldInfos = state.fieldInfos;
@@ -130,7 +130,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
             Terms terms = fields.Terms(field);
             if (terms != null)
             {
-                Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+                TermsEnum termsEnum = terms.GetEnumerator();
                 FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
                 fieldsNumber += WriteFieldTerms(blockWriter, fieldsOutput, termsEnum, fieldInfo, normsProducer);
             }
@@ -173,7 +173,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
     /// <summary>
     /// </summary>
     /// <returns>1 if the field was written; 0 otherwise.</returns>
-    protected virtual int WriteFieldTerms(BlockWriter blockWriter, Lucene.Store.DataOutput fieldsOutput, Lucene.Index.TermsEnum termsEnum, FieldInfo fieldInfo, NormsProducer normsProducer)
+    protected virtual int WriteFieldTerms(BlockWriter blockWriter, DataOutput fieldsOutput, TermsEnum termsEnum, FieldInfo fieldInfo, NormsProducer normsProducer)
     {
         FieldMetadata fieldMetadata = new FieldMetadata(fieldInfo, maxDoc);
         fieldMetadata.SetDictionaryStartFP(dictionaryOutput.GetFilePointer());
@@ -209,7 +209,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
     /// {@link FieldMetadata} stats.
     /// </summary>
     /// <returns>the written {@link BlockTermState}; or null if none.</returns>
-    protected virtual BlockTermState WritePostingLine(Lucene.Index.TermsEnum termsEnum, FieldMetadata fieldMetadata, NormsProducer normsProducer)
+    protected virtual BlockTermState WritePostingLine(TermsEnum termsEnum, FieldMetadata fieldMetadata, NormsProducer normsProducer)
     {
         BlockTermState state = postingsWriter.WriteTerm(termsEnum.Term(), termsEnum, fieldMetadata.GetDocsSeen(), normsProducer);
         if (state == null)

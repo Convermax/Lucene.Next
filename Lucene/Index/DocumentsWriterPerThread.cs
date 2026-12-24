@@ -30,9 +30,9 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
         internal readonly FieldInfos fieldInfos;
         internal readonly FrozenBufferedUpdates segmentUpdates;
         internal readonly FixedBitSet liveDocs;
-        internal readonly Lucene.Index.Sorter.DocMap sortMap;
+        internal readonly Sorter.DocMap sortMap;
         internal readonly int delCount;
-        internal FlushedSegment(InfoStream infoStream, SegmentCommitInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segmentUpdates, FixedBitSet liveDocs, int delCount, Lucene.Index.Sorter.DocMap sortMap)
+        internal FlushedSegment(InfoStream infoStream, SegmentCommitInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segmentUpdates, FixedBitSet liveDocs, int delCount, Sorter.DocMap sortMap)
         {
             this.segmentInfo = segmentInfo;
             this.fieldInfos = fieldInfos;
@@ -84,7 +84,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     // Updates for our still-in-RAM (to be flushed next) segment
     private readonly BufferedUpdates pendingUpdates;
     // Current segment we are working on
-    private readonly Lucene.Index.SegmentInfo segmentInfo;
+    private readonly SegmentInfo segmentInfo;
     // True if we aborted
     private bool aborted = false;
     private SetOnce<bool> flushPending = new SetOnce<bool>();
@@ -94,7 +94,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     private readonly InfoStream infoStream;
     private int numDocsInRAM;
     internal readonly DocumentsWriterDeleteQueue deleteQueue;
-    private readonly Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice deleteSlice;
+    private readonly DocumentsWriterDeleteQueue.DeleteSlice deleteSlice;
     private readonly NumberFormat nf = NumberFormat.GetInstance(Locale.ROOT);
     private readonly AtomicInt64 pendingNumDocs;
     private readonly LiveIndexWriterConfig indexWriterConfig;
@@ -104,7 +104,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     private int numDeletedDocIds = 0;
     private readonly int indexMajorVersionCreated;
     private readonly bool hasParentField;
-    internal DocumentsWriterPerThread(int indexMajorVersionCreated, string segmentName, Lucene.Store.Directory directoryOrig, Lucene.Store.Directory directory, LiveIndexWriterConfig indexWriterConfig, DocumentsWriterDeleteQueue deleteQueue, FieldInfos.Builder fieldInfos, AtomicInt64 pendingNumDocs, bool enableTestPoints)
+    internal DocumentsWriterPerThread(int indexMajorVersionCreated, string segmentName, Directory directoryOrig, Directory directory, LiveIndexWriterConfig indexWriterConfig, DocumentsWriterDeleteQueue deleteQueue, FieldInfos.Builder fieldInfos, AtomicInt64 pendingNumDocs, bool enableTestPoints)
     {
         this.indexMajorVersionCreated = indexMajorVersionCreated;
         this.directory = new TrackingDirectoryWrapper(directory);
@@ -118,7 +118,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
         if (Asserts.Enabled && !(numDocsInRAM == 0))
             throw new InvalidOperationException("num docs " + numDocsInRAM);
         deleteSlice = deleteQueue.NewSlice();
-        segmentInfo = new Lucene.Index.SegmentInfo(directoryOrig, Util.Version.LATEST, Util.Version.LATEST, segmentName, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), indexWriterConfig.GetIndexSort());
+        segmentInfo = new SegmentInfo(directoryOrig, Version.LATEST, Version.LATEST, segmentName, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), indexWriterConfig.GetIndexSort());
         if (Asserts.Enabled && !(numDocsInRAM == 0))
             throw new InvalidOperationException("numDocsInRAM==0");
         if (INFO_VERBOSE && infoStream.IsEnabled("DWPT"))
@@ -207,7 +207,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
                 {
                     IEnumerable<IndexableField> doc = iterator.Next();
                     bool isLastDoc = iterator.HasNext() == false;
-                    if (hasParentField == false && segmentInfo.GetIndexSort() != null && isLastDoc == false && indexMajorVersionCreated >= Lucene.Util.Version.LUCENE_10_0_0.major)
+                    if (hasParentField == false && segmentInfo.GetIndexSort() != null && isLastDoc == false && indexMajorVersionCreated >= Version.LUCENE_10_0_0.major)
                     {
                         // sort is configured but parent field is missing, yet we have a doc-block
                         // yet we must not fail if this index was created in an earlier version where this
@@ -402,7 +402,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     /// <summary>
     /// Flush all pending docs to a new segment
     /// </summary>
-    internal Lucene.Index.DocumentsWriterPerThread.FlushedSegment Flush(DocumentsWriter.FlushNotifications flushNotifications)
+    internal DocumentsWriterPerThread.FlushedSegment Flush(DocumentsWriter.FlushNotifications flushNotifications)
     {
         if (Asserts.Enabled && !(flushPending.TryGet(out bool? dummy) == true))
             throw new InvalidOperationException("flushPending.Get()==true");
@@ -503,7 +503,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
 
             if (Asserts.Enabled && !(segmentInfo != null))
                 throw new InvalidOperationException("segmentInfo!=null");
-            Lucene.Index.DocumentsWriterPerThread.FlushedSegment fs = new Lucene.Index.DocumentsWriterPerThread.FlushedSegment(infoStream, segmentInfoPerCommit, flushState.fieldInfos, segmentDeletes, flushState.liveDocs, flushState.delCountOnFlush, packableSortMap != null ? packableSortMap.Pack() : null); // Use a packed version as the lifetime of FlushedSegment is long.
+            DocumentsWriterPerThread.FlushedSegment fs = new DocumentsWriterPerThread.FlushedSegment(infoStream, segmentInfoPerCommit, flushState.fieldInfos, segmentDeletes, flushState.liveDocs, flushState.delCountOnFlush, packableSortMap != null ? packableSortMap.Pack() : null); // Use a packed version as the lifetime of FlushedSegment is long.
             SealFlushedSegment(fs, packableSortMap, flushNotifications);
             if (infoStream.IsEnabled("DWPT"))
             {
@@ -547,7 +547,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
         return filesToDelete;
     }
 
-    private FixedBitSet SortLiveDocs(Bits liveDocs, Lucene.Index.Sorter.DocMap sortMap)
+    private FixedBitSet SortLiveDocs(Bits liveDocs, Sorter.DocMap sortMap)
     {
         if (Asserts.Enabled && !(liveDocs != null && sortMap != null))
             throw new InvalidOperationException("liveDocs!=null&&sortMap!=null");
@@ -568,13 +568,13 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     /// Seals the {@link SegmentInfo} for the new flushed segment and persists the deleted documents
     /// {@link FixedBitSet}.
     /// </summary>
-    internal void SealFlushedSegment(Lucene.Index.DocumentsWriterPerThread.FlushedSegment flushedSegment, Lucene.Index.Sorter.DocMap sortMap, DocumentsWriter.FlushNotifications flushNotifications)
+    internal void SealFlushedSegment(DocumentsWriterPerThread.FlushedSegment flushedSegment, Sorter.DocMap sortMap, DocumentsWriter.FlushNotifications flushNotifications)
     {
         if (Asserts.Enabled && !(flushedSegment != null))
             throw new InvalidOperationException("flushedSegment!=null");
         SegmentCommitInfo newSegment = flushedSegment.segmentInfo;
         IndexWriter.SetDiagnostics(newSegment.info, IndexWriter.SOURCE_FLUSH);
-        Lucene.Store.IOContext context = IOContext.Flush(new FlushInfo(newSegment.info.MaxDoc(), newSegment.SizeInBytes()));
+        IOContext context = IOContext.Flush(new FlushInfo(newSegment.info.MaxDoc(), newSegment.SizeInBytes()));
         try
         {
             if (indexWriterConfig.GetUseCompoundFile())
@@ -637,7 +637,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     /// <summary>
     /// Get current segment info we are writing.
     /// </summary>
-    internal Lucene.Index.SegmentInfo GetSegmentInfo()
+    internal SegmentInfo GetSegmentInfo()
     {
         return segmentInfo;
     }

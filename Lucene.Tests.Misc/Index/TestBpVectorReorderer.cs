@@ -19,16 +19,16 @@ public class TestBpVectorReorderer : LuceneTestCase
         reorderer.SetMaxIters(10);
     }
 
-    private void CreateQuantizedIndex(Lucene.Store.Directory dir, IList<float[]> vectors)
+    private void CreateQuantizedIndex(Directory dir, IList<float[]> vectors)
     {
-        Lucene.Index.IndexWriterConfig cfg = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig cfg = new IndexWriterConfig();
         cfg.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat(8, 32)));
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, cfg))
+        using (IndexWriter writer = new IndexWriter(dir, cfg))
         {
             int i = 0;
             foreach (float[] vector in vectors)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new KnnFloatVectorField(FIELD_NAME, vector));
                 doc.Add(new StoredField("id", i++));
                 writer.AddDocument(doc);
@@ -147,7 +147,7 @@ public class TestBpVectorReorderer : LuceneTestCase
         // a set of 2d points on a line
         IList<float[]> vectors = RandomLinearVectors();
         IList<float[]> shuffled = ShuffleVectors(vectors);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             CreateQuantizedIndex(dir, shuffled);
             reorderer.ReorderIndexDirectory(dir, executor);
@@ -315,16 +315,16 @@ public class TestBpVectorReorderer : LuceneTestCase
     public virtual void TestIndexReorderDense()
     {
         IList<float[]> vectors = ShuffleVectors(RandomLinearVectors());
-        System.IO.FileSystemInfo tmpdir = CreateTempDir();
-        using (Lucene.Store.Directory dir = NewFSDirectory(tmpdir))
+        FileSystemInfo tmpdir = CreateTempDir();
+        using (Directory dir = NewFSDirectory(tmpdir))
         {
             // create an index with a single leaf
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 int id = 0;
                 foreach (float[] vector in vectors)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new KnnFloatVectorField("f", vector, VectorSimilarityFunction.EUCLIDEAN));
                     doc.Add(new StoredField("id", id++));
                     writer.AddDocument(doc);
@@ -383,16 +383,16 @@ public class TestBpVectorReorderer : LuceneTestCase
         IList<float[]> vectors = ShuffleVectors(RandomLinearVectors());
         // compute the expected ordering
         Lucene.Index.Sorter.DocMap expected = reorderer.ComputeValueMap(FloatVectorValues.FromFloats(vectors, 2), VectorSimilarityFunction.EUCLIDEAN, null);
-        System.IO.FileSystemInfo tmpdir = CreateTempDir();
+        FileSystemInfo tmpdir = CreateTempDir();
         int maxDoc = 0;
-        using (Lucene.Store.Directory dir = NewFSDirectory(tmpdir))
+        using (Directory dir = NewFSDirectory(tmpdir))
         {
             // create an index with a single leaf
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig()))
+            using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig()))
             {
                 foreach (float[] vector in vectors)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (Random().NextBoolean())
                     {
                         for (int i = 0; i < Random().NextInt(3); i++)

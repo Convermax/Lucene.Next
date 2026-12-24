@@ -31,19 +31,19 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         return TestVectorUtil.RandomVector(dim);
     }
 
-    internal override Lucene.Documents.Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
+    internal override Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
     {
         return new KnnFloatVectorField(name, vector, similarityFunction);
     }
 
-    internal override Lucene.Documents.Field GetKnnVectorField(string name, float[] vector)
+    internal override Field GetKnnVectorField(string name, float[] vector)
     {
         return new KnnFloatVectorField(name, vector);
     }
 
     public virtual void TestToString()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 0.0F, 1.0F }, 10);
@@ -58,7 +58,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 
     public virtual void TestVectorEncodingMismatch()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             Query filter = null;
@@ -87,14 +87,14 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 
     public virtual void TestScoreNegativeDotProduct()
     {
-        using (Lucene.Store.Directory d = NewDirectory())
+        using (Directory d = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(d, new IndexWriterConfig()))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(GetKnnVectorField("field", new float[] { -1, 0 }, DOT_PRODUCT));
                 w.AddDocument(doc);
-                doc = new Lucene.Documents.Document();
+                doc = new Document();
                 doc.Add(GetKnnVectorField("field", new float[] { 1, 0 }, DOT_PRODUCT));
                 w.AddDocument(doc);
             }
@@ -120,13 +120,13 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 
     public virtual void TestScoreDotProduct()
     {
-        using (Lucene.Store.Directory d = NewDirectory())
+        using (Directory d = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, ConfigStandardCodec()))
+            using (IndexWriter w = new IndexWriter(d, ConfigStandardCodec()))
             {
                 for (int j = 1; j <= 5; j++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(GetKnnVectorField("field", VectorUtil.L2normalize(new float[] { j, j * j }), DOT_PRODUCT));
                     w.AddDocument(doc);
                 }
@@ -170,14 +170,14 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 
     public virtual void TestDocAndScoreQueryBasics()
     {
-        using (Lucene.Store.Directory directory = NewDirectory())
+        using (Directory directory = NewDirectory())
         {
-            Lucene.Index.DirectoryReader reader;
+            DirectoryReader reader;
             using (RandomIndexWriter iw = new RandomIndexWriter(Random(), directory))
             {
                 for (int i = 0; i < 50; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new StringField("field", "value" + i, Field.Store.NO));
                     iw.AddDocument(doc);
                     if (i % 10 == 0)

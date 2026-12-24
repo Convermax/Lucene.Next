@@ -1,3 +1,4 @@
+using Lucene.Search.Similarities;
 using Lucene.Index;
 using Lucene.Search;
 
@@ -29,7 +30,7 @@ public class AssertingSpanWeight : SpanWeight
         return new AssertingSpans(spans);
     }
 
-    public override Lucene.Search.Similarities.Similarity.SimScorer GetSimScorer()
+    public override Similarity.SimScorer GetSimScorer()
     {
         return @in.GetSimScorer();
     }

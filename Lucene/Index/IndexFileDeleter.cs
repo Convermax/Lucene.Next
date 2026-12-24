@@ -18,13 +18,13 @@ internal sealed class IndexFileDeleter : IDisposable
     private IList<CommitPoint> commitsToDelete = new List<CommitPoint>();
     private readonly InfoStream infoStream;
     // for commit point metadata
-    private readonly Lucene.Store.Directory directoryOrig;
-    private readonly Lucene.Store.Directory directory;
+    private readonly Directory directoryOrig;
+    private readonly Directory directory;
     private readonly IndexDeletionPolicy policy;
     internal readonly bool startingCommitDeleted;
     private SegmentInfos lastSegmentInfos;
     private readonly FileDeleter fileDeleter;
-    private readonly Lucene.Index.IndexWriter writer;
+    private readonly IndexWriter writer;
     // called only from assert
     private bool Locked()
     {
@@ -37,7 +37,7 @@ internal sealed class IndexFileDeleter : IDisposable
     /// by any of the commits.
     /// </summary>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public IndexFileDeleter(string[] files, Lucene.Store.Directory directoryOrig, Lucene.Store.Directory directory, IndexDeletionPolicy policy, SegmentInfos segmentInfos, InfoStream infoStream, Lucene.Index.IndexWriter writer, bool initialIndexExists, bool isReaderInit)
+    public IndexFileDeleter(string[] files, Directory directoryOrig, Directory directory, IndexDeletionPolicy policy, SegmentInfos segmentInfos, InfoStream infoStream, IndexWriter writer, bool initialIndexExists, bool isReaderInit)
     {
         Objects.RequireNonNull(writer);
         this.infoStream = infoStream;
@@ -107,9 +107,9 @@ internal sealed class IndexFileDeleter : IDisposable
             {
                 sis = SegmentInfos.ReadCommit(directoryOrig, currentSegmentsFile);
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
-                throw new Lucene.Index.CorruptIndexException("unable to read current segments_N file", currentSegmentsFile, e);
+                throw new CorruptIndexException("unable to read current segments_N file", currentSegmentsFile, e);
             }
 
             if (infoStream.IsEnabled("IFD"))
@@ -611,12 +611,12 @@ internal sealed class IndexFileDeleter : IDisposable
         internal ICollection<string> files;
         internal string segmentsFileName;
         internal bool deleted;
-        internal Lucene.Store.Directory directoryOrig;
+        internal Directory directoryOrig;
         internal ICollection<CommitPoint> commitsToDelete;
         internal long generation;
         internal readonly IDictionary<string, string> userData;
         private readonly int segmentCount;
-        public CommitPoint(ICollection<CommitPoint> commitsToDelete, Lucene.Store.Directory directoryOrig, SegmentInfos segmentInfos)
+        public CommitPoint(ICollection<CommitPoint> commitsToDelete, Directory directoryOrig, SegmentInfos segmentInfos)
         {
             this.directoryOrig = directoryOrig;
             this.commitsToDelete = commitsToDelete;
@@ -647,7 +647,7 @@ internal sealed class IndexFileDeleter : IDisposable
             return files;
         }
 
-        public override Lucene.Store.Directory GetDirectory()
+        public override Directory GetDirectory()
         {
             return directoryOrig;
         }

@@ -262,7 +262,7 @@ public class CJKWidthCharFilter : BaseCharFilter
     /// <summary>
     /// Default constructor that takes a {@link Reader}.
     /// </summary>
-    public CJKWidthCharFilter(System.IO.TextReader @in) : base(@in)
+    public CJKWidthCharFilter(TextReader @in) : base(@in)
     {
     }
 

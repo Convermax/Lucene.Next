@@ -33,9 +33,9 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         return type;
     }
 
-    private Lucene.Index.IndexWriterConfig StableIwc()
+    private IndexWriterConfig StableIwc()
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new TieredMergePolicy());
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new TieredMergePolicy());
         iwc.SetRAMBufferSizeMB(16);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         return iwc;
@@ -43,8 +43,8 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
 
     public virtual void TestComposeStoredAndInverted()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         BytesRef[] stored = new[]
         {
             NewBytesRef("Hello World"),
@@ -57,7 +57,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
             NewBytesRef("goodbye")
         };
         w.AddBatch(SimpleBatch(2, new ArrayBinaryColumn("body", StoredBinaryType(), new int[] { 0, 1 }, stored), new ArrayBinaryColumn("body", InvertedType(), new int[] { 0, 1 }, indexed)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher s = new IndexSearcher(r);
         // Inverted postings come from the inverted column.
@@ -76,15 +76,15 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
 
     public virtual void TestComposeDocValuesAndInverted()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         BytesRef[] tokens = new[]
         {
             NewBytesRef("alpha"),
             NewBytesRef("beta")
         };
         w.AddBatch(SimpleBatch(2, new ArrayLongColumn("x", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 42L, 99L }), new ArrayBinaryColumn("x", InvertedType(), new int[] { 0, 1 }, tokens)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher s = new IndexSearcher(r);
         // Inverted postings come from the binary column.
@@ -106,9 +106,9 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
     {
         BytesRef stored = NewBytesRef("Hello World");
         BytesRef indexed = NewBytesRef("hello");
-        Lucene.Store.Directory storedFirst = IndexComposedBinaryColumns(true, stored, indexed);
-        Lucene.Store.Directory invertedFirst = IndexComposedBinaryColumns(false, stored, indexed);
-        foreach (Lucene.Store.Directory d in new Lucene.Store.Directory[]
+        Directory storedFirst = IndexComposedBinaryColumns(true, stored, indexed);
+        Directory invertedFirst = IndexComposedBinaryColumns(false, stored, indexed);
+        foreach (Directory d in new Directory[]
         {
             storedFirst,
             invertedFirst
@@ -116,7 +116,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
 
         )
         {
-            Lucene.Index.DirectoryReader r = DirectoryReader.Open(d);
+            DirectoryReader r = DirectoryReader.Open(d);
             LeafReader leaf = GetOnlyLeafReader(r);
             IndexSearcher s = new IndexSearcher(r);
             AssertEquals(1, s.Count(new TermQuery(new Term("body", "hello"))));
@@ -127,10 +127,10 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         }
     }
 
-    private Lucene.Store.Directory IndexComposedBinaryColumns(bool storedFirst, BytesRef stored, BytesRef indexed)
+    private Directory IndexComposedBinaryColumns(bool storedFirst, BytesRef stored, BytesRef indexed)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Column storedCol = new ArrayBinaryColumn("body", StoredBinaryType(), new int[] { 0 }, new BytesRef[] { stored });
         Column invertedCol = new ArrayBinaryColumn("body", InvertedType(), new int[] { 0 }, new BytesRef[] { indexed });
         w.AddBatch(storedFirst ? SimpleBatch(1, storedCol, invertedCol) : SimpleBatch(1, invertedCol, storedCol));
@@ -140,13 +140,13 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
 
     public virtual void TestComposeDocValuesAndPoints()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         FieldType pointType = new FieldType();
         pointType.SetDimensions(1, sizeof(int));
         pointType.Freeze();
         w.AddBatch(SimpleBatch(2, new ArrayLongColumn("n", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 7L, 8L }), new ArrayLongColumn("n", pointType, LongColumn.NumericKindEnum.INT, new int[] { 0, 1 }, new long[] { 7L, 8L })));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher s = new IndexSearcher(r);
         // Points come from the point column.
@@ -166,8 +166,8 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
 
     public virtual void TestComposeDocValuesAndVector()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         float[][] vectors = new[]
         {
@@ -183,7 +183,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
             }
         };
         w.AddBatch(SimpleBatch(2, new ArrayLongColumn("v", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 11L, 22L }), new ArrayFloatVectorColumn("v", vectorType, new int[] { 0, 1 }, vectors)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         NumericDocValues dv = leaf.GetNumericDocValues("v");
         AssertNotNull(dv);
@@ -208,10 +208,10 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
 
     public virtual void TestComposeSparseDisjointDocIds()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         w.AddBatch(SimpleBatch(2, new ArrayBinaryColumn("body", StoredBinaryType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("kept") }), new ArrayBinaryColumn("body", InvertedType(), new int[] { 1 }, new BytesRef[] { NewBytesRef("token") })));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher s = new IndexSearcher(r);
         // The token is indexed on doc 1 only.
@@ -227,11 +227,11 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
 
     public virtual void TestComposeAcrossBatches()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, StableIwc());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, StableIwc());
         w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("body", StoredBinaryType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("Hello") }), new ArrayBinaryColumn("body", InvertedType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("hello") })));
         w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("body", StoredBinaryType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("World") }), new ArrayBinaryColumn("body", InvertedType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("world") })));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(1, s.Count(new TermQuery(new Term("body", "hello"))));
@@ -246,8 +246,8 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
 
     public virtual void TestComposeMixedWithAddDocument()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, StableIwc());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, StableIwc());
         // A field type that is both stored and inverted, matching the merged schema produced by
         // composing storedBinaryType() + invertedType() in a batch.
         FieldType combined = new FieldType();
@@ -257,12 +257,12 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         combined.SetOmitNorms(true);
         combined.Freeze();
         // doc 0 via addDocument establishes the FieldInfo (and the frozen-field fast path).
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(new Lucene.Documents.Field("body", "alpha", combined));
+        Document doc = new Document();
+        doc.Add(new Field("body", "alpha", combined));
         w.AddDocument(doc);
         // doc 1 via a composed batch for the same field name, in the same segment.
         w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("body", StoredBinaryType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("Beta") }), new ArrayBinaryColumn("body", InvertedType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("beta") })));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(1, s.Count(new TermQuery(new Term("body", "alpha"))));
@@ -277,8 +277,8 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
 
     public virtual void TestRejectsDuplicateInversionFeature()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("body", InvertedType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("a") }), new ArrayBinaryColumn("body", InvertedType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("b") })))));
         w.Dispose();
         dir.Dispose();
@@ -286,8 +286,8 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
 
     public virtual void TestRejectsDuplicateStoredFeature()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("body", StoredBinaryType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("a") }), new ArrayBinaryColumn("body", StoredBinaryType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("b") })))));
         w.Dispose();
         dir.Dispose();
@@ -295,8 +295,8 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
 
     public virtual void TestRejectsDuplicateDocValuesFeature()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("x", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 1L }), new ArrayLongColumn("x", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 2L })))));
         w.Dispose();
         dir.Dispose();
@@ -304,8 +304,8 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
 
     public virtual void TestRejectsDuplicatePointsFeature()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         FieldType pointType = new FieldType();
         pointType.SetDimensions(1, sizeof(int));
         pointType.Freeze();
@@ -316,8 +316,8 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
 
     public virtual void TestRejectsDuplicateVectorFeature()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayFloatVectorColumn("v", vectorType, new int[] { 0 }, new float[][] { new[] { 1F, 2F } }), new ArrayFloatVectorColumn("v", vectorType, new int[] { 0 }, new float[][] { new[] { 3F, 4F } })))));
         w.Dispose();

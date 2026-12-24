@@ -34,8 +34,8 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     }
 
     internal abstract float[] RandomVector(int dim);
-    internal abstract Lucene.Documents.Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction);
-    internal abstract Lucene.Documents.Field GetKnnVectorField(string name, float[] vector);
+    internal abstract Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction);
+    internal abstract Field GetKnnVectorField(string name, float[] vector);
     /// <summary>
     /// Creates a new directory. Subclasses can override to test different directory implementations.
     /// </summary>
@@ -44,9 +44,9 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         return LuceneTestCase.NewDirectory(Random());
     }
 
-    protected virtual Lucene.Index.IndexWriterConfig ConfigStandardCodec()
+    protected virtual IndexWriterConfig ConfigStandardCodec()
     {
-        return new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        return new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
     }
 
     public virtual void TestEquals()
@@ -101,7 +101,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyIndex()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field"))
+        using (Directory indexStore = GetIndexStore("field"))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -119,7 +119,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestFindAll()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -134,7 +134,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     public virtual void TestFindFewer()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -148,7 +148,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     public virtual void TestSearchBoost()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -172,7 +172,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestSimpleFilter()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -186,7 +186,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     public virtual void TestFilterWithNoVectorMatches()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -199,7 +199,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     public virtual void TestMatchAllFilter()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -215,7 +215,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDimensionMismatch()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -230,7 +230,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestNonVectorField()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -249,7 +249,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     public virtual void TestDifferentReader()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 2, 3 }, 3);
@@ -271,7 +271,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             };
         }
 
-        using (Lucene.Store.Directory d = GetStableIndexStore("field", vectors))
+        using (Directory d = GetStableIndexStore("field", vectors))
         using (IndexReader reader = DirectoryReader.Open(d))
         {
             IndexSearcher searcher = new IndexSearcher(reader);
@@ -320,7 +320,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             };
         }
 
-        using (Lucene.Store.Directory d = GetStableIndexStore("field", VectorSimilarityFunction.COSINE, vectors))
+        using (Directory d = GetStableIndexStore("field", VectorSimilarityFunction.COSINE, vectors))
         using (IndexReader reader = DirectoryReader.Open(d))
         {
             AssertEquals(1, reader.Leaves().Count);
@@ -376,7 +376,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 0
             }
         };
-        using (Lucene.Store.Directory d = GetStableIndexStore("field", VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT, vectors))
+        using (Directory d = GetStableIndexStore("field", VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT, vectors))
         using (IndexReader reader = DirectoryReader.Open(d))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -394,13 +394,13 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     public virtual void TestExplain()
     {
-        using (Lucene.Store.Directory d = NewDirectoryForTest())
+        using (Directory d = NewDirectoryForTest())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(d, new IndexWriterConfig()))
             {
                 for (int j = 0; j < 5; j++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(GetKnnVectorField("field", new float[] { j, j }));
                     w.AddDocument(doc);
                 }
@@ -429,13 +429,13 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     public virtual void TestExplainMultipleSegments()
     {
-        using (Lucene.Store.Directory d = NewDirectoryForTest())
+        using (Directory d = NewDirectoryForTest())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(d, new IndexWriterConfig()))
             {
                 for (int j = 0; j < 5; j++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(GetKnnVectorField("field", new float[] { j, j }));
                     w.AddDocument(doc);
                     w.Commit();
@@ -466,19 +466,19 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     public virtual void TestExplainFiltered()
     {
-        using (Lucene.Store.Directory d = NewDirectoryForTest())
+        using (Directory d = NewDirectoryForTest())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(d, new IndexWriterConfig()))
             {
                 for (int j = 0; j < 5; j++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(GetKnnVectorField("field", new float[] { j, j }));
                     doc.Add(new IntPoint("tag", j));
                     w.AddDocument(doc);
                 }
                 // Doc 5 passes the filter (tag in range) but has no vector.
-                Lucene.Documents.Document noVector = new Lucene.Documents.Document();
+                Document noVector = new Document();
                 noVector.Add(new IntPoint("tag", 1));
                 w.AddDocument(noVector);
             }
@@ -505,15 +505,15 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     public virtual void TestExplainTieBreak()
     {
-        using (Lucene.Store.Directory d = NewDirectoryForTest())
+        using (Directory d = NewDirectoryForTest())
         {
             // All five docs share one vector, so they all score equally. With top k = 3, two are dropped
             // due to tie-break.
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(d, new IndexWriterConfig()))
             {
                 for (int j = 0; j < 5; j++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(GetKnnVectorField("field", new float[] { 1, 1 }));
                     w.AddDocument(doc);
                 }
@@ -560,16 +560,16 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
          * number of top K documents, but no more than K documents in total (otherwise we might occasionally
          * randomly fail to find one).
          */
-        using (Lucene.Store.Directory d = NewDirectoryForTest())
+        using (Directory d = NewDirectoryForTest())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, ConfigStandardCodec()))
+            using (IndexWriter w = new IndexWriter(d, ConfigStandardCodec()))
             {
                 int r = 0;
                 for (int i = 0; i < 5; i++)
                 {
                     for (int j = 0; j < 5; j++)
                     {
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         doc.Add(GetKnnVectorField("field", new float[] { r, r }));
                         doc.Add(new StringField("id", "id" + r, Field.Store.YES));
                         w.AddDocument(doc);
@@ -617,19 +617,19 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         int numIters = 10;
         bool everyDocHasAVector = Random().NextBoolean();
         Random r = Random();
-        using (Lucene.Store.Directory d = NewDirectoryForTest())
+        using (Directory d = NewDirectoryForTest())
         {
             // To ensure consistency between seeded runs, remove some randomness
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+            IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
             iwc.SetMergeScheduler(new SerialMergeScheduler());
             iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
             iwc.SetMaxBufferedDocs(numDocs);
             iwc.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, iwc))
+            using (IndexWriter w = new IndexWriter(d, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (everyDocHasAVector || Random().NextInt(10) != 2)
                     {
                         doc.Add(GetKnnVectorField("field", RandomVector(dimension)));
@@ -676,12 +676,12 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         int dimension = AtLeast(5);
         int numIters = AtLeast(10);
         bool everyDocHasAVector = Random().NextBoolean();
-        using (Lucene.Store.Directory d = NewDirectoryForTest())
+        using (Directory d = NewDirectoryForTest())
         {
             RandomIndexWriter w = new RandomIndexWriter(Random(), d);
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 if (everyDocHasAVector || Random().NextInt(10) != 2)
                 {
                     doc.Add(GetKnnVectorField("field", RandomVector(dimension)));
@@ -727,17 +727,17 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         int numDocs = 1000;
         int dimension = AtLeast(5);
         int numIters = AtLeast(10);
-        using (Lucene.Store.Directory d = NewDirectoryForTest())
+        using (Directory d = NewDirectoryForTest())
         {
             // Always use the default kNN format to have predictable behavior around when it hits
             // visitedLimit. This is fine since the test targets AbstractKnnVectorQuery logic, not the kNN
             // format
             // implementation.
-            Lucene.Index.IndexWriterConfig iwc = ConfigStandardCodec();
+            IndexWriterConfig iwc = ConfigStandardCodec();
             RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc);
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(GetKnnVectorField("field", RandomVector(dimension)));
                 doc.Add(new NumericDocValuesField("tag", i));
                 doc.Add(new IntPoint("tag", i));
@@ -746,7 +746,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
             w.ForceMerge(1);
             w.Dispose();
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(d))
+            using (DirectoryReader reader = DirectoryReader.Open(d))
             {
                 IndexSearcher searcher = NewSearcher(reader);
                 for (int i = 0; i < numIters; i++)
@@ -803,18 +803,18 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     {
         int numDocs = 100;
         int dimension = AtLeast(5);
-        using (Lucene.Store.Directory d = NewDirectoryForTest())
+        using (Directory d = NewDirectoryForTest())
         {
             // Always use the default kNN format to have predictable behavior around when it hits
             // visitedLimit. This is fine since the test targets AbstractKnnVectorQuery logic, not the kNN
             // format
             // implementation.
-            Lucene.Index.IndexWriterConfig iwc = ConfigStandardCodec();
-            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, iwc);
+            IndexWriterConfig iwc = ConfigStandardCodec();
+            IndexWriter w = new IndexWriter(d, iwc);
             float[] vector = RandomVector(dimension);
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(GetKnnVectorField("field", vector));
                 doc.Add(new IntPoint("tag", i));
                 w.AddDocument(doc);
@@ -822,7 +822,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
             w.ForceMerge(1);
             w.Dispose();
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(d))
+            using (DirectoryReader reader = DirectoryReader.Open(d))
             {
                 IndexSearcher searcher = NewSearcher(reader);
                 int lower = Random().NextInt(50);
@@ -841,14 +841,14 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     public virtual void TestDeletes()
     {
-        using (Lucene.Store.Directory dir = NewDirectoryForTest())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Directory dir = NewDirectoryForTest())
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             int numDocs = AtLeast(100);
             int dim = 30;
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(new StringField("index", Convert.ToString(i), Field.Store.YES));
                 if (Frequently())
                 {
@@ -879,7 +879,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 StoredFields storedFields = reader.StoredFields();
                 foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
                 {
-                    Lucene.Documents.Document doc = storedFields.Document(scoreDoc.doc, Set.Of("index"));
+                    Document doc = storedFields.Document(scoreDoc.doc, Set.Of("index"));
                     string index = doc["index"];
                     AssertFalse("search returned a deleted document: " + index, toDelete.Contains(new Term("index", index)));
                     allIds.Add(index);
@@ -892,14 +892,14 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     public virtual void TestAllDeletes()
     {
-        using (Lucene.Store.Directory dir = NewDirectoryForTest())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Directory dir = NewDirectoryForTest())
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             int numDocs = AtLeast(100);
             int dim = 30;
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(GetKnnVectorField("vector", RandomVector(dim)));
                 w.AddDocument(d);
             }
@@ -921,20 +921,20 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     public virtual void TestMergeAwayAllValues()
     {
         int dim = 30;
-        using (Lucene.Store.Directory dir = NewDirectoryForTest())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Directory dir = NewDirectoryForTest())
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", "0", Field.Store.NO));
             w.AddDocument(doc);
-            doc = new Lucene.Documents.Document();
+            doc = new Document();
             doc.Add(new StringField("id", "1", Field.Store.NO));
             doc.Add(GetKnnVectorField("field", RandomVector(dim)));
             w.AddDocument(doc);
             w.Commit();
             w.DeleteDocuments(new Term("id", "1"));
             w.ForceMerge(1);
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
+            using (DirectoryReader reader = DirectoryReader.Open(w))
             {
                 LeafReader leafReader = GetOnlyLeafReader(reader);
                 FieldInfo fi = leafReader.GetFieldInfos().FieldInfo("field");
@@ -968,24 +968,24 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestNoLiveDocsReader()
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
-        using (Lucene.Store.Directory dir = NewDirectoryForTest())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        using (Directory dir = NewDirectoryForTest())
+        using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             int numDocs = 10;
             int dim = 30;
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(new StringField("index", Convert.ToString(i), Field.Store.NO));
                 d.Add(GetKnnVectorField("vector", RandomVector(dim)));
                 w.AddDocument(d);
             }
 
             w.Commit();
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
-                Lucene.Index.DirectoryReader wrappedReader = new NoLiveDocsDirectoryReader(reader);
+                DirectoryReader wrappedReader = new NoLiveDocsDirectoryReader(reader);
                 IndexSearcher searcher = new IndexSearcher(wrappedReader);
                 AbstractKnnVectorQuery query = GetKnnVectorQuery("vector", RandomVector(dim), numDocs);
                 TopDocs topDocs = searcher.Search(query, numDocs);
@@ -1000,21 +1000,21 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestBitSetQuery()
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
-        using (Lucene.Store.Directory dir = NewDirectoryForTest())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        using (Directory dir = NewDirectoryForTest())
+        using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             int numDocs = 100;
             int dim = 30;
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(GetKnnVectorField("vector", RandomVector(dim)));
                 w.AddDocument(d);
             }
 
             w.Commit();
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
                 Query filter = new ThrowingBitSetQuery(new FixedBitSet(numDocs));
@@ -1028,7 +1028,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestTimeLimitingKnnCollectorManager()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -1063,7 +1063,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestTimeout()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -1093,7 +1093,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// <summary>
     /// Creates a new directory and adds documents with the given vectors as kNN vector fields
     /// </summary>
-    internal virtual Lucene.Store.Directory GetIndexStore(string field, params float[][] contents)
+    internal virtual Directory GetIndexStore(string field, params float[][] contents)
     {
         return GetIndexStore(field, VectorSimilarityFunction.EUCLIDEAN, contents);
     }
@@ -1102,13 +1102,13 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// Creates a new directory and adds documents with the given vectors with similarity as kNN vector
     /// fields
     /// </summary>
-    internal virtual Lucene.Store.Directory GetIndexStore(string field, VectorSimilarityFunction vectorSimilarityFunction, params float[][] contents)
+    internal virtual Directory GetIndexStore(string field, VectorSimilarityFunction vectorSimilarityFunction, params float[][] contents)
     {
-        Lucene.Store.Directory indexStore = NewDirectoryForTest();
+        Directory indexStore = NewDirectoryForTest();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         for (int i = 0; i < contents.Length; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(GetKnnVectorField(field, contents[i], vectorSimilarityFunction));
             doc.Add(new StringField("id", "id" + i, Field.Store.YES));
             writer.AddDocument(doc);
@@ -1117,7 +1117,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 // Add some documents without a vector
                 for (int j = 0; j < RandomIntBetween(1, 5); j++)
                 {
-                    doc = new Lucene.Documents.Document();
+                    doc = new Document();
                     doc.Add(new StringField("other", "value", Field.Store.NO));
                     // Add fields that will be matched by our test filters but won't have vectors
                     doc.Add(new StringField("id", "id" + j, Field.Store.YES));
@@ -1129,7 +1129,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
         // Add some documents without a vector
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("other", "value", Field.Store.NO));
             writer.AddDocument(doc);
         }
@@ -1142,19 +1142,19 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// Creates a new directory and adds documents with the given vectors as kNN vector fields,
     /// preserving the order of the added documents.
     /// </summary>
-    private Lucene.Store.Directory GetStableIndexStore(string field, params float[][] contents)
+    private Directory GetStableIndexStore(string field, params float[][] contents)
     {
         return GetStableIndexStore(field, VectorSimilarityFunction.EUCLIDEAN, contents);
     }
 
-    private Lucene.Store.Directory GetStableIndexStore(string field, VectorSimilarityFunction similarityFunction, float[][] contents)
+    private Directory GetStableIndexStore(string field, VectorSimilarityFunction similarityFunction, float[][] contents)
     {
-        Lucene.Store.Directory indexStore = NewDirectoryForTest();
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(indexStore, ConfigStandardCodec()))
+        Directory indexStore = NewDirectoryForTest();
+        using (IndexWriter writer = new IndexWriter(indexStore, ConfigStandardCodec()))
         {
             for (int i = 0; i < contents.Length; ++i)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(GetKnnVectorField(field, contents[i], similarityFunction));
                 doc.Add(new StringField("id", "id" + i, Field.Store.YES));
                 writer.AddDocument(doc);
@@ -1163,7 +1163,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             // Add some documents without a vector
             for (int i = 0; i < 5; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new StringField("other", "value", Field.Store.NO));
                 writer.AddDocument(doc);
             }
@@ -1212,11 +1212,11 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// </summary>
     private class NoLiveDocsDirectoryReader : FilterDirectoryReader
     {
-        public NoLiveDocsDirectoryReader(Lucene.Index.DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+        public NoLiveDocsDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
         {
         }
 
-        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
         {
             public override LeafReader Wrap(LeafReader reader)
             {
@@ -1224,7 +1224,7 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
             }
         }
 
-        protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
+        protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
         {
             return new NoLiveDocsDirectoryReader(@in);
         }
@@ -1277,11 +1277,11 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
         private sealed class AnonymousBitSetIterator : BitSetIterator
         {
-            public AnonymousBitSetIterator(Util.BitSet bits, long cost) : base(bits, cost)
+            public AnonymousBitSetIterator(BitSet bits, long cost) : base(bits, cost)
             {
             }
 
-            public override Lucene.Util.BitSet GetBitSet()
+            public override BitSet GetBitSet()
             {
                 throw new NotSupportedException("reusing BitSet is not supported");
             }
@@ -1301,11 +1301,11 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 return false;
             }
 
-            private readonly Lucene.Search.Query query;
+            private readonly Query query;
             private readonly float boost;
             private readonly ThrowingBitSetQuery pclass;
             private readonly ScoreMode scoreMode;
-            public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, ThrowingBitSetQuery pclass, ScoreMode scoreMode) : base(query, boost)
+            public AnonymousConstantScoreWeight(Query query, float boost, ThrowingBitSetQuery pclass, ScoreMode scoreMode) : base(query, boost)
             {
                 this.boost = boost;
                 this.pclass = pclass;
@@ -1335,16 +1335,16 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
     public virtual void TestSameFieldDifferentFormats()
     {
-        using (Lucene.Store.Directory directory = NewDirectoryForTest())
+        using (Directory directory = NewDirectoryForTest())
         {
             MockAnalyzer mockAnalyzer = new MockAnalyzer(Random());
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(mockAnalyzer);
+            IndexWriterConfig iwc = NewIndexWriterConfig(mockAnalyzer);
             KnnVectorsFormat format1 = RandomVectorFormat(VectorEncoding.FLOAT32);
             KnnVectorsFormat format2 = RandomVectorFormat(VectorEncoding.FLOAT32);
             iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format1));
-            using (Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc))
+            using (IndexWriter iwriter = new IndexWriter(directory, iwc))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(GetKnnVectorField("field1", new float[] { 1, 1, 1 }));
                 iwriter.AddDocument(doc);
                 doc.Clear();
@@ -1355,9 +1355,9 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
 
             iwc = NewIndexWriterConfig(mockAnalyzer);
             iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format2));
-            using (Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc))
+            using (IndexWriter iwriter = new IndexWriter(directory, iwc))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Clear();
                 doc.Add(GetKnnVectorField("field1", new float[] { 1, 1, 2 }));
                 iwriter.AddDocument(doc);

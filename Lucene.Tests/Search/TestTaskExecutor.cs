@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -22,9 +23,9 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
     public virtual void TestUnwrapIOExceptionFromExecutionException()
     {
         TaskExecutor taskExecutor = new TaskExecutor(executorService);
-        System.IO.IOException ioException = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => taskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>((() =>
+        IOException ioException = ExpectThrows<IOException>(typeof(IOException), (() => taskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>((() =>
         {
-            throw new System.IO.IOException("io exception");
+            throw new IOException("io exception");
         })))));
         AssertEquals("io exception", ioException.GetMessage());
     }
@@ -74,15 +75,15 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
     private static void DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(Executor executor)
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
         {
             for (int i = 0; i < 500; i++)
             {
-                iw.AddDocument(new Lucene.Documents.Document());
+                iw.AddDocument(new Document());
             }
 
-            using (Lucene.Index.DirectoryReader reader = iw.GetReader())
+            using (DirectoryReader reader = iw.GetReader())
             {
                 IndexSearcher searcher = new AnonymousIndexSearcher(reader, executor);
                 searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager(searcher));
@@ -180,15 +181,15 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
     private static void DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(Executor executor)
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
         {
             for (int i = 0; i < 500; i++)
             {
-                iw.AddDocument(new Lucene.Documents.Document());
+                iw.AddDocument(new Document());
             }
 
-            using (Lucene.Index.DirectoryReader reader = iw.GetReader())
+            using (DirectoryReader reader = iw.GetReader())
             {
                 IndexSearcher searcher = new AnonymousIndexSearcher1(reader, executor);
                 searcher.Search(MatchAllDocsQuery.INSTANCE, new AnonymousCollectorManager1(reader, executor));
@@ -298,7 +299,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         {
             callables.Add((Callable<JavaVoid>)(() =>
             {
-                throw new System.InvalidOperationException("must not be called since the first task failing cancels all subsequent tasks");
+                throw new InvalidOperationException("must not be called since the first task failing cancels all subsequent tasks");
             }));
         }
 
@@ -335,7 +336,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             {
                 latchB.CountDown();
                 latchA.Await();
-                throw new System.InvalidOperationException("exception B");
+                throw new InvalidOperationException("exception B");
             }));
             Exception exc = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(callables)));
             Exception[] suppressed = exc.GetSuppressed();
@@ -385,7 +386,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
                 {
                     // with a single thread we are sure that the last task to run is the one that throws,
                     // following ones must not run
-                    throw new System.InvalidOperationException("task should not have started");
+                    throw new InvalidOperationException("task should not have started");
                 }
 
                 executedTasks.IncrementAndGet();

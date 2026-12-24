@@ -1,5 +1,6 @@
 using Lucene.Index;
 using Lucene.Search;
+using Lucene.Search.Similarities;
 using Lucene.Util;
 
 namespace Lucene.Documents;
@@ -8,8 +9,8 @@ internal sealed class FeatureQuery : Query
 {
     private readonly string fieldName;
     private readonly string featureName;
-    private readonly Lucene.Documents.FeatureField.FeatureFunction function;
-    internal FeatureQuery(string fieldName, string featureName, Lucene.Documents.FeatureField.FeatureFunction function)
+    private readonly FeatureField.FeatureFunction function;
+    internal FeatureQuery(string fieldName, string featureName, FeatureField.FeatureFunction function)
     {
         this.fieldName = Objects.RequireNonNull(fieldName);
         this.featureName = Objects.RequireNonNull(featureName);
@@ -18,7 +19,7 @@ internal sealed class FeatureQuery : Query
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
-        Lucene.Documents.FeatureField.FeatureFunction rewritten = function.Rewrite(indexSearcher);
+        FeatureField.FeatureFunction rewritten = function.Rewrite(indexSearcher);
         if (function != rewritten)
         {
             return new FeatureQuery(fieldName, featureName, rewritten);
@@ -65,7 +66,7 @@ internal sealed class FeatureQuery : Query
         private bool topLevelScoringClause = false;
         public override Scorer Get(long leadCost)
         {
-            Lucene.Search.Similarities.Similarity.SimScorer scorer = this.pclass.function.Scorer(this.aclass.boost);
+            Similarity.SimScorer scorer = this.pclass.function.Scorer(this.aclass.boost);
             ImpactsEnum impacts = termsEnum.Impacts(PostingsEnum.FREQS);
             return new TermScorer(impacts, scorer, null, topLevelScoringClause);
         }
@@ -82,11 +83,11 @@ internal sealed class FeatureQuery : Query
 
         private readonly FeatureQuery pclass;
         private readonly AnonymousWeight aclass;
-        private readonly Lucene.Index.TermsEnum termsEnum;
+        private readonly TermsEnum termsEnum;
         private readonly int docFreq;
         private readonly float boost;
 
-        public AnonymousScorerSupplier(AnonymousWeight aclass, Lucene.Index.TermsEnum termsEnum, int docFreq, FeatureQuery pclass, float boost)
+        public AnonymousScorerSupplier(AnonymousWeight aclass, TermsEnum termsEnum, int docFreq, FeatureQuery pclass, float boost)
         {
             this.pclass = pclass;
             this.aclass = aclass;
@@ -112,7 +113,7 @@ internal sealed class FeatureQuery : Query
                 return Explanation.NoMatch(desc + ". Field " + this.pclass.fieldName + " doesn't exist.");
             }
 
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             if (termsEnum.SeekExact(new BytesRef(this.pclass.featureName)) == false)
             {
                 return Explanation.NoMatch(desc + ". Feature " + this.pclass.featureName + " doesn't exist.");
@@ -130,7 +131,7 @@ internal sealed class FeatureQuery : Query
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
         {
             Terms terms = Terms.GetTerms(context.Reader(), this.pclass.fieldName);
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             if (termsEnum.SeekExact(new BytesRef(this.pclass.featureName)) == false)
             {
                 return null;

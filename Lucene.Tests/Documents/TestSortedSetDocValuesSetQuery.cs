@@ -12,11 +12,11 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
     public virtual void TestMissingTerms()
     {
         string fieldName = "field1";
-        Lucene.Store.Directory rd = NewDirectory();
+        Directory rd = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), rd);
         for (int i = 0; i < 100; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             // terms are units of 10;
             int term = i * 10;
             doc.Add(NewStringField(fieldName, "" + term, Field.Store.YES));
@@ -81,12 +81,12 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
                 allTerms.Add(new Term("f", value));
             }
 
-            Lucene.Store.Directory dir = NewDirectory();
+            Directory dir = NewDirectory();
             RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 Term term = allTerms[Random().NextInt(allTerms.Count)];
                 doc.Add(new StringField(term.Field(), term.Text(), Field.Store.NO));
                 doc.Add(new SortedDocValuesField(term.Field(), new BytesRef(term.Text())));
@@ -154,12 +154,12 @@ public class TestSortedSetDocValuesSetQuery : LuceneTestCase
                 allTerms.Add(new Term("f", value));
             }
 
-            Lucene.Store.Directory dir = NewDirectory();
+            Directory dir = NewDirectory();
             RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 Term term = allTerms[Random().NextInt(allTerms.Count)];
                 doc.Add(new StringField(term.Field(), term.Text(), Field.Store.NO));
                 doc.Add(new SortedDocValuesField(term.Field(), new BytesRef(term.Text())));

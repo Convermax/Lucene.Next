@@ -26,7 +26,7 @@ public class OfflineSorter
     /// Maximum number of temporary files before doing an intermediate merge.
     /// </summary>
     public static readonly int MAX_TEMPFILES = 10;
-    private readonly Lucene.Store.Directory dir;
+    private readonly Directory dir;
     private readonly int valueLength;
     private readonly string tempFileNamePrefix;
     private readonly ExecutorService exec;
@@ -165,7 +165,7 @@ public class OfflineSorter
     }
 
     private readonly BufferSize ramBufferSize;
-    internal Lucene.Util.OfflineSorter.SortInfo sortInfo;
+    internal OfflineSorter.SortInfo sortInfo;
     private readonly int maxTempFiles;
     private readonly IComparer<BytesRef> comparator;
     /// <summary>
@@ -176,7 +176,7 @@ public class OfflineSorter
     /// Defaults constructor.
     /// </summary>
     /// <remarks>@seeBufferSize#automatic()</remarks>
-    public OfflineSorter(Lucene.Store.Directory dir, string tempFileNamePrefix) : this(dir, tempFileNamePrefix, DEFAULT_COMPARATOR, BufferSize.Automatic(), MAX_TEMPFILES, -1, null, 0)
+    public OfflineSorter(Directory dir, string tempFileNamePrefix) : this(dir, tempFileNamePrefix, DEFAULT_COMPARATOR, BufferSize.Automatic(), MAX_TEMPFILES, -1, null, 0)
     {
     }
 
@@ -184,7 +184,7 @@ public class OfflineSorter
     /// Defaults constructor with a custom comparator.
     /// </summary>
     /// <remarks>@seeBufferSize#automatic()</remarks>
-    public OfflineSorter(Lucene.Store.Directory dir, string tempFileNamePrefix, IComparer<BytesRef> comparator) : this(dir, tempFileNamePrefix, comparator, BufferSize.Automatic(), MAX_TEMPFILES, -1, null, 0)
+    public OfflineSorter(Directory dir, string tempFileNamePrefix, IComparer<BytesRef> comparator) : this(dir, tempFileNamePrefix, comparator, BufferSize.Automatic(), MAX_TEMPFILES, -1, null, 0)
     {
     }
 
@@ -195,7 +195,7 @@ public class OfflineSorter
     /// and maxPartitionsInRAM is the maximum concurrent in-memory partitions. Thus the maximum
     /// possible RAM used by this class while sorting is {@code maxPartitionsInRAM * ramBufferSize}.
     /// </summary>
-    public OfflineSorter(Lucene.Store.Directory dir, string tempFileNamePrefix, IComparer<BytesRef> comparator, BufferSize ramBufferSize, int maxTempfiles, int valueLength, ExecutorService exec, int maxPartitionsInRAM)
+    public OfflineSorter(Directory dir, string tempFileNamePrefix, IComparer<BytesRef> comparator, BufferSize ramBufferSize, int maxTempfiles, int valueLength, ExecutorService exec, int maxPartitionsInRAM)
     {
         if (exec != null)
         {
@@ -238,7 +238,7 @@ public class OfflineSorter
     /// <summary>
     /// Returns the {@link Directory} we use to create temp files.
     /// </summary>
-    public virtual Lucene.Store.Directory GetDirectory()
+    public virtual Directory GetDirectory()
     {
         return dir;
     }
@@ -257,7 +257,7 @@ public class OfflineSorter
     /// </summary>
     public virtual string Sort(string inputFileName)
     {
-        sortInfo = new Lucene.Util.OfflineSorter.SortInfo(this);
+        sortInfo = new OfflineSorter.SortInfo(this);
         long startMS = JavaSystem.CurrentTimeMillis();
         IList<Future<Partition>> segments = new List<Future<Partition>>();
         int[] levelCounts = new int[1];
@@ -265,7 +265,7 @@ public class OfflineSorter
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
         try
         {
-            using (Lucene.Util.OfflineSorter.ByteSequencesReader @is = GetReader(dir.OpenChecksumInput(inputFileName), inputFileName))
+            using (OfflineSorter.ByteSequencesReader @is = GetReader(dir.OpenChecksumInput(inputFileName), inputFileName))
             {
                 while (true)
                 {
@@ -319,7 +319,7 @@ public class OfflineSorter
                 string result;
                 if (segments.IsEmpty())
                 {
-                    using (Lucene.Store.IndexOutput @out = trackingDir.CreateTempOutput(tempFileNamePrefix, "sort", IOContext.DEFAULT))
+                    using (IndexOutput @out = trackingDir.CreateTempOutput(tempFileNamePrefix, "sort", IOContext.DEFAULT))
                     {
                         // Write empty file footer
                         CodecUtil.WriteFooter(@out);
@@ -356,9 +356,9 @@ public class OfflineSorter
     /// Called on exception, to check whether the checksum is also corrupt in this source, and add that
     /// information (checksum matched or didn't) as a suppressed exception.
     /// </summary>
-    private void VerifyChecksum(Exception priorException, Lucene.Util.OfflineSorter.ByteSequencesReader reader)
+    private void VerifyChecksum(Exception priorException, OfflineSorter.ByteSequencesReader reader)
     {
-        using (Lucene.Store.ChecksumIndexInput @in = dir.OpenChecksumInput(reader.name))
+        using (ChecksumIndexInput @in = dir.OpenChecksumInput(reader.name))
         {
             CodecUtil.CheckFooter(@in, priorException);
         }
@@ -367,7 +367,7 @@ public class OfflineSorter
     /// <summary>
     /// Merge the most recent {@code maxTempFile} partitions into a new partition.
     /// </summary>
-    protected virtual void MergePartitions(Lucene.Store.Directory trackingDir, IList<Future<Partition>> segments)
+    protected virtual void MergePartitions(Directory trackingDir, IList<Future<Partition>> segments)
     {
         IList<Future<Partition>> segmentsToMerge;
         if (segments.Count > maxTempFiles)
@@ -421,7 +421,7 @@ public class OfflineSorter
     /// <summary>
     /// Read in a single partition of data, setting isExhausted[0] to true if there are no more items.
     /// </summary>
-    protected virtual Partition ReadPartition(Lucene.Util.OfflineSorter.ByteSequencesReader reader)
+    protected virtual Partition ReadPartition(OfflineSorter.ByteSequencesReader reader)
     {
         if (partitionsInRAM != null)
         {
@@ -519,7 +519,7 @@ public class OfflineSorter
     /// <summary>
     /// Subclasses can override to change how byte sequences are written to disk.
     /// </summary>
-    protected virtual ByteSequencesWriter GetWriter(Lucene.Store.IndexOutput @out, long itemCount)
+    protected virtual ByteSequencesWriter GetWriter(IndexOutput @out, long itemCount)
     {
         return new ByteSequencesWriter(@out);
     }
@@ -527,9 +527,9 @@ public class OfflineSorter
     /// <summary>
     /// Subclasses can override to change how byte sequences are read from disk.
     /// </summary>
-    protected virtual Lucene.Util.OfflineSorter.ByteSequencesReader GetReader(Lucene.Store.ChecksumIndexInput @in, string name)
+    protected virtual OfflineSorter.ByteSequencesReader GetReader(ChecksumIndexInput @in, string name)
     {
-        return new Lucene.Util.OfflineSorter.ByteSequencesReader(@in, name);
+        return new OfflineSorter.ByteSequencesReader(@in, name);
     }
 
     /// <summary>
@@ -539,12 +539,12 @@ public class OfflineSorter
     /// </summary>
     public class ByteSequencesWriter : IDisposable
     {
-        internal readonly Lucene.Store.IndexOutput @out;
+        internal readonly IndexOutput @out;
         // TODO: this should optimize the fixed width case as well
         /// <summary>
         /// Constructs a ByteSequencesWriter to the provided DataOutput
         /// </summary>
-        public ByteSequencesWriter(Lucene.Store.IndexOutput @out)
+        public ByteSequencesWriter(IndexOutput @out)
         {
             this.@out = @out;
         }
@@ -607,13 +607,13 @@ public class OfflineSorter
     public class ByteSequencesReader : BytesRefIterator, IDisposable
     {
         internal readonly string name;
-        internal readonly Lucene.Store.ChecksumIndexInput @in;
+        internal readonly ChecksumIndexInput @in;
         protected readonly long end;
         protected readonly BytesRefBuilder @ref = new BytesRefBuilder();
         /// <summary>
         /// Constructs a ByteSequencesReader from the provided IndexInput
         /// </summary>
-        public ByteSequencesReader(Lucene.Store.ChecksumIndexInput @in, string name)
+        public ByteSequencesReader(ChecksumIndexInput @in, string name)
         {
             this.@in = @in;
             this.name = name;
@@ -664,9 +664,9 @@ public class OfflineSorter
     /// </summary>
     private class SortPartitionTask/* : Callable<Partition>*/
     {
-        private readonly Lucene.Store.Directory dir;
+        private readonly Directory dir;
         private readonly Partition part;
-        public SortPartitionTask(Lucene.Store.Directory dir, Partition part, OfflineSorter pclass)
+        public SortPartitionTask(Directory dir, Partition part, OfflineSorter pclass)
         {
             this.pclass = pclass;
             this.dir = dir;
@@ -677,7 +677,7 @@ public class OfflineSorter
         {
             try
             {
-                using (Lucene.Store.IndexOutput tempFile = dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", IOContext.DEFAULT))
+                using (IndexOutput tempFile = dir.CreateTempOutput(this.pclass.tempFileNamePrefix, "sort", IOContext.DEFAULT))
                 using (ByteSequencesWriter @out = this.pclass.GetWriter(tempFile, part.buffer.Size()))
                 {
                     BytesRef spare;
@@ -733,9 +733,9 @@ public class OfflineSorter
     /// </summary>
     private class MergePartitionsTask/* : Callable<Partition>*/
     {
-        private readonly Lucene.Store.Directory dir;
+        private readonly Directory dir;
         private readonly IList<Future<Partition>> segmentsToMerge;
-        public MergePartitionsTask(Lucene.Store.Directory dir, IList<Future<Partition>> segmentsToMerge, OfflineSorter pclass)
+        public MergePartitionsTask(Directory dir, IList<Future<Partition>> segmentsToMerge, OfflineSorter pclass)
         {
             this.pclass = pclass;
             this.dir = dir;
@@ -751,7 +751,7 @@ public class OfflineSorter
             }
 
             PriorityQueue<FileAndTop> queue = PriorityQueue<FileAndTop>.UsingComparator(segmentsToMerge.Count, Comparator.Comparing<FileAndTop, BytesRef>(((ft) => ft.current), this.pclass.comparator));
-            Lucene.Util.OfflineSorter.ByteSequencesReader[] streams = new Lucene.Util.OfflineSorter.ByteSequencesReader[segmentsToMerge.Count];
+            OfflineSorter.ByteSequencesReader[] streams = new OfflineSorter.ByteSequencesReader[segmentsToMerge.Count];
             string newSegmentName = null;
             long startMS = JavaSystem.CurrentTimeMillis();
             try
@@ -807,7 +807,7 @@ public class OfflineSorter
                     }
 
                     CodecUtil.WriteFooter(writer.@out);
-                    foreach (Lucene.Util.OfflineSorter.ByteSequencesReader reader in streams)
+                    foreach (OfflineSorter.ByteSequencesReader reader in streams)
                     {
                         CodecUtil.CheckFooter(reader.@in);
                     }

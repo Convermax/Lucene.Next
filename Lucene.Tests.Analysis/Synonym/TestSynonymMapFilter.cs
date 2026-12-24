@@ -45,7 +45,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
             JavaSystem.@out.Println("TEST: verify input=" + input + " expectedOutput=" + output);
         }
 
-        tokensIn.SetReader(new System.IO.StringReader(input));
+        tokensIn.SetReader(new StringReader(input));
         tokensOut.Reset();
         string[] expected = output.SplitJava(" ");
         int expectedUpto = 0;
@@ -183,7 +183,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         Add("z", "boo", false);
         Add("y", "bee", true);
         tokensIn = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        tokensIn.SetReader(new System.IO.StringReader("a"));
+        tokensIn.SetReader(new StringReader("a"));
         tokensIn.Reset();
         AssertTrue(tokensIn.IncrementToken());
         AssertFalse(tokensIn.IncrementToken());
@@ -432,7 +432,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         }
 
         tokensIn = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        tokensIn.SetReader(new System.IO.StringReader("a"));
+        tokensIn.SetReader(new StringReader("a"));
         tokensIn.Reset();
         AssertTrue(tokensIn.IncrementToken());
         AssertFalse(tokensIn.IncrementToken());
@@ -695,7 +695,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         string testFile = "aaa => aaaa1 aaaa2 aaaa3\n" + "bbb => bbbb1 bbbb2\n";
         Analyzer synAnalyzer = new MockAnalyzer(Random());
         SolrSynonymParser parser = new SolrSynonymParser(true, true, synAnalyzer);
-        parser.Parse(new System.IO.StringReader(testFile));
+        parser.Parse(new StringReader(testFile));
         SynonymMap map = parser.Build();
         synAnalyzer.Dispose();
         Analyzer analyzer = new AnonymousAnalyzer6(map);
@@ -729,7 +729,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         Add("aaa", "aaaa1 aaaa2 aaaa3", keepOrig);
         Add("bbb", "bbbb1 bbbb2", keepOrig);
         tokensIn = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        tokensIn.SetReader(new System.IO.StringReader("a"));
+        tokensIn.SetReader(new StringReader("a"));
         tokensIn.Reset();
         AssertTrue(tokensIn.IncrementToken());
         AssertFalse(tokensIn.IncrementToken());
@@ -907,7 +907,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         // b hangs off the end (no input token under it):
         Add("a", "a b", keepOrig);
         tokensIn = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        tokensIn.SetReader(new System.IO.StringReader("a"));
+        tokensIn.SetReader(new StringReader("a"));
         tokensIn.Reset();
         AssertTrue(tokensIn.IncrementToken());
         AssertFalse(tokensIn.IncrementToken());
@@ -1044,7 +1044,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     public virtual void TestEmpty()
     {
         Tokenizer tokenizer = new MockTokenizer();
-        tokenizer.SetReader(new System.IO.StringReader("aa bb"));
+        tokenizer.SetReader(new StringReader("aa bb"));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new SynonymFilter(tokenizer, new SynonymMap.Builder(true).Build(), true);

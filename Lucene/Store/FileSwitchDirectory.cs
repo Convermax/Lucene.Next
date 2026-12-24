@@ -3,14 +3,14 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
-public class FileSwitchDirectory : Lucene.Store.Directory
+public class FileSwitchDirectory : Directory
 {
-    private readonly Lucene.Store.Directory secondaryDir;
-    private readonly Lucene.Store.Directory primaryDir;
+    private readonly Directory secondaryDir;
+    private readonly Directory primaryDir;
     private readonly ISet<string> primaryExtensions;
     private bool doClose;
     private static readonly Regex EXT_PATTERN = new Regex("\\.([a-zA-Z]+)", RegexOptions.Compiled);
-    public FileSwitchDirectory(ISet<string> primaryExtensions, Lucene.Store.Directory primaryDir, Lucene.Store.Directory secondaryDir, bool doClose)
+    public FileSwitchDirectory(ISet<string> primaryExtensions, Directory primaryDir, Directory secondaryDir, bool doClose)
     {
         if (primaryExtensions.Contains("tmp"))
         {
@@ -26,7 +26,7 @@ public class FileSwitchDirectory : Lucene.Store.Directory
     /// <summary>
     /// Return the primary directory
     /// </summary>
-    public virtual Lucene.Store.Directory GetPrimaryDir()
+    public virtual Directory GetPrimaryDir()
     {
         return primaryDir;
     }
@@ -34,12 +34,12 @@ public class FileSwitchDirectory : Lucene.Store.Directory
     /// <summary>
     /// Return the secondary directory
     /// </summary>
-    public virtual Lucene.Store.Directory GetSecondaryDir()
+    public virtual Directory GetSecondaryDir()
     {
         return secondaryDir;
     }
 
-    public override Lucene.Store.Lock ObtainLock(string name)
+    public override Lock ObtainLock(string name)
     {
         return GetDirectory(name).ObtainLock(name);
     }
@@ -60,7 +60,7 @@ public class FileSwitchDirectory : Lucene.Store.Directory
         // but if one underlying delegate is an FSDir and mkdirs() has not
         // yet been called, because so far everything is written to the other,
         // in this case, we don't want to throw a NoSuchFileException
-        System.IO.FileNotFoundException exc = null;
+        FileNotFoundException exc = null;
         try
         {
             foreach (string f in primaryDir.ListAll())
@@ -78,7 +78,7 @@ public class FileSwitchDirectory : Lucene.Store.Directory
                 }
             }
         }
-        catch (System.IO.FileNotFoundException e)
+        catch (FileNotFoundException e)
         {
             exc = e;
         }
@@ -94,7 +94,7 @@ public class FileSwitchDirectory : Lucene.Store.Directory
                 }
             }
         }
-        catch (System.IO.FileNotFoundException e)
+        catch (FileNotFoundException e)
         {
             // we got NoSuchFileException from both dirs
             // rethrow the first.
@@ -147,7 +147,7 @@ public class FileSwitchDirectory : Lucene.Store.Directory
         return ext;
     }
 
-    private Lucene.Store.Directory GetDirectory(string name)
+    private Directory GetDirectory(string name)
     {
         string ext = GetExtension(name);
         if (primaryExtensions.Contains(ext))
@@ -177,12 +177,12 @@ public class FileSwitchDirectory : Lucene.Store.Directory
         return GetDirectory(name).FileLength(name);
     }
 
-    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
+    public override IndexOutput CreateOutput(string name, IOContext context)
     {
         return GetDirectory(name).CreateOutput(name, context);
     }
 
-    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
+    public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
     {
         // this is best effort - it's ok to create a tmp file with any prefix and suffix. Yet if this
         // file is then
@@ -215,7 +215,7 @@ public class FileSwitchDirectory : Lucene.Store.Directory
 
     public override void Rename(string source, string dest)
     {
-        Lucene.Store.Directory sourceDir = GetDirectory(source);
+        Directory sourceDir = GetDirectory(source);
         // won't happen with standard lucene index files since pending and commit will
         // always have the same extension ("")
         if (sourceDir != GetDirectory(dest))
@@ -232,12 +232,12 @@ public class FileSwitchDirectory : Lucene.Store.Directory
         secondaryDir.SyncMetaData();
     }
 
-    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, IOContext context)
     {
         return GetDirectory(name).OpenInput(name, context);
     }
 
-    public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
+    public override void CopyFrom(Directory from, string src, string dest, IOContext context)
     {
         GetDirectory(dest).CopyFrom(from, src, dest, context);
     }

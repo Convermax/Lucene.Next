@@ -11,8 +11,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 {
     public virtual void TestBinaryDocValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         BytesRef[] values = new[]
         {
             NewBytesRef("aaa"),
@@ -26,7 +26,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             2
         };
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("binary", BinaryDocValuesField.TYPE, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         BinaryDocValues dv = leaf.GetBinaryDocValues("binary");
         for (int i = 0; i < values.Length; i++)
@@ -43,8 +43,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestSortedDocValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         BytesRef[] values = new[]
         {
             NewBytesRef("x"),
@@ -58,7 +58,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             2
         };
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("sorted", SortedDocValuesField.TYPE, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedDocValues dv = leaf.GetSortedDocValues("sorted");
         AssertEquals(0, dv.NextDoc());
@@ -76,8 +76,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestSortedSetDocValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // Doc 0 has two values, doc 1 has one value
         int[] docIds = new[]
         {
@@ -92,7 +92,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             NewBytesRef("a")
         };
         w.AddBatch(SimpleBatch(2, new ArrayBinaryColumn("sortedSet", SortedSetDocValuesField.TYPE, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedSetDocValues dv = leaf.GetSortedSetDocValues("sortedSet");
         AssertEquals(0, dv.NextDoc());
@@ -110,8 +110,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestStoredBinaryColumn()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // stored + SORTED doc values
         FieldType storedSortedType = new FieldType();
         storedSortedType.SetStored(true);
@@ -130,13 +130,13 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             NewBytesRef("ccc")
         };
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("val", storedSortedType, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // Verify stored fields
         StoredFields storedFields = leaf.StoredFields();
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Documents.Document doc = storedFields.Document(i);
+            Document doc = storedFields.Document(i);
             AssertEquals(values[i], doc.GetField("val").BinaryValue());
         }
 
@@ -155,8 +155,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestInvertedColumn()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // StringField-like: DOCS, omitNorms, non-tokenized
         FieldType stringType = new FieldType();
         stringType.SetIndexOptions(IndexOptions.DOCS);
@@ -176,7 +176,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             NewBytesRef("alpha")
         };
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("tag", stringType, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(2, searcher.Count(new TermQuery(new Term("tag", "alpha"))));
         AssertEquals(1, searcher.Count(new TermQuery(new Term("tag", "beta"))));
@@ -188,8 +188,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestInvertedWithDocValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // Inverted + SORTED doc values (like a StringField with doc values)
         FieldType invertedDvType = new FieldType();
         invertedDvType.SetIndexOptions(IndexOptions.DOCS);
@@ -210,7 +210,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             NewBytesRef("x")
         };
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("field", invertedDvType, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         // Verify inverted index
         AssertEquals(2, searcher.Count(new TermQuery(new Term("field", "x"))));
@@ -231,8 +231,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestInvertedWithStored()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // Inverted + stored (like StringField with Store.YES)
         FieldType invertedStoredType = new FieldType(StringField.TYPE_STORED);
         invertedStoredType.Freeze();
@@ -249,7 +249,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             NewBytesRef("ccc")
         };
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("field", invertedStoredType, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         // Verify inverted index
         AssertEquals(1, searcher.Count(new TermQuery(new Term("field", "aaa"))));
@@ -259,7 +259,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         StoredFields storedFields = leaf.StoredFields();
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Documents.Document doc = storedFields.Document(i);
+            Document doc = storedFields.Document(i);
             AssertEquals(values[i], doc.GetField("field").BinaryValue());
         }
 
@@ -270,8 +270,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestInvertedWithStoredAndDocValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // Inverted + stored + SORTED doc values
         FieldType allType = new FieldType();
         allType.SetIndexOptions(IndexOptions.DOCS);
@@ -293,7 +293,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             NewBytesRef("z")
         };
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("field", allType, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher searcher = new IndexSearcher(r);
         // Verify inverted index
@@ -320,8 +320,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestInvertedSparse()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType stringType = new FieldType();
         stringType.SetIndexOptions(IndexOptions.DOCS);
         stringType.SetOmitNorms(true);
@@ -337,7 +337,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             NewBytesRef("found")
         };
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("tag", stringType, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(1, searcher.Count(new TermQuery(new Term("tag", "found"))));
         r.Dispose();
@@ -347,9 +347,9 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestTokenizedColumn()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config);
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, config);
         // TextField-like: tokenized, DOCS_AND_FREQS_AND_POSITIONS
         int[] docIds = new[]
         {
@@ -364,7 +364,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             NewBytesRef("quick fox jumps")
         };
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("text", TextField.TYPE_NOT_STORED, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         // Each word was tokenized — verify individual terms
         AssertEquals(2, searcher.Count(new TermQuery(new Term("text", "quick"))));
@@ -381,9 +381,9 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestTokenizedWithStored()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config);
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, config);
         int[] docIds = new[]
         {
             0,
@@ -395,7 +395,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             NewBytesRef("goodbye world")
         };
         w.AddBatch(SimpleBatch(2, new ArrayBinaryColumn("text", TextField.TYPE_STORED, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher searcher = new IndexSearcher(r);
         // Verify tokenized search
@@ -412,8 +412,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestStoredWithDocValuesAndPoints()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // stored + SORTED_NUMERIC DV + 4-byte points
         FieldType allType = new FieldType();
         allType.SetStored(true);
@@ -439,7 +439,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         }
 
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("field", allType, LongColumn.NumericKindEnum.INT, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // Verify stored fields — decoded as ints.
         StoredFields storedFields = leaf.StoredFields();
@@ -465,8 +465,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestMultiValuedStoredWithDocValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // stored + SORTED_NUMERIC doc values (multi-valued)
         FieldType storedSortedNumericType = new FieldType();
         storedSortedNumericType.SetStored(true);
@@ -486,15 +486,15 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             30
         };
         w.AddBatch(SimpleBatch(2, new ArrayLongColumn("val", storedSortedNumericType, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // Verify stored fields — each value occurrence is stored separately
         StoredFields storedFields = leaf.StoredFields();
-        Lucene.Documents.Document doc0 = storedFields.Document(0);
+        Document doc0 = storedFields.Document(0);
         AssertEquals(2, doc0.GetFields("val").Length);
         AssertEquals(10L, doc0.GetFields("val")[0].NumericValue().LongValue());
         AssertEquals(20L, doc0.GetFields("val")[1].NumericValue().LongValue());
-        Lucene.Documents.Document doc1 = storedFields.Document(1);
+        Document doc1 = storedFields.Document(1);
         AssertEquals(1, doc1.GetFields("val").Length);
         AssertEquals(30L, doc1.GetFields("val")[0].NumericValue().LongValue());
         // Verify doc values
@@ -513,8 +513,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestBinaryColumnNumericDVBadFixedSizeThrows()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // Variable-size binary into NUMERIC DV should fail validation (fixedSize=-1).
         ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("val", NumericDocValuesField.TYPE, new int[] { 0 }, new BytesRef[] { NewBytesRef("x") })))));
         w.Dispose();
@@ -523,8 +523,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestStoredTypeStringFromBinaryColumn()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
         type.SetStored(true);
         type.Freeze();
@@ -541,7 +541,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         }
 
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("val", type, new int[] { 0, 1, 2 }, values, StoredValue.Type.STRING)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         StoredFields storedFields = leaf.StoredFields();
         for (int i = 0; i < raw.Length; i++)
@@ -556,8 +556,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestStoredTypeDataInputRejected()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
         type.SetStored(true);
         type.Freeze();
@@ -570,8 +570,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
     {
         // Plain BinaryColumn with 2-D int points (fixedSize = 2 * 4 = 8). Caller pre-packs bytes via
         // IntPoint.pack; the chain writes them to points unchanged.
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType pointType = new FieldType();
         pointType.SetDimensions(2, sizeof(int));
         pointType.Freeze();
@@ -588,7 +588,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             IntPoint.Pack(3, 30)
         };
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("pt", pointType, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(1, searcher.Count(IntPoint.NewRangeQuery("pt", new int[] { 1, 10 }, new int[] { 1, 10 })));
         AssertEquals(3, searcher.Count(IntPoint.NewRangeQuery("pt", new int[] { 0, 0 }, new int[] { 10, 100 })));
@@ -601,8 +601,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
     {
         // 3-D int points (12 bytes) via plain BinaryColumn — arbitrary widths are fine for the
         // opaque-bytes path since no numeric transform is applied.
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
         type.SetDimensions(3, sizeof(int));
         type.Freeze();
@@ -636,7 +636,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         }
 
         w.AddBatch(SimpleBatch(raw.Length, new ArrayBinaryColumn("pt", type, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         AssertEquals(1, searcher.Count(IntPoint.NewRangeQuery("pt", new int[] { 1, 2, 3 }, new int[] { 1, 2, 3 })));
         AssertEquals(3, searcher.Count(IntPoint.NewRangeQuery("pt", new int[] { 0, 0, 0 }, new int[] { 100, 100, 100 })));
@@ -648,8 +648,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
     public virtual void TestBinaryColumnSortedDVAndPoints()
     {
         // Plain BinaryColumn with SORTED DV + 1-D int point. Same BytesRef goes to both writers.
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType type = new FieldType();
         type.SetDimensions(1, sizeof(int));
         type.SetDocValuesType(DocValuesType.SORTED);
@@ -667,7 +667,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             IntPoint.Pack(30)
         };
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("field", type, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedDocValues dv = leaf.GetSortedDocValues("field");
         for (int i = 0; i < 3; i++)
@@ -690,8 +690,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
     /// </summary>
     public virtual void TestMultiValuedBinaryAcrossDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // doc 0: {a, b}; doc 1: {c}; doc 2: {b, d, e}; doc 3: {a, e}
         int[] docIds = new[]
         {
@@ -716,7 +716,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
             NewBytesRef("e")
         };
         w.AddBatch(SimpleBatch(4, new ArrayBinaryColumn("set", SortedSetDocValuesField.TYPE, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         SortedSetDocValues dv = leaf.GetSortedSetDocValues("set");
         string[][] expectedPerDoc = new[]
@@ -761,8 +761,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestDenseBinaryPoints()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // 1-D, 4-byte binary points (sort-encoded ints).
         FieldType type = new FieldType();
         type.SetDimensions(1, sizeof(int));
@@ -784,7 +784,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         }
 
         w.AddBatch(SimpleBatch(rawValues.Length, new ArrayDenseBinaryColumn("p", type, encoded)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         // All docs match a full-range query.
         byte[] minB = new byte[sizeof(int)];
@@ -818,8 +818,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestDenseBinaryPointsWithSortedDocValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // SORTED DV + 1-D 4-byte points. Same BytesRef serves both.
         FieldType type = new FieldType();
         type.SetDocValuesType(DocValuesType.SORTED);
@@ -836,7 +836,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         }
 
         w.AddBatch(SimpleBatch(n, new ArrayDenseBinaryColumn("sdv", type, encoded)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher searcher = new IndexSearcher(leaf);
         // Verify sorted DV: all 4 docs should have DV (4 distinct values).
@@ -869,8 +869,8 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
 
     public virtual void TestDenseBinaryPointsLargeBatch()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // 1-D, 8-bytes-per-dim binary points: packedLen = 8, chunk = 4096/8 = 512.
         int bytesPerDim = sizeof(long);
         FieldType type = new FieldType();
@@ -887,7 +887,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         }
 
         w.AddBatch(SimpleBatch(n, new ArrayDenseBinaryColumn("p1d8", type, encoded)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher searcher = new IndexSearcher(r);
         // All docs indexed.
         byte[] minB = new byte[bytesPerDim];
@@ -929,16 +929,16 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         }
 
         // Index via the default per-value path (ArrayDenseBinaryColumn).
-        Lucene.Store.Directory dirDefault = NewDirectory();
-        Lucene.Index.IndexWriter wDefault = new Lucene.Index.IndexWriter(dirDefault, NewIndexWriterConfig());
+        Directory dirDefault = NewDirectory();
+        IndexWriter wDefault = new IndexWriter(dirDefault, NewIndexWriterConfig());
         wDefault.AddBatch(SimpleBatch(n, new ArrayDenseBinaryColumn("p", type, perValueArray)));
-        Lucene.Index.DirectoryReader rDefault = DirectoryReader.Open(wDefault);
+        DirectoryReader rDefault = DirectoryReader.Open(wDefault);
         IndexSearcher searcherDefault = new IndexSearcher(rDefault);
         // Index via the contiguous bulk-copy override path (ContiguousDenseBinaryColumn).
-        Lucene.Store.Directory dirBulk = NewDirectory();
-        Lucene.Index.IndexWriter wBulk = new Lucene.Index.IndexWriter(dirBulk, NewIndexWriterConfig());
+        Directory dirBulk = NewDirectory();
+        IndexWriter wBulk = new IndexWriter(dirBulk, NewIndexWriterConfig());
         wBulk.AddBatch(SimpleBatch(n, new ContiguousDenseBinaryColumn("p", type, packedFlat, bytesPerDim)));
-        Lucene.Index.DirectoryReader rBulk = DirectoryReader.Open(wBulk);
+        DirectoryReader rBulk = DirectoryReader.Open(wBulk);
         IndexSearcher searcherBulk = new IndexSearcher(rBulk);
         // Both indexes must return the same results for a full range query.
         byte[] minB = new byte[bytesPerDim];

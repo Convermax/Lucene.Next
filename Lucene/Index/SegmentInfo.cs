@@ -28,7 +28,7 @@ public sealed class SegmentInfo
     /// <summary>
     /// Where this segment resides.
     /// </summary>
-    public readonly Lucene.Store.Directory dir;
+    public readonly Directory dir;
     private bool isCompoundFile;
     /// <summary>
     /// Id that uniquely identifies this segment.
@@ -43,12 +43,12 @@ public sealed class SegmentInfo
     // The format expected is "x.y" - "2.x" for pre-3.0 indexes (or null), and
     // specific versions afterwards ("3.0.0", "3.1.0" etc.).
     // see o.a.l.util.Version.
-    private readonly Lucene.Util.Version version;
+    private readonly Version version;
     // Tracks the minimum version that contributed documents to a segment. For
     // flush segments, that is the version that wrote it. For merged segments,
     // this is the minimum minVersion of all the segments that have been merged
     // into this segment
-    internal Lucene.Util.Version minVersion;
+    internal Version minVersion;
     private bool hasBlocks;
     internal void SetDiagnostics(Dictionary<string, string> diagnostics)
     {
@@ -83,7 +83,7 @@ public sealed class SegmentInfo
     ///
     /// <p>Note: this is public only to allow access from the codecs package.
     /// </summary>
-    public SegmentInfo(Lucene.Store.Directory dir, Lucene.Util.Version version, Lucene.Util.Version minVersion, string name, int maxDoc, bool isCompoundFile, bool hasBlocks, Codec codec, IDictionary<string, string> diagnostics, byte[] id, IDictionary<string, string> attributes, Sort indexSort)
+    public SegmentInfo(Directory dir, Version version, Version minVersion, string name, int maxDoc, bool isCompoundFile, bool hasBlocks, Codec codec, IDictionary<string, string> diagnostics, byte[] id, IDictionary<string, string> attributes, Sort indexSort)
     {
         if (Asserts.Enabled && !(!(dir is TrackingDirectoryWrapper)))
             throw new InvalidOperationException("!(dirisTrackingDirectoryWrapper)");
@@ -271,7 +271,7 @@ public sealed class SegmentInfo
     {
         if (this == obj)
             return true;
-        if (obj is Lucene.Index.SegmentInfo other)
+        if (obj is SegmentInfo other)
         {
             return other.dir == dir && other.name.Equals(name);
         }
@@ -289,7 +289,7 @@ public sealed class SegmentInfo
     /// <summary>
     /// Returns the version of the code which wrote the segment.
     /// </summary>
-    public Lucene.Util.Version GetVersion()
+    public Version GetVersion()
     {
         return version;
     }
@@ -298,7 +298,7 @@ public sealed class SegmentInfo
     /// Return the minimum Lucene version that contributed documents to this segment, or {@code null}
     /// if it is unknown.
     /// </summary>
-    public Lucene.Util.Version GetMinVersion()
+    public Version GetMinVersion()
     {
         return minVersion;
     }

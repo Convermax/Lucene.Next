@@ -12,12 +12,12 @@ public sealed class NoMergePolicy : MergePolicy
     {
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return null;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(params CodecReader[] readers)
+    public override MergePolicy.MergeSpecification FindMerges(params CodecReader[] readers)
     {
         // addIndexes(CodecReader...) now uses MergePolicy and MergeScheduler to add
         // provided readers (LUCENE-10216). We retain the default behavior here to enable
@@ -27,17 +27,17 @@ public sealed class NoMergePolicy : MergePolicy
         return base.FindMerges(readers);
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         return null;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return null;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return null;
     }

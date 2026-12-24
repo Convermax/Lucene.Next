@@ -46,7 +46,7 @@ public interface IndexableField
     /// <summary>
     /// Non-null if this field has a Reader value
     /// </summary>
-    System.IO.TextReader ReaderValue();
+    TextReader ReaderValue();
     /// <summary>
     /// Non-null if this field has a numeric value
     /// </summary>

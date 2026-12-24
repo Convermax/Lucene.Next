@@ -57,7 +57,7 @@ public sealed class TermStates
         Register(state, ord, docFreq, totalTermFreq);
     }
 
-    private record PendingTermLookup(Lucene.Index.TermsEnum termsEnum, IOBooleanSupplier supplier)
+    private record PendingTermLookup(TermsEnum termsEnum, IOBooleanSupplier supplier)
     {
     }
 
@@ -88,7 +88,7 @@ public sealed class TermStates
                     continue;
                 }
 
-                Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+                TermsEnum termsEnum = terms.GetEnumerator();
                 // Schedule the I/O in the terms dictionary in the background.
                 IOBooleanSupplier termExistsSupplier = termsEnum.PrepareSeekExact(term.Bytes());
                 if (termExistsSupplier != null)
@@ -103,7 +103,7 @@ public sealed class TermStates
                 PendingTermLookup pendingTermLookup = pendingTermLookups[ord];
                 if (pendingTermLookup != null && pendingTermLookup.supplier.Get())
                 {
-                    Lucene.Index.TermsEnum termsEnum = pendingTermLookup.termsEnum;
+                    TermsEnum termsEnum = pendingTermLookup.termsEnum;
                     perReaderTermState.Register(termsEnum.TermState(), ord, termsEnum.DocFreq(), termsEnum.TotalTermFreq());
                 }
             }
@@ -199,7 +199,7 @@ public sealed class TermStates
                 return null;
             }
 
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             IOBooleanSupplier termExistsSupplier = termsEnum.PrepareSeekExact(term.Bytes());
             if (termExistsSupplier == null)
             {
@@ -296,7 +296,7 @@ public sealed class TermStates
         return docFreq.GetHashCode();
     }
 
-    public Lucene.Util.IOSupplier<Lucene.Index.TermState> this[Lucene.Index.LeafReaderContext ctx]
+    public IOSupplier<TermState> this[LeafReaderContext ctx]
     {
         get
         {

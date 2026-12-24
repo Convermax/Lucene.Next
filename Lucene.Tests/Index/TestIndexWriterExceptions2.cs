@@ -19,7 +19,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
     public virtual void TestBasics()
     {
         // disable slow things: we don't rely upon sleeps here.
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         if (dir is MockDirectoryWrapper)
         {
             ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
@@ -27,8 +27,8 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
         }
 
         // log all exceptions we hit, in case we fail (for debugging)
-        System.IO.MemoryStream exceptionLog = new System.IO.MemoryStream();
-        System.IO.StreamWriter exceptionStream = new System.IO.StreamWriter(exceptionLog, Encoding.UTF8);
+        MemoryStream exceptionLog = new MemoryStream();
+        StreamWriter exceptionStream = new StreamWriter(exceptionLog, Encoding.UTF8);
         exceptionStream.AutoFlush = true;
         // PrintStream exceptionStream = System.out;
         // create lots of non-aborting exceptions with a broken analyzer
@@ -38,19 +38,19 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
         // we don't need a random codec, as we aren't trying to find bugs in the codec here.
         Codec inner = RANDOM_MULTIPLIER > 1 ? Codec.GetDefault() : new AssertingCodec();
         Codec codec = new CrankyCodec(inner, new Random(Random().NextInt()));
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         // just for now, try to keep this test reproducible
         conf.SetMergeScheduler(new SerialMergeScheduler());
         conf.SetCodec(codec);
         int numDocs = AtLeast(20);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter iw = new IndexWriter(dir, conf);
         try
         {
             bool allowAlreadyClosed = false;
             for (int i = 0; i < numDocs; i++)
             {
                 // TODO: add crankyDocValuesFields, etc
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewStringField("id", System.Convert.ToString(i), Field.Store.NO));
                 doc.Add(new NumericDocValuesField("dv", i));
                 doc.Add(new BinaryDocValuesField("dv2", new BytesRef(System.Convert.ToString(i))));
@@ -102,7 +102,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                         // just for now, try to keep this test reproducible
                         conf.SetMergeScheduler(new SerialMergeScheduler());
                         conf.SetCodec(codec);
-                        iw = new Lucene.Index.IndexWriter(dir, conf);
+                        iw = new IndexWriter(dir, conf);
                     }
                     catch (Exception e)
                     {
@@ -121,7 +121,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                 else
                 {
                     // block docs
-                    Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+                    Document doc2 = new Document();
                     doc2.Add(NewStringField("id", System.Convert.ToString(-i), Field.Store.NO));
                     doc2.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.NO));
                     doc2.Add(new StoredField("stored1", "foo"));
@@ -146,7 +146,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                         // just for now, try to keep this test reproducible
                         conf.SetMergeScheduler(new SerialMergeScheduler());
                         conf.SetCodec(codec);
-                        iw = new Lucene.Index.IndexWriter(dir, conf);
+                        iw = new IndexWriter(dir, conf);
                     }
                     catch (Exception e)
                     {
@@ -170,7 +170,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                     {
                         if (Random().NextBoolean())
                         {
-                            Lucene.Index.DirectoryReader ir = null;
+                            DirectoryReader ir = null;
                             try
                             {
                                 ir = DirectoryReader.Open(iw, Random().NextBoolean(), false);
@@ -201,7 +201,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                         // just for now, try to keep this test reproducible
                         conf.SetMergeScheduler(new SerialMergeScheduler());
                         conf.SetCodec(codec);
-                        iw = new Lucene.Index.IndexWriter(dir, conf);
+                        iw = new IndexWriter(dir, conf);
                     }
                     catch (Exception e)
                     {

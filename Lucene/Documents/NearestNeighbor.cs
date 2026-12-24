@@ -17,12 +17,12 @@ internal class NearestNeighbor
     ///     closer.</param>
     record Cell : IComparable<Cell>
     {
-        public Lucene.Index.PointValues.PointTree index;
+        public PointValues.PointTree index;
         public int readerIndex;
         public byte[] minPacked;
         public byte[] maxPacked;
         public double distanceSortKey;
-        public Cell(Lucene.Index.PointValues.PointTree index, int readerIndex, byte[] minPacked, byte[] maxPacked, double distanceSortKey)
+        public Cell(PointValues.PointTree index, int readerIndex, byte[] minPacked, byte[] maxPacked, double distanceSortKey)
         {
             this.index = index;
             this.readerIndex = readerIndex;
@@ -65,7 +65,7 @@ internal class NearestNeighbor
         }
     }
 
-    private class NearestVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private class NearestVisitor : PointValues.IntersectVisitor
     {
         public int curDocBase;
         public Bits curLiveDocs;
@@ -170,7 +170,7 @@ internal class NearestNeighbor
             }
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             double cellMinLat = DecodeLatitude(minPackedValue, 0);
             double cellMinLon = DecodeLongitude(minPackedValue, sizeof(int));
@@ -218,7 +218,7 @@ internal class NearestNeighbor
             PointValues reader = readers[i];
             byte[] minPackedValue = reader.GetMinPackedValue();
             byte[] maxPackedValue = reader.GetMaxPackedValue();
-            Lucene.Index.PointValues.PointTree indexTree = reader.GetPointTree();
+            PointValues.PointTree indexTree = reader.GetPointTree();
             cellQueue.Offer(new Cell(indexTree, i, reader.GetMinPackedValue(), reader.GetMaxPackedValue(), ApproxBestDistance(minPackedValue, maxPackedValue, pointLat, pointLon)));
         }
 
@@ -244,7 +244,7 @@ internal class NearestNeighbor
                 // System.out.println("    non-leaf");
                 // Non-leaf block: split into two cells and put them back into the queue:
                 // we must clone the index so that we can recurse left and right "concurrently":
-                Lucene.Index.PointValues.PointTree newIndex = cell.index.Clone();
+                PointValues.PointTree newIndex = cell.index.Clone();
                 cellQueue.Offer(new Cell(newIndex, cell.readerIndex, newIndex.GetMinPackedValue(), newIndex.GetMaxPackedValue(), ApproxBestDistance(newIndex.GetMinPackedValue(), newIndex.GetMaxPackedValue(), pointLat, pointLon)));
                 // TODO: we are assuming a binary tree
                 if (cell.index.MoveToSibling())

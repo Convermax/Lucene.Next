@@ -63,9 +63,9 @@ public class ByteKnnVectorFieldSource : ValueSource
             return iterator;
         }
 
-        private readonly Lucene.Queries.Function.ValueSource valueSource;
+        private readonly ValueSource valueSource;
         private readonly ByteVectorValues vectorValues;
-        public AnonymousVectorFieldFunction1(Lucene.Queries.Function.ValueSource valueSource, ByteVectorValues vectorValues) : base(valueSource)
+        public AnonymousVectorFieldFunction1(ValueSource valueSource, ByteVectorValues vectorValues) : base(valueSource)
         {
             this.vectorValues = vectorValues;
             iterator = vectorValues.GetEnumerator();

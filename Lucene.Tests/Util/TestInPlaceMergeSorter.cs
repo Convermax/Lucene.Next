@@ -7,7 +7,7 @@ public class TestInPlaceMergeSorter : BaseSortTestCase
     {
     }
 
-    public override Lucene.Util.Sorter NewSorter(Entry[] arr)
+    public override Sorter NewSorter(Entry[] arr)
     {
         return new AnonymousInPlaceMergeSorter(arr);
     }

@@ -6,7 +6,7 @@ public class TestSoraniStemFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("پیاوەکان");
+        TextReader reader = new StringReader("پیاوەکان");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("SoraniStem").Create(stream);

@@ -1,4 +1,5 @@
 using Lucene.Codecs;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Index;
@@ -11,15 +12,15 @@ namespace Lucene.Index;
 public class TestSegmentMerger : LuceneTestCase
 {
     // The variables for the new merged segment
-    private Lucene.Store.Directory mergedDir;
+    private Directory mergedDir;
     private string mergedSegment = "test";
     // First segment to be merged
-    private Lucene.Store.Directory merge1Dir;
-    private Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
+    private Directory merge1Dir;
+    private Document doc1 = new Document();
     private SegmentReader reader1 = null;
     // Second Segment to be merged
-    private Lucene.Store.Directory merge2Dir;
-    private Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+    private Directory merge2Dir;
+    private Document doc2 = new Document();
     private SegmentReader reader2 = null;
     public override void SetUp()
     {
@@ -31,8 +32,8 @@ public class TestSegmentMerger : LuceneTestCase
         SegmentCommitInfo info1 = DocHelper.WriteDoc(Random(), merge1Dir, doc1);
         DocHelper.SetupDoc(doc2);
         SegmentCommitInfo info2 = DocHelper.WriteDoc(Random(), merge2Dir, doc2);
-        reader1 = new SegmentReader(info1, Util.Version.LATEST.major, NewIOContext(Random()));
-        reader2 = new SegmentReader(info2, Util.Version.LATEST.major, NewIOContext(Random()));
+        reader1 = new SegmentReader(info1, Version.LATEST.major, NewIOContext(Random()));
+        reader2 = new SegmentReader(info2, Version.LATEST.major, NewIOContext(Random()));
     }
 
     public override void Dispose()
@@ -57,21 +58,21 @@ public class TestSegmentMerger : LuceneTestCase
     public virtual void TestMerge()
     {
         Codec codec = Codec.GetDefault();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(mergedDir, Lucene.Util.Version.LATEST, null, mergedSegment, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo si = new SegmentInfo(mergedDir, Version.LATEST, null, mergedSegment, -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         SegmentMerger merger = new SegmentMerger(Arrays.AsList(reader1, reader2), si, InfoStream.GetDefault(), mergedDir, new FieldInfos.FieldNumbers(null, null), NewIOContext(Random(), IOContext.Merge(new MergeInfo(-1, -1, false, -1))), new SameThreadExecutorService(), null);
         MergeState mergeState = merger.Merge();
         merger.CleanupMerge();
         int docsMerged = mergeState.segmentInfo.MaxDoc();
         AssertTrue(docsMerged == 2);
         // Should be able to open a new SegmentReader against the new directory
-        SegmentReader mergedReader = new SegmentReader(new SegmentCommitInfo(mergeState.segmentInfo, 0, 0, -1L, -1L, -1L, StringHelper.RandomId()), Util.Version.LATEST.major, NewIOContext(Random()));
+        SegmentReader mergedReader = new SegmentReader(new SegmentCommitInfo(mergeState.segmentInfo, 0, 0, -1L, -1L, -1L, StringHelper.RandomId()), Version.LATEST.major, NewIOContext(Random()));
         AssertTrue(mergedReader != null);
         AssertTrue(mergedReader.NumDocs() == 2);
-        Lucene.Documents.Document newDoc1 = mergedReader.StoredFields().Document(0);
+        Document newDoc1 = mergedReader.StoredFields().Document(0);
         AssertTrue(newDoc1 != null);
         // There are 2 unstored fields on the document
         AssertTrue(DocHelper.NumFields(newDoc1) == DocHelper.NumFields(doc1) - DocHelper.unstored.Count);
-        Lucene.Documents.Document newDoc2 = mergedReader.StoredFields().Document(1);
+        Document newDoc2 = mergedReader.StoredFields().Document(1);
         AssertTrue(newDoc2 != null);
         AssertTrue(DocHelper.NumFields(newDoc2) == DocHelper.NumFields(doc2) - DocHelper.unstored.Count);
         PostingsEnum termDocs = TestUtil.Docs(Random(), mergedReader, DocHelper.TEXT_FIELD_2_KEY, new BytesRef("field"), null, 0);
@@ -91,7 +92,7 @@ public class TestSegmentMerger : LuceneTestCase
         Terms vector = mergedReader.TermVectors()[0].Terms(DocHelper.TEXT_FIELD_2_KEY);
         AssertNotNull(vector);
         AssertEquals(3, vector.Size());
-        Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
+        TermsEnum termsEnum = vector.GetEnumerator();
         int i = 0;
         while (termsEnum.Next() != null)
         {

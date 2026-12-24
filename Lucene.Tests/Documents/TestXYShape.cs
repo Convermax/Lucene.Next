@@ -12,19 +12,19 @@ namespace Lucene.Documents;
 public class TestXYShape : LuceneTestCase
 {
     private static readonly string FIELDNAME = "field";
-    private static void AddPolygonsToDoc(string field, Lucene.Documents.Document doc, XYPolygon polygon)
+    private static void AddPolygonsToDoc(string field, Document doc, XYPolygon polygon)
     {
-        Lucene.Documents.Field[] fields = XYShape.CreateIndexableFields(field, polygon);
-        foreach (Lucene.Documents.Field f in fields)
+        Field[] fields = XYShape.CreateIndexableFields(field, polygon);
+        foreach (Field f in fields)
         {
             doc.Add(f);
         }
     }
 
-    private static void AddLineToDoc(string field, Lucene.Documents.Document doc, XYLine line)
+    private static void AddLineToDoc(string field, Document doc, XYLine line)
     {
-        Lucene.Documents.Field[] fields = XYShape.CreateIndexableFields(field, line);
-        foreach (Lucene.Documents.Field f in fields)
+        Field[] fields = XYShape.CreateIndexableFields(field, line);
+        foreach (Field f in fields)
         {
             doc.Add(f);
         }
@@ -41,15 +41,15 @@ public class TestXYShape : LuceneTestCase
     public virtual void TestBasicIntersects()
     {
         int numVertices = TestUtil.NextInt(Random(), 50, 100);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a random polygon document
         XYPolygon p = ShapeTestUtil.CreateRegularPolygon(0, 90, AtLeast(1000000), numVertices);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPolygonsToDoc(FIELDNAME, document, p);
         writer.AddDocument(document);
         // add a line document
-        document = new Lucene.Documents.Document();
+        document = new Document();
         // add a line string
         float[] x = new float[p.NumPoints() - 1];
         float[] y = new float[p.NumPoints() - 1];
@@ -114,10 +114,10 @@ public class TestXYShape : LuceneTestCase
             r2 = ShapeTestUtil.NextBox(random);
         }
 
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(random, dir);
         // add the polygon to the index
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPolygonsToDoc(FIELDNAME, document, p);
         writer.AddDocument(document);
         /// <summary>
@@ -140,13 +140,13 @@ public class TestXYShape : LuceneTestCase
 
     public virtual void TestPointIndexAndDistanceQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         float pX = ShapeTestUtil.NextFloat(Random());
         float py = ShapeTestUtil.NextFloat(Random());
-        Lucene.Documents.Field[] fields = XYShape.CreateIndexableFields(FIELDNAME, pX, py);
-        foreach (Lucene.Documents.Field f in fields)
+        Field[] fields = XYShape.CreateIndexableFields(FIELDNAME, pX, py);
+        foreach (Field f in fields)
         {
             document.Add(f);
         }
@@ -201,9 +201,9 @@ public class TestXYShape : LuceneTestCase
             -30
         };
         XYPolygon polygon = new XYPolygon(xs, ys);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPolygonsToDoc(FIELDNAME, document, polygon);
         writer.AddDocument(document);
         /// <summary>
@@ -227,25 +227,25 @@ public class TestXYShape : LuceneTestCase
 
     public virtual void TestContainsIndexedGeometryCollection()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         XYPolygon polygon = new XYPolygon(new float[] { -132, 132, 132, -132, -132 }, new float[] { -64, -64, 64, 64, -64 });
-        Lucene.Documents.Field[] polygonFields = XYShape.CreateIndexableFields(FIELDNAME, polygon);
+        Field[] polygonFields = XYShape.CreateIndexableFields(FIELDNAME, polygon);
         // POINT(5, 5) inside the indexed polygon
-        Lucene.Documents.Field[] pointFields = XYShape.CreateIndexableFields(FIELDNAME, 5, 5);
+        Field[] pointFields = XYShape.CreateIndexableFields(FIELDNAME, 5, 5);
         int numDocs = Random().NextInt(1000);
         // index the same multi geometry many times
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            foreach (Lucene.Documents.Field f in polygonFields)
+            Document doc = new Document();
+            foreach (Field f in polygonFields)
             {
                 doc.Add(f);
             }
 
             for (int j = 0; j < 10; j++)
             {
-                foreach (Lucene.Documents.Field f in pointFields)
+                foreach (Field f in pointFields)
                 {
                     doc.Add(f);
                 }

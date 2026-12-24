@@ -6,22 +6,22 @@ namespace Lucene.Analysis.Hunspell;
 [SuppressSysoutChecks(bugUrl: "prints important memory utilization stats per dictionary")]
 public class TestAllDictionaries : LuceneTestCase
 {
-    internal static Stream<System.IO.DirectoryInfo> FindAllAffixFiles()
+    internal static Stream<DirectoryInfo> FindAllAffixFiles()
     {
         string dicDir = JavaSystem.GetProperty("hunspell.dictionaries");
         Assume.AssumeFalse("Requires Hunspell dictionaries at -Dhunspell.dictionaries=...", dicDir == null);
-        System.IO.DirectoryInfo dicPath = new DirectoryInfo(dicDir);
+        DirectoryInfo dicPath = new DirectoryInfo(dicDir);
         return Files.Walk(dicPath).Filter(((f) => f.ToString().EndsWith(".aff"))).Sorted();
     }
 
-    internal static Dictionary LoadDictionary(System.IO.DirectoryInfo aff)
+    internal static Dictionary LoadDictionary(DirectoryInfo aff)
     {
         string affPath = aff.ToString();
-        System.IO.DirectoryInfo dic = new DirectoryInfo(affPath.Substring(0, affPath.Length - 4) + ".dic");
+        DirectoryInfo dic = new DirectoryInfo(affPath.Substring(0, affPath.Length - 4) + ".dic");
         if (Asserts.Enabled && !(Files.Exists(dic)))
             throw new InvalidOperationException(dic.ToString());
-        using (System.IO.Stream dictionary = Files.NewInputStream(dic))
-        using (System.IO.Stream affix = Files.NewInputStream(aff))
+        using (Stream dictionary = Files.NewInputStream(dic))
+        using (Stream affix = Files.NewInputStream(aff))
         {
             return new AnonymousDictionary(affix, new List<Stream> { dictionary }, false, SortingStrategy.InMemory());
         }
@@ -47,7 +47,7 @@ public class TestAllDictionaries : LuceneTestCase
     /// <summary>
     /// Hack ByteArrayInputStream to expose current position.
     /// </summary>
-    private class ExposePosition : System.IO.MemoryStream
+    private class ExposePosition : MemoryStream
     {
         public ExposePosition(byte[] buf) : base(buf)
         {
@@ -64,10 +64,10 @@ public class TestAllDictionaries : LuceneTestCase
     {
         AtomicBoolean failTest = new AtomicBoolean();
         Dictionary<string, IList<long>> global = new LinkedHashMap<string, IList<long>>();
-        foreach (System.IO.DirectoryInfo aff in FindAllAffixFiles().ToList())
+        foreach (DirectoryInfo aff in FindAllAffixFiles().ToList())
         {
             Dictionary<string, IList<long>> local = new LinkedHashMap<string, IList<long>>();
-            System.IO.MemoryStream baos = new System.IO.MemoryStream();
+            MemoryStream baos = new MemoryStream();
             using (ExposePosition @is = new ExposePosition(Files.ReadAllBytes(aff)))
             {
                 int chr;
@@ -124,8 +124,8 @@ public class TestAllDictionaries : LuceneTestCase
         AtomicInt64 totalWords = new AtomicInt64();
         int threads = Runtime.GetRuntime().AvailableProcessors();
         ExecutorService executor = Executors.NewFixedThreadPool(threads, new NamedThreadFactory("dictCheck-"));
-        IList<System.IO.DirectoryInfo> failures = Collections.SynchronizedList(new List<DirectoryInfo>());
-        Func<System.IO.DirectoryInfo, JavaVoid> process = ((System.IO.DirectoryInfo aff) =>
+        IList<DirectoryInfo> failures = Collections.SynchronizedList(new List<DirectoryInfo>());
+        Func<DirectoryInfo, JavaVoid> process = ((DirectoryInfo aff) =>
         {
             try
             {

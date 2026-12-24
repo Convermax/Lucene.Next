@@ -9,7 +9,7 @@ public class TestPorterStemFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("dogs");
+        TextReader reader = new StringReader("dogs");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("PorterStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "dog" });

@@ -323,7 +323,7 @@ public class TemporalMergePolicy : MergePolicy
         this.segmentDateRangeOverrides = overrides;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? trigger, SegmentInfos segments, MergeContext context)
+    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? trigger, SegmentInfos segments, MergeContext context)
     {
         if (temporalField == null || temporalField.IsBlank() || segments.Count() == 0)
         {
@@ -368,7 +368,7 @@ public class TemporalMergePolicy : MergePolicy
         return FindMergeCandidates(windowBuckets, allRanges);
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         if (maxSegmentCount < 1)
         {
@@ -426,7 +426,7 @@ public class TemporalMergePolicy : MergePolicy
         // If maxSegmentCount < windowCount, we'll end up with more segments than requested
         // Default: merge each window to 1 segment
         int segmentsPerWindow;
-        Lucene.Index.MergePolicy.MergeSpecification spec = null;
+        MergePolicy.MergeSpecification spec = null;
         int eligibleWindows;
         // First pass: count all windows (all windows are eligible for forced merge)
         eligibleWindows = windowBuckets.Count;
@@ -452,7 +452,7 @@ public class TemporalMergePolicy : MergePolicy
                 continue;
             }
 
-            Lucene.Index.MergePolicy.MergeSpecification bucketSpec = BuildForcedMerges(bucketSegments, segmentsPerWindow);
+            MergePolicy.MergeSpecification bucketSpec = BuildForcedMerges(bucketSegments, segmentsPerWindow);
             if (bucketSpec == null)
             {
                 continue;
@@ -460,10 +460,10 @@ public class TemporalMergePolicy : MergePolicy
 
             if (spec == null)
             {
-                spec = new Lucene.Index.MergePolicy.MergeSpecification();
+                spec = new MergePolicy.MergeSpecification();
             }
 
-            foreach (Lucene.Index.MergePolicy.OneMerge merge in bucketSpec.merges)
+            foreach (MergePolicy.OneMerge merge in bucketSpec.merges)
             {
                 spec.Add(merge);
             }
@@ -472,7 +472,7 @@ public class TemporalMergePolicy : MergePolicy
         return spec;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         if (mergeContext == null)
         {
@@ -520,7 +520,7 @@ public class TemporalMergePolicy : MergePolicy
         }
 
         IDictionary<long, IList<SegmentCommitInfo>> windowBuckets = GroupSegmentsByTimeWindow(candidateRanges);
-        Lucene.Index.MergePolicy.MergeSpecification spec = null;
+        MergePolicy.MergeSpecification spec = null;
         foreach (KeyValuePair<long, IList<SegmentCommitInfo>> entry in windowBuckets.EntrySet())
         {
             IList<SegmentCommitInfo> bucketSegments = entry.GetValue();
@@ -530,7 +530,7 @@ public class TemporalMergePolicy : MergePolicy
             }
 
             bucketSegments.Sort(WrapperUtils.Create<SegmentCommitInfo>((a, b) => DoubleUtils.Compare(deleteRatios.GetOrDefault(b, 0.0D), deleteRatios.GetOrDefault(a, 0.0D))));
-            Lucene.Index.MergePolicy.MergeSpecification bucketSpec = BuildSequentialMerges(bucketSegments);
+            MergePolicy.MergeSpecification bucketSpec = BuildSequentialMerges(bucketSegments);
             if (bucketSpec == null)
             {
                 continue;
@@ -538,10 +538,10 @@ public class TemporalMergePolicy : MergePolicy
 
             if (spec == null)
             {
-                spec = new Lucene.Index.MergePolicy.MergeSpecification();
+                spec = new MergePolicy.MergeSpecification();
             }
 
-            foreach (Lucene.Index.MergePolicy.OneMerge merge in bucketSpec.merges)
+            foreach (MergePolicy.OneMerge merge in bucketSpec.merges)
             {
                 spec.Add(merge);
             }
@@ -597,7 +597,7 @@ public class TemporalMergePolicy : MergePolicy
                     ranges.Put(segmentInfo, range);
                 }
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 log.Warning("Failed to read point values from segment " + segmentInfo.info.name + ": " + e.GetMessage());
             }
@@ -614,12 +614,12 @@ public class TemporalMergePolicy : MergePolicy
     /// <exception cref = "IOException">if there's an error reading the segment</exception>
     private SegmentDateRange ExtractDateRangeFromSegment(SegmentCommitInfo segmentInfo)
     {
-        Lucene.Index.SegmentInfo si = segmentInfo.info;
+        SegmentInfo si = segmentInfo.info;
         // Track compound directory separately to ensure we never close si.dir
-        Lucene.Store.Directory compoundDir = null;
+        Directory compoundDir = null;
         try
         {
-            Lucene.Store.Directory readerDir = si.GetUseCompoundFile() ? (compoundDir = si.GetCodec().CompoundFormat().GetCompoundReader(si.dir, si)) : si.dir;
+            Directory readerDir = si.GetUseCompoundFile() ? (compoundDir = si.GetCodec().CompoundFormat().GetCompoundReader(si.dir, si)) : si.dir;
             FieldInfos fieldInfos = si.GetCodec().FieldInfosFormat().Read(readerDir, si, "", IOContext.READONCE);
             // Validate that the temporal field exists and is a point field
             FieldInfo fieldInfo = fieldInfos.FieldInfo(temporalField);
@@ -766,9 +766,9 @@ public class TemporalMergePolicy : MergePolicy
     /// Find merge candidates within time windows. Merges segments when a window has >= minThreshold
     /// segments. Skips windows that are older than maxAgeSeconds.
     /// </summary>
-    internal virtual Lucene.Index.MergePolicy.MergeSpecification FindMergeCandidates(IDictionary<long, IList<SegmentCommitInfo>> buckets, Dictionary<SegmentCommitInfo, SegmentDateRange> segmentDateRanges)
+    internal virtual MergePolicy.MergeSpecification FindMergeCandidates(IDictionary<long, IList<SegmentCommitInfo>> buckets, Dictionary<SegmentCommitInfo, SegmentDateRange> segmentDateRanges)
     {
-        Lucene.Index.MergePolicy.MergeSpecification spec = null;
+        MergePolicy.MergeSpecification spec = null;
         foreach (KeyValuePair<long, IList<SegmentCommitInfo>> entry in buckets.EntrySet())
         {
             long windowStart = entry.GetKey();
@@ -792,12 +792,12 @@ public class TemporalMergePolicy : MergePolicy
 
             if (spec == null)
             {
-                spec = new Lucene.Index.MergePolicy.MergeSpecification();
+                spec = new MergePolicy.MergeSpecification();
             }
 
             foreach (IList<SegmentCommitInfo> mergeSegments in mergesForWindow)
             {
-                Lucene.Index.MergePolicy.OneMerge merge = new Lucene.Index.MergePolicy.OneMerge(mergeSegments);
+                MergePolicy.OneMerge merge = new MergePolicy.OneMerge(mergeSegments);
                 spec.Add(merge);
             }
         }
@@ -872,14 +872,14 @@ public class TemporalMergePolicy : MergePolicy
         return planned;
     }
 
-    private Lucene.Index.MergePolicy.MergeSpecification BuildForcedMerges(IList<SegmentCommitInfo> candidates, int maxSegmentCount)
+    private MergePolicy.MergeSpecification BuildForcedMerges(IList<SegmentCommitInfo> candidates, int maxSegmentCount)
     {
         if (candidates.Count < 2)
         {
             return null;
         }
 
-        Lucene.Index.MergePolicy.MergeSpecification spec = null;
+        MergePolicy.MergeSpecification spec = null;
         int remaining = candidates.Count;
         int offset = 0;
         while (remaining > maxSegmentCount && (candidates.Count - offset) >= 2)
@@ -890,10 +890,10 @@ public class TemporalMergePolicy : MergePolicy
             IList<SegmentCommitInfo> batch = candidates.SubList(offset, offset + mergeInputs);
             if (spec == null)
             {
-                spec = new Lucene.Index.MergePolicy.MergeSpecification();
+                spec = new MergePolicy.MergeSpecification();
             }
 
-            spec.Add(new Lucene.Index.MergePolicy.OneMerge(new List<SegmentCommitInfo>(batch)));
+            spec.Add(new MergePolicy.OneMerge(new List<SegmentCommitInfo>(batch)));
             offset += mergeInputs;
             remaining -= (mergeInputs - 1);
         }
@@ -901,14 +901,14 @@ public class TemporalMergePolicy : MergePolicy
         return spec;
     }
 
-    private Lucene.Index.MergePolicy.MergeSpecification BuildSequentialMerges(IList<SegmentCommitInfo> candidates)
+    private MergePolicy.MergeSpecification BuildSequentialMerges(IList<SegmentCommitInfo> candidates)
     {
         if (candidates.Count < 2)
         {
             return null;
         }
 
-        Lucene.Index.MergePolicy.MergeSpecification spec = null;
+        MergePolicy.MergeSpecification spec = null;
         IList<SegmentCommitInfo> batch = new List<SegmentCommitInfo>(maxThreshold);
         foreach (SegmentCommitInfo info in candidates)
         {
@@ -917,10 +917,10 @@ public class TemporalMergePolicy : MergePolicy
             {
                 if (spec == null)
                 {
-                    spec = new Lucene.Index.MergePolicy.MergeSpecification();
+                    spec = new MergePolicy.MergeSpecification();
                 }
 
-                spec.Add(new Lucene.Index.MergePolicy.OneMerge(new List<SegmentCommitInfo>(batch)));
+                spec.Add(new MergePolicy.OneMerge(new List<SegmentCommitInfo>(batch)));
                 batch.Clear();
             }
         }
@@ -929,10 +929,10 @@ public class TemporalMergePolicy : MergePolicy
         {
             if (spec == null)
             {
-                spec = new Lucene.Index.MergePolicy.MergeSpecification();
+                spec = new MergePolicy.MergeSpecification();
             }
 
-            spec.Add(new Lucene.Index.MergePolicy.OneMerge(new List<SegmentCommitInfo>(batch)));
+            spec.Add(new MergePolicy.OneMerge(new List<SegmentCommitInfo>(batch)));
         }
 
         return spec;

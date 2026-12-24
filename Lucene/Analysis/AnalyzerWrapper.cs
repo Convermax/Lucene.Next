@@ -56,7 +56,7 @@ public abstract class AnalyzerWrapper : Analyzer
     /// <param name = "fieldName">name of the field which is to be analyzed</param>
     /// <param name = "reader">the reader to wrap</param>
     /// <returns>the wrapped reader</returns>
-    protected virtual System.IO.TextReader WrapReader(string fieldName, System.IO.TextReader reader)
+    protected virtual TextReader WrapReader(string fieldName, TextReader reader)
     {
         return reader;
     }
@@ -68,7 +68,7 @@ public abstract class AnalyzerWrapper : Analyzer
     /// <param name = "fieldName">name of the field which is to be analyzed</param>
     /// <param name = "reader">the reader to wrap</param>
     /// <returns>the wrapped reader</returns>
-    protected virtual System.IO.TextReader WrapReaderForNormalization(string fieldName, System.IO.TextReader reader)
+    protected virtual TextReader WrapReaderForNormalization(string fieldName, TextReader reader)
     {
         return reader;
     }
@@ -93,12 +93,12 @@ public abstract class AnalyzerWrapper : Analyzer
         return GetWrappedAnalyzer(fieldName).GetOffsetGap(fieldName);
     }
 
-    public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+    public override TextReader InitReader(string fieldName, TextReader reader)
     {
         return GetWrappedAnalyzer(fieldName).InitReader(fieldName, WrapReader(fieldName, reader));
     }
 
-    public override System.IO.TextReader InitReaderForNormalization(string fieldName, System.IO.TextReader reader)
+    public override TextReader InitReaderForNormalization(string fieldName, TextReader reader)
     {
         return GetWrappedAnalyzer(fieldName).InitReaderForNormalization(fieldName, WrapReaderForNormalization(fieldName, reader));
     }

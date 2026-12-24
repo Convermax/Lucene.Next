@@ -5,12 +5,12 @@ public sealed class VerifyingLockFactory : LockFactory
     public static readonly int MSG_LOCK_RELEASED = 0;
     public static readonly int MSG_LOCK_ACQUIRED = 1;
     internal readonly LockFactory lf;
-    internal readonly System.IO.Stream @in;
-    internal readonly System.IO.Stream @out;
-    private class CheckedLock : Lucene.Store.Lock
+    internal readonly Stream @in;
+    internal readonly Stream @out;
+    private class CheckedLock : Lock
     {
-        private readonly Lucene.Store.Lock @lock;
-        public CheckedLock(Lucene.Store.Lock @lock, VerifyingLockFactory pclass)
+        private readonly Lock @lock;
+        public CheckedLock(Lock @lock, VerifyingLockFactory pclass)
         {
             this.pclass = pclass;
             this.@lock = @lock;
@@ -24,7 +24,7 @@ public sealed class VerifyingLockFactory : LockFactory
 
         public override void Dispose()
         {
-            using (Lucene.Store.Lock l = @lock)
+            using (Lock l = @lock)
             {
                 l.EnsureValid();
                 Verify((byte)(MSG_LOCK_RELEASED));
@@ -43,7 +43,7 @@ public sealed class VerifyingLockFactory : LockFactory
 
             if (ret != message)
             {
-                throw new System.IO.IOException("Protocol violation.");
+                throw new IOException("Protocol violation.");
             }
         }
 
@@ -55,14 +55,14 @@ public sealed class VerifyingLockFactory : LockFactory
     /// <param name = "lf">the LockFactory that we are testing</param>
     /// <param name = "in">the socket's input to {@link LockVerifyServer}</param>
     /// <param name = "out">the socket's output to {@link LockVerifyServer}</param>
-    public VerifyingLockFactory(LockFactory lf, System.IO.Stream @in, System.IO.Stream @out)
+    public VerifyingLockFactory(LockFactory lf, Stream @in, Stream @out)
     {
         this.lf = lf;
         this.@in = @in;
         this.@out = @out;
     }
 
-    public override Lucene.Store.Lock ObtainLock(Lucene.Store.Directory dir, string lockName)
+    public override Lock ObtainLock(Directory dir, string lockName)
     {
         return new CheckedLock(lf.ObtainLock(dir, lockName), this);
     }

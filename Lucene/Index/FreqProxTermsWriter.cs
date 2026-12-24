@@ -47,7 +47,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         }
     }
 
-    internal override void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, NormsProducer norms)
+    internal override void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Sorter.DocMap sortMap, NormsProducer norms)
     {
         base.Flush(fieldsToFlush, state, sortMap, norms);
         // Gather all fields that saw any postings:
@@ -77,7 +77,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         ApplyDeletes(state, fields);
         if (sortMap != null)
         {
-            Lucene.Index.Sorter.DocMap docMap = sortMap;
+            Sorter.DocMap docMap = sortMap;
             FieldInfos infos = state.fieldInfos;
             fields = new AnonymousLuceneIndexFilterLeafReaderFilterFields(fields, infos, docMap);
         }
@@ -111,10 +111,10 @@ internal sealed class FreqProxTermsWriter : TermsHash
             }
         }
 
-        private readonly Lucene.Index.Fields fields;
+        private readonly Fields fields;
         private readonly FieldInfos infos;
-        private readonly Lucene.Index.Sorter.DocMap docMap;
-        public AnonymousLuceneIndexFilterLeafReaderFilterFields(Lucene.Index.Fields fields, FieldInfos infos, Lucene.Index.Sorter.DocMap docMap) : base(fields)
+        private readonly Sorter.DocMap docMap;
+        public AnonymousLuceneIndexFilterLeafReaderFilterFields(Fields fields, FieldInfos infos, Sorter.DocMap docMap) : base(fields)
         {
             this.fields = fields;
             this.infos = infos;
@@ -129,20 +129,20 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
     internal class SortingTerms : FilterLeafReader.FilterTerms
     {
-        private readonly Lucene.Index.Sorter.DocMap docMap;
+        private readonly Sorter.DocMap docMap;
         private readonly IndexOptions indexOptions;
-        internal SortingTerms(Terms @in, IndexOptions indexOptions, Lucene.Index.Sorter.DocMap docMap) : base(@in)
+        internal SortingTerms(Terms @in, IndexOptions indexOptions, Sorter.DocMap docMap) : base(@in)
         {
             this.docMap = docMap;
             this.indexOptions = indexOptions;
         }
 
-        public override Lucene.Index.TermsEnum GetEnumerator()
+        public override TermsEnum GetEnumerator()
         {
             return new SortingTermsEnum(@in.GetEnumerator(), docMap, indexOptions);
         }
 
-        public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+        public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
         {
             return new SortingTermsEnum(@in.Intersect(compiled, startTerm), docMap, indexOptions);
         }
@@ -151,9 +151,9 @@ internal sealed class FreqProxTermsWriter : TermsHash
     private class SortingTermsEnum : FilterLeafReader.FilterTermsEnum
     {
         // pkg-protected to avoid synthetic accessor methods
-        internal readonly Lucene.Index.Sorter.DocMap docMap;
+        internal readonly Sorter.DocMap docMap;
         private readonly IndexOptions indexOptions;
-        internal SortingTermsEnum(Lucene.Index.TermsEnum @in, Lucene.Index.Sorter.DocMap docMap, IndexOptions indexOptions) : base(@in)
+        internal SortingTermsEnum(TermsEnum @in, Sorter.DocMap docMap, IndexOptions indexOptions) : base(@in)
         {
             this.docMap = docMap;
             this.indexOptions = indexOptions;
@@ -222,7 +222,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             sorter = new LSBRadixSorter();
         }
 
-        internal virtual void Reset(Lucene.Index.Sorter.DocMap docMap, PostingsEnum @in)
+        internal virtual void Reset(Sorter.DocMap docMap, PostingsEnum @in)
         {
             this.@in = @in;
             int i = 0;
@@ -387,7 +387,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         private readonly BytesRef payload = new BytesRef();
         private int currFreq;
         private readonly ByteBuffersDataOutput buffer = ByteBuffersDataOutput.NewResettableInstance();
-        internal virtual void Reset(Lucene.Index.Sorter.DocMap docMap, PostingsEnum @in, bool storePositions, bool storeOffsets)
+        internal virtual void Reset(Sorter.DocMap docMap, PostingsEnum @in, bool storePositions, bool storeOffsets)
         {
             this.@in = @in;
             this.storePositions = storePositions;
@@ -425,7 +425,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
             this.postingInput = buffer.ToDataInput();
         }
 
-        private void AddPositions(PostingsEnum @in, Lucene.Store.DataOutput @out)
+        private void AddPositions(PostingsEnum @in, DataOutput @out)
         {
             int freq = @in.Freq();
             @out.WriteVInt(freq);

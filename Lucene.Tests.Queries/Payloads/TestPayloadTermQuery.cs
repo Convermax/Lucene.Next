@@ -30,7 +30,7 @@ public class TestPayloadTermQuery : LuceneTestCase
     {
         4
     };
-    protected static Lucene.Store.Directory directory;
+    protected static Directory directory;
     private class PayloadAnalyzer : Analyzer
     {
         public PayloadAnalyzer() : base(PER_FIELD_REUSE_STRATEGY)
@@ -100,8 +100,8 @@ public class TestPayloadTermQuery : LuceneTestCase
         // writer.infoStream = System.out;
         for (int i = 0; i < 1000; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            Lucene.Documents.Field noPayloadField = NewTextField(PayloadHelper.NO_PAYLOAD_FIELD, English.IntToEnglish(i), Field.Store.YES);
+            Document doc = new Document();
+            Field noPayloadField = NewTextField(PayloadHelper.NO_PAYLOAD_FIELD, English.IntToEnglish(i), Field.Store.YES);
             // noPayloadField.setBoost(0);
             doc.Add(noPayloadField);
             doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));

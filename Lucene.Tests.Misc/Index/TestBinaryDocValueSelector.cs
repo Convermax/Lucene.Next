@@ -10,13 +10,13 @@ public class TestBinaryDocValueSelector : LuceneTestCase
 {
     public virtual void TestRearrangeUsingBinaryDocValueSelector()
     {
-        Lucene.Store.Directory srcDir = NewDirectory();
+        Directory srcDir = NewDirectory();
         CreateIndex(100, 10, srcDir);
         AssertSequentialIndex(srcDir, 100, 10);
-        Lucene.Store.Directory inputDir = NewDirectory();
+        Directory inputDir = NewDirectory();
         CreateIndex(100, 4, inputDir);
         AssertSequentialIndex(inputDir, 100, 4);
-        Lucene.Store.Directory outputDir = NewDirectory();
+        Directory outputDir = NewDirectory();
         IndexRearranger rearranger = new IndexRearranger(inputDir, outputDir, GetIndexWriterConfig(), BinaryDocValueSelector.CreateLiveSelectorsFromIndex("textOrd", srcDir), BinaryDocValueSelector.CreateDeleteSelectorFromIndex("textOrd", srcDir));
         rearranger.Execute();
         AssertSequentialIndex(outputDir, 100, 10);
@@ -27,14 +27,14 @@ public class TestBinaryDocValueSelector : LuceneTestCase
 
     public virtual void TestDocumentWithoutKey()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null).SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null).SetMergePolicy(NoMergePolicy.INSTANCE)))
             {
-                Lucene.Documents.Document withKey = new Lucene.Documents.Document();
+                Document withKey = new Document();
                 withKey.Add(new BinaryDocValuesField("textOrd", new BytesRef("1")));
                 w.AddDocument(withKey);
-                Lucene.Documents.Document withoutKey = new Lucene.Documents.Document();
+                Document withoutKey = new Document();
                 withoutKey.Add(new StringField("delete", "yes", Field.Store.NO));
                 w.AddDocument(withoutKey);
                 w.DeleteDocuments(new Term("delete", "yes"));
@@ -48,7 +48,7 @@ public class TestBinaryDocValueSelector : LuceneTestCase
         }
     }
 
-    private static void AssertSequentialIndex(Lucene.Store.Directory dir, int docNum, int segNum)
+    private static void AssertSequentialIndex(Directory dir, int docNum, int segNum)
     {
         IndexReader reader = DirectoryReader.Open(dir);
         long lastOrd = -1;
@@ -71,18 +71,18 @@ public class TestBinaryDocValueSelector : LuceneTestCase
         reader.Dispose();
     }
 
-    private static Lucene.Index.IndexWriterConfig GetIndexWriterConfig()
+    private static IndexWriterConfig GetIndexWriterConfig()
     {
-        return new Lucene.Index.IndexWriterConfig(null).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexSort(new Sort(new SortField("ord", SortField.Type.INT)));
+        return new IndexWriterConfig(null).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexSort(new Sort(new SortField("ord", SortField.Type.INT)));
     }
 
-    private static void CreateIndex(int docNum, int segNum, Lucene.Store.Directory dir)
+    private static void CreateIndex(int docNum, int segNum, Directory dir)
     {
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, GetIndexWriterConfig());
+        IndexWriter w = new IndexWriter(dir, GetIndexWriterConfig());
         int docPerSeg = (int)(Math.Ceiling((double)(docNum) / segNum));
         for (int i = 0; i < docNum; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new NumericDocValuesField("ord", i));
             doc.Add(new BinaryDocValuesField("textOrd", new BytesRef(Convert.ToString(i))));
             if (i % 2 == 0)

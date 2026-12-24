@@ -29,12 +29,12 @@ public class ThaiCharFilterFactory : CharFilterFactory
     {
     }
 
-    public override System.IO.TextReader Create(System.IO.TextReader input)
+    public override TextReader Create(TextReader input)
     {
         return new ThaiCharFilter(input);
     }
 
-    public override System.IO.TextReader Normalize(System.IO.TextReader input)
+    public override TextReader Normalize(TextReader input)
     {
         return Create(input);
     }

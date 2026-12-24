@@ -1,6 +1,6 @@
 namespace Lucene.Store;
 
-public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
+public abstract class IndexInput : DataInput, IDisposable
 {
     private readonly string resourceDescription;
     /// <summary>
@@ -95,7 +95,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     /// <p>The default implementation delegates to {@link #slice(String, long, long)} and ignores the
     /// {@link IOContext}.
     /// </summary>
-    public virtual IndexInput Slice(string sliceDescription, long offset, long length, Lucene.Store.IOContext context)
+    public virtual IndexInput Slice(string sliceDescription, long offset, long length, IOContext context)
     {
         return Slice(sliceDescription, offset, length);
     }
@@ -224,7 +224,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     ///
     /// <p>The default implementation is a no-op.
     /// </summary>
-    public virtual void UpdateIOContext(Lucene.Store.IOContext context)
+    public virtual void UpdateIOContext(IOContext context)
     {
     }
 
@@ -235,7 +235,7 @@ public abstract class IndexInput : Lucene.Store.DataInput, IDisposable
     ///
     /// <p>The default implementation returns {@code true}, so callers never open the file again.
     /// </summary>
-    public virtual bool IsEfficientFor(Lucene.Store.IOContext context)
+    public virtual bool IsEfficientFor(IOContext context)
     {
         return true;
     }

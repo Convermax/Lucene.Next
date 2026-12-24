@@ -56,14 +56,14 @@ public class MappingCharFilterFactory : CharFilterFactory, ResourceLoaderAware
         }
     }
 
-    public override System.IO.TextReader Create(System.IO.TextReader input)
+    public override TextReader Create(TextReader input)
     {
         // if the map is null, it means there's actually no mappings... just return the original stream
         // as there is nothing to do here.
         return normMap == null ? input : new MappingCharFilter(normMap, input);
     }
 
-    public override System.IO.TextReader Normalize(System.IO.TextReader input)
+    public override TextReader Normalize(TextReader input)
     {
         return Create(input);
     }

@@ -32,7 +32,7 @@ public abstract class Terms
     /// <summary>
     /// Returns an iterator that will step through all terms. This method will not return null.
     /// </summary>
-    public abstract Lucene.Index.TermsEnum GetEnumerator();
+    public abstract TermsEnum GetEnumerator();
     /// <summary>
     /// Returns a TermsEnum that iterates over all terms and documents that are accepted by the
     /// provided {@link CompiledAutomaton}. If the <code>startTerm</code> is provided then the returned
@@ -46,9 +46,9 @@ public abstract class Terms
     ///
     /// <p><b>NOTE</b>: the returned TermsEnum cannot seek.
     /// </summary>
-    public virtual Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+    public virtual TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
-        Lucene.Index.TermsEnum termsEnum = GetEnumerator();
+        TermsEnum termsEnum = GetEnumerator();
         if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
         {
             throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
@@ -76,10 +76,10 @@ public abstract class Terms
             return base.NextSeekTerm(term);
         }
 
-        private readonly Lucene.Index.TermsEnum termsEnum;
-        private readonly Lucene.Util.Automaton.CompiledAutomaton compiled;
+        private readonly TermsEnum termsEnum;
+        private readonly CompiledAutomaton compiled;
         private readonly BytesRef startTerm;
-        public AnonymousAutomatonTermsEnum(Lucene.Index.TermsEnum termsEnum, Lucene.Util.Automaton.CompiledAutomaton compiled, BytesRef startTerm) : base(termsEnum, compiled)
+        public AnonymousAutomatonTermsEnum(TermsEnum termsEnum, CompiledAutomaton compiled, BytesRef startTerm) : base(termsEnum, compiled)
         {
             this.termsEnum = termsEnum;
             this.compiled = compiled;
@@ -164,7 +164,7 @@ public abstract class Terms
             // try to seek-by-ord
             try
             {
-                Lucene.Index.TermsEnum firstiterator = GetEnumerator();
+                TermsEnum firstiterator = GetEnumerator();
                 firstiterator.SeekExact(size - 1);
                 return firstiterator.Term();
             }
@@ -174,7 +174,7 @@ public abstract class Terms
         }
 
         // otherwise: binary search
-        Lucene.Index.TermsEnum iterator = GetEnumerator();
+        TermsEnum iterator = GetEnumerator();
         BytesRef v = iterator.Next();
         if (v == null)
         {
@@ -245,7 +245,7 @@ public abstract class Terms
     private static readonly Terms EMPTY = new AnonymousTerms();
     private sealed class AnonymousTerms : Terms
     {
-        public override Lucene.Index.TermsEnum GetEnumerator()
+        public override TermsEnum GetEnumerator()
         {
             return TermsEnum.EMPTY;
         }

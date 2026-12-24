@@ -9,12 +9,12 @@ namespace Lucene.Tests.Index;
 
 public class BaseTestCheckIndex : LuceneTestCase
 {
-    protected virtual void TestDeletedDocs(Lucene.Store.Directory dir)
+    protected virtual void TestDeletedDocs(Directory dir)
     {
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
         for (int i = 0; i < 19; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             FieldType customType = new FieldType(TextField.TYPE_STORED);
             customType.SetStoreTermVectors(true);
             customType.SetStoreTermVectorPositions(true);
@@ -27,9 +27,9 @@ public class BaseTestCheckIndex : LuceneTestCase
         writer.Commit();
         writer.DeleteDocuments(new Term("field", "aaa5"));
         writer.Dispose();
-        System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
+        MemoryStream bos = new MemoryStream(1024);
         CheckIndex checker = new CheckIndex(dir);
-        var stream = new System.IO.StreamWriter(bos, Encoding.UTF8);
+        var stream = new StreamWriter(bos, Encoding.UTF8);
         stream.AutoFlush = false;
         checker.SetInfoStream(stream);
         checker.SetLevel(CheckIndex.Level.MIN_LEVEL_FOR_INTEGRITY_CHECKS);
@@ -70,24 +70,24 @@ public class BaseTestCheckIndex : LuceneTestCase
         checker.Dispose();
     }
 
-    protected virtual void TestChecksumsOnly(Lucene.Store.Directory dir)
+    protected virtual void TestChecksumsOnly(Directory dir)
     {
         LineFileDocs lf = new LineFileDocs(Random());
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(analyzer));
         for (int i = 0; i < 100; i++)
         {
             iw.AddDocument(lf.NextDoc());
         }
 
-        iw.AddDocument(new Lucene.Documents.Document());
+        iw.AddDocument(new Document());
         iw.Commit();
         iw.Dispose();
         lf.Dispose();
-        System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
+        MemoryStream bos = new MemoryStream(1024);
         CheckIndex checker = new CheckIndex(dir);
-        var stream = new System.IO.StreamWriter(bos, Encoding.UTF8);
+        var stream = new StreamWriter(bos, Encoding.UTF8);
         stream.AutoFlush = false;
         checker.SetInfoStream(stream);
         if (VERBOSE)
@@ -98,24 +98,24 @@ public class BaseTestCheckIndex : LuceneTestCase
         analyzer.Dispose();
     }
 
-    protected virtual void TestChecksumsOnlyVerbose(Lucene.Store.Directory dir)
+    protected virtual void TestChecksumsOnlyVerbose(Directory dir)
     {
         LineFileDocs lf = new LineFileDocs(Random());
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(analyzer));
         for (int i = 0; i < 100; i++)
         {
             iw.AddDocument(lf.NextDoc());
         }
 
-        iw.AddDocument(new Lucene.Documents.Document());
+        iw.AddDocument(new Document());
         iw.Commit();
         iw.Dispose();
         lf.Dispose();
-        System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
+        MemoryStream bos = new MemoryStream(1024);
         CheckIndex checker = new CheckIndex(dir);
-        var stream = new System.IO.StreamWriter(bos, Encoding.UTF8);
+        var stream = new StreamWriter(bos, Encoding.UTF8);
         stream.AutoFlush = true;
         checker.SetInfoStream(stream);
         if (VERBOSE)
@@ -126,10 +126,10 @@ public class BaseTestCheckIndex : LuceneTestCase
         analyzer.Dispose();
     }
 
-    protected virtual void TestObtainsLock(Lucene.Store.Directory dir)
+    protected virtual void TestObtainsLock(Directory dir)
     {
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        iw.AddDocument(new Lucene.Documents.Document());
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig());
+        iw.AddDocument(new Document());
         iw.Commit();
         // keep IW open... should not be able to obtain write lock
         ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), (() => new CheckIndex(dir)));

@@ -56,7 +56,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
     {
         Objects.RequireNonNull(field);
         Terms t = Terms.GetTerms(context.Reader(), field);
-        Lucene.Index.TermsEnum te = t.GetEnumerator();
+        TermsEnum te = t.GetEnumerator();
         PostingsEnum reuse = null;
         for (BytesRef term = terms.Next(); term != null; term = terms.Next())
         {
@@ -83,11 +83,11 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
     {
         private readonly MatchesIterator first;
         private readonly BytesRefIterator terms;
-        private readonly Lucene.Index.TermsEnum te;
+        private readonly TermsEnum te;
         private readonly int doc;
         private readonly Query query;
         private MatchesIterator it = null;
-        internal TermsEnumDisjunctionMatchesIterator(MatchesIterator first, BytesRefIterator terms, Lucene.Index.TermsEnum te, int doc, Query query)
+        internal TermsEnumDisjunctionMatchesIterator(MatchesIterator first, BytesRefIterator terms, TermsEnum te, int doc, Query query)
         {
             this.first = first;
             this.terms = terms;
@@ -185,7 +185,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
                 {
                     return a.StartOffset() < b.StartOffset() || (a.StartOffset() == b.StartOffset() && a.EndOffset() <= b.EndOffset());
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     throw new ArgumentException("Failed to retrieve term offset", e);
                 }

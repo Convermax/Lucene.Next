@@ -1,3 +1,5 @@
+using System.Reflection;
+using Lucene.Documents;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
@@ -12,11 +14,11 @@ public class TestFilterCodecReader : LuceneTestCase
 
     public virtual void TestGetDelegate()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
-            w.AddDocument(new Lucene.Documents.Document());
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
+            w.AddDocument(new Document());
+            using (DirectoryReader reader = DirectoryReader.Open(w))
             {
                 FilterCodecReader r = FilterCodecReader.WrapLiveDocs((CodecReader)(reader.GetSequentialSubReaders()[0]), null, 1);
                 AssertSame(FilterCodecReader.Unwrap(r), reader.GetSequentialSubReaders()[0]);
@@ -27,8 +29,8 @@ public class TestFilterCodecReader : LuceneTestCase
 
     private void ImplTestDeclaredMethodsOverridden(Type superClass, Type subClass)
     {
-        const System.Reflection.BindingFlags declared = System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.DeclaredOnly;
-        foreach (System.Reflection.MethodInfo superClassMethod in superClass.GetMethods(declared))
+        const BindingFlags declared = BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static | BindingFlags.DeclaredOnly;
+        foreach (MethodInfo superClassMethod in superClass.GetMethods(declared))
         {
             if (superClassMethod.IsPrivate)
                 continue;
@@ -36,7 +38,7 @@ public class TestFilterCodecReader : LuceneTestCase
                 continue;
             if (superClassMethod.IsStatic)
                 continue;
-            System.Reflection.MethodInfo subClassMethod = subClass.GetMethod(superClassMethod.Name, declared, null, superClassMethod.GetParameters().Select(p => p.ParameterType).ToArray(), null);
+            MethodInfo subClassMethod = subClass.GetMethod(superClassMethod.Name, declared, null, superClassMethod.GetParameters().Select(p => p.ParameterType).ToArray(), null);
             if (subClassMethod == null)
             {
                 Fail(subClass + " needs to override '" + superClassMethod + "'");

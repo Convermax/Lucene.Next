@@ -13,13 +13,13 @@ public class TestBlockMaxConjunctionBulkScorer : LuceneTestCase
     /// </summary>
     public virtual void TestDoesNotIterateWindowsBeyondMaxDoc()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int numDocs = 70_000;
             string longTail = " w w w w w w w w w w w w w w w w w w w w";
             // impacts-based max scores and doc order are needed to reproduce, so use the default codec
             // and merge policy rather than random ones
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig()))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
@@ -43,7 +43,7 @@ public class TestBlockMaxConjunctionBulkScorer : LuceneTestCase
                         f2 = (i % 2 == 0 ? "a" : "b") + longTail; // frequent in f2, never both
                     }
 
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new TextField("f1", f1, Field.Store.NO));
                     doc.Add(new TextField("f2", f2, Field.Store.NO));
                     w.AddDocument(doc);

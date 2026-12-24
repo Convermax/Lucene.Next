@@ -17,7 +17,7 @@ public class LatLonShape
     /// <summary>
     /// create indexable fields for polygon geometry.
     /// </summary>
-    public static Lucene.Documents.Field[] CreateIndexableFields(string fieldName, Polygon polygon)
+    public static Field[] CreateIndexableFields(string fieldName, Polygon polygon)
     {
         return CreateIndexableFields(fieldName, polygon, false);
     }
@@ -34,7 +34,7 @@ public class LatLonShape
     /// create indexable fields for polygon geometry. If {@code checkSelfIntersections} is set to true,
     /// the validity of the provided polygon is checked with a small performance penalty.
     /// </summary>
-    public static Lucene.Documents.Field[] CreateIndexableFields(string fieldName, Polygon polygon, bool checkSelfIntersections)
+    public static Field[] CreateIndexableFields(string fieldName, Polygon polygon, bool checkSelfIntersections)
     {
         // the lionshare of the indexing is done by the tessellator
         IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, checkSelfIntersections);
@@ -68,10 +68,10 @@ public class LatLonShape
     /// <summary>
     /// create indexable fields for line geometry
     /// </summary>
-    public static Lucene.Documents.Field[] CreateIndexableFields(string fieldName, Line line)
+    public static Field[] CreateIndexableFields(string fieldName, Line line)
     {
         int numPoints = line.NumPoints();
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[numPoints - 1];
+        Field[] fields = new Field[numPoints - 1];
         // create "flat" triangles
         for (int i = 0, j = 1; j < numPoints; ++i, ++j)
         {
@@ -103,9 +103,9 @@ public class LatLonShape
     /// <summary>
     /// create indexable fields for point geometry
     /// </summary>
-    public static Lucene.Documents.Field[] CreateIndexableFields(string fieldName, double lat, double lon)
+    public static Field[] CreateIndexableFields(string fieldName, double lat, double lon)
     {
-        return new Lucene.Documents.Field[]
+        return new Field[]
         {
             new Triangle(fieldName, EncodeLongitude(lon), EncodeLatitude(lat), EncodeLongitude(lon), EncodeLatitude(lat), EncodeLongitude(lon), EncodeLatitude(lat))
         };
@@ -143,11 +143,11 @@ public class LatLonShape
     /// <summary>
     /// create a shape docvalue field from indexable fields
     /// </summary>
-    public static LatLonShapeDocValuesField CreateDocValueField(string fieldName, Lucene.Documents.Field[] indexableFields)
+    public static LatLonShapeDocValuesField CreateDocValueField(string fieldName, Field[] indexableFields)
     {
         List<ShapeField.DecodedTriangle> tess = new List<ShapeField.DecodedTriangle>(indexableFields.Length);
         byte[] scratch = new byte[7 * sizeof(int)];
-        foreach (Lucene.Documents.Field f in indexableFields)
+        foreach (Field f in indexableFields)
         {
             BytesRef br = f.BinaryValue();
             if (Asserts.Enabled && !(br.length == 7 * ShapeField.BYTES))
@@ -164,7 +164,7 @@ public class LatLonShape
     /// <summary>
     /// create a query to find all indexed geo shapes that intersect a defined bounding box *
     /// </summary>
-    public static Query NewBoxQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, double minLatitude, double maxLatitude, double minLongitude, double maxLongitude)
+    public static Query NewBoxQuery(string field, ShapeField.QueryRelation queryRelation, double minLatitude, double maxLatitude, double minLongitude, double maxLongitude)
     {
         if (queryRelation == QueryRelation.CONTAINS && minLongitude > maxLongitude)
         {
@@ -181,7 +181,7 @@ public class LatLonShape
     /// <summary>
     /// create a docvalue query to find all geo shapes that intersect a defined bounding box *
     /// </summary>
-    public static Query NewSlowDocValuesBoxQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, double minLatitude, double maxLatitude, double minLongitude, double maxLongitude)
+    public static Query NewSlowDocValuesBoxQuery(string field, ShapeField.QueryRelation queryRelation, double minLatitude, double maxLatitude, double minLongitude, double maxLongitude)
     {
         if (queryRelation == QueryRelation.CONTAINS && minLongitude > maxLongitude)
         {
@@ -198,7 +198,7 @@ public class LatLonShape
     /// create a query to find all indexed geo shapes that intersect a provided linestring (or array of
     /// linestrings) note: does not support dateline crossing
     /// </summary>
-    public static Query NewLineQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params Line[] lines)
+    public static Query NewLineQuery(string field, ShapeField.QueryRelation queryRelation, params Line[] lines)
     {
         return NewGeometryQuery(field, queryRelation, lines);
     }
@@ -207,7 +207,7 @@ public class LatLonShape
     /// create a query to find all indexed geo shapes that intersect a provided polygon (or array of
     /// polygons) note: does not support dateline crossing
     /// </summary>
-    public static Query NewPolygonQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params Polygon[] polygons)
+    public static Query NewPolygonQuery(string field, ShapeField.QueryRelation queryRelation, params Polygon[] polygons)
     {
         return NewGeometryQuery(field, queryRelation, polygons);
     }
@@ -216,7 +216,7 @@ public class LatLonShape
     /// create a query to find all indexed shapes that comply the {@link QueryRelation} with the
     /// provided points
     /// </summary>
-    public static Query NewPointQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params double[][] points)
+    public static Query NewPointQuery(string field, ShapeField.QueryRelation queryRelation, params double[][] points)
     {
         Point[] pointArray = new Point[points.Length];
         for (int i = 0; i < points.Length; i++)
@@ -230,7 +230,7 @@ public class LatLonShape
     /// <summary>
     /// create a query to find all polygons that intersect a provided circle.
     /// </summary>
-    public static Query NewDistanceQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params Circle[] circle)
+    public static Query NewDistanceQuery(string field, ShapeField.QueryRelation queryRelation, params Circle[] circle)
     {
         return NewGeometryQuery(field, queryRelation, circle);
     }
@@ -239,7 +239,7 @@ public class LatLonShape
     /// create a query to find all indexed geo shapes that intersect a provided geometry (or array of
     /// geometries).
     /// </summary>
-    public static Query NewGeometryQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] latLonGeometries)
+    public static Query NewGeometryQuery(string field, ShapeField.QueryRelation queryRelation, params LatLonGeometry[] latLonGeometries)
     {
         if (latLonGeometries.Length == 1)
         {

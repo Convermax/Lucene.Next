@@ -172,7 +172,7 @@ public sealed class IntsRef : IComparable<IntsRef>, ICloneable
         return true;
     }
 
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }

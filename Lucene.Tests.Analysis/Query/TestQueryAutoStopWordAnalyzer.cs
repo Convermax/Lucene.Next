@@ -26,7 +26,7 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
         "boring",
         "vaguelyboring"
     };
-    internal Lucene.Store.Directory dir;
+    internal Directory dir;
     internal Analyzer appAnalyzer;
     internal IndexReader reader;
     internal QueryAutoStopWordAnalyzer protectedAnalyzer;
@@ -35,11 +35,11 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
         base.SetUp();
         dir = new ByteBuffersDirectory();
         appAnalyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(appAnalyzer));
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(appAnalyzer));
         int numDocs = 200;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             string variedFieldValue = variedFieldValues[i % variedFieldValues.Length];
             string repetitiveFieldValue = repetitiveFieldValues[i % repetitiveFieldValues.Length];
             doc.Add(new TextField("variedField", variedFieldValue, Field.Store.YES));

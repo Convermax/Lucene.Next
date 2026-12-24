@@ -21,9 +21,9 @@ public class TestStressDeletes : LuceneTestCase
             locks[i] = new object();
         }
 
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(dir, iwc);
         int iters = AtLeast(2000);
         IDictionary<int, bool> exists = new ConcurrentDictionary<int, bool>();
         ThreadWrapper[] threads = new ThreadWrapper[TestUtil.NextInt(Random(), 2, 6)];
@@ -77,7 +77,7 @@ public class TestStressDeletes : LuceneTestCase
                         bool? v = exists.GetValueOrDefaultNullable(id);
                         if (v == null || v == false)
                         {
-                            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                            Document doc = new Document();
                             doc.Add(NewStringField("id", "" + id, Field.Store.NO));
                             w.AddDocument(doc);
                             exists.Put(id, true);
@@ -133,9 +133,9 @@ public class TestStressDeletes : LuceneTestCase
         private readonly int numIDs;
         private readonly object[] locks;
         private readonly IDictionary<int, bool> exists;
-        private readonly Lucene.Index.IndexWriter w;
+        private readonly IndexWriter w;
         private readonly int deleteMode;
-        public AnonymousThreadWrapper(CountDownLatch startingGun, int iters, int numIDs, object[] locks, IDictionary<int, bool> exists, Lucene.Index.IndexWriter w, int deleteMode)
+        public AnonymousThreadWrapper(CountDownLatch startingGun, int iters, int numIDs, object[] locks, IDictionary<int, bool> exists, IndexWriter w, int deleteMode)
         {
             this.startingGun = startingGun;
             this.iters = iters;

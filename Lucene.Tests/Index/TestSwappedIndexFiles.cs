@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
@@ -10,15 +11,15 @@ public class TestSwappedIndexFiles : LuceneTestCase
 {
     public virtual void Test()
     {
-        Lucene.Store.Directory dir1 = NewDirectory();
-        Lucene.Store.Directory dir2 = NewDirectory();
+        Directory dir1 = NewDirectory();
+        Directory dir2 = NewDirectory();
         // Disable CFS 80% of the time so we can truncate individual files, but the other 20% of the
         // time we test truncation of .cfs/.cfe too:
         bool useCFS = Random().NextInt(5) == 1;
         // Use LineFileDocs so we (hopefully) get most Lucene features
         // tested, e.g. IntPoint was recently added to it:
         LineFileDocs docs = new LineFileDocs(Random());
-        Lucene.Documents.Document doc = docs.NextDoc();
+        Document doc = docs.NextDoc();
         int seed = Random().NextInt();
         IndexOneDoc(seed, dir1, doc, useCFS);
         IndexOneDoc(seed, dir2, doc, useCFS);
@@ -27,10 +28,10 @@ public class TestSwappedIndexFiles : LuceneTestCase
         dir2.Dispose();
     }
 
-    private void IndexOneDoc(int seed, Lucene.Store.Directory dir, Lucene.Documents.Document doc, bool useCFS)
+    private void IndexOneDoc(int seed, Directory dir, Document doc, bool useCFS)
     {
         Random random = new Random(seed);
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(random, new MockAnalyzer(random));
+        IndexWriterConfig conf = NewIndexWriterConfig(random, new MockAnalyzer(random));
         conf.SetCodec(TestUtil.GetDefaultCodec());
         if (useCFS == false)
         {
@@ -43,12 +44,12 @@ public class TestSwappedIndexFiles : LuceneTestCase
             conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
         }
 
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter w = new IndexWriter(dir, conf);
         w.AddDocument(doc);
         w.Dispose();
     }
 
-    private void SwapFiles(Lucene.Store.Directory dir1, Lucene.Store.Directory dir2)
+    private void SwapFiles(Directory dir1, Directory dir2)
     {
         if (VERBOSE)
         {
@@ -67,7 +68,7 @@ public class TestSwappedIndexFiles : LuceneTestCase
         }
     }
 
-    private void SwapOneFile(Lucene.Store.Directory dir1, Lucene.Store.Directory dir2, string victim)
+    private void SwapOneFile(Directory dir1, Directory dir2, string victim)
     {
         if (VERBOSE)
         {
@@ -94,9 +95,9 @@ public class TestSwappedIndexFiles : LuceneTestCase
 
             // NOTE: we .close so that if the test fails (truncation not detected) we don't also get all
             // these confusing errors about open files:
-            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
+            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
             // CheckIndex should also fail:
-            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException), typeof(CheckIndex.CheckIndexException)), (() => TestUtil.CheckIndex(dirCopy, CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null)));
+            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException), typeof(CheckIndex.CheckIndexException)), (() => TestUtil.CheckIndex(dirCopy, CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null)));
         }
     }
 }

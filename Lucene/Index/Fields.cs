@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace Lucene.Index;
 
 public abstract class Fields : IEnumerable<string>
@@ -22,7 +24,7 @@ public abstract class Fields : IEnumerable<string>
     /// 0, {@link #iterator} will return as many field names.
     /// </summary>
     public abstract int Size();
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

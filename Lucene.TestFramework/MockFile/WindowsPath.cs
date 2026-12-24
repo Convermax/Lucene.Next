@@ -4,17 +4,17 @@ internal class WindowsPath : FilterPath
 {
     internal static readonly HashSet<char> RESERVED_CHARACTERS = new HashSet<char>(Arrays.AsList('<', '>', ':', '"', '\\', '|', '?', '*'));
     internal static readonly HashSet<string> RESERVED_NAMES = new HashSet<string>(Arrays.AsList("CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8", "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9"));
-    internal WindowsPath(System.IO.FileSystemInfo path, FilterFileSystem fileSystem) : base(path, fileSystem)
+    internal WindowsPath(FileSystemInfo path, FilterFileSystem fileSystem) : base(path, fileSystem)
     {
     }
 
-    public override System.IO.FileSystemInfo Resolve(System.IO.FileSystemInfo other)
+    public override FileSystemInfo Resolve(FileSystemInfo other)
     {
         CheckInvalidPath(other);
         return Wrap(@delegate.Resolve(ToDelegate(other)));
     }
 
-    private void CheckInvalidPath(System.IO.FileSystemInfo other)
+    private void CheckInvalidPath(FileSystemInfo other)
     {
         string fileName = other.GetFileName().ToString();
         if (RESERVED_NAMES.Contains(fileName))

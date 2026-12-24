@@ -38,7 +38,7 @@ public class TestIntervals : LuceneTestCase
         "w1 w2 w3 w4 w1 w6 w3 w8 w4 w7 w1 w6",
         "the quick brown fox jumps over the lazy dog"
     };
-    private static Lucene.Store.Directory directory;
+    private static Directory directory;
     private static IndexSearcher searcher;
     private static readonly Analyzer analyzer = new StandardAnalyzer(CharArraySet.EMPTY_SET);
     private static readonly FieldType FIELD_TYPE = new FieldType(TextField.TYPE_STORED);
@@ -53,9 +53,9 @@ public class TestIntervals : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < field1_docs.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            doc.Add(new Lucene.Documents.Field("field1", field1_docs[i], FIELD_TYPE));
-            doc.Add(new Lucene.Documents.Field("field2", field2_docs[i], FIELD_TYPE));
+            Document doc = new Document();
+            doc.Add(new Field("field1", field1_docs[i], FIELD_TYPE));
+            doc.Add(new Field("field2", field2_docs[i], FIELD_TYPE));
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             doc.Add(new NumericDocValuesField("id", i));
             writer.AddDocument(doc);
@@ -845,7 +845,7 @@ public class TestIntervals : LuceneTestCase
     public virtual void TestMultiTerm()
     {
         RegExp re = new RegExp("p.*e");
-        Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(re.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Automaton automaton = Operations.Determinize(re.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         IntervalsSource source = Intervals.Multiterm(new CompiledAutomaton(automaton), re.ToString());
         CheckIntervals(source, "field1", 5, new int[][] { new int[] { }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 7, 7 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 0, 0 } });
         IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>

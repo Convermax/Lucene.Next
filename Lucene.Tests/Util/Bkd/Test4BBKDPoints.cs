@@ -10,7 +10,7 @@ public class Test4BBKDPoints : LuceneTestCase
 {
     public virtual void Test1D()
     {
-        Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("4BBKDPoints1D"));
+        Directory dir = FSDirectory.Open(CreateTempDir("4BBKDPoints1D"));
         int numDocs = (int.MaxValue / 13) + 100;
         BKDWriter w = new BKDWriter(numDocs, dir, "_0", new BKDConfig(1, 1, sizeof(long), BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE), BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, 26L * numDocs);
         int counter = 0;
@@ -33,7 +33,7 @@ public class Test4BBKDPoints : LuceneTestCase
             }
         }
 
-        Lucene.Store.IndexOutput @out = dir.CreateOutput("1d.bkd", IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateOutput("1d.bkd", IOContext.DEFAULT);
         IORunnable finalizer = w.Finish(@out, @out, @out);
         long indexFP = @out.GetFilePointer();
         finalizer();
@@ -51,7 +51,7 @@ public class Test4BBKDPoints : LuceneTestCase
 
     public virtual void Test2D()
     {
-        Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("4BBKDPoints2D"));
+        Directory dir = FSDirectory.Open(CreateTempDir("4BBKDPoints2D"));
         int numDocs = (int.MaxValue / 13) + 100;
         BKDWriter w = new BKDWriter(numDocs, dir, "_0", new BKDConfig(2, 2, sizeof(long), BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE), BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, 26L * numDocs);
         int counter = 0;
@@ -77,7 +77,7 @@ public class Test4BBKDPoints : LuceneTestCase
             }
         }
 
-        Lucene.Store.IndexOutput @out = dir.CreateOutput("2d.bkd", IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateOutput("2d.bkd", IOContext.DEFAULT);
         IORunnable finalizer = w.Finish(@out, @out, @out);
         long indexFP = @out.GetFilePointer();
         finalizer();

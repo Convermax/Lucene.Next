@@ -78,7 +78,7 @@ public class TestAcceptDocs : LuceneTestCase
     {
         internal int nextDocCalls;
 
-        internal CountingBitSetIterator(Lucene.Util.BitSet bits, long cost) : base(bits, cost)
+        internal CountingBitSetIterator(BitSet bits, long cost) : base(bits, cost)
         {
         }
 

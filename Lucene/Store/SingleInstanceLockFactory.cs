@@ -3,7 +3,7 @@ namespace Lucene.Store;
 public sealed class SingleInstanceLockFactory : LockFactory
 {
     internal readonly HashSet<string> locks = new HashSet<string>();
-    public override Lucene.Store.Lock ObtainLock(Lucene.Store.Directory dir, string lockName)
+    public override Lock ObtainLock(Directory dir, string lockName)
     {
         lock (locks)
         {
@@ -18,7 +18,7 @@ public sealed class SingleInstanceLockFactory : LockFactory
         }
     }
 
-    private class SingleInstanceLock : Lucene.Store.Lock
+    private class SingleInstanceLock : Lock
     {
         private readonly string lockName;
         private volatile bool closed;

@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Search;
@@ -18,7 +19,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         this.@delegate = @delegate;
     }
 
-    public override Bits ReadLiveDocs(Lucene.Store.Directory dir, SegmentCommitInfo info, Lucene.Store.IOContext context)
+    public override Bits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
     {
         Bits raw = @delegate.ReadLiveDocs(dir, info, context);
         if (Asserts.Enabled && !(raw != null))
@@ -32,7 +33,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         return new AssertingBits(raw);
     }
 
-    public override void WriteLiveDocs(Bits bits, Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Lucene.Store.IOContext context)
+    public override void WriteLiveDocs(Bits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
     {
         Check(bits, info.info.MaxDoc(), info.GetDelCount() + newDelCount);
         @delegate.WriteLiveDocs(bits, dir, info, newDelCount, context);

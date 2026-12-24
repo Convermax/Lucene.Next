@@ -13,7 +13,7 @@ namespace Lucene.Tests.Search.Similarities;
 public abstract class BaseSimilarityTestCase : LuceneTestCase
 {
     internal static LeafReader READER;
-    internal static Lucene.Store.Directory DIR;
+    internal static Directory DIR;
     public BaseSimilarityTestCase()
     {
         // with norms
@@ -40,7 +40,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             writer = new RandomIndexWriter(Random(), DIR);
         }
 
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(field);
         writer.AddDocument(doc);
         READER = GetOnlyLeafReader(writer.GetReader());
@@ -389,7 +389,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
     private static void DoTestScoring(Similarity similarity, FieldStats corpus, TermStats term, float boost, float freq, int norm)
     {
         bool success = false;
-        Lucene.Search.Similarities.Similarity.SimScorer scorer = similarity.Scorer(boost, corpus, term);
+        Similarity.SimScorer scorer = similarity.Scorer(boost, corpus, term);
         try
         {
             float maxScore = scorer.Score(float.MaxValue, 1);
@@ -493,7 +493,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             if (term.docFreq > 1 && freq < term.totalTermFreq)
             {
                 TermStats prevTerm = new TermStats(term.term, term.docFreq - 1, term.totalTermFreq - 1);
-                Lucene.Search.Similarities.Similarity.SimScorer prevTermScorer = similarity.Scorer(boost, corpus, term);
+                Similarity.SimScorer prevTermScorer = similarity.Scorer(boost, corpus, term);
                 float prevTermScore = prevTermScorer.Score(freq, norm);
                 // check that score isn't infinite or negative
                 AssertTrue(float.IsFinite(prevTermScore));
@@ -551,7 +551,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         Similarity similarity = GetSimilarity(random);
         FieldStats corpus = NewCorpus(random, 1);
         TermStats term = NewTerm(random, corpus);
-        Lucene.Search.Similarities.Similarity.SimScorer scorer = similarity.Scorer(Random().NextFloat(5F), corpus, term);
+        Similarity.SimScorer scorer = similarity.Scorer(Random().NextFloat(5F), corpus, term);
         BulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
         int freqUpperBound = MathUtils.ToIntExact(Math.Min(term.totalTermFreq - term.docFreq + 1, int.MaxValue));
         float[] freqs = new float[0];

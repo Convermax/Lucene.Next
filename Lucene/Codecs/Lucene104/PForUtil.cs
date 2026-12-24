@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Internal.Vectorization;
 using Lucene.Util.Packed;
 
@@ -34,7 +35,7 @@ internal sealed class PForUtil
     /// <summary>
     /// Encode 256 integers from {@code ints} into {@code out}.
     /// </summary>
-    internal void Encode(int[] ints, Lucene.Store.DataOutput @out)
+    internal void Encode(int[] ints, DataOutput @out)
     {
         // histogram of bit widths
         int[] histogram = new int[32];
@@ -131,7 +132,7 @@ internal sealed class PForUtil
     /// <summary>
     /// Skip 256 integers.
     /// </summary>
-    internal static void Skip(Lucene.Store.DataInput @in)
+    internal static void Skip(DataInput @in)
     {
         int token = (int)(uint)(@in.ReadByte());
         int bitsPerValue = token & 0x1f;

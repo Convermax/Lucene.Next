@@ -28,7 +28,7 @@ public class DummyCompressingCodec : CompressingCodec
     private static readonly Decompressor DUMMY_DECOMPRESSOR = new AnonymousDecompressor();
     private sealed class AnonymousDecompressor : Decompressor
     {
-        public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
+        public override void Decompress(DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
             if (Asserts.Enabled && !(offset + length <= originalLength))
                 throw new InvalidOperationException("offset+length<=originalLength");
@@ -51,7 +51,7 @@ public class DummyCompressingCodec : CompressingCodec
     private static readonly Compressor DUMMY_COMPRESSOR = new AnonymousCompressor();
     private sealed class AnonymousCompressor : Compressor
     {
-        public override void Compress(ByteBuffersDataInput buffersInput, Lucene.Store.DataOutput @out)
+        public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
             @out.CopyBytes(buffersInput, buffersInput.Length());
         }

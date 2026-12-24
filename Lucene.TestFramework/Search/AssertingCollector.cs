@@ -63,12 +63,12 @@ public class AssertingCollector : FilterCollector
             base.Finish();
         }
 
-        private readonly Lucene.Search.LeafCollector @in;
+        private readonly LeafCollector @in;
         private readonly int min;
         private readonly int max;
         private readonly AssertingCollector pclass;
         private readonly int docBase;
-        public AnonymousAssertingLeafCollector(Lucene.Search.LeafCollector @in, int min, int max, AssertingCollector pclass, int docBase) : base(@in, min, max)
+        public AnonymousAssertingLeafCollector(LeafCollector @in, int min, int max, AssertingCollector pclass, int docBase) : base(@in, min, max)
         {
             this.@in = @in;
             this.pclass = pclass;

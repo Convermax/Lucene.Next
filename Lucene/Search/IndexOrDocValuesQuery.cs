@@ -194,10 +194,10 @@ public sealed class IndexOrDocValuesQuery : Query
             return indexWeight.IsCacheable(ctx);
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly Weight dvWeight;
         private readonly Weight indexWeight;
-        public AnonymousWeight(Lucene.Search.Query query, Weight dvWeight, Weight indexWeight) : base(query)
+        public AnonymousWeight(Query query, Weight dvWeight, Weight indexWeight) : base(query)
         {
             this.dvWeight = dvWeight;
             this.indexWeight = indexWeight;

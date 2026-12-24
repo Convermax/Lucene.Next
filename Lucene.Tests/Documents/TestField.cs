@@ -14,7 +14,7 @@ public class TestField : LuceneTestCase
 {
     public virtual void TestDoublePoint()
     {
-        Lucene.Documents.Field field = new DoublePoint("foo", 5D);
+        Field field = new DoublePoint("foo", 5D);
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
@@ -93,7 +93,7 @@ public class TestField : LuceneTestCase
 
     public virtual void TestFloatPoint()
     {
-        Lucene.Documents.Field field = new FloatPoint("foo", 5F);
+        Field field = new FloatPoint("foo", 5F);
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
@@ -136,7 +136,7 @@ public class TestField : LuceneTestCase
 
     public virtual void TestIntPoint()
     {
-        Lucene.Documents.Field field = new IntPoint("foo", 5);
+        Field field = new IntPoint("foo", 5);
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
@@ -179,12 +179,12 @@ public class TestField : LuceneTestCase
 
     public virtual void TestIntField()
     {
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[]
+        Field[] fields = new Field[]
         {
             new IntField("foo", 12, Field.Store.NO),
             new IntField("foo", 12, Field.Store.YES)
         };
-        foreach (Lucene.Documents.Field field in fields)
+        foreach (Field field in fields)
         {
             TrySetByteValue(field);
             TrySetBytesValue(field);
@@ -214,12 +214,12 @@ public class TestField : LuceneTestCase
 
     public virtual void TestLongField()
     {
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[]
+        Field[] fields = new Field[]
         {
             new LongField("foo", 12, Field.Store.NO),
             new LongField("foo", 12, Field.Store.YES)
         };
-        foreach (Lucene.Documents.Field field in fields)
+        foreach (Field field in fields)
         {
             TrySetByteValue(field);
             TrySetBytesValue(field);
@@ -248,12 +248,12 @@ public class TestField : LuceneTestCase
 
     public virtual void TestFloatField()
     {
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[]
+        Field[] fields = new Field[]
         {
             new FloatField("foo", 12.6F, Field.Store.NO),
             new FloatField("foo", 12.6F, Field.Store.YES)
         };
-        foreach (Lucene.Documents.Field field in fields)
+        foreach (Field field in fields)
         {
             AssertEquals(12.6F, NumericUtils.SortableIntToFloat(field.NumericValue().IntValue()), 0.0F);
             AssertEquals(12.6F, FloatPoint.DecodeDimension(field.BinaryValue().bytes, 0), 0.0F);
@@ -285,12 +285,12 @@ public class TestField : LuceneTestCase
 
     public virtual void TestDoubleField()
     {
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[]
+        Field[] fields = new Field[]
         {
             new DoubleField("foo", 12.7, Field.Store.NO),
             new DoubleField("foo", 12.7, Field.Store.YES)
         };
-        foreach (Lucene.Documents.Field field in fields)
+        foreach (Field field in fields)
         {
             AssertEquals(12.7, NumericUtils.SortableLongToDouble(field.NumericValue().LongValue()), 0.0F);
             AssertEquals(12.7, DoublePoint.DecodeDimension(field.BinaryValue().bytes, 0), 0.0F);
@@ -340,7 +340,7 @@ public class TestField : LuceneTestCase
 
     public virtual void TestLongPoint()
     {
-        Lucene.Documents.Field field = new LongPoint("foo", 5);
+        Field field = new LongPoint("foo", 5);
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
@@ -417,12 +417,12 @@ public class TestField : LuceneTestCase
 
     public virtual void TestStringField()
     {
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[]
+        Field[] fields = new Field[]
         {
             new StringField("foo", "bar", Field.Store.NO),
             new StringField("foo", "bar", Field.Store.YES)
         };
-        foreach (Lucene.Documents.Field field in fields)
+        foreach (Field field in fields)
         {
             TrySetByteValue(field);
             TrySetBytesValue(field);
@@ -449,12 +449,12 @@ public class TestField : LuceneTestCase
 
     public virtual void TestBinaryStringField()
     {
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[]
+        Field[] fields = new Field[]
         {
             new StringField("foo", new BytesRef("bar"), Field.Store.NO),
             new StringField("foo", new BytesRef("bar"), Field.Store.YES)
         };
-        foreach (Lucene.Documents.Field field in fields)
+        foreach (Field field in fields)
         {
             TrySetByteValue(field);
             field.SetBytesValue("baz".GetBytes(Encoding.UTF8));
@@ -482,12 +482,12 @@ public class TestField : LuceneTestCase
 
     public virtual void TestTextFieldString()
     {
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[]
+        Field[] fields = new Field[]
         {
             new TextField("foo", "bar", Field.Store.NO),
             new TextField("foo", "bar", Field.Store.YES)
         };
-        foreach (Lucene.Documents.Field field in fields)
+        foreach (Field field in fields)
         {
             TrySetByteValue(field);
             TrySetBytesValue(field);
@@ -514,7 +514,7 @@ public class TestField : LuceneTestCase
 
     public virtual void TestTextFieldReader()
     {
-        Lucene.Documents.Field field = new TextField("foo", new System.IO.StringReader("bar"));
+        Field field = new TextField("foo", new StringReader("bar"));
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
@@ -522,7 +522,7 @@ public class TestField : LuceneTestCase
         TrySetIntValue(field);
         TrySetFloatValue(field);
         TrySetLongValue(field);
-        field.SetReaderValue(new System.IO.StringReader("foobar"));
+        field.SetReaderValue(new StringReader("foobar"));
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
@@ -532,13 +532,13 @@ public class TestField : LuceneTestCase
 
     public virtual void TestStoredFieldBytes()
     {
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[]
+        Field[] fields = new Field[]
         {
             new StoredField("foo", "bar".GetBytes(Encoding.UTF8)),
             new StoredField("foo", "bar".GetBytes(Encoding.UTF8), 0, 3),
             new StoredField("foo", NewBytesRef("bar"))
         };
-        foreach (Lucene.Documents.Field field in fields)
+        foreach (Field field in fields)
         {
             TrySetByteValue(field);
             field.SetBytesValue("baz".GetBytes(Encoding.UTF8));
@@ -557,7 +557,7 @@ public class TestField : LuceneTestCase
 
     public virtual void TestStoredFieldString()
     {
-        Lucene.Documents.Field field = new StoredField("foo", "bar");
+        Field field = new StoredField("foo", "bar");
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
@@ -574,7 +574,7 @@ public class TestField : LuceneTestCase
 
     public virtual void TestStoredFieldInt()
     {
-        Lucene.Documents.Field field = new StoredField("foo", 1);
+        Field field = new StoredField("foo", 1);
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
@@ -591,7 +591,7 @@ public class TestField : LuceneTestCase
 
     public virtual void TestStoredFieldDouble()
     {
-        Lucene.Documents.Field field = new StoredField("foo", 1D);
+        Field field = new StoredField("foo", 1D);
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
@@ -608,7 +608,7 @@ public class TestField : LuceneTestCase
 
     public virtual void TestStoredFieldFloat()
     {
-        Lucene.Documents.Field field = new StoredField("foo", 1F);
+        Field field = new StoredField("foo", 1F);
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
@@ -625,7 +625,7 @@ public class TestField : LuceneTestCase
 
     public virtual void TestStoredFieldLong()
     {
-        Lucene.Documents.Field field = new StoredField("foo", 1L);
+        Field field = new StoredField("foo", 1L);
         TrySetByteValue(field);
         TrySetBytesValue(field);
         TrySetBytesRefValue(field);
@@ -642,11 +642,11 @@ public class TestField : LuceneTestCase
 
     public virtual void TestIndexedBinaryField()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         BytesRef br = NewBytesRef(new byte[5]);
-        Lucene.Documents.Field field = new StringField("binary", br, Field.Store.YES);
+        Field field = new StringField("binary", br, Field.Store.YES);
         AssertEquals(br, field.BinaryValue());
         doc.Add(field);
         w.AddDocument(doc);
@@ -654,7 +654,7 @@ public class TestField : LuceneTestCase
         IndexSearcher s = NewSearcher(r);
         TopDocs hits = s.Search(new TermQuery(new Term("binary", br)), 1);
         AssertEquals(1, hits.totalHits.value);
-        Lucene.Documents.Document storedDoc = s.StoredFields().Document(hits.scoreDocs[0].doc);
+        Document storedDoc = s.StoredFields().Document(hits.scoreDocs[0].doc);
         AssertEquals(br, storedDoc.GetField("binary").BinaryValue());
         r.Dispose();
         w.Dispose();
@@ -668,10 +668,10 @@ public class TestField : LuceneTestCase
             return;
         }
 
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             byte[] b = new byte[5];
             KnnByteVectorField field = new KnnByteVectorField("binary", b, VectorSimilarityFunction.EUCLIDEAN);
             AssertNull(field.BinaryValue());
@@ -682,7 +682,7 @@ public class TestField : LuceneTestCase
                 1,
                 2
             };
-            Lucene.Documents.Field field2 = new KnnFloatVectorField("float", vector);
+            Field field2 = new KnnFloatVectorField("float", vector);
             AssertNull(field2.BinaryValue());
             doc.Add(field);
             doc.Add(field2);
@@ -696,7 +696,7 @@ public class TestField : LuceneTestCase
                 AssertNotNull(binary.VectorValue(0));
                 AssertArrayEquals(b, binary.VectorValue(0));
                 AssertEquals(NO_MORE_DOCS, iterator.NextDoc());
-                ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => binary.VectorValue(1)));
+                ExpectThrows<IOException>(typeof(IOException), (() => binary.VectorValue(1)));
                 FloatVectorValues floatValues = r.Leaves()[0].Reader().GetFloatVectorValues("float");
                 AssertEquals(1, floatValues.Size());
                 KnnVectorValues.DocIndexIterator iterator1 = floatValues.GetEnumerator();
@@ -704,7 +704,7 @@ public class TestField : LuceneTestCase
                 AssertEquals(vector.Length, floatValues.VectorValue(0).Length);
                 AssertEquals(vector[0], floatValues.VectorValue(0)[0], 0);
                 AssertEquals(NO_MORE_DOCS, iterator1.NextDoc());
-                ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => floatValues.VectorValue(1)));
+                ExpectThrows<IOException>(typeof(IOException), (() => floatValues.VectorValue(1)));
             }
         }
     }
@@ -804,7 +804,7 @@ public class TestField : LuceneTestCase
         new KnnFloat16VectorQuery("f", new short[] { one, FloatUtils.FloatToFloat16(2F) }, 1);
     }
 
-    private void TrySetByteValue(Lucene.Documents.Field f)
+    private void TrySetByteValue(Field f)
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -812,7 +812,7 @@ public class TestField : LuceneTestCase
         }));
     }
 
-    private void TrySetBytesValue(Lucene.Documents.Field f)
+    private void TrySetBytesValue(Field f)
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -820,7 +820,7 @@ public class TestField : LuceneTestCase
         }));
     }
 
-    private void TrySetBytesRefValue(Lucene.Documents.Field f)
+    private void TrySetBytesRefValue(Field f)
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -828,7 +828,7 @@ public class TestField : LuceneTestCase
         }));
     }
 
-    private void TrySetDoubleValue(Lucene.Documents.Field f)
+    private void TrySetDoubleValue(Field f)
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -836,7 +836,7 @@ public class TestField : LuceneTestCase
         }));
     }
 
-    private void TrySetIntValue(Lucene.Documents.Field f)
+    private void TrySetIntValue(Field f)
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -844,7 +844,7 @@ public class TestField : LuceneTestCase
         }));
     }
 
-    private void TrySetLongValue(Lucene.Documents.Field f)
+    private void TrySetLongValue(Field f)
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -852,7 +852,7 @@ public class TestField : LuceneTestCase
         }));
     }
 
-    private void TrySetFloatValue(Lucene.Documents.Field f)
+    private void TrySetFloatValue(Field f)
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -860,15 +860,15 @@ public class TestField : LuceneTestCase
         }));
     }
 
-    private void TrySetReaderValue(Lucene.Documents.Field f)
+    private void TrySetReaderValue(Field f)
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            f.SetReaderValue(new System.IO.StringReader("BOO!"));
+            f.SetReaderValue(new StringReader("BOO!"));
         }));
     }
 
-    private void TrySetShortValue(Lucene.Documents.Field f)
+    private void TrySetShortValue(Field f)
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -876,7 +876,7 @@ public class TestField : LuceneTestCase
         }));
     }
 
-    private void TrySetStringValue(Lucene.Documents.Field f)
+    private void TrySetStringValue(Field f)
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -884,7 +884,7 @@ public class TestField : LuceneTestCase
         }));
     }
 
-    private void TrySetTokenStreamValue(Lucene.Documents.Field f)
+    private void TrySetTokenStreamValue(Field f)
     {
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -896,7 +896,7 @@ public class TestField : LuceneTestCase
     {
         // neither indexed nor stored
         FieldType ft = new FieldType();
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene.Documents.Field("name", "", ft)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Field("name", "", ft)));
     }
 
     public virtual void TestTokenizedBinaryField()
@@ -904,7 +904,7 @@ public class TestField : LuceneTestCase
         FieldType ft = new FieldType();
         ft.SetTokenized(true);
         ft.SetIndexOptions(IndexOptions.DOCS);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene.Documents.Field("name", new BytesRef(), ft)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Field("name", new BytesRef(), ft)));
     }
 
     public virtual void TestOffsetsBinaryField()
@@ -912,7 +912,7 @@ public class TestField : LuceneTestCase
         FieldType ft = new FieldType();
         ft.SetTokenized(false);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene.Documents.Field("name", new BytesRef(), ft)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Field("name", new BytesRef(), ft)));
     }
 
     public virtual void TestTermVectorsOffsetsBinaryField()
@@ -921,6 +921,6 @@ public class TestField : LuceneTestCase
         ft.SetTokenized(false);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorOffsets(true);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene.Documents.Field("name", new BytesRef(), ft)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Field("name", new BytesRef(), ft)));
     }
 }

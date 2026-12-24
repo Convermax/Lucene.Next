@@ -5,7 +5,7 @@ namespace Lucene.Index;
 
 internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 {
-    private Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray freqProxPostingsArray;
+    private FreqProxTermsWriterPerField.FreqProxPostingsArray freqProxPostingsArray;
     private readonly FieldInvertState fieldState;
     private readonly FieldInfo fieldInfo;
     internal readonly bool hasFreq;
@@ -89,7 +89,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
     {
         // First time we're seeing this term since the last
         // flush
-        Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postings = freqProxPostingsArray;
+        FreqProxTermsWriterPerField.FreqProxPostingsArray postings = freqProxPostingsArray;
         postings.lastDocIDs[termID] = docID;
         if (!hasFreq)
         {
@@ -124,7 +124,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 
     internal override void AddTerm(int termID, int docID)
     {
-        Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray postings = freqProxPostingsArray;
+        FreqProxTermsWriterPerField.FreqProxPostingsArray postings = freqProxPostingsArray;
         if (Asserts.Enabled && !(!hasFreq || postings.termFreqs[termID] > 0))
             throw new InvalidOperationException("!hasFreq||postings.termFreqs[termID]>0");
         if (!hasFreq)
@@ -223,7 +223,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 
     internal override void NewPostingsArray()
     {
-        freqProxPostingsArray = (Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray)(postingsArray);
+        freqProxPostingsArray = (FreqProxTermsWriterPerField.FreqProxPostingsArray)(postingsArray);
     }
 
     internal override ParallelPostingsArray CreatePostingsArray(int size)
@@ -231,7 +231,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         bool hasFreq = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS);
         bool hasProx = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         bool hasOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
-        return new Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray(size, hasFreq, hasProx, hasOffsets);
+        return new FreqProxTermsWriterPerField.FreqProxPostingsArray(size, hasFreq, hasProx, hasOffsets);
     }
 
     internal sealed class FreqProxPostingsArray : ParallelPostingsArray
@@ -273,14 +273,14 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         internal int[] lastOffsets;
         internal override ParallelPostingsArray NewInstance(int size)
         {
-            return new Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray(size, termFreqs != null, lastPositions != null, lastOffsets != null);
+            return new FreqProxTermsWriterPerField.FreqProxPostingsArray(size, termFreqs != null, lastPositions != null, lastOffsets != null);
         }
 
         internal override void CopyTo(ParallelPostingsArray toArray, int numToCopy)
         {
-            if (Asserts.Enabled && !(toArray is Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray))
+            if (Asserts.Enabled && !(toArray is FreqProxTermsWriterPerField.FreqProxPostingsArray))
                 throw new InvalidOperationException("toArrayisLucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray");
-            Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray to = (Lucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray)(toArray);
+            FreqProxTermsWriterPerField.FreqProxPostingsArray to = (FreqProxTermsWriterPerField.FreqProxPostingsArray)(toArray);
             base.CopyTo(toArray, numToCopy);
             Array.Copy(lastDocIDs, 0, to.lastDocIDs, 0, numToCopy);
             Array.Copy(lastDocCodes, 0, to.lastDocCodes, 0, numToCopy);

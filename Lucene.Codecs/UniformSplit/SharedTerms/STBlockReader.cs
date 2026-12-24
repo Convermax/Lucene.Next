@@ -52,9 +52,9 @@ public class STBlockReader : BlockReader
         return nextTerm;
     }
 
-    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef searchedTerm)
+    public override TermsEnum.SeekStatus SeekCeil(BytesRef searchedTerm)
     {
-        Lucene.Index.TermsEnum.SeekStatus seekStatus = SeekCeilIgnoreField(searchedTerm);
+        TermsEnum.SeekStatus seekStatus = SeekCeilIgnoreField(searchedTerm);
         if (seekStatus != SeekStatus.END)
         {
             if (!TermOccursInField())
@@ -70,7 +70,7 @@ public class STBlockReader : BlockReader
     }
 
     // Visible for testing.
-    internal virtual Lucene.Index.TermsEnum.SeekStatus SeekCeilIgnoreField(BytesRef searchedTerm)
+    internal virtual TermsEnum.SeekStatus SeekCeilIgnoreField(BytesRef searchedTerm)
     {
         return base.SeekCeil(searchedTerm);
     }

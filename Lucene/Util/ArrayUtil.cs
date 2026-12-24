@@ -965,7 +965,7 @@ public sealed class ArrayUtil
     /// <summary>
     /// Return a comparator for exactly the specified number of bytes.
     /// </summary>
-    public static Lucene.Util.ArrayUtil.ByteArrayComparator GetUnsignedComparator(int numBytes)
+    public static ArrayUtil.ByteArrayComparator GetUnsignedComparator(int numBytes)
     {
         if (numBytes == sizeof(long))
         {

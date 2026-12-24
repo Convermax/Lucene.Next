@@ -9,7 +9,7 @@ public class TestElisionFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestElision()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("l'avion");
+        TextReader reader = new StringReader("l'avion");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("Elision", "articles", "frenchArticles.txt").Create(stream);
@@ -21,7 +21,7 @@ public class TestElisionFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestDefaultArticles()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("l'avion");
+        TextReader reader = new StringReader("l'avion");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("Elision").Create(stream);
@@ -33,7 +33,7 @@ public class TestElisionFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestCaseInsensitive()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("L'avion");
+        TextReader reader = new StringReader("L'avion");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("Elision", "articles", "frenchArticles.txt", "ignoreCase", "true").Create(stream);

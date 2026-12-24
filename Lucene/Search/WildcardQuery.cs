@@ -29,7 +29,7 @@ public class WildcardQuery : AutomatonQuery
     /// Constructs a query for terms matching <code>term</code>.
     /// </summary>
     /// <param name = "rewriteMethod">the rewrite method to use when building the final query</param>
-    public WildcardQuery(Term term, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : base(term, ToAutomaton(term), false, rewriteMethod)
+    public WildcardQuery(Term term, MultiTermQuery.RewriteMethod rewriteMethod) : base(term, ToAutomaton(term), false, rewriteMethod)
     {
     }
 
@@ -37,9 +37,9 @@ public class WildcardQuery : AutomatonQuery
     /// Convert Lucene wildcard syntax into an automaton.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Lucene.Util.Automaton.Automaton ToAutomaton(Term wildcardquery)
+    public static Automaton ToAutomaton(Term wildcardquery)
     {
-        IList<Lucene.Util.Automaton.Automaton> automata = new List<Automaton>();
+        IList<Automaton> automata = new List<Automaton>();
         string wildcardText = wildcardquery.Text();
         for (int i = 0; i < wildcardText.Length;)
         {

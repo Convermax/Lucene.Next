@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Util;
 
@@ -7,12 +8,12 @@ public class TestMockRandomMergePolicy : LuceneTestCase
 {
     public virtual void TestReverseWithParents()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetParentField("_parent"));
-        IList<Lucene.Documents.Document> docs = new List<Lucene.Documents.Document>();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetParentField("_parent"));
+        IList<Document> docs = new List<Document>();
         for (int i = 0; i < 5; ++i)
         {
-            docs.Add(new Lucene.Documents.Document());
+            docs.Add(new Document());
         }
 
         w.AddDocuments(docs.SubList(0, 2));
@@ -20,9 +21,9 @@ public class TestMockRandomMergePolicy : LuceneTestCase
         w.AddDocuments(docs.SubList(0, 3));
         w.ForceMerge(1);
         w.Dispose();
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        DirectoryReader reader = DirectoryReader.Open(dir);
         CodecReader codecReader = (CodecReader)(GetOnlyLeafReader(reader));
-        Lucene.Index.Sorter.DocMap docMap = MockRandomMergePolicy.Reverse(codecReader);
+        Sorter.DocMap docMap = MockRandomMergePolicy.Reverse(codecReader);
         AssertEquals(7, docMap.OldToNew(0));
         AssertEquals(8, docMap.OldToNew(1));
         AssertEquals(3, docMap.OldToNew(2));

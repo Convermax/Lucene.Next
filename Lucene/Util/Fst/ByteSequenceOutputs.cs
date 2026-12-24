@@ -1,3 +1,5 @@
+using Lucene.Store;
+
 namespace Lucene.Util.Fst;
 
 public sealed class ByteSequenceOutputs : Outputs<BytesRef>
@@ -105,7 +107,7 @@ public sealed class ByteSequenceOutputs : Outputs<BytesRef>
         }
     }
 
-    public override void Write(BytesRef prefix, Lucene.Store.DataOutput @out)
+    public override void Write(BytesRef prefix, DataOutput @out)
     {
         if (Asserts.Enabled && !(prefix != null))
             throw new InvalidOperationException("prefix!=null");
@@ -113,7 +115,7 @@ public sealed class ByteSequenceOutputs : Outputs<BytesRef>
         @out.WriteBytes(prefix.bytes, prefix.offset, prefix.length);
     }
 
-    public override BytesRef Read(Lucene.Store.DataInput @in)
+    public override BytesRef Read(DataInput @in)
     {
         int len = @in.ReadVInt();
         if (len == 0)
@@ -129,7 +131,7 @@ public sealed class ByteSequenceOutputs : Outputs<BytesRef>
         }
     }
 
-    public override void SkipOutput(Lucene.Store.DataInput @in)
+    public override void SkipOutput(DataInput @in)
     {
         int len = @in.ReadVInt();
         if (len != 0)

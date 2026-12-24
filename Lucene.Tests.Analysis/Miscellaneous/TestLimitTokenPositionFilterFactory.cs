@@ -14,7 +14,7 @@ public class TestLimitTokenPositionFilterFactory : BaseTokenStreamFactoryTestCas
 
         )
         {
-            System.IO.TextReader reader = new System.IO.StringReader("A1 B2 C3 D4 E5 F6");
+            TextReader reader = new StringReader("A1 B2 C3 D4 E5 F6");
             MockTokenizer tokenizer = WhitespaceMockTokenizer(reader);
             // if we are consuming all tokens, we can use the checks, otherwise we can't
             tokenizer.SetEnableChecks(consumeAll);
@@ -43,7 +43,7 @@ public class TestLimitTokenPositionFilterFactory : BaseTokenStreamFactoryTestCas
 
         )
         {
-            System.IO.TextReader reader = new System.IO.StringReader("one two three four five");
+            TextReader reader = new StringReader("one two three four five");
             MockTokenizer tokenizer = WhitespaceMockTokenizer(reader);
             // if we are consuming all tokens, we can use the checks, otherwise we can't
             tokenizer.SetEnableChecks(consumeAll);

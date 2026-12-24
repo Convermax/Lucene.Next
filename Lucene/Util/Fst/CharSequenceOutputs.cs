@@ -1,3 +1,5 @@
+using Lucene.Store;
+
 namespace Lucene.Util.Fst;
 
 public sealed class CharSequenceOutputs : Outputs<CharsRef>
@@ -100,7 +102,7 @@ public sealed class CharSequenceOutputs : Outputs<CharsRef>
         }
     }
 
-    public override void Write(CharsRef prefix, Lucene.Store.DataOutput @out)
+    public override void Write(CharsRef prefix, DataOutput @out)
     {
         if (Asserts.Enabled && !(prefix != null))
             throw new InvalidOperationException("prefix!=null");
@@ -112,7 +114,7 @@ public sealed class CharSequenceOutputs : Outputs<CharsRef>
         }
     }
 
-    public override CharsRef Read(Lucene.Store.DataInput @in)
+    public override CharsRef Read(DataInput @in)
     {
         int len = @in.ReadVInt();
         if (len == 0)
@@ -132,7 +134,7 @@ public sealed class CharSequenceOutputs : Outputs<CharsRef>
         }
     }
 
-    public override void SkipOutput(Lucene.Store.DataInput @in)
+    public override void SkipOutput(DataInput @in)
     {
         int len = @in.ReadVInt();
         for (int idx = 0; idx < len; idx++)

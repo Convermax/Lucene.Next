@@ -162,7 +162,7 @@ public abstract class PointInSetQuery : Query, Accountable
         {
             DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
             SinglePointVisitor visitor = new SinglePointVisitor(this.pclass, result);
-            Lucene.Index.PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
+            PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
             for (BytesRef point = iterator.Next(); point != null; point = iterator.Next())
             {
                 visitor.SetPoint(point);
@@ -178,7 +178,7 @@ public abstract class PointInSetQuery : Query, Accountable
             {
                 DocIdSetBuilder result = new DocIdSetBuilder(reader.MaxDoc(), values);
                 SinglePointVisitor visitor = new SinglePointVisitor(this.pclass, result);
-                Lucene.Index.PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
+                PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
                 cost = 0;
                 for (BytesRef point = iterator.Next(); point != null; point = iterator.Next())
                 {
@@ -239,7 +239,7 @@ public abstract class PointInSetQuery : Query, Accountable
             {
                 if (Asserts.Enabled && !(this.pclass.upperPoint != null))
                     throw new InvalidOperationException("upperPoint!=null");
-                Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(this.pclass.bytesPerDim);
+                ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(this.pclass.bytesPerDim);
                 byte[] fieldPackedLower = values.GetMinPackedValue();
                 byte[] fieldPackedUpper = values.GetMaxPackedValue();
                 for (int i = 0; i < this.pclass.numDims; ++i)
@@ -269,12 +269,12 @@ public abstract class PointInSetQuery : Query, Accountable
             return true;
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly float boost;
         private readonly PointInSetQuery pclass;
         private readonly ScoreMode scoreMode;
 
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, PointInSetQuery pclass, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Query query, float boost, PointInSetQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;
@@ -286,14 +286,14 @@ public abstract class PointInSetQuery : Query, Accountable
     /// Essentially does a merge sort, only collecting hits when the indexed point and query point are
     /// the same. This is an optimization, used in the 1D case.
     /// </summary>
-    private class MergePointVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private class MergePointVisitor : PointValues.IntersectVisitor
     {
         private readonly DocIdSetBuilder result;
-        private readonly Lucene.Index.PrefixCodedTerms.TermIterator iterator;
+        private readonly PrefixCodedTerms.TermIterator iterator;
         private BytesRef nextQueryPoint;
-        private readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
+        private readonly ArrayUtil.ByteArrayComparator comparator;
         private DocIdSetBuilder.BulkAdder adder;
-        public MergePointVisitor(Lucene.Index.PrefixCodedTerms.TermIterator iterator, DocIdSetBuilder result, PointInSetQuery pclass)
+        public MergePointVisitor(PrefixCodedTerms.TermIterator iterator, DocIdSetBuilder result, PointInSetQuery pclass)
         {
             this.pclass = pclass;
             this.result = result;
@@ -357,7 +357,7 @@ public abstract class PointInSetQuery : Query, Accountable
             return false;
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             while (nextQueryPoint != null)
             {
@@ -400,9 +400,9 @@ public abstract class PointInSetQuery : Query, Accountable
     /// IntersectVisitor that queries against a highly degenerate shape: a single point. This is used
     /// in the > 1D case.
     /// </summary>
-    private class SinglePointVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private class SinglePointVisitor : PointValues.IntersectVisitor
     {
-        private readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
+        private readonly ArrayUtil.ByteArrayComparator comparator;
         private readonly DocIdSetBuilder result;
         private readonly byte[] pointBytes;
         private DocIdSetBuilder.BulkAdder adder;
@@ -459,7 +459,7 @@ public abstract class PointInSetQuery : Query, Accountable
             }
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             bool crosses = false;
             for (int dim = 0; dim < this.pclass.numDims; dim++)
@@ -619,7 +619,7 @@ public abstract class PointInSetQuery : Query, Accountable
         }
 
         sb.Append("{");
-        Lucene.Index.PrefixCodedTerms.TermIterator iterator = sortedPackedPoints.GetEnumerator();
+        PrefixCodedTerms.TermIterator iterator = sortedPackedPoints.GetEnumerator();
         byte[] pointBytes = new byte[numDims * bytesPerDim];
         bool first = true;
         for (BytesRef point = iterator.Next(); point != null; point = iterator.Next())

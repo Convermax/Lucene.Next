@@ -12,7 +12,7 @@ public class TestVectorScorer : LuceneTestCase
     public virtual void TestFindAll()
     {
         VectorEncoding encoding = RandomPicks.RandomFrom(Random(), Enum.GetValues<VectorEncoding>());
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", encoding, new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", encoding, new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             if (Asserts.Enabled && !(reader.Leaves().Count == 1))
@@ -83,13 +83,13 @@ public class TestVectorScorer : LuceneTestCase
     /// <summary>
     /// Creates a new directory and adds documents with the given vectors as kNN vector fields
     /// </summary>
-    private Lucene.Store.Directory GetIndexStore(string field, VectorEncoding encoding, params float[][] contents)
+    private Directory GetIndexStore(string field, VectorEncoding encoding, params float[][] contents)
     {
-        Lucene.Store.Directory indexStore = NewDirectory();
+        Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         for (int i = 0; i < contents.Length; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             if (encoding == VectorEncoding.BYTE)
             {
                 byte[] v = new byte[contents[i].Length];
@@ -122,7 +122,7 @@ public class TestVectorScorer : LuceneTestCase
         // Add some documents without a vector
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("other", "value", Field.Store.NO));
             writer.AddDocument(doc);
         }

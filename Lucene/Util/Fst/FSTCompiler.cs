@@ -61,7 +61,7 @@ public partial class FSTCompiler<T>
     internal readonly int version;
     internal long directAddressingExpansionCredit;
     // the DataOutput to stream the FST bytes to
-    internal readonly Lucene.Store.DataOutput dataOutput;
+    internal readonly DataOutput dataOutput;
     // buffer to store bytes for the one node we are currently writing
     internal readonly GrowableByteArrayDataOutput scratchBytes = new GrowableByteArrayDataOutput();
     private long numBytesWritten;
@@ -75,7 +75,7 @@ public partial class FSTCompiler
     /// </summary>
     /// <param name = "blockBits">how many bits wide to make each block of the DataOutput</param>
     /// <returns>the DataOutput</returns>
-    public static Lucene.Store.DataOutput GetOnHeapReaderWriter(int blockBits)
+    public static DataOutput GetOnHeapReaderWriter(int blockBits)
     {
         return new ReadWriteDataOutput(blockBits);
     }
@@ -83,7 +83,7 @@ public partial class FSTCompiler
 
 public partial class FSTCompiler<T> : FSTCompiler
 {
-    internal FSTCompiler(FST.INPUT_TYPE inputType, double suffixRAMLimitMB, Outputs<T> outputs, bool allowFixedLengthArcs, Lucene.Store.DataOutput dataOutput, float directAddressingMaxOversizingFactor, int version)
+    internal FSTCompiler(FST.INPUT_TYPE inputType, double suffixRAMLimitMB, Outputs<T> outputs, bool allowFixedLengthArcs, DataOutput dataOutput, float directAddressingMaxOversizingFactor, int version)
     {
         this.allowFixedLengthArcs = allowFixedLengthArcs;
         this.directAddressingMaxOversizingFactor = directAddressingMaxOversizingFactor;
@@ -135,7 +135,7 @@ public partial class FSTCompiler
             throw new NotSupportedException("FST was not constructed with getOnHeapReaderWriter()");
         }
 
-        public void WriteTo(Lucene.Store.DataOutput @out)
+        public void WriteTo(DataOutput @out)
         {
             throw new NotSupportedException("FST was not constructed with getOnHeapReaderWriter()");
         }
@@ -177,7 +177,7 @@ public partial class FSTCompiler
         private readonly Outputs<T> outputs;
         private double suffixRAMLimitMB = 32.0;
         private bool allowFixedLengthArcs = true;
-        private Lucene.Store.DataOutput dataOutput;
+        private DataOutput dataOutput;
         private float directAddressingMaxOversizingFactor = FSTCompiler<T>.DIRECT_ADDRESSING_MAX_OVERSIZING_FACTOR;
         private int version = FST.VERSION_CURRENT;
         /// <summary>
@@ -244,7 +244,7 @@ public partial class FSTCompiler
         /// <param name = "dataOutput">the DataOutput</param>
         /// <returns>this builder</returns>
         /// <remarks>@seeFSTCompiler#getOnHeapReaderWriter(int)</remarks>
-        public virtual Builder<T> DataOutput(Lucene.Store.DataOutput dataOutput)
+        public virtual Builder<T> DataOutput(DataOutput dataOutput)
         {
             this.dataOutput = Objects.RequireNonNull(dataOutput, "DataOutput cannot be null");
             return this;
@@ -520,7 +520,7 @@ public partial class FSTCompiler<T> : FSTCompiler
         paddingBytePending = false;
     }
 
-    private void WriteLabel(Lucene.Store.DataOutput @out, int v)
+    private void WriteLabel(DataOutput @out, int v)
     {
         if (Asserts.Enabled && !(v >= 0))
             throw new InvalidOperationException("v=" + v);
@@ -1201,7 +1201,7 @@ public partial class FSTCompiler<T> : FSTCompiler
             {
                 bado.WriteVInt(i);
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 // Never thrown.
                 throw new Exception(nameof(IOException), e);

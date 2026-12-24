@@ -1,3 +1,4 @@
+using Lucene.Store;
 using System.Globalization;
 using Lucene.Index;
 using Lucene.Util;
@@ -22,13 +23,13 @@ public class SimpleTextTermVectorsWriter : TermVectorsWriter
     internal static readonly BytesRef STARTOFFSET = new BytesRef("        startoffset ");
     internal static readonly BytesRef ENDOFFSET = new BytesRef("        endoffset ");
     internal static readonly string VECTORS_EXTENSION = "tvc";
-    private Lucene.Store.IndexOutput @out;
+    private IndexOutput @out;
     private int numDocsWritten = 0;
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
     private bool offsets;
     private bool positions;
     private bool payloads;
-    public SimpleTextTermVectorsWriter(Lucene.Store.Directory directory, string segment, Lucene.Store.IOContext context)
+    public SimpleTextTermVectorsWriter(Directory directory, string segment, IOContext context)
     {
         try
         {

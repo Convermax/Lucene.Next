@@ -147,7 +147,7 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on integer values from a NumericDocValues instance
     /// </summary>
-    internal sealed class IntSorter : Lucene.Index.IndexSorter
+    internal sealed class IntSorter : IndexSorter
     {
         private readonly int? missingValue;
         private sealed class AnonymousComparableValues : ComparableValues
@@ -249,7 +249,7 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on long values from a NumericDocValues instance
     /// </summary>
-    internal sealed class LongSorter : Lucene.Index.IndexSorter
+    internal sealed class LongSorter : IndexSorter
     {
         private readonly string providerName;
         private readonly long? missingValue;
@@ -330,7 +330,7 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on float values from a NumericDocValues instance
     /// </summary>
-    internal sealed class FloatSorter : Lucene.Index.IndexSorter
+    internal sealed class FloatSorter : IndexSorter
     {
         private readonly string providerName;
         private readonly float? missingValue;
@@ -396,7 +396,7 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on double values from a NumericDocValues instance
     /// </summary>
-    internal sealed class DoubleSorter : Lucene.Index.IndexSorter
+    internal sealed class DoubleSorter : IndexSorter
     {
         private readonly string providerName;
         private readonly double? missingValue;
@@ -462,7 +462,7 @@ public interface IndexSorter
     /// <summary>
     /// Sorts documents based on terms from a SortedDocValues instance
     /// </summary>
-    internal sealed class StringSorter : Lucene.Index.IndexSorter
+    internal sealed class StringSorter : IndexSorter
     {
         private readonly string providerName;
         private readonly object missingValue;
@@ -558,7 +558,7 @@ public interface IndexSorter
     /// the merge reads each (already sorted) segment strictly sequentially via {@link
     /// BinaryDocValues#nextDoc()}, which stays linear and efficient even for block-compressed formats.
     /// </summary>
-    internal sealed class BinarySorter : Lucene.Index.IndexSorter
+    internal sealed class BinarySorter : IndexSorter
     {
         private readonly string providerName;
         private readonly int reverseMul;

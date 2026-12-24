@@ -24,8 +24,8 @@ public class TestTermBytesComparator : LuceneTestCase
             TermBytes(8, "friendez")
         };
         IList<BlockLine> lines = GenerateBlockLines(vocab);
-        Lucene.Store.Directory directory = new ByteBuffersDirectory();
-        using (Lucene.Store.IndexOutput indexOutput = directory.CreateOutput("temp.bin", IOContext.DEFAULT))
+        Directory directory = new ByteBuffersDirectory();
+        using (IndexOutput indexOutput = directory.CreateOutput("temp.bin", IOContext.DEFAULT))
         {
             indexOutput.WriteVInt(5);
         }
@@ -67,7 +67,7 @@ public class TestTermBytesComparator : LuceneTestCase
     internal class MockBlockReader : BlockReader
     {
         private IList<BlockLine> lines;
-        internal MockBlockReader(IList<BlockLine> lines, Lucene.Store.Directory directory) : base(null, directory.OpenInput("temp.bin", IOContext.DEFAULT), CreateMockPostingReaderBase(), new FieldMetadata(null, 1), null)
+        internal MockBlockReader(IList<BlockLine> lines, Directory directory) : base(null, directory.OpenInput("temp.bin", IOContext.DEFAULT), CreateMockPostingReaderBase(), new FieldMetadata(null, 1), null)
         {
             this.lines = lines;
         }
@@ -131,7 +131,7 @@ public class TestTermBytesComparator : LuceneTestCase
             return null;
         }
 
-        public override void DecodeTerm(Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState state, bool absolute)
+        public override void DecodeTerm(DataInput @in, FieldInfo fieldInfo, BlockTermState state, bool absolute)
         {
         }
 

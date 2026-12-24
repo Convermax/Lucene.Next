@@ -87,7 +87,7 @@ public class BufferedUpdates : Accountable
         deleteTerms.Put(term, docIDUpto);
     }
 
-    internal virtual void AddNumericUpdate(Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate update, int docIDUpto)
+    internal virtual void AddNumericUpdate(DocValuesUpdate.NumericDocValuesUpdate update, int docIDUpto)
     {
         FieldUpdatesBuffer buffer = fieldUpdates.ComputeIfAbsent(update.field, ((_) => new FieldUpdatesBuffer(fieldUpdatesBytesUsed, update, docIDUpto)));
         if (update.hasValue)
@@ -102,7 +102,7 @@ public class BufferedUpdates : Accountable
         numFieldUpdates.IncrementAndGet();
     }
 
-    internal virtual void AddBinaryUpdate(Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate update, int docIDUpto)
+    internal virtual void AddBinaryUpdate(DocValuesUpdate.BinaryDocValuesUpdate update, int docIDUpto)
     {
         FieldUpdatesBuffer buffer = fieldUpdates.ComputeIfAbsent(update.field, ((_) => new FieldUpdatesBuffer(fieldUpdatesBytesUsed, update, docIDUpto)));
         if (update.hasValue)
@@ -262,7 +262,7 @@ public class BufferedUpdates : Accountable
             return KeySet().Stream().Map(((t) => t + "=" + Get(t))).Collect(Collectors.Joining(", ", "{", "}"));
         }
 
-        public int this[Lucene.Index.Term term]
+        public int this[Term term]
         {
             get
             {
@@ -333,7 +333,7 @@ public class BufferedUpdates : Accountable
             return values[e];
         }
 
-        public int this[Lucene.Util.BytesRef key]
+        public int this[BytesRef key]
         {
             get
             {

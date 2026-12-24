@@ -52,29 +52,29 @@ public class FSTTermsReader : FieldsProducer
         @in.Seek(@in.ReadLong());
     }
 
-    private void CheckFieldSummary(Lucene.Index.SegmentInfo info, IndexInput @in, TermsReader field, TermsReader previous)
+    private void CheckFieldSummary(SegmentInfo info, IndexInput @in, TermsReader field, TermsReader previous)
     {
         // #docs with field must be <= #docs
         if (field.docCount < 0 || field.docCount > info.MaxDoc())
         {
-            throw new Lucene.Index.CorruptIndexException("invalid docCount: " + field.docCount + " maxDoc: " + info.MaxDoc(), @in);
+            throw new CorruptIndexException("invalid docCount: " + field.docCount + " maxDoc: " + info.MaxDoc(), @in);
         }
 
         // #postings must be >= #docs with field
         if (field.sumDocFreq < field.docCount)
         {
-            throw new Lucene.Index.CorruptIndexException("invalid sumDocFreq: " + field.sumDocFreq + " docCount: " + field.docCount, @in);
+            throw new CorruptIndexException("invalid sumDocFreq: " + field.sumDocFreq + " docCount: " + field.docCount, @in);
         }
 
         // #positions must be >= #postings
         if (field.sumTotalTermFreq < field.sumDocFreq)
         {
-            throw new Lucene.Index.CorruptIndexException("invalid sumTotalTermFreq: " + field.sumTotalTermFreq + " sumDocFreq: " + field.sumDocFreq, @in);
+            throw new CorruptIndexException("invalid sumTotalTermFreq: " + field.sumTotalTermFreq + " sumDocFreq: " + field.sumDocFreq, @in);
         }
 
         if (previous != null)
         {
-            throw new Lucene.Index.CorruptIndexException("duplicate fields: " + field.fieldInfo.name, @in);
+            throw new CorruptIndexException("duplicate fields: " + field.fieldInfo.name, @in);
         }
     }
 
@@ -175,12 +175,12 @@ public class FSTTermsReader : FieldsProducer
             return docCount;
         }
 
-        public override Lucene.Index.TermsEnum GetEnumerator()
+        public override TermsEnum GetEnumerator()
         {
             return new SegmentTermsEnum(this);
         }
 
-        public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+        public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
         {
             if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
             {
@@ -290,7 +290,7 @@ public class FSTTermsReader : FieldsProducer
             }
 
             // Update current enum according to FSTEnum
-            internal void UpdateEnum(Util.Fst.BytesRefFSTEnum<FSTTermOutputs.TermData>.InputOutput<FSTTermOutputs.TermData> pair)
+            internal void UpdateEnum(BytesRefFSTEnum<FSTTermOutputs.TermData>.InputOutput<FSTTermOutputs.TermData> pair)
             {
                 if (pair == null)
                 {
@@ -314,7 +314,7 @@ public class FSTTermsReader : FieldsProducer
                 {
                     // previously positioned, but termOutputs not fetched
                     seekPending = false;
-                    Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(term);
+                    TermsEnum.SeekStatus status = SeekCeil(term);
                     // must positioned on valid term
                     if (Asserts.Enabled && !(status == SeekStatus.FOUND))
                         throw new InvalidOperationException("status==SeekStatus.FOUND");
@@ -330,7 +330,7 @@ public class FSTTermsReader : FieldsProducer
                 return term != null;
             }
 
-            public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
+            public override TermsEnum.SeekStatus SeekCeil(BytesRef target)
             {
                 UpdateEnum(fstEnum.SeekCeil(target));
                 if (term == null)
@@ -481,7 +481,7 @@ public class FSTTermsReader : FieldsProducer
                 state.totalTermFreq = meta.totalTermFreq;
             }
 
-            public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
+            public override TermsEnum.SeekStatus SeekCeil(BytesRef target)
             {
                 decoded = false;
                 DoSeekCeil(target);

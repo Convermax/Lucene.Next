@@ -15,7 +15,7 @@ public sealed class StopAnalyzer : StopwordAnalyzerBase
     /// </summary>
     /// <param name = "stopwordsFile">File to load stop words from</param>
     /// <remarks>@seeWordlistLoader#getWordSet(Reader)</remarks>
-    public StopAnalyzer(System.IO.DirectoryInfo stopwordsFile) : this(LoadStopwordSet(stopwordsFile))
+    public StopAnalyzer(DirectoryInfo stopwordsFile) : this(LoadStopwordSet(stopwordsFile))
     {
     }
 
@@ -24,7 +24,7 @@ public sealed class StopAnalyzer : StopwordAnalyzerBase
     /// </summary>
     /// <param name = "stopwords">Reader to load stop words from</param>
     /// <remarks>@seeWordlistLoader#getWordSet(Reader)</remarks>
-    public StopAnalyzer(System.IO.TextReader stopwords) : this(LoadStopwordSet(stopwords))
+    public StopAnalyzer(TextReader stopwords) : this(LoadStopwordSet(stopwords))
     {
     }
 

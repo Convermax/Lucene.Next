@@ -11,13 +11,13 @@ public class ShuffleFS : FilterFileSystemProvider
         this.seed = seed;
     }
 
-    public override DirectoryStream<System.IO.FileSystemInfo> NewDirectoryStream(System.IO.FileSystemInfo dir, Filter<System.IO.FileSystemInfo> filter)
+    public override DirectoryStream<FileSystemInfo> NewDirectoryStream(FileSystemInfo dir, Filter<FileSystemInfo> filter)
     {
-        using (DirectoryStream<System.IO.FileSystemInfo> stream = base.NewDirectoryStream(dir, filter))
+        using (DirectoryStream<FileSystemInfo> stream = base.NewDirectoryStream(dir, filter))
         {
             // read complete directory listing
-            IList<System.IO.FileSystemInfo> contents = new List<System.IO.FileSystemInfo>();
-            foreach (System.IO.FileSystemInfo path in stream)
+            IList<FileSystemInfo> contents = new List<FileSystemInfo>();
+            foreach (FileSystemInfo path in stream)
             {
                 contents.Add(path);
             }
@@ -30,9 +30,9 @@ public class ShuffleFS : FilterFileSystemProvider
         }
     }
 
-    private sealed class AnonymousDirectoryStream : DirectoryStream<System.IO.FileSystemInfo>
+    private sealed class AnonymousDirectoryStream : DirectoryStream<FileSystemInfo>
     {
-        public override IEnumerator<System.IO.FileSystemInfo> GetEnumerator()
+        public override IEnumerator<FileSystemInfo> GetEnumerator()
         {
             return contents.GetEnumerator();
         }
@@ -42,9 +42,9 @@ public class ShuffleFS : FilterFileSystemProvider
         }
 
         private readonly // read complete directory listing
-        IList<System.IO.FileSystemInfo> contents;
+        IList<FileSystemInfo> contents;
         public AnonymousDirectoryStream(// read complete directory listing
-        IList<System.IO.FileSystemInfo> contents)
+        IList<FileSystemInfo> contents)
         {
             this.contents = contents;
         }

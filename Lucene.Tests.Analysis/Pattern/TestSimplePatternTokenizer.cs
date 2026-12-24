@@ -14,7 +14,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     public virtual void TestGreedy()
     {
         Tokenizer t = new SimplePatternTokenizer("(foo)+");
-        t.SetReader(new System.IO.StringReader("bar foofoo baz"));
+        t.SetReader(new StringReader("bar foofoo baz"));
         AssertTokenStreamContents(t, new string[] { "foofoo" }, new int[] { 4 }, new int[] { 10 });
     }
 
@@ -34,7 +34,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
             b.Append('a');
         }
 
-        t.SetReader(new System.IO.StringReader(b.ToString()));
+        t.SetReader(new StringReader(b.ToString()));
         t.Reset();
         AssertFalse(t.IncrementToken());
     }
@@ -49,7 +49,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
             s = TestUtil.RandomUnicodeString(Random());
         }
         while (s.IsEmpty());
-        t.SetReader(new System.IO.StringReader(s));
+        t.SetReader(new StringReader(s));
         t.Reset();
         AssertTrue(t.IncrementToken());
         AssertEquals(s, termAtt.ToString());
@@ -58,7 +58,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     public virtual void TestEmptyStringPatternNoMatch()
     {
         Tokenizer t = new SimplePatternTokenizer("a*");
-        t.SetReader(new System.IO.StringReader("bbb"));
+        t.SetReader(new StringReader("bbb"));
         t.Reset();
         AssertFalse(t.IncrementToken());
     }
@@ -67,7 +67,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     {
         Tokenizer t = new SimplePatternTokenizer("a*");
         CharTermAttribute termAtt = t.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        t.SetReader(new System.IO.StringReader("bbab"));
+        t.SetReader(new StringReader("bbab"));
         t.Reset();
         AssertTrue(t.IncrementToken());
         AssertEquals("a", termAtt.ToString());
@@ -79,7 +79,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         Tokenizer t = new SimplePatternTokenizer("a+");
         CharTermAttribute termAtt = t.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         OffsetAttribute offsetAtt = t.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        t.SetReader(new System.IO.StringReader("aaabbb"));
+        t.SetReader(new StringReader("aaabbb"));
         t.Reset();
         AssertTrue(t.IncrementToken());
         AssertEquals("aaa", termAtt.ToString());
@@ -91,7 +91,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     public virtual void TestFixedToken()
     {
         Tokenizer t = new SimplePatternTokenizer("aaaa");
-        t.SetReader(new System.IO.StringReader("aaaaaaaaaaaaaaa"));
+        t.SetReader(new StringReader("aaaaaaaaaaaaaaa"));
         AssertTokenStreamContents(t, new string[] { "aaaa", "aaaa", "aaaa" }, new int[] { 0, 4, 8 }, new int[] { 4, 8, 12 });
     }
 
@@ -117,7 +117,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         foreach (string[] test in tests)
         {
             Tokenizer stream = new SimplePatternTokenizer(test[0]);
-            stream.SetReader(new System.IO.StringReader(test[1]));
+            stream.SetReader(new StringReader(test[1]));
             string @out = TsToString(stream);
             AssertEquals("pattern: " + test[0] + " with input: " + test[1], test[2], @out);
         }
@@ -125,7 +125,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestNotDeterminized()
     {
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         int start = a.CreateState();
         int mid1 = a.CreateState();
         int mid2 = a.CreateState();
@@ -138,7 +138,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         a.FinishState();
         AssertFalse(a.IsDeterministic());
         Tokenizer t = new SimplePatternTokenizer(a);
-        t.SetReader(new System.IO.StringReader("xb ab c"));
+        t.SetReader(new StringReader("xb ab c"));
         AssertTokenStreamContents(t, new string[] { "xb", "ab" }, new int[] { 0, 3 }, new int[] { 2, 5 });
     }
 
@@ -146,7 +146,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     {
         AssertFalse(new RegExp("ab|ac").ToAutomaton().IsDeterministic());
         Tokenizer t = new SimplePatternTokenizer("ab|ac");
-        t.SetReader(new System.IO.StringReader("ab ac ad"));
+        t.SetReader(new StringReader("ab ac ad"));
         AssertTokenStreamContents(t, new string[] { "ab", "ac" }, new int[] { 0, 3 }, new int[] { 2, 5 });
     }
 
@@ -154,7 +154,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     {
         AssertFalse(new RegExp("[a-z]+|[a-z]+\\.[a-z]+").ToAutomaton().IsDeterministic());
         Tokenizer t = new SimplePatternTokenizer("[a-z]+|[a-z]+\\.[a-z]+");
-        t.SetReader(new System.IO.StringReader("foo.bar baz"));
+        t.SetReader(new StringReader("foo.bar baz"));
         AssertTokenStreamContents(t, new string[] { "foo.bar", "baz" }, new int[] { 0, 8 }, new int[] { 7, 11 });
     }
 
@@ -165,7 +165,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
             Operations.Determinize(new RegExp(regexp).ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
         string token = "a" + new string('b', 20);
         Tokenizer t = new SimplePatternTokenizer(regexp);
-        t.SetReader(new System.IO.StringReader("c " + token + " c"));
+        t.SetReader(new StringReader("c " + token + " c"));
         AssertTokenStreamContents(t, new string[] { token }, new int[] { 2 }, new int[] { 23 });
     }
 
@@ -174,18 +174,18 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         CheckRandomNFAMatchesDFA(Random(), a => new SimplePatternTokenizer(a));
     }
 
-    internal static void CheckRandomNFAMatchesDFA(Random random, Func<Lucene.Util.Automaton.Automaton, Tokenizer> newTokenizer)
+    internal static void CheckRandomNFAMatchesDFA(Random random, Func<Automaton, Tokenizer> newTokenizer)
     {
         int iters = AtLeast(random, 100);
         for (int iter = 0; iter < iters; iter++)
         {
-            Lucene.Util.Automaton.Automaton nfa = new RegExp(AutomatonTestUtil.RandomRegexp(random), RegExp.NONE).ToAutomaton();
+            Automaton nfa = new RegExp(AutomatonTestUtil.RandomRegexp(random), RegExp.NONE).ToAutomaton();
             if (nfa.IsDeterministic())
             {
                 iter--;
                 continue;
             }
-            Lucene.Util.Automaton.Automaton dfa;
+            Automaton dfa;
             AutomatonTestUtil.RandomAcceptedStrings acceptedStrings;
             try
             {
@@ -224,7 +224,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         List<string> terms = new List<string>();
         List<int> startOffsets = new List<int>();
         List<int> endOffsets = new List<int>();
-        expected.SetReader(new System.IO.StringReader(input));
+        expected.SetReader(new StringReader(input));
         expected.Reset();
         while (expected.IncrementToken())
         {
@@ -236,7 +236,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         int finalOffset = offsetAtt.EndOffset();
         expected.Dispose();
 
-        actual.SetReader(new System.IO.StringReader(input));
+        actual.SetReader(new StringReader(input));
         AssertTokenStreamContents(
             actual,
             terms.ToArray(),
@@ -252,7 +252,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
         NormalizeCharMap.Builder builder = new NormalizeCharMap.Builder();
         builder.Add("&uuml;", "ü");
         NormalizeCharMap normMap = builder.Build();
-        CharFilter charStream = new MappingCharFilter(normMap, new System.IO.StringReader(INPUT));
+        CharFilter charStream = new MappingCharFilter(normMap, new StringReader(INPUT));
         // create SimplePatternTokenizer
         Tokenizer stream = new SimplePatternTokenizer("Günther");
         stream.SetReader(charStream);
@@ -334,7 +334,7 @@ public class TestSimplePatternTokenizer : BaseTokenStreamTestCase
     public virtual void TestEndLookahead()
     {
         Tokenizer t = new SimplePatternTokenizer("(ab)+");
-        t.SetReader(new System.IO.StringReader("aba"));
+        t.SetReader(new StringReader("aba"));
         AssertTokenStreamContents(t, new string[] { "ab" }, new int[] { 0 }, new int[] { 2 }, 3);
     }
 }

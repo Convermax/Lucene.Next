@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 using Lucene.Util;
 using Lucene.Util.Packed;
@@ -8,20 +9,20 @@ public sealed class FieldsIndexWriter : IDisposable
 {
     internal static readonly int VERSION_START = 0;
     internal static readonly int VERSION_CURRENT = 0;
-    private readonly Lucene.Store.Directory dir;
+    private readonly Directory dir;
     private readonly string name;
     private readonly string suffix;
     private readonly string extension;
     private readonly string codecName;
     private readonly byte[] id;
     private readonly int blockShift;
-    private readonly Lucene.Store.IOContext ioContext;
-    private Lucene.Store.IndexOutput docsOut;
-    private Lucene.Store.IndexOutput filePointersOut;
+    private readonly IOContext ioContext;
+    private IndexOutput docsOut;
+    private IndexOutput filePointersOut;
     private int totalDocs;
     private int totalChunks;
     private long previousFP;
-    internal FieldsIndexWriter(Lucene.Store.Directory dir, string name, string suffix, string extension, string codecName, byte[] id, int blockShift, Lucene.Store.IOContext ioContext)
+    internal FieldsIndexWriter(Directory dir, string name, string suffix, string extension, string codecName, byte[] id, int blockShift, IOContext ioContext)
     {
         this.dir = dir;
         this.name = name;
@@ -56,7 +57,7 @@ public sealed class FieldsIndexWriter : IDisposable
         totalChunks++;
     }
 
-    internal void Finish(int numDocs, long maxPointer, Lucene.Store.IndexOutput metaOut)
+    internal void Finish(int numDocs, long maxPointer, IndexOutput metaOut)
     {
         if (numDocs != totalDocs)
         {
@@ -66,14 +67,14 @@ public sealed class FieldsIndexWriter : IDisposable
         CodecUtil.WriteFooter(docsOut);
         CodecUtil.WriteFooter(filePointersOut);
         IOUtils.Dispose(docsOut, filePointersOut);
-        using (Lucene.Store.IndexOutput dataOut = dir.CreateOutput(IndexFileNames.SegmentFileName(name, suffix, extension), ioContext))
+        using (IndexOutput dataOut = dir.CreateOutput(IndexFileNames.SegmentFileName(name, suffix, extension), ioContext))
         {
             CodecUtil.WriteIndexHeader(dataOut, codecName + "Idx", VERSION_CURRENT, id, suffix);
             metaOut.WriteInt(numDocs);
             metaOut.WriteInt(blockShift);
             metaOut.WriteInt(totalChunks + 1);
             metaOut.WriteLong(dataOut.GetFilePointer());
-            using (Lucene.Store.ChecksumIndexInput docsIn = dir.OpenChecksumInput(docsOut.GetName()))
+            using (ChecksumIndexInput docsIn = dir.OpenChecksumInput(docsOut.GetName()))
             {
                 CodecUtil.CheckHeader(docsIn, codecName + "Docs", VERSION_CURRENT, VERSION_CURRENT);
                 Exception priorE = null;
@@ -91,7 +92,7 @@ public sealed class FieldsIndexWriter : IDisposable
                     docs.Finish();
                     if (doc != totalDocs)
                     {
-                        throw new Lucene.Index.CorruptIndexException("Docs don't add up", docsIn);
+                        throw new CorruptIndexException("Docs don't add up", docsIn);
                     }
                 }
                 catch (Exception e)
@@ -107,7 +108,7 @@ public sealed class FieldsIndexWriter : IDisposable
             dir.DeleteFile(docsOut.GetName());
             docsOut = null;
             metaOut.WriteLong(dataOut.GetFilePointer());
-            using (Lucene.Store.ChecksumIndexInput filePointersIn = dir.OpenChecksumInput(filePointersOut.GetName()))
+            using (ChecksumIndexInput filePointersIn = dir.OpenChecksumInput(filePointersOut.GetName()))
             {
                 CodecUtil.CheckHeader(filePointersIn, codecName + "FilePointers", VERSION_CURRENT, VERSION_CURRENT);
                 Exception priorE = null;
@@ -123,7 +124,7 @@ public sealed class FieldsIndexWriter : IDisposable
 
                     if (maxPointer < fp)
                     {
-                        throw new Lucene.Index.CorruptIndexException("File pointers don't add up", filePointersIn);
+                        throw new CorruptIndexException("File pointers don't add up", filePointersIn);
                     }
 
                     filePointers.Add(maxPointer);

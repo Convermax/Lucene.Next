@@ -1,4 +1,5 @@
 using System.Globalization;
+using Lucene.Store;
 
 namespace Lucene.Util.Packed;
 
@@ -6,14 +7,14 @@ public sealed class DirectWriter
 {
     internal readonly int bitsPerValue;
     internal readonly long numValues;
-    internal readonly Lucene.Store.DataOutput output;
+    internal readonly DataOutput output;
     internal long count;
     internal bool finished;
     // for now, just use the existing writer under the hood
     internal int off;
     internal readonly byte[] nextBlocks;
     internal readonly long[] nextValues;
-    internal DirectWriter(Lucene.Store.DataOutput output, long numValues, int bitsPerValue)
+    internal DirectWriter(DataOutput output, long numValues, int bitsPerValue)
     {
         this.output = output;
         this.numValues = numValues;
@@ -41,7 +42,7 @@ public sealed class DirectWriter
             throw new InvalidOperationException("!finished");
         if (count >= numValues)
         {
-            throw new System.IO.EndOfStreamException("Writing past end of stream");
+            throw new EndOfStreamException("Writing past end of stream");
         }
 
         nextValues[off++] = l;
@@ -189,7 +190,7 @@ public sealed class DirectWriter
     /// <summary>
     /// Returns an instance suitable for encoding {@code numValues} using {@code bitsPerValue}
     /// </summary>
-    public static DirectWriter GetInstance(Lucene.Store.DataOutput output, long numValues, int bitsPerValue)
+    public static DirectWriter GetInstance(DataOutput output, long numValues, int bitsPerValue)
     {
         CheckBitsPerValue(bitsPerValue);
         return new DirectWriter(output, numValues, bitsPerValue);

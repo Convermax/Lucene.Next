@@ -19,7 +19,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
     internal IndexReader reader;
     internal IndexSearcher searcher;
     internal IndexSearcher scorerSearcher;
-    internal Lucene.Store.Directory dir;
+    internal Directory dir;
     internal static readonly string F1 = "title";
     internal static readonly string F2 = "body";
     public override void SetUp()
@@ -27,7 +27,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         base.SetUp();
         analyzer = new MockAnalyzer(Random());
         dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig config = NewIndexWriterConfig(analyzer);
         // we will use docids to validate
         config.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
@@ -101,9 +101,9 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         AssertEquals(3, tfs[2]);
     }
 
-    internal static Lucene.Documents.Document Doc(string v1, string v2)
+    internal static Document Doc(string v1, string v2)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new TextField(F1, v1, Field.Store.YES));
         doc.Add(new TextField(F2, v2, Field.Store.YES));
         return doc;
@@ -171,10 +171,10 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
                 base.Collect(doc);
             }
 
-            private readonly Lucene.Search.LeafCollector @in;
+            private readonly LeafCollector @in;
             private readonly MyCollector pclass;
             private readonly int docBase;
-            public AnonymousFilterLeafCollector(Lucene.Search.LeafCollector @in, MyCollector pclass, int docBase) : base(@in)
+            public AnonymousFilterLeafCollector(LeafCollector @in, MyCollector pclass, int docBase) : base(@in)
             {
                 this.pclass = pclass;
                 this.docBase = docBase;

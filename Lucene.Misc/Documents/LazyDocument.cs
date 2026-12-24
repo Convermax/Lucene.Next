@@ -11,7 +11,7 @@ public class LazyDocument
     private readonly IndexReader reader;
     private readonly int docID;
     // null until first field is loaded
-    private Lucene.Documents.Document doc;
+    private Document doc;
     private IntObjectHashMap<IList<LazyField>> fields = new IntObjectHashMap<IList<LazyField>>();
     private HashSet<string> fieldNames = new HashSet<string>();
     public LazyDocument(IndexReader reader, int docID)
@@ -58,7 +58,7 @@ public class LazyDocument
     /// non-private for test only access
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    internal virtual Lucene.Documents.Document GetDocument()
+    internal virtual Document GetDocument()
     {
         lock (this)
         {
@@ -68,7 +68,7 @@ public class LazyDocument
                 {
                     doc = reader.StoredFields().Document(docID, fieldNames);
                 }
-                catch (System.IO.IOException ioe)
+                catch (IOException ioe)
                 {
                     throw new InvalidOperationException("unable to load document", ioe);
                 }
@@ -81,7 +81,7 @@ public class LazyDocument
     // :TODO: synchronize to prevent redundant copying? (sync per field name?)
     private void FetchRealValues(string name, int fieldNum)
     {
-        Lucene.Documents.Document d = GetDocument();
+        Document d = GetDocument();
         IList<LazyField> lazyValues = fields[fieldNum];
         IndexableField[] realValues = d.GetFields(name);
         if (Asserts.Enabled && !(realValues.Length <= lazyValues.Count))
@@ -150,7 +150,7 @@ public class LazyDocument
             return GetRealValue().StringValue();
         }
 
-        public virtual System.IO.TextReader ReaderValue()
+        public virtual TextReader ReaderValue()
         {
             return GetRealValue().ReaderValue();
         }

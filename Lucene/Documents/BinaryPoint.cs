@@ -5,7 +5,7 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
-public sealed class BinaryPoint : Lucene.Documents.Field
+public sealed class BinaryPoint : Field
 {
     private static FieldType GetType(byte[][] point)
     {

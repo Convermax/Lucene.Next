@@ -6,9 +6,9 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
 {
     public virtual void TestLockReleaseAndClose()
     {
-        using (Lucene.Store.Directory directory = NewDirectory())
+        using (Directory directory = NewDirectory())
         {
-            DocumentsWriterPerThreadPool pool = new DocumentsWriterPerThreadPool((() => new DocumentsWriterPerThread(Util.Version.LATEST.major, "", directory, directory, NewIndexWriterConfig(), new DocumentsWriterDeleteQueue(null), null, new AtomicInt64(), false)));
+            DocumentsWriterPerThreadPool pool = new DocumentsWriterPerThreadPool((() => new DocumentsWriterPerThread(Version.LATEST.major, "", directory, directory, NewIndexWriterConfig(), new DocumentsWriterDeleteQueue(null), null, new AtomicInt64(), false)));
             DocumentsWriterPerThread first = pool.GetAndLock();
             AssertEquals(1, pool.Count());
             DocumentsWriterPerThread second = pool.GetAndLock();
@@ -36,9 +36,9 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
 
     public virtual void TestCloseWhileNewWritersLocked()
     {
-        using (Lucene.Store.Directory directory = NewDirectory())
+        using (Directory directory = NewDirectory())
         {
-            DocumentsWriterPerThreadPool pool = new DocumentsWriterPerThreadPool((() => new DocumentsWriterPerThread(Util.Version.LATEST.major, "", directory, directory, NewIndexWriterConfig(), new DocumentsWriterDeleteQueue(null), null, new AtomicInt64(), false)));
+            DocumentsWriterPerThreadPool pool = new DocumentsWriterPerThreadPool((() => new DocumentsWriterPerThread(Version.LATEST.major, "", directory, directory, NewIndexWriterConfig(), new DocumentsWriterDeleteQueue(null), null, new AtomicInt64(), false)));
             DocumentsWriterPerThread first = pool.GetAndLock();
             pool.LockNewWriters();
             CountDownLatch latch = new CountDownLatch(1);
@@ -56,7 +56,7 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
             }));
             t.Start();
             latch.Await();
-            while (t.GetState().Equals(System.Threading.ThreadState.WaitSleepJoin) == false)//ThreadState.WAITING) == false)
+            while (t.GetState().Equals(ThreadState.WaitSleepJoin) == false)//ThreadState.WAITING) == false)
             {
                 Thread.Yield();
             }

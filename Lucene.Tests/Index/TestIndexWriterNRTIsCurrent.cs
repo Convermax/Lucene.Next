@@ -9,15 +9,15 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
 {
     public class ReaderHolder
     {
-        internal volatile Lucene.Index.DirectoryReader reader;
+        internal volatile DirectoryReader reader;
         internal volatile bool stop = false;
     }
 
     public virtual void TestIsCurrentWithThreads()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
         ReaderHolder holder = new ReaderHolder();
         int numReaderThreads = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 2, 5) : 2;
         ReaderThread[] threads = new ReaderThread[numReaderThreads];
@@ -52,12 +52,12 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
     public class WriterThread : ThreadWrapper
     {
         private readonly ReaderHolder holder;
-        private readonly Lucene.Index.IndexWriter writer;
+        private readonly IndexWriter writer;
         private readonly int numOps;
         private bool countdown = true;
         private readonly CountDownLatch latch;
         internal Exception failed;
-        internal WriterThread(ReaderHolder holder, Lucene.Index.IndexWriter writer, int numOps, Random random, CountDownLatch latch) : base()
+        internal WriterThread(ReaderHolder holder, IndexWriter writer, int numOps, Random random, CountDownLatch latch) : base()
         {
             this.holder = holder;
             this.writer = writer;
@@ -67,11 +67,11 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
 
         public override void Run()
         {
-            Lucene.Index.DirectoryReader currentReader = null;
+            DirectoryReader currentReader = null;
             Random random = LuceneTestCase.Random();
             try
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new TextField("id", "1", Field.Store.NO));
                 writer.AddDocument(doc);
                 holder.reader = currentReader = DirectoryReader.Open(writer);
@@ -107,7 +107,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                     if (random.NextInt(7) == 0)
                     {
                         writer.Commit();
-                        Lucene.Index.DirectoryReader newReader = DirectoryReader.OpenIfChanged(currentReader);
+                        DirectoryReader newReader = DirectoryReader.OpenIfChanged(currentReader);
                         if (newReader != null)
                         {
                             currentReader.DecRef();
@@ -139,7 +139,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                     {
                         currentReader.DecRef();
                     }
-                    catch (System.IO.IOException _)
+                    catch (IOException _)
                     {
                     }
                 }
@@ -175,7 +175,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                 return;
             }
 
-            Lucene.Index.DirectoryReader reader;
+            DirectoryReader reader;
             while ((reader = holder.reader) != null)
             {
                 if (reader.TryIncRef())
@@ -207,7 +207,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                         {
                             reader.DecRef();
                         }
-                        catch (System.IO.IOException e)
+                        catch (IOException e)
                         {
                             if (failed == null)
                             {

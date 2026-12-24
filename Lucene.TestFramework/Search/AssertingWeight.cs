@@ -1,3 +1,4 @@
+using Lucene.Tests.Util;
 using Lucene.Index;
 using Lucene.Search;
 
@@ -66,7 +67,7 @@ internal class AssertingWeight : FilterWeight
             BulkScorer inScorer;
             // We explicitly test both the delegate's bulk scorer, and also the normal scorer.
             // This ensures that normal scorers are sometimes tested with an asserting wrapper.
-            if (Lucene.Tests.Util.LuceneTestCase.Usually(this.pclass.random))
+            if (LuceneTestCase.Usually(this.pclass.random))
             {
                 getCalled = true;
                 inScorer = inScorerSupplier.BulkScorer();

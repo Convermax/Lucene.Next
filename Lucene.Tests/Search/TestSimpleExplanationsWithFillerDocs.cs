@@ -21,7 +21,7 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
     /// this as both field name &amp; field value
     /// </summary>
     private static string EXTRA = null;
-    private static readonly Lucene.Documents.Document EMPTY_DOC = new Lucene.Documents.Document();
+    private static readonly Document EMPTY_DOC = new Document();
     /// <summary>
     /// Replaces the index created by our superclass with a new one that includes a lot of docs filler
     /// docs. {@link #qtest} will account for these extra filler docs.
@@ -57,14 +57,14 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
         }
     }
 
-    private static Lucene.Documents.Document MakeFillerDoc()
+    private static Document MakeFillerDoc()
     {
         if (null == EXTRA)
         {
             return EMPTY_DOC;
         }
 
-        Lucene.Documents.Document doc = CreateDoc(TestUtil.NextInt(Random(), 0, docFields.Length - 1));
+        Document doc = CreateDoc(TestUtil.NextInt(Random(), 0, docFields.Length - 1));
         doc.Add(NewStringField(EXTRA, EXTRA, Field.Store.NO));
         return doc;
     }

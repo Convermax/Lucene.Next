@@ -1,6 +1,6 @@
 namespace Lucene.Store;
 
-public class LockObtainFailedException : System.IO.IOException
+public class LockObtainFailedException : IOException
 {
     public LockObtainFailedException(string message) : base(message)
     {

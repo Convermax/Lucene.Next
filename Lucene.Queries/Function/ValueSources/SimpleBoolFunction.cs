@@ -32,10 +32,10 @@ public abstract class SimpleBoolFunction : BoolFunction
             return this.pclass.Name() + '(' + vals.ToString(doc) + ')';
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly SimpleBoolFunction pclass;
         private readonly FunctionValues vals;
-        public AnonymousBoolDocValues(Lucene.Queries.Function.ValueSource vs, SimpleBoolFunction pclass, FunctionValues vals) : base(vs)
+        public AnonymousBoolDocValues(ValueSource vs, SimpleBoolFunction pclass, FunctionValues vals) : base(vs)
         {
             this.pclass = pclass;
             this.vals = vals;

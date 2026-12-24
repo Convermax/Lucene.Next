@@ -31,13 +31,13 @@ public sealed class OffHeapFSTStore<T> : FSTReader
         {
             return new ReverseRandomAccessReader(@in.RandomAccessSlice(offset, numBytes));
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             throw new Exception(nameof(IOException), e);
         }
     }
 
-    public void WriteTo(Lucene.Store.DataOutput @out)
+    public void WriteTo(DataOutput @out)
     {
         throw new NotSupportedException("writeToOutput operation is not supported for OffHeapFSTStore");
     }

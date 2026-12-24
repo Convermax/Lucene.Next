@@ -12,19 +12,19 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
     /// </summary>
     /// <param name = "in">the incoming directory reader</param>
     /// <param name = "field">the soft deletes field</param>
-    public SoftDeletesDirectoryReaderWrapper(Lucene.Index.DirectoryReader @in, string field) : this(@in, new SoftDeletesSubReaderWrapper(Collections.EmptyMap<CacheKey, LeafReader>(), field))
+    public SoftDeletesDirectoryReaderWrapper(DirectoryReader @in, string field) : this(@in, new SoftDeletesSubReaderWrapper(Collections.EmptyMap<CacheKey, LeafReader>(), field))
     {
     }
 
-    private SoftDeletesDirectoryReaderWrapper(Lucene.Index.DirectoryReader @in, SoftDeletesSubReaderWrapper wrapper) : base(@in, wrapper)
+    private SoftDeletesDirectoryReaderWrapper(DirectoryReader @in, SoftDeletesSubReaderWrapper wrapper) : base(@in, wrapper)
     {
         this.field = wrapper.field;
         readerCacheHelper = @in.GetReaderCacheHelper() == null ? null : new DelegatingCacheHelper(@in.GetReaderCacheHelper());
     }
 
-    protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
+    protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
     {
-        Dictionary<Lucene.Index.IndexReader.CacheKey, LeafReader> readerCache = new Dictionary<Lucene.Index.IndexReader.CacheKey, LeafReader>();
+        Dictionary<IndexReader.CacheKey, LeafReader> readerCache = new Dictionary<IndexReader.CacheKey, LeafReader>();
         foreach (LeafReader reader in GetSequentialSubReaders())
         {
             // we try to reuse the live docs instances here if the reader cache key didn't change
@@ -46,11 +46,11 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
         return readerCacheHelper;
     }
 
-    private class SoftDeletesSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+    private class SoftDeletesSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
     {
-        private readonly IDictionary<Lucene.Index.IndexReader.CacheKey, LeafReader> mapping;
+        private readonly IDictionary<IndexReader.CacheKey, LeafReader> mapping;
         internal readonly string field;
-        public SoftDeletesSubReaderWrapper(IDictionary<Lucene.Index.IndexReader.CacheKey, LeafReader> oldReadersCache, string field)
+        public SoftDeletesSubReaderWrapper(IDictionary<IndexReader.CacheKey, LeafReader> oldReadersCache, string field)
         {
             Objects.RequireNonNull(field, "Field must not be null");
             if (Asserts.Enabled && !(oldReadersCache != null))
@@ -90,9 +90,9 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
             {
                 return SoftDeletesDirectoryReaderWrapper.Wrap(reader, field);
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
-                throw new System.IO.IOException(nameof(IOException), e);
+                throw new IOException(nameof(IOException), e);
             }
         }
     }

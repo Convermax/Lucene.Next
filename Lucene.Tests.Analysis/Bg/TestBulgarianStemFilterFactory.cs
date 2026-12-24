@@ -9,7 +9,7 @@ public class TestBulgarianStemFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("компютри");
+        TextReader reader = new StringReader("компютри");
         Tokenizer tokenizer = WhitespaceMockTokenizer(reader);
         TokenStream stream = TokenFilterFactory("BulgarianStem").Create(tokenizer);
         AssertTokenStreamContents(stream, new string[] { "компютр" });

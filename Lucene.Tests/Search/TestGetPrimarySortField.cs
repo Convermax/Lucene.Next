@@ -16,9 +16,9 @@ public class TestGetPrimarySortField : LuceneTestCase
     /// </summary>
     public virtual void TestNoIndexSort()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig());
+        Document doc = new Document();
         doc.Add(NumericDocValuesField.IndexedField("field", 42));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
@@ -36,12 +36,12 @@ public class TestGetPrimarySortField : LuceneTestCase
     /// </summary>
     public virtual void TestSortFieldWithoutSkipperIsReturned()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         SortField sortField = new SortField("field", SortField.Type.LONG);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetIndexSort(new Sort(sortField)));
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(sortField)));
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new NumericDocValuesField("field", i)); // plain DV, no skip index
             iw.AddDocument(doc);
         }
@@ -63,12 +63,12 @@ public class TestGetPrimarySortField : LuceneTestCase
     /// </summary>
     public virtual void TestSortFieldWithMultipleDistinctValuesIsReturned()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         SortField sortField = new SortField("field", SortField.Type.LONG);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetIndexSort(new Sort(sortField)));
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(sortField)));
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NumericDocValuesField.IndexedField("field", i)); // indexed DV, skipper present
             iw.AddDocument(doc);
         }
@@ -91,13 +91,13 @@ public class TestGetPrimarySortField : LuceneTestCase
     /// </summary>
     public virtual void TestSparseSortFieldValuesIsReturned()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         SortField primary = new SortField("field1", SortField.Type.LONG);
         SortField secondary = new SortField("field2", SortField.Type.LONG);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             if (i != 7)
             {
                 doc.Add(NumericDocValuesField.IndexedField("field1", 42)); // constant → no-op
@@ -124,13 +124,13 @@ public class TestGetPrimarySortField : LuceneTestCase
     /// </summary>
     public virtual void TestPrimaryWithNoValuesInSegmentIsSkipped()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         SortField primary = new SortField("field1", SortField.Type.LONG);
         SortField secondary = new SortField("field2", SortField.Type.LONG);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             // field1: no doc values → FieldInfos has no entry for "field1" → skipped
             doc.Add(NumericDocValuesField.IndexedField("field2", i));
             iw.AddDocument(doc);
@@ -153,13 +153,13 @@ public class TestGetPrimarySortField : LuceneTestCase
     /// </summary>
     public virtual void TestSingleValuePrimaryIsSkippedToSecondary()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         SortField primary = new SortField("field1", SortField.Type.LONG);
         SortField secondary = new SortField("field2", SortField.Type.LONG);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NumericDocValuesField.IndexedField("field1", 42)); // constant → no-op
             doc.Add(NumericDocValuesField.IndexedField("field2", i)); // multiple distinct values
             iw.AddDocument(doc);
@@ -182,13 +182,13 @@ public class TestGetPrimarySortField : LuceneTestCase
     /// </summary>
     public virtual void TestAllSingleValueFieldsReturnNull()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         SortField primary = new SortField("field1", SortField.Type.LONG);
         SortField secondary = new SortField("field2", SortField.Type.LONG);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NumericDocValuesField.IndexedField("field1", 42)); // constant
             doc.Add(NumericDocValuesField.IndexedField("field2", 7)); // constant
             iw.AddDocument(doc);
@@ -210,38 +210,38 @@ public class TestGetPrimarySortField : LuceneTestCase
     /// </summary>
     public virtual void TestPerSegmentEffectivePrimaryWithNoMergePolicy()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig();
         iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
         iwc.SetIndexSort(new Sort(new SortField("field1", SortField.Type.LONG), /* primary */ new SortField("field2", SortField.Type.LONG))); // secondary
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter iw = new IndexWriter(dir, iwc);
 
         // Segment 0: field1 has two distinct values → effective primary is field1
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NumericDocValuesField.IndexedField("field1", 1));
         doc.Add(NumericDocValuesField.IndexedField("field2", 10));
         iw.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NumericDocValuesField.IndexedField("field1", 2));
         doc.Add(NumericDocValuesField.IndexedField("field2", 20));
         iw.AddDocument(doc);
         iw.Commit();
 
         // Segment 1: field1 absent (no FieldInfo) → effective primary is field2
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NumericDocValuesField.IndexedField("field2", 30));
         iw.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NumericDocValuesField.IndexedField("field2", 31));
         iw.AddDocument(doc);
         iw.Commit();
 
         // Segment 2: field1 is constant (skipper min == max) → no-op, effective primary is field2
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NumericDocValuesField.IndexedField("field1", 42));
         doc.Add(NumericDocValuesField.IndexedField("field2", 40));
         iw.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NumericDocValuesField.IndexedField("field1", 42));
         doc.Add(NumericDocValuesField.IndexedField("field2", 50));
         iw.AddDocument(doc);
@@ -280,13 +280,13 @@ public class TestGetPrimarySortField : LuceneTestCase
     /// </summary>
     public virtual void TestSecondaryReverseAttributeIsPreserved()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         SortField primary = new SortField("field1", SortField.Type.LONG, false); // ascending
         SortField secondary = new SortField("field2", SortField.Type.LONG, true); // descending
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig().SetIndexSort(new Sort(primary, secondary)));
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NumericDocValuesField.IndexedField("field1", 42)); // constant → no-op
             doc.Add(NumericDocValuesField.IndexedField("field2", i));
             iw.AddDocument(doc);

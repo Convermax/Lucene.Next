@@ -9,7 +9,7 @@ public class TestNumericPayloadTokenFilter : BaseTokenStreamTestCase
     {
         string test = "The quick red fox jumped over the lazy brown dogs";
         MockTokenizer input = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        input.SetReader(new System.IO.StringReader(test));
+        input.SetReader(new StringReader(test));
         NumericPayloadTokenFilter nptf = new NumericPayloadTokenFilter(new WordTokenFilter(input), 3, "D");
         bool seenDogs = false;
         CharTermAttribute termAtt = nptf.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));

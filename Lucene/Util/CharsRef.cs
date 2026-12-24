@@ -195,7 +195,7 @@ public sealed class CharsRef : IComparable<CharsRef>, ICharSequence, ICloneable
         return true;
     }
 
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }

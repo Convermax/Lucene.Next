@@ -24,9 +24,9 @@ public class MockRandomMergePolicy : MergePolicy
         doNonBulkMerges = v;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
-        Lucene.Index.MergePolicy.MergeSpecification mergeSpec = null;
+        MergePolicy.MergeSpecification mergeSpec = null;
         IList<SegmentCommitInfo> segments = new List<SegmentCommitInfo>();
         ISet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
         foreach (SegmentCommitInfo sipc in segmentInfos)
@@ -42,7 +42,7 @@ public class MockRandomMergePolicy : MergePolicy
         {
             Collections.Shuffle(segments, random);
             // TODO: sometimes make more than 1 merge?
-            mergeSpec = new Lucene.Index.MergePolicy.MergeSpecification();
+            mergeSpec = new MergePolicy.MergeSpecification();
             int segsToMerge = TestUtil.NextInt(random, 1, numSegments);
             if (doNonBulkMerges && random.NextBoolean())
             {
@@ -50,14 +50,14 @@ public class MockRandomMergePolicy : MergePolicy
             }
             else
             {
-                mergeSpec.Add(new Lucene.Index.MergePolicy.OneMerge(segments.SubList(0, segsToMerge)));
+                mergeSpec.Add(new MergePolicy.OneMerge(segments.SubList(0, segsToMerge)));
             }
         }
 
         return mergeSpec;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         IList<SegmentCommitInfo> eligibleSegments = new List<SegmentCommitInfo>();
         foreach (SegmentCommitInfo info in segmentInfos)
@@ -69,10 +69,10 @@ public class MockRandomMergePolicy : MergePolicy
         }
 
         // System.out.println("MRMP: findMerges sis=" + segmentInfos + " eligible=" + eligibleSegments);
-        Lucene.Index.MergePolicy.MergeSpecification mergeSpec = null;
+        MergePolicy.MergeSpecification mergeSpec = null;
         if (eligibleSegments.Count > 1 || (eligibleSegments.Count == 1 && IsMerged(segmentInfos, eligibleSegments[0], mergeContext) == false))
         {
-            mergeSpec = new Lucene.Index.MergePolicy.MergeSpecification();
+            mergeSpec = new MergePolicy.MergeSpecification();
             // Already shuffled having come out of a set but
             // shuffle again for good measure:
             Collections.Shuffle(eligibleSegments, random);
@@ -87,7 +87,7 @@ public class MockRandomMergePolicy : MergePolicy
                 }
                 else
                 {
-                    mergeSpec.Add(new Lucene.Index.MergePolicy.OneMerge(eligibleSegments.SubList(upto, upto + inc)));
+                    mergeSpec.Add(new MergePolicy.OneMerge(eligibleSegments.SubList(upto, upto + inc)));
                 }
 
                 upto += inc;
@@ -96,7 +96,7 @@ public class MockRandomMergePolicy : MergePolicy
 
         if (mergeSpec != null)
         {
-            foreach (Lucene.Index.MergePolicy.OneMerge merge in mergeSpec.merges)
+            foreach (MergePolicy.OneMerge merge in mergeSpec.merges)
             {
                 foreach (SegmentCommitInfo info in merge.segments)
                 {
@@ -109,22 +109,22 @@ public class MockRandomMergePolicy : MergePolicy
         return mergeSpec;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return FindMerges(null, segmentInfos, mergeContext);
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
-        Lucene.Index.MergePolicy.MergeSpecification mergeSpecification = FindMerges(null, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification mergeSpecification = FindMerges(null, segmentInfos, mergeContext);
         if (mergeSpecification == null)
         {
             return null;
         }
 
         // Do not return any merges involving already-merging segments.
-        Lucene.Index.MergePolicy.MergeSpecification filteredMergeSpecification = new Lucene.Index.MergePolicy.MergeSpecification();
-        foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in mergeSpecification.merges)
+        MergePolicy.MergeSpecification filteredMergeSpecification = new MergePolicy.MergeSpecification();
+        foreach (MergePolicy.OneMerge oneMerge in mergeSpecification.merges)
         {
             bool filtered = false;
             IList<SegmentCommitInfo> nonMergingSegments = new List<SegmentCommitInfo>();
@@ -144,7 +144,7 @@ public class MockRandomMergePolicy : MergePolicy
             {
                 if (nonMergingSegments.Count > 0)
                 {
-                    filteredMergeSpecification.Add(new Lucene.Index.MergePolicy.OneMerge(nonMergingSegments));
+                    filteredMergeSpecification.Add(new MergePolicy.OneMerge(nonMergingSegments));
                 }
             }
             else
@@ -161,7 +161,7 @@ public class MockRandomMergePolicy : MergePolicy
         return null;
     }
 
-    internal class MockRandomOneMerge : Lucene.Index.MergePolicy.OneMerge
+    internal class MockRandomOneMerge : MergePolicy.OneMerge
     {
         internal readonly Random r;
         internal MockRandomOneMerge(IList<SegmentCommitInfo> segments, int seed) : base(segments)
@@ -222,7 +222,7 @@ public class MockRandomMergePolicy : MergePolicy
             }
         }
 
-        public override Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Lucene.Store.Directory dir, Executor executor)
+        public override Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Directory dir, Executor executor)
         {
             if (r.NextBoolean())
             {
@@ -264,14 +264,14 @@ public class MockRandomMergePolicy : MergePolicy
     internal static Lucene.Index.Sorter.DocMap Reverse(CodecReader reader)
     {
         int maxDoc = reader.MaxDoc();
-        Lucene.Util.BitSet parents;
+        BitSet parents;
         if (reader.GetFieldInfos().GetParentField() == null)
         {
             parents = null;
         }
         else
         {
-            parents = Lucene.Util.BitSet.Of(DocValues.GetNumeric(reader, reader.GetFieldInfos().GetParentField()), maxDoc);
+            parents = BitSet.Of(DocValues.GetNumeric(reader, reader.GetFieldInfos().GetParentField()), maxDoc);
         }
 
         return new AnonymousDocMap(maxDoc, parents);
@@ -314,8 +314,8 @@ public class MockRandomMergePolicy : MergePolicy
         }
 
         private readonly int maxDoc;
-        private readonly Lucene.Util.BitSet parents;
-        public AnonymousDocMap(int maxDoc, Lucene.Util.BitSet parents)
+        private readonly BitSet parents;
+        public AnonymousDocMap(int maxDoc, BitSet parents)
         {
             this.maxDoc = maxDoc;
             this.parents = parents;

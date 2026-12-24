@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Search;
 using Lucene.Util;
 
@@ -127,7 +128,7 @@ public class FuzzySet : Accountable
     /// </summary>
     /// <param name = "out">Data output stream</param>
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
-    public virtual void Serialize(Lucene.Store.DataOutput @out)
+    public virtual void Serialize(DataOutput @out)
     {
         @out.WriteVInt(hashCount);
         @out.WriteInt(bloomSize);
@@ -141,7 +142,7 @@ public class FuzzySet : Accountable
         }
     }
 
-    public static FuzzySet Deserialize(Lucene.Store.DataInput @in)
+    public static FuzzySet Deserialize(DataInput @in)
     {
         int hashCount = @in.ReadVInt();
         int bloomSize = @in.ReadInt();

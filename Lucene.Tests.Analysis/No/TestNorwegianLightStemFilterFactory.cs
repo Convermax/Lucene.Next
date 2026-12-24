@@ -6,7 +6,7 @@ public class TestNorwegianLightStemFilterFactory : BaseTokenStreamFactoryTestCas
 {
     public virtual void TestStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("epler eple");
+        TextReader reader = new StringReader("epler eple");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("NorwegianLightStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "epl", "epl" });
@@ -17,7 +17,7 @@ public class TestNorwegianLightStemFilterFactory : BaseTokenStreamFactoryTestCas
     /// </summary>
     public virtual void TestBokmaalStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("epler eple");
+        TextReader reader = new StringReader("epler eple");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("NorwegianLightStem", "variant", "nb").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "epl", "epl" });
@@ -28,7 +28,7 @@ public class TestNorwegianLightStemFilterFactory : BaseTokenStreamFactoryTestCas
     /// </summary>
     public virtual void TestNynorskStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("gutar gutane");
+        TextReader reader = new StringReader("gutar gutane");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("NorwegianLightStem", "variant", "nn").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "gut", "gut" });

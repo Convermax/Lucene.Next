@@ -242,7 +242,7 @@ public class TestCzechStemmer : BaseTokenStreamTestCase
         CharArraySet set = new CharArraySet(1, true);
         set.Add("hole");
         MockTokenizer @in = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        @in.SetReader(new System.IO.StringReader("hole desek"));
+        @in.SetReader(new StringReader("hole desek"));
         CzechStemFilter filter = new CzechStemFilter(new SetKeywordMarkerFilter(@in, set));
         AssertTokenStreamContents(filter, new string[] { "hole", "desk" });
     }

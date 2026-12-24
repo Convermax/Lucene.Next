@@ -8,8 +8,8 @@ public class PatternReplaceCharFilter : BaseCharFilter
 {
     private readonly Regex pattern;
     private readonly string replacement;
-    private System.IO.TextReader transformedInput;
-    public PatternReplaceCharFilter(Regex pattern, string replacement, System.IO.TextReader @in) : base(@in)
+    private TextReader transformedInput;
+    public PatternReplaceCharFilter(Regex pattern, string replacement, TextReader @in) : base(@in)
     {
         this.pattern = Objects.RequireNonNull(pattern, "pattern");
         this.replacement = Objects.RequireNonNull(replacement, "replacement");
@@ -35,7 +35,7 @@ public class PatternReplaceCharFilter : BaseCharFilter
             buffered.Append(temp, 0, cnt);
         }
 
-        transformedInput = new System.IO.StringReader(ProcessPattern(buffered).ToString());
+        transformedInput = new StringReader(ProcessPattern(buffered).ToString());
     }
 
     public override int Read()

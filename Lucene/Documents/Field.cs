@@ -53,7 +53,7 @@ public class Field : IndexableField
     /// <exception cref = "IllegalArgumentException">if either the name or type is null, or if the field's type is
     ///     stored(), or if tokenized() is false.</exception>
     /// <exception cref = "NullPointerException">if the reader is null</exception>
-    public Field(string name, System.IO.TextReader reader, IndexableFieldType type)
+    public Field(string name, TextReader reader, IndexableFieldType type)
     {
         if (name == null)
         {
@@ -310,9 +310,9 @@ public class Field : IndexableField
     /// The value of the field as a Reader, or null. If null, the String value or binary value is used.
     /// Exactly one of stringValue(), readerValue(), and binaryValue() must be set.
     /// </summary>
-    public virtual System.IO.TextReader ReaderValue()
+    public virtual TextReader ReaderValue()
     {
-        return fieldsData is System.IO.TextReader ? (System.IO.TextReader)(fieldsData) : null;
+        return fieldsData is TextReader ? (TextReader)(fieldsData) : null;
     }
 
     /// <summary>
@@ -352,9 +352,9 @@ public class Field : IndexableField
     /// <summary>
     /// Expert: change the value of this field. See {@link #setStringValue(String)}.
     /// </summary>
-    public virtual void SetReaderValue(System.IO.TextReader value)
+    public virtual void SetReaderValue(TextReader value)
     {
-        if (!(fieldsData is System.IO.TextReader))
+        if (!(fieldsData is TextReader))
         {
             throw new ArgumentException("cannot change value type from " + fieldsData.GetType().GetSimpleName() + " to Reader");
         }

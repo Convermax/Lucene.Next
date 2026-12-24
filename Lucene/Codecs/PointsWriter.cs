@@ -44,7 +44,7 @@ public abstract class PointsWriter : IDisposable
         WriteField(fieldInfo, new AnonymousPointsReader(mergeState, fieldInfo, finalMaxPointCount));
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         private MergeState.DocMap docMap;
         private PointValues.IntersectVisitor mergedVisitor;
@@ -71,7 +71,7 @@ public abstract class PointsWriter : IDisposable
             }
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             // Forces this segment's PointsReader to always visit all docs +
             // values:
@@ -84,7 +84,7 @@ public abstract class PointsWriter : IDisposable
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesPointTree : Lucene.Index.PointValues.PointTree
+    private sealed class AnonymousLuceneIndexPointValuesPointTree : PointValues.PointTree
     {
         private MergeState mergeState;
         private string fieldName;
@@ -97,7 +97,7 @@ public abstract class PointsWriter : IDisposable
             this.finalMaxPointCount = finalMaxPointCount;
         }
 
-        public Lucene.Index.PointValues.PointTree Clone()
+        public PointValues.PointTree Clone()
         {
             throw new NotSupportedException();
         }
@@ -132,12 +132,12 @@ public abstract class PointsWriter : IDisposable
             return finalMaxPointCount;
         }
 
-        public void VisitDocIDs(Lucene.Index.PointValues.IntersectVisitor visitor)
+        public void VisitDocIDs(PointValues.IntersectVisitor visitor)
         {
             throw new NotSupportedException();
         }
 
-        public void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor mergedVisitor)
+        public void VisitDocValues(PointValues.IntersectVisitor mergedVisitor)
         {
             for (int i = 0; i < mergeState.pointsReaders.Length; i++)
             {
@@ -172,7 +172,7 @@ public abstract class PointsWriter : IDisposable
             }
         }
 
-        object System.ICloneable.Clone()
+        object ICloneable.Clone()
         {
             return Clone();
         }
@@ -191,7 +191,7 @@ public abstract class PointsWriter : IDisposable
             this.finalMaxPointCount = finalMaxPointCount;
         }
 
-        public override Lucene.Index.PointValues.PointTree GetPointTree()
+        public override PointValues.PointTree GetPointTree()
         {
             return new AnonymousLuceneIndexPointValuesPointTree(mergeState, fieldName, finalMaxPointCount);
         }

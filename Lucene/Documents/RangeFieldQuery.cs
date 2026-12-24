@@ -18,7 +18,7 @@ public abstract class RangeFieldQuery : Query
     /// query relation intersects: {@code CELL_CROSSES_QUERY}, contains: {@code CELL_CONTAINS_QUERY},
     /// within: {@code CELL_WITHIN_QUERY}
     /// </summary>
-    internal readonly Lucene.Documents.RangeFieldQuery.QueryType queryType;
+    internal readonly RangeFieldQuery.QueryType queryType;
     /// <summary>
     /// number of dimensions - max 4
     /// </summary>
@@ -34,7 +34,7 @@ public abstract class RangeFieldQuery : Query
     /// <summary>
     /// ByteArrayComparator selected by bytesPerDim
     /// </summary>
-    internal readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
+    internal readonly ArrayUtil.ByteArrayComparator comparator;
     /// <summary>
     /// Used by {@code RangeFieldQuery} to check how each internal or leaf node relates to the query.
     /// </summary>
@@ -211,7 +211,7 @@ public abstract class RangeFieldQuery : Query
     /// <param name = "field">field name. must not be null.</param>
     /// <param name = "ranges">encoded range values; this is done by the {@code RangeField} implementation</param>
     /// <param name = "queryType">the query relation</param>
-    protected RangeFieldQuery(string field, byte[] ranges, int numDims, Lucene.Documents.RangeFieldQuery.QueryType queryType)
+    protected RangeFieldQuery(string field, byte[] ranges, int numDims, RangeFieldQuery.QueryType queryType)
     {
         CheckArgs(field, ranges, numDims);
         if (queryType == null)
@@ -272,7 +272,7 @@ public abstract class RangeFieldQuery : Query
         return new AnonymousConstantScoreWeight(this, boost, this, scoreMode);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
         public override void Grow(int count)
@@ -311,7 +311,7 @@ public abstract class RangeFieldQuery : Query
             }
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return this.pclass.queryType.Compare(this.pclass.ranges, minPackedValue, maxPackedValue, this.pclass.numDims, this.pclass.bytesPerDim, this.pclass.comparator);
         }
@@ -352,7 +352,7 @@ public abstract class RangeFieldQuery : Query
     private sealed class AnonymousScorerSupplier1 : ScorerSupplier
     {
         internal readonly DocIdSetBuilder result;
-        internal readonly Lucene.Index.PointValues.IntersectVisitor visitor;
+        internal readonly PointValues.IntersectVisitor visitor;
         internal long cost = -1;
         public override Scorer Get(long leadCost)
         {
@@ -394,7 +394,7 @@ public abstract class RangeFieldQuery : Query
 
     private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
     {
-        internal Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
+        internal PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
         {
             return new AnonymousLuceneIndexPointValuesIntersectVisitor(this.pclass, result);
         }
@@ -438,12 +438,12 @@ public abstract class RangeFieldQuery : Query
             return true;
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly float boost;
         private readonly RangeFieldQuery pclass;
         private readonly ScoreMode scoreMode;
 
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, RangeFieldQuery pclass, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Query query, float boost, RangeFieldQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

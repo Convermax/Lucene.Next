@@ -1,3 +1,4 @@
+using Lucene.Search.Similarities;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Util;
@@ -20,14 +21,14 @@ internal sealed class MultiNormsLeafSimScorer
         }
     }
 
-    private readonly Lucene.Search.Similarities.Similarity.SimScorer scorer;
+    private readonly Similarity.SimScorer scorer;
     private readonly BulkSimScorer bulkScorer;
     private readonly NumericDocValues norms;
     private long[] normValues = LongsRef.EMPTY_LONGS;
     /// <summary>
     /// Sole constructor: Score documents of {@code reader} with {@code scorer}.
     /// </summary>
-    internal MultiNormsLeafSimScorer(Lucene.Search.Similarities.Similarity.SimScorer scorer, LeafReader reader, ICollection<FieldAndWeight> normFields, bool needsScores)
+    internal MultiNormsLeafSimScorer(Similarity.SimScorer scorer, LeafReader reader, ICollection<FieldAndWeight> normFields, bool needsScores)
     {
         this.scorer = Objects.RequireNonNull(scorer);
         this.bulkScorer = scorer.AsBulkSimScorer();
@@ -70,7 +71,7 @@ internal sealed class MultiNormsLeafSimScorer
         }
     }
 
-    internal Lucene.Search.Similarities.Similarity.SimScorer GetSimScorer()
+    internal Similarity.SimScorer GetSimScorer()
     {
         return scorer;
     }

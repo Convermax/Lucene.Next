@@ -28,7 +28,7 @@ public class SerialIOCountingDirectory : FilterDirectory
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public SerialIOCountingDirectory(Lucene.Store.Directory @in) : base(@in)
+    public SerialIOCountingDirectory(Directory @in) : base(@in)
     {
     }
 
@@ -46,14 +46,14 @@ public class SerialIOCountingDirectory : FilterDirectory
         return counter.Sum();
     }
 
-    public override Lucene.Store.ChecksumIndexInput OpenChecksumInput(string name)
+    public override ChecksumIndexInput OpenChecksumInput(string name)
     {
         // sequential access, count 1 for the whole file
         counter.Increment();
         return base.OpenChecksumInput(name);
     }
 
-    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, IOContext context)
     {
         if (context.Hints().Contains(FileTypeHint.INDEX))
         {
@@ -69,14 +69,14 @@ public class SerialIOCountingDirectory : FilterDirectory
     {
         private readonly IndexInput @in;
         private readonly long sliceOffset, sliceLength;
-        private readonly Lucene.Store.IOContext context;
+        private readonly IOContext context;
         private readonly LongHashSet pendingPages = new LongHashSet();
         private long currentPage = long.MinValue;
-        public SerializedIOCountingIndexInput(SerialIOCountingDirectory pclass, IndexInput @in, Lucene.Store.IOContext context) : this(pclass, @in, context, 0L, @in.Length())
+        public SerializedIOCountingIndexInput(SerialIOCountingDirectory pclass, IndexInput @in, IOContext context) : this(pclass, @in, context, 0L, @in.Length())
         {
         }
 
-        public SerializedIOCountingIndexInput(SerialIOCountingDirectory pclass, IndexInput @in, Lucene.Store.IOContext context, long offset, long length) : base(@in.ToString())
+        public SerializedIOCountingIndexInput(SerialIOCountingDirectory pclass, IndexInput @in, IOContext context, long offset, long length) : base(@in.ToString())
         {
             this.pclass = pclass;
             this.@in = @in;
@@ -192,7 +192,7 @@ public class SerialIOCountingDirectory : FilterDirectory
             return Slice(sliceDescription, offset, length, context);
         }
 
-        public override IndexInput Slice(string sliceDescription, long offset, long length, Lucene.Store.IOContext context)
+        public override IndexInput Slice(string sliceDescription, long offset, long length, IOContext context)
         {
             if ((length | offset) < 0 || length > sliceLength - offset)
             {

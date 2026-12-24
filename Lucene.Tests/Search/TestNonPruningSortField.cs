@@ -29,7 +29,7 @@ public class TestNonPruningSortField : LuceneTestCase
         SortField wrapped = SortField.WithoutPruning(plain);
         AssertNotNull(plain.GetIndexSorter());
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => wrapped.GetIndexSorter());
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => new Lucene.Index.IndexWriterConfig().SetIndexSort(new Sort(wrapped)));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => new IndexWriterConfig().SetIndexSort(new Sort(wrapped)));
     }
 
     public virtual void TestRewrite()
@@ -41,12 +41,12 @@ public class TestNonPruningSortField : LuceneTestCase
 
     public virtual void TestSortsSameAsDelegate()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        using (RandomIndexWriter w = new RandomIndexWriter(Random(), dir, new Lucene.Index.IndexWriterConfig()))
+        Directory dir = NewDirectory();
+        using (RandomIndexWriter w = new RandomIndexWriter(Random(), dir, new IndexWriterConfig()))
         {
             for (int i = 0; i < 200; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NumericDocValuesField.IndexedField("f", Random().NextInt(50)));
                 w.AddDocument(doc);
             }

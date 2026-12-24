@@ -13,7 +13,7 @@ public class BinaryDocValueSelector : IndexRearranger.DocumentSelector/*, Serial
         this.keySet = keySet;
     }
 
-    public virtual Lucene.Util.BitSet GetFilteredDocs(CodecReader reader)
+    public virtual BitSet GetFilteredDocs(CodecReader reader)
     {
         BinaryDocValues binaryDocValues = reader.GetBinaryDocValues(field);
         FixedBitSet bits = new FixedBitSet(reader.MaxDoc());
@@ -34,7 +34,7 @@ public class BinaryDocValueSelector : IndexRearranger.DocumentSelector/*, Serial
     /// <param name = "field">tells which {@link BinaryDocValues} are the unique key</param>
     /// <param name = "directory">where the original index is present</param>
     /// <returns>a deletes selector to be passed to {@link IndexRearranger}</returns>
-    public static IndexRearranger.DocumentSelector CreateDeleteSelectorFromIndex(string field, Lucene.Store.Directory directory)
+    public static IndexRearranger.DocumentSelector CreateDeleteSelectorFromIndex(string field, Directory directory)
     {
         HashSet<BytesRef> keySet = new HashSet<BytesRef>();
         using (IndexReader reader = DirectoryReader.Open(directory))
@@ -77,7 +77,7 @@ public class BinaryDocValueSelector : IndexRearranger.DocumentSelector/*, Serial
     /// <param name = "field">tells which {@link BinaryDocValues} are the unique key</param>
     /// <param name = "directory">where the original index is present</param>
     /// <returns>a list of selectors to be passed to {@link IndexRearranger}</returns>
-    public static IList<IndexRearranger.DocumentSelector> CreateLiveSelectorsFromIndex(string field, Lucene.Store.Directory directory)
+    public static IList<IndexRearranger.DocumentSelector> CreateLiveSelectorsFromIndex(string field, Directory directory)
     {
         IList<IndexRearranger.DocumentSelector> selectors = new List<IndexRearranger.DocumentSelector>();
         using (IndexReader reader = DirectoryReader.Open(directory))

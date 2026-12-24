@@ -19,9 +19,9 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
             return new AnonymousLuceneIndexFilterLeafReaderFilterTerms(@in.Terms(field));
         }
 
-        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
+        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : FilterLeafReader.FilterTermsEnum
         {
-            public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(Lucene.Index.TermsEnum @in) : base(@in)
+            public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(TermsEnum @in) : base(@in)
             {
             }
 
@@ -31,13 +31,13 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
             }
         }
 
-        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : Lucene.Index.FilterLeafReader.FilterTerms
+        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : FilterLeafReader.FilterTerms
         {
             public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms @in) : base(@in)
             {
             }
 
-            public override Lucene.Index.TermsEnum GetEnumerator()
+            public override TermsEnum GetEnumerator()
             {
                 return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(@in.GetEnumerator());
             }
@@ -58,8 +58,8 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
     {
         for (int j = 0; j < 5; j++)
         {
-            using (Lucene.Store.Directory dir = NewDirectory())
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Directory dir = NewDirectory())
+            using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 bool duplicates = Random().NextBoolean();
                 bool nonMatches = Random().NextBoolean();
@@ -79,7 +79,7 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
                 IList<BytesRef> asList = new List<BytesRef>(randomIds);
                 foreach (BytesRef @ref in randomIds)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new StringField("field", @ref, Field.Store.NO));
                     array.Append(@ref);
                     if (duplicates && Rarely())
@@ -103,7 +103,7 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
 
                 writer.ForceMerge(1);
                 writer.Commit();
-                using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+                using (DirectoryReader reader = DirectoryReader.Open(dir))
                 {
                     bool sorted = Random().NextBoolean();
                     bool preferSeekExact = Random().NextBoolean();

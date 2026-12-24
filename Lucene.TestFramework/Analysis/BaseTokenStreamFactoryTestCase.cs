@@ -6,7 +6,7 @@ namespace Lucene.Tests.Analysis;
 
 public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
 {
-    private AbstractAnalysisFactory AnalysisFactory(Type clazz, Lucene.Util.Version matchVersion, ResourceLoader loader, params string[] keysAndValues)
+    private AbstractAnalysisFactory AnalysisFactory(Type clazz, Version matchVersion, ResourceLoader loader, params string[] keysAndValues)
     {
         if (keysAndValues.Length % 2 == 1)
         {
@@ -59,7 +59,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual TokenizerFactory TokenizerFactory(string name, params string[] keysAndValues)
     {
-        return TokenizerFactory(name, Lucene.Util.Version.LATEST, keysAndValues);
+        return TokenizerFactory(name, Version.LATEST, keysAndValues);
     }
 
     /// <summary>
@@ -67,7 +67,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// {@link ClasspathResourceLoader} is used for loading resources, so any required ones should be
     /// on the test classpath.
     /// </summary>
-    protected virtual TokenizerFactory TokenizerFactory(string name, Lucene.Util.Version version, params string[] keysAndValues)
+    protected virtual TokenizerFactory TokenizerFactory(string name, Version version, params string[] keysAndValues)
     {
         return TokenizerFactory(name, version, new ClasspathResourceLoader(GetType()), keysAndValues);
     }
@@ -76,7 +76,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// Returns a fully initialized TokenizerFactory with the specified name, version, resource loader,
     /// and key-value arguments.
     /// </summary>
-    protected virtual TokenizerFactory TokenizerFactory(string name, Lucene.Util.Version matchVersion, ResourceLoader loader, params string[] keysAndValues)
+    protected virtual TokenizerFactory TokenizerFactory(string name, Version matchVersion, ResourceLoader loader, params string[] keysAndValues)
     {
         return (TokenizerFactory)(AnalysisFactory(Lucene.Analysis.TokenizerFactory.LookupClass(name), matchVersion, loader, keysAndValues));
     }
@@ -86,7 +86,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// {@link ClasspathResourceLoader} is used for loading resources, so any required ones should be
     /// on the test classpath.
     /// </summary>
-    protected virtual TokenFilterFactory TokenFilterFactory(string name, Lucene.Util.Version version, params string[] keysAndValues)
+    protected virtual TokenFilterFactory TokenFilterFactory(string name, Version version, params string[] keysAndValues)
     {
         return TokenFilterFactory(name, version, new ClasspathResourceLoader(GetType()), keysAndValues);
     }
@@ -98,14 +98,14 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual TokenFilterFactory TokenFilterFactory(string name, params string[] keysAndValues)
     {
-        return TokenFilterFactory(name, Lucene.Util.Version.LATEST, keysAndValues);
+        return TokenFilterFactory(name, Version.LATEST, keysAndValues);
     }
 
     /// <summary>
     /// Returns a fully initialized TokenFilterFactory with the specified name, version, resource
     /// loader, and key-value arguments.
     /// </summary>
-    protected virtual TokenFilterFactory TokenFilterFactory(string name, Lucene.Util.Version matchVersion, ResourceLoader loader, params string[] keysAndValues)
+    protected virtual TokenFilterFactory TokenFilterFactory(string name, Version matchVersion, ResourceLoader loader, params string[] keysAndValues)
     {
         return (TokenFilterFactory)(AnalysisFactory(Lucene.Analysis.TokenFilterFactory.LookupClass(name), matchVersion, loader, keysAndValues));
     }
@@ -117,14 +117,14 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual CharFilterFactory CharFilterFactory(string name, params string[] keysAndValues)
     {
-        return CharFilterFactory(name, Lucene.Util.Version.LATEST, new ClasspathResourceLoader(GetType()), keysAndValues);
+        return CharFilterFactory(name, Version.LATEST, new ClasspathResourceLoader(GetType()), keysAndValues);
     }
 
     /// <summary>
     /// Returns a fully initialized CharFilterFactory with the specified name, version, resource
     /// loader, and key-value arguments.
     /// </summary>
-    protected virtual CharFilterFactory CharFilterFactory(string name, Lucene.Util.Version matchVersion, ResourceLoader loader, params string[] keysAndValues)
+    protected virtual CharFilterFactory CharFilterFactory(string name, Version matchVersion, ResourceLoader loader, params string[] keysAndValues)
     {
         return (CharFilterFactory)(AnalysisFactory(Lucene.Analysis.CharFilterFactory.LookupClass(name), matchVersion, loader, keysAndValues));
     }

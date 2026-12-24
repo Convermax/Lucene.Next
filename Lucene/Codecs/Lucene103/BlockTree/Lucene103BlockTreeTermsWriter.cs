@@ -17,9 +17,9 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
     /// #Lucene103BlockTreeTermsWriter(SegmentWriteState,PostingsWriterBase,int,int)}.
     /// </summary>
     public static readonly int DEFAULT_MAX_BLOCK_SIZE = 48;
-    private readonly Lucene.Store.IndexOutput metaOut;
-    private readonly Lucene.Store.IndexOutput termsOut;
-    private readonly Lucene.Store.IndexOutput indexOut;
+    private readonly IndexOutput metaOut;
+    private readonly IndexOutput termsOut;
+    private readonly IndexOutput indexOut;
     internal readonly int maxDoc;
     internal readonly int minItemsInBlock;
     internal readonly int maxItemsInBlock;
@@ -55,7 +55,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
         this.postingsWriter = postingsWriter;
         string termsName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene103BlockTreeTermsReader.TERMS_EXTENSION);
         termsOut = state.directory.CreateOutput(termsName, state.context);
-        Lucene.Store.IndexOutput metaOut = null, indexOut = null;
+        IndexOutput metaOut = null, indexOut = null;
         try
         {
             CodecUtil.WriteIndexHeader(termsOut, Lucene103BlockTreeTermsReader.TERMS_CODEC_NAME, version, state.segmentInfo.GetId(), state.segmentSuffix);
@@ -113,7 +113,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
                 continue;
             }
 
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             TermsWriter termsWriter = new TermsWriter(fieldInfos.FieldInfo(field), this);
             while (true)
             {
@@ -242,10 +242,10 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
     private readonly ByteBuffersDataOutput scratchBytes = ByteBuffersDataOutput.NewResettableInstance();
     private class StatsWriter
     {
-        private readonly Lucene.Store.DataOutput @out;
+        private readonly DataOutput @out;
         private readonly bool hasFreqs;
         private int singletonCount;
-        internal StatsWriter(Lucene.Store.DataOutput @out, bool hasFreqs)
+        internal StatsWriter(DataOutput @out, bool hasFreqs)
         {
             this.@out = @out;
             this.hasFreqs = hasFreqs;
@@ -678,7 +678,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
         /// <summary>
         /// Writes one term's worth of postings.
         /// </summary>
-        public virtual void Write(BytesRef text, Lucene.Index.TermsEnum termsEnum, NormsProducer norms)
+        public virtual void Write(BytesRef text, TermsEnum termsEnum, NormsProducer norms)
         {
             BlockTermState state = this.pclass.postingsWriter.WriteTerm(text, termsEnum, docsSeen, norms);
             if (state != null)
@@ -848,7 +848,7 @@ public sealed class Lucene103BlockTreeTermsWriter : FieldsConsumer
         IOUtils.Dispose(metaOut, termsOut, indexOut, postingsWriter);
     }
 
-    private static void WriteBytesRef(Lucene.Store.DataOutput @out, BytesRef bytes)
+    private static void WriteBytesRef(DataOutput @out, BytesRef bytes)
     {
         @out.WriteVInt(bytes.length);
         @out.WriteBytes(bytes.bytes, bytes.offset, bytes.length);

@@ -20,10 +20,10 @@ public abstract class WithNestedTests : IDisposable
         this.Before();
     }
 
-    protected System.IO.TextWriter prevSysErr;
-    protected System.IO.TextWriter prevSysOut;
-    private System.IO.MemoryStream sysout;
-    private System.IO.MemoryStream syserr;
+    protected TextWriter prevSysErr;
+    protected TextWriter prevSysOut;
+    private MemoryStream sysout;
+    private MemoryStream syserr;
     public static readonly TestRule classRules = RuleChain.OuterRule(new AnonymousTestRuleAdapter());
     private sealed class AnonymousTestRuleAdapter : TestRuleAdapter
     {
@@ -101,12 +101,12 @@ public abstract class WithNestedTests : IDisposable
         {
             prevSysOut = JavaSystem.@out;
             prevSysErr = JavaSystem.err;
-            sysout = new System.IO.MemoryStream();
-            StreamWriter newOut = new System.IO.StreamWriter(sysout, Encoding.UTF8);
+            sysout = new MemoryStream();
+            StreamWriter newOut = new StreamWriter(sysout, Encoding.UTF8);
             newOut.AutoFlush = true;
             JavaSystem.SetOut(newOut);
-            syserr = new System.IO.MemoryStream();
-            StreamWriter newErr = new System.IO.StreamWriter(syserr, Encoding.UTF8);
+            syserr = new MemoryStream();
+            StreamWriter newErr = new StreamWriter(syserr, Encoding.UTF8);
             newErr.AutoFlush = true;
             JavaSystem.SetErr(newErr);
         }

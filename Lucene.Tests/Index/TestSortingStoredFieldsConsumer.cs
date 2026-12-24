@@ -18,13 +18,13 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
     /// </summary>
     public virtual void TestFlushWithNoStoredFieldsSkipsPerDocumentSeeks()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+            IndexWriterConfig iwc = new IndexWriterConfig();
             Codec codec = iwc.GetCodec();
-            Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, null, "_0", -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+            SegmentInfo si = new SegmentInfo(dir, Version.LATEST, null, "_0", -1, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
             AtomicInt32 numSeeks = new AtomicInt32();
-            Lucene.Store.Directory trackingDir = new AnonymousFilterDirectory(dir, numSeeks);
+            Directory trackingDir = new AnonymousFilterDirectory(dir, numSeeks);
             SortingStoredFieldsConsumer consumer = new SortingStoredFieldsConsumer(codec, trackingDir, si);
             int numDocs = TestUtil.NextInt(Random(), 1, 100);
             for (int i = 0; i < numDocs; i++)
@@ -37,13 +37,13 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
             si.SetMaxDoc(numDocs);
             SegmentWriteState state = new SegmentWriteState(null, dir, si, new FieldInfos(new FieldInfo[0]), null, IOContext.Flush(new FlushInfo(numDocs, 10)));
             // Identity mapping: doc order is unchanged
-            Lucene.Index.Sorter.DocMap identityMap = new AnonymousDocMap(numDocs);
+            Sorter.DocMap identityMap = new AnonymousDocMap(numDocs);
             consumer.Flush(state, identityMap);
             using (StoredFieldsReader reader = codec.StoredFieldsFormat().FieldsReader(dir, si, state.fieldInfos, IOContext.READONCE))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document document = reader.Document(i);
+                    Document document = reader.Document(i);
                     AssertNotNull(document);
                     AssertTrue(document.GetFields().IsEmpty());
                 }
@@ -73,12 +73,12 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
     {
         private readonly AtomicInt32 numSeeks;
 
-        public AnonymousFilterDirectory(Lucene.Store.Directory @in, AtomicInt32 numSeeks) : base(@in)
+        public AnonymousFilterDirectory(Directory @in, AtomicInt32 numSeeks) : base(@in)
         {
             this.numSeeks = numSeeks;
         }
 
-        public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+        public override IndexInput OpenInput(string name, IOContext context)
         {
             if (name.Contains(Lucene90CompressingStoredFieldsWriter.FIELDS_EXTENSION))
             {
@@ -89,7 +89,7 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousDocMap : Lucene.Index.Sorter.DocMap
+    private sealed class AnonymousDocMap : Sorter.DocMap
     {
         public override int OldToNew(int docID)
         {
@@ -120,19 +120,19 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
     public virtual void TestTempFilesOpenedReadOnce()
     {
         IList<IOContext> tempIndexOpens = new List<IOContext>();
-        using (Lucene.Store.Directory dir = new AnonymousFilterDirectory1(tempIndexOpens))
+        using (Directory dir = new AnonymousFilterDirectory1(tempIndexOpens))
         {
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG)));
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc))
+            IndexWriterConfig iwc = new IndexWriterConfig().SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG)));
+            using (IndexWriter writer = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < 10; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new NumericDocValuesField("sort", 10 - i));
                     doc.Add(new StoredField("stored", i));
                     FieldType withVectors = new FieldType(TextField.TYPE_NOT_STORED);
                     withVectors.SetStoreTermVectors(true);
-                    doc.Add(new Lucene.Documents.Field("vectors", "a b c", withVectors));
+                    doc.Add(new Field("vectors", "a b c", withVectors));
                     writer.AddDocument(doc);
                 }
 

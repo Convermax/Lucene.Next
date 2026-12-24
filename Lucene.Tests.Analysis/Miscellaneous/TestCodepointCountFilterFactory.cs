@@ -6,7 +6,7 @@ public class TestCodepointCountFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestPositionIncrements()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("foo foobar super-duper-trooper");
+        TextReader reader = new StringReader("foo foobar super-duper-trooper");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("CodepointCount", "min", "4", "max", "10").Create(stream);
@@ -32,7 +32,7 @@ public class TestCodepointCountFilterFactory : BaseTokenStreamFactoryTestCase
     {
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
-            System.IO.TextReader reader = new System.IO.StringReader("foo foobar super-duper-trooper");
+            TextReader reader = new StringReader("foo foobar super-duper-trooper");
             TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             ((Tokenizer)(stream)).SetReader(reader);
             TokenFilterFactory("CodepointCount", CodepointCountFilterFactory.MIN_KEY, "5", CodepointCountFilterFactory.MAX_KEY, "4").Create(stream);

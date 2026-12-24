@@ -1,14 +1,16 @@
+using Lucene.Store;
+
 namespace Lucene.Util.Packed;
 
 public sealed class PackedDataOutput
 {
-    internal readonly Lucene.Store.DataOutput @out;
+    internal readonly DataOutput @out;
     internal long current;
     internal int remainingBits;
     /// <summary>
     /// Create a new instance that wraps <code>out</code>.
     /// </summary>
-    public PackedDataOutput(Lucene.Store.DataOutput @out)
+    public PackedDataOutput(DataOutput @out)
     {
         this.@out = @out;
         current = 0;

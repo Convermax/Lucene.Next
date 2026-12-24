@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -9,8 +10,8 @@ public class TestCollectorManager : LuceneTestCase
 {
     public virtual void TestCollection()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.DirectoryReader reader = Reader(dir);
+        Directory dir = NewDirectory();
+        DirectoryReader reader = Reader(dir);
         LeafReaderContext ctx = reader.Leaves()[0];
         // Setup two collectors, one that will only collect even doc ids and one that
         // only collects odd. Create some random doc ids and keep track of the ones that we
@@ -40,12 +41,12 @@ public class TestCollectorManager : LuceneTestCase
         AssertThrows(typeof(ArgumentException), (() => new CompositeCollectorManager(Collections.EmptyList<Predicate<int>>()).NewCollector()));
     }
 
-    private static Lucene.Index.DirectoryReader Reader(Lucene.Store.Directory dir)
+    private static DirectoryReader Reader(Directory dir)
     {
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Lucene.Documents.Document());
+        iw.AddDocument(new Document());
         iw.Commit();
-        Lucene.Index.DirectoryReader reader = iw.GetReader();
+        DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         return reader;
     }

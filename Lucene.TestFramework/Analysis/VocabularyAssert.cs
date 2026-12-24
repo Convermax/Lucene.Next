@@ -9,10 +9,10 @@ public class VocabularyAssert
     /// <summary>
     /// Run a vocabulary test against two data files.
     /// </summary>
-    public static void AssertVocabulary(Analyzer a, System.IO.Stream voc, System.IO.Stream @out)
+    public static void AssertVocabulary(Analyzer a, Stream voc, Stream @out)
     {
-        System.IO.StreamReader vocReader = new System.IO.StreamReader(voc, Encoding.UTF8);
-        System.IO.StreamReader outputReader = new System.IO.StreamReader(@out, Encoding.UTF8);
+        StreamReader vocReader = new StreamReader(voc, Encoding.UTF8);
+        StreamReader outputReader = new StreamReader(@out, Encoding.UTF8);
         string inputWord = null;
         while ((inputWord = vocReader.ReadLine()) != null)
         {
@@ -25,9 +25,9 @@ public class VocabularyAssert
     /// <summary>
     /// Run a vocabulary test against one file: tab separated.
     /// </summary>
-    public static void AssertVocabulary(Analyzer a, System.IO.Stream vocOut)
+    public static void AssertVocabulary(Analyzer a, Stream vocOut)
     {
-        System.IO.StreamReader vocReader = new System.IO.StreamReader(vocOut, Encoding.UTF8);
+        StreamReader vocReader = new StreamReader(vocOut, Encoding.UTF8);
         string inputLine = null;
         while ((inputLine = vocReader.ReadLine()) != null)
         {
@@ -42,16 +42,16 @@ public class VocabularyAssert
     /// <summary>
     /// Run a vocabulary test against two data files inside a zip file
     /// </summary>
-    public static void AssertVocabulary(Analyzer a, System.IO.FileSystemInfo zipFile, string voc, string @out)
+    public static void AssertVocabulary(Analyzer a, FileSystemInfo zipFile, string voc, string @out)
     {
-        System.IO.FileSystemInfo tmp = LuceneTestCase.CreateTempDir();
-        using (System.IO.Stream @in = Files.NewInputStream(zipFile))
+        FileSystemInfo tmp = LuceneTestCase.CreateTempDir();
+        using (Stream @in = Files.NewInputStream(zipFile))
         {
             TestUtil.Unzip(@in, tmp);
         }
 
-        using (System.IO.Stream v = Files.NewInputStream(tmp.Resolve(voc)))
-        using (System.IO.Stream o = Files.NewInputStream(tmp.Resolve(@out)))
+        using (Stream v = Files.NewInputStream(tmp.Resolve(voc)))
+        using (Stream o = Files.NewInputStream(tmp.Resolve(@out)))
         {
             AssertVocabulary(a, v, o);
         }
@@ -60,15 +60,15 @@ public class VocabularyAssert
     /// <summary>
     /// Run a vocabulary test against a tab-separated data file inside a zip file
     /// </summary>
-    public static void AssertVocabulary(Analyzer a, System.IO.FileSystemInfo zipFile, string vocOut)
+    public static void AssertVocabulary(Analyzer a, FileSystemInfo zipFile, string vocOut)
     {
-        System.IO.FileSystemInfo tmp = LuceneTestCase.CreateTempDir();
-        using (System.IO.Stream @in = Files.NewInputStream(zipFile))
+        FileSystemInfo tmp = LuceneTestCase.CreateTempDir();
+        using (Stream @in = Files.NewInputStream(zipFile))
         {
             TestUtil.Unzip(@in, tmp);
         }
 
-        using (System.IO.Stream @in = Files.NewInputStream(tmp.Resolve(vocOut)))
+        using (Stream @in = Files.NewInputStream(tmp.Resolve(vocOut)))
         {
             AssertVocabulary(a, @in);
         }

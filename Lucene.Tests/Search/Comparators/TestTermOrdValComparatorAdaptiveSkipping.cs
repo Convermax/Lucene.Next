@@ -23,7 +23,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
     {
         BytesRef a = new BytesRef("a");
         BytesRef z = new BytesRef("z");
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             BuildIndex(dir, ((i) => (i & 1) == 0 ? a : z));
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -42,7 +42,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
     {
         BytesRef a = new BytesRef("a");
         BytesRef z = new BytesRef("z");
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             BuildIndex(dir, ((i) => i < NUM_DOCS / 2 ? a : z));
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -68,7 +68,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
             values[i] = new BytesRef(((char)('a' + i)).ToString());
         }
 
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             BuildIndex(dir, ((_) => values[Random().NextInt(values.Length)]));
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -86,7 +86,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
     {
         BytesRef a = new BytesRef("a");
         BytesRef z = new BytesRef("z");
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             BuildIndex(dir, ((i) => (i & 1) == 0 ? a : z));
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -127,7 +127,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
     {
         BytesRef a = new BytesRef("a");
         BytesRef z = new BytesRef("z");
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             BuildIndex(dir, ((i) => i < NUM_DOCS / 2 ? a : z));
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -159,21 +159,21 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         }
     }
 
-    private void BuildIndex(Lucene.Store.Directory dir, IntFunction<BytesRef> valueSupplier)
+    private void BuildIndex(Directory dir, IntFunction<BytesRef> valueSupplier)
     {
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
+        IndexWriterConfig config = NewIndexWriterConfig();
         // Use a LogMergePolicy to ensure segments are merged in order, preserving the document
         // layout. Random merge policies like MockRandomMergePolicy can reorder segments during
         // forceMerge, which would interleave clustered values and break test assertions.
         config.SetMergePolicy(NewLogMergePolicy());
         // A random tiny maxBufferedDocs creates tens of thousands of segments to merge
-        config.SetMaxBufferedDocs(Lucene.Index.IndexWriterConfig.DISABLE_AUTO_FLUSH);
+        config.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         config.SetRAMBufferSizeMB(256);
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config))
+        using (IndexWriter writer = new IndexWriter(dir, config))
         {
             for (int i = 0; i < NUM_DOCS; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new StringField(QUERY_FIELD, QUERY_VALUE, Field.Store.NO));
                 BytesRef value = valueSupplier(i);
                 doc.Add(new SortedDocValuesField(SORT_FIELD_NO_SKIP, value));

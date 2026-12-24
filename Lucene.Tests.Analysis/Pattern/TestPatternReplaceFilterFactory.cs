@@ -6,7 +6,7 @@ public class TestPatternReplaceFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestReplaceAll()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("aabfooaabfooabfoob ab caaaaaaaaab");
+        TextReader reader = new StringReader("aabfooaabfooabfoob ab caaaaaaaaab");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("PatternReplace", "pattern", "a*b", "replacement", "-").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "-foo-foo-foo-", "-", "c-" });

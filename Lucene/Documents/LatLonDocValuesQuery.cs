@@ -138,12 +138,12 @@ internal class LatLonDocValuesQuery : Query
             return DocValues.IsCacheable(ctx, this.pclass.field);
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly float boost;
         private readonly LatLonDocValuesQuery pclass;
         private readonly GeoEncodingUtils.Component2DPredicate component2DPredicate;
         private readonly ScoreMode scoreMode;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, LatLonDocValuesQuery pclass, GeoEncodingUtils.Component2DPredicate component2DPredicate, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Query query, float boost, LatLonDocValuesQuery pclass, GeoEncodingUtils.Component2DPredicate component2DPredicate, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

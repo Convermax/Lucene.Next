@@ -10,6 +10,7 @@ using Lucene.Tests.Codecs.MockRandom;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search.Similarities;
 using Lucene.Util;
+using Xunit.Sdk;
 using static Lucene.Tests.Util.LuceneTestCase;
 using static Lucene.Tests.Util.LuceneTestCaseParent;
 
@@ -49,7 +50,7 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
 
     internal class ThreadNameFixingPrintStreamInfoStream : PrintStreamInfoStream
     {
-        public ThreadNameFixingPrintStreamInfoStream(System.IO.TextWriter @out) : base(@out)
+        public ThreadNameFixingPrintStreamInfoStream(TextWriter @out) : base(@out)
         {
         }
 
@@ -204,7 +205,7 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         {
             CheckCodecRestrictions(codec);
         }
-        catch (Exception e) when (e is AssumptionViolatedException || e is Xunit.Sdk.SkipException)
+        catch (Exception e) when (e is AssumptionViolatedException || e is SkipException)
         {
             JavaSystem.err.Println("NOTE: " + e.GetMessage() + " Suppressed codecs: " + Arrays.ToString(avoidCodecs.ToArray()));
             throw;

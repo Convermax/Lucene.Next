@@ -1,18 +1,18 @@
 namespace Lucene.Tests.MockFile;
 
-public abstract class FilterOutputStream2 : System.IO.Stream, IDisposable
+public abstract class FilterOutputStream2 : Stream, IDisposable
 {
     /// <summary>
     /// The underlying {@code OutputStream} instance.
     /// </summary>
-    protected readonly System.IO.Stream @delegate;
+    protected readonly Stream @delegate;
     /// <summary>
     /// Construct a {@code FilterOutputStream2} based on the specified base stream.
     ///
     /// <p>Note that base stream is closed if this stream is closed.
     /// </summary>
     /// <param name = "delegate">specified base stream.</param>
-    public FilterOutputStream2(System.IO.Stream @delegate)
+    public FilterOutputStream2(Stream @delegate)
     {
         this.@delegate = Objects.RequireNonNull(@delegate);
     }
@@ -63,7 +63,7 @@ public abstract class FilterOutputStream2 : System.IO.Stream, IDisposable
 
     public override int Read(byte[] buffer, int offset, int count) => throw new NotSupportedException();
 
-    public override long Seek(long offset, System.IO.SeekOrigin origin) => @delegate.Seek(offset, origin);
+    public override long Seek(long offset, SeekOrigin origin) => @delegate.Seek(offset, origin);
 
     public override void SetLength(long value) => @delegate.SetLength(value);
 }

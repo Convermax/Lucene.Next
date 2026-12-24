@@ -30,7 +30,7 @@ public sealed class ShapeField
     /// lucene.geo.Tessellator} these triangles are encoded and inserted as separate indexed
     /// POINT fields
     /// </summary>
-    public class Triangle : Lucene.Documents.Field
+    public class Triangle : Field
     {
         /// <summary>
         /// constructor for points and lines
@@ -463,7 +463,7 @@ public sealed class ShapeField
         /// <summary>
         /// triangle type
         /// </summary>
-        public Lucene.Documents.ShapeField.DecodedTriangle.TYPE type;
+        public ShapeField.DecodedTriangle.TYPE type;
         /// <summary>
         /// default xtor
         /// </summary>

@@ -13,7 +13,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
         int iters = AtLeast(100);
         for (int i = 0; i < iters; i++)
         {
-            Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
+            Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
             try
             {
                 // Must pass a limit because the random automaton
@@ -31,7 +31,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestInvalidLimitNegative()
     {
-        Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
+        Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new LimitedFiniteStringsIterator(a, -7);
@@ -40,7 +40,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestInvalidLimitNull()
     {
-        Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
+        Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             new LimitedFiniteStringsIterator(a, 0);
@@ -49,7 +49,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestSingleton()
     {
-        Lucene.Util.Automaton.Automaton a = Automata.MakeString("foobar");
+        Automaton a = Automata.MakeString("foobar");
         IList<IntsRef> actual = GetFiniteStrings(new LimitedFiniteStringsIterator(a, 1));
         AssertEquals(1, actual.Count);
         IntsRefBuilder scratch = new IntsRefBuilder();
@@ -59,7 +59,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestLimit()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Union(ListUtils.Of(Automata.MakeString("foo"), Automata.MakeString("bar")));
+        Automaton a = Operations.Union(ListUtils.Of(Automata.MakeString("foo"), Automata.MakeString("bar")));
         // Test without limit
         FiniteStringsIterator withoutLimit = new LimitedFiniteStringsIterator(a, -1);
         AssertEquals(2, GetFiniteStrings(withoutLimit).Count);
@@ -70,7 +70,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestSize()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Union(ListUtils.Of(Automata.MakeString("foo"), Automata.MakeString("bar")));
+        Automaton a = Operations.Union(ListUtils.Of(Automata.MakeString("foo"), Automata.MakeString("bar")));
         LimitedFiniteStringsIterator iterator = new LimitedFiniteStringsIterator(a, -1);
         IList<IntsRef> actual = GetFiniteStrings(iterator);
         AssertEquals(2, actual.Count);

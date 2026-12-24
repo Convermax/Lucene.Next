@@ -6,7 +6,7 @@ namespace Lucene.Tests.Index;
 public class PerThreadPKLookup
 {
     private readonly string idFieldName;
-    protected readonly Lucene.Index.TermsEnum[] termsEnums;
+    protected readonly TermsEnum[] termsEnums;
     protected readonly PostingsEnum[] postingsEnums;
     protected readonly Bits[] liveDocs;
     protected readonly int[] docBases;
@@ -17,13 +17,13 @@ public class PerThreadPKLookup
     {
     }
 
-    private PerThreadPKLookup(IndexReader reader, string idFieldName, IDictionary<IndexReader.CacheKey, int> prevEnumIndexes, Lucene.Index.TermsEnum[] reusableTermsEnums, PostingsEnum[] reusablePostingsEnums)
+    private PerThreadPKLookup(IndexReader reader, string idFieldName, IDictionary<IndexReader.CacheKey, int> prevEnumIndexes, TermsEnum[] reusableTermsEnums, PostingsEnum[] reusablePostingsEnums)
     {
         this.idFieldName = idFieldName;
         IList<LeafReaderContext> leaves = new List<LeafReaderContext>(reader.Leaves());
         // Larger segments are more likely to have the id, so we sort largest to smallest by numDocs:
         leaves.Sort(WrapperUtils.Create<LeafReaderContext>((c1, c2) => c2.Reader().NumDocs() - c1.Reader().NumDocs()));
-        termsEnums = new Lucene.Index.TermsEnum[leaves.Count];
+        termsEnums = new TermsEnum[leaves.Count];
         postingsEnums = new PostingsEnum[leaves.Count];
         liveDocs = new Bits[leaves.Count];
         docBases = new int[leaves.Count];
@@ -34,7 +34,7 @@ public class PerThreadPKLookup
         {
             LeafReaderContext context = leaves[i];
             LeafReader leafReader = context.Reader();
-            Lucene.Index.IndexReader.CacheHelper cacheHelper = leafReader.GetCoreCacheHelper();
+            IndexReader.CacheHelper cacheHelper = leafReader.GetCoreCacheHelper();
             IndexReader.CacheKey cacheKey = cacheHelper == null ? null : cacheHelper.GetKey();
             if (cacheKey != null && prevEnumIndexes.ContainsKey(cacheKey))
             {

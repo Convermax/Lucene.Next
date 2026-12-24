@@ -106,7 +106,7 @@ internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
         return @in.LookupTerm(key);
     }
 
-    public override Lucene.Index.TermsEnum TermsEnum()
+    public override TermsEnum TermsEnum()
     {
         return @in.TermsEnum();
     }

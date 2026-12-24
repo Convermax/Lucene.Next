@@ -9,7 +9,7 @@ public class TestCJKWidthCharFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestFullWidthASCII()
     {
-        CharFilter reader = new CJKWidthCharFilter(new System.IO.StringReader("Ｔｅｓｔ １２３４"));
+        CharFilter reader = new CJKWidthCharFilter(new StringReader("Ｔｅｓｔ １２３４"));
         TokenStream ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "Test", "1234" }, new int[] { 0, 5 }, new int[] { 4, 9 }, 9);
     }
@@ -21,16 +21,16 @@ public class TestCJKWidthCharFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestHalfWidthKana()
     {
-        CharFilter reader = new CJKWidthCharFilter(new System.IO.StringReader("ｶﾀｶﾅ"));
+        CharFilter reader = new CJKWidthCharFilter(new StringReader("ｶﾀｶﾅ"));
         TokenStream ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "カタカナ" }, new int[] { 0 }, new int[] { 4 }, 4);
-        reader = new CJKWidthCharFilter(new System.IO.StringReader("ｳﾞｨｯﾂ"));
+        reader = new CJKWidthCharFilter(new StringReader("ｳﾞｨｯﾂ"));
         ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "ヴィッツ" }, new int[] { 0 }, new int[] { 5 }, 5);
-        reader = new CJKWidthCharFilter(new System.IO.StringReader("ﾊﾟﾅｿﾆｯｸ"));
+        reader = new CJKWidthCharFilter(new StringReader("ﾊﾟﾅｿﾆｯｸ"));
         ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "パナソニック" }, new int[] { 0 }, new int[] { 7 }, 7);
-        reader = new CJKWidthCharFilter(new System.IO.StringReader("ｳﾞｨｯﾂ ﾊﾟﾅｿﾆｯｸ"));
+        reader = new CJKWidthCharFilter(new StringReader("ｳﾞｨｯﾂ ﾊﾟﾅｿﾆｯｸ"));
         ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "ヴィッツ", "パナソニック" }, new int[] { 0, 6 }, new int[] { 5, 13 }, 13);
     }
@@ -40,33 +40,33 @@ public class TestCJKWidthCharFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestOrphanVoiceMark()
     {
-        CharFilter reader = new CJKWidthCharFilter(new System.IO.StringReader("ｱﾞｨｯﾂ"));
+        CharFilter reader = new CJKWidthCharFilter(new StringReader("ｱﾞｨｯﾂ"));
         TokenStream ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "ア゙ィッツ" }, new int[] { 0 }, new int[] { 5 }, 5);
-        reader = new CJKWidthCharFilter(new System.IO.StringReader("ﾞｨｯﾂ"));
+        reader = new CJKWidthCharFilter(new StringReader("ﾞｨｯﾂ"));
         ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "゙ィッツ" }, new int[] { 0 }, new int[] { 4 }, 4);
-        reader = new CJKWidthCharFilter(new System.IO.StringReader("ｱﾟﾅｿﾆｯｸ"));
+        reader = new CJKWidthCharFilter(new StringReader("ｱﾟﾅｿﾆｯｸ"));
         ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "ア゚ナソニック" }, new int[] { 0 }, new int[] { 7 }, 7);
-        reader = new CJKWidthCharFilter(new System.IO.StringReader("ﾟﾅｿﾆｯｸ"));
+        reader = new CJKWidthCharFilter(new StringReader("ﾟﾅｿﾆｯｸ"));
         ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "゚ナソニック" }, new int[] { 0 }, new int[] { 6 }, 6);
     }
 
     public virtual void TestComplexInput()
     {
-        CharFilter reader = new CJKWidthCharFilter(new System.IO.StringReader("Ｔｅst １２34"));
+        CharFilter reader = new CJKWidthCharFilter(new StringReader("Ｔｅst １２34"));
         TokenStream ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "Test", "1234" }, new int[] { 0, 5 }, new int[] { 4, 9 }, 9);
-        reader = new CJKWidthCharFilter(new System.IO.StringReader("ｶﾀカナ ｳﾞｨッツ ﾊﾟﾅｿニック"));
+        reader = new CJKWidthCharFilter(new StringReader("ｶﾀカナ ｳﾞｨッツ ﾊﾟﾅｿニック"));
         ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "カタカナ", "ヴィッツ", "パナソニック" }, new int[] { 0, 5, 11 }, new int[] { 4, 10, 18 }, 18);
     }
 
     public virtual void TestEmptyInput()
     {
-        CharFilter reader = new CJKWidthCharFilter(new System.IO.StringReader(""));
+        CharFilter reader = new CJKWidthCharFilter(new StringReader(""));
         TokenStream ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { });
     }
@@ -87,7 +87,7 @@ public class TestCJKWidthCharFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new CJKWidthCharFilter(reader);
         }

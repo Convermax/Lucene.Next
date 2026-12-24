@@ -442,7 +442,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         public bool Get()
         {
             this.pclass.currentFrame.LoadBlock();
-            Lucene.Index.TermsEnum.SeekStatus result = this.pclass.currentFrame.ScanToTerm(target, true);
+            TermsEnum.SeekStatus result = this.pclass.currentFrame.ScanToTerm(target, true);
             if (result == SeekStatus.FOUND)
             {
                 // if (DEBUG) {
@@ -483,7 +483,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         return termExistsSupplier != null && termExistsSupplier.Get();
     }
 
-    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef target)
+    public override TermsEnum.SeekStatus SeekCeil(BytesRef target)
     {
         term.Grow(1 + target.length);
         if (Asserts.Enabled && !(ClearEOF()))
@@ -608,7 +608,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
                 currentFrame.ScanToFloorFrame(target);
                 currentFrame.LoadBlock();
                 // if (DEBUG) System.out.println("  now scanToTerm");
-                Lucene.Index.TermsEnum.SeekStatus seekresult = currentFrame.ScanToTerm(target, false);
+                TermsEnum.SeekStatus seekresult = currentFrame.ScanToTerm(target, false);
                 if (seekresult == SeekStatus.END)
                 {
                     term.CopyBytes(target);
@@ -661,7 +661,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         validIndexPrefix = currentFrame.prefixLength;
         currentFrame.ScanToFloorFrame(target);
         currentFrame.LoadBlock();
-        Lucene.Index.TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, false);
+        TermsEnum.SeekStatus result = currentFrame.ScanToTerm(target, false);
         if (result == SeekStatus.END)
         {
             term.CopyBytes(target);
@@ -687,7 +687,7 @@ internal sealed class SegmentTermsEnum : BaseTermsEnum
         }
     }
 
-    private void PrintSeekState(System.IO.Stream @out)
+    private void PrintSeekState(Stream @out)
     {
         if (currentFrame == staticFrame)
         {

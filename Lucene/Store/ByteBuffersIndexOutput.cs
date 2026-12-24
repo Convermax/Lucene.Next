@@ -1,6 +1,6 @@
 namespace Lucene.Store;
 
-public sealed class ByteBuffersIndexOutput : Lucene.Store.IndexOutput
+public sealed class ByteBuffersIndexOutput : IndexOutput
 {
     private readonly Action<ByteBuffersDataOutput> onClose;
     private readonly Checksum checksum;
@@ -41,7 +41,7 @@ public sealed class ByteBuffersIndexOutput : Lucene.Store.IndexOutput
         EnsureOpen();
         if (checksum == null)
         {
-            throw new System.IO.IOException("This index output has no checksum computing ability: " + ToString());
+            throw new IOException("This index output has no checksum computing ability: " + ToString());
         }
 
         // Compute checksum on the current content of the delegate.
@@ -108,7 +108,7 @@ public sealed class ByteBuffersIndexOutput : Lucene.Store.IndexOutput
         @delegate.WriteString(s);
     }
 
-    public override void CopyBytes(Lucene.Store.DataInput input, long numBytes)
+    public override void CopyBytes(DataInput input, long numBytes)
     {
         EnsureOpen();
         @delegate.CopyBytes(input, numBytes);

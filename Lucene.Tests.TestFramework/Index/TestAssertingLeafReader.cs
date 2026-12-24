@@ -9,12 +9,12 @@ public class TestAssertingLeafReader : LuceneTestCase
 {
     public virtual void TestAssertBits()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         // Not deleted:
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         // Does get deleted:
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("id", "0", Field.Store.NO));
         w.AddDocument(doc);
         w.Commit();
@@ -24,7 +24,7 @@ public class TestAssertingLeafReader : LuceneTestCase
         AssertEquals(1, r.Leaves().Count);
         AssertEquals(2, r.MaxDoc());
         AssertEquals(1, r.NumDocs());
-        r = new AssertingDirectoryReader((Lucene.Index.DirectoryReader)(r));
+        r = new AssertingDirectoryReader((DirectoryReader)(r));
         IndexReader r2 = r;
         ThreadWrapper thread = new AnonymousThreadWrapper(r2);
         thread.Start();

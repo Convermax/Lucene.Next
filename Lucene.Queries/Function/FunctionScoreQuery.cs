@@ -240,10 +240,10 @@ public sealed class FunctionScoreQuery : Query
                 return Math.Max(valueMaxScore, 0F) * pclass.boost;
             }
 
-            private readonly Lucene.Search.Scorer @in;
+            private readonly Scorer @in;
             private readonly FunctionScoreWeight pclass;
             private readonly DoubleValues scores;
-            public AnonymousFilterScorer(Lucene.Search.Scorer @in, FunctionScoreWeight pclass, DoubleValues scores) : base(@in)
+            public AnonymousFilterScorer(Scorer @in, FunctionScoreWeight pclass, DoubleValues scores) : base(@in)
             {
                 this.@in = @in;
                 this.pclass = pclass;

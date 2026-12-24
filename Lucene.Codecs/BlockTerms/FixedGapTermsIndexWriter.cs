@@ -7,7 +7,7 @@ namespace Lucene.Codecs.BlockTerms;
 
 public class FixedGapTermsIndexWriter : TermsIndexWriterBase
 {
-    protected Lucene.Store.IndexOutput @out;
+    protected IndexOutput @out;
     /// <summary>
     /// Extension of terms index file
     /// </summary>
@@ -95,7 +95,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
             {
                 termOffsets.Add(0L);
             }
-            catch (System.IO.IOException bogus)
+            catch (IOException bogus)
             {
                 throw new Exception(nameof(IOException), bogus);
             }
@@ -178,7 +178,7 @@ public class FixedGapTermsIndexWriter : TermsIndexWriterBase
         {
             try
             {
-                using (Lucene.Store.IndexOutput _ = @out)
+                using (IndexOutput _ = @out)
                 {
                     long dirStart = @out.GetFilePointer();
                     int fieldCount = fields.Count;

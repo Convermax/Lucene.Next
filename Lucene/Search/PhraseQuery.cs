@@ -456,7 +456,7 @@ public class PhraseQuery : Query
     /// implementations.
     /// </summary>
     /// <param name = "termsEnum">The term is the term at which this TermsEnum is positioned.</param>
-    public static float TermPositionsCost(Lucene.Index.TermsEnum termsEnum)
+    public static float TermPositionsCost(TermsEnum termsEnum)
     {
         int docFreq = termsEnum.DocFreq();
         if (Asserts.Enabled && !(docFreq > 0))
@@ -514,7 +514,7 @@ public class PhraseQuery : Query
             }
         }
 
-        protected override PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Lucene.Search.Similarities.Similarity.SimScorer scorer, bool exposeOffsets)
+        protected override PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Similarity.SimScorer scorer, bool exposeOffsets)
         {
             if (Asserts.Enabled && !(this.pclass.terms.Length > 0))
                 throw new InvalidOperationException("terms.length>0");
@@ -532,7 +532,7 @@ public class PhraseQuery : Query
             }
 
             // Reuse single TermsEnum below:
-            Lucene.Index.TermsEnum te = fieldTerms.GetEnumerator();
+            TermsEnum te = fieldTerms.GetEnumerator();
             float totalMatchCost = 0;
             for (int i = 0; i < this.pclass.terms.Length; i++)
             {
@@ -576,13 +576,13 @@ public class PhraseQuery : Query
             }
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly string field;
-        private readonly Lucene.Search.IndexSearcher searcher;
-        private readonly Lucene.Search.ScoreMode scoreMode;
+        private readonly IndexSearcher searcher;
+        private readonly ScoreMode scoreMode;
         private readonly PhraseQuery pclass;
         private readonly float boost;
-        public AnonymousPhraseWeight(Lucene.Search.Query query, string field, Lucene.Search.IndexSearcher searcher, Lucene.Search.ScoreMode scoreMode, PhraseQuery pclass, float boost) : base(query, field, searcher, scoreMode)
+        public AnonymousPhraseWeight(Query query, string field, IndexSearcher searcher, ScoreMode scoreMode, PhraseQuery pclass, float boost) : base(query, field, searcher, scoreMode)
         {
             this.field = field;
             this.searcher = searcher;

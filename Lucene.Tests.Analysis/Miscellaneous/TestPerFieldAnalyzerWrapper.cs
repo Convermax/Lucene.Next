@@ -89,11 +89,11 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
             return new TokenStreamComponents(components.GetSource(), filter);
         }
 
-        private readonly Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy;
+        private readonly Analyzer.ReuseStrategy reuseStrategy;
         private readonly PerFieldAnalyzerWrapper wrapper1;
         private readonly Analyzer specialAnalyzer;
         private readonly string text;
-        public AnonymousAnalyzerWrapper(Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy, PerFieldAnalyzerWrapper wrapper1, Analyzer specialAnalyzer, string text) : base(reuseStrategy)
+        public AnonymousAnalyzerWrapper(Analyzer.ReuseStrategy reuseStrategy, PerFieldAnalyzerWrapper wrapper1, Analyzer specialAnalyzer, string text) : base(reuseStrategy)
         {
             this.wrapper1 = wrapper1;
             this.specialAnalyzer = specialAnalyzer;
@@ -120,7 +120,7 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
             return new TokenStreamComponents(new MockTokenizer());
         }
 
-        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new MockCharFilter(reader, 7);
         }

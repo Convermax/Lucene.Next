@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Text;
 
 namespace Lucene.Search;
@@ -78,7 +79,7 @@ public abstract class IndriQuery : Query, IEnumerable<BooleanClause>
         return this.clauses;
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

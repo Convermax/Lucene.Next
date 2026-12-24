@@ -1,3 +1,4 @@
+using Xunit.Sdk;
 using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -14,7 +15,7 @@ namespace Lucene.Search;
 
 public class TestTermScorer : LuceneTestCase
 {
-    protected Lucene.Store.Directory directory;
+    protected Directory directory;
     private static readonly string FIELD = "field";
     protected string[] values = new string[]
     {
@@ -34,7 +35,7 @@ public class TestTermScorer : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetSimilarity(new ClassicSimilarity()));
         for (int i = 0; i < values.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField(FIELD, values[i], Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -160,7 +161,7 @@ public class TestTermScorer : LuceneTestCase
         Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.COMPLETE, 1);
         if (TEST_ASSERTS_ENABLED)
         {
-            ExpectThrows(typeof(Xunit.Sdk.XunitException), (() =>
+            ExpectThrows(typeof(XunitException), (() =>
             {
                 weight.Scorer(forbiddenNorms.GetContext()).GetEnumerator().NextDoc();
             }));
@@ -197,12 +198,12 @@ public class TestTermScorer : LuceneTestCase
 
     public virtual void TestRandomTopDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         int numDocs = TEST_NIGHTLY ? AtLeast(128 * 8 * 8 * 3) : AtLeast(500); // at night, make sure some terms have skip data
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             int numValues = Random().NextInt(1 << Random().NextInt(5));
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)

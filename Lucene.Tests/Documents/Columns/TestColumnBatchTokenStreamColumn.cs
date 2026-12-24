@@ -42,7 +42,7 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
             return all;
         }
 
-        Lucene.Index.TermsEnum te = terms.GetEnumerator();
+        TermsEnum te = terms.GetEnumerator();
         if (te.SeekExact(new BytesRef(term)) == false)
         {
             return all;
@@ -64,8 +64,8 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
 
     public virtual void TestTokenStreamInversion()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         int[] docIds = new[]
         {
             0,
@@ -77,7 +77,7 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
             Canned("lazy", "brown", "dog")
         };
         w.AddBatch(SimpleBatch(2, new ArrayTokenStreamColumn("body", InvertedType(), docIds, streams)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(2, s.Count(new TermQuery(new Term("body", "brown"))));
         AssertEquals(1, s.Count(new TermQuery(new Term("body", "quick"))));
@@ -113,26 +113,26 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
                 "dog"
             }
         };
-        Lucene.Store.Directory batchDir = NewDirectory();
-        Lucene.Index.IndexWriter bw = new Lucene.Index.IndexWriter(batchDir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory batchDir = NewDirectory();
+        IndexWriter bw = new IndexWriter(batchDir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         TokenStream[] streams = new[]
         {
             Canned(docs[0]),
             Canned(docs[1])
         };
         bw.AddBatch(SimpleBatch(2, new ArrayTokenStreamColumn("body", InvertedType(), new int[] { 0, 1 }, streams)));
-        Lucene.Index.DirectoryReader br = DirectoryReader.Open(bw);
+        DirectoryReader br = DirectoryReader.Open(bw);
         LeafReader batchLeaf = GetOnlyLeafReader(br);
-        Lucene.Store.Directory docDir = NewDirectory();
-        Lucene.Index.IndexWriter dw = new Lucene.Index.IndexWriter(docDir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory docDir = NewDirectory();
+        IndexWriter dw = new IndexWriter(docDir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         foreach (string[] doc in docs)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
-            d.Add(new Lucene.Documents.Field("body", Canned(doc), InvertedType()));
+            Document d = new Document();
+            d.Add(new Field("body", Canned(doc), InvertedType()));
             dw.AddDocument(d);
         }
 
-        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(dw);
+        DirectoryReader dr = DirectoryReader.Open(dw);
         LeafReader docLeaf = GetOnlyLeafReader(dr);
         foreach (string term in new string[]
         {
@@ -160,8 +160,8 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
 
     public virtual void TestMultiValuedAccumulatesFreq()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         // Doc 0 has two values (repeated batch doc-id), doc 1 has one value.
         int[] docIds = new[]
         {
@@ -176,10 +176,10 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
             Canned("red", "cat")
         };
         w.AddBatch(SimpleBatch(2, new ArrayTokenStreamColumn("body", InvertedType(), docIds, streams)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // "brown" appears once in each of doc 0's two values → freq 2 in doc 0.
-        Lucene.Index.TermsEnum te = leaf.Terms("body").GetEnumerator();
+        TermsEnum te = leaf.Terms("body").GetEnumerator();
         AssertTrue(te.SeekExact(new BytesRef("brown")));
         PostingsEnum pe = te.Postings(null, PostingsEnum.FREQS);
         AssertEquals(0, pe.NextDoc());
@@ -195,15 +195,15 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
 
     public virtual void TestMixedBatchKeepsOtherColumnsColumnar()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         TokenStream[] streams = new[]
         {
             Canned("hello", "world"),
             Canned("goodbye", "world")
         };
         w.AddBatch(SimpleBatch(2, new ArrayTokenStreamColumn("body", InvertedType(), new int[] { 0, 1 }, streams), new ArrayLongColumn("num", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 10, 20 })));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(2, s.Count(new TermQuery(new Term("body", "world"))));
@@ -266,8 +266,8 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
 
     private void AssertAddBatchRejected(FieldType type)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayTokenStreamColumn("body", type, new int[] { 0 }, new TokenStream[] { Canned("x") })))));
         w.Dispose();
         dir.Dispose();

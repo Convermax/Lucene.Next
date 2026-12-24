@@ -24,7 +24,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
     private volatile bool pendingChangesInCurrentFullFlush;
     internal readonly DocumentsWriterPerThreadPool perThreadPool;
     internal readonly DocumentsWriterFlushControl flushControl;
-    internal DocumentsWriter(FlushNotifications flushNotifications, int indexCreatedVersionMajor, AtomicInt64 pendingNumDocs, bool enableTestPoints, Func<string> segmentNameSupplier, LiveIndexWriterConfig config, Lucene.Store.Directory directoryOrig, Lucene.Store.Directory directory, FieldInfos.FieldNumbers globalFieldNumberMap)
+    internal DocumentsWriter(FlushNotifications flushNotifications, int indexCreatedVersionMajor, AtomicInt64 pendingNumDocs, bool enableTestPoints, Func<string> segmentNameSupplier, LiveIndexWriterConfig config, Directory directoryOrig, Directory directory, FieldInfos.FieldNumbers globalFieldNumberMap)
     {
         this.config = config;
         this.infoStream = config.GetInfoStream();
@@ -537,7 +537,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                     try
                     {
                         // flush concurrently without locking
-                        Lucene.Index.DocumentsWriterPerThread.FlushedSegment newSegment = flushingDWPT.Flush(flushNotifications);
+                        DocumentsWriterPerThread.FlushedSegment newSegment = flushingDWPT.Flush(flushNotifications);
                         ticketQueue.AddSegment(ticket, newSegment);
                         dwptSuccess = true;
                     }
@@ -630,7 +630,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         /// <summary>
         /// Called when a segment failed to flush.
         /// </summary>
-        void FlushFailed(Lucene.Index.SegmentInfo info);
+        void FlushFailed(SegmentInfo info);
         /// <summary>
         /// Called after one or more segments were flushed to disk.
         /// </summary>

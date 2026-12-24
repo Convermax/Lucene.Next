@@ -18,8 +18,8 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
     protected readonly AtomicInt32 delCount = new AtomicInt32();
     protected readonly AtomicInt32 packCount = new AtomicInt32();
     protected AtomicInt64 maxAdvancedSegmentCounter = new AtomicInt64(0);
-    protected Lucene.Store.Directory dir;
-    protected Lucene.Index.IndexWriter writer;
+    protected Directory dir;
+    protected IndexWriter writer;
     private class SubDocs
     {
         public readonly string packID;
@@ -41,7 +41,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 
     // Called once to run searching
     protected abstract void DoSearching(ExecutorService es, int maxIterations);
-    protected virtual Lucene.Store.Directory GetDirectory(Lucene.Store.Directory @in)
+    protected virtual Directory GetDirectory(Directory @in)
     {
         return @in;
     }
@@ -123,7 +123,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         }
                     }
 
-                    Lucene.Documents.Document doc = docs.NextDoc();
+                    Document doc = docs.NextDoc();
                     if (doc == null)
                     {
                         break;
@@ -178,10 +178,10 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                                 packID = this.pclass.packCount.GetAndIncrement() + "";
                             }
 
-                            Lucene.Documents.Field packIDField = NewStringField("packID", packID, Field.Store.YES);
+                            Field packIDField = NewStringField("packID", packID, Field.Store.YES);
                             IList<string> docIDs = new List<string>();
                             SubDocs subDocs = new SubDocs(packID, docIDs);
-                            List<Lucene.Documents.Document> docsList = new List<Lucene.Documents.Document>();
+                            List<Document> docsList = new List<Document>();
                             allSubDocs.Add(subDocs);
                             doc.Add(packIDField);
                             docsList.Add(TestUtil.CloneDocument(doc));
@@ -430,7 +430,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                                 continue;
                             }
 
-                            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+                            TermsEnum termsEnum = terms.GetEnumerator();
                             int seenTermCount = 0;
                             int shift;
                             int trigger;
@@ -520,7 +520,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         long t0 = JavaSystem.NanoTime();
         Random random = new Random(Random().NextInt());
         LineFileDocs docs = new LineFileDocs(random);
-        System.IO.FileSystemInfo tempDir = CreateTempDir(testName);
+        FileSystemInfo tempDir = CreateTempDir(testName);
         // some subclasses rely on this being MDW
         dir = GetDirectory(NewMockFSDirectory(tempDir));
         if (dir is BaseDirectoryWrapper)
@@ -530,7 +530,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer).SetCommitOnClose(false);
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer).SetCommitOnClose(false);
         conf.SetInfoStream(new FailOnNonBulkMergesInfoStream());
         if (conf.GetMergePolicy() is MockRandomMergePolicy)
         {
@@ -556,7 +556,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             {
                 if (liveDocs == null || liveDocs[docID])
                 {
-                    Lucene.Documents.Document doc = storedFields.Document(docID);
+                    Document doc = storedFields.Document(docID);
                     sum += doc.GetFields().Count;
                 }
             }
@@ -573,7 +573,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             conf.SetInfoStream(new AnonymousPrintStreamInfoStream(JavaSystem.@out));
         }
 
-        writer = new Lucene.Index.IndexWriter(dir, conf);
+        writer = new IndexWriter(dir, conf);
         TestUtil.ReduceOpenFiles(writer);
         ExecutorService es = Random().NextBoolean() ? null : Executors.NewCachedThreadPool(new NamedThreadFactory(testName));
         DoAfterWriter(es);
@@ -667,7 +667,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         }
 
                         lastDocID = docID;
-                        Lucene.Documents.Document doc = storedFields.Document(docID);
+                        Document doc = storedFields.Document(docID);
                         AssertEquals(subDocs.packID, doc["packID"]);
                     }
 

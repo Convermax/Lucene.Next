@@ -2,7 +2,7 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
-public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
+public abstract class FilteredTermsEnum : TermsEnum
 {
     private BytesRef initialSeekTerm;
     private bool doSeek;
@@ -13,7 +13,7 @@ public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
     /// <summary>
     /// The delegate {@link TermsEnum}.
     /// </summary>
-    protected readonly Lucene.Index.TermsEnum tenum;
+    protected readonly TermsEnum tenum;
     /// <summary>
     /// Return value, if term should be accepted or the iteration should {@code END}. The {@code
     /// *_SEEK} values denote, that after handling the current term the enum should call {@link
@@ -54,7 +54,7 @@ public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
     /// Creates a filtered {@link TermsEnum} on a terms enum.
     /// </summary>
     /// <param name = "tenum">the terms enumeration to filter.</param>
-    protected FilteredTermsEnum(Lucene.Index.TermsEnum tenum) : this(tenum, true)
+    protected FilteredTermsEnum(TermsEnum tenum) : this(tenum, true)
     {
     }
 
@@ -62,7 +62,7 @@ public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
     /// Creates a filtered {@link TermsEnum} on a terms enum.
     /// </summary>
     /// <param name = "tenum">the terms enumeration to filter.</param>
-    protected FilteredTermsEnum(Lucene.Index.TermsEnum tenum, bool startWithSeek)
+    protected FilteredTermsEnum(TermsEnum tenum, bool startWithSeek)
     {
         if (Asserts.Enabled && !(tenum != null))
             throw new InvalidOperationException("tenum!=null");
@@ -150,7 +150,7 @@ public abstract class FilteredTermsEnum : Lucene.Index.TermsEnum
     /// This enum does not support seeking!
     /// </summary>
     /// <exception cref = "UnsupportedOperationException">In general, subclasses do not support seeking.</exception>
-    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+    public override TermsEnum.SeekStatus SeekCeil(BytesRef term)
     {
         throw new NotSupportedException(GetType().GetName() + " does not support seeking");
     }

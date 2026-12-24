@@ -565,12 +565,12 @@ public abstract class DocValuesConsumer : IDisposable
     /// </summary>
     private class MergedTermsEnum : BaseTermsEnum
     {
-        private readonly Lucene.Index.TermsEnum[] subs;
+        private readonly TermsEnum[] subs;
         private readonly OrdinalMap ordinalMap;
         private readonly long valueCount;
         private long ord = -1;
         private BytesRef term;
-        internal MergedTermsEnum(OrdinalMap ordinalMap, Lucene.Index.TermsEnum[] subs)
+        internal MergedTermsEnum(OrdinalMap ordinalMap, TermsEnum[] subs)
         {
             this.ordinalMap = ordinalMap;
             this.subs = subs;
@@ -595,7 +595,7 @@ public abstract class DocValuesConsumer : IDisposable
             }
 
             int subNum = ordinalMap.GetFirstSegmentNumber(ord);
-            Lucene.Index.TermsEnum sub = subs[subNum];
+            TermsEnum sub = subs[subNum];
             long subOrd = ordinalMap.GetFirstSegmentOrd(ord);
             do
             {
@@ -612,7 +612,7 @@ public abstract class DocValuesConsumer : IDisposable
             throw new NotSupportedException();
         }
 
-        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             throw new NotSupportedException();
         }
@@ -654,8 +654,8 @@ public abstract class DocValuesConsumer : IDisposable
     public class SortedDocValuesSub : DocIDMerger<SortedDocValuesSub>.Sub
     {
         internal readonly SortedDocValues values;
-        internal readonly Lucene.Util.LongValues map;
-        public SortedDocValuesSub(MergeState.DocMap docMap, SortedDocValues values, Lucene.Util.LongValues map) : base(docMap)
+        internal readonly LongValues map;
+        public SortedDocValuesSub(MergeState.DocMap docMap, SortedDocValues values, LongValues map) : base(docMap)
         {
             this.values = values;
             this.map = map;
@@ -738,7 +738,7 @@ public abstract class DocValuesConsumer : IDisposable
 
         int numReaders = toMerge.Count;
         SortedDocValues[] dvs = toMerge.ToArray();
-        Lucene.Index.TermsEnum[] liveTerms = new Lucene.Index.TermsEnum[dvs.Length];
+        TermsEnum[] liveTerms = new TermsEnum[dvs.Length];
         long[] weights = new long[liveTerms.Length];
         for (int sub = 0; sub < numReaders; sub++)
         {
@@ -881,9 +881,9 @@ public abstract class DocValuesConsumer : IDisposable
             return subs[segmentNumber].values.LookupOrd(segmentOrd);
         }
 
-        public override Lucene.Index.TermsEnum TermsEnum()
+        public override TermsEnum TermsEnum()
         {
-            Lucene.Index.TermsEnum[] termsEnurmSubs = new Lucene.Index.TermsEnum[subs.Count];
+            TermsEnum[] termsEnurmSubs = new TermsEnum[subs.Count];
             for (int sub = 0; sub < termsEnurmSubs.Length; ++sub)
             {
                 termsEnurmSubs[sub] = subs[sub].values.TermsEnum();
@@ -911,8 +911,8 @@ public abstract class DocValuesConsumer : IDisposable
     private class SortedSetDocValuesSub : DocIDMerger<SortedSetDocValuesSub>.Sub
     {
         internal readonly SortedSetDocValues values;
-        internal readonly Lucene.Util.LongValues map;
-        public SortedSetDocValuesSub(MergeState.DocMap docMap, SortedSetDocValues values, Lucene.Util.LongValues map) : base(docMap)
+        internal readonly LongValues map;
+        public SortedSetDocValuesSub(MergeState.DocMap docMap, SortedSetDocValues values, LongValues map) : base(docMap)
         {
             this.values = values;
             this.map = map;
@@ -979,7 +979,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// <remarks>@lucene.experimental</remarks>
     protected static OrdinalMap CreateOrdinalMapForSortedSetDV(IList<SortedSetDocValues> toMerge, MergeState mergeState)
     {
-        Lucene.Index.TermsEnum[] liveTerms = new Lucene.Index.TermsEnum[toMerge.Count];
+        TermsEnum[] liveTerms = new TermsEnum[toMerge.Count];
         long[] weights = new long[liveTerms.Length];
         for (int sub = 0; sub < liveTerms.Length; sub++)
         {
@@ -1165,9 +1165,9 @@ public abstract class DocValuesConsumer : IDisposable
             return map.GetValueCount();
         }
 
-        public override Lucene.Index.TermsEnum TermsEnum()
+        public override TermsEnum TermsEnum()
         {
-            Lucene.Index.TermsEnum[] subs = new Lucene.Index.TermsEnum[toMerge.Count];
+            TermsEnum[] subs = new TermsEnum[toMerge.Count];
             for (int sub = 0; sub < subs.Length; ++sub)
             {
                 subs[sub] = toMerge[sub].TermsEnum();
@@ -1193,7 +1193,7 @@ public abstract class DocValuesConsumer : IDisposable
     internal class BitsFilteredTermsEnum : FilteredTermsEnum
     {
         internal readonly LongBitSet liveTerms;
-        internal BitsFilteredTermsEnum(Lucene.Index.TermsEnum @in, LongBitSet liveTerms) : base(@in, false)
+        internal BitsFilteredTermsEnum(TermsEnum @in, LongBitSet liveTerms) : base(@in, false)
         {
             if (Asserts.Enabled && !(liveTerms != null))
                 throw new InvalidOperationException("liveTerms!=null");

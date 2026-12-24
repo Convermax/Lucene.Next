@@ -3,7 +3,6 @@ using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using Version = Lucene.Util.Version;
 
 namespace Lucene.Tests.Index;
 
@@ -100,8 +99,8 @@ public abstract class BaseLiveDocsFormatTestCase : LuceneTestCase
             bits = new AnonymousBits(liveDocs);
         }
 
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "foo", maxDoc, Random().NextBoolean(), false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+        Directory dir = NewDirectory();
+        SegmentInfo si = new SegmentInfo(dir, Version.LATEST, Version.LATEST, "foo", maxDoc, Random().NextBoolean(), false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
         SegmentCommitInfo sci = new SegmentCommitInfo(si, 0, 0, 0, -1, -1, StringHelper.RandomId());
         format.WriteLiveDocs(bits, dir, sci, maxDoc - numLiveDocs, IOContext.DEFAULT);
         sci = new SegmentCommitInfo(si, maxDoc - numLiveDocs, 0, 1, -1, -1, StringHelper.RandomId());

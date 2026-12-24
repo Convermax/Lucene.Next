@@ -30,14 +30,14 @@ public class TestRescoreTopNQueryFloat16Prefetch : LuceneTestCase
         PrefetchCountingDirectory dir = new PrefetchCountingDirectory(new ByteBuffersDirectory());
         try
         {
-            Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig();
+            IndexWriterConfig config = new IndexWriterConfig();
             config.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat()));
             // Keep files uncompounded so prefetches can be attributed to the raw vector file itself
             // rather than to the enclosing .cfs.
             config.SetUseCompoundFile(false);
             int perSegment = 60;
             int segments = 3;
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config))
+            using (IndexWriter writer = new IndexWriter(dir, config))
             {
                 for (int s = 0; s < segments; s++)
                 {
@@ -45,7 +45,7 @@ public class TestRescoreTopNQueryFloat16Prefetch : LuceneTestCase
                     {
                         int id = s * perSegment + i;
                         short[] vector = TestVectorUtil.RandomVectorFloat16(DIMS);
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         doc.Add(new IntField("id", id, Field.Store.YES));
                         doc.Add(new KnnFloat16VectorField(FIELD, vector, SIMILARITY));
                         writer.AddDocument(doc);
@@ -81,7 +81,7 @@ public class TestRescoreTopNQueryFloat16Prefetch : LuceneTestCase
                 // Deferring the scoring behind the prefetch window must not change the scores.
                 foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
                 {
-                    Lucene.Documents.Document doc = searcher.StoredFields().Document(scoreDoc.doc);
+                    Document doc = searcher.StoredFields().Document(scoreDoc.doc);
                     int id = doc.GetField("id").NumericValue().IntValue();
                     short[] docVector = vectors.GetValueOrDefault(id);
                     AssertNotNull("vector for id " + id + " not found", docVector);
@@ -102,7 +102,7 @@ public class TestRescoreTopNQueryFloat16Prefetch : LuceneTestCase
     {
         internal readonly IDictionary<string, AtomicInt32> counts = new ConcurrentDictionary<string, AtomicInt32>();
 
-        internal PrefetchCountingDirectory(Lucene.Store.Directory @in) : base(@in)
+        internal PrefetchCountingDirectory(Directory @in) : base(@in)
         {
         }
 

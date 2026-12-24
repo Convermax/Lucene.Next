@@ -25,12 +25,12 @@ public class PersianCharFilterFactory : CharFilterFactory
         throw DefaultCtorException();
     }
 
-    public override System.IO.TextReader Create(System.IO.TextReader input)
+    public override TextReader Create(TextReader input)
     {
         return new PersianCharFilter(input);
     }
 
-    public override System.IO.TextReader Normalize(System.IO.TextReader input)
+    public override TextReader Normalize(TextReader input)
     {
         return Create(input);
     }

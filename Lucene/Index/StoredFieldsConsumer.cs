@@ -8,14 +8,14 @@ namespace Lucene.Index;
 internal class StoredFieldsConsumer
 {
     internal readonly Codec codec;
-    internal readonly Lucene.Store.Directory directory;
-    internal readonly Lucene.Index.SegmentInfo info;
+    internal readonly Directory directory;
+    internal readonly SegmentInfo info;
     internal StoredFieldsWriter writer;
     // this accountable either holds the writer or one that returns null.
     // it's cleaner than checking if the writer is null all over the place
     internal Accountable accountable = Accountable.NULL_ACCOUNTABLE;
     private int lastDoc;
-    internal StoredFieldsConsumer(Codec codec, Lucene.Store.Directory directory, Lucene.Index.SegmentInfo info)
+    internal StoredFieldsConsumer(Codec codec, Directory directory, SegmentInfo info)
     {
         this.codec = codec;
         this.directory = directory;
@@ -93,7 +93,7 @@ internal class StoredFieldsConsumer
         }
     }
 
-    internal virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap)
+    internal virtual void Flush(SegmentWriteState state, Sorter.DocMap sortMap)
     {
         try
         {

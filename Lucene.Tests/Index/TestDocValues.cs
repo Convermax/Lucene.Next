@@ -12,10 +12,10 @@ public class TestDocValues : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyIndex()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        iw.AddDocument(new Lucene.Documents.Document());
-        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
+        Directory dir = NewDirectory();
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig());
+        iw.AddDocument(new Document());
+        DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // ok
         AssertNotNull(DocValues.GetBinary(r, "bogus"));
@@ -33,12 +33,12 @@ public class TestDocValues : LuceneTestCase
     /// </summary>
     public virtual void TestMisconfiguredField()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
+        DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // errors
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
@@ -71,12 +71,12 @@ public class TestDocValues : LuceneTestCase
     /// </summary>
     public virtual void TestNumericField()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", 3));
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
+        DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // ok
         AssertNotNull(DocValues.GetNumeric(r, "foo"));
@@ -104,12 +104,12 @@ public class TestDocValues : LuceneTestCase
     /// </summary>
     public virtual void TestBinaryField()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new BinaryDocValuesField("foo", new BytesRef("bar")));
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
+        DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // ok
         AssertNotNull(DocValues.GetBinary(r, "foo"));
@@ -140,12 +140,12 @@ public class TestDocValues : LuceneTestCase
     /// </summary>
     public virtual void TestSortedField()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new SortedDocValuesField("foo", new BytesRef("bar")));
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
+        DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // ok
         AssertNotNull(DocValues.GetSorted(r, "foo"));
@@ -173,12 +173,12 @@ public class TestDocValues : LuceneTestCase
     /// </summary>
     public virtual void TestSortedSetField()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("foo", new BytesRef("bar")));
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
+        DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // ok
         AssertNotNull(DocValues.GetSortedSet(r, "foo"));
@@ -209,12 +209,12 @@ public class TestDocValues : LuceneTestCase
     /// </summary>
     public virtual void TestSortedNumericField()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new SortedNumericDocValuesField("foo", 3));
         iw.AddDocument(doc);
-        Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
+        DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // ok
         AssertNotNull(DocValues.GetSortedNumeric(r, "foo"));
@@ -242,9 +242,9 @@ public class TestDocValues : LuceneTestCase
 
     public virtual void TestAddNullNumericDocValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig());
+        Document doc = new Document();
         if (Random().NextBoolean())
         {
             doc.Add(new NumericDocValuesField("foo", null));

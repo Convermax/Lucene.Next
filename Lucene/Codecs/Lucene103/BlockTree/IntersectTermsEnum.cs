@@ -807,7 +807,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         throw new NotSupportedException();
     }
 
-    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+    public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
     {
         throw new NotSupportedException();
     }

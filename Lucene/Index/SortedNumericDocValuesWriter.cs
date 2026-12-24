@@ -161,7 +161,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
     {
         internal readonly long[] offsets;
         internal readonly PackedLongValues values;
-        internal LongValues(int maxDoc, Lucene.Index.Sorter.DocMap sortMap, SortedNumericDocValues oldValues, float acceptableOverheadRatio)
+        internal LongValues(int maxDoc, Sorter.DocMap sortMap, SortedNumericDocValues oldValues, float acceptableOverheadRatio)
         {
             offsets = new long[maxDoc];
             PackedLongValues.Builder valuesBuilder = PackedLongValues.PackedBuilder(acceptableOverheadRatio);
@@ -197,7 +197,7 @@ internal class SortedNumericDocValuesWriter : DocValuesWriter<SortedNumericDocVa
         }
     }
 
-    public virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    public virtual void Flush(SegmentWriteState state, Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         PackedLongValues values;
         PackedLongValues valueCounts;

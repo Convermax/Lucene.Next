@@ -34,9 +34,9 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     private int prefetchedBlockIDCacheIndex;
     private volatile bool closed;
     // to open the data file again for merge instances
-    private readonly Lucene.Store.Directory directory;
+    private readonly Directory directory;
     private readonly string fieldsStreamFN;
-    private readonly Lucene.Store.IOContext dataContext;
+    private readonly IOContext dataContext;
     // the reader this one was cloned from
     private readonly Lucene90CompressingStoredFieldsReader original;
     // the input for merges and other sequential reads, opened lazily and closed with this reader
@@ -71,7 +71,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public Lucene90CompressingStoredFieldsReader(Lucene.Store.Directory d, Lucene.Index.SegmentInfo si, string segmentSuffix, FieldInfos fn, Lucene.Store.IOContext context, string formatName, CompressionMode compressionMode)
+    public Lucene90CompressingStoredFieldsReader(Directory d, SegmentInfo si, string segmentSuffix, FieldInfos fn, IOContext context, string formatName, CompressionMode compressionMode)
     {
         this.compressionMode = compressionMode;
         string segment = si.name;
@@ -82,7 +82,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         this.original = this;
 
         this.fieldsStreamFN = IndexFileNames.SegmentFileName(segment, segmentSuffix, FIELDS_EXTENSION);
-        Lucene.Store.ChecksumIndexInput metaIn = null;
+        ChecksumIndexInput metaIn = null;
         try
         {
             // Open the data file
@@ -116,17 +116,17 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             numDirtyDocs = metaIn.ReadVLong();
             if (numChunks < numDirtyChunks)
             {
-                throw new Lucene.Index.CorruptIndexException("Cannot have more dirty chunks than chunks: numChunks=" + numChunks + ", numDirtyChunks=" + numDirtyChunks, metaIn);
+                throw new CorruptIndexException("Cannot have more dirty chunks than chunks: numChunks=" + numChunks + ", numDirtyChunks=" + numDirtyChunks, metaIn);
             }
 
             if ((numDirtyChunks == 0) != (numDirtyDocs == 0))
             {
-                throw new Lucene.Index.CorruptIndexException("Cannot have dirty chunks without dirty docs or vice-versa: numDirtyChunks=" + numDirtyChunks + ", numDirtyDocs=" + numDirtyDocs, metaIn);
+                throw new CorruptIndexException("Cannot have dirty chunks without dirty docs or vice-versa: numDirtyChunks=" + numDirtyChunks + ", numDirtyDocs=" + numDirtyDocs, metaIn);
             }
 
             if (numDirtyDocs < numDirtyChunks)
             {
-                throw new Lucene.Index.CorruptIndexException("Cannot have more dirty chunks than documents within dirty chunks: numDirtyChunks=" + numDirtyChunks + ", numDirtyDocs=" + numDirtyDocs, metaIn);
+                throw new CorruptIndexException("Cannot have more dirty chunks than documents within dirty chunks: numDirtyChunks=" + numDirtyChunks + ", numDirtyDocs=" + numDirtyDocs, metaIn);
             }
 
             CodecUtil.CheckFooter(metaIn, null);
@@ -185,7 +185,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         IOUtils.Dispose(indexReader, fieldsStream, merge);
     }
 
-    internal static void ReadField(Lucene.Store.DataInput @in, StoredFieldVisitor visitor, FieldInfo info, int bits, Lucene.Store.DataInput source)
+    internal static void ReadField(DataInput @in, StoredFieldVisitor visitor, FieldInfo info, int bits, DataInput source)
     {
         switch (bits & TYPE_MASK)
         {
@@ -209,12 +209,12 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 visitor.DoubleField(info, ReadZDouble(@in));
                 break;
             default:
-                throw new Lucene.Index.CorruptIndexException("Unknown type flag: " + Integer.ToHexString(bits), source);
+                throw new CorruptIndexException("Unknown type flag: " + Integer.ToHexString(bits), source);
                 break;
         }
     }
 
-    internal static void SkipField(Lucene.Store.DataInput @in, int bits, Lucene.Store.DataInput source)
+    internal static void SkipField(DataInput @in, int bits, DataInput source)
     {
         switch (bits & TYPE_MASK)
         {
@@ -236,7 +236,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 ReadZDouble(@in);
                 break;
             default:
-                throw new Lucene.Index.CorruptIndexException("Unknown type flag: " + Integer.ToHexString(bits), source);
+                throw new CorruptIndexException("Unknown type flag: " + Integer.ToHexString(bits), source);
                 break;
         }
     }
@@ -245,7 +245,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     /// Reads a float in a variable-length format. Reads between one and five bytes. Small integral
     /// values typically take fewer bytes.
     /// </summary>
-    internal static float ReadZFloat(Lucene.Store.DataInput @in)
+    internal static float ReadZFloat(DataInput @in)
     {
         int b = @in.ReadByte() & 0xFF;
         if (b == 0xFF)
@@ -270,7 +270,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     /// Reads a double in a variable-length format. Reads between one and nine bytes. Small integral
     /// values typically take fewer bytes.
     /// </summary>
-    internal static double ReadZDouble(Lucene.Store.DataInput @in)
+    internal static double ReadZDouble(DataInput @in)
     {
         int b = @in.ReadByte() & 0xFF;
         if (b == 0xFF)
@@ -300,7 +300,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     /// Reads a long in a variable-length format. Reads between one andCorePropLo nine bytes. Small
     /// values typically take fewer bytes.
     /// </summary>
-    internal static long ReadTLong(Lucene.Store.DataInput @in)
+    internal static long ReadTLong(DataInput @in)
     {
         int header = @in.ReadByte() & 0xFF;
         long bits = header & 0x1F;
@@ -339,12 +339,12 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     internal class SerializedDocument
     {
         // the serialized data
-        internal readonly Lucene.Store.DataInput @in;
+        internal readonly DataInput @in;
         // the number of bytes on which the document is encoded
         internal readonly int length;
         // the number of stored fields
         internal readonly int numStoredFields;
-        internal SerializedDocument(Lucene.Store.DataInput @in, int length, int numStoredFields)
+        internal SerializedDocument(DataInput @in, int length, int numStoredFields)
         {
             this.@in = @in;
             this.length = length;
@@ -417,7 +417,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             chunkDocs = token >>> 2;
             if (Contains(docID) == false || docBase + chunkDocs > this.pclass.numDocs)
             {
-                throw new Lucene.Index.CorruptIndexException("Corrupted: docID=" + docID + ", docBase=" + docBase + ", chunkDocs=" + chunkDocs + ", numDocs=" + this.pclass.numDocs, this.pclass.fieldsStream);
+                throw new CorruptIndexException("Corrupted: docID=" + docID + ", docBase=" + docBase + ", chunkDocs=" + chunkDocs + ", numDocs=" + this.pclass.numDocs, this.pclass.fieldsStream);
             }
 
             sliced = (token & 1) != 0;
@@ -447,7 +447,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                     long storedFields = numStoredFields[i];
                     if ((len == 0) != (storedFields == 0))
                     {
-                        throw new Lucene.Index.CorruptIndexException("length=" + len + ", numStoredFields=" + storedFields, this.pclass.fieldsStream);
+                        throw new CorruptIndexException("length=" + len + ", numStoredFields=" + storedFields, this.pclass.fieldsStream);
                     }
                 }
             }
@@ -477,7 +477,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
 
                 if (bytes.length != totalLength)
                 {
-                    throw new Lucene.Index.CorruptIndexException("Corrupted: expected chunk size = " + totalLength + ", got " + bytes.length, this.pclass.fieldsStream);
+                    throw new CorruptIndexException("Corrupted: expected chunk size = " + totalLength + ", got " + bytes.length, this.pclass.fieldsStream);
                 }
             }
         }
@@ -508,7 +508,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 bytes = new BytesRef();
             }
 
-            Lucene.Store.DataInput documentInput;
+            DataInput documentInput;
             if (length == 0)
             {
                 // empty
@@ -542,7 +542,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             return new SerializedDocument(documentInput, length, numStoredFields);
         }
 
-        private sealed class AnonymousLuceneStoreDataInput : Lucene.Store.DataInput
+        private sealed class AnonymousLuceneStoreDataInput : DataInput
         {
             internal int decompressed;
             internal void FillBuffer()
@@ -551,7 +551,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                     throw new InvalidOperationException("decompressed<=length");
                 if (decompressed == length)
                 {
-                    throw new System.IO.EndOfStreamException();
+                    throw new EndOfStreamException();
                 }
 
                 int toDecompress = Math.Min(length - decompressed, this.pclass.pclass.chunkSize);
@@ -676,7 +676,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldNumber);
             if (fieldInfo == null)
             {
-                throw new Lucene.Index.CorruptIndexException("Unknown field number: " + fieldNumber + ", docID=" + docID, fieldsStream);
+                throw new CorruptIndexException("Unknown field number: " + fieldNumber + ", docID=" + docID, fieldsStream);
             }
 
             int bits = (int)((infoAndBits & TYPE_MASK));
@@ -727,7 +727,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             EnsureOpen();
             if (mergeInstanceFieldsStream == null)
             {
-                Lucene.Store.IOContext context = MergeInstanceContext();
+                IOContext context = MergeInstanceContext();
                 if (fieldsStream.IsEfficientFor(context))
                 {
                     mergeInstanceFieldsStream = fieldsStream;
@@ -753,9 +753,9 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
     /// <summary>
     /// Returns the context merge instances read the data file with.
     /// </summary>
-    private Lucene.Store.IOContext MergeInstanceContext()
+    private IOContext MergeInstanceContext()
     {
-        return Lucene.Store.IOContext.Merge().WithHints([.. dataContext.RemoveHints(typeof(DataAccessHint)).ToArray(), DataAccessHint.SEQUENTIAL]);
+        return IOContext.Merge().WithHints([.. dataContext.RemoveHints(typeof(DataAccessHint)).ToArray(), DataAccessHint.SEQUENTIAL]);
     }
 
     internal int GetVersion()

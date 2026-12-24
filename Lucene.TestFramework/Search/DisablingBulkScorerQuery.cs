@@ -45,7 +45,7 @@ public class DisablingBulkScorerQuery : Query
 
         public override BulkScorer BulkScorer()
         {
-            return new Lucene.Search.Weight.DefaultBulkScorer(Get(long.MaxValue));
+            return new Weight.DefaultBulkScorer(Get(long.MaxValue));
         }
 
         private readonly ScorerSupplier scorerSupplier;

@@ -6,7 +6,7 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
-public class XYPointField : Lucene.Documents.Field
+public class XYPointField : Field
 {
     /// <summary>
     /// XYPoint is encoded as integer values so number of bytes is 4

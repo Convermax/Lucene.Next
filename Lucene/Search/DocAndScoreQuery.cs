@@ -278,10 +278,10 @@ public class DocAndScoreQuery : Query
             return true;
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly DocAndScoreQuery pclass;
         private readonly float boost;
-        public AnonymousWeight(Lucene.Search.Query query, DocAndScoreQuery pclass, float boost) : base(query)
+        public AnonymousWeight(Query query, DocAndScoreQuery pclass, float boost) : base(query)
         {
             this.pclass = pclass;
             this.boost = boost;

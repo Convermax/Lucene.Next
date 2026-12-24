@@ -8,9 +8,9 @@ public class Dl4jModelReader : IDisposable
 {
     private static readonly string MODEL_FILE_NAME_PREFIX = "syn0";
     private readonly ZipInputStream word2VecModelZipFile;
-    public Dl4jModelReader(System.IO.Stream stream)
+    public Dl4jModelReader(Stream stream)
     {
-        this.word2VecModelZipFile = new ZipInputStream(new System.IO.BufferedStream(stream));
+        this.word2VecModelZipFile = new ZipInputStream(new BufferedStream(stream));
     }
 
     public virtual Word2VecModel Read()
@@ -21,7 +21,7 @@ public class Dl4jModelReader : IDisposable
             string fileName = entry.GetName();
             if (fileName.StartsWith(MODEL_FILE_NAME_PREFIX, StringComparison.Ordinal))
             {
-                System.IO.StreamReader reader = new System.IO.StreamReader(word2VecModelZipFile, Encoding.UTF8);
+                StreamReader reader = new StreamReader(word2VecModelZipFile, Encoding.UTF8);
                 string header = reader.ReadLine();
                 string[] headerValues = header.SplitJava(" ");
                 int dictionarySize = int.Parse(headerValues[0], CultureInfo.InvariantCulture);
@@ -60,7 +60,7 @@ public class Dl4jModelReader : IDisposable
 
         for (int i = 1; i < tokens.Length; i++)
         {
-            vector[i - 1] = float.Parse(tokens[i], System.Globalization.CultureInfo.InvariantCulture);
+            vector[i - 1] = float.Parse(tokens[i], CultureInfo.InvariantCulture);
         }
 
         return new TermAndVector(term, vector);

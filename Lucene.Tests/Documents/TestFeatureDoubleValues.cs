@@ -9,17 +9,17 @@ public class TestFeatureDoubleValues : LuceneTestCase
 {
     public virtual void TestFeature()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new FeatureField("field", "name", 30F));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FeatureField("field", "name", 1F));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FeatureField("field", "name", 4F));
         writer.AddDocument(doc);
         writer.ForceMerge(1);
@@ -42,16 +42,16 @@ public class TestFeatureDoubleValues : LuceneTestCase
 
     public virtual void TestFeatureMissing()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FeatureField("field", "name", 1F));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FeatureField("field", "name", 4F));
         writer.AddDocument(doc);
         writer.ForceMerge(1);
@@ -73,11 +73,11 @@ public class TestFeatureDoubleValues : LuceneTestCase
 
     public virtual void TestFeatureMissingFieldInSegment()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         writer.AddDocument(doc);
         writer.Commit();
         IndexReader ir = writer.GetReader();
@@ -94,11 +94,11 @@ public class TestFeatureDoubleValues : LuceneTestCase
 
     public virtual void TestFeatureMissingFeatureNameInSegment()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new FeatureField("field", "different_name", 0.5F));
         writer.AddDocument(doc);
         writer.Commit();
@@ -116,24 +116,24 @@ public class TestFeatureDoubleValues : LuceneTestCase
 
     public virtual void TestFeatureMultipleMissing()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FeatureField("field", "name", 1F));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FeatureField("field", "name", 4F));
         writer.AddDocument(doc);
         writer.ForceMerge(1);

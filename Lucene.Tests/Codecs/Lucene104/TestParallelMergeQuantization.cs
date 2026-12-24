@@ -78,23 +78,23 @@ public class TestParallelMergeQuantization : LuceneTestCase
         foreach (ScalarEncoding encoding in Enum.GetValues<ScalarEncoding>())
         {
             bool queries = encoding.IsAsymmetric() && Random().NextBoolean();
-            using (Lucene.Store.Directory dir = NewDirectory())
+            using (Directory dir = NewDirectory())
             {
-                using (Lucene.Store.IndexOutput index = dir.CreateOutput("serial.index", IOContext.DEFAULT))
-                using (Lucene.Store.IndexOutput queryFile = dir.CreateOutput("serial.query", IOContext.DEFAULT))
+                using (IndexOutput index = dir.CreateOutput("serial.index", IOContext.DEFAULT))
+                using (IndexOutput queryFile = dir.CreateOutput("serial.query", IOContext.DEFAULT))
                 {
                     // the records of the vectors in merged order, one at a time
-                    Lucene.Store.IndexOutput query = queries ? queryFile : null;
+                    IndexOutput query = queries ? queryFile : null;
                     foreach (float[] v in vectors)
                     {
                         EncodeOne(quantizer, encoding, centroid, (float[])v.Clone(), index, query);
                     }
                 }
 
-                using (Lucene.Store.IndexOutput vectorData = dir.CreateOutput("parallel.index", IOContext.DEFAULT))
-                using (Lucene.Store.IndexOutput queryFile = dir.CreateOutput("parallel.query", IOContext.DEFAULT))
+                using (IndexOutput vectorData = dir.CreateOutput("parallel.index", IOContext.DEFAULT))
+                using (IndexOutput queryFile = dir.CreateOutput("parallel.query", IOContext.DEFAULT))
                 {
-                    Lucene.Store.IndexOutput queryData = queries ? queryFile : null;
+                    IndexOutput queryData = queries ? queryFile : null;
                     // a merger consumes its sources, so each writer gets its own
                     IList<SourceIterator> sources = new List<SourceIterator>();
                     for (int s = 0; s < segmentValues.Count; s++)
@@ -140,8 +140,8 @@ public class TestParallelMergeQuantization : LuceneTestCase
         bool formatExecutor = Random().NextBoolean();
         // fp16 is read through Float16AsFloatVectorValues and its copies on the workers
         bool float16 = Random().NextBoolean();
-        using (Lucene.Store.Directory serial = NewDirectory())
-        using (Lucene.Store.Directory parallel = NewDirectory())
+        using (Directory serial = NewDirectory())
+        using (Directory parallel = NewDirectory())
         {
             // the same documents and deletions in both indexes; only the number of merge workers differs
             Index(serial, encoding, 1, null, vectors, sim, float16);
@@ -204,18 +204,18 @@ public class TestParallelMergeQuantization : LuceneTestCase
         AssertArrayEquals(expected, serial, 1e-9);
     }
 
-    private static void Index(Lucene.Store.Directory dir, ScalarEncoding encoding, int workers, ExecutorService mergeExec, IList<float[]> vectors, VectorSimilarityFunction sim, bool float16)
+    private static void Index(Directory dir, ScalarEncoding encoding, int workers, ExecutorService mergeExec, IList<float[]> vectors, VectorSimilarityFunction sim, bool float16)
     {
         var format = new Lucene104HnswScalarQuantizedVectorsFormat(encoding, 8, 20, workers, mergeExec);
         // three segments of whole flushes and no merge until forceMerge
         LogDocMergePolicy mergePolicy = new LogDocMergePolicy();
         mergePolicy.SetMergeFactor(1000);
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(format)).SetMergePolicy(mergePolicy).SetMaxBufferedDocs(vectors.Count / 3 + 1);
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(format)).SetMergePolicy(mergePolicy).SetMaxBufferedDocs(vectors.Count / 3 + 1);
+        using (IndexWriter w = new IndexWriter(dir, config))
         {
             for (int i = 0; i < vectors.Count; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(VectorField(vectors[i], sim, float16));
                 doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
                 w.AddDocument(doc);
@@ -226,7 +226,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
                 w.DeleteDocuments(new Term("id", Convert.ToString(i)));
             }
             // a fourth segment that has the field but no vectors; its vector values cannot be copied
-            using (Lucene.Store.Directory empty = EmptyVectorSegment(vectors[0].Length, sim, float16))
+            using (Directory empty = EmptyVectorSegment(vectors[0].Length, sim, float16))
             {
                 w.AddIndexes(empty);
             }
@@ -239,19 +239,19 @@ public class TestParallelMergeQuantization : LuceneTestCase
     /// Returns an index of one segment that has the field "f" but no vectors. Its only vector is
     /// deleted, and the force merge drops it, while the document without a vector keeps the segment.
     /// </summary>
-    private static Lucene.Store.Directory EmptyVectorSegment(int dim, VectorSimilarityFunction sim, bool float16)
+    private static Directory EmptyVectorSegment(int dim, VectorSimilarityFunction sim, bool float16)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat()));
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat()));
+        using (IndexWriter w = new IndexWriter(dir, config))
         {
             float[] vector = new float[dim];
             vector[0] = 1;
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(VectorField(vector, sim, float16));
             doc.Add(new StringField("id", "gone", Field.Store.NO));
             w.AddDocument(doc);
-            w.AddDocument(new Lucene.Documents.Document());
+            w.AddDocument(new Document());
             w.DeleteDocuments(new Term("id", "gone"));
             w.ForceMerge(1);
         }
@@ -331,7 +331,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
     /// <summary>
     /// A vector field "f", stored as fp16 or as fp32.
     /// </summary>
-    private static Lucene.Documents.Field VectorField(float[] vector, VectorSimilarityFunction sim, bool float16)
+    private static Field VectorField(float[] vector, VectorSimilarityFunction sim, bool float16)
     {
         if (float16 == false)
         {
@@ -384,7 +384,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
         return vectors;
     }
 
-    private static byte[] ReadAll(Lucene.Store.Directory dir, string name)
+    private static byte[] ReadAll(Directory dir, string name)
     {
         using (IndexInput @in = dir.OpenInput(name, IOContext.DEFAULT))
         {

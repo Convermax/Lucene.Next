@@ -5,7 +5,7 @@ namespace Lucene.Tests.MockFile;
 public class VerboseFS : FilterFileSystemProvider
 {
     internal readonly InfoStream infoStream;
-    internal readonly System.IO.FileSystemInfo root;
+    internal readonly FileSystemInfo root;
     /// <summary>
     /// Create a new instance, recording major filesystem write activities (create, delete, etc) to the
     /// specified {@code InfoStream}.
@@ -41,13 +41,13 @@ public class VerboseFS : FilterFileSystemProvider
         }
     }
 
-    private string Path(System.IO.FileSystemInfo path)
+    private string Path(FileSystemInfo path)
     {
         path = root.Relativize(path.ToAbsolutePath().Normalize());
         return path.ToString();
     }
 
-    public override void CreateDirectory(System.IO.FileSystemInfo dir, params FileAttribute<object>[] attrs)
+    public override void CreateDirectory(FileSystemInfo dir, params FileAttribute<object>[] attrs)
     {
         Exception exception = null;
         try
@@ -64,7 +64,7 @@ public class VerboseFS : FilterFileSystemProvider
         }
     }
 
-    public override void Delete(System.IO.FileSystemInfo path)
+    public override void Delete(FileSystemInfo path)
     {
         Exception exception = null;
         try
@@ -81,7 +81,7 @@ public class VerboseFS : FilterFileSystemProvider
         }
     }
 
-    public override void Copy(System.IO.FileSystemInfo source, System.IO.FileSystemInfo target, params CopyOption[] options)
+    public override void Copy(FileSystemInfo source, FileSystemInfo target, params CopyOption[] options)
     {
         Exception exception = null;
         try
@@ -98,7 +98,7 @@ public class VerboseFS : FilterFileSystemProvider
         }
     }
 
-    public override void Move(System.IO.FileSystemInfo source, System.IO.FileSystemInfo target, params CopyOption[] options)
+    public override void Move(FileSystemInfo source, FileSystemInfo target, params CopyOption[] options)
     {
         Exception exception = null;
         try
@@ -115,7 +115,7 @@ public class VerboseFS : FilterFileSystemProvider
         }
     }
 
-    public override void SetAttribute(System.IO.FileSystemInfo path, string attribute, object value, params LinkOption[] options)
+    public override void SetAttribute(FileSystemInfo path, string attribute, object value, params LinkOption[] options)
     {
         Exception exception = null;
         try
@@ -132,7 +132,7 @@ public class VerboseFS : FilterFileSystemProvider
         }
     }
 
-    public override System.IO.Stream NewOutputStream(System.IO.FileSystemInfo path, params OpenOption[] options)
+    public override Stream NewOutputStream(FileSystemInfo path, params OpenOption[] options)
     {
         Exception exception = null;
         try
@@ -156,7 +156,7 @@ public class VerboseFS : FilterFileSystemProvider
         return (options.Contains(OpenOption.APPEND) || options.Contains(OpenOption.WRITE) || options.Contains(OpenOption.DELETE_ON_CLOSE));
     }
 
-    public override FileChannel NewFileChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
+    public override FileChannel NewFileChannel(FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
     {
         Exception exception = null;
         try
@@ -185,7 +185,7 @@ public class VerboseFS : FilterFileSystemProvider
         throw new InvalidOperationException();
     }
 
-    public override AsynchronousFileChannel NewAsynchronousFileChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, ExecutorService executor, params FileAttribute<object>[] attrs)
+    public override AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo path, HashSet<OpenOption> options, ExecutorService executor, params FileAttribute<object>[] attrs)
     {
         Exception exception = null;
         try
@@ -214,7 +214,7 @@ public class VerboseFS : FilterFileSystemProvider
         throw new InvalidOperationException();
     }
 
-    public override SeekableByteChannel NewByteChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
+    public override SeekableByteChannel NewByteChannel(FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
     {
         Exception exception = null;
         try
@@ -243,7 +243,7 @@ public class VerboseFS : FilterFileSystemProvider
         throw new InvalidOperationException();
     }
 
-    public override void CreateSymbolicLink(System.IO.FileSystemInfo link, System.IO.FileSystemInfo target, params FileAttribute<object>[] attrs)
+    public override void CreateSymbolicLink(FileSystemInfo link, FileSystemInfo target, params FileAttribute<object>[] attrs)
     {
         Exception exception = null;
         try
@@ -260,7 +260,7 @@ public class VerboseFS : FilterFileSystemProvider
         }
     }
 
-    public override void CreateLink(System.IO.FileSystemInfo link, System.IO.FileSystemInfo existing)
+    public override void CreateLink(FileSystemInfo link, FileSystemInfo existing)
     {
         Exception exception = null;
         try
@@ -277,7 +277,7 @@ public class VerboseFS : FilterFileSystemProvider
         }
     }
 
-    public override bool DeleteIfExists(System.IO.FileSystemInfo path)
+    public override bool DeleteIfExists(FileSystemInfo path)
     {
         Exception exception = null;
         try

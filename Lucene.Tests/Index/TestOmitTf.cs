@@ -48,15 +48,15 @@ public class TestOmitTf : LuceneTestCase
     // field,
     public virtual void TestMixedRAM()
     {
-        Lucene.Store.Directory ram = NewDirectory();
+        Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2)));
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2)));
+        Document d = new Document();
         // this field will have Tf
-        Lucene.Documents.Field f1 = NewField("f1", "This field has term freqs", normalType);
+        Field f1 = NewField("f1", "This field has term freqs", normalType);
         d.Add(f1);
         // this field will NOT have Tf
-        Lucene.Documents.Field f2 = NewField("f2", "This field has NO Tf in all docs", omitType);
+        Field f2 = NewField("f2", "This field has NO Tf in all docs", omitType);
         d.Add(f2);
         for (int i = 0; i < 5; i++)
             writer.AddDocument(d);
@@ -74,7 +74,7 @@ public class TestOmitTf : LuceneTestCase
         ram.Dispose();
     }
 
-    private void AssertNoPrx(Lucene.Store.Directory dir)
+    private void AssertNoPrx(Directory dir)
     {
         string[] files = dir.ListAll();
         for (int i = 0; i < files.Length; i++)
@@ -87,14 +87,14 @@ public class TestOmitTf : LuceneTestCase
     // Verifies no *.prx exists when all fields omit term freq:
     public virtual void TestNoPrxFile()
     {
-        Lucene.Store.Directory ram = NewDirectory();
+        Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
         LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
         lmp.SetMergeFactor(2);
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Document d = new Document();
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        Lucene.Documents.Field f1 = NewField("f1", "This field has term freqs", omitType);
+        Field f1 = NewField("f1", "This field has term freqs", omitType);
         d.Add(f1);
         for (int i = 0; i < 30; i++)
             writer.AddDocument(d);
@@ -107,19 +107,19 @@ public class TestOmitTf : LuceneTestCase
     // Test scores with one field with Term Freqs and one without, otherwise with equal content
     public virtual void TestBasic()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewLogMergePolicy(2)));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewLogMergePolicy(2)));
         StringBuilder sb = new StringBuilder(265);
         string term = "term";
         for (int i = 0; i < 30; i++)
         {
-            Lucene.Documents.Document subd = new Lucene.Documents.Document();
+            Document subd = new Document();
             sb.Append(term).Append(" ");
             string content = sb.ToString();
-            Lucene.Documents.Field noTf = NewField("noTf", content + (i % 2 == 0 ? "" : " notf"), omitType);
+            Field noTf = NewField("noTf", content + (i % 2 == 0 ? "" : " notf"), omitType);
             subd.Add(noTf);
-            Lucene.Documents.Field tf = NewField("tf", content + (i % 2 == 0 ? " tf" : ""), normalType);
+            Field tf = NewField("tf", content + (i % 2 == 0 ? " tf" : ""), normalType);
             subd.Add(tf);
             writer.AddDocument(subd);
         }
@@ -267,13 +267,13 @@ public class TestOmitTf : LuceneTestCase
     /// </summary>
     public virtual void TestStats()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS);
         ft.Freeze();
-        Lucene.Documents.Field f = NewField("foo", "bar", ft);
+        Field f = NewField("foo", "bar", ft);
         doc.Add(f);
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();

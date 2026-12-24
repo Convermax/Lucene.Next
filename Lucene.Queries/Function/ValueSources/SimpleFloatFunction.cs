@@ -28,10 +28,10 @@ public abstract class SimpleFloatFunction : SingleFunction
             return this.pclass.Name() + '(' + vals.ToString(doc) + ')';
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly SimpleFloatFunction pclass;
         private readonly FunctionValues vals;
-        public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, SimpleFloatFunction pclass, FunctionValues vals) : base(vs)
+        public AnonymousFloatDocValues(ValueSource vs, SimpleFloatFunction pclass, FunctionValues vals) : base(vs)
         {
             this.pclass = pclass;
             this.vals = vals;

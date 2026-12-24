@@ -9,5 +9,5 @@ public abstract class AbstractEncoder : PayloadEncoder
         return Encode(buffer, 0, buffer.Length);
     }
 
-    public abstract Lucene.Util.BytesRef Encode(char[] buffer, int offset, int length);
+    public abstract BytesRef Encode(char[] buffer, int offset, int length);
 }

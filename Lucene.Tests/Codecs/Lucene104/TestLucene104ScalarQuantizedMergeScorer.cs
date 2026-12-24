@@ -135,17 +135,17 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     public virtual void TestMergeOfRenumberedCodecReaders()
     {
         ScalarEncoding encoding = RandomAsymmetricEncoding();
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(WriterPathFormat(encoding, ALWAYS_GRAPH))).SetUseCompoundFile(false);
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(WriterPathFormat(encoding, ALWAYS_GRAPH))).SetUseCompoundFile(false);
         config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        using (Lucene.Store.Directory source = NewDirectory())
-        using (Lucene.Store.Directory target = NewDirectory())
+        using (Directory source = NewDirectory())
+        using (Directory target = NewDirectory())
         {
             float[][] vectors = RandomVectors(2 * DOCS_PER_SEGMENT, VectorSimilarityFunction.EUCLIDEAN);
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(source, config))
+            using (IndexWriter writer = new IndexWriter(source, config))
             {
                 for (int i = 0; i < vectors.Length; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     for (int f = 0; f < 5; f++)
                     {
                         doc.Add(new StringField("s" + f, Convert.ToString(i % 7), Field.Store.NO));
@@ -163,7 +163,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             }
 
             using (DirectoryReader reader = DirectoryReader.Open(source))
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(target, new Lucene.Index.IndexWriterConfig().SetCodec(config.GetCodec()).SetUseCompoundFile(false)))
+            using (IndexWriter writer = new IndexWriter(target, new IndexWriterConfig().SetCodec(config.GetCodec()).SetUseCompoundFile(false)))
             {
                 IList<CodecReader> readers = new List<CodecReader>();
                 foreach (LeafReaderContext context in reader.Leaves())
@@ -212,7 +212,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     public virtual void TestPhaseOneFailureLeavesNoHandOff()
     {
         ScalarEncoding encoding = RandomAsymmetricEncoding();
-        using (Lucene.Store.Directory dir = new AnonymousFilterDirectory())
+        using (Directory dir = new AnonymousFilterDirectory())
         {
             AssertMergeFailsWithoutLeftovers(dir, encoding, false);
         }
@@ -222,11 +222,11 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     {
         private readonly AtomicBoolean firstHandOff = new AtomicBoolean(true);
 
-        public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
+        public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
         {
             if ("queries".Equals(suffix) && firstHandOff.CompareAndSet(true, false) == false)
             {
-                throw new System.IO.IOException("simulated failure creating the second hand-off file");
+                throw new IOException("simulated failure creating the second hand-off file");
             }
 
             return base.CreateTempOutput(prefix, suffix, context);
@@ -240,7 +240,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     public virtual void TestHandOffIsReleasedWhenItIsNeverConsumed()
     {
         ScalarEncoding encoding = RandomAsymmetricEncoding();
-        using (Lucene.Store.Directory dir = new AnonymousFilterDirectory1())
+        using (Directory dir = new AnonymousFilterDirectory1())
         {
             AssertMergeFailsWithoutLeftovers(dir, encoding, true);
         }
@@ -250,9 +250,9 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     {
         private readonly AtomicBoolean handedOff = new AtomicBoolean();
 
-        public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
+        public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
         {
-            Lucene.Store.IndexOutput @out = base.CreateTempOutput(prefix, suffix, context);
+            IndexOutput @out = base.CreateTempOutput(prefix, suffix, context);
             if ("queries".Equals(suffix))
             {
                 handedOff.Set(true);
@@ -267,7 +267,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             // which is before the handle is asked for anything
             if (handedOff.Get() && name.EndsWith("." + Lucene104ScalarQuantizedVectorsFormat.VECTOR_DATA_EXTENSION))
             {
-                throw new System.IO.IOException("simulated failure reopening the merged quantized vectors");
+                throw new IOException("simulated failure reopening the merged quantized vectors");
             }
 
             return base.OpenInput(name, context);
@@ -280,7 +280,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     public virtual void TestPhaseTwoFailureLeavesNoHandOff()
     {
         ScalarEncoding encoding = RandomAsymmetricEncoding();
-        using (Lucene.Store.Directory dir = new AnonymousFilterDirectory2())
+        using (Directory dir = new AnonymousFilterDirectory2())
         {
             AssertMergeFailsWithoutLeftovers(dir, encoding, true);
         }
@@ -292,7 +292,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
         {
             if (name.Contains("queries"))
             {
-                throw new System.IO.IOException("simulated failure opening the hand-off file");
+                throw new IOException("simulated failure opening the hand-off file");
             }
 
             return base.OpenInput(name, context);
@@ -307,7 +307,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     public virtual void TestMetaFailureLeavesNoHandOff()
     {
         ScalarEncoding encoding = RandomAsymmetricEncoding();
-        using (Lucene.Store.Directory dir = new AnonymousFilterDirectory3())
+        using (Directory dir = new AnonymousFilterDirectory3())
         {
             AssertMergeFailsWithoutLeftovers(dir, encoding, true);
         }
@@ -317,9 +317,9 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     {
         private readonly AtomicBoolean handedOff = new AtomicBoolean();
 
-        public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
+        public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
         {
-            Lucene.Store.IndexOutput @out = base.CreateTempOutput(prefix, suffix, context);
+            IndexOutput @out = base.CreateTempOutput(prefix, suffix, context);
             if ("queries".Equals(suffix))
             {
                 // Start failing metadata writes only after the handoff file has been created.
@@ -329,9 +329,9 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             return @out;
         }
 
-        public override Lucene.Store.IndexOutput CreateOutput(string name, IOContext context)
+        public override IndexOutput CreateOutput(string name, IOContext context)
         {
-            Lucene.Store.IndexOutput @out = base.CreateOutput(name, context);
+            IndexOutput @out = base.CreateOutput(name, context);
             if (name.EndsWith("." + Lucene104ScalarQuantizedVectorsFormat.META_EXTENSION) == false)
             {
                 return @out;
@@ -340,7 +340,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             return new AnonymousFilterIndexOutput(this, name, @out);
         }
 
-        private sealed class AnonymousFilterIndexOutput(AnonymousFilterDirectory3 pclass, string name, Lucene.Store.IndexOutput @out) : FilterIndexOutput("failing quantized meta", name, @out)
+        private sealed class AnonymousFilterIndexOutput(AnonymousFilterDirectory3 pclass, string name, IndexOutput @out) : FilterIndexOutput("failing quantized meta", name, @out)
         {
             public override void WriteByte(byte b)
             {
@@ -358,7 +358,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             {
                 if (pclass.handedOff.Get())
                 {
-                    throw new System.IO.IOException("simulated failure writing the quantized meta");
+                    throw new IOException("simulated failure writing the quantized meta");
                 }
             }
         }
@@ -368,17 +368,17 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
     /// Runs a failing merge of one or two vector fields and verifies that the simulated failure is the
     /// one raised and that no temporary files remain.
     /// </summary>
-    private void AssertMergeFailsWithoutLeftovers(Lucene.Store.Directory dir, ScalarEncoding encoding, bool singleField)
+    private void AssertMergeFailsWithoutLeftovers(Directory dir, ScalarEncoding encoding, bool singleField)
     {
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(WriterPathFormat(encoding, ALWAYS_GRAPH))).SetMergeScheduler(new SerialMergeScheduler()).SetUseCompoundFile(false);
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(WriterPathFormat(encoding, ALWAYS_GRAPH))).SetMergeScheduler(new SerialMergeScheduler()).SetUseCompoundFile(false);
         config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter writer = new IndexWriter(dir, config);
         try
         {
             float[][] vectors = RandomVectors(2 * DOCS_PER_SEGMENT, VectorSimilarityFunction.EUCLIDEAN);
             for (int i = 0; i < vectors.Length; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new KnnFloatVectorField("v", vectors[i], VectorSimilarityFunction.EUCLIDEAN));
                 if (singleField == false)
                 {
@@ -418,7 +418,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
         return encodings[Random().NextInt(encodings.Count)];
     }
 
-    private static void AssertNoTempFiles(Lucene.Store.Directory dir)
+    private static void AssertNoTempFiles(Directory dir)
     {
         foreach (string file in dir.ListAll())
         {
@@ -479,13 +479,13 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
         float[][] vectors = RandomVectors(2 * docsPerSegment, similarity);
         using (ReadCountingDirectory dir = new ReadCountingDirectory(NewDirectory()))
         {
-            Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(format)) /* keep the raw vector file a file of its own rather than a region of a .cfs */ .SetUseCompoundFile(false);
+            IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(format)) /* keep the raw vector file a file of its own rather than a region of a .cfs */ .SetUseCompoundFile(false);
             config.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config))
+            using (IndexWriter writer = new IndexWriter(dir, config))
             {
                 for (int i = 0; i < vectors.Length; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new KnnFloatVectorField("v", vectors[i], similarity));
                     writer.AddDocument(doc);
                     if (i == docsPerSegment - 1)
@@ -597,7 +597,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
         private readonly IDictionary<string, long> bytesRead = new ConcurrentDictionary<string, long>();
         private readonly ISet<string> created = Collections.SynchronizedSet(new HashSet<string>());
 
-        internal ReadCountingDirectory(Lucene.Store.Directory @in) : base(@in)
+        internal ReadCountingDirectory(Directory @in) : base(@in)
         {
         }
 
@@ -606,15 +606,15 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             return new CountingIndexInput(base.OpenInput(name, context), read => bytesRead.Merge(name, read, (a, b) => a + b));
         }
 
-        public override Lucene.Store.IndexOutput CreateOutput(string name, IOContext context)
+        public override IndexOutput CreateOutput(string name, IOContext context)
         {
             created.Add(name);
             return base.CreateOutput(name, context);
         }
 
-        public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
+        public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
         {
-            Lucene.Store.IndexOutput output = base.CreateTempOutput(prefix, suffix, context);
+            IndexOutput output = base.CreateTempOutput(prefix, suffix, context);
             created.Add(output.GetName());
             return output;
         }

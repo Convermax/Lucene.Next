@@ -77,7 +77,7 @@ public class TestIOContext : LuceneTestCase
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => IOContext.DEFAULT.OverrideHints(DataAccessHint.RANDOM, DataAccessHint.SEQUENTIAL));
     }
 
-    protected virtual IList<Lucene.Store.IOContext> GetContexts()
+    protected virtual IList<IOContext> GetContexts()
     {
         return ListUtils.Of(IOContext.DEFAULT, IOContext.READONCE, IOContext.Flush(new FlushInfo(1, 2)), IOContext.Merge(), IOContext.Merge(new MergeInfo(1, 2, true, 4)));
     }

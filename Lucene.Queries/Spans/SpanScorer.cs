@@ -1,3 +1,4 @@
+using Lucene.Search.Similarities;
 using Lucene.Index;
 using Lucene.Search;
 
@@ -6,7 +7,7 @@ namespace Lucene.Queries.Spans;
 public class SpanScorer : Scorer
 {
     protected readonly Spans spans;
-    protected readonly Lucene.Search.Similarities.Similarity.SimScorer scorer;
+    protected readonly Similarity.SimScorer scorer;
     protected readonly NumericDocValues norms;
     /// <summary>
     /// accumulated sloppy freq (computed in setFreqCurrentDoc)
@@ -17,7 +18,7 @@ public class SpanScorer : Scorer
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public SpanScorer(Spans spans, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms)
+    public SpanScorer(Spans spans, Similarity.SimScorer scorer, NumericDocValues norms)
     {
         this.spans = Objects.RequireNonNull(spans);
         this.scorer = scorer;

@@ -11,7 +11,7 @@ public class NIOFSDirectory : FSDirectory
     /// <param name = "path">the path of the directory</param>
     /// <param name = "lockFactory">the lock factory to use</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public NIOFSDirectory(System.IO.FileSystemInfo path, LockFactory lockFactory) : base(path, lockFactory)
+    public NIOFSDirectory(FileSystemInfo path, LockFactory lockFactory) : base(path, lockFactory)
     {
     }
 
@@ -21,15 +21,15 @@ public class NIOFSDirectory : FSDirectory
     /// </summary>
     /// <param name = "path">the path of the directory</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public NIOFSDirectory(System.IO.FileSystemInfo path) : this(path, FSLockFactory.GetDefault())
+    public NIOFSDirectory(FileSystemInfo path) : this(path, FSLockFactory.GetDefault())
     {
     }
 
-    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, IOContext context)
     {
         EnsureOpen();
         EnsureCanRead(name);
-        System.IO.FileSystemInfo path = GetDirectory().Resolve(name);
+        FileSystemInfo path = GetDirectory().Resolve(name);
         FileChannel fc = FileChannel.Open(path, OpenOption.READ);
         try
         {
@@ -67,7 +67,7 @@ public class NIOFSDirectory : FSDirectory
         /// end offset (start+length)
         /// </summary>
         protected readonly long end;
-        public NIOFSIndexInput(string resourceDesc, FileChannel fc, Lucene.Store.IOContext context) : base(resourceDesc, context)
+        public NIOFSIndexInput(string resourceDesc, FileChannel fc, IOContext context) : base(resourceDesc, context)
         {
             this.channel = fc;
             this.off = 0L;
@@ -117,7 +117,7 @@ public class NIOFSDirectory : FSDirectory
             long pos = GetFilePointer() + off;
             if (pos + b.Remaining > end)
             {
-                throw new System.IO.EndOfStreamException("read past EOF: " + this);
+                throw new EndOfStreamException("read past EOF: " + this);
             }
 
             try
@@ -133,7 +133,7 @@ public class NIOFSDirectory : FSDirectory
                     if (i < 0)
                     {
                         // be defensive here, even though we checked before hand, something could have changed
-                        throw new System.IO.EndOfStreamException("read past EOF: " + this + " buffer: " + b + " chunkLen: " + toRead + " end: " + end);
+                        throw new EndOfStreamException("read past EOF: " + this + " buffer: " + b + " chunkLen: " + toRead + " end: " + end);
                     }
 
                     if (Asserts.Enabled && !(i > 0))
@@ -145,9 +145,9 @@ public class NIOFSDirectory : FSDirectory
                 if (Asserts.Enabled && !(readLength == 0))
                     throw new InvalidOperationException("readLength==0");
             }
-            catch (System.IO.IOException ioe)
+            catch (IOException ioe)
             {
-                throw new System.IO.IOException(ioe.GetMessage() + ": " + this, ioe);
+                throw new IOException(ioe.GetMessage() + ": " + this, ioe);
             }
         }
 
@@ -155,7 +155,7 @@ public class NIOFSDirectory : FSDirectory
         {
             if (pos > Length())
             {
-                throw new System.IO.EndOfStreamException("read past EOF: pos=" + pos + " vs length=" + Length() + ": " + this);
+                throw new EndOfStreamException("read past EOF: pos=" + pos + " vs length=" + Length() + ": " + this);
             }
         }
     }

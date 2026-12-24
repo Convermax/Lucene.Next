@@ -1,6 +1,6 @@
 namespace Lucene.Store;
 
-public abstract class BaseDirectory : Lucene.Store.Directory
+public abstract class BaseDirectory : Directory
 {
     internal volatile bool isOpen = true;
     /// <summary>
@@ -20,7 +20,7 @@ public abstract class BaseDirectory : Lucene.Store.Directory
         this.lockFactory = lockFactory;
     }
 
-    public override Lucene.Store.Lock ObtainLock(string name)
+    public override Lock ObtainLock(string name)
     {
         return lockFactory.ObtainLock(this, name);
     }
@@ -33,7 +33,7 @@ public abstract class BaseDirectory : Lucene.Store.Directory
         }
     }
 
-    public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, IOContext context)
+    public override void CopyFrom(Directory from, string src, string dest, IOContext context)
     {
         CopyThroughCreateOutput(from, src, dest, context);
     }

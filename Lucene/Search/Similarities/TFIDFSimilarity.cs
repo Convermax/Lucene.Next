@@ -112,7 +112,7 @@ public abstract class TFIDFSimilarity : Similarity
         }
     }
 
-    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         Explanation idf = termStats.Length == 1 ? IdfExplain(fieldStats, termStats[0]) : IdfExplain(fieldStats, termStats);
         float[] normTable = new float[256];
@@ -129,7 +129,7 @@ public abstract class TFIDFSimilarity : Similarity
     /// <summary>
     /// Field statistics for the TF-IDF model. The only statistic of interest to this model is idf.
     /// </summary>
-    internal class TFIDFScorer : Lucene.Search.Similarities.Similarity.SimScorer
+    internal class TFIDFScorer : Similarity.SimScorer
     {
         /// <summary>
         /// The idf and its explanation

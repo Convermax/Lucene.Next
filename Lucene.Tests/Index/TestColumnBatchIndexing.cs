@@ -12,8 +12,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 {
     public virtual void TestMultipleColumns()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         int[] allDocs = new[]
         {
             0,
@@ -33,7 +33,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             NewBytesRef("c")
         };
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("numeric", NumericDocValuesField.TYPE, allDocs, numericValues), new ArrayBinaryColumn("sorted", SortedDocValuesField.TYPE, allDocs, sortedValues)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         NumericDocValues ndv = leaf.GetNumericDocValues("numeric");
         SortedDocValues sdv = leaf.GetSortedDocValues("sorted");
@@ -52,10 +52,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestParentFieldIndexed()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = NewIndexWriterConfig();
         config.SetParentField("_parent");
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter w = new IndexWriter(dir, config);
         int[] docIds = new[]
         {
             0,
@@ -69,7 +69,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             3
         };
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("numeric", NumericDocValuesField.TYPE, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // Every batch doc should have the parent field
         NumericDocValues parentDv = leaf.GetNumericDocValues("_parent");
@@ -87,8 +87,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
     public virtual void TestAddBatchOverMaxDocsRollsBackReservations()
     {
         int maxDocs = 10;
-        Lucene.Store.Directory dir = NewDirectory();
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        Directory dir = NewDirectory();
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             IndexWriter.SetMaxDocs(maxDocs);
             try
@@ -109,14 +109,14 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 // to the cap and then verify the next addDocument is the one that fails.
                 for (int i = 0; i < maxDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new NumericDocValuesField("v", i));
                     w.AddDocument(doc);
                 }
 
                 ArgumentException overflow = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new NumericDocValuesField("v", 999));
                     w.AddDocument(doc);
                 }));
@@ -133,10 +133,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestParentFieldNameRejectedAsColumn()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = NewIndexWriterConfig();
         config.SetParentField("_parent");
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
+        using (IndexWriter w = new IndexWriter(dir, config))
         {
             int[] docIds = new[]
             {
@@ -160,8 +160,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestMixedStoredAndNonStoredColumns()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType storedNumericType = new FieldType();
         storedNumericType.SetStored(true);
         storedNumericType.SetDocValuesType(DocValuesType.NUMERIC);
@@ -185,13 +185,13 @@ public class TestColumnBatchIndexing : LuceneTestCase
             3
         };
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("stored_field", storedNumericType, allDocs, storedValues), new ArrayLongColumn("dv_only", NumericDocValuesField.TYPE, allDocs, dvOnlyValues)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         // Verify stored field
         StoredFields storedFields = leaf.StoredFields();
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Documents.Document doc = storedFields.Document(i);
+            Document doc = storedFields.Document(i);
             AssertEquals(storedValues[i], doc.GetField("stored_field").NumericValue().LongValue());
             // non-stored column should not appear
             AssertNull(doc.GetField("dv_only"));
@@ -215,8 +215,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestColumnWithNoneDocValuesTypeAndNoPointsThrows()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // FieldType with NONE doc values type and no points
         FieldType badType = new FieldType();
         badType.Freeze();
@@ -231,7 +231,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("bad", badType, docIds, values)))));
         // Writer should still be usable after the failure
         w.AddBatch(SimpleBatch(1, new ArrayLongColumn("numeric", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 42 })));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         NumericDocValues dv = leaf.GetNumericDocValues("numeric");
         AssertNotNull(dv);
@@ -246,8 +246,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestDenseColumnCountMismatchThrows()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // 2 values but batch expects 3 documents
         long[] values = new long[]
         {
@@ -258,7 +258,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         // Writer should still be usable after the failure — use a different field to avoid
         // the partially-written DV entries from the failed batch
         w.AddBatch(SimpleBatch(1, new ArrayDenseLongColumn("val2", NumericDocValuesField.TYPE, new long[] { 42 })));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         NumericDocValues dv = leaf.GetNumericDocValues("val2");
         AssertNotNull(dv);
@@ -272,8 +272,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestDenseColumnTooManyValuesThrows()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // 5 values but batch only has 3 documents
         long[] values = new long[]
         {
@@ -286,7 +286,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(3, new ArrayDenseLongColumn("val", NumericDocValuesField.TYPE, values)))));
         // Writer should still be usable — no values were written past numDocs
         w.AddBatch(SimpleBatch(1, new ArrayDenseLongColumn("val2", NumericDocValuesField.TYPE, new long[] { 42 })));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         NumericDocValues dv = leaf.GetNumericDocValues("val2");
         AssertNotNull(dv);
@@ -300,8 +300,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestSparseStoredFieldPreservesNumDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType storedOnly = new FieldType();
         storedOnly.SetStored(true);
         storedOnly.Freeze();
@@ -317,7 +317,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             NewBytesRef("three")
         };
         w.AddBatch(SimpleBatch(5, new ArrayBinaryColumn("field", storedOnly, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(5, leaf.MaxDoc());
         StoredFields storedFields = leaf.StoredFields();
@@ -333,8 +333,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestSparseIndexedFieldsPreservesNumDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType indexedType = new FieldType();
         indexedType.SetIndexOptions(IndexOptions.DOCS);
         indexedType.SetOmitNorms(true);
@@ -352,7 +352,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             NewBytesRef("b")
         };
         w.AddBatch(SimpleBatch(6, new ArrayBinaryColumn("tag", indexedType, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(6, leaf.MaxDoc());
         IndexSearcher searcher = new IndexSearcher(r);
@@ -365,8 +365,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestSparseRowMixedWithDenseDocValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType storedOnly = new FieldType();
         storedOnly.SetStored(true);
         storedOnly.Freeze();
@@ -390,7 +390,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             400
         };
         w.AddBatch(SimpleBatch(4, new ArrayBinaryColumn("stored", storedOnly, storedDocIds, storedValues), new ArrayDenseLongColumn("dv", NumericDocValuesField.TYPE, dvValues)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(4, leaf.MaxDoc());
         StoredFields storedFields = leaf.StoredFields();
@@ -430,11 +430,11 @@ public class TestColumnBatchIndexing : LuceneTestCase
         };
         int totalDocs = 7;
         // --- Batch path ---
-        Lucene.Store.Directory batchDir = NewDirectory();
-        Lucene.Index.IndexWriterConfig batchIwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
+        Directory batchDir = NewDirectory();
+        IndexWriterConfig batchIwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
         batchIwc.SetRAMBufferSizeMB(16);
         batchIwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        using (Lucene.Index.IndexWriter batchW = new Lucene.Index.IndexWriter(batchDir, batchIwc))
+        using (IndexWriter batchW = new IndexWriter(batchDir, batchIwc))
         {
             BytesRef[] refs = new BytesRef[values.Length];
             for (int i = 0; i < values.Length; i++)
@@ -447,16 +447,16 @@ public class TestColumnBatchIndexing : LuceneTestCase
             batchW.AddBatch(SimpleBatch(totalDocs, new ArrayBinaryColumn("field", storedIndexed, docIds, refs, StoredValue.Type.STRING)));
         }
 
-        Lucene.Store.Directory singleDir = NewDirectory();
-        Lucene.Index.IndexWriterConfig singleIwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
+        Directory singleDir = NewDirectory();
+        IndexWriterConfig singleIwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
         singleIwc.SetRAMBufferSizeMB(16);
         singleIwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        using (Lucene.Index.IndexWriter singleW = new Lucene.Index.IndexWriter(singleDir, singleIwc))
+        using (IndexWriter singleW = new IndexWriter(singleDir, singleIwc))
         {
             int next = 0;
             for (int d = 0; d < totalDocs; d++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 if (next < docIds.Length && docIds[next] == d)
                 {
                     doc.Add(new StringField("field", values[next], Field.Store.YES));
@@ -469,8 +469,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
             singleW.ForceMerge(1);
         }
 
-        using (Lucene.Index.DirectoryReader batchR = DirectoryReader.Open(batchDir))
-        using (Lucene.Index.DirectoryReader singleR = DirectoryReader.Open(singleDir))
+        using (DirectoryReader batchR = DirectoryReader.Open(batchDir))
+        using (DirectoryReader singleR = DirectoryReader.Open(singleDir))
         {
             LeafReader batchLeaf = GetOnlyLeafReader(batchR);
             LeafReader singleLeaf = GetOnlyLeafReader(singleR);
@@ -508,8 +508,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestRowColumnOutOfOrderDocIdThrows()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        Directory dir = NewDirectory();
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             FieldType storedOnly = new FieldType();
             storedOnly.SetStored(true);
@@ -532,8 +532,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestRowColumnOutOfRangeDocIdThrows()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        Directory dir = NewDirectory();
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             FieldType storedOnly = new FieldType();
             storedOnly.SetStored(true);
@@ -555,8 +555,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestVectorMixedWithLongAndBinary()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.DOT_PRODUCT);
         float[][] vectors = new[]
         {
@@ -595,7 +595,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             2
         };
         w.AddBatch(SimpleBatch(3, new ArrayDenseFloatVectorColumn("v", vectorType, vectors), new ArrayLongColumn("num", NumericDocValuesField.TYPE, ids, longs), new ArrayBinaryColumn("bin", BinaryDocValuesField.TYPE, ids, bins)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         NumericDocValues nums = leaf.GetNumericDocValues("num");
         BinaryDocValues binDv = leaf.GetBinaryDocValues("bin");
@@ -618,8 +618,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestVectorAcrossMultipleBatches()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy()));
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         float[][] firstBatch = new[]
         {
@@ -655,7 +655,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.AddBatch(SimpleBatch(2, new ArrayDenseFloatVectorColumn("v", vectorType, firstBatch)));
         w.AddBatch(SimpleBatch(3, new ArrayDenseFloatVectorColumn("v", vectorType, secondBatch)));
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         FloatVectorValues values = leaf.GetFloatVectorValues("v");
         KnnVectorValues.DocIndexIterator it = values.GetEnumerator();
@@ -691,8 +691,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestEmptyVectorColumnRejected()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // A field type alone is not enough — every batch must have at least one column with data,
         // and a vector-only column with no values is the equivalent of "no documents have this
         // vector".
@@ -708,7 +708,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             1L
         };
         w.AddBatch(SimpleBatch(2, new ArrayFloatVectorColumn("v", vectorType, new int[0], new float[0][]), new ArrayLongColumn("anchor", NumericDocValuesField.TYPE, anchorIds, anchorVals)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         FloatVectorValues values = leaf.GetFloatVectorValues("v");
         if (values != null)
@@ -723,10 +723,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestParentFieldWithVectorBatch()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = NewIndexWriterConfig();
         config.SetParentField("_parent");
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter w = new IndexWriter(dir, config);
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         float[][] vectors = new[]
         {
@@ -747,7 +747,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             }
         };
         w.AddBatch(SimpleBatch(3, new ArrayDenseFloatVectorColumn("v", vectorType, vectors)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         NumericDocValues parentDv = leaf.GetNumericDocValues("_parent");
         AssertNotNull(parentDv);
@@ -771,11 +771,11 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestLongTupleCursorThrowMidBatchRecovers()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
         iwc.SetRAMBufferSizeMB(16);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         // 5-doc batch; LongTupleCursor#nextDoc throws at index 2 (during column pass).
         int[] docIds = new[]
         {
@@ -811,14 +811,14 @@ public class TestColumnBatchIndexing : LuceneTestCase
             200
         };
         w.AddBatch(SimpleBatch(2, new ArrayLongColumn("v", NumericDocValuesField.TYPE, recoveryIds, recoveryVals)));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("v", 999));
         w.AddDocument(doc);
         // The failed batch's 5 reserved doc-ids are all marked deleted, the resulting
         // fully-deleted segment is pruned at flush time, so only the recovery work
         // remains visible.
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(2 + 1, leaf.MaxDoc());
         AssertEquals(2 + 1, leaf.NumDocs());
@@ -837,11 +837,11 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestLongValuesCursorThrowMidBatchRecovers()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
         iwc.SetRAMBufferSizeMB(16);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         // 6-doc dense batch; LongValuesCursor#fillDocValues throws partway (after 3 fills).
         long[] values = new long[]
         {
@@ -859,7 +859,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         // segment is pruned before the recovery starts a new one.
         w.Commit();
         // Recovery via a single addDocument followed by another addBatch.
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("v", 777));
         w.AddDocument(doc);
         int[] recoveryIds = new[]
@@ -874,7 +874,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         };
         w.AddBatch(SimpleBatch(2, new ArrayLongColumn("v", NumericDocValuesField.TYPE, recoveryIds, recoveryVals)));
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(1 + 2, leaf.MaxDoc());
         AssertEquals(1 + 2, leaf.NumDocs());
@@ -893,11 +893,11 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestBinaryTupleCursorThrowMidBatchRecovers()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
         iwc.SetRAMBufferSizeMB(16);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         int[] docIds = new[]
         {
             0,
@@ -927,7 +927,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             NewBytesRef("ok")
         };
         w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("b", BinaryDocValuesField.TYPE, recoveryIds, recoveryVals)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(1, leaf.MaxDoc());
         AssertEquals(1, leaf.NumDocs());
@@ -942,11 +942,11 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestVectorTupleCursorThrowMidBatchRecovers()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
         iwc.SetRAMBufferSizeMB(16);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         int[] docIds = new[]
         {
@@ -988,7 +988,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             }
         };
         w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", vectorType, recovery)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(1, leaf.MaxDoc());
         AssertEquals(1, leaf.NumDocs());
@@ -1004,11 +1004,11 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestDenseVectorValidationFailureRecovers()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         iwc.SetRAMBufferSizeMB(16);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
 
         // the failed batch stays in the same segment as the recovery batch, so flush checks that the
         // vectors writer was left consistent
@@ -1044,12 +1044,12 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestEmptyBatch()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         w.AddBatch(SimpleBatch(0));
         // Writer still functions for follow-up work.
         w.AddBatch(SimpleBatch(1, new ArrayLongColumn("v", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 42 })));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(1, leaf.MaxDoc());
         NumericDocValues dv = leaf.GetNumericDocValues("v");
@@ -1063,15 +1063,15 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestMultipleBatchesIntoOneSegment()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
         iwc.SetRAMBufferSizeMB(16);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("v", NumericDocValuesField.TYPE, new int[] { 0, 1, 2 }, new long[] { 10, 20, 30 })));
         w.AddBatch(SimpleBatch(2, new ArrayLongColumn("v", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 40, 50 })));
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(5, leaf.MaxDoc());
         NumericDocValues dv = leaf.GetNumericDocValues("v");
@@ -1101,11 +1101,11 @@ public class TestColumnBatchIndexing : LuceneTestCase
     /// </summary>
     public virtual void TestStoredFieldsAppearAfterStoredFreeBatch()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
         iwc.SetRAMBufferSizeMB(16);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         // Batch A: 3 docs, indexed-only string column (no stored).
         BytesRef[] ids = new[]
         {
@@ -1127,21 +1127,21 @@ public class TestColumnBatchIndexing : LuceneTestCase
         };
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("v", storedNumericType, new int[] { 0, 1, 2 }, storedValues)));
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(6, leaf.MaxDoc());
         StoredFields storedFields = leaf.StoredFields();
         // Docs 0..2 (batch A) had no stored column — empty frames retroactively filled in.
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Documents.Document doc = storedFields.Document(i);
+            Document doc = storedFields.Document(i);
             AssertNull("doc " + i + " should have no stored 'v' field", doc.GetField("v"));
         }
 
         // Docs 3..5 (batch B) have the stored numeric value.
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Documents.Document doc = storedFields.Document(3 + i);
+            Document doc = storedFields.Document(3 + i);
             AssertEquals(storedValues[i], doc.GetField("v").NumericValue().LongValue());
         }
 
@@ -1156,8 +1156,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
     /// </summary>
     public virtual void TestNoStoredFieldsAcrossSegment()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy()));
         // Two indexed-only batches (no stored column anywhere).
         BytesRef[] idsA = new[]
         {
@@ -1173,7 +1173,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         };
         w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("id", StringField.TYPE_NOT_STORED, new int[] { 0, 1, 2 }, idsB)));
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(5, leaf.MaxDoc());
         // Indexed values are still searchable.
@@ -1184,7 +1184,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         StoredFields storedFields = leaf.StoredFields();
         for (int i = 0; i < leaf.MaxDoc(); i++)
         {
-            Lucene.Documents.Document doc = storedFields.Document(i);
+            Document doc = storedFields.Document(i);
             AssertTrue("doc " + i + " should have no stored fields", doc.GetFields().IsEmpty());
         }
 
@@ -1198,22 +1198,22 @@ public class TestColumnBatchIndexing : LuceneTestCase
     /// </summary>
     public virtual void TestAddBatchInterleavedWithAddDocument()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
         iwc.SetRAMBufferSizeMB(16);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         // batch (3) → doc → batch (2) → doc, expecting docs 0..6 in order.
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("v", NumericDocValuesField.TYPE, new int[] { 0, 1, 2 }, new long[] { 10, 20, 30 })));
-        Lucene.Documents.Document d3 = new Lucene.Documents.Document();
+        Document d3 = new Document();
         d3.Add(new NumericDocValuesField("v", 40));
         w.AddDocument(d3);
         w.AddBatch(SimpleBatch(2, new ArrayLongColumn("v", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 50, 60 })));
-        Lucene.Documents.Document d6 = new Lucene.Documents.Document();
+        Document d6 = new Document();
         d6.Add(new NumericDocValuesField("v", 70));
         w.AddDocument(d6);
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(7, leaf.MaxDoc());
         NumericDocValues dv = leaf.GetNumericDocValues("v");
@@ -1241,8 +1241,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestAddBatchWithDeletes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType idType = new FieldType(StringField.TYPE_NOT_STORED);
         idType.Freeze();
         BytesRef[] ids = new[]
@@ -1262,7 +1262,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.AddBatch(SimpleBatch(4, new ArrayBinaryColumn("id", idType, docIds, ids)));
         w.DeleteDocuments(new Term("id", "b"));
         w.DeleteDocuments(new TermQuery(new Term("id", "d")));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(0, s.Count(new TermQuery(new Term("id", "b"))));
         AssertEquals(0, s.Count(new TermQuery(new Term("id", "d"))));
@@ -1275,10 +1275,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestIndexSortWithAddBatch()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = NewIndexWriterConfig();
         config.SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG)));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter w = new IndexWriter(dir, config);
         // Out-of-order: input is 30, 10, 20 — segment should reorder to 10, 20, 30.
         long[] values = new long[]
         {
@@ -1293,7 +1293,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             2
         };
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("sort", NumericDocValuesField.TYPE, docIds, values)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(3, leaf.MaxDoc());
         NumericDocValues dv = leaf.GetNumericDocValues("sort");
@@ -1317,20 +1317,20 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestForceMergeMixedOriginSegments()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Pin a non-mock merge policy: MockRandomMergePolicy.reorder may reverse doc-ids during
         // merge, which is legitimate behavior but defeats the strict per-doc-id assertions below.
         // Also disable auto-flush so the 3 addDocument calls land in a single segment; otherwise a
         // randomized tiny maxBufferedDocs splits them into multiple small segments and TMP's
         // size-sorted forceMerge can interleave them with the addBatch segment.
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
+        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
         iwc.SetRAMBufferSizeMB(16);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         // Segment A via addDocument: values 10, 20, 30.
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new NumericDocValuesField("v", 10L * (i + 1)));
             w.AddDocument(doc);
         }
@@ -1340,7 +1340,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("v", NumericDocValuesField.TYPE, new int[] { 0, 1, 2 }, new long[] { 40, 50, 60 })));
         w.Commit();
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(6, leaf.MaxDoc());
         NumericDocValues dv = leaf.GetNumericDocValues("v");
@@ -1371,8 +1371,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
     /// </summary>
     public virtual void TestConcurrentAddBatch()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         int numThreads = 4;
         int batchesPerThread = 5;
         int docsPerBatch = 10;
@@ -1418,7 +1418,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         }
 
         int totalDocs = numThreads * batchesPerThread * docsPerBatch;
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(totalDocs, r.NumDocs());
         IndexSearcher s = new IndexSearcher(r);
         for (int t = 0; t < numThreads; t++)
@@ -1503,16 +1503,16 @@ public class TestColumnBatchIndexing : LuceneTestCase
         return d;
     }
 
-    private static void BuildDocByDocIndex(Lucene.Store.Directory dir, ParityDoc[] docs)
+    private static void BuildDocByDocIndex(Directory dir, ParityDoc[] docs)
     {
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new TieredMergePolicy());
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new TieredMergePolicy());
         iwc.SetRAMBufferSizeMB(16);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             foreach (ParityDoc d in docs)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 if (d.num != null)
                     doc.Add(new NumericDocValuesField("num", d.num.Value));
                 if (d.snum != null)
@@ -1551,7 +1551,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
     /// through addBatch. Every per-batch column carries only the batch-local docs that actually have a
     /// value for that field; columns absent from a batch (no doc has a value) are simply not included.
     /// </summary>
-    private static void BuildBatchIndex(Lucene.Store.Directory dir, ParityDoc[] docs, Random r)
+    private static void BuildBatchIndex(Directory dir, ParityDoc[] docs, Random r)
     {
         // Partition into 1..min(4, numDocs) contiguous batches.
         int numBatches = TestUtil.NextInt(r, 1, Math.Min(4, Math.Max(1, docs.Length)));
@@ -1575,10 +1575,10 @@ public class TestColumnBatchIndexing : LuceneTestCase
         FieldType vecType = new FieldType();
         vecType.SetVectorAttributes(2, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN);
         vecType.Freeze();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new TieredMergePolicy());
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(new TieredMergePolicy());
         iwc.SetRAMBufferSizeMB(16);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             for (int bi = 0; bi < numBatches; bi++)
             {
@@ -1607,7 +1607,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousColumnBatch : Lucene.Documents.Columns.ColumnBatch
+    private sealed class AnonymousColumnBatch : ColumnBatch
     {
         private readonly int batchSize;
         private readonly IList<Column> cols;
@@ -1808,12 +1808,12 @@ public class TestColumnBatchIndexing : LuceneTestCase
             }
         }
 
-        Lucene.Store.Directory batchDir = NewDirectory();
-        Lucene.Store.Directory docDir = NewDirectory();
+        Directory batchDir = NewDirectory();
+        Directory docDir = NewDirectory();
         BuildBatchIndex(batchDir, docs, r);
         BuildDocByDocIndex(docDir, docs);
-        using (Lucene.Index.DirectoryReader bR = DirectoryReader.Open(batchDir))
-        using (Lucene.Index.DirectoryReader dR = DirectoryReader.Open(docDir))
+        using (DirectoryReader bR = DirectoryReader.Open(batchDir))
+        using (DirectoryReader dR = DirectoryReader.Open(docDir))
         {
             LeafReader bL = GetOnlyLeafReader(bR);
             LeafReader dL = GetOnlyLeafReader(dR);
@@ -1983,8 +1983,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestDuplicateColumnNameRejected()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        Directory dir = NewDirectory();
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             int[] ids = new[]
             {
@@ -2001,7 +2001,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             // Writer still usable after validation failure.
             w.AddBatch(SimpleBatch(1, new ArrayLongColumn("v", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 7 })));
             w.ForceMerge(1);
-            Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+            DirectoryReader r = DirectoryReader.Open(w);
             // After forceMerge, fully-deleted segments are pruned; only the recovery doc remains.
             AssertEquals(1, r.NumDocs());
             LeafReader leaf = GetOnlyLeafReader(r);
@@ -2017,18 +2017,18 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestSameFieldNameAcrossBatchesAllowed()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Pin a stable IWC so randomized small buffers / merge policies cannot reorder
         // this test asserts doc-id ordering.
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
+        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(new TieredMergePolicy());
         iwc.SetRAMBufferSizeMB(16);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             w.AddBatch(SimpleBatch(1, new ArrayLongColumn("f", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 1L })));
             w.AddBatch(SimpleBatch(1, new ArrayLongColumn("f", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 2L })));
             w.ForceMerge(1);
-            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(w))
+            using (DirectoryReader r = DirectoryReader.Open(w))
             {
                 LeafReader leaf = GetOnlyLeafReader(r);
                 NumericDocValues dv = leaf.GetNumericDocValues("f");
@@ -2046,8 +2046,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestUpdateDocumentsByTerm()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        Directory dir = NewDirectory();
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             FieldType idType = new FieldType(StringField.TYPE_NOT_STORED);
             idType.Freeze();
@@ -2058,7 +2058,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             // Update documents where id="1": delete and add new batch
             w.UpdateDocuments(new Term("id", "1"), SimpleBatch(1, new ArrayBinaryColumn("id", idType, new int[] { 0 }, ids3), new ArrayLongColumn("value", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 300 })));
             w.ForceMerge(1);
-            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(w))
+            using (DirectoryReader r = DirectoryReader.Open(w))
             {
                 IndexSearcher s = new IndexSearcher(r);
                 // Old doc with id="1" should be deleted
@@ -2090,8 +2090,8 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
     public virtual void TestUpdateDocumentsByQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        Directory dir = NewDirectory();
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             FieldType idType = new FieldType(StringField.TYPE_NOT_STORED);
             idType.Freeze();
@@ -2102,7 +2102,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             // Update documents where id="2" using a Query: delete and add new batch
             w.UpdateDocuments(new TermQuery(new Term("id", "2")), SimpleBatch(1, new ArrayBinaryColumn("id", idType, new int[] { 0 }, ids3), new ArrayLongColumn("value", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 300 })));
             w.ForceMerge(1);
-            using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(w))
+            using (DirectoryReader r = DirectoryReader.Open(w))
             {
                 IndexSearcher s = new IndexSearcher(r);
                 // Old doc with id="2" should be deleted

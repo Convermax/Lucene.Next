@@ -32,7 +32,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
                 indexInterval = @in.ReadVInt();
                 if (indexInterval < 1)
                 {
-                    throw new Lucene.Index.CorruptIndexException("invalid indexInterval: " + indexInterval, @in);
+                    throw new CorruptIndexException("invalid indexInterval: " + indexInterval, @in);
                 }
 
                 packedIntsVersion = @in.ReadVInt();
@@ -42,7 +42,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
                 int numFields = @in.ReadVInt();
                 if (numFields < 0)
                 {
-                    throw new Lucene.Index.CorruptIndexException("invalid numFields: " + numFields, @in);
+                    throw new CorruptIndexException("invalid numFields: " + numFields, @in);
                 }
 
                 // System.out.println("FGR: init seg=" + segment + " div=" + indexDivisor + " nF=" +
@@ -54,7 +54,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
                     // terms
                     if (numIndexTerms < 0)
                     {
-                        throw new Lucene.Index.CorruptIndexException("invalid numIndexTerms: " + numIndexTerms, @in);
+                        throw new CorruptIndexException("invalid numIndexTerms: " + numIndexTerms, @in);
                     }
 
                     long termsStart = @in.ReadVLong();
@@ -63,14 +63,14 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
                     long packedOffsetsStart = @in.ReadVLong();
                     if (packedIndexStart < indexStart)
                     {
-                        throw new Lucene.Index.CorruptIndexException("invalid packedIndexStart: " + packedIndexStart + " indexStart: " + indexStart + " numIndexTerms: " + numIndexTerms, @in);
+                        throw new CorruptIndexException("invalid packedIndexStart: " + packedIndexStart + " indexStart: " + indexStart + " numIndexTerms: " + numIndexTerms, @in);
                     }
 
                     FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                     FieldIndexData previous = fields.Put(fieldInfo.name, new FieldIndexData(@in, termBytes, indexStart, termsStart, packedIndexStart, packedOffsetsStart, numIndexTerms, this));
                     if (previous != null)
                     {
-                        throw new Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, @in);
+                        throw new CorruptIndexException("duplicate field: " + fieldInfo.name, @in);
                     }
                 }
             }

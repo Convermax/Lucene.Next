@@ -1,6 +1,6 @@
 namespace Lucene.Store;
 
-public abstract class IndexOutput : Lucene.Store.DataOutput, IDisposable
+public abstract class IndexOutput : DataOutput, IDisposable
 {
     /// <summary>
     /// Full description of this output, e.g. which class such as {@code FSIndexOutput}, and the full

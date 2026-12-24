@@ -104,7 +104,7 @@ internal sealed class PosixNativeAccess : NativeAccess
         int ret = posix_madvise((nint)segment.Address(), (nint)segment.ByteSize(), advice);
         if (ret != 0)
         {
-            throw new System.IO.IOException(string.Format(CultureInfo.InvariantCulture, "Call to posix_madvise with address=0x{0:X8} and byteSize={1} failed with return code {2}.", segment.Address(), segment.ByteSize(), ret));
+            throw new IOException(string.Format(CultureInfo.InvariantCulture, "Call to posix_madvise with address=0x{0:X8} and byteSize={1} failed with return code {2}.", segment.Address(), segment.ByteSize(), ret));
         }
     }
 

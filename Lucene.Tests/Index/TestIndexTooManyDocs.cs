@@ -13,11 +13,11 @@ public class TestIndexTooManyDocs : LuceneTestCase
      */
     public virtual void DoTestIndexTooManyDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int numMaxDoc = 25;
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig config = new IndexWriterConfig();
         config.SetRAMBufferSizeMB(0.000001); // force lots of small segments and logs of concurrent deletes
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter writer = new IndexWriter(dir, config);
         try
         {
             IndexWriter.SetMaxDocs(numMaxDoc);
@@ -46,7 +46,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
 
                             for (int d = 0; d < 100; d++)
                             {
-                                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                                Document doc = new Document();
                                 string id = Convert.ToString(Random().NextInt(numMaxDoc * 2));
                                 doc.Add(new StringField("id", id, Field.Store.NO));
                                 try
@@ -59,7 +59,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
 
                                     writer.UpdateDocument(t, doc);
                                 }
-                                catch (System.IO.IOException e)
+                                catch (IOException e)
                                 {
                                     throw new InvalidOperationException(nameof(IOException), e);
                                 }
@@ -83,10 +83,10 @@ public class TestIndexTooManyDocs : LuceneTestCase
                         {
                             latch.CountDown();
                             latch.Await();
-                            Lucene.Index.DirectoryReader open = DirectoryReader.Open(writer, true, true);
+                            DirectoryReader open = DirectoryReader.Open(writer, true, true);
                             while (done.Get() == false)
                             {
-                                Lucene.Index.DirectoryReader directoryReader = DirectoryReader.OpenIfChanged(open);
+                                DirectoryReader directoryReader = DirectoryReader.OpenIfChanged(open);
                                 if (directoryReader != null)
                                 {
                                     open.Dispose();

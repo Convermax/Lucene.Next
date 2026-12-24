@@ -13,7 +13,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
     /// <summary>
     /// Creates a new graph searcher.
     /// </summary>
-    private FilteredHnswGraphSearcher(NeighborQueue candidates, Lucene.Util.BitSet visited, int filterSize, HnswGraph graph) : base(candidates, visited)
+    private FilteredHnswGraphSearcher(NeighborQueue candidates, BitSet visited, int filterSize, HnswGraph graph) : base(candidates, visited)
     {
         if (Asserts.Enabled && !(graph.MaxConn() > 0))
             throw new InvalidOperationException("graph must have known max connections");
@@ -46,7 +46,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
         return new FilteredHnswGraphSearcher(new NeighborQueue(k, true), BitSet(filterSize, GetGraphSize(graph), k), filterSize, graph);
     }
 
-    private static Lucene.Util.BitSet BitSet(long filterSize, int graphSize, int topk)
+    private static BitSet BitSet(long filterSize, int graphSize, int topk)
     {
         float percentFiltered = (float)(filterSize) / graphSize;
         if (Asserts.Enabled && !(percentFiltered > 0.0F && percentFiltered < 1.0F))
@@ -56,7 +56,7 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
         return BitSet(approximateVisitation, graphSize);
     }
 
-    private static Lucene.Util.BitSet BitSet(int expectedBits, int totalBits)
+    private static BitSet BitSet(int expectedBits, int totalBits)
     {
         if (expectedBits < (totalBits >>> 7))
         {

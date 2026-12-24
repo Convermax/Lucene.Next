@@ -6,7 +6,7 @@ using Lucene.Search.Similarities;
 
 namespace Lucene.Documents;
 
-public sealed class FeatureField : Lucene.Documents.Field
+public sealed class FeatureField : Field
 {
     private static readonly FieldType FIELD_TYPE = new FieldType();
     private static readonly FieldType FIELD_TYPE_STORE_TERM_VECTORS = new FieldType();
@@ -157,17 +157,17 @@ public sealed class FeatureField : Lucene.Documents.Field
 
     internal abstract class FeatureFunction
     {
-        internal abstract Lucene.Search.Similarities.Similarity.SimScorer Scorer(float w);
+        internal abstract Similarity.SimScorer Scorer(float w);
         internal abstract Explanation Explain(string field, string feature, float w, int freq);
-        internal virtual Lucene.Documents.FeatureField.FeatureFunction Rewrite(IndexSearcher indexSearcher)
+        internal virtual FeatureField.FeatureFunction Rewrite(IndexSearcher indexSearcher)
         {
             return this;
         }
     }
 
-    internal sealed class LinearFunction : Lucene.Documents.FeatureField.FeatureFunction
+    internal sealed class LinearFunction : FeatureField.FeatureFunction
     {
-        internal override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float w)
+        internal override Similarity.SimScorer Scorer(float w)
         {
             return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer(w);
         }
@@ -191,7 +191,7 @@ public sealed class FeatureField : Lucene.Documents.Field
             }
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Lucene.Search.Similarities.Similarity.SimScorer
+        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Similarity.SimScorer
         {
             internal float DoScore(float f)
             {
@@ -244,7 +244,7 @@ public sealed class FeatureField : Lucene.Documents.Field
         }
     }
 
-    internal sealed class LogFunction : Lucene.Documents.FeatureField.FeatureFunction
+    internal sealed class LogFunction : FeatureField.FeatureFunction
     {
         private readonly float scalingFactor;
         internal LogFunction(float a)
@@ -273,7 +273,7 @@ public sealed class FeatureField : Lucene.Documents.Field
             return "LogFunction(scalingFactor=" + JavaText.Format(scalingFactor) + ")";
         }
 
-        internal override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float weight)
+        internal override Similarity.SimScorer Scorer(float weight)
         {
             return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1(this, weight);
         }
@@ -297,7 +297,7 @@ public sealed class FeatureField : Lucene.Documents.Field
             }
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1 : Lucene.Search.Similarities.Similarity.SimScorer
+        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1 : Similarity.SimScorer
         {
             internal float DoScore(float f)
             {
@@ -332,7 +332,7 @@ public sealed class FeatureField : Lucene.Documents.Field
         }
     }
 
-    internal sealed class SaturationFunction : Lucene.Documents.FeatureField.FeatureFunction
+    internal sealed class SaturationFunction : FeatureField.FeatureFunction
     {
         private readonly string field, feature;
         private readonly float? pivot;
@@ -343,7 +343,7 @@ public sealed class FeatureField : Lucene.Documents.Field
             this.pivot = pivot;
         }
 
-        internal override Lucene.Documents.FeatureField.FeatureFunction Rewrite(IndexSearcher indexSearcher)
+        internal override FeatureField.FeatureFunction Rewrite(IndexSearcher indexSearcher)
         {
             if (pivot != null)
             {
@@ -375,7 +375,7 @@ public sealed class FeatureField : Lucene.Documents.Field
             return "SaturationFunction(pivot=" + JavaText.Format(pivot) + ")";
         }
 
-        internal override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float weight)
+        internal override Similarity.SimScorer Scorer(float weight)
         {
             if (this.pivot == null)
             {
@@ -406,7 +406,7 @@ public sealed class FeatureField : Lucene.Documents.Field
             }
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer2 : Lucene.Search.Similarities.Similarity.SimScorer
+        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer2 : Similarity.SimScorer
         {
             internal float DoScore(float f)
             {
@@ -444,7 +444,7 @@ public sealed class FeatureField : Lucene.Documents.Field
         }
     }
 
-    internal sealed class SigmoidFunction : Lucene.Documents.FeatureField.FeatureFunction
+    internal sealed class SigmoidFunction : FeatureField.FeatureFunction
     {
         private readonly float pivot, a;
         private readonly double pivotPa;
@@ -478,7 +478,7 @@ public sealed class FeatureField : Lucene.Documents.Field
             return "SigmoidFunction(pivot=" + JavaText.Format(pivot) + ", a=" + JavaText.Format(a) + ")";
         }
 
-        internal override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float weight)
+        internal override Similarity.SimScorer Scorer(float weight)
         {
             return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer3(this, weight);
         }
@@ -502,7 +502,7 @@ public sealed class FeatureField : Lucene.Documents.Field
             }
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer3 : Lucene.Search.Similarities.Similarity.SimScorer
+        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer3 : Similarity.SimScorer
         {
             internal float DoScore(float f)
             {

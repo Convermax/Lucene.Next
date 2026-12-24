@@ -366,9 +366,9 @@ internal sealed class WANDScorer : Scorer
             return this.pclass.tail.Length;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator approximation;
+        private readonly DocIdSetIterator approximation;
         private readonly WANDScorer pclass;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, WANDScorer pclass) : base(approximation)
+        public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, WANDScorer pclass) : base(approximation)
         {
             this.approximation = approximation;
             this.pclass = pclass;

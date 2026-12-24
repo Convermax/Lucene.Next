@@ -176,7 +176,7 @@ public class StableTflSimilarity : Similarity
         }
     }
 
-    public sealed override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public sealed override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         float[] cache = new float[256];
         float[] termLengths = new float[termStats.Length];
@@ -201,7 +201,7 @@ public class StableTflSimilarity : Similarity
         return new TflScorer(boost, k1, c, termLengths, cache);
     }
 
-    private class TflScorer : Lucene.Search.Similarities.Similarity.SimScorer
+    private class TflScorer : Similarity.SimScorer
     {
         private readonly float boost;
         private readonly float k1;

@@ -31,10 +31,10 @@ public abstract class ConstantScoreScorerSupplier : ScorerSupplier
         }
 
         private readonly float score;
-        private readonly Lucene.Search.ScoreMode scoreMode;
+        private readonly ScoreMode scoreMode;
         private readonly int maxDoc;
         private readonly DocIdSetIterator iterator;
-        public AnonymousConstantScoreScorerSupplier(float score, Lucene.Search.ScoreMode scoreMode, int maxDoc, DocIdSetIterator iterator) : base(score, scoreMode, maxDoc)
+        public AnonymousConstantScoreScorerSupplier(float score, ScoreMode scoreMode, int maxDoc, DocIdSetIterator iterator) : base(score, scoreMode, maxDoc)
         {
             this.score = score;
             this.scoreMode = scoreMode;

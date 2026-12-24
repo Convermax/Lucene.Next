@@ -30,9 +30,9 @@ public class BKDWriter : IDisposable
     /// BKD tree configuration
     /// </summary>
     protected readonly BKDConfig config;
-    private readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
-    private readonly Lucene.Util.Bkd.BKDUtil.ByteArrayPredicate equalsPredicate;
-    private readonly Lucene.Util.ArrayUtil.ByteArrayComparator commonPrefixComparator;
+    private readonly ArrayUtil.ByteArrayComparator comparator;
+    private readonly BKDUtil.ByteArrayPredicate equalsPredicate;
+    private readonly ArrayUtil.ByteArrayComparator commonPrefixComparator;
     internal readonly TrackingDirectoryWrapper tempDir;
     internal readonly string tempFileNamePrefix;
     internal readonly double maxMBSortInHeap;
@@ -45,7 +45,7 @@ public class BKDWriter : IDisposable
     protected readonly FixedBitSet docsSeen;
     private PointWriter pointWriter;
     private bool finished;
-    private Lucene.Store.IndexOutput tempInput;
+    private IndexOutput tempInput;
     private readonly int maxPointsSortInHeap;
     /// <summary>
     /// Minimum per-dim values, packed
@@ -62,14 +62,14 @@ public class BKDWriter : IDisposable
     private readonly long totalPointCount;
     private readonly int maxDoc;
     private readonly DocIdsWriter docIdsWriter;
-    public BKDWriter(int maxDoc, Lucene.Store.Directory tempDir, string tempFileNamePrefix, BKDConfig config, double maxMBSortInHeap, long totalPointCount) : this(maxDoc, tempDir, tempFileNamePrefix, config, maxMBSortInHeap, totalPointCount, BKDWriter.VERSION_CURRENT)
+    public BKDWriter(int maxDoc, Directory tempDir, string tempFileNamePrefix, BKDConfig config, double maxMBSortInHeap, long totalPointCount) : this(maxDoc, tempDir, tempFileNamePrefix, config, maxMBSortInHeap, totalPointCount, BKDWriter.VERSION_CURRENT)
     {
     }
 
     /// <summary>
     /// This ctor should be only used for testing with older versions.
     /// </summary>
-    public BKDWriter(int maxDoc, Lucene.Store.Directory tempDir, string tempFileNamePrefix, BKDConfig config, double maxMBSortInHeap, long totalPointCount, int version)
+    public BKDWriter(int maxDoc, Directory tempDir, string tempFileNamePrefix, BKDConfig config, double maxMBSortInHeap, long totalPointCount, int version)
     {
         if (version < VERSION_START || version > VERSION_CURRENT)
         {
@@ -271,7 +271,7 @@ public class BKDWriter : IDisposable
         }
     }
 
-    private class MergeIntersectsVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private class MergeIntersectsVisitor : PointValues.IntersectVisitor
     {
         internal int docsInBlock = 0;
         internal byte[] packedValues;
@@ -317,7 +317,7 @@ public class BKDWriter : IDisposable
             docIDs[docsInBlock++] = docID;
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -325,7 +325,7 @@ public class BKDWriter : IDisposable
 
     private static IComparer<MergeReader> MergeComparator(int bytesPerDim)
     {
-        Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(bytesPerDim);
+        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(bytesPerDim);
         return ((IComparer<MergeReader>)WrapperUtils.Create<MergeReader>(((a, b) =>
         {
             if (Asserts.Enabled && !(a != b))
@@ -367,7 +367,7 @@ public class BKDWriter : IDisposable
     /// before writing them to disk. This method does not use transient disk in order to reorder
     /// points.
     /// </summary>
-    public virtual IORunnable WriteField(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, Lucene.Store.IndexOutput dataOut, string fieldName, MutablePointTree reader)
+    public virtual IORunnable WriteField(IndexOutput metaOut, IndexOutput indexOut, IndexOutput dataOut, string fieldName, MutablePointTree reader)
     {
         if (config.numDims == 1)
         {
@@ -410,7 +410,7 @@ public class BKDWriter : IDisposable
 
     /* In the 2+D case, we recursively pick the split dimension, compute the
      * median value and partition other values around it. */
-    private IORunnable WriteFieldNDims(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, Lucene.Store.IndexOutput dataOut, string fieldName, MutablePointTree values)
+    private IORunnable WriteFieldNDims(IndexOutput metaOut, IndexOutput indexOut, IndexOutput dataOut, string fieldName, MutablePointTree values)
     {
         if (pointCount != 0)
         {
@@ -451,11 +451,11 @@ public class BKDWriter : IDisposable
             throw new InvalidOperationException("Arrays.Equals(parentSplits,newint[config.numIndexDims])");
         scratchBytesRef1.length = config.bytesPerDim;
         scratchBytesRef1.bytes = splitPackedValues;
-        Lucene.Util.LongValues leafFPLongValues = new AnonymousLuceneUtilLongValues(leafBlockFPs);
+        LongValues leafFPLongValues = new AnonymousLuceneUtilLongValues(leafBlockFPs);
         return MakeWriter(metaOut, indexOut, splitDimensionValues, leafFPLongValues, leafBlockFPs.Length, dataStartFP);
     }
 
-    private sealed class AnonymousLuceneUtilLongValues : Lucene.Util.LongValues
+    private sealed class AnonymousLuceneUtilLongValues : LongValues
     {
         public override long Get(long index)
         {
@@ -471,7 +471,7 @@ public class BKDWriter : IDisposable
 
     /* In the 1D case, we can simply sort points in ascending order and use the
      * same writing logic as we use at merge time. */
-    private IORunnable WriteField1Dim(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, Lucene.Store.IndexOutput dataOut, string fieldName, MutablePointTree reader)
+    private IORunnable WriteField1Dim(IndexOutput metaOut, IndexOutput indexOut, IndexOutput dataOut, string fieldName, MutablePointTree reader)
     {
         MutablePointTreeReaderUtils.Sort(config, maxDoc, reader, 0, checked((int)reader.Size()));
         OneDimensionBKDWriter oneDimWriter = new OneDimensionBKDWriter(metaOut, indexOut, dataOut, this);
@@ -479,7 +479,7 @@ public class BKDWriter : IDisposable
         return oneDimWriter.Finish();
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         private OneDimensionBKDWriter oneDimWriter;
 
@@ -498,7 +498,7 @@ public class BKDWriter : IDisposable
             throw new InvalidOperationException();
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -509,7 +509,7 @@ public class BKDWriter : IDisposable
     /// already sorted values and currently only works when numDims==1. This returns -1 if all
     /// documents containing dimensional values were deleted.
     /// </summary>
-    public virtual IORunnable Merge(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, Lucene.Store.IndexOutput dataOut, IList<MergeState.DocMap> docMaps, IList<PointValues> readers)
+    public virtual IORunnable Merge(IndexOutput metaOut, IndexOutput indexOut, IndexOutput dataOut, IList<MergeState.DocMap> docMaps, IList<PointValues> readers)
     {
         if (Asserts.Enabled && !(docMaps == null || readers.Count == docMaps.Count))
             throw new InvalidOperationException("docMaps==null||readers.Count==docMaps.Count");
@@ -557,7 +557,7 @@ public class BKDWriter : IDisposable
 
     private class OneDimensionBKDWriter
     {
-        internal readonly Lucene.Store.IndexOutput metaOut, indexOut, dataOut;
+        internal readonly IndexOutput metaOut, indexOut, dataOut;
         internal readonly long dataStartFP;
         private readonly PackedLongValues.Builder leafBlockFPs = PackedLongValues.MonotonicBuilder(PackedInts.COMPACT);
         internal readonly FixedLengthBytesRefArray leafBlockStartValues;
@@ -566,7 +566,7 @@ public class BKDWriter : IDisposable
         private long valueCount;
         private int leafCount;
         private int leafCardinality;
-        internal OneDimensionBKDWriter(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, Lucene.Store.IndexOutput dataOut, BKDWriter pclass)
+        internal OneDimensionBKDWriter(IndexOutput metaOut, IndexOutput indexOut, IndexOutput dataOut, BKDWriter pclass)
         {
             this.pclass = pclass;
             leafBlockStartValues = new FixedLengthBytesRefArray(this.pclass.config.PackedIndexBytesLength());
@@ -654,7 +654,7 @@ public class BKDWriter : IDisposable
             this.pclass.scratchBytesRef1.offset = 0;
             if (Asserts.Enabled && !(leafBlockStartValues.Size() + 1 == leafBlockFPs.Size()))
                 throw new InvalidOperationException("leafBlockStartValues.Count+1==leafBlockFPs.Count");
-            Lucene.Util.LongValues leafFPLongValues = leafBlockFPs.Build();
+            LongValues leafFPLongValues = leafBlockFPs.Build();
             BKDTreeLeafNodes leafNodes = new AnonymousBKDTreeLeafNodes(this, leafFPLongValues);
             return (() =>
             {
@@ -685,8 +685,8 @@ public class BKDWriter : IDisposable
             }
 
             private readonly OneDimensionBKDWriter pclass;
-            private readonly Lucene.Util.LongValues leafFPLongValues;
-            public AnonymousBKDTreeLeafNodes(OneDimensionBKDWriter pclass, Lucene.Util.LongValues leafFPLongValues)
+            private readonly LongValues leafFPLongValues;
+            public AnonymousBKDTreeLeafNodes(OneDimensionBKDWriter pclass, LongValues leafFPLongValues)
             {
                 this.pclass = pclass;
                 this.leafFPLongValues = leafFPLongValues;
@@ -767,7 +767,7 @@ public class BKDWriter : IDisposable
     /// Writes the BKD tree to the provided {@link IndexOutput}s and returns a {@link Runnable} that
     /// writes the index of the tree if at least one point has been added, or {@code null} otherwise.
     /// </summary>
-    public virtual IORunnable Finish(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, Lucene.Store.IndexOutput dataOut)
+    public virtual IORunnable Finish(IndexOutput metaOut, IndexOutput indexOut, IndexOutput dataOut)
     {
         // System.out.println("\nBKDTreeWriter.finish pointCount=" + pointCount + " out=" + out + "
         // heapWriter=" + heapPointWriter);
@@ -829,13 +829,13 @@ public class BKDWriter : IDisposable
             throw;
         }
 
-        Lucene.Util.LongValues leafBlockLongValues = leafBlockFPs.Build();
+        LongValues leafBlockLongValues = leafBlockFPs.Build();
         scratchBytesRef1.bytes = splitPackedValues;
         scratchBytesRef1.length = config.bytesPerDim;
         return MakeWriter(metaOut, indexOut, splitDimensionValues, leafBlockLongValues, checked((int)(leafBlockFPs.Size())), dataStartFP);
     }
 
-    private IORunnable MakeWriter(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, byte[] splitDimensionValues, Lucene.Util.LongValues leafBlockFPs, int numLeaves, long dataStartFP)
+    private IORunnable MakeWriter(IndexOutput metaOut, IndexOutput indexOut, byte[] splitDimensionValues, LongValues leafBlockFPs, int numLeaves, long dataStartFP)
     {
         BKDTreeLeafNodes leafNodes = new AnonymousBKDTreeLeafNodes1(this, leafBlockFPs, splitDimensionValues, numLeaves);
         return (() =>
@@ -869,10 +869,10 @@ public class BKDWriter : IDisposable
         }
 
         private readonly BKDWriter pclass;
-        private readonly Lucene.Util.LongValues leafBlockFPs;
+        private readonly LongValues leafBlockFPs;
         private readonly byte[] splitDimensionValues;
         private readonly int numLeaves;
-        public AnonymousBKDTreeLeafNodes1(BKDWriter pclass, Lucene.Util.LongValues leafBlockFPs, byte[] splitDimensionValues, int numLeaves)
+        public AnonymousBKDTreeLeafNodes1(BKDWriter pclass, LongValues leafBlockFPs, byte[] splitDimensionValues, int numLeaves)
         {
             this.pclass = pclass;
             this.leafBlockFPs = leafBlockFPs;
@@ -1042,13 +1042,13 @@ public class BKDWriter : IDisposable
         }
     }
 
-    private void WriteIndex(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, int countPerLeaf, BKDTreeLeafNodes leafNodes, long dataStartFP)
+    private void WriteIndex(IndexOutput metaOut, IndexOutput indexOut, int countPerLeaf, BKDTreeLeafNodes leafNodes, long dataStartFP)
     {
         byte[] packedIndex = PackIndex(leafNodes);
         WriteIndex(metaOut, indexOut, countPerLeaf, leafNodes.NumLeaves(), packedIndex, dataStartFP);
     }
 
-    private void WriteIndex(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput indexOut, int countPerLeaf, int numLeaves, byte[] packedIndex, long dataStartFP)
+    private void WriteIndex(IndexOutput metaOut, IndexOutput indexOut, int countPerLeaf, int numLeaves, byte[] packedIndex, long dataStartFP)
     {
         CodecUtil.WriteHeader(metaOut, CODEC_NAME, version);
         metaOut.WriteVInt(config.numDims);
@@ -1070,7 +1070,7 @@ public class BKDWriter : IDisposable
         indexOut.WriteBytes(packedIndex, 0, packedIndex.Length);
     }
 
-    private void WriteLeafBlockDocs(Lucene.Store.DataOutput @out, int[] docIDs, int start, int count)
+    private void WriteLeafBlockDocs(DataOutput @out, int[] docIDs, int start, int count)
     {
         if (Asserts.Enabled && !(count > 0))
             throw new InvalidOperationException("config.maxPointsInLeafNode=" + config.maxPointsInLeafNode);
@@ -1078,7 +1078,7 @@ public class BKDWriter : IDisposable
         docIdsWriter.WriteDocIds(docIDs, start, count, @out);
     }
 
-    private void WriteLeafBlockPackedValues(Lucene.Store.DataOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues, int leafCardinality)
+    private void WriteLeafBlockPackedValues(DataOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues, int leafCardinality)
     {
         int prefixLenSum = Arrays.Stream(commonPrefixLengths).Sum();
         if (prefixLenSum == config.PackedBytesLength())
@@ -1133,7 +1133,7 @@ public class BKDWriter : IDisposable
         }
     }
 
-    private void WriteLowCardinalityLeafBlockPackedValues(Lucene.Store.DataOutput @out, int[] commonPrefixLengths, int count, IntFunction<BytesRef> packedValues)
+    private void WriteLowCardinalityLeafBlockPackedValues(DataOutput @out, int[] commonPrefixLengths, int count, IntFunction<BytesRef> packedValues)
     {
         if (config.numIndexDims != 1)
         {
@@ -1175,7 +1175,7 @@ public class BKDWriter : IDisposable
         }
     }
 
-    private void WriteHighCardinalityLeafBlockPackedValues(Lucene.Store.DataOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues, int compressedByteOffset)
+    private void WriteHighCardinalityLeafBlockPackedValues(DataOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues, int compressedByteOffset)
     {
         if (config.numIndexDims != 1)
         {
@@ -1200,7 +1200,7 @@ public class BKDWriter : IDisposable
         }
     }
 
-    private void WriteActualBounds(Lucene.Store.DataOutput @out, int[] commonPrefixLengths, int count, IntFunction<BytesRef> packedValues)
+    private void WriteActualBounds(DataOutput @out, int[] commonPrefixLengths, int count, IntFunction<BytesRef> packedValues)
     {
         for (int dim = 0; dim < config.numIndexDims; ++dim)
         {
@@ -1250,7 +1250,7 @@ public class BKDWriter : IDisposable
         };
     }
 
-    private void WriteLeafBlockPackedValuesRange(Lucene.Store.DataOutput @out, int[] commonPrefixLengths, int start, int end, IntFunction<BytesRef> packedValues)
+    private void WriteLeafBlockPackedValuesRange(DataOutput @out, int[] commonPrefixLengths, int start, int end, IntFunction<BytesRef> packedValues)
     {
         for (int i = start; i < end; ++i)
         {
@@ -1284,7 +1284,7 @@ public class BKDWriter : IDisposable
         return end - start;
     }
 
-    private void WriteCommonPrefixes(Lucene.Store.DataOutput @out, int[] commonPrefixes, byte[] packedValue)
+    private void WriteCommonPrefixes(DataOutput @out, int[] commonPrefixes, byte[] packedValue)
     {
         for (int dim = 0; dim < config.numDims; dim++)
         {
@@ -1330,7 +1330,7 @@ public class BKDWriter : IDisposable
             string tempFileName = opw.name;
             if (tempDir.GetCreatedFiles().Contains(tempFileName))
             {
-                using (Lucene.Store.ChecksumIndexInput @in = tempDir.OpenChecksumInput(tempFileName))
+                using (ChecksumIndexInput @in = tempDir.OpenChecksumInput(tempFileName))
                 {
                     CodecUtil.CheckFooter(@in, priorException);
                 }
@@ -1415,7 +1415,7 @@ public class BKDWriter : IDisposable
 
     /* Recursively reorders the provided reader and writes the bkd-tree on the fly; this method is used
      * when we are writing a new segment directly from IndexWriter's indexing buffer (MutablePointsReader). */
-    private void Build(int leavesOffset, int numLeaves, MutablePointTree reader, int from, int to, Lucene.Store.IndexOutput @out, byte[] minPackedValue, byte[] maxPackedValue, int[] parentSplits, byte[] splitPackedValues, byte[] splitDimensionValues, long[] leafBlockFPs, int[] spareDocIds)
+    private void Build(int leavesOffset, int numLeaves, MutablePointTree reader, int from, int to, IndexOutput @out, byte[] minPackedValue, byte[] maxPackedValue, int[] parentSplits, byte[] splitPackedValues, byte[] splitDimensionValues, long[] leafBlockFPs, int[] spareDocIds)
     {
         if (numLeaves == 1)
         {
@@ -1605,7 +1605,7 @@ public class BKDWriter : IDisposable
     /// The point writer contains the data that is going to be split using radix selection. /* This
     /// method is used when we are merging previously written segments, in the numDims > 1 case.
     /// </summary>
-    private void Build(int leavesOffset, int numLeaves, BKDRadixSelector.PathSlice points, Lucene.Store.IndexOutput @out, BKDRadixSelector radixSelector, byte[] minPackedValue, byte[] maxPackedValue, int[] parentSplits, byte[] splitPackedValues, byte[] splitDimensionValues, PackedLongValues.Builder leafBlockFPs, int totalNumLeaves, int[] spareDocIds)
+    private void Build(int leavesOffset, int numLeaves, BKDRadixSelector.PathSlice points, IndexOutput @out, BKDRadixSelector radixSelector, byte[] minPackedValue, byte[] maxPackedValue, int[] parentSplits, byte[] splitPackedValues, byte[] splitDimensionValues, PackedLongValues.Builder leafBlockFPs, int totalNumLeaves, int[] spareDocIds)
     {
         if (numLeaves == 1)
         {

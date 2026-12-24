@@ -61,7 +61,7 @@ public abstract class TermVectors
         }
     }
 
-    public Lucene.Index.Fields this[int doc]
+    public Fields this[int doc]
     {
         get
         {

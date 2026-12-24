@@ -21,9 +21,9 @@ public class Test2BDocs : LuceneTestCase
             ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec(false)));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field field = new Lucene.Documents.Field("f1", "a", StringField.TYPE_NOT_STORED);
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec(false)));
+        Document doc = new Document();
+        Field field = new Field("f1", "a", StringField.TYPE_NOT_STORED);
         doc.Add(field);
         for (int i = 0; i < IndexWriter.MAX_DOCS; i++)
         {
@@ -39,7 +39,7 @@ public class Test2BDocs : LuceneTestCase
         w.Dispose();
         JavaSystem.@out.Println("verifying...");
         JavaSystem.@out.Flush();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        DirectoryReader r = DirectoryReader.Open(dir);
         BytesRef term = new BytesRef(1);
         term.bytes[0] = (byte)('a');
         term.length = 1;
@@ -53,7 +53,7 @@ public class Test2BDocs : LuceneTestCase
             Terms terms = reader.Terms("f1");
             for (int i = 0; i < 10000; i++)
             {
-                Lucene.Index.TermsEnum te = terms.GetEnumerator();
+                TermsEnum te = terms.GetEnumerator();
                 AssertTrue(te.SeekExact(term));
                 PostingsEnum docs = te.Postings(null);
                 // skip randomly through the term

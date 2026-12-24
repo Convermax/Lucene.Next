@@ -237,7 +237,7 @@ public class QueryBuilder
             source.Dispose();
             return result;
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             throw new Exception("Error analyzing query text", e);
         }
@@ -377,7 +377,7 @@ public class QueryBuilder
                 }
             }
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             throw new Exception("Error analyzing query text", e);
         }

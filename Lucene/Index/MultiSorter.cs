@@ -20,7 +20,7 @@ internal sealed class MultiSorter
         // sort fields; null when the reader does not use blocks. A document's sort value is the value
         // of
         // the parent (last) document of its block.
-        Lucene.Util.BitSet[] parents = new Lucene.Util.BitSet[leafCount];
+        BitSet[] parents = new BitSet[leafCount];
         for (int j = 0; j < leafCount; j++)
         {
             CodecReader codecReader = readers[j];
@@ -31,12 +31,12 @@ internal sealed class MultiSorter
                 NumericDocValues parentDocs = codecReader.GetNumericDocValues(fieldInfos.GetParentField());
                 if (Asserts.Enabled && !(parentDocs != null))
                     throw new InvalidOperationException("parent field: " + fieldInfos.GetParentField() + " must be present if index sorting is used with blocks");
-                parents[j] = Lucene.Util.BitSet.Of(parentDocs, codecReader.MaxDoc());
+                parents[j] = BitSet.Of(parentDocs, codecReader.MaxDoc());
             }
 
-            if (metaData.hasBlocks && fieldInfos.GetParentField() == null && metaData.createdVersionMajor >= Lucene.Util.Version.LUCENE_10_0_0.major)
+            if (metaData.hasBlocks && fieldInfos.GetParentField() == null && metaData.createdVersionMajor >= Version.LUCENE_10_0_0.major)
             {
-                throw new Lucene.Index.CorruptIndexException("parent field is not set but the index has blocks and uses index sorting. indexCreatedVersionMajor: " + metaData.createdVersionMajor, "IndexingChain");
+                throw new CorruptIndexException("parent field is not set but the index has blocks and uses index sorting. indexCreatedVersionMajor: " + metaData.createdVersionMajor, "IndexingChain");
             }
         }
 
@@ -44,7 +44,7 @@ internal sealed class MultiSorter
         int[] reverseMuls = new int[fields.Length];
         for (int i = 0; i < fields.Length; i++)
         {
-            Lucene.Index.IndexSorter sorter = fields[i].GetIndexSorter();
+            IndexSorter sorter = fields[i].GetIndexSorter();
             if (sorter == null)
             {
                 throw new ArgumentException("Cannot use sort field " + fields[i] + " for index sorting");
@@ -152,7 +152,7 @@ internal sealed class MultiSorter
     /// priority queue can compare it. When the segment uses document blocks, the value of the parent
     /// (last) document of {@code docID}'s block is used instead.
     /// </summary>
-    private static void SetComparableValues(IndexSorter.ComparableValues[] comparables, Lucene.Util.BitSet parents, int readerIndex, int docID)
+    private static void SetComparableValues(IndexSorter.ComparableValues[] comparables, BitSet parents, int readerIndex, int docID)
     {
         int effectiveDocID = parents == null ? docID : parents.NextSetBit(docID);
         foreach (IndexSorter.ComparableValues comparable in comparables)

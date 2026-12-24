@@ -12,7 +12,7 @@ public class TestPrefixQuery : LuceneTestCase
 {
     public virtual void DoTestPrefixQuery()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         string[] categories = new string[]
         {
             "/Computers",
@@ -22,7 +22,7 @@ public class TestPrefixQuery : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         for (int i = 0; i < categories.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("category", categories[i], Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -45,16 +45,16 @@ public class TestPrefixQuery : LuceneTestCase
 
     public virtual void TestSubBlock()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate subBlock.
         PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
         string[] categories = new string[] { "regular", "request", "rest", "teacher", "team" };
 
         foreach (string category in categories)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -77,16 +77,16 @@ public class TestPrefixQuery : LuceneTestCase
 
     public virtual void TestDeepSubBlock()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate deep subBlock.
         PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
         string[] categories = new string[] { "regular", "request1", "request2", "request3", "request4", "rest", "teacher", "team" };
 
         foreach (string category in categories)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -109,9 +109,9 @@ public class TestPrefixQuery : LuceneTestCase
 
     public virtual void TestMatchAll()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("field", "field", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
@@ -125,7 +125,7 @@ public class TestPrefixQuery : LuceneTestCase
 
     public virtual void TestRandomBinaryPrefix()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numTerms = AtLeast(1000);
         HashSet<BytesRef> terms = new HashSet<BytesRef>();
@@ -140,7 +140,7 @@ public class TestPrefixQuery : LuceneTestCase
         Collections.Shuffle(termsList, Random());
         foreach (BytesRef term in termsList)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("field", term, Field.Store.NO));
             w.AddDocument(doc);
         }

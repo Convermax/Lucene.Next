@@ -69,11 +69,11 @@ public class TestAnalyzers : BaseTokenStreamTestCase
         string s = "how now brown cow";
         TokenStream ts;
         ts = new WhitespaceTokenizer();
-        ((Tokenizer)(ts)).SetReader(new System.IO.StringReader(s));
+        ((Tokenizer)(ts)).SetReader(new StringReader(s));
         ts = new PayloadSetter(ts);
         VerifyPayload(ts);
         ts = new WhitespaceTokenizer();
-        ((Tokenizer)(ts)).SetReader(new System.IO.StringReader(s));
+        ((Tokenizer)(ts)).SetReader(new StringReader(s));
         ts = new PayloadSetter(ts);
         VerifyPayload(ts);
     }
@@ -156,13 +156,13 @@ public class TestAnalyzers : BaseTokenStreamTestCase
         // test if the limit of the termbuffer is correctly used with supplementary
         // chars
         WhitespaceTokenizer tokenizer = new WhitespaceTokenizer();
-        tokenizer.SetReader(new System.IO.StringReader("BogustermBogusterm\udc16"));
+        tokenizer.SetReader(new StringReader("BogustermBogusterm\udc16"));
         LowerCaseFilter filter = new LowerCaseFilter(tokenizer);
         AssertTokenStreamContents(filter, new string[] { "bogustermbogusterm\udc16" });
         filter.Reset();
         string highSurEndingUpper = "BogustermBoguster\ud801";
         string highSurEndingLower = "bogustermboguster\ud801";
-        tokenizer.SetReader(new System.IO.StringReader(highSurEndingUpper));
+        tokenizer.SetReader(new StringReader(highSurEndingUpper));
         AssertTokenStreamContents(filter, new string[] { highSurEndingLower });
         AssertTrue(filter.HasAttribute(typeof(CharTermAttribute)));
         char[] termBuffer = filter.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute)).Buffer;
@@ -172,7 +172,7 @@ public class TestAnalyzers : BaseTokenStreamTestCase
 
     public virtual void TestWhitespaceTokenizer()
     {
-        System.IO.StringReader reader = new System.IO.StringReader("Tokenizer 𐐜test");
+        StringReader reader = new StringReader("Tokenizer 𐐜test");
         WhitespaceTokenizer tokenizer = new WhitespaceTokenizer();
         tokenizer.SetReader(reader);
         AssertTokenStreamContents(tokenizer, new string[] { "Tokenizer", "𐐜test" });

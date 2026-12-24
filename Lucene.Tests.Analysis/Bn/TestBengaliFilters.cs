@@ -9,7 +9,7 @@ public class TestBengaliFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestIndicNormalizer()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("ত্‍ আমি");
+        TextReader reader = new StringReader("ত্‍ আমি");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("IndicNormalization").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "ৎ", "আমি" });
@@ -20,7 +20,7 @@ public class TestBengaliFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBengaliNormalizer()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("বাড়ী");
+        TextReader reader = new StringReader("বাড়ী");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("IndicNormalization").Create(stream);
         stream = TokenFilterFactory("BengaliNormalization").Create(stream);
@@ -32,7 +32,7 @@ public class TestBengaliFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestStemmer()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("বাড়ী");
+        TextReader reader = new StringReader("বাড়ী");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("IndicNormalization").Create(stream);
         stream = TokenFilterFactory("BengaliNormalization").Create(stream);

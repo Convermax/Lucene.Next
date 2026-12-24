@@ -3,7 +3,7 @@ namespace Lucene.QueryParsers.CharStreams;
 public sealed class FastCharStream : CharStream
 {
     // See SOLR-11314
-    private static readonly System.IO.IOException READ_PAST_EOF = new System.IO.IOException("Read past EOF.");
+    private static readonly IOException READ_PAST_EOF = new IOException("Read past EOF.");
     internal char[] buffer = null;
     // end of valid chars
     internal int bufferLength = 0;
@@ -14,11 +14,11 @@ public sealed class FastCharStream : CharStream
     // position in file of buffer
     internal int bufferStart = 0;
     // source of chars
-    internal System.IO.TextReader input;
+    internal TextReader input;
     /// <summary>
     /// Constructs from a Reader.
     /// </summary>
-    public FastCharStream(System.IO.TextReader r)
+    public FastCharStream(TextReader r)
     {
         input = r;
     }
@@ -97,9 +97,9 @@ public sealed class FastCharStream : CharStream
         {
             input.Dispose();
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
     }
 

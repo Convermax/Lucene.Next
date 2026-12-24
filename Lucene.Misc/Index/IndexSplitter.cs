@@ -8,7 +8,7 @@ public class IndexSplitter
 {
     public readonly SegmentInfos infos;
     internal FSDirectory fsDir;
-    internal System.IO.FileSystemInfo dir;
+    internal FileSystemInfo dir;
     [SuppressForbidden(reason: "System.err required: command line tool")]
     public static void Main(string[] args)
     {
@@ -20,7 +20,7 @@ public class IndexSplitter
             return;
         }
 
-        System.IO.DirectoryInfo srcDir = new DirectoryInfo(args[0]);
+        DirectoryInfo srcDir = new DirectoryInfo(args[0]);
         IndexSplitter @is = new IndexSplitter(srcDir);
         if (!Files.Exists(srcDir))
         {
@@ -37,12 +37,12 @@ public class IndexSplitter
         }
         else
         {
-            System.IO.DirectoryInfo targetDir = new DirectoryInfo(args[1]);
+            DirectoryInfo targetDir = new DirectoryInfo(args[1]);
             @is.Split(targetDir, ArrayUtil.CopyOfSubArray(args, 2, args.Length));
         }
     }
 
-    public IndexSplitter(System.IO.FileSystemInfo dir)
+    public IndexSplitter(FileSystemInfo dir)
     {
         this.dir = dir;
         fsDir = FSDirectory.Open(dir);
@@ -84,7 +84,7 @@ public class IndexSplitter
         infos.Commit(fsDir);
     }
 
-    public virtual void Split(System.IO.FileSystemInfo destDir, string[] segs)
+    public virtual void Split(FileSystemInfo destDir, string[] segs)
     {
         Files.CreateDirectories(destDir);
         FSDirectory destFSDir = FSDirectory.Open(destDir);
@@ -93,16 +93,16 @@ public class IndexSplitter
         foreach (string n in segs)
         {
             SegmentCommitInfo infoPerCommit = GetInfo(n);
-            Lucene.Index.SegmentInfo info = infoPerCommit.info;
+            SegmentInfo info = infoPerCommit.info;
             // Same info just changing the dir:
-            Lucene.Index.SegmentInfo newInfo = new Lucene.Index.SegmentInfo(destFSDir, info.GetVersion(), info.GetMinVersion(), info.name, info.MaxDoc(), info.GetUseCompoundFile(), info.GetHasBlocks(), info.GetCodec(), info.GetDiagnostics(), info.GetId(), Collections.EmptyMap<string, string>(), null);
+            SegmentInfo newInfo = new SegmentInfo(destFSDir, info.GetVersion(), info.GetMinVersion(), info.name, info.MaxDoc(), info.GetUseCompoundFile(), info.GetHasBlocks(), info.GetCodec(), info.GetDiagnostics(), info.GetId(), Collections.EmptyMap<string, string>(), null);
             destInfos.Add(new SegmentCommitInfo(newInfo, infoPerCommit.GetDelCount(), infoPerCommit.GetSoftDelCount(), infoPerCommit.GetDelGen(), infoPerCommit.GetFieldInfosGen(), infoPerCommit.GetDocValuesGen(), infoPerCommit.GetId()));
             // now copy files over
             ICollection<string> files = infoPerCommit.Files();
             foreach (string srcName in files)
             {
-                System.IO.FileSystemInfo srcFile = dir.Resolve(srcName);
-                System.IO.FileSystemInfo destFile = destDir.Resolve(srcName);
+                FileSystemInfo srcFile = dir.Resolve(srcName);
+                FileSystemInfo destFile = destDir.Resolve(srcName);
                 Files.Copy(srcFile, destFile);
             }
         }

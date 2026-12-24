@@ -15,7 +15,7 @@ public class TestTopFieldCollector : LuceneTestCase
 {
     private IndexSearcher @is;
     private IndexReader ir;
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     public override void SetUp()
     {
         base.SetUp();
@@ -24,7 +24,7 @@ public class TestTopFieldCollector : LuceneTestCase
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             iw.AddDocument(doc);
         }
 
@@ -158,18 +158,18 @@ public class TestTopFieldCollector : LuceneTestCase
 
     public virtual void TestTotalHits()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Sort sort = new Sort(new SortField("foo", SortField.Type.LONG));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetIndexSort(sort).SetMaxBufferedDocs(7).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetIndexSort(sort).SetMaxBufferedDocs(7).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", 3));
-        foreach (Lucene.Documents.Document d in Arrays.AsList(doc, doc, doc, doc))
+        foreach (Document d in Arrays.AsList(doc, doc, doc, doc))
         {
             w.AddDocument(d);
         }
 
         w.Flush();
-        foreach (Lucene.Documents.Document d in Arrays.AsList(doc, doc, doc, doc, doc, doc))
+        foreach (Document d in Arrays.AsList(doc, doc, doc, doc, doc, doc))
         {
             w.AddDocument(d);
         }
@@ -250,9 +250,9 @@ public class TestTopFieldCollector : LuceneTestCase
 
     public virtual void TestSetMinCompetitiveScore()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
+        Document doc = new Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
         w.Flush();
         w.AddDocuments(Arrays.AsList(doc, doc));
@@ -300,9 +300,9 @@ public class TestTopFieldCollector : LuceneTestCase
 
     public virtual void TestTotalHitsWithScore()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
+        Document doc = new Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc));
         w.Flush();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc, doc));
@@ -354,9 +354,9 @@ public class TestTopFieldCollector : LuceneTestCase
 
     public virtual void TestComputeScoresOnlyOnce()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         StringField text = new StringField("text", "foo", Field.Store.NO);
         doc.Add(text);
         NumericDocValuesField relevance = new NumericDocValuesField("relevance", 1);
@@ -404,10 +404,10 @@ public class TestTopFieldCollector : LuceneTestCase
             return scorer.Score();
         }
 
-        private readonly Lucene.Search.Scorable scorer;
+        private readonly Scorable scorer;
         private readonly AnonymousFilterLeafCollector aclass;
 
-        public AnonymousFilterScorable(Lucene.Search.Scorable scorer, AnonymousFilterLeafCollector aclass) : base(scorer)
+        public AnonymousFilterScorable(Scorable scorer, AnonymousFilterLeafCollector aclass) : base(scorer)
         {
             this.scorer = scorer;
             this.aclass = aclass;
@@ -481,9 +481,9 @@ public class TestTopFieldCollector : LuceneTestCase
 
     public virtual void TestPopulateScores()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         TextField field = new TextField("f", "foo bar", Field.Store.NO);
         doc.Add(field);
         NumericDocValuesField sortField = new NumericDocValuesField("sort", 0);
@@ -543,9 +543,9 @@ public class TestTopFieldCollector : LuceneTestCase
 
     public virtual void TestConcurrentMinScore()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
+        Document doc = new Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
         w.Flush();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc, doc));
@@ -638,7 +638,7 @@ public class TestTopFieldCollector : LuceneTestCase
 
     public virtual void TestRandomMinCompetitiveScore()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
@@ -646,7 +646,7 @@ public class TestTopFieldCollector : LuceneTestCase
             int numAs = 1 + Random().NextInt(5);
             int numBs = Random().NextFloat() < 0.5F ? 0 : 1 + Random().NextInt(5);
             int numCs = Random().NextFloat() < 0.1F ? 0 : 1 + Random().NextInt(5);
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             for (int j = 0; j < numAs; ++j)
             {
                 doc.Add(new StringField("f", "A", Field.Store.NO));
@@ -691,10 +691,10 @@ public class TestTopFieldCollector : LuceneTestCase
     public virtual void TestRelationVsTopDocsCount()
     {
         Sort sort = new Sort(SortField.FIELD_SCORE, SortField.FIELD_DOC);
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE)))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE)))
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new TextField("f", "foo bar", Field.Store.NO));
             w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
             w.Flush();

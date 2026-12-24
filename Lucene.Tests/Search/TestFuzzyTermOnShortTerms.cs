@@ -30,7 +30,7 @@ public class TestFuzzyTermOnShortTerms : LuceneTestCase
 
     private void CountHits(Analyzer analyzer, string[] docs, Query q, int expected)
     {
-        Lucene.Store.Directory d = GetDirectory(analyzer, docs);
+        Directory d = GetDirectory(analyzer, docs);
         IndexReader r = DirectoryReader.Open(d);
         IndexSearcher s = new IndexSearcher(r);
         int totalHits = s.Count(q);
@@ -53,13 +53,13 @@ public class TestFuzzyTermOnShortTerms : LuceneTestCase
         }
     }
 
-    public static Lucene.Store.Directory GetDirectory(Analyzer analyzer, string[] vals)
+    public static Directory GetDirectory(Analyzer analyzer, string[] vals)
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000)).SetMergePolicy(NewLogMergePolicy()));
         foreach (string s in vals)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             d.Add(NewTextField(FIELD, s, Field.Store.YES));
             writer.AddDocument(d);
         }

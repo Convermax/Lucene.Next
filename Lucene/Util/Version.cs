@@ -93,13 +93,13 @@ public sealed class Version
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Lucene.Util.Version LUCENE_10_0_0 = new Lucene.Util.Version(10, 0, 0);
+    public static readonly Version LUCENE_10_0_0 = new Version(10, 0, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.1.0 release.
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Lucene.Util.Version LUCENE_10_1_0 = new Lucene.Util.Version(10, 1, 0);
+    public static readonly Version LUCENE_10_1_0 = new Version(10, 1, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.2.0 release.
     /// </summary>
@@ -108,36 +108,36 @@ public sealed class Version
     /// @deprecated(10.3.0) Use latest
     /// </remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Lucene.Util.Version LUCENE_10_2_0 = new Lucene.Util.Version(10, 2, 0);
+    public static readonly Version LUCENE_10_2_0 = new Version(10, 2, 0);
     /// <summary>
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Lucene.Util.Version LUCENE_10_2_1 = new Lucene.Util.Version(10, 2, 1);
+    public static readonly Version LUCENE_10_2_1 = new Version(10, 2, 1);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.2.2 release.
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Lucene.Util.Version LUCENE_10_2_2 = new Lucene.Util.Version(10, 2, 2);
+    public static readonly Version LUCENE_10_2_2 = new Version(10, 2, 2);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.3.0 release.
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Lucene.Util.Version LUCENE_10_3_0 = new Lucene.Util.Version(10, 3, 0);
+    public static readonly Version LUCENE_10_3_0 = new Version(10, 3, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.3.1 release.
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Lucene.Util.Version LUCENE_10_3_1 = new Lucene.Util.Version(10, 3, 1);
+    public static readonly Version LUCENE_10_3_1 = new Version(10, 3, 1);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.3.2 release.
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Lucene.Util.Version LUCENE_10_3_2 = new Lucene.Util.Version(10, 3, 2);
+    public static readonly Version LUCENE_10_3_2 = new Version(10, 3, 2);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.4.0 release.
     /// </summary>
@@ -146,7 +146,7 @@ public sealed class Version
     /// @deprecated(10.5.0) Use latest
     /// </remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Lucene.Util.Version LUCENE_10_4_0 = new Lucene.Util.Version(10, 4, 0);
+    public static readonly Version LUCENE_10_4_0 = new Version(10, 4, 0);
     /// <summary>
     /// Match settings and bugs in Lucene's 10.5.0 release.
     /// </summary>
@@ -155,7 +155,7 @@ public sealed class Version
     /// @deprecated(10.6.0) Use latest
     /// </remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Lucene.Util.Version LUCENE_10_5_0 = new Lucene.Util.Version(10, 5, 0);
+    public static readonly Version LUCENE_10_5_0 = new Version(10, 5, 0);
 
     /// <summary>
     /// Match settings and bugs in Lucene's 10.5.1 release.
@@ -177,7 +177,7 @@ public sealed class Version
     /// </summary>
     /// <remarks>@deprecatedUse latest</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Lucene.Util.Version LUCENE_10_6_0 = new Lucene.Util.Version(10, 6, 0);
+    public static readonly Version LUCENE_10_6_0 = new Version(10, 6, 0);
 
     /// <summary>
     /// Match settings and bugs in Lucene's 10.6.1 release.
@@ -198,7 +198,7 @@ public sealed class Version
     ///
     /// <p>Use this to get the latest &amp; greatest settings, bug fixes, etc, for Lucene.
     /// </summary>
-    public static readonly Lucene.Util.Version LUCENE_11_0_0 = new Lucene.Util.Version(11, 0, 0);
+    public static readonly Version LUCENE_11_0_0 = new Version(11, 0, 0);
     // To add a new version:
     //  * Only add above this comment
     //  * If the new version is the newest, change LATEST below and deprecate the previous LATEST
@@ -212,13 +212,13 @@ public sealed class Version
     /// <b>re-test your entire application</b> to ensure it behaves as expected, as some defaults may
     /// have changed and may break functionality in your application.
     /// </summary>
-    public static readonly Lucene.Util.Version LATEST = LUCENE_11_0_0;
+    public static readonly Version LATEST = LUCENE_11_0_0;
     /// <summary>
     /// Constant for backwards compatibility.
     /// </summary>
     /// <remarks>@deprecatedUse {@link #LATEST}</remarks>
     [Obsolete("Use LATEST")]
-    public static readonly Lucene.Util.Version LUCENE_CURRENT = LATEST;
+    public static readonly Version LUCENE_CURRENT = LATEST;
     /// <summary>
     /// Constant for the minimal supported major version number of an index. This version is defined by
     /// the major version number that initially created the index. Segment codecs from this constant
@@ -270,7 +270,7 @@ public sealed class Version
     /// forwards compatible: the parsed version does not have to exist as a constant.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Lucene.Util.Version Parse(string version)
+    public static Version Parse(string version)
     {
         StrictStringTokenizer tokens = new StrictStringTokenizer(version, '.');
         if (tokens.HasMoreTokens() == false)
@@ -350,7 +350,7 @@ public sealed class Version
 
         try
         {
-            return new Lucene.Util.Version(major, minor, bugfix, prerelease);
+            return new Version(major, minor, bugfix, prerelease);
         }
         catch (ArgumentException iae)
         {
@@ -366,7 +366,7 @@ public sealed class Version
     /// format {@code "x.y.z"}.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Lucene.Util.Version ParseLeniently(string version)
+    public static Version ParseLeniently(string version)
     {
         string versionOrig = version;
         version = version.ToUpperCase(Locale.ROOT);
@@ -395,9 +395,9 @@ public sealed class Version
     /// Returns a new version based on raw numbers
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static Lucene.Util.Version FromBits(int major, int minor, int bugfix)
+    public static Version FromBits(int major, int minor, int bugfix)
     {
-        return new Lucene.Util.Version(major, minor, bugfix);
+        return new Version(major, minor, bugfix);
     }
 
     /// <summary>
@@ -465,7 +465,7 @@ public sealed class Version
     /// <summary>
     /// Returns true if this version is the same or after the version from the argument.
     /// </summary>
-    public bool OnOrAfter(Lucene.Util.Version other)
+    public bool OnOrAfter(Version other)
     {
         return encodedValue >= other.encodedValue;
     }
@@ -482,7 +482,7 @@ public sealed class Version
 
     public override bool Equals(object o)
     {
-        return o != null && o is Lucene.Util.Version v && v.encodedValue == encodedValue;
+        return o != null && o is Version v && v.encodedValue == encodedValue;
     }
 
     // Used only by assert:
@@ -513,16 +513,16 @@ public sealed class Version
     public static string GetPackageImplementationVersion()
     {
         // Initialize the lazy value.
-        lock (typeof(Lucene.Util.Version))
+        lock (typeof(Version))
         {
             if (implementationVersion == null)
             {
                 string version;
-                Assembly p = typeof(Lucene.Util.Version).Assembly;
+                Assembly p = typeof(Version).Assembly;
                 version = p.GetImplementationVersion();
                 if (version == null)
                 {
-                    var module = typeof(Lucene.Util.Version).GetModule();
+                    var module = typeof(Version).GetModule();
                     if (module.IsNamed())
                     {
                         // Running as a module? Try parsing the manifest manually.
@@ -537,9 +537,9 @@ public sealed class Version
                                 }
                             }
                         }
-                        catch (System.IO.IOException e)
+                        catch (IOException e)
                         {
-                            throw new System.IO.IOException(nameof(IOException), e);
+                            throw new IOException(nameof(IOException), e);
                         }
                     }
                 }

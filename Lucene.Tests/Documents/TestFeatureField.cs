@@ -26,10 +26,10 @@ public class TestFeatureField : LuceneTestCase
 
     public virtual void TestBasics()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         writer.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FeatureField pagerank = new FeatureField("features", "pagerank", 1);
         FeatureField urlLength = new FeatureField("features", "urlLen", 1);
         doc.Add(pagerank);
@@ -41,7 +41,7 @@ public class TestFeatureField : LuceneTestCase
         urlLength.SetFeatureValue(1F / 20);
         writer.AddDocument(doc);
         // gap
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         pagerank.SetFeatureValue(1);
         urlLength.SetFeatureValue(1F / 100);
         writer.AddDocument(doc);
@@ -49,7 +49,7 @@ public class TestFeatureField : LuceneTestCase
         urlLength.SetFeatureValue(1F / 23);
         writer.AddDocument(doc);
         writer.ForceMerge(1);
-        Lucene.Index.DirectoryReader reader = writer.GetReader();
+        DirectoryReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = LuceneTestCase.NewSearcher(reader);
         LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
@@ -121,10 +121,10 @@ public class TestFeatureField : LuceneTestCase
 
     public virtual void TestExplanations()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         writer.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FeatureField pagerank = new FeatureField("features", "pagerank", 1);
         doc.Add(pagerank);
         pagerank.SetFeatureValue(10);
@@ -132,12 +132,12 @@ public class TestFeatureField : LuceneTestCase
         pagerank.SetFeatureValue(100);
         writer.AddDocument(doc);
         // gap
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         pagerank.SetFeatureValue(1);
         writer.AddDocument(doc);
         pagerank.SetFeatureValue(42);
         writer.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = writer.GetReader();
+        DirectoryReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = LuceneTestCase.NewSearcher(reader);
         QueryUtils.Check(Random(), FeatureField.NewLogQuery("features", "pagerank", 1F, 4.5F), searcher);
@@ -177,7 +177,7 @@ public class TestFeatureField : LuceneTestCase
         DoTestSimScorer(new FeatureField.SigmoidFunction(20F, 0.6F).Scorer(3F));
     }
 
-    private void DoTestSimScorer(Lucene.Search.Similarities.Similarity.SimScorer s)
+    private void DoTestSimScorer(Similarity.SimScorer s)
     {
         float maxScore = s.Score(float.MaxValue, 1);
         // used to compute max scores
@@ -193,16 +193,16 @@ public class TestFeatureField : LuceneTestCase
 
     public virtual void TestComputePivotFeatureValue()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         // Make sure that we create a legal pivot on missing features
-        Lucene.Index.DirectoryReader reader = writer.GetReader();
+        DirectoryReader reader = writer.GetReader();
         IndexSearcher searcher = LuceneTestCase.NewSearcher(reader);
         float pivot = FeatureField.ComputePivotFeatureValue(searcher, "features", "pagerank");
         AssertTrue(float.IsFinite(pivot));
         AssertTrue(pivot > 0);
         reader.Dispose();
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FeatureField pagerank = new FeatureField("features", "pagerank", 1);
         doc.Add(pagerank);
         pagerank.SetFeatureValue(10);
@@ -210,7 +210,7 @@ public class TestFeatureField : LuceneTestCase
         pagerank.SetFeatureValue(100);
         writer.AddDocument(doc);
         // gap
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         pagerank.SetFeatureValue(1);
         writer.AddDocument(doc);
         pagerank.SetFeatureValue(42);
@@ -227,10 +227,10 @@ public class TestFeatureField : LuceneTestCase
 
     public virtual void TestDemo()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         writer.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FeatureField pagerank = new FeatureField("features", "pagerank", 1);
         doc.Add(pagerank);
         TextField body = new TextField("body", "", Field.Store.NO);
@@ -247,7 +247,7 @@ public class TestFeatureField : LuceneTestCase
         pagerank.SetFeatureValue(42);
         body.SetStringValue("Lucene in the sky with diamonds");
         writer.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = writer.GetReader();
+        DirectoryReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = LuceneTestCase.NewSearcher(reader);
         searcher.SetSimilarity(new BM25Similarity());
@@ -265,13 +265,13 @@ public class TestFeatureField : LuceneTestCase
 
     public virtual void TestBasicsNonScoringCase()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.DirectoryReader reader;
+            DirectoryReader reader;
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
                 writer.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 FeatureField pagerank = new FeatureField("features", "pagerank", 1);
                 FeatureField urlLength = new FeatureField("features", "urlLen", 1);
                 doc.Add(pagerank);
@@ -283,17 +283,17 @@ public class TestFeatureField : LuceneTestCase
                 urlLength.SetFeatureValue(1F / 20);
                 writer.AddDocument(doc);
                 // gap
-                writer.AddDocument(new Lucene.Documents.Document());
+                writer.AddDocument(new Document());
                 pagerank.SetFeatureValue(1);
                 urlLength.SetFeatureValue(1F / 100);
                 writer.AddDocument(doc);
                 pagerank.SetFeatureValue(42);
                 urlLength.SetFeatureValue(1F / 23);
                 writer.AddDocument(doc);
-                Lucene.Documents.Document urlLenDoc = new Lucene.Documents.Document();
+                Document urlLenDoc = new Document();
                 urlLenDoc.Add(urlLength);
                 writer.AddDocument(urlLenDoc);
-                Lucene.Documents.Document pageRankDoc = new Lucene.Documents.Document();
+                Document pageRankDoc = new Document();
                 pageRankDoc.Add(pagerank);
                 writer.AddDocument(pageRankDoc);
                 writer.ForceMerge(1);
@@ -332,10 +332,10 @@ public class TestFeatureField : LuceneTestCase
 
     public virtual void TestStoreTermVectors()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         writer.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FeatureField pagerank = new FeatureField("features", "pagerank", 1, true);
         FeatureField urlLength = new FeatureField("features", "urlLen", 1, true);
         doc.Add(pagerank);
@@ -344,7 +344,7 @@ public class TestFeatureField : LuceneTestCase
         urlLength.SetFeatureValue(0.5F);
         writer.AddDocument(doc);
         // gap
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         pagerank.SetFeatureValue(42);
         urlLength.SetFeatureValue(1.5F);
         writer.AddDocument(doc);
@@ -354,7 +354,7 @@ public class TestFeatureField : LuceneTestCase
         var exc = ExpectThrows(typeof(Exception), (() => writer.AddDocument(doc)));
         AssertThat(exc.GetMessage(), AnyOf(ContainsString("store term vector"), ContainsString("storeTermVector")));
         writer.ForceMerge(1);
-        Lucene.Index.DirectoryReader reader = writer.GetReader();
+        DirectoryReader reader = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = LuceneTestCase.NewSearcher(reader);
         LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
@@ -393,7 +393,7 @@ public class TestFeatureField : LuceneTestCase
     {
         FeatureField.LinearFunction func = new FeatureField.LinearFunction();
         // weight = 2
-        Lucene.Search.Similarities.Similarity.SimScorer scorer = func.Scorer(2F);
+        Similarity.SimScorer scorer = func.Scorer(2F);
         Similarity.BulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
         DoTestBulkScorer(scorer, bulkScorer);
     }
@@ -402,7 +402,7 @@ public class TestFeatureField : LuceneTestCase
     {
         FeatureField.LogFunction func = new FeatureField.LogFunction(4.5F);
         // weight = 3
-        Lucene.Search.Similarities.Similarity.SimScorer scorer = func.Scorer(3F);
+        Similarity.SimScorer scorer = func.Scorer(3F);
         Similarity.BulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
         DoTestBulkScorer(scorer, bulkScorer);
     }
@@ -410,7 +410,7 @@ public class TestFeatureField : LuceneTestCase
     public virtual void TestSaturationBulkScorer()
     {
         FeatureField.SaturationFunction func = new FeatureField.SaturationFunction("foo", "bar", 4.5F);
-        Lucene.Search.Similarities.Similarity.SimScorer scorer = func.Scorer(3F);
+        Similarity.SimScorer scorer = func.Scorer(3F);
         Similarity.BulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
         DoTestBulkScorer(scorer, bulkScorer);
     }
@@ -418,12 +418,12 @@ public class TestFeatureField : LuceneTestCase
     public virtual void TestSigmoidBulkScorer()
     {
         FeatureField.SigmoidFunction func = new FeatureField.SigmoidFunction(4.5F, 0.6F);
-        Lucene.Search.Similarities.Similarity.SimScorer scorer = func.Scorer(3F);
+        Similarity.SimScorer scorer = func.Scorer(3F);
         Similarity.BulkSimScorer bulkScorer = scorer.AsBulkSimScorer();
         DoTestBulkScorer(scorer, bulkScorer);
     }
 
-    private void DoTestBulkScorer(Lucene.Search.Similarities.Similarity.SimScorer scorer, Similarity.BulkSimScorer bulkScorer)
+    private void DoTestBulkScorer(Similarity.SimScorer scorer, Similarity.BulkSimScorer bulkScorer)
     {
         Random random = Random();
         int iters = AtLeast(3);

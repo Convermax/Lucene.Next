@@ -324,7 +324,7 @@ public sealed class PagedBytes : Accountable
     /// Input that transparently iterates over pages
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public sealed class PagedBytesDataInput : Lucene.Store.DataInput
+    public sealed class PagedBytesDataInput : DataInput
     {
         private int currentBlockIndex;
         private int currentBlockUpto;
@@ -420,7 +420,7 @@ public sealed class PagedBytes : Accountable
     /// Output that transparently spills to new pages as necessary
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public sealed class PagedBytesDataOutput : Lucene.Store.DataOutput
+    public sealed class PagedBytesDataOutput : DataOutput
     {
         public override void WriteByte(byte b)
         {

@@ -5,7 +5,7 @@ namespace Lucene.Util;
 public sealed class FileDeleter
 {
     private readonly Dictionary<string, RefCount> refCounts = new Dictionary<string, RefCount>();
-    private readonly Lucene.Store.Directory directory;
+    private readonly Directory directory;
     /*
      * user specified message consumer, first argument will be message type
      * second argument will be the actual message
@@ -21,7 +21,7 @@ public sealed class FileDeleter
     /// <param name = "directory">the index directory</param>
     /// <param name = "messenger">two arguments will be passed in, {@link MsgType} and the actual message in
     ///     String. Can be null if the user do not want debug infos</param>
-    public FileDeleter(Lucene.Store.Directory directory, Action<MsgType, string> messenger)
+    public FileDeleter(Directory directory, Action<MsgType, string> messenger)
     {
         this.directory = directory;
         this.messenger = messenger;
@@ -257,7 +257,7 @@ public sealed class FileDeleter
         {
             directory.DeleteFile(fileName);
         }
-        catch (System.IO.FileNotFoundException e)
+        catch (FileNotFoundException e)
         {
             if (Constants.WINDOWS)
             {

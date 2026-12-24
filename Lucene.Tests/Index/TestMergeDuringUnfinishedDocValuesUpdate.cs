@@ -20,21 +20,21 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
         // flight. BD trace reports each applied packet; "done inner apply del packet" is that point.
         InfoStream pauseLateAfterApply = new AnonymousInfoStream(held, release);
         MergePolicy mergeFirstTwoOnRequest = new AnonymousFilterMergePolicy();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(mergeFirstTwoOnRequest).SetMergeScheduler(new SerialMergeScheduler()).SetInfoStream(pauseLateAfterApply);
-        using (Lucene.Store.Directory dir = new ByteBuffersDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(mergeFirstTwoOnRequest).SetMergeScheduler(new SerialMergeScheduler()).SetInfoStream(pauseLateAfterApply);
+        using (Directory dir = new ByteBuffersDirectory())
+        using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             // Two segments to merge. "tag" is absent from both.
-            Lucene.Documents.Document a = new Lucene.Documents.Document();
+            Document a = new Document();
             a.Add(new StringField("id", "a", Field.Store.NO));
             a.Add(new NumericDocValuesField("num", 0));
             w.AddDocument(a);
             w.Flush();
-            w.AddDocument(new Lucene.Documents.Document());
+            w.AddDocument(new Document());
             w.Flush();
 
             w.UpdateNumericDocValue(new Term("id", "a"), "num", 7);
-            Lucene.Documents.Document c = new Lucene.Documents.Document();
+            Document c = new Document();
             c.Add(new BinaryDocValuesField("tag", new BytesRef("c")));
             w.AddDocument(c);
             w.FlushNextBuffer();
@@ -43,7 +43,7 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
             FutureTask<JavaVoid> lateUpdate = new FutureTask<JavaVoid>((Callable<JavaVoid>)(() =>
             {
                 w.UpdateBinaryDocValue(new Term("id", "a"), "tag", new BytesRef("a"));
-                w.AddDocument(new Lucene.Documents.Document());
+                w.AddDocument(new Document());
                 w.FlushNextBuffer();
                 return null;
             }));

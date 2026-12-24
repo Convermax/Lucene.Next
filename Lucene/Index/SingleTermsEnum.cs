@@ -10,7 +10,7 @@ public sealed class SingleTermsEnum : FilteredTermsEnum
     ///
     /// <p>After calling the constructor the enumeration is already pointing to the term, if it exists.
     /// </summary>
-    public SingleTermsEnum(Lucene.Index.TermsEnum tenum, BytesRef termText) : base(tenum)
+    public SingleTermsEnum(TermsEnum tenum, BytesRef termText) : base(tenum)
     {
         singleRef = termText;
         SetInitialSeekTerm(termText);

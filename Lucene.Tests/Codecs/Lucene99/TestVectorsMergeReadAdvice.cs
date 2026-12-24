@@ -26,8 +26,8 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
         {
             IList<Open> opens = new CopyOnWriteArrayList<Open>();
             IList<Open> sequential;
-            using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
-            using (Lucene.Index.IndexWriter w = Writer(dir, format, false))
+            using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
+            using (IndexWriter w = Writer(dir, format, false))
             {
                 AddSegments(w, 2);
 
@@ -63,8 +63,8 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     {
         IList<Open> opens = new CopyOnWriteArrayList<Open>();
         IList<Open> cfsOpens;
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
-        using (Lucene.Index.IndexWriter w = Writer(dir, new Lucene99HnswVectorsFormat(), true))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (IndexWriter w = Writer(dir, new Lucene99HnswVectorsFormat(), true))
         {
             AddSegments(w, 2);
             using (DirectoryReader reader = DirectoryReader.Open(w))
@@ -94,9 +94,9 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     public virtual void TestCompoundMergesAndSequentialValues()
     {
         IList<Open> opens = new CopyOnWriteArrayList<Open>();
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
         {
-            using (Lucene.Index.IndexWriter w = Writer(dir, new Lucene99HnswVectorsFormat(), true))
+            using (IndexWriter w = Writer(dir, new Lucene99HnswVectorsFormat(), true))
             {
                 AddSegments(w, 1);
             }
@@ -124,9 +124,9 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     public virtual void TestMergeReadsThroughTheReaderItOpened()
     {
         IList<Open> opens = new CopyOnWriteArrayList<Open>();
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
         {
-            using (Lucene.Index.IndexWriter w = Writer(dir, new Lucene99HnswVectorsFormat(), false))
+            using (IndexWriter w = Writer(dir, new Lucene99HnswVectorsFormat(), false))
             {
                 AddSegments(w, 2);
                 opens.Clear();
@@ -166,7 +166,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     {
         IList<Open> opens = new CopyOnWriteArrayList<Open>();
         IOContext context = IOContext.DEFAULT.WithHints(DataAccessHint.RANDOM, NoReuseHint.INSTANCE, CallerHint.INSTANCE);
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
         using (DirectoryReader reader = OpenReader(dir, new Lucene99HnswVectorsFormat()))
         using (FlatVectorsReader flat = FlatReader(dir, reader, context))
         {
@@ -195,7 +195,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
         {
             IList<Open> opens = new CopyOnWriteArrayList<Open>();
             IList<Open> sequential;
-            using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+            using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
             using (DirectoryReader reader = OpenReader(dir, format))
             {
                 KnnVectorsReader vectors = ((CodecReader)GetOnlyLeafReader(reader)).GetVectorReader();
@@ -228,7 +228,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     public virtual void TestNoSecondInputOnceClosed()
     {
         IList<Open> opens = new CopyOnWriteArrayList<Open>();
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
         using (DirectoryReader reader = OpenReader(dir, new Lucene99HnswVectorsFormat()))
         {
             FlatVectorsReader flat = FlatReader(dir, reader, IOContext.DEFAULT.WithHints(DataAccessHint.RANDOM, NoReuseHint.INSTANCE));
@@ -244,14 +244,14 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     {
         IList<Open> opens = new CopyOnWriteArrayList<Open>();
         AtomicBoolean fail = new AtomicBoolean();
-        Lucene.Store.Directory dir = new AnonymousRecordingDirectory(fail, opens);
+        Directory dir = new AnonymousRecordingDirectory(fail, opens);
         using (dir)
         using (DirectoryReader reader = OpenReader(dir, new Lucene99HnswVectorsFormat()))
         {
             KnnVectorsReader vectors = ((CodecReader)GetOnlyLeafReader(reader)).GetVectorReader().UnwrapReaderForField("field");
             opens.Clear();
             fail.Set(true);
-            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), () => vectors.GetMergeInstance());
+            ExpectThrows<IOException>(typeof(IOException), () => vectors.GetMergeInstance());
             AssertEquals(opens.ToString(), ListUtils.Of(), SequentialOpens(opens));
             fail.Set(false);
 
@@ -268,7 +268,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
         {
             if (fail.Get() && name.EndsWith(".vec") && context.Hints().Contains(DataAccessHint.SEQUENTIAL))
             {
-                throw new System.IO.IOException("injected");
+                throw new IOException("injected");
             }
 
             return base.OpenInput(name, context);
@@ -282,7 +282,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     {
         AtomicInt32 attempts = new AtomicInt32();
         AtomicBoolean gone = new AtomicBoolean();
-        Lucene.Store.Directory dir = new AnonymousRecordingDirectory1(gone, attempts);
+        Directory dir = new AnonymousRecordingDirectory1(gone, attempts);
         using (dir)
         using (DirectoryReader reader = OpenReader(dir, new Lucene99HnswVectorsFormat()))
         {
@@ -318,7 +318,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     public virtual void TestSequentialValuesShareTheMergeInput()
     {
         IList<Open> opens = new CopyOnWriteArrayList<Open>();
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
         using (DirectoryReader reader = OpenReader(dir, new Lucene99HnswVectorsFormat()))
         {
             KnnVectorsReader vectors = FieldReader(reader);
@@ -340,7 +340,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
         foreach (bool mergeFirst in new bool[] { true, false })
         {
             IList<Open> opens = new CopyOnWriteArrayList<Open>();
-            using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens, true, true))
+            using (Directory dir = new RecordingDirectory(NewDirectory(), opens, true, true))
             using (DirectoryReader reader = OpenReader(dir, new Lucene99HnswVectorsFormat()))
             {
                 KnnVectorsReader vectors = FieldReader(reader);
@@ -402,7 +402,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     public virtual void TestLeafReaderSequentialValues()
     {
         IList<Open> opens = new CopyOnWriteArrayList<Open>();
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
         using (DirectoryReader reader = OpenReader(dir, new Lucene99HnswVectorsFormat()))
         {
             LeafReader leaf = GetOnlyLeafReader(reader);
@@ -437,21 +437,21 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
         return ((CodecReader)GetOnlyLeafReader(reader)).GetVectorReader().UnwrapReaderForField("field");
     }
 
-    private static Lucene.Index.IndexWriter Writer(Lucene.Store.Directory dir, KnnVectorsFormat format, bool compound)
+    private static IndexWriter Writer(Directory dir, KnnVectorsFormat format, bool compound)
     {
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig iwc = new IndexWriterConfig();
         iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format));
         iwc.SetUseCompoundFile(compound);
-        return new Lucene.Index.IndexWriter(dir, iwc);
+        return new IndexWriter(dir, iwc);
     }
 
-    private static void AddSegments(Lucene.Index.IndexWriter w, int segments)
+    private static void AddSegments(IndexWriter w, int segments)
     {
         for (int segment = 0; segment < segments; segment++)
         {
             for (int i = 0; i < 16; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new KnnFloatVectorField("field", Vector(), VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
             }
@@ -463,9 +463,9 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     /// <summary>
     /// Opens a reader over a single segment of vectors.
     /// </summary>
-    private static DirectoryReader OpenReader(Lucene.Store.Directory dir, KnnVectorsFormat format)
+    private static DirectoryReader OpenReader(Directory dir, KnnVectorsFormat format)
     {
-        using (Lucene.Index.IndexWriter w = Writer(dir, format, false))
+        using (IndexWriter w = Writer(dir, format, false))
         {
             AddSegments(w, 1);
         }
@@ -476,7 +476,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
     /// <summary>
     /// A flat vectors reader over the vectors of the only segment, opened with {@code context}.
     /// </summary>
-    private static FlatVectorsReader FlatReader(Lucene.Store.Directory dir, DirectoryReader reader, IOContext context)
+    private static FlatVectorsReader FlatReader(Directory dir, DirectoryReader reader, IOContext context)
     {
         SegmentReader segment = (SegmentReader)GetOnlyLeafReader(reader);
         string segmentName = segment.GetSegmentInfo().info.name;
@@ -549,15 +549,15 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
         private readonly bool advises;
         private readonly bool mergesApart;
 
-        internal RecordingDirectory(Lucene.Store.Directory @in, IList<Open> opens) : this(@in, opens, true)
+        internal RecordingDirectory(Directory @in, IList<Open> opens) : this(@in, opens, true)
         {
         }
 
-        internal RecordingDirectory(Lucene.Store.Directory @in, IList<Open> opens, bool advises) : this(@in, opens, advises, false)
+        internal RecordingDirectory(Directory @in, IList<Open> opens, bool advises) : this(@in, opens, advises, false)
         {
         }
 
-        internal RecordingDirectory(Lucene.Store.Directory @in, IList<Open> opens, bool advises, bool mergesApart) : base(@in)
+        internal RecordingDirectory(Directory @in, IList<Open> opens, bool advises, bool mergesApart) : base(@in)
         {
             this.opens = opens;
             this.advises = advises;

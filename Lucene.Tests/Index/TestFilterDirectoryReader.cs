@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -5,7 +6,7 @@ namespace Lucene.Index;
 
 public class TestFilterDirectoryReader : LuceneTestCase
 {
-    private class DummySubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+    private class DummySubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
     {
         public override LeafReader Wrap(LeafReader reader)
         {
@@ -15,11 +16,11 @@ public class TestFilterDirectoryReader : LuceneTestCase
 
     private class DummyFilterDirectoryReader : FilterDirectoryReader
     {
-        public DummyFilterDirectoryReader(Lucene.Index.DirectoryReader @in) : base(@in, new DummySubReaderWrapper())
+        public DummyFilterDirectoryReader(DirectoryReader @in) : base(@in, new DummySubReaderWrapper())
         {
         }
 
-        protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
+        protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
         {
             return new DummyFilterDirectoryReader(@in);
         }
@@ -32,22 +33,22 @@ public class TestFilterDirectoryReader : LuceneTestCase
 
     public virtual void TestDoubleClose()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
-        Lucene.Index.DirectoryReader wrapped = new DummyFilterDirectoryReader(reader);
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Document());
+        DirectoryReader reader = DirectoryReader.Open(w);
+        DirectoryReader wrapped = new DummyFilterDirectoryReader(reader);
         // Calling close() on the original reader and wrapped reader should only close
         // the original reader once (as per Closeable.close() contract that close() is
         // idempotent)
-        IList<Lucene.Index.DirectoryReader> readers = Arrays.AsList(reader, wrapped);
+        IList<DirectoryReader> readers = Arrays.AsList(reader, wrapped);
         Collections.Shuffle(readers, Random());
         IOUtils.Dispose(readers);
         w.Dispose();
         dir.Dispose();
     }
 
-    private class NumDocsCountingSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+    private class NumDocsCountingSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
     {
         private readonly AtomicInt64 numDocsCallCount;
         internal NumDocsCountingSubReaderWrapper(AtomicInt64 numDocsCallCount)
@@ -78,9 +79,9 @@ public class TestFilterDirectoryReader : LuceneTestCase
                 return @in.GetReaderCacheHelper();
             }
 
-            private readonly Lucene.Index.LeafReader reader;
+            private readonly LeafReader reader;
             private readonly NumDocsCountingSubReaderWrapper pclass;
-            public AnonymousFilterLeafReader(Lucene.Index.LeafReader reader, NumDocsCountingSubReaderWrapper pclass) : base(reader)
+            public AnonymousFilterLeafReader(LeafReader reader, NumDocsCountingSubReaderWrapper pclass) : base(reader)
             {
                 this.reader = reader;
                 this.pclass = pclass;
@@ -91,12 +92,12 @@ public class TestFilterDirectoryReader : LuceneTestCase
     private class NumDocsCountingFilterDirectoryReader : FilterDirectoryReader
     {
         private readonly AtomicInt64 numDocsCallCount;
-        public NumDocsCountingFilterDirectoryReader(Lucene.Index.DirectoryReader @in, AtomicInt64 numDocsCallCount) : base(@in, new NumDocsCountingSubReaderWrapper(numDocsCallCount))
+        public NumDocsCountingFilterDirectoryReader(DirectoryReader @in, AtomicInt64 numDocsCallCount) : base(@in, new NumDocsCountingSubReaderWrapper(numDocsCallCount))
         {
             this.numDocsCallCount = numDocsCallCount;
         }
 
-        protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
+        protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
         {
             return new NumDocsCountingFilterDirectoryReader(@in, numDocsCallCount);
         }
@@ -109,13 +110,13 @@ public class TestFilterDirectoryReader : LuceneTestCase
 
     public virtual void TestFilterDirectoryReaderNumDocsIsLazy()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Index.DirectoryReader directoryReader = DirectoryReader.Open(w);
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Document());
+        DirectoryReader directoryReader = DirectoryReader.Open(w);
         w.Dispose();
         AtomicInt64 numDocsCallCount = new AtomicInt64();
-        Lucene.Index.DirectoryReader directoryReaderWrapper = new NumDocsCountingFilterDirectoryReader(directoryReader, numDocsCallCount);
+        DirectoryReader directoryReaderWrapper = new NumDocsCountingFilterDirectoryReader(directoryReader, numDocsCallCount);
         AssertEquals(0L, numDocsCallCount.Get());
         AssertEquals(1, directoryReaderWrapper.NumDocs());
         // one segment, so called once
@@ -129,12 +130,12 @@ public class TestFilterDirectoryReader : LuceneTestCase
     private class DummyLastingFilterDirectoryReader : FilterDirectoryReader
     {
         private readonly CacheHelper cacheHelper;
-        public DummyLastingFilterDirectoryReader(Lucene.Index.DirectoryReader @in) : base(@in, new DummySubReaderWrapper())
+        public DummyLastingFilterDirectoryReader(DirectoryReader @in) : base(@in, new DummySubReaderWrapper())
         {
             cacheHelper = (@in.GetReaderCacheHelper() == null) ? null : new DelegatingCacheHelper(@in.GetReaderCacheHelper());
         }
 
-        protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
+        protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
         {
             return new DummyFilterDirectoryReader(@in);
         }
@@ -147,11 +148,11 @@ public class TestFilterDirectoryReader : LuceneTestCase
 
     public virtual void TestDelegatingCacheHelper()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
-        Lucene.Index.DirectoryReader wrapped = new DummyLastingFilterDirectoryReader(reader);
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        w.AddDocument(new Document());
+        DirectoryReader reader = DirectoryReader.Open(w);
+        DirectoryReader wrapped = new DummyLastingFilterDirectoryReader(reader);
         AssertNotEquals(reader.GetReaderCacheHelper(), wrapped.GetReaderCacheHelper());
         AssertNotEquals(reader.GetReaderCacheHelper().GetKey(), wrapped.GetReaderCacheHelper().GetKey());
         AtomicInt32 closeCalledCounter = new AtomicInt32(0);

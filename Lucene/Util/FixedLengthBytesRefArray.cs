@@ -125,10 +125,10 @@ public sealed class FixedLengthBytesRefArray : SortableBytesRefArray
             orderedEntries[j] = o;
         }
 
-        private readonly System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comp;
+        private readonly IComparer<BytesRef> comp;
         private readonly FixedLengthBytesRefArray pclass;
         private readonly int[] orderedEntries;
-        public AnonymousStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comp, FixedLengthBytesRefArray pclass, int[] orderedEntries) : base(comp)
+        public AnonymousStringSorter(IComparer<BytesRef> comp, FixedLengthBytesRefArray pclass, int[] orderedEntries) : base(comp)
         {
             this.comp = comp;
             this.pclass = pclass;

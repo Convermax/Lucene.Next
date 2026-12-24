@@ -25,7 +25,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         int tokenCount = 0;
         UAX29URLEmailTokenizer ts = new UAX29URLEmailTokenizer();
         string text = builder.ToString();
-        ts.SetReader(new System.IO.StringReader(text));
+        ts.SetReader(new StringReader(text));
         ts.Reset();
         while (ts.IncrementToken())
         {
@@ -38,7 +38,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         tokenCount = 0;
         int newBufferSize = TestUtil.NextInt(Random(), 200, 8192);
         ts.SetMaxTokenLength(newBufferSize);
-        ts.SetReader(new System.IO.StringReader(text));
+        ts.SetReader(new StringReader(text));
         ts.Reset();
         while (ts.IncrementToken())
         {
@@ -59,14 +59,14 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         sb.Append("testing 1234");
         string input = sb.ToString();
         UAX29URLEmailTokenizer tokenizer = new UAX29URLEmailTokenizer(NewAttributeFactory());
-        tokenizer.SetReader(new System.IO.StringReader(input));
+        tokenizer.SetReader(new StringReader(input));
         BaseTokenStreamTestCase.AssertTokenStreamContents(tokenizer, new string[] { "testing", "1234" });
     }
 
     public virtual void TestLoneTrailingHighSurrogate()
     {
         UAX29URLEmailTokenizer tokenizer = new UAX29URLEmailTokenizer(NewAttributeFactory());
-        tokenizer.SetReader(new System.IO.StringReader("hello world\uD83D"));
+        tokenizer.SetReader(new StringReader("hello world\uD83D"));
         BaseTokenStreamTestCase.AssertTokenStreamContents(tokenizer, new string[] { "hello", "world" });
     }
 
@@ -312,11 +312,11 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestWikiURLs()
     {
-        System.IO.TextReader reader = null;
+        TextReader reader = null;
         string luceneResourcesWikiPage;
         try
         {
-            reader = new System.IO.StreamReader(GetType().GetResourceAsStream("LuceneResourcesWikiPage.html"), Encoding.UTF8);
+            reader = new StreamReader(GetType().GetResourceAsStream("LuceneResourcesWikiPage.html"), Encoding.UTF8);
             StringBuilder builder = new StringBuilder();
             char[] buffer = new char[1024];
             int numCharsRead;
@@ -336,12 +336,12 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         }
 
         AssertTrue(null != luceneResourcesWikiPage && luceneResourcesWikiPage.Length > 0);
-        System.IO.StreamReader bufferedReader = null;
+        StreamReader bufferedReader = null;
         string[] urls;
         try
         {
             IList<string> urlList = new List<string>();
-            bufferedReader = new System.IO.StreamReader(GetType().GetResourceAsStream("LuceneResourcesWikiPageURLs.txt"), Encoding.UTF8);
+            bufferedReader = new StreamReader(GetType().GetResourceAsStream("LuceneResourcesWikiPageURLs.txt"), Encoding.UTF8);
             string line;
             while (null != (line = bufferedReader.ReadLine()))
             {
@@ -368,11 +368,11 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestEmails()
     {
-        System.IO.TextReader reader = null;
+        TextReader reader = null;
         string randomTextWithEmails;
         try
         {
-            reader = new System.IO.StreamReader(GetType().GetResourceAsStream("random.text.with.email.addresses.txt"), Encoding.UTF8);
+            reader = new StreamReader(GetType().GetResourceAsStream("random.text.with.email.addresses.txt"), Encoding.UTF8);
             StringBuilder builder = new StringBuilder();
             char[] buffer = new char[1024];
             int numCharsRead;
@@ -392,12 +392,12 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         }
 
         AssertTrue(null != randomTextWithEmails && randomTextWithEmails.Length > 0);
-        System.IO.StreamReader bufferedReader = null;
+        StreamReader bufferedReader = null;
         string[] emails;
         try
         {
             IList<string> emailList = new List<string>();
-            bufferedReader = new System.IO.StreamReader(GetType().GetResourceAsStream("email.addresses.from.random.text.with.email.addresses.txt"), Encoding.UTF8);
+            bufferedReader = new StreamReader(GetType().GetResourceAsStream("email.addresses.from.random.text.with.email.addresses.txt"), Encoding.UTF8);
             string line;
             while (null != (line = bufferedReader.ReadLine()))
             {
@@ -432,11 +432,11 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestURLs()
     {
-        System.IO.TextReader reader = null;
+        TextReader reader = null;
         string randomTextWithURLs;
         try
         {
-            reader = new System.IO.StreamReader(GetType().GetResourceAsStream("random.text.with.urls.txt"), Encoding.UTF8);
+            reader = new StreamReader(GetType().GetResourceAsStream("random.text.with.urls.txt"), Encoding.UTF8);
             StringBuilder builder = new StringBuilder();
             char[] buffer = new char[1024];
             int numCharsRead;
@@ -456,12 +456,12 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         }
 
         AssertTrue(null != randomTextWithURLs && randomTextWithURLs.Length > 0);
-        System.IO.StreamReader bufferedReader = null;
+        StreamReader bufferedReader = null;
         string[] urls;
         try
         {
             IList<string> urlList = new List<string>();
-            bufferedReader = new System.IO.StreamReader(GetType().GetResourceAsStream("urls.from.random.text.with.urls.txt"), Encoding.UTF8);
+            bufferedReader = new StreamReader(GetType().GetResourceAsStream("urls.from.random.text.with.urls.txt"), Encoding.UTF8);
             string line;
             while (null != (line = bufferedReader.ReadLine()))
             {
@@ -642,7 +642,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
     public virtual void TestExampleURLs()
     {
         Stream<string> TLDs;
-        using (System.IO.Stream @is = GetType().GetResourceAsStream("TLDs.txt"))
+        using (Stream @is = GetType().GetResourceAsStream("TLDs.txt"))
         {
             TLDs = Stream<string>.Of(new StreamReader(@is, Encoding.UTF8).ReadToEnd().Split("\n")).Filter(((line) => !line.Trim().StartsWith("#") && !line.IsBlank()));
         }

@@ -23,7 +23,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
     // deduplicates identical sources and so is not comparable
     public virtual void TestGroupedMatchesFullyExpanded()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             IndexRandomDocs(dir);
             using (DirectoryReader reader = DirectoryReader.Open(dir))
@@ -123,11 +123,11 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
 
     private static ISet<string> MatchesIn(string text, IntervalsSource source)
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewTextField(FIELD, text, Field.Store.NO));
                 writer.AddDocument(doc);
             }
@@ -146,11 +146,11 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
 
     private static void AssertSameMatches(string text, IntervalsSource actual, IntervalsSource expected)
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewTextField(FIELD, text, Field.Store.NO));
                 writer.AddDocument(doc);
             }
@@ -170,11 +170,11 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
     public virtual void TestGapLimitIsAppliedBeforeMinimization()
     {
         string text = "c i i c c e b x x x f e f i x c e i";
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewTextField(FIELD, text, Field.Store.NO));
                 writer.AddDocument(doc);
             }
@@ -204,11 +204,11 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
     public virtual void TestWrapperSeesAlternativesInFull()
     {
         string text = "b x c e x f i f";
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewTextField(FIELD, text, Field.Store.NO));
                 writer.AddDocument(doc);
             }
@@ -242,11 +242,11 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
     public virtual void TestGapLimitIsPassedThroughWrappers()
     {
         string text = "i f i x b c x b e c i x f e f i f f i";
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewTextField(FIELD, text, Field.Store.NO));
                 writer.AddDocument(doc);
             }
@@ -447,7 +447,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
         return result;
     }
 
-    private static void IndexRandomDocs(Lucene.Store.Directory dir)
+    private static void IndexRandomDocs(Directory dir)
     {
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
         {
@@ -461,7 +461,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
                     text.Append(VOCAB[Random().NextInt(VOCAB.Length)]).Append(' ');
                 }
 
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewTextField(FIELD, text.ToString(), Field.Store.NO));
                 writer.AddDocument(doc);
             }

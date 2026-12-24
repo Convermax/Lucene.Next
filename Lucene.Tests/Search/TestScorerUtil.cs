@@ -18,17 +18,17 @@ public class TestScorerUtil : LuceneTestCase
         Bits bits2 = new Bits.MatchAllBits(10);
         AssertNotSame(bits2, ScorerUtil.LikelyLiveDocs(bits2));
         AssertEquals(ScorerUtil.LikelyLiveDocs(bits1).GetType(), ScorerUtil.LikelyLiveDocs(bits2).GetType());
-        using (Lucene.Store.Directory dir = new ByteBuffersDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (Directory dir = new ByteBuffersDirectory())
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", "1", Field.Store.NO));
             w.AddDocument(doc);
-            doc = new Lucene.Documents.Document();
+            doc = new Document();
             doc.Add(new StringField("id", "2", Field.Store.NO));
             w.AddDocument(doc);
             w.DeleteDocuments(new Term("id", "1"));
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
+            using (DirectoryReader reader = DirectoryReader.Open(w))
             {
                 LeafReader leafReader = reader.Leaves()[0].Reader();
                 Bits acceptDocs = leafReader.GetLiveDocs();
@@ -42,16 +42,16 @@ public class TestScorerUtil : LuceneTestCase
     {
         DocIdSetIterator iterator = DocIdSetIterator.All(10);
         AssertTrue(ScorerUtil.LikelyImpactsEnum(iterator) is FilterDocIdSetIterator);
-        using (Lucene.Store.Directory dir = new ByteBuffersDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec())))
+        using (Directory dir = new ByteBuffersDirectory())
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec())))
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new FeatureField("field", "value", 1F));
             w.AddDocument(doc);
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
+            using (DirectoryReader reader = DirectoryReader.Open(w))
             {
                 LeafReader leafReader = reader.Leaves()[0].Reader();
-                Lucene.Index.TermsEnum te = leafReader.Terms("field").GetEnumerator();
+                TermsEnum te = leafReader.Terms("field").GetEnumerator();
                 AssertTrue(te.SeekExact(new BytesRef("value")));
                 ImpactsEnum ie = te.Impacts(PostingsEnum.FREQS);
                 AssertSame(ie, ScorerUtil.LikelyImpactsEnum(ie));

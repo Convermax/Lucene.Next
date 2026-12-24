@@ -8,7 +8,7 @@ public class BlockWriter
     protected readonly int targetNumBlockLines;
     protected readonly int deltaNumLines;
     internal readonly List<BlockLine> blockLines;
-    protected readonly Lucene.Store.IndexOutput blockOutput;
+    protected readonly IndexOutput blockOutput;
     internal readonly ByteBuffersDataOutput blockLinesWriteBuffer;
     internal readonly ByteBuffersDataOutput termStatesWriteBuffer;
     protected readonly BlockHeader.Serializer blockHeaderWriter;
@@ -20,7 +20,7 @@ public class BlockWriter
     internal BytesRef lastTerm;
     protected readonly BlockHeader reusableBlockHeader;
     protected BytesRef scratchBytesRef;
-    public BlockWriter(Lucene.Store.IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder)
+    public BlockWriter(IndexOutput blockOutput, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder)
     {
         if (Asserts.Enabled && !(blockOutput != null))
             throw new InvalidOperationException("blockOutput!=null");

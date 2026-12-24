@@ -17,7 +17,7 @@ internal class CrankyPostingsFormat : PostingsFormat
     {
         if (random.NextInt(100) == 0)
         {
-            throw new System.IO.IOException("Fake IOException from PostingsFormat.fieldsConsumer()");
+            throw new IOException("Fake IOException from PostingsFormat.fieldsConsumer()");
         }
 
         return new CrankyFieldsConsumer(@delegate.FieldsConsumer(state), random);
@@ -42,7 +42,7 @@ internal class CrankyPostingsFormat : PostingsFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from FieldsConsumer.write()");
+                throw new IOException("Fake IOException from FieldsConsumer.write()");
             }
 
             @delegate.Write(fields, norms);
@@ -53,7 +53,7 @@ internal class CrankyPostingsFormat : PostingsFormat
             @delegate.Dispose();
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from FieldsConsumer.close()");
+                throw new IOException("Fake IOException from FieldsConsumer.close()");
             }
         }
     }

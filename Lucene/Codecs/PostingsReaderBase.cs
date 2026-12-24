@@ -25,7 +25,7 @@ public abstract class PostingsReaderBase : IDisposable
     /// Actually decode metadata for next term
     /// </summary>
     /// <remarks>@seePostingsWriterBase#encodeTerm</remarks>
-    public abstract void DecodeTerm(Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState state, bool absolute);
+    public abstract void DecodeTerm(DataInput @in, FieldInfo fieldInfo, BlockTermState state, bool absolute);
     /// <summary>
     /// Must fully consume state, since after this call that TermState may be reused.
     /// </summary>

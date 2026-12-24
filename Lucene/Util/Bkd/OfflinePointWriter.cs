@@ -5,8 +5,8 @@ namespace Lucene.Util.Bkd;
 
 public sealed class OfflinePointWriter : PointWriter
 {
-    internal readonly Lucene.Store.Directory tempDir;
-    public readonly Lucene.Store.IndexOutput @out;
+    internal readonly Directory tempDir;
+    public readonly IndexOutput @out;
     public readonly string name;
     internal readonly BKDConfig config;
     internal long count;
@@ -15,7 +15,7 @@ public sealed class OfflinePointWriter : PointWriter
     /// <summary>
     /// Create a new writer with an unknown number of incoming points
     /// </summary>
-    public OfflinePointWriter(BKDConfig config, Lucene.Store.Directory tempDir, string tempFileNamePrefix, string desc, long expectedCount)
+    public OfflinePointWriter(BKDConfig config, Directory tempDir, string tempFileNamePrefix, string desc, long expectedCount)
     {
         this.@out = tempDir.CreateTempOutput(tempFileNamePrefix, "bkd_" + desc, IOContext.DEFAULT);
         this.name = @out.GetName();

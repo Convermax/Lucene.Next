@@ -45,77 +45,77 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
 
     public virtual void TestNothingChange()
     {
-        CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader("x"));
+        CharFilter cs = new MappingCharFilter(normMap, new StringReader("x"));
         TokenStream ts = WhitespaceMockTokenizer(cs);
         AssertTokenStreamContents(ts, new string[] { "x" }, new int[] { 0 }, new int[] { 1 }, 1);
     }
 
     public virtual void Test1to1()
     {
-        CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader("h"));
+        CharFilter cs = new MappingCharFilter(normMap, new StringReader("h"));
         TokenStream ts = WhitespaceMockTokenizer(cs);
         AssertTokenStreamContents(ts, new string[] { "i" }, new int[] { 0 }, new int[] { 1 }, 1);
     }
 
     public virtual void Test1to2()
     {
-        CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader("j"));
+        CharFilter cs = new MappingCharFilter(normMap, new StringReader("j"));
         TokenStream ts = WhitespaceMockTokenizer(cs);
         AssertTokenStreamContents(ts, new string[] { "jj" }, new int[] { 0 }, new int[] { 1 }, 1);
     }
 
     public virtual void Test1to3()
     {
-        CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader("k"));
+        CharFilter cs = new MappingCharFilter(normMap, new StringReader("k"));
         TokenStream ts = WhitespaceMockTokenizer(cs);
         AssertTokenStreamContents(ts, new string[] { "kkk" }, new int[] { 0 }, new int[] { 1 }, 1);
     }
 
     public virtual void Test2to4()
     {
-        CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader("ll"));
+        CharFilter cs = new MappingCharFilter(normMap, new StringReader("ll"));
         TokenStream ts = WhitespaceMockTokenizer(cs);
         AssertTokenStreamContents(ts, new string[] { "llll" }, new int[] { 0 }, new int[] { 2 }, 2);
     }
 
     public virtual void Test2to1()
     {
-        CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader("aa"));
+        CharFilter cs = new MappingCharFilter(normMap, new StringReader("aa"));
         TokenStream ts = WhitespaceMockTokenizer(cs);
         AssertTokenStreamContents(ts, new string[] { "a" }, new int[] { 0 }, new int[] { 2 }, 2);
     }
 
     public virtual void Test3to1()
     {
-        CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader("bbb"));
+        CharFilter cs = new MappingCharFilter(normMap, new StringReader("bbb"));
         TokenStream ts = WhitespaceMockTokenizer(cs);
         AssertTokenStreamContents(ts, new string[] { "b" }, new int[] { 0 }, new int[] { 3 }, 3);
     }
 
     public virtual void Test4to2()
     {
-        CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader("cccc"));
+        CharFilter cs = new MappingCharFilter(normMap, new StringReader("cccc"));
         TokenStream ts = WhitespaceMockTokenizer(cs);
         AssertTokenStreamContents(ts, new string[] { "cc" }, new int[] { 0 }, new int[] { 4 }, 4);
     }
 
     public virtual void Test5to0()
     {
-        CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader("empty"));
+        CharFilter cs = new MappingCharFilter(normMap, new StringReader("empty"));
         TokenStream ts = WhitespaceMockTokenizer(cs);
         AssertTokenStreamContents(ts, new string[0], new int[] { }, new int[] { }, 5);
     }
 
     public virtual void TestNonBMPChar()
     {
-        CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader(UnicodeUtil.NewString(new int[] { 0x1D122 }, 0, 1)));
+        CharFilter cs = new MappingCharFilter(normMap, new StringReader(UnicodeUtil.NewString(new int[] { 0x1D122 }, 0, 1)));
         TokenStream ts = WhitespaceMockTokenizer(cs);
         AssertTokenStreamContents(ts, new string[] { "fclef" }, new int[] { 0 }, new int[] { 2 }, 2);
     }
 
     public virtual void TestFullWidthChar()
     {
-        CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader("！"));
+        CharFilter cs = new MappingCharFilter(normMap, new StringReader("！"));
         TokenStream ts = WhitespaceMockTokenizer(cs);
         AssertTokenStreamContents(ts, new string[] { "full-width-exclamation" }, new int[] { 0 }, new int[] { 1 }, 1);
     }
@@ -141,7 +141,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
     public virtual void TestTokenStream()
     {
         string testString = "h i j k ll cccc bbb aa";
-        CharFilter cs = new MappingCharFilter(normMap, new System.IO.StringReader(testString));
+        CharFilter cs = new MappingCharFilter(normMap, new StringReader(testString));
         TokenStream ts = WhitespaceMockTokenizer(cs);
         AssertTokenStreamContents(ts, new string[] { "i", "i", "jj", "kkk", "llll", "cc", "b", "a" }, new int[] { 0, 2, 4, 6, 8, 11, 16, 20 }, new int[] { 1, 3, 5, 7, 10, 15, 19, 22 }, testString.Length);
     }
@@ -159,7 +159,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
     public virtual void TestChained()
     {
         string testString = "aaaa ll h";
-        CharFilter cs = new MappingCharFilter(normMap, new MappingCharFilter(normMap, new System.IO.StringReader(testString)));
+        CharFilter cs = new MappingCharFilter(normMap, new MappingCharFilter(normMap, new StringReader(testString)));
         TokenStream ts = WhitespaceMockTokenizer(cs);
         AssertTokenStreamContents(ts, new string[] { "a", "llllllll", "i" }, new int[] { 0, 5, 8 }, new int[] { 4, 7, 9 }, testString.Length);
     }
@@ -180,7 +180,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new MappingCharFilter(this.pclass.normMap, reader);
         }
@@ -214,7 +214,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new MappingCharFilter(map, reader);
         }
@@ -248,7 +248,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new MappingCharFilter(map, reader);
         }
@@ -430,7 +430,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                     JavaSystem.@out.Println();
                 }
 
-                MappingCharFilter mapFilter = new MappingCharFilter(charMap, new System.IO.StringReader(content));
+                MappingCharFilter mapFilter = new MappingCharFilter(charMap, new StringReader(content));
                 StringBuilder actualBuilder = new StringBuilder();
                 IList<int> actualInputOffsets = new List<int>();
                 // Now consume the actual mapFilter, somewhat randomly:

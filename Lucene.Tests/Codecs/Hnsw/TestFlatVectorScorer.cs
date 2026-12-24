@@ -4,8 +4,8 @@ using Lucene.Index;
 using Lucene.Internal.Vectorization;
 using Lucene.Store;
 using Lucene.Util.Hnsw;
-using static Lucene.Support.MatcherAssert.Matchers;
 using static Lucene.Index.VectorSimilarityFunction;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Codecs.Hnsw;
 
@@ -16,7 +16,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     public static IEnumerable<object[]> ParametersFactory()
     {
         var scorers = ListUtils.Of(DefaultFlatVectorScorer.INSTANCE, new Lucene99ScalarQuantizedVectorScorer(new DefaultFlatVectorScorer()), FlatVectorScorerUtil.GetLucene99FlatVectorsScorer(), MaybePanamaOrNativeProvider().GetLucene99FlatVectorsScorer());
-        var dirs = ListUtils.Of<Func<Lucene.Store.Directory>>((() => TestFlatVectorScorer.NewDirectory()), (() => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"))), (() => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"), 1024)));
+        var dirs = ListUtils.Of<Func<Directory>>((() => TestFlatVectorScorer.NewDirectory()), (() => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"))), (() => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"), 1024)));
         IList<object[]> objs = new List<object[]>();
         foreach (var scorer in scorers)
         {
@@ -38,7 +38,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     // Tests that the creation of another scorer does not disturb previous scorers
     [Theory]
     [MemberData(nameof(ParametersFactory))]
-    public virtual void TestMultipleByteScorers(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
+    public virtual void TestMultipleByteScorers(FlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {
         byte[] vec0 = new byte[]
         {
@@ -62,9 +62,9 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
             15
         };
         string fileName = "testMultipleByteScorers";
-        using (Lucene.Store.Directory dir = newDirectory())
+        using (Directory dir = newDirectory())
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 @out.WriteBytes(Concat(vec0, vec1, vec2), 0, vec0.Length * 3);
             }
@@ -87,7 +87,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     // Tests that the creation of another scorer does not perturb previous scorers
     [Theory]
     [MemberData(nameof(ParametersFactory))]
-    public virtual void TestMultipleFloatScorers(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
+    public virtual void TestMultipleFloatScorers(FlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {
         float[] vec0 = new float[]
         {
@@ -111,9 +111,9 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
             15
         };
         string fileName = "testMultipleFloatScorers";
-        using (Lucene.Store.Directory dir = newDirectory())
+        using (Directory dir = newDirectory())
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 @out.WriteBytes(Concat(vec0, vec1, vec2), 0, vec0.Length * sizeof(float) * 3);
             }
@@ -135,13 +135,13 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     [Theory]
     [MemberData(nameof(ParametersFactory))]
-    public virtual void TestCheckByteDimensions(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
+    public virtual void TestCheckByteDimensions(FlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {
         byte[] vec0 = new byte[4];
         string fileName = "testCheckByteDimensions";
-        using (Lucene.Store.Directory dir = newDirectory())
+        using (Directory dir = newDirectory())
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 @out.WriteBytes(vec0, 0, vec0.Length);
             }
@@ -159,13 +159,13 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     [Theory]
     [MemberData(nameof(ParametersFactory))]
-    public virtual void TestCheckFloatDimensions(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
+    public virtual void TestCheckFloatDimensions(FlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {
         float[] vec0 = new float[4];
         string fileName = "testCheckFloatDimensions";
-        using (Lucene.Store.Directory dir = newDirectory())
+        using (Directory dir = newDirectory())
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 @out.WriteBytes(Concat(vec0), 0, vec0.Length * sizeof(float));
             }
@@ -183,14 +183,14 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     [Theory]
     [MemberData(nameof(ParametersFactory))]
-    public virtual void TestBulkScorerBytes(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
+    public virtual void TestBulkScorerBytes(FlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {
         int dims = Random().NextInt(1, 1024);
         int size = Random().NextInt(2, 255);
         string fileName = "testBulkScorerBytes";
-        using (Lucene.Store.Directory dir = newDirectory())
+        using (Directory dir = newDirectory())
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 for (int i = 0; i < size; i++)
                 {
@@ -217,14 +217,14 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     // TODO: incredibly slow
     [Theory(Skip = "Nightly")]
     [MemberData(nameof(ParametersFactory))]
-    public virtual void TestBulkScorerFloats(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
+    public virtual void TestBulkScorerFloats(FlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {
         int dims = Random().NextInt(1, 1024);
         int size = Random().NextInt(2, 255);
         string fileName = "testBulkScorerFloats";
-        using (Lucene.Store.Directory dir = newDirectory())
+        using (Directory dir = newDirectory())
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
             {
                 for (int i = 0; i < size; i++)
                 {
@@ -250,7 +250,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
     [Theory]
     [MemberData(nameof(ParametersFactory))]
-    public virtual void TestOnHeapBulkScorerFloats(FlatVectorsScorer flatVectorsScorer, Func<Lucene.Store.Directory> newDirectory)
+    public virtual void TestOnHeapBulkScorerFloats(FlatVectorsScorer flatVectorsScorer, Func<Directory> newDirectory)
     {
         int dims = Random().NextInt(1, 1024);
         int size = Random().NextInt(2, 255);
@@ -387,7 +387,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     public static byte[] Concat(params float[][] arrays)
     {
         var bb = ByteBuffer.Allocate(4).Order(ByteOrder.LittleEndian);
-        using (System.IO.MemoryStream baos = new System.IO.MemoryStream())
+        using (MemoryStream baos = new MemoryStream())
         {
             foreach (var fa in arrays)
             {
@@ -407,7 +407,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     /// </summary>
     public static byte[] Concat(params byte[][] arrays)
     {
-        using (System.IO.MemoryStream baos = new System.IO.MemoryStream())
+        using (MemoryStream baos = new MemoryStream())
         {
             foreach (var ba in arrays)
             {

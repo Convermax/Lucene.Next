@@ -1,5 +1,6 @@
 using System.Text;
 using Lucene.Geo;
+using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Documents.ShapeField;
 using static Lucene.Geo.GeoEncodingUtils;
@@ -10,7 +11,7 @@ namespace Lucene.Documents;
 internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
 {
     private readonly Rectangle rectangle;
-    internal LatLonShapeBoundingBoxQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, Rectangle rectangle) : base(field, queryRelation, rectangle)
+    internal LatLonShapeBoundingBoxQuery(string field, ShapeField.QueryRelation queryRelation, Rectangle rectangle) : base(field, queryRelation, rectangle)
     {
         this.rectangle = rectangle;
     }
@@ -29,7 +30,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
 
     private sealed class AnonymousSpatialVisitor : SpatialVisitor
     {
-        protected override Lucene.Index.PointValues.Relation Relate(byte[] minTriangle, byte[] maxTriangle)
+        protected override PointValues.Relation Relate(byte[] minTriangle, byte[] maxTriangle)
         {
             if (this.pclass.queryRelation == QueryRelation.INTERSECTS || this.pclass.queryRelation == QueryRelation.DISJOINT)
             {
@@ -195,7 +196,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
     /// <summary>
     /// Holds spatial logic for a bounding box that works in the encoded space
     /// </summary>
-    private class EncodedLatLonRectangle : Lucene.Documents.SpatialQuery.EncodedRectangle
+    private class EncodedLatLonRectangle : SpatialQuery.EncodedRectangle
     {
         protected readonly byte[] bbox;
         private readonly byte[] west;
@@ -253,9 +254,9 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
         /// <summary>
         /// compare this to a provided range bounding box
         /// </summary>
-        internal virtual Lucene.Index.PointValues.Relation RelateRangeBBox(int minXOffset, int minYOffset, byte[] minTriangle, int maxXOffset, int maxYOffset, byte[] maxTriangle)
+        internal virtual PointValues.Relation RelateRangeBBox(int minXOffset, int minYOffset, byte[] minTriangle, int maxXOffset, int maxYOffset, byte[] maxTriangle)
         {
-            Lucene.Index.PointValues.Relation eastRelation = CompareBBoxToRangeBBox(this.bbox, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle);
+            PointValues.Relation eastRelation = CompareBBoxToRangeBBox(this.bbox, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle);
             if (this.CrossesDateline() && eastRelation == Relation.CELL_OUTSIDE_QUERY)
             {
                 return CompareBBoxToRangeBBox(this.west, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle);
@@ -267,9 +268,9 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
         /// <summary>
         /// intersects this to a provided range bounding box
         /// </summary>
-        internal virtual Lucene.Index.PointValues.Relation IntersectRangeBBox(int minXOffset, int minYOffset, byte[] minTriangle, int maxXOffset, int maxYOffset, byte[] maxTriangle)
+        internal virtual PointValues.Relation IntersectRangeBBox(int minXOffset, int minYOffset, byte[] minTriangle, int maxXOffset, int maxYOffset, byte[] maxTriangle)
         {
-            Lucene.Index.PointValues.Relation eastRelation = IntersectBBoxWithRangeBBox(this.bbox, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle);
+            PointValues.Relation eastRelation = IntersectBBoxWithRangeBBox(this.bbox, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle);
             if (this.CrossesDateline() && eastRelation == Relation.CELL_OUTSIDE_QUERY)
             {
                 return IntersectBBoxWithRangeBBox(this.west, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle);
@@ -282,7 +283,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
         /// static utility method to compare a bbox with a range of triangles (just the bbox of the
         /// triangle collection)
         /// </summary>
-        private Lucene.Index.PointValues.Relation CompareBBoxToRangeBBox(byte[] bbox, int minXOffset, int minYOffset, byte[] minTriangle, int maxXOffset, int maxYOffset, byte[] maxTriangle)
+        private PointValues.Relation CompareBBoxToRangeBBox(byte[] bbox, int minXOffset, int minYOffset, byte[] minTriangle, int maxXOffset, int maxYOffset, byte[] maxTriangle)
         {
             // check bounding box (DISJOINT)
             if (Disjoint(bbox, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle))
@@ -302,7 +303,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
         /// static utility method to compare a bbox with a range of triangles (just the bbox of the
         /// triangle collection) for intersection
         /// </summary>
-        private Lucene.Index.PointValues.Relation IntersectBBoxWithRangeBBox(byte[] bbox, int minXOffset, int minYOffset, byte[] minTriangle, int maxXOffset, int maxYOffset, byte[] maxTriangle)
+        private PointValues.Relation IntersectBBoxWithRangeBBox(byte[] bbox, int minXOffset, int minYOffset, byte[] minTriangle, int maxXOffset, int maxYOffset, byte[] maxTriangle)
         {
             // check bounding box (DISJOINT)
             if (Disjoint(bbox, minXOffset, minYOffset, minTriangle, maxXOffset, maxYOffset, maxTriangle))

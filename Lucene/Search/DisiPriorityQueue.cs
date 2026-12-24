@@ -66,7 +66,7 @@ public abstract class DisiPriorityQueue : IEnumerable<DisiWrapper>
     /// Clear the heap.
     /// </summary>
     public abstract void Clear();
-    public abstract System.Collections.Generic.IEnumerator<Lucene.Search.DisiWrapper> GetEnumerator();
+    public abstract IEnumerator<DisiWrapper> GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator()
     {

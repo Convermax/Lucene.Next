@@ -100,7 +100,7 @@ public class TestDecompressLZ4 : LuceneTestCase
             0
         };
         byte[] output = new byte[18];
-        var e = AssertThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => LZ4.Decompress(new ByteArrayDataInput(input), output.Length, output, 0)));
+        var e = AssertThrows<IOException>(typeof(IOException), (() => LZ4.Decompress(new ByteArrayDataInput(input), output.Length, output, 0)));
         AssertEquals("offset 0 is invalid", e.GetMessage());
     }
 
@@ -112,7 +112,7 @@ public class TestDecompressLZ4 : LuceneTestCase
 
         byte[] output = new byte[18];
 
-        var e = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), () => LZ4.Decompress(new ByteArrayDataInput(input), output.Length, output, 0));
+        var e = ExpectThrows<IOException>(typeof(IOException), () => LZ4.Decompress(new ByteArrayDataInput(input), output.Length, output, 0));
         AssertEquals("match offset 8 is invalid, only 0 bytes are available", e.GetMessage());
     }
 
@@ -126,7 +126,7 @@ public class TestDecompressLZ4 : LuceneTestCase
         byte[] output = new byte[22];
         int dictLen = 4;
 
-        var e = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), () => LZ4.Decompress(new ByteArrayDataInput(input), 18, output, dictLen));
+        var e = ExpectThrows<IOException>(typeof(IOException), () => LZ4.Decompress(new ByteArrayDataInput(input), 18, output, dictLen));
         AssertEquals("match offset 5 is invalid, only 4 bytes are available", e.GetMessage());
     }
 }

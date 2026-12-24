@@ -44,10 +44,10 @@ public class ReciprocalFloatFunction : ValueSource
             return JavaText.Format(this.pclass.a) + "/(" + JavaText.Format(this.pclass.m) + "*float(" + vals.ToString(doc) + ')' + '+' + JavaText.Format(this.pclass.b) + ')';
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly ReciprocalFloatFunction pclass;
         private readonly FunctionValues vals;
-        public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, ReciprocalFloatFunction pclass, FunctionValues vals) : base(vs)
+        public AnonymousFloatDocValues(ValueSource vs, ReciprocalFloatFunction pclass, FunctionValues vals) : base(vs)
         {
             this.pclass = pclass;
             this.vals = vals;

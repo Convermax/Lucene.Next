@@ -125,14 +125,14 @@ public class ParallelLeafReader : LeafReader
         if (createdVersionMajor == -1)
         {
             // empty reader
-            createdVersionMajor = Util.Version.LATEST.major;
+            createdVersionMajor = Version.LATEST.major;
         }
 
-        Lucene.Util.Version minVersion = Util.Version.LATEST;
+        Version minVersion = Version.LATEST;
         bool hasBlocks = false;
         foreach (LeafReader reader in this.parallelReaders)
         {
-            Lucene.Util.Version leafVersion = reader.GetMetaData().minVersion;
+            Version leafVersion = reader.GetMetaData().minVersion;
             hasBlocks |= reader.GetMetaData().hasBlocks;
             if (leafVersion == null)
             {
@@ -370,7 +370,7 @@ public class ParallelLeafReader : LeafReader
     {
         lock (this)
         {
-            System.IO.IOException ioe = null;
+            IOException ioe = null;
             foreach (LeafReader reader in completeReaderSet)
             {
                 try
@@ -384,7 +384,7 @@ public class ParallelLeafReader : LeafReader
                         reader.DecRef();
                     }
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     if (ioe == null)
                         ioe = e;

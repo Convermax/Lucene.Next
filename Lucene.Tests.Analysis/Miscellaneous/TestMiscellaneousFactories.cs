@@ -9,7 +9,7 @@ public class TestMiscellaneousFactories : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestASCIIFolding()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("Česká");
+        TextReader reader = new StringReader("Česká");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("ASCIIFolding").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Ceska" });

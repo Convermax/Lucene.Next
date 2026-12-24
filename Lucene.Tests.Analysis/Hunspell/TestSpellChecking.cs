@@ -36,7 +36,7 @@ public class TestSpellChecking : LuceneTestCase
     {
         DoTest("rep");
         //noinspection DataFlowIssue
-        System.IO.DirectoryInfo aff = new DirectoryInfo(GetType().GetResource("rep.aff").LocalPath);
+        DirectoryInfo aff = new DirectoryInfo(GetType().GetResource("rep.aff").LocalPath);
         Dictionary dictionary = TestAllDictionaries.LoadDictionary(aff);
         Suggester suggester = new Suggester(dictionary);
         AssertEquals(new List<string> { "auto's" }, suggester.SuggestNoTimeout("autos", (() =>
@@ -288,18 +288,18 @@ public class TestSpellChecking : LuceneTestCase
         CheckSpellCheckerExpectations(new DirectoryInfo(GetType().GetResource(name + ".aff").LocalPath).GetParent().Resolve(name));
     }
 
-    internal static void CheckSpellCheckerExpectations(System.IO.FileSystemInfo basePath)
+    internal static void CheckSpellCheckerExpectations(FileSystemInfo basePath)
     {
         CheckSpellCheckerExpectations(basePath, SortingStrategy.Offline(new ByteBuffersDirectory(), "dictionary"));
         CheckSpellCheckerExpectations(basePath, SortingStrategy.InMemory());
     }
 
-    private static void CheckSpellCheckerExpectations(System.IO.FileSystemInfo basePath, SortingStrategy strategy)
+    private static void CheckSpellCheckerExpectations(FileSystemInfo basePath, SortingStrategy strategy)
     {
-        System.IO.DirectoryInfo affFile = new DirectoryInfo(basePath + ".aff");
-        System.IO.DirectoryInfo dicFile = new DirectoryInfo(basePath + ".dic");
-        System.IO.Stream affixStream = Files.NewInputStream(affFile);
-        System.IO.Stream dictStream = Files.NewInputStream(dicFile);
+        DirectoryInfo affFile = new DirectoryInfo(basePath + ".aff");
+        DirectoryInfo dicFile = new DirectoryInfo(basePath + ".dic");
+        Stream affixStream = Files.NewInputStream(affFile);
+        Stream dictStream = Files.NewInputStream(dicFile);
         Hunspell speller;
         Dictionary<string, Suggester> suggesters = new LinkedHashMap<string, Suggester>();
         try
@@ -328,7 +328,7 @@ public class TestSpellChecking : LuceneTestCase
             IOUtils.CloseWhileHandlingException(dictStream);
         }
 
-        System.IO.DirectoryInfo good = new DirectoryInfo(basePath + ".good");
+        DirectoryInfo good = new DirectoryInfo(basePath + ".good");
         if (Files.Exists(good))
         {
             foreach (string word in Files.ReadAllLines(good))
@@ -337,8 +337,8 @@ public class TestSpellChecking : LuceneTestCase
             }
         }
 
-        System.IO.DirectoryInfo wrong = new DirectoryInfo(basePath + ".wrong");
-        System.IO.DirectoryInfo sug = new DirectoryInfo(basePath + ".sug");
+        DirectoryInfo wrong = new DirectoryInfo(basePath + ".wrong");
+        DirectoryInfo sug = new DirectoryInfo(basePath + ".sug");
         if (Files.Exists(wrong))
         {
             IList<string> wrongWords = Files.ReadAllLines(wrong);
@@ -375,7 +375,7 @@ public class TestSpellChecking : LuceneTestCase
         }))))).Filter(((s) => !s.IsEmpty())).Collect(Collectors.Joining("\n"));
     }
 
-    private static HashSet<string> ExpandWholeDictionary(System.IO.DirectoryInfo dic, Hunspell speller)
+    private static HashSet<string> ExpandWholeDictionary(DirectoryInfo dic, Hunspell speller)
     {
         HashSet<string> everythingGenerated = new HashSet<string>();
         bool generatedEverything = true;
@@ -399,7 +399,7 @@ public class TestSpellChecking : LuceneTestCase
         return generatedEverything ? everythingGenerated : null;
     }
 
-    private static void CheckGoodSugWordsAreGenerated(Hunspell speller, System.IO.DirectoryInfo good, System.IO.DirectoryInfo sug, HashSet<string> everythingGenerated)
+    private static void CheckGoodSugWordsAreGenerated(Hunspell speller, DirectoryInfo good, DirectoryInfo sug, HashSet<string> everythingGenerated)
     {
         HashSet<string> goodWords = new HashSet<string>();
         if (Files.Exists(good))

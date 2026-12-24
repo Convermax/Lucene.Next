@@ -60,9 +60,9 @@ public class ConstValueSource : ConstNumberSource
             return this.pclass.constant != 0.0F;
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly ConstValueSource pclass;
-        public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, ConstValueSource pclass) : base(vs)
+        public AnonymousFloatDocValues(ValueSource vs, ConstValueSource pclass) : base(vs)
         {
             this.pclass = pclass;
         }

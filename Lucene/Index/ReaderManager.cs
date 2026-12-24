@@ -2,14 +2,14 @@ using Lucene.Search;
 
 namespace Lucene.Index;
 
-public sealed class ReaderManager : ReferenceManager<Lucene.Index.DirectoryReader>
+public sealed class ReaderManager : ReferenceManager<DirectoryReader>
 {
     /// <summary>
     /// Creates and returns a new ReaderManager from the given {@link IndexWriter}.
     /// </summary>
     /// <param name = "writer">the IndexWriter to open the IndexReader from.</param>
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
-    public ReaderManager(Lucene.Index.IndexWriter writer) : this(writer, true, false)
+    public ReaderManager(IndexWriter writer) : this(writer, true, false)
     {
     }
 
@@ -27,7 +27,7 @@ public sealed class ReaderManager : ReferenceManager<Lucene.Index.DirectoryReade
     /// <param name = "writeAllDeletes">If <code>true</code>, new deletes will be forcefully written to index
     ///     files.</param>
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
-    public ReaderManager(Lucene.Index.IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes)
+    public ReaderManager(IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes)
     {
         current = DirectoryReader.Open(writer, applyAllDeletes, writeAllDeletes);
     }
@@ -37,7 +37,7 @@ public sealed class ReaderManager : ReferenceManager<Lucene.Index.DirectoryReade
     /// </summary>
     /// <param name = "dir">the directory to open the DirectoryReader on.</param>
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
-    public ReaderManager(Lucene.Store.Directory dir)
+    public ReaderManager(Directory dir)
     {
         current = DirectoryReader.Open(dir);
     }
@@ -48,27 +48,27 @@ public sealed class ReaderManager : ReferenceManager<Lucene.Index.DirectoryReade
     /// </summary>
     /// <param name = "reader">the directoryReader to use for future reopens</param>
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
-    public ReaderManager(Lucene.Index.DirectoryReader reader)
+    public ReaderManager(DirectoryReader reader)
     {
         current = reader;
     }
 
-    protected override void DecRef(Lucene.Index.DirectoryReader reference)
+    protected override void DecRef(DirectoryReader reference)
     {
         reference.DecRef();
     }
 
-    protected override Lucene.Index.DirectoryReader RefreshIfNeeded(Lucene.Index.DirectoryReader referenceToRefresh)
+    protected override DirectoryReader RefreshIfNeeded(DirectoryReader referenceToRefresh)
     {
         return DirectoryReader.OpenIfChanged(referenceToRefresh);
     }
 
-    protected override bool TryIncRef(Lucene.Index.DirectoryReader reference)
+    protected override bool TryIncRef(DirectoryReader reference)
     {
         return reference.TryIncRef();
     }
 
-    protected override int GetRefCount(Lucene.Index.DirectoryReader reference)
+    protected override int GetRefCount(DirectoryReader reference)
     {
         return reference.GetRefCount();
     }

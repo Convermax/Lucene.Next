@@ -184,7 +184,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         using (Analyzer analyzer = new MockAnalyzer(Random()))
         {
             SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-            parser.Parse(new System.IO.StringReader("a b, f\nc d, g"));
+            parser.Parse(new StringReader("a b, f\nc d, g"));
             sm = parser.Build();
         }
 

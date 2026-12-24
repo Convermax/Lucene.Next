@@ -22,10 +22,10 @@ public class TestLatLonMultiPointPointQueries : BaseLatLonPointTestCase
         return points;
     }
 
-    protected override Lucene.Documents.Field[] CreateIndexableFields(string name, object o)
+    protected override Field[] CreateIndexableFields(string name, object o)
     {
         Point[] points = (Point[])(o);
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[points.Length];
+        Field[] fields = new Field[points.Length];
         for (int i = 0; i < points.Length; i++)
         {
             fields[i] = new LatLonPoint(FIELD_NAME, points[i].GetLat(), points[i].GetLon());
@@ -47,7 +47,7 @@ public class TestLatLonMultiPointPointQueries : BaseLatLonPointTestCase
             POINTVALIDATOR = new TestLatLonPointShapeQueries.PointValidator(encoder);
         }
 
-        public override Validator SetRelation(Lucene.Documents.ShapeField.QueryRelation relation)
+        public override Validator SetRelation(ShapeField.QueryRelation relation)
         {
             base.SetRelation(relation);
             POINTVALIDATOR.queryRelation = relation;

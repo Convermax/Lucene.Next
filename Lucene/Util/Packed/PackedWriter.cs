@@ -1,3 +1,5 @@
+using Lucene.Store;
+
 namespace Lucene.Util.Packed;
 
 internal sealed class PackedWriter : PackedInts.Writer
@@ -10,7 +12,7 @@ internal sealed class PackedWriter : PackedInts.Writer
     internal readonly int iterations;
     internal int off;
     internal int written;
-    internal PackedWriter(PackedInts.Format format, Lucene.Store.DataOutput @out, int valueCount, int bitsPerValue, int mem) : base(@out, valueCount, bitsPerValue)
+    internal PackedWriter(PackedInts.Format format, DataOutput @out, int valueCount, int bitsPerValue, int mem) : base(@out, valueCount, bitsPerValue)
     {
         this.format = format;
         encoder = BulkOperation.Of(format, bitsPerValue);
@@ -35,7 +37,7 @@ internal sealed class PackedWriter : PackedInts.Writer
             throw new InvalidOperationException("!finished");
         if (valueCount != -1 && written >= valueCount)
         {
-            throw new System.IO.EndOfStreamException("Writing past end of stream");
+            throw new EndOfStreamException("Writing past end of stream");
         }
 
         nextValues[off++] = v;

@@ -23,7 +23,7 @@ public class JoinDocFreqValueSource : FieldCacheSource
         SortedDocValues terms = Index.DocValues.GetSorted(readerContext.Reader(), field);
         IndexReader top = ReaderUtil.GetTopLevelContext(readerContext).Reader();
         Terms t = MultiTerms.GetTerms(top, qfield);
-        Lucene.Index.TermsEnum termsEnum = t == null ? TermsEnum.EMPTY : t.GetEnumerator();
+        TermsEnum termsEnum = t == null ? TermsEnum.EMPTY : t.GetEnumerator();
         return new AnonymousIntDocValues(this, terms, termsEnum);
     }
 
@@ -56,10 +56,10 @@ public class JoinDocFreqValueSource : FieldCacheSource
             return 0;
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly SortedDocValues terms;
-        private readonly Lucene.Index.TermsEnum termsEnum;
-        public AnonymousIntDocValues(Lucene.Queries.Function.ValueSource vs, SortedDocValues terms, Lucene.Index.TermsEnum termsEnum) : base(vs)
+        private readonly TermsEnum termsEnum;
+        public AnonymousIntDocValues(ValueSource vs, SortedDocValues terms, TermsEnum termsEnum) : base(vs)
         {
             this.terms = terms;
             this.termsEnum = termsEnum;

@@ -18,7 +18,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public SearcherManager(Lucene.Index.IndexWriter writer, SearcherFactory searcherFactory) : this(writer, true, false, searcherFactory)
+    public SearcherManager(IndexWriter writer, SearcherFactory searcherFactory) : this(writer, true, false, searcherFactory)
     {
     }
 
@@ -38,7 +38,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public SearcherManager(Lucene.Index.IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes, SearcherFactory searcherFactory) : this(writer, applyAllDeletes, writeAllDeletes, searcherFactory, null)
+    public SearcherManager(IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes, SearcherFactory searcherFactory) : this(writer, applyAllDeletes, writeAllDeletes, searcherFactory, null)
     {
     }
 
@@ -59,7 +59,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
     /// <param name = "refreshCommitSupplier">supplier for providing the commit to refresh on</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public SearcherManager(Lucene.Index.IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes, SearcherFactory searcherFactory, RefreshCommitSupplier refreshCommitSupplier)
+    public SearcherManager(IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes, SearcherFactory searcherFactory, RefreshCommitSupplier refreshCommitSupplier)
     {
         if (searcherFactory == null)
         {
@@ -81,7 +81,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public SearcherManager(Lucene.Store.Directory dir, SearcherFactory searcherFactory)
+    public SearcherManager(Directory dir, SearcherFactory searcherFactory)
     {
         if (searcherFactory == null)
         {
@@ -100,7 +100,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     /// <param name = "searcherFactory">An optional {@link SearcherFactory}. Pass <code>null</code> if you don't
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public SearcherManager(Lucene.Index.DirectoryReader reader, SearcherFactory searcherFactory) : this(reader, searcherFactory, null)
+    public SearcherManager(DirectoryReader reader, SearcherFactory searcherFactory) : this(reader, searcherFactory, null)
     {
     }
 
@@ -113,7 +113,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     ///     require the searcher to be warmed before going live or other custom behavior.</param>
     /// <param name = "refreshCommitSupplier">supplier for providing the commit to refresh on</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    public SearcherManager(Lucene.Index.DirectoryReader reader, SearcherFactory searcherFactory, RefreshCommitSupplier refreshCommitSupplier)
+    public SearcherManager(DirectoryReader reader, SearcherFactory searcherFactory, RefreshCommitSupplier refreshCommitSupplier)
     {
         if (searcherFactory == null)
         {
@@ -136,9 +136,9 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     protected override IndexSearcher RefreshIfNeeded(IndexSearcher referenceToRefresh)
     {
         IndexReader r = referenceToRefresh.GetIndexReader();
-        if (Asserts.Enabled && !(r is Lucene.Index.DirectoryReader))
+        if (Asserts.Enabled && !(r is DirectoryReader))
             throw new InvalidOperationException("searcher's IndexReader should be a DirectoryReader, but got " + r);
-        Lucene.Index.DirectoryReader dr = (Lucene.Index.DirectoryReader)(r);
+        DirectoryReader dr = (DirectoryReader)(r);
         IndexCommit refreshCommit = refreshCommitSupplier.GetSearcherRefreshCommit(dr);
         IndexReader newReader = DirectoryReader.OpenIfChanged(dr, refreshCommit);
         if (newReader == null)
@@ -167,7 +167,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     internal long GetSearcherCommitGeneration()
     {
         IndexSearcher s = Acquire();
-        long gen = ((Lucene.Index.DirectoryReader)(s.GetIndexReader())).GetIndexCommit().GetGeneration();
+        long gen = ((DirectoryReader)(s.GetIndexReader())).GetIndexCommit().GetGeneration();
         Release(s);
         return gen;
     }
@@ -183,9 +183,9 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
         try
         {
             IndexReader r = searcher.GetIndexReader();
-            if (Asserts.Enabled && !(r is Lucene.Index.DirectoryReader))
+            if (Asserts.Enabled && !(r is DirectoryReader))
                 throw new InvalidOperationException("searcher's IndexReader should be a DirectoryReader, but got " + r);
-            return ((Lucene.Index.DirectoryReader)(r)).IsCurrent();
+            return ((DirectoryReader)(r)).IsCurrent();
         }
         finally
         {

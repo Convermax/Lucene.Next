@@ -6,7 +6,7 @@ namespace Lucene.Search;
 
 public class TestXYPointQueries : BaseXYPointTestCase
 {
-    protected override void AddPointToDoc(string field, Lucene.Documents.Document doc, float x, float y)
+    protected override void AddPointToDoc(string field, Document doc, float x, float y)
     {
         doc.Add(new XYPointField(field, x, y));
     }

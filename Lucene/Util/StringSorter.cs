@@ -1,6 +1,6 @@
 namespace Lucene.Util;
 
-public abstract class StringSorter : Lucene.Util.Sorter
+public abstract class StringSorter : Sorter
 {
     protected readonly IComparer<BytesRef> cmp;
     protected readonly BytesRefBuilder scratch1 = new BytesRefBuilder();
@@ -57,7 +57,7 @@ public abstract class StringSorter : Lucene.Util.Sorter
             return cmp.ByteAt(this.pclass.scratchBytes1, k);
         }
 
-        protected override Lucene.Util.Sorter GetFallbackSorter(int k)
+        protected override Sorter GetFallbackSorter(int k)
         {
             return this.pclass.FallbackSorter(WrapperUtils.Create<BytesRef>((o1, o2) => cmp.Compare(o1, o2, k)));
         }
@@ -65,12 +65,12 @@ public abstract class StringSorter : Lucene.Util.Sorter
         private readonly StringSorter pclass;
     }
 
-    protected virtual Lucene.Util.Sorter RadixSorter(BytesRefComparator cmp)
+    protected virtual Sorter RadixSorter(BytesRefComparator cmp)
     {
         return new MSBStringRadixSorter(cmp, this);
     }
 
-    protected virtual Lucene.Util.Sorter FallbackSorter(IComparer<BytesRef> cmp)
+    protected virtual Sorter FallbackSorter(IComparer<BytesRef> cmp)
     {
         return new AnonymousIntroSorter(this, cmp);
     }

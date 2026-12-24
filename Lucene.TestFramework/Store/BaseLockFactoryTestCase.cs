@@ -16,14 +16,14 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     /// Subclass returns the Directory to be tested; if it's an FS-based directory it should point to
     /// the specified path, else it can ignore it.
     /// </summary>
-    protected abstract Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path);
+    protected abstract Directory GetDirectory(FileSystemInfo path);
     /// <summary>
     /// Test obtaining and releasing locks, checking validity
     /// </summary>
     public virtual void TestBasics()
     {
-        System.IO.FileSystemInfo tempPath = CreateTempDir();
-        Lucene.Store.Directory dir = GetDirectory(tempPath);
+        FileSystemInfo tempPath = CreateTempDir();
+        Directory dir = GetDirectory(tempPath);
         Lucene.Store.Lock l = dir.ObtainLock("commit");
         // shouldn't be able to get the lock twice
         ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), (() =>
@@ -42,8 +42,8 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDoubleClose()
     {
-        System.IO.FileSystemInfo tempPath = CreateTempDir();
-        Lucene.Store.Directory dir = GetDirectory(tempPath);
+        FileSystemInfo tempPath = CreateTempDir();
+        Directory dir = GetDirectory(tempPath);
         Lucene.Store.Lock l = dir.ObtainLock("commit");
         l.Dispose();
         // close again, should be no exception
@@ -56,8 +56,8 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestValidAfterAcquire()
     {
-        System.IO.FileSystemInfo tempPath = CreateTempDir();
-        Lucene.Store.Directory dir = GetDirectory(tempPath);
+        FileSystemInfo tempPath = CreateTempDir();
+        Directory dir = GetDirectory(tempPath);
         Lucene.Store.Lock l = dir.ObtainLock("commit");
         // no exception
         l.EnsureValid();
@@ -70,8 +70,8 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestInvalidAfterClose()
     {
-        System.IO.FileSystemInfo tempPath = CreateTempDir();
-        Lucene.Store.Directory dir = GetDirectory(tempPath);
+        FileSystemInfo tempPath = CreateTempDir();
+        Directory dir = GetDirectory(tempPath);
         Lucene.Store.Lock l = dir.ObtainLock("commit");
         l.Dispose();
         ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
@@ -83,8 +83,8 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
 
     public virtual void TestObtainConcurrently()
     {
-        System.IO.FileSystemInfo tempPath = CreateTempDir();
-        Lucene.Store.Directory directory = GetDirectory(tempPath);
+        FileSystemInfo tempPath = CreateTempDir();
+        Directory directory = GetDirectory(tempPath);
         AtomicBoolean running = new AtomicBoolean(true);
         AtomicInt32 atomicCounter = new AtomicInt32(0);
         System.Threading.Lock assertingLock = new System.Threading.Lock();
@@ -140,7 +140,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                             throw new InvalidOperationException("@lock!=null");
                     }
                 }
-                catch (System.IO.IOException _)
+                catch (IOException _)
                 {
                 }
 
@@ -153,11 +153,11 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
 
         private readonly CyclicBarrier barrier;
         private readonly AtomicBoolean running;
-        private readonly Lucene.Store.Directory directory;
+        private readonly Directory directory;
         private readonly System.Threading.Lock assertingLock;
         private readonly AtomicInt32 atomicCounter;
         private readonly int runs;
-        public AnonymousThreadWrapper(CyclicBarrier barrier, AtomicBoolean running, Lucene.Store.Directory directory, System.Threading.Lock assertingLock, AtomicInt32 atomicCounter, int runs)
+        public AnonymousThreadWrapper(CyclicBarrier barrier, AtomicBoolean running, Directory directory, System.Threading.Lock assertingLock, AtomicInt32 atomicCounter, int runs)
         {
             this.barrier = barrier;
             this.running = running;
@@ -173,11 +173,11 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
     // no unexpected exceptions are raised:
     public virtual void TestStressLocks()
     {
-        System.IO.FileSystemInfo tempPath = CreateTempDir();
+        FileSystemInfo tempPath = CreateTempDir();
         AssumeFalse("cannot handle buggy Files.delete", TestUtil.HasWindowsFS(tempPath));
-        Lucene.Store.Directory dir = GetDirectory(tempPath);
+        Directory dir = GetDirectory(tempPath);
         // First create a 1 doc index:
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE));
         AddDoc(w);
         w.Dispose();
         int numIterations = AtLeast(20);
@@ -192,26 +192,26 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
         dir.Dispose();
     }
 
-    private void AddDoc(Lucene.Index.IndexWriter writer)
+    private void AddDoc(IndexWriter writer)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         writer.AddDocument(doc);
     }
 
     private class WriterThread : ThreadWrapper
     {
-        private Lucene.Store.Directory dir;
+        private Directory dir;
         private int numIteration;
         public bool hitException = false;
-        public WriterThread(BaseLockFactoryTestCase pclass, int numIteration, Lucene.Store.Directory dir)
+        public WriterThread(BaseLockFactoryTestCase pclass, int numIteration, Directory dir)
         {
             this.pclass = pclass;
             this.numIteration = numIteration;
             this.dir = dir;
         }
 
-        private string ToString(System.IO.MemoryStream baos)
+        private string ToString(MemoryStream baos)
         {
             try
             {
@@ -226,8 +226,8 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
 
         public override void Run()
         {
-            Lucene.Index.IndexWriter writer = null;
-            System.IO.MemoryStream baos = new System.IO.MemoryStream();
+            IndexWriter writer = null;
+            MemoryStream baos = new MemoryStream();
             for (int i = 0; i < this.numIteration; i++)
             {
                 if (VERBOSE)
@@ -235,12 +235,12 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                     JavaSystem.@out.Println("TEST: WriterThread iter=" + i);
                 }
 
-                Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+                IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
                 // We only print the IW infoStream output on exc, below:
-                System.IO.StreamWriter printStream;
+                StreamWriter printStream;
                 try
                 {
-                    printStream = new System.IO.StreamWriter(baos, Encoding.UTF8);
+                    printStream = new StreamWriter(baos, Encoding.UTF8);
                     printStream.AutoFlush = true;
                 }
                 catch (UnsupportedEncodingException uee)
@@ -254,7 +254,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                 iwc.SetOpenMode(OpenMode.APPEND);
                 try
                 {
-                    writer = new Lucene.Index.IndexWriter(dir, iwc);
+                    writer = new IndexWriter(dir, iwc);
                 }
                 catch (Exception t)
                 {
@@ -312,10 +312,10 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
 
     private class SearcherThread : ThreadWrapper
     {
-        private Lucene.Store.Directory dir;
+        private Directory dir;
         private int numIteration;
         public bool hitException = false;
-        public SearcherThread(int numIteration, Lucene.Store.Directory dir)
+        public SearcherThread(int numIteration, Directory dir)
         {
             this.numIteration = numIteration;
             this.dir = dir;
@@ -345,7 +345,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                 {
                     searcher.Search(query, 1000);
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     hitException = true;
                     JavaSystem.@out.Println("Stress Test Index Searcher: search hit unexpected exception: " + e.ToString());
@@ -358,7 +358,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                 {
                     reader.Dispose();
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     hitException = true;
                     JavaSystem.@out.Println("Stress Test Index Searcher: close hit unexpected exception: " + e.ToString());

@@ -9,7 +9,7 @@ public class TestDecimalDigitFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestNormalization()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("١٢٣٤");
+        TextReader reader = new StringReader("١٢٣٤");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("DecimalDigit").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "1234" });

@@ -1,9 +1,9 @@
 namespace Lucene.Store;
 
-public class InputStreamDataInput : Lucene.Store.DataInput, IDisposable
+public class InputStreamDataInput : DataInput, IDisposable
 {
-    private readonly System.IO.Stream @is;
-    public InputStreamDataInput(System.IO.Stream @is)
+    private readonly Stream @is;
+    public InputStreamDataInput(Stream @is)
     {
         this.@is = @is;
     }
@@ -12,7 +12,7 @@ public class InputStreamDataInput : Lucene.Store.DataInput, IDisposable
     {
         int v = @is.Read();
         if (v == -1)
-            throw new System.IO.EndOfStreamException();
+            throw new EndOfStreamException();
         return (byte)(v);
     }
 
@@ -24,7 +24,7 @@ public class InputStreamDataInput : Lucene.Store.DataInput, IDisposable
             if (cnt < 0)
             {
                 // Partially read the input, but no more data available in the stream.
-                throw new System.IO.EndOfStreamException();
+                throw new EndOfStreamException();
             }
 
             len -= cnt;
@@ -49,7 +49,7 @@ public class InputStreamDataInput : Lucene.Store.DataInput, IDisposable
             throw new InvalidOperationException("skipped<=numBytes");
         if (skipped < numBytes)
         {
-            throw new System.IO.EndOfStreamException();
+            throw new EndOfStreamException();
         }
     }
 }

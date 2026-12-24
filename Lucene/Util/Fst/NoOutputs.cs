@@ -1,3 +1,5 @@
+using Lucene.Store;
+
 namespace Lucene.Util.Fst;
 
 public sealed class NoOutputs : Outputs<object>
@@ -64,11 +66,11 @@ public sealed class NoOutputs : Outputs<object>
         return NO_OUTPUT;
     }
 
-    public override void Write(object prefix, Lucene.Store.DataOutput @out)
+    public override void Write(object prefix, DataOutput @out)
     {
     }
 
-    public override object Read(Lucene.Store.DataInput @in)
+    public override object Read(DataInput @in)
     {
         // assert false;
         // return null;

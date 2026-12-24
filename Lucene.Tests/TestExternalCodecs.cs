@@ -42,14 +42,14 @@ public class TestExternalCodecs : LuceneTestCase
         BaseDirectoryWrapper dir = NewDirectory();
         // we use a custom codec provider
         dir.SetCheckIndexOnClose(false);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(new CustomPerFieldCodec()).SetMergePolicy(NewLogMergePolicy(3)));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(new CustomPerFieldCodec()).SetMergePolicy(NewLogMergePolicy(3)));
+        Document doc = new Document();
         // uses default codec:
         doc.Add(NewTextField("field1", "this field uses the standard codec as the test", Field.Store.NO));
         // uses memory codec:
-        Lucene.Documents.Field field2 = NewTextField("field2", "this field uses the memory codec as the test", Field.Store.NO);
+        Field field2 = NewTextField("field2", "this field uses the memory codec as the test", Field.Store.NO);
         doc.Add(field2);
-        Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.NO);
+        Field idField = NewStringField("id", "", Field.Store.NO);
         doc.Add(idField);
         for (int i = 0; i < NUM_DOCS; i++)
         {

@@ -9,7 +9,7 @@ public class TestWordnetSynonymParser : BaseTokenStreamTestCase
     {
         Analyzer analyzer = new MockAnalyzer(Random());
         WordnetSynonymParser parser = new WordnetSynonymParser(true, true, analyzer);
-        parser.Parse(new System.IO.StringReader(synonymsFile));
+        parser.Parse(new StringReader(synonymsFile));
         SynonymMap map = parser.Build();
         analyzer.Dispose();
         analyzer = new AnonymousAnalyzer(map);

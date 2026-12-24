@@ -2,7 +2,7 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
-public class ByteArrayDataOutput : Lucene.Store.DataOutput
+public class ByteArrayDataOutput : DataOutput
 {
     private byte[] bytes;
     private int pos;

@@ -11,10 +11,10 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
 {
     internal static readonly IntBlockTermState EMPTY_STATE = new IntBlockTermState();
     private readonly int version;
-    internal Lucene.Store.IndexOutput metaOut;
-    internal Lucene.Store.IndexOutput docOut;
-    internal Lucene.Store.IndexOutput posOut;
-    internal Lucene.Store.IndexOutput payOut;
+    internal IndexOutput metaOut;
+    internal IndexOutput docOut;
+    internal IndexOutput posOut;
+    internal IndexOutput payOut;
     internal IntBlockTermState lastState;
     // Holds starting file pointers for current term:
     private long docStartFP;
@@ -90,8 +90,8 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.META_EXTENSION);
         string docFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.DOC_EXTENSION);
         metaOut = state.directory.CreateOutput(metaFileName, state.context);
-        Lucene.Store.IndexOutput posOut = null;
-        Lucene.Store.IndexOutput payOut = null;
+        IndexOutput posOut = null;
+        IndexOutput payOut = null;
         try
         {
             docOut = state.directory.CreateOutput(docFileName, state.context);
@@ -161,7 +161,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         return new IntBlockTermState();
     }
 
-    public override void Init(Lucene.Store.IndexOutput termsOut, SegmentWriteState state)
+    public override void Init(IndexOutput termsOut, SegmentWriteState state)
     {
         CodecUtil.WriteIndexHeader(termsOut, TERMS_CODEC, version, state.segmentInfo.GetId(), state.segmentSuffix);
         termsOut.WriteVInt(BLOCK_SIZE);
@@ -209,7 +209,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         int docDelta = docID - lastDocID;
         if (docID < 0 || docDelta <= 0)
         {
-            throw new Lucene.Index.CorruptIndexException("docs out of order (" + docID + " <= " + lastDocID + " )", docOut);
+            throw new CorruptIndexException("docs out of order (" + docID + " <= " + lastDocID + " )", docOut);
         }
 
         docDeltaBuffer[docBufferUpto] = docDelta;
@@ -254,12 +254,12 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
     {
         if (position > IndexWriter.MAX_POSITION)
         {
-            throw new Lucene.Index.CorruptIndexException("position=" + position + " is too large (> IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION + ")", docOut);
+            throw new CorruptIndexException("position=" + position + " is too large (> IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION + ")", docOut);
         }
 
         if (position < 0)
         {
-            throw new Lucene.Index.CorruptIndexException("position=" + position + " is < 0", docOut);
+            throw new CorruptIndexException("position=" + position + " is < 0", docOut);
         }
 
         posDeltaBuffer[posBufferUpto] = position - lastPosition;
@@ -329,7 +329,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
     /// especially slow when the number of bytes is variable, so this special layout helps in the case
     /// when the number likely requires 15 bits or less
     /// </summary>
-    internal static void WriteVInt15(Lucene.Store.DataOutput @out, int v)
+    internal static void WriteVInt15(DataOutput @out, int v)
     {
         if (Asserts.Enabled && !(v >= 0))
             throw new InvalidOperationException("v>=0");
@@ -339,7 +339,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
     /// <summary>
     /// </summary>
     /// <remarks>@see#writeVInt15(DataOutput, int)</remarks>
-    internal static void WriteVLong15(Lucene.Store.DataOutput @out, long v)
+    internal static void WriteVLong15(DataOutput @out, long v)
     {
         if (Asserts.Enabled && !(v >= 0))
             throw new InvalidOperationException("v>=0");
@@ -551,7 +551,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             throw new InvalidOperationException(docOut.GetFilePointer() + " " + level1End);
     }
 
-    internal static void WriteImpacts(IReadOnlyList<Impact> impacts, Lucene.Store.DataOutput @out)
+    internal static void WriteImpacts(IReadOnlyList<Impact> impacts, DataOutput @out)
     {
         Impact previous = new Impact(0, 0);
         foreach (Impact impact in impacts)
@@ -703,7 +703,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
         docCount = 0;
     }
 
-    public override void EncodeTerm(Lucene.Store.DataOutput @out, FieldInfo fieldInfo, BlockTermState _state, bool absolute)
+    public override void EncodeTerm(DataOutput @out, FieldInfo fieldInfo, BlockTermState _state, bool absolute)
     {
         IntBlockTermState state = (IntBlockTermState)(_state);
         if (absolute)

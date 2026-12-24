@@ -1,4 +1,5 @@
 using Lucene.Geo;
+using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Documents.ShapeField;
 
@@ -9,11 +10,11 @@ internal sealed class LatLonShapeQuery : SpatialQuery
     /// <summary>
     /// Creates a query that matches all indexed shapes to the provided array of {@link LatLonGeometry}
     /// </summary>
-    internal LatLonShapeQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries) : base(field, queryRelation, ValidateGeometries(queryRelation, geometries))
+    internal LatLonShapeQuery(string field, ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries) : base(field, queryRelation, ValidateGeometries(queryRelation, geometries))
     {
     }
 
-    private static LatLonGeometry[] ValidateGeometries(Lucene.Documents.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries)
+    private static LatLonGeometry[] ValidateGeometries(ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries)
     {
         if (geometries != null && queryRelation == QueryRelation.WITHIN)
         {
@@ -42,7 +43,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
 
     private sealed class AnonymousSpatialVisitor : SpatialVisitor
     {
-        protected override Lucene.Index.PointValues.Relation Relate(byte[] minTriangle, byte[] maxTriangle)
+        protected override PointValues.Relation Relate(byte[] minTriangle, byte[] maxTriangle)
         {
             double minLat = GeoEncodingUtils.DecodeLatitude(NumericUtils.SortableBytesToInt(minTriangle, 0));
             double minLon = GeoEncodingUtils.DecodeLongitude(NumericUtils.SortableBytesToInt(minTriangle, ShapeField.BYTES));

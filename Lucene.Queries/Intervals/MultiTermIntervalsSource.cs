@@ -31,7 +31,7 @@ internal class MultiTermIntervalsSource : IntervalsSource
         }
 
         IList<IntervalIterator> subSources = new List<IntervalIterator>();
-        Lucene.Index.TermsEnum te = automaton.GetTermsEnum(terms);
+        TermsEnum te = automaton.GetTermsEnum(terms);
         BytesRef term;
         int count = 0;
         while ((term = te.Next()) != null)
@@ -60,7 +60,7 @@ internal class MultiTermIntervalsSource : IntervalsSource
         }
 
         IList<MatchesIterator> subMatches = new List<MatchesIterator>();
-        Lucene.Index.TermsEnum te = automaton.GetTermsEnum(terms);
+        TermsEnum te = automaton.GetTermsEnum(terms);
         int count = 0;
         while (te.Next() != null)
         {

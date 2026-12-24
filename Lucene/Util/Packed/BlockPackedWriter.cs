@@ -1,3 +1,4 @@
+using Lucene.Store;
 using static Lucene.Util.BitUtil;
 
 namespace Lucene.Util.Packed;
@@ -8,7 +9,7 @@ public sealed class BlockPackedWriter : AbstractBlockPackedWriter
     /// Sole constructor.
     /// </summary>
     /// <param name = "blockSize">the number of values of a single block, must be a power of 2</param>
-    public BlockPackedWriter(Lucene.Store.DataOutput @out, int blockSize) : base(@out, blockSize)
+    public BlockPackedWriter(DataOutput @out, int blockSize) : base(@out, blockSize)
     {
     }
 

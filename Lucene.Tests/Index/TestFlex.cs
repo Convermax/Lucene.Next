@@ -10,14 +10,14 @@ public class TestFlex : LuceneTestCase
     // Test non-flex API emulated on flex index
     public virtual void TestNonFlex()
     {
-        Lucene.Store.Directory d = NewDirectory();
+        Directory d = NewDirectory();
         int DOC_COUNT = 177;
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(7).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriter w = new IndexWriter(d, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(7).SetMergePolicy(NewLogMergePolicy()));
         for (int iter = 0; iter < 2; iter++)
         {
             if (iter == 0)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewTextField("field1", "this is field1", Field.Store.NO));
                 doc.Add(NewTextField("field2", "this is field2", Field.Store.NO));
                 doc.Add(NewTextField("field3", "aaa", Field.Store.NO));
@@ -33,7 +33,7 @@ public class TestFlex : LuceneTestCase
             }
 
             IndexReader r = DirectoryReader.Open(w);
-            Lucene.Index.TermsEnum terms = MultiTerms.GetTerms(r, "field3").GetEnumerator();
+            TermsEnum terms = MultiTerms.GetTerms(r, "field3").GetEnumerator();
             AssertEquals(TermsEnum.SeekStatus.END, terms.SeekCeil(new BytesRef("abc")));
             r.Dispose();
         }
@@ -44,14 +44,14 @@ public class TestFlex : LuceneTestCase
 
     public virtual void TestTermOrd()
     {
-        Lucene.Store.Directory d = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory d = NewDirectory();
+        IndexWriter w = new IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())));
+        Document doc = new Document();
         doc.Add(NewTextField("f", "a b c", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
-        Lucene.Index.TermsEnum terms = GetOnlyLeafReader(r).Terms("f").GetEnumerator();
+        DirectoryReader r = DirectoryReader.Open(w);
+        TermsEnum terms = GetOnlyLeafReader(r).Terms("f").GetEnumerator();
         AssertTrue(terms.Next() != null);
         try
         {

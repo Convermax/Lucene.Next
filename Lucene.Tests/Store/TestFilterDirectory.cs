@@ -5,14 +5,14 @@ namespace Lucene.Store;
 
 public class TestFilterDirectory : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
+    protected override Directory GetDirectory(FileSystemInfo path)
     {
         return new AnonymousFilterDirectory(new ByteBuffersDirectory());
     }
 
     class AnonymousFilterDirectory : FilterDirectory
     {
-        public AnonymousFilterDirectory(Store.Directory @in) : base(@in)
+        public AnonymousFilterDirectory(Directory @in) : base(@in)
         {
         }
     }
@@ -21,12 +21,12 @@ public class TestFilterDirectory : BaseDirectoryTestCase
     {
         // verify that all methods of Directory are overridden by FilterDirectory,
         // except those under the 'exclude' list
-        HashSet<System.Reflection.MethodInfo> exclude = new HashSet<System.Reflection.MethodInfo>();
-        exclude.Add(typeof(Lucene.Store.Directory).GetMethod("OpenChecksumInput", typeof(string)));
+        HashSet<MethodInfo> exclude = new HashSet<MethodInfo>();
+        exclude.Add(typeof(Directory).GetMethod("OpenChecksumInput", typeof(string)));
         AssertFalse(exclude.Contains(null));
         foreach (MethodInfo m in typeof(FilterDirectory).GetMethods())
         {
-            if (m.DeclaringType == typeof(Lucene.Store.Directory))
+            if (m.DeclaringType == typeof(Directory))
             {
                 AssertTrue("method " + m.Name + " not overridden!", exclude.Any(e => e.HasSameMetadataDefinitionAs(m)));
             }
@@ -35,29 +35,29 @@ public class TestFilterDirectory : BaseDirectoryTestCase
 
     public virtual void TestCopyFromRoutesThroughCreateOutput()
     {
-        using (Lucene.Store.Directory srcDir = new ByteBuffersDirectory())
-        using (Lucene.Store.Directory destDir = new ByteBuffersDirectory())
+        using (Directory srcDir = new ByteBuffersDirectory())
+        using (Directory destDir = new ByteBuffersDirectory())
         {
-            using (Lucene.Store.IndexOutput @out = srcDir.CreateOutput("test.txt", Lucene.Store.IOContext.DEFAULT))
+            using (IndexOutput @out = srcDir.CreateOutput("test.txt", IOContext.DEFAULT))
             {
                 @out.WriteString("hello");
             }
 
             HashSet<string> created = new HashSet<string>();
             FilterDirectory filterDestDir = new AnonymousFilterDirectory4(created, destDir);
-            filterDestDir.CopyFrom(srcDir, "test.txt", "copied.txt", Lucene.Store.IOContext.DEFAULT);
+            filterDestDir.CopyFrom(srcDir, "test.txt", "copied.txt", IOContext.DEFAULT);
             AssertTrue("copyFrom should route through the wrapper's createOutput", created.Contains("copied.txt"));
             AssertTrue(SlowFileExists(destDir, "copied.txt"));
-            using (IndexInput @in = destDir.OpenInput("copied.txt", Lucene.Store.IOContext.DEFAULT))
+            using (IndexInput @in = destDir.OpenInput("copied.txt", IOContext.DEFAULT))
             {
                 AssertEquals("hello", @in.ReadString());
             }
         }
     }
 
-    private sealed class AnonymousFilterDirectory4(HashSet<string> created, Lucene.Store.Directory destDir) : FilterDirectory(destDir)
+    private sealed class AnonymousFilterDirectory4(HashSet<string> created, Directory destDir) : FilterDirectory(destDir)
     {
-        public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
+        public override IndexOutput CreateOutput(string name, IOContext context)
         {
             created.Add(name);
             return @in.CreateOutput(name, context);
@@ -66,7 +66,7 @@ public class TestFilterDirectory : BaseDirectoryTestCase
 
     public virtual void TestUnwrap()
     {
-        Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir());
+        Directory dir = FSDirectory.Open(CreateTempDir());
         FilterDirectory dir2 = new AnonymousFilterDirectory(dir);
         AssertEquals(dir, dir2.GetDelegate());
         AssertEquals(dir, FilterDirectory.Unwrap(dir2));

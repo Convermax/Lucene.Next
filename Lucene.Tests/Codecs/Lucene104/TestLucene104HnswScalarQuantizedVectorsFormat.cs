@@ -96,12 +96,12 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
             }
             // a threshold of 0 makes every merge build a graph, so the merge scorer is always requested
             KnnVectorsFormat graphFormat = new Lucene104HnswScalarQuantizedVectorsFormat(asymmetric, Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 1, null, 0);
-            Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(graphFormat)).SetMergePolicy(NewLogMergePolicy());
+            IndexWriterConfig config = NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(graphFormat)).SetMergePolicy(NewLogMergePolicy());
             int dim = Random().NextInt(8, 64);
             int numDocs = AtLeast(50);
             float[][] vectors = new float[numDocs][];
-            using (Lucene.Store.Directory dir = NewDirectory())
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
+            using (Directory dir = NewDirectory())
+            using (IndexWriter w = new IndexWriter(dir, config))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
@@ -114,7 +114,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                     }
 
                     vectors[i] = vector;
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new KnnFloatVectorField("f", vector, VectorSimilarityFunction.COSINE));
                     w.AddDocument(doc);
                     if (i == numDocs / 2)
@@ -158,10 +158,10 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
         float[] vector = RandomVector(Random().NextInt(12, 500));
         foreach (VectorSimilarityFunction similarityFunction in Enum.GetValues<VectorSimilarityFunction>())
         {
-            using (Lucene.Store.Directory dir = NewDirectory())
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (Directory dir = NewDirectory())
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 float[] docVector = similarityFunction == VectorSimilarityFunction.DOT_PRODUCT ? VectorUtil.L2normalize(ArrayUtil.CopyArray(vector)) : vector;
                 doc.Add(new KnnFloatVectorField("f", docVector, similarityFunction));
                 w.AddDocument(doc);
@@ -214,10 +214,10 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
     public virtual void TestSimpleOffHeapSize()
     {
         float[] vector = RandomVector(Random().NextInt(12, 500));
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new KnnFloatVectorField("f", vector, DOT_PRODUCT));
             w.AddDocument(doc);
             w.Commit();
@@ -262,14 +262,14 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                 }
 
                 MergeScorerCounts counts = new MergeScorerCounts();
-                Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(NoMergePolicy.INSTANCE) /* no merges while indexing */ .SetCodec(TestUtil.AlwaysKnnVectorsFormat(new MergeScorerCountingFormat(scalarEncoding, counts))).SetMergeScheduler(new SerialMergeScheduler());
+                IndexWriterConfig config = NewIndexWriterConfig(NoMergePolicy.INSTANCE) /* no merges while indexing */ .SetCodec(TestUtil.AlwaysKnnVectorsFormat(new MergeScorerCountingFormat(scalarEncoding, counts))).SetMergeScheduler(new SerialMergeScheduler());
 
-                using (Lucene.Store.Directory dir = NewDirectory())
-                using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
+                using (Directory dir = NewDirectory())
+                using (IndexWriter w = new IndexWriter(dir, config))
                 {
                     for (int i = 0; i < 2; i++)
                     {
-                        Lucene.Documents.Document document = new Lucene.Documents.Document();
+                        Document document = new Document();
 
                         IndexableField field = vectorEncoding switch
                         {

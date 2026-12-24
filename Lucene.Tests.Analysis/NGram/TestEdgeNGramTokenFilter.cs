@@ -147,10 +147,10 @@ public class TestEdgeNGramTokenFilter : BaseTokenStreamTestCase
     public virtual void TestReset()
     {
         WhitespaceTokenizer tokenizer = new WhitespaceTokenizer();
-        tokenizer.SetReader(new System.IO.StringReader("abcde"));
+        tokenizer.SetReader(new StringReader("abcde"));
         EdgeNGramTokenFilter filter = new EdgeNGramTokenFilter(tokenizer, 1, 3, false);
         AssertTokenStreamContents(filter, new string[] { "a", "ab", "abc" }, new int[] { 0, 0, 0 }, new int[] { 5, 5, 5 });
-        tokenizer.SetReader(new System.IO.StringReader("abcde"));
+        tokenizer.SetReader(new StringReader("abcde"));
         AssertTokenStreamContents(filter, new string[] { "a", "ab", "abc" }, new int[] { 0, 0, 0 }, new int[] { 5, 5, 5 });
     }
 
@@ -209,7 +209,7 @@ public class TestEdgeNGramTokenFilter : BaseTokenStreamTestCase
     public virtual void TestGraphs()
     {
         TokenStream tk = new LetterTokenizer();
-        ((Tokenizer)(tk)).SetReader(new System.IO.StringReader("abc d efgh ij klmno p q"));
+        ((Tokenizer)(tk)).SetReader(new StringReader("abc d efgh ij klmno p q"));
         tk = new ShingleFilter(tk);
         tk = new EdgeNGramTokenFilter(tk, 7, 10, false);
         AssertTokenStreamContents(tk, new string[] { "efgh ij", "ij klmn", "ij klmno", "klmno p" }, new int[] { 6, 11, 11, 14 }, new int[] { 13, 19, 19, 21 }, new int[] { 3, 1, 0, 1 }, new int[] { 2, 2, 2, 2 }, 23);
@@ -225,7 +225,7 @@ public class TestEdgeNGramTokenFilter : BaseTokenStreamTestCase
             int maxGram = TestUtil.NextInt(Random(), minGram, 10);
             bool preserveOriginal = TestUtil.NextInt(Random(), 0, 1) % 2 == 0;
             TokenStream tk = new KeywordTokenizer();
-            ((Tokenizer)(tk)).SetReader(new System.IO.StringReader(s));
+            ((Tokenizer)(tk)).SetReader(new StringReader(s));
             tk = new EdgeNGramTokenFilter(tk, minGram, maxGram, preserveOriginal);
             CharTermAttribute termAtt = tk.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             OffsetAttribute offsetAtt = tk.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));

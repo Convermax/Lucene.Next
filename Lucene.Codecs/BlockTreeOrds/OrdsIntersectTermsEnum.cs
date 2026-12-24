@@ -11,7 +11,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 {
     internal readonly IndexInput @in;
     private OrdsIntersectTermsEnumFrame[] stack;
-    private FST.Arc<Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output>[] arcs = new FST.Arc<Output>[5];
+    private FST.Arc<FSTOrdsOutputs.Output>[] arcs = new FST.Arc<Output>[5];
     internal readonly ByteRunnable byteRunnable;
     internal readonly TransitionAccessor transitionAccessor;
     private readonly BytesRef commonSuffixRef;
@@ -53,7 +53,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
             fstReader = fr.index.GetBytesReader();
         }
 
-        FST.Arc<Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output> arc = fr.index.GetFirstArc(arcs[0]);
+        FST.Arc<FSTOrdsOutputs.Output> arc = fr.index.GetFirstArc(arcs[0]);
         // Empty string prefix must have an output in the index!
         if (Asserts.Enabled && !(arc.IsFinal()))
             throw new InvalidOperationException("arc.IsFinal()");
@@ -107,11 +107,11 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         return stack[ord];
     }
 
-    private FST.Arc<Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output> GetArc(int ord)
+    private FST.Arc<FSTOrdsOutputs.Output> GetArc(int ord)
     {
         if (ord >= arcs.Length)
         {
-            FST.Arc<Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output>[] next = new FST.Arc<Output>[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
+            FST.Arc<FSTOrdsOutputs.Output>[] next = new FST.Arc<Output>[ArrayUtil.Oversize(1 + ord, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
             Array.Copy(arcs, 0, next, 0, arcs.Length);
             for (int arcOrd = arcs.Length; arcOrd < next.Length; arcOrd++)
             {
@@ -135,11 +135,11 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         // "bother" with this so we can get the floor data
         // from the index and skip floor blocks when
         // possible:
-        FST.Arc<Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output> arc = currentFrame.arc;
+        FST.Arc<FSTOrdsOutputs.Output> arc = currentFrame.arc;
         int idx = currentFrame.prefix;
         if (Asserts.Enabled && !(currentFrame.suffix > 0))
             throw new InvalidOperationException("currentFrame.suffix>0");
-        Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output output = currentFrame.outputPrefix;
+        FSTOrdsOutputs.Output output = currentFrame.outputPrefix;
         while (idx < f.prefix)
         {
             int target = term.bytes[idx] & 0xff;
@@ -219,7 +219,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
             term.bytes = ArrayUtil.Grow(term.bytes, target.length);
         }
 
-        FST.Arc<Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output> arc = arcs[0];
+        FST.Arc<FSTOrdsOutputs.Output> arc = arcs[0];
         if (Asserts.Enabled && !(arc == currentFrame.arc))
             throw new InvalidOperationException("arc==currentFrame.arc");
         for (int idx = 0; idx <= target.length; idx++)
@@ -516,7 +516,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         throw new NotSupportedException();
     }
 
-    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+    public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
     {
         throw new NotSupportedException();
     }

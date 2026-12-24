@@ -184,8 +184,8 @@ public abstract class RSLPStemmerBase
         // TODO: this parser is ugly, but works. use a jflex grammar instead.
         try
         {
-            System.IO.Stream @is = clazz.GetResourceAsStream(resource);
-            LineNumberReader r = new LineNumberReader(new System.IO.StreamReader(@is, Encoding.UTF8));
+            Stream @is = clazz.GetResourceAsStream(resource);
+            LineNumberReader r = new LineNumberReader(new StreamReader(@is, Encoding.UTF8));
             Dictionary<string, Step> steps = new Dictionary<string, Step>();
             string step;
             while ((step = ReadLine(r)) != null)
@@ -197,7 +197,7 @@ public abstract class RSLPStemmerBase
             r.Dispose();
             return steps;
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             throw new Exception(nameof(IOException), e);
         }

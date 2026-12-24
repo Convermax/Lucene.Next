@@ -10,7 +10,7 @@ namespace Lucene.Tests.Store;
 
 public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
+    protected override Directory GetDirectory(FileSystemInfo path)
     {
         return GetDirectory(path, 1 << TestUtil.NextInt(Random(), 10, 20));
     }
@@ -18,11 +18,11 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
     /// <summary>
     /// Creates a new directory with the specified max chunk size
     /// </summary>
-    protected abstract Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path, int maxChunkSize);
+    protected abstract Directory GetDirectory(FileSystemInfo path, int maxChunkSize);
     public virtual void TestGroupVIntMultiBlocks()
     {
         int maxChunkSize = Random().NextInt(64, 512);
-        using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir(), maxChunkSize))
+        using (Directory dir = GetDirectory(CreateTempDir(), maxChunkSize))
         {
             DoTestGroupVInt(dir, 10, 1, 31, 1024);
         }
@@ -30,8 +30,8 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
     public virtual void TestCloneClose()
     {
-        Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testCloneClose"));
-        Lucene.Store.IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
+        Directory dir = GetDirectory(CreateTempDir("testCloneClose"));
+        IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
         int[] values = new int[]
         {
             0,
@@ -64,8 +64,8 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
     public virtual void TestCloneSliceClose()
     {
-        Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testCloneSliceClose"));
-        Lucene.Store.IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
+        Directory dir = GetDirectory(CreateTempDir("testCloneSliceClose"));
+        IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
         int[] values = new int[]
         {
             0,
@@ -105,8 +105,8 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         int upto = TEST_NIGHTLY ? 31 : 3;
         for (int i = 0; i < upto; i++)
         {
-            Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testSeekZero"), 1 << i);
-            Lucene.Store.IndexOutput io = dir.CreateOutput("zeroBytes", NewIOContext(Random()));
+            Directory dir = GetDirectory(CreateTempDir("testSeekZero"), 1 << i);
+            IndexOutput io = dir.CreateOutput("zeroBytes", NewIOContext(Random()));
             io.Dispose();
             IndexInput ii = dir.OpenInput("zeroBytes", NewIOContext(Random()));
             ii.Seek(0L);
@@ -120,8 +120,8 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         int upto = TEST_NIGHTLY ? 31 : 3;
         for (int i = 0; i < upto; i++)
         {
-            Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testSeekSliceZero"), 1 << i);
-            Lucene.Store.IndexOutput io = dir.CreateOutput("zeroBytes", NewIOContext(Random()));
+            Directory dir = GetDirectory(CreateTempDir("testSeekSliceZero"), 1 << i);
+            IndexOutput io = dir.CreateOutput("zeroBytes", NewIOContext(Random()));
             io.Dispose();
             IndexInput slicer = dir.OpenInput("zeroBytes", NewIOContext(Random()));
             IndexInput ii = slicer.Slice("zero-length slice", 0, 0);
@@ -136,8 +136,8 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
     {
         for (int i = 0; i < 17; i++)
         {
-            Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testSeekEnd"), 1 << i);
-            Lucene.Store.IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
+            Directory dir = GetDirectory(CreateTempDir("testSeekEnd"), 1 << i);
+            IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
             byte[] bytes = new byte[1 << i];
             Random().NextBytes(bytes);
             io.WriteBytes(bytes, bytes.Length);
@@ -156,8 +156,8 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
     {
         for (int i = 0; i < 17; i++)
         {
-            Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testSeekSliceEnd"), 1 << i);
-            Lucene.Store.IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
+            Directory dir = GetDirectory(CreateTempDir("testSeekSliceEnd"), 1 << i);
+            IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
             byte[] bytes = new byte[1 << i];
             Random().NextBytes(bytes);
             io.WriteBytes(bytes, bytes.Length);
@@ -179,8 +179,8 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         int numIters = TEST_NIGHTLY ? 10 : 1;
         for (int i = 0; i < numIters; i++)
         {
-            Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testSeeking"), 1 << i);
-            Lucene.Store.IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
+            Directory dir = GetDirectory(CreateTempDir("testSeeking"), 1 << i);
+            IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
             // make sure we switch buffers
             byte[] bytes = new byte[1 << (i + 1)];
             Random().NextBytes(bytes);
@@ -214,8 +214,8 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         int numIters = TEST_NIGHTLY ? 10 : 1;
         for (int i = 0; i < numIters; i++)
         {
-            Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testSlicedSeeking"), 1 << i);
-            Lucene.Store.IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
+            Directory dir = GetDirectory(CreateTempDir("testSlicedSeeking"), 1 << i);
+            IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
             // make sure we switch buffers
             byte[] bytes = new byte[1 << (i + 1)];
             Random().NextBytes(bytes);
@@ -246,8 +246,8 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         int upto = TEST_NIGHTLY ? 10 : 8;
         for (int i = 0; i < upto; i++)
         {
-            Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testSliceOfSlice"), 1 << i);
-            Lucene.Store.IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
+            Directory dir = GetDirectory(CreateTempDir("testSliceOfSlice"), 1 << i);
+            IndexOutput io = dir.CreateOutput("bytes", NewIOContext(Random()));
             // make sure we switch buffers
             byte[] bytes = new byte[1 << (i + 1)];
             Random().NextBytes(bytes);
@@ -297,13 +297,13 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
     private void AssertChunking(Random random, int chunkSize)
     {
-        System.IO.FileSystemInfo path = CreateTempDir("mmap" + chunkSize);
-        Lucene.Store.Directory chunkedDir = GetDirectory(path, chunkSize);
+        FileSystemInfo path = CreateTempDir("mmap" + chunkSize);
+        Directory chunkedDir = GetDirectory(path, chunkSize);
         MockDirectoryWrapper dir = new MockDirectoryWrapper(random, chunkedDir);
         RandomIndexWriter writer = new RandomIndexWriter(random, dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetMergePolicy(NewLogMergePolicy()));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field docid = NewStringField("docid", "0", Field.Store.YES);
-        Lucene.Documents.Field junk = NewStringField("junk", "", Field.Store.YES);
+        Document doc = new Document();
+        Field docid = NewStringField("docid", "0", Field.Store.YES);
+        Field junk = NewStringField("junk", "", Field.Store.YES);
         doc.Add(docid);
         doc.Add(junk);
         int numDocs = 100;
@@ -333,9 +333,9 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         int num = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 100, 1000) : TestUtil.NextInt(Random(), 50, 100);
         byte[] bytes = new byte[num];
         Random().NextBytes(bytes);
-        using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testBytesCrossBoundary"), 16))
+        using (Directory dir = GetDirectory(CreateTempDir("testBytesCrossBoundary"), 16))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("bytesCrossBoundary", NewIOContext(Random())))
+            using (IndexOutput @out = dir.CreateOutput("bytesCrossBoundary", NewIOContext(Random())))
             {
                 @out.WriteBytes(bytes, bytes.Length);
             }
@@ -357,7 +357,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
                 for (int i = 1; i < 7; i++)
                 {
                     string name = "bytes-" + i;
-                    Lucene.Store.IndexOutput o = dir.CreateOutput(name, NewIOContext(Random()));
+                    IndexOutput o = dir.CreateOutput(name, NewIOContext(Random()));
                     byte[] junk = new byte[i];
                     Random().NextBytes(junk);
                     o.WriteBytes(junk, junk.Length);
@@ -376,9 +376,9 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
     public virtual void TestLittleEndianLongsCrossBoundary()
     {
-        using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testLittleEndianLongsCrossBoundary"), 16))
+        using (Directory dir = GetDirectory(CreateTempDir("testLittleEndianLongsCrossBoundary"), 16))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("littleEndianLongs", NewIOContext(Random())))
+            using (IndexOutput @out = dir.CreateOutput("littleEndianLongs", NewIOContext(Random())))
             {
                 @out.WriteByte((byte)(2));
                 @out.WriteLong(3L);
@@ -400,9 +400,9 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
 
     public virtual void TestLittleEndianFloatsCrossBoundary()
     {
-        using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir("testFloatsCrossBoundary"), 8))
+        using (Directory dir = GetDirectory(CreateTempDir("testFloatsCrossBoundary"), 8))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("Floats", NewIOContext(Random())))
+            using (IndexOutput @out = dir.CreateOutput("Floats", NewIOContext(Random())))
             {
                 @out.WriteByte((byte)(2));
                 @out.WriteInt(FloatUtils.FloatToIntBits(3F));

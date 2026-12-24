@@ -33,13 +33,13 @@ public class STUniformSplitRot13PostingsFormat : UniformSplitRot13PostingsFormat
             this.pclass.RecordFieldsMetadataEncodingCall();
         }
 
-        private readonly Lucene.Codecs.PostingsWriterBase postingsWriter;
-        private readonly Lucene.Index.SegmentWriteState segmentWriteState;
+        private readonly PostingsWriterBase postingsWriter;
+        private readonly SegmentWriteState segmentWriteState;
         private readonly int targetNumBlockLines;
         private readonly int deltaNumLines;
-        private readonly Lucene.Codecs.UniformSplit.BlockEncoder blockEncoder;
+        private readonly BlockEncoder blockEncoder;
         private readonly STUniformSplitRot13PostingsFormat pclass;
-        public AnonymousSTUniformSplitTermsWriter(Lucene.Codecs.PostingsWriterBase postingsWriter, Lucene.Index.SegmentWriteState segmentWriteState, int targetNumBlockLines, int deltaNumLines, Lucene.Codecs.UniformSplit.BlockEncoder blockEncoder, STUniformSplitRot13PostingsFormat pclass) : base(postingsWriter, segmentWriteState, targetNumBlockLines, deltaNumLines, blockEncoder)
+        public AnonymousSTUniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState segmentWriteState, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder, STUniformSplitRot13PostingsFormat pclass) : base(postingsWriter, segmentWriteState, targetNumBlockLines, deltaNumLines, blockEncoder)
         {
             this.postingsWriter = postingsWriter;
             this.segmentWriteState = segmentWriteState;

@@ -10,21 +10,21 @@ public class TestOmitNorms : LuceneTestCase
     // Tests that merging of docs with different omitNorms throws error
     public virtual void TestMixedMergeThrowsError()
     {
-        Lucene.Store.Directory ram = NewDirectory();
+        Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy(2)));
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy(2)));
+        Document d = new Document();
         // this field will have norms
         FieldType fieldType1 = new FieldType(TextField.TYPE_NOT_STORED);
         fieldType1.SetOmitNorms(false);
         fieldType1.SetStoreTermVectors(false);
-        Lucene.Documents.Field f1 = new Lucene.Documents.Field("f1", "This field has norms", fieldType1);
+        Field f1 = new Field("f1", "This field has norms", fieldType1);
         d.Add(f1);
         // this field will NOT have norms
         FieldType fieldType2 = new FieldType(TextField.TYPE_NOT_STORED);
         fieldType2.SetOmitNorms(true);
         fieldType2.SetStoreTermVectors(false);
-        Lucene.Documents.Field f2 = new Lucene.Documents.Field("f2", "This field has NO norms in all docs", fieldType2);
+        Field f2 = new Field("f2", "This field has NO norms in all docs", fieldType2);
         d.Add(f2);
         for (int i = 0; i < 30; i++)
         {
@@ -32,9 +32,9 @@ public class TestOmitNorms : LuceneTestCase
         }
 
         // reverse omitNorms options for f1 and f2
-        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
-        d2.Add(new Lucene.Documents.Field("f1", "This field has NO norms", fieldType2));
-        d2.Add(new Lucene.Documents.Field("f2", "This field has norms", fieldType1));
+        Document d2 = new Document();
+        d2.Add(new Field("f1", "This field has NO norms", fieldType2));
+        d2.Add(new Field("f2", "This field has norms", fieldType1));
         ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(d2)));
         AssertEquals("cannot change field \"f1\" from omitNorms=false to inconsistent omitNorms=true", exception.GetMessage());
         writer.ForceMerge(1);
@@ -53,16 +53,16 @@ public class TestOmitNorms : LuceneTestCase
     // field,
     public virtual void TestMixedRAM()
     {
-        Lucene.Store.Directory ram = NewDirectory();
+        Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2)));
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2)));
+        Document d = new Document();
         // this field will have norms
-        Lucene.Documents.Field f1 = NewTextField("f1", "This field has norms", Field.Store.NO);
+        Field f1 = NewTextField("f1", "This field has norms", Field.Store.NO);
         d.Add(f1);
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetOmitNorms(true);
-        Lucene.Documents.Field f2 = NewField("f2", "This field has NO norms in all docs", customType);
+        Field f2 = NewField("f2", "This field has NO norms in all docs", customType);
         d.Add(f2);
         for (int i = 0; i < 5; i++)
         {
@@ -86,7 +86,7 @@ public class TestOmitNorms : LuceneTestCase
         ram.Dispose();
     }
 
-    private void AssertNoNrm(Lucene.Store.Directory dir)
+    private void AssertNoNrm(Directory dir)
     {
         string[] files = dir.ListAll();
         for (int i = 0; i < files.Length; i++)
@@ -99,16 +99,16 @@ public class TestOmitNorms : LuceneTestCase
     // Verifies no *.nrm exists when all fields omit norms:
     public virtual void TestNoNrmFile()
     {
-        Lucene.Store.Directory ram = NewDirectory();
+        Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
         LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
         lmp.SetMergeFactor(2);
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Document d = new Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetOmitNorms(true);
-        Lucene.Documents.Field f1 = NewField("f1", "This field has no norms", customType);
+        Field f1 = NewField("f1", "This field has no norms", customType);
         d.Add(f1);
         for (int i = 0; i < 30; i++)
         {

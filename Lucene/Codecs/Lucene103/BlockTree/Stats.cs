@@ -170,8 +170,8 @@ public class Stats
 
     public override string ToString()
     {
-        System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
-        System.IO.StreamWriter @out = new System.IO.StreamWriter(bos, Encoding.UTF8);
+        MemoryStream bos = new MemoryStream(1024);
+        StreamWriter @out = new StreamWriter(bos, Encoding.UTF8);
         @out.AutoFlush = false;
         @out.Println("  index trie:");
         @out.Println("    " + indexNumBytes + " bytes");

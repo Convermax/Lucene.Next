@@ -35,26 +35,26 @@ public interface IOContext
     /// <p>It will use {@link ReadAdvice#RANDOM} by default, unless set by system property {@code
     /// lucene.store.defaultReadAdvice}.
     /// </summary>
-    public static readonly Lucene.Store.IOContext DEFAULT = new DefaultIOContext();
+    public static readonly IOContext DEFAULT = new DefaultIOContext();
     /// <summary>
     /// A default context for reads with {@link ReadAdvice#SEQUENTIAL}.
     ///
     /// <p>This context should only be used when the read operations will be performed in the same
     /// thread as the thread that opens the underlying storage.
     /// </summary>
-    public static readonly Lucene.Store.IOContext READONCE = new DefaultIOContext(DataAccessHint.SEQUENTIAL, ReadOnceHint.INSTANCE);
+    public static readonly IOContext READONCE = new DefaultIOContext(DataAccessHint.SEQUENTIAL, ReadOnceHint.INSTANCE);
 
     /// <summary>
     /// A default context for reads that are all performed in the same thread as the one that opens the
     /// underlying storage, which lets the directory confine the input to that thread. It carries no
     /// {@link DataAccessHint}, so callers can set the access pattern with {@link #overrideHints}.
     /// </summary>
-    public static readonly Lucene.Store.IOContext READONCE_SINGLETHREAD = new DefaultIOContext(ReadOnceHint.INSTANCE);
+    public static readonly IOContext READONCE_SINGLETHREAD = new DefaultIOContext(ReadOnceHint.INSTANCE);
 
     /// <summary>
     /// Returns an {@link IOContext} for merging with the specified {@link MergeInfo}
     /// </summary>
-    static Lucene.Store.IOContext Merge(MergeInfo mergeInfo)
+    static IOContext Merge(MergeInfo mergeInfo)
     {
         Objects.RequireNonNull(mergeInfo);
         return Merge(mergeInfo, Collections.EmptySet<object>());
@@ -115,7 +115,7 @@ public interface IOContext
     /// <summary>
     /// Returns an {@link IOContext} for flushing with the specified {@link FlushInfo}
     /// </summary>
-    static Lucene.Store.IOContext Flush(FlushInfo flushInfo)
+    static IOContext Flush(FlushInfo flushInfo)
     {
         return Flush(flushInfo, Collections.EmptySet<object>());
     }
@@ -205,7 +205,7 @@ public interface IOContext
     ///
     /// <p>This instance is immutable and unaffected by this method call.
     /// </summary>
-    Lucene.Store.IOContext WithHints(params object[] hints);
+    IOContext WithHints(params object[] hints);
 
     /// <summary>
     /// Returns an IOContext with the given hints added to the ones it already has. A hint it already

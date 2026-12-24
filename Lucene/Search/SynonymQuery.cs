@@ -317,7 +317,7 @@ public sealed class SynonymQuery : Query
                     TermState state = supplier == null ? null : supplier();
                     if (state != null)
                     {
-                        Lucene.Index.TermsEnum termsEnum = context.Reader().Terms(this.pclass.pclass.field).GetEnumerator();
+                        TermsEnum termsEnum = context.Reader().Terms(this.pclass.pclass.field).GetEnumerator();
                         termsEnum.SeekExact(this.pclass.pclass.terms[i].term, state);
                         if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
                         {
@@ -694,9 +694,9 @@ public sealed class SynonymQuery : Query
         private readonly DisjunctionDISIApproximation disjunctionDisi;
         private readonly MaxScoreCache maxScoreCache;
         private readonly ImpactsDISI impactsDisi;
-        private readonly Lucene.Search.Similarities.Similarity.SimScorer scorer;
+        private readonly Similarity.SimScorer scorer;
         private readonly NumericDocValues norms;
-        internal SynonymScorer(DocIdSetIterator iterator, DisjunctionDISIApproximation disjunctionDisi, ImpactsDISI impactsDisi, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms)
+        internal SynonymScorer(DocIdSetIterator iterator, DisjunctionDISIApproximation disjunctionDisi, ImpactsDISI impactsDisi, Similarity.SimScorer scorer, NumericDocValues norms)
         {
             this.iterator = iterator;
             this.disjunctionDisi = disjunctionDisi;
@@ -775,9 +775,9 @@ public sealed class SynonymQuery : Query
     {
         internal readonly float boost;
         internal readonly TermScorer @in;
-        internal readonly Lucene.Search.Similarities.Similarity.SimScorer scorer;
+        internal readonly Similarity.SimScorer scorer;
         internal readonly NumericDocValues norms;
-        public FreqBoostTermScorer(float boost, TermScorer @in, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms) : base(@in)
+        public FreqBoostTermScorer(float boost, TermScorer @in, Similarity.SimScorer scorer, NumericDocValues norms) : base(@in)
         {
             if (float.IsNaN(boost) || FloatUtils.Compare(boost, 0F) < 0 || FloatUtils.Compare(boost, 1F) > 0)
             {

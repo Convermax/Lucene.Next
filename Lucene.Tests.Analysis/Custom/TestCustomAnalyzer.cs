@@ -6,7 +6,6 @@ using Lucene.Analysis.Reverse;
 using Lucene.Analysis.Standard;
 using Lucene.Tests.Analysis;
 using Lucene.Util;
-using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Custom;
 
@@ -14,7 +13,7 @@ using AlreadySetException = Lucene.Util.SetOnce.AlreadySetException;
 
 public class TestCustomAnalyzer : BaseTokenStreamTestCase
 {
-    private static readonly Lucene.Util.Version LUCENE_10_0_0 = Version.LUCENE_10_0_0;
+    private static readonly Version LUCENE_10_0_0 = Version.LUCENE_10_0_0;
     public virtual void TestWhitespaceFactoryWithFolding()
     {
         CustomAnalyzer a = CustomAnalyzer.Builder().WithTokenizer(typeof(WhitespaceTokenizerFactory)).AddTokenFilter(typeof(ASCIIFoldingFilterFactory), "preserveOriginal", "true").AddTokenFilter(typeof(LowerCaseFilterFactory)).Build();
@@ -234,7 +233,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
     private class DummyCharFilter : CharFilter
     {
         private readonly char match, repl;
-        public DummyCharFilter(System.IO.TextReader input, char match, char repl) : base(input)
+        public DummyCharFilter(TextReader input, char match, char repl) : base(input)
         {
             this.match = match;
             this.repl = repl;
@@ -273,7 +272,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
             this.repl = repl;
         }
 
-        public override System.IO.TextReader Create(System.IO.TextReader input)
+        public override TextReader Create(TextReader input)
         {
             return new DummyCharFilter(input, match, repl);
         }
@@ -285,7 +284,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
         {
         }
 
-        public override System.IO.TextReader Normalize(System.IO.TextReader input)
+        public override TextReader Normalize(TextReader input)
         {
             return Create(input);
         }

@@ -14,10 +14,10 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     /// segment flushes, we bundle up this set of deletes and insert into the buffered updates stream
     /// before the newly flushed segment(s).
     /// </summary>
-    private readonly Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice globalSlice;
+    private readonly DocumentsWriterDeleteQueue.DeleteSlice globalSlice;
     private readonly BufferedUpdates globalBufferedUpdates;
     // only acquired to update the global deletes, pkg-private for access by tests:
-    internal readonly System.Threading.Lock globalBufferLock = new System.Threading.Lock();
+    internal readonly Lock globalBufferLock = new Lock();
     internal readonly long generation;
     /// <summary>
     /// Generates the sequence number that IW returns to callers changing the index, showing the
@@ -50,7 +50,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
          */
         // sentinel
         tail = new Node<object>(null);
-        globalSlice = new Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice(tail);
+        globalSlice = new DocumentsWriterDeleteQueue.DeleteSlice(tail);
     }
 
     internal long AddDelete(params Query[] queries)
@@ -92,7 +92,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     /// <summary>
     /// invariant for document update
     /// </summary>
-    internal long Add(INode deleteNode, Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice)
+    internal long Add(INode deleteNode, DocumentsWriterDeleteQueue.DeleteSlice slice)
     {
         long seqNo = Add(deleteNode);
         /*
@@ -167,7 +167,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         }
     }
 
-    internal FrozenBufferedUpdates FreezeGlobalBuffer(Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice callerSlice)
+    internal FrozenBufferedUpdates FreezeGlobalBuffer(DocumentsWriterDeleteQueue.DeleteSlice callerSlice)
     {
         globalBufferLock.Lock();
         try
@@ -250,15 +250,15 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
         }
     }
 
-    internal Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice NewSlice()
+    internal DocumentsWriterDeleteQueue.DeleteSlice NewSlice()
     {
-        return new Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice(tail);
+        return new DocumentsWriterDeleteQueue.DeleteSlice(tail);
     }
 
     /// <summary>
     /// Negative result means there were new deletes since we last applied
     /// </summary>
-    internal long UpdateSlice(Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice)
+    internal long UpdateSlice(DocumentsWriterDeleteQueue.DeleteSlice slice)
     {
         lock (this)
         {
@@ -278,7 +278,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     /// <summary>
     /// Just like updateSlice, but does not assign a sequence number
     /// </summary>
-    internal bool UpdateSliceNoSeqNo(Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice)
+    internal bool UpdateSliceNoSeqNo(DocumentsWriterDeleteQueue.DeleteSlice slice)
     {
         if (slice.sliceTail != tail)
         {
@@ -540,10 +540,10 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
                     case DocValuesType.SORTED_NUMERIC:
                         // a sorted-numeric update carries a single value, so it shares the numeric update
                         // object and buffer
-                        bufferedUpdates.AddNumericUpdate((Lucene.Index.DocValuesUpdate.NumericDocValuesUpdate)(update), docIDUpto);
+                        bufferedUpdates.AddNumericUpdate((DocValuesUpdate.NumericDocValuesUpdate)(update), docIDUpto);
                         break;
                     case DocValuesType.BINARY:
-                        bufferedUpdates.AddBinaryUpdate((Lucene.Index.DocValuesUpdate.BinaryDocValuesUpdate)(update), docIDUpto);
+                        bufferedUpdates.AddBinaryUpdate((DocValuesUpdate.BinaryDocValuesUpdate)(update), docIDUpto);
                         break;
                     case DocValuesType.NONE:
                     case DocValuesType.SORTED:
@@ -582,7 +582,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     public int GetBufferedUpdatesTermsSize()
     {
         // Trusted final
-        System.Threading.Lock @lock = globalBufferLock;
+        Lock @lock = globalBufferLock;
         @lock.Lock();
         try
         {

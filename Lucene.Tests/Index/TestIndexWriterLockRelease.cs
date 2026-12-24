@@ -8,16 +8,16 @@ public class TestIndexWriterLockRelease : LuceneTestCase
 {
     public virtual void DoTestIndexWriterLockRelease()
     {
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("testLockRelease"));
+        Directory dir = NewFSDirectory(CreateTempDir("testLockRelease"));
         try
         {
-            new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+            new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
         }
         catch (FileNotFoundException _)
         {
             try
             {
-                new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+                new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
             }
             catch (FileNotFoundException __)
             {

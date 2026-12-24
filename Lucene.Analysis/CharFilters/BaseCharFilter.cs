@@ -7,7 +7,7 @@ public abstract class BaseCharFilter : CharFilter
     private int[] offsets;
     private int[] diffs;
     private int size = 0;
-    public BaseCharFilter(System.IO.TextReader @in) : base(@in)
+    public BaseCharFilter(TextReader @in) : base(@in)
     {
     }
 

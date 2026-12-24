@@ -11,27 +11,27 @@ namespace Lucene.Documents;
 
 public abstract class BaseLatLonPointTestCase : BaseLatLonSpatialTestCase
 {
-    protected override Query NewRectQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, double minLon, double maxLon, double minLat, double maxLat)
+    protected override Query NewRectQuery(string field, ShapeField.QueryRelation queryRelation, double minLon, double maxLon, double minLat, double maxLat)
     {
         return LatLonPoint.NewGeometryQuery(field, queryRelation, new Rectangle(minLat, maxLat, minLon, maxLon));
     }
 
-    protected override Query NewLineQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params object[] lines)
+    protected override Query NewLineQuery(string field, ShapeField.QueryRelation queryRelation, params object[] lines)
     {
         return LatLonPoint.NewGeometryQuery(field, queryRelation, Arrays.Stream(lines.Cast<LatLonGeometry>()).ToArray());
     }
 
-    protected override Query NewPolygonQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params object[] polygons)
+    protected override Query NewPolygonQuery(string field, ShapeField.QueryRelation queryRelation, params object[] polygons)
     {
         return LatLonPoint.NewGeometryQuery(field, queryRelation, Arrays.Stream(polygons.Cast<LatLonGeometry>()).ToArray());
     }
 
-    protected override Query NewDistanceQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, object circle)
+    protected override Query NewDistanceQuery(string field, ShapeField.QueryRelation queryRelation, object circle)
     {
         return LatLonPoint.NewGeometryQuery(field, queryRelation, (Circle)(circle));
     }
 
-    protected override Query NewPointsQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params object[] points)
+    protected override Query NewPointsQuery(string field, ShapeField.QueryRelation queryRelation, params object[] points)
     {
         Point[] pointsArray = new Point[points.Length];
         for (int i = 0; i < points.Length; i++)
@@ -46,7 +46,7 @@ public abstract class BaseLatLonPointTestCase : BaseLatLonSpatialTestCase
     public virtual void TestBoundingBoxQueriesEquivalence()
     {
         int numShapes = AtLeast(20);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < numShapes; i++)
         {
@@ -72,7 +72,7 @@ public abstract class BaseLatLonPointTestCase : BaseLatLonSpatialTestCase
     public virtual void TestQueryEqualsAndHashcode()
     {
         Polygon polygon = GeoTestUtil.NextPolygon();
-        Lucene.Documents.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), new Lucene.Documents.ShapeField.QueryRelation[] { QueryRelation.INTERSECTS, QueryRelation.DISJOINT });
+        ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), new ShapeField.QueryRelation[] { QueryRelation.INTERSECTS, QueryRelation.DISJOINT });
         string fieldName = "foo";
         Query q1 = NewPolygonQuery(fieldName, queryRelation, polygon);
         Query q2 = NewPolygonQuery(fieldName, queryRelation, polygon);
@@ -81,7 +81,7 @@ public abstract class BaseLatLonPointTestCase : BaseLatLonSpatialTestCase
         Query q3 = NewPolygonQuery("bar", queryRelation, polygon);
         QueryUtils.CheckUnequal(q1, q3);
         // different query relation
-        Lucene.Documents.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), new Lucene.Documents.ShapeField.QueryRelation[] { QueryRelation.INTERSECTS, QueryRelation.DISJOINT });
+        ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), new ShapeField.QueryRelation[] { QueryRelation.INTERSECTS, QueryRelation.DISJOINT });
         Query q4 = NewPolygonQuery(fieldName, newQueryRelation, polygon);
         if (queryRelation == newQueryRelation)
         {

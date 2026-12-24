@@ -6,7 +6,7 @@ public class TestIrishLowerCaseFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestCasing()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("nAthair tUISCE hARD");
+        TextReader reader = new StringReader("nAthair tUISCE hARD");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("IrishLowerCase").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "n-athair", "t-uisce", "hard" });

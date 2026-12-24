@@ -16,7 +16,7 @@ public class Word2VecSynonymProviderFactory
         word2vecSynonymProviders.TryGetValue(modelFileName, out Word2VecSynonymProvider? synonymProvider);
         if (synonymProvider == null)
         {
-            using (System.IO.Stream stream = loader.OpenResource(modelFileName))
+            using (Stream stream = loader.OpenResource(modelFileName))
             {
                 using (Dl4jModelReader reader = GetModelReader(format, stream))
                 {
@@ -30,7 +30,7 @@ public class Word2VecSynonymProviderFactory
         return synonymProvider;
     }
 
-    private static Dl4jModelReader GetModelReader(Word2VecSupportedFormats format, System.IO.Stream stream)
+    private static Dl4jModelReader GetModelReader(Word2VecSupportedFormats format, Stream stream)
     {
         switch (format)
         {

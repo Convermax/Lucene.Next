@@ -62,7 +62,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     /// The terms array must be newly created TermsEnum, ie {@link TermsEnum#next} has not yet been
     /// called.
     /// </summary>
-    public Lucene.Index.TermsEnum Reset(TermsEnumIndex[] termsEnumsIndex)
+    public TermsEnum Reset(TermsEnumIndex[] termsEnumsIndex)
     {
         if (Asserts.Enabled && !(termsEnumsIndex.Length <= top.Length))
             throw new InvalidOperationException("termsEnumsIndex.length<=top.length");
@@ -161,7 +161,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         return numTop > 0;
     }
 
-    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+    public override TermsEnum.SeekStatus SeekCeil(BytesRef term)
     {
         queue.Clear();
         numTop = 0;
@@ -176,7 +176,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
         lastSeek = lastSeekScratch.Get();
         for (int i = 0; i < numSubs; i++)
         {
-            Lucene.Index.TermsEnum.SeekStatus status;
+            TermsEnum.SeekStatus status;
             // LUCENE-2130: if we had just seek'd already, prior
             // to this seek, and the new seek term is after the
             // previous one, don't try to re-seek this sub if its
@@ -302,7 +302,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             // subs that didn't match the last exact seek... but
             // most impls short-circuit if you seekCeil to term
             // they are already on.
-            Lucene.Index.TermsEnum.SeekStatus status = SeekCeil(current);
+            TermsEnum.SeekStatus status = SeekCeil(current);
             if (Asserts.Enabled && !(status == SeekStatus.FOUND))
                 throw new InvalidOperationException("status==SeekStatus.FOUND");
             lastSeekExact = false;

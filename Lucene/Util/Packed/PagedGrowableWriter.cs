@@ -23,7 +23,7 @@ public sealed class PagedGrowableWriter : AbstractPagedMutable<PagedGrowableWrit
         }
     }
 
-    protected override Lucene.Util.Packed.PackedInts.Mutable NewMutable(int valueCount, int bitsPerValue)
+    protected override PackedInts.Mutable NewMutable(int valueCount, int bitsPerValue)
     {
         return new GrowableWriter(bitsPerValue, valueCount, acceptableOverheadRatio);
     }

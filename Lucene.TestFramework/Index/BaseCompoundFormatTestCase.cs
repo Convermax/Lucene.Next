@@ -14,11 +14,11 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     // test that empty CFS is empty
     public virtual void TestEmpty()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+        Directory dir = NewDirectory();
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptySet<string>());
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
-        Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         AssertEquals(0, cfs.ListAll().Length);
         cfs.Dispose();
         dir.Dispose();
@@ -40,12 +40,12 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         for (int i = 0; i < data.Length; i++)
         {
             string testfile = "_" + i + ".test";
-            Lucene.Store.Directory dir = NewDirectory();
-            Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_" + i);
+            Directory dir = NewDirectory();
+            SegmentInfo si = NewSegmentInfo(dir, "_" + i);
             CreateSequenceFile(dir, testfile, (byte)(0), data[i], si.GetId(), "suffix");
             si.SetFiles(Collections.Singleton(testfile));
             si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
-            Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+            Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
             IndexInput expected = dir.OpenInput(testfile, NewIOContext(Random()));
             IndexInput actual = cfs.OpenInput(testfile, NewIOContext(Random()));
             AssertSameStreams(testfile, expected, actual);
@@ -67,13 +67,13 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
             "_123.d1",
             "_123.d2"
         };
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+        Directory dir = NewDirectory();
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
         CreateSequenceFile(dir, files[0], (byte)(0), 15, si.GetId(), "suffix");
         CreateSequenceFile(dir, files[1], (byte)(0), 114, si.GetId(), "suffix");
         si.SetFiles(Arrays.AsList(files));
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
-        Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         foreach (string file in files)
         {
             IndexInput expected = dir.OpenInput(file, NewIOContext(Random()));
@@ -92,9 +92,9 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestDoubleClose()
     {
         string testfile = "_123.test";
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT))
+        Directory dir = NewDirectory();
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
+        using (IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT))
         {
             CodecUtil.WriteIndexHeader(@out, "Foo", 0, si.GetId(), "suffix");
             @out.WriteInt(3);
@@ -103,7 +103,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
         si.SetFiles(Collections.Singleton(testfile));
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
-        Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         AssertEquals(1, cfs.ListAll().Length);
         cfs.Dispose();
         // second close should not throw exception
@@ -115,10 +115,10 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestPassIOContext()
     {
         string testfile = "_123.test";
-        Lucene.Store.IOContext myContext = IOContext.DEFAULT;
-        Lucene.Store.Directory dir = new AnonymousFilterDirectory(NewDirectory(), myContext);
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput(testfile, myContext))
+        IOContext myContext = IOContext.DEFAULT;
+        Directory dir = new AnonymousFilterDirectory(NewDirectory(), myContext);
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
+        using (IndexOutput @out = dir.CreateOutput(testfile, myContext))
         {
             CodecUtil.WriteIndexHeader(@out, "Foo", 0, si.GetId(), "suffix");
             @out.WriteInt(3);
@@ -132,15 +132,15 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousFilterDirectory : FilterDirectory
     {
-        public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
+        public override IndexOutput CreateOutput(string name, IOContext context)
         {
             AssertSame(myContext, context);
             return base.CreateOutput(name, context);
         }
 
-        private readonly Lucene.Store.Directory @in;
-        private readonly Lucene.Store.IOContext myContext;
-        public AnonymousFilterDirectory(Lucene.Store.Directory @in, Lucene.Store.IOContext myContext) : base(@in)
+        private readonly Directory @in;
+        private readonly IOContext myContext;
+        public AnonymousFilterDirectory(Directory @in, IOContext myContext) : base(@in)
         {
             this.myContext = myContext;
         }
@@ -152,10 +152,10 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestLargeCFS()
     {
         string testfile = "_123.test";
-        Lucene.Store.IOContext context = IOContext.Flush(new FlushInfo(0, 512 * 1024 * 1024));
-        Lucene.Store.Directory dir = new NRTCachingDirectory(NewFSDirectory(CreateTempDir()), 2.0, 25.0);
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput(testfile, context))
+        IOContext context = IOContext.Flush(new FlushInfo(0, 512 * 1024 * 1024));
+        Directory dir = new NRTCachingDirectory(NewFSDirectory(CreateTempDir()), 2.0, 25.0);
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
+        using (IndexOutput @out = dir.CreateOutput(testfile, context))
         {
             CodecUtil.WriteIndexHeader(@out, "Foo", 0, si.GetId(), "suffix");
             byte[] bytes = new byte[512];
@@ -175,13 +175,13 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     // Just tests that we can open all files returned by listAll
     public virtual void TestListAll()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // riw should sometimes create docvalues fields, etc
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         // these fields should sometimes get term vectors, etc
-        Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.NO);
-        Lucene.Documents.Field bodyField = NewTextField("body", "", Field.Store.NO);
+        Field idField = NewStringField("id", "", Field.Store.NO);
+        Field bodyField = NewTextField("body", "", Field.Store.NO);
         doc.Add(idField);
         doc.Add(bodyField);
         for (int i = 0; i < 100; i++)
@@ -201,7 +201,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         {
             if (si.info.GetUseCompoundFile())
             {
-                using (Lucene.Store.Directory cfsDir = si.info.GetCodec().CompoundFormat().GetCompoundReader(dir, si.info))
+                using (Directory cfsDir = si.info.GetCodec().CompoundFormat().GetCompoundReader(dir, si.info))
                 {
                     foreach (string cfsFile in cfsDir.ListAll())
                     {
@@ -221,11 +221,11 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     // test that cfs reader is read-only
     public virtual void TestCreateOutputDisabled()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+        Directory dir = NewDirectory();
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
-        Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), (() =>
         {
             cfs.CreateOutput("bogus", IOContext.DEFAULT);
@@ -238,14 +238,14 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestDeleteFileDisabled()
     {
         string testfile = "_123.test";
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Store.IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT);
+        Directory dir = NewDirectory();
+        IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT);
         @out.WriteInt(3);
         @out.Dispose();
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
-        Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), (() =>
         {
             cfs.DeleteFile(testfile);
@@ -258,14 +258,14 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestRenameFileDisabled()
     {
         string testfile = "_123.test";
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Store.IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT);
+        Directory dir = NewDirectory();
+        IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT);
         @out.WriteInt(3);
         @out.Dispose();
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
-        Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), (() =>
         {
             cfs.Rename(testfile, "bogus");
@@ -278,14 +278,14 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestSyncDisabled()
     {
         string testfile = "_123.test";
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Store.IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT);
+        Directory dir = NewDirectory();
+        IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT);
         @out.WriteInt(3);
         @out.Dispose();
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
-        Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), (() =>
         {
             cfs.Sync(Collections.Singleton(testfile));
@@ -298,14 +298,14 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestMakeLockDisabled()
     {
         string testfile = "_123.test";
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Store.IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT);
+        Directory dir = NewDirectory();
+        IndexOutput @out = dir.CreateOutput(testfile, IOContext.DEFAULT);
         @out.WriteInt(3);
         @out.Dispose();
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.EmptyList<string>());
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
-        Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         ExpectThrows(typeof(NotSupportedException), (() =>
         {
             cfs.ObtainLock("foobar");
@@ -322,12 +322,12 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     public virtual void TestRandomFiles()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Setup the test segment
         string segment = "_123";
         // internal buffer size used by the stream
         int chunk = 1024;
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
         byte[] segId = si.GetId();
         CreateRandomFile(dir, segment + ".zero", 0, segId);
         CreateRandomFile(dir, segment + ".one", 1, segId);
@@ -351,7 +351,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
         si.SetFiles(files);
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
-        Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         foreach (string file in files)
         {
             IndexInput check = dir.OpenInput(file, NewIOContext(Random()));
@@ -373,12 +373,12 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         MockDirectoryWrapper dir = NewMockFSDirectory(CreateTempDir("CFSManySubFiles"));
         int FILE_COUNT = AtLeast(500);
         IList<string> files = new List<string>();
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
         for (int fileIdx = 0; fileIdx < FILE_COUNT; fileIdx++)
         {
             string file = "_123." + fileIdx;
             files.Add(file);
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput(file, NewIOContext(Random())))
+            using (IndexOutput @out = dir.CreateOutput(file, NewIOContext(Random())))
             {
                 CodecUtil.WriteIndexHeader(@out, "Foo", 0, si.GetId(), "suffix");
                 @out.WriteByte((byte)(fileIdx));
@@ -389,7 +389,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         AssertEquals(0, dir.GetFileHandleCount());
         si.SetFiles(files);
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
-        Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         IndexInput[] ins = new IndexInput[FILE_COUNT];
         for (int fileIdx = 0; fileIdx < FILE_COUNT; fileIdx++)
         {
@@ -416,8 +416,8 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestClonedStreamsClosing()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Store.Directory cr = CreateLargeCFS(dir);
+        Directory dir = NewDirectory();
+        Directory cr = CreateLargeCFS(dir);
         // basic clone
         IndexInput expected = dir.OpenInput("_123.f11", NewIOContext(Random()));
         IndexInput one = cr.OpenInput("_123.f11", NewIOContext(Random()));
@@ -437,8 +437,8 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     public virtual void TestRandomAccess()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Store.Directory cr = CreateLargeCFS(dir);
+        Directory dir = NewDirectory();
+        Directory cr = CreateLargeCFS(dir);
         // Open two files
         IndexInput e1 = dir.OpenInput("_123.f11", NewIOContext(Random()));
         IndexInput e2 = dir.OpenInput("_123.f3", NewIOContext(Random()));
@@ -509,8 +509,8 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     public virtual void TestRandomAccessClones()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Store.Directory cr = CreateLargeCFS(dir);
+        Directory dir = NewDirectory();
+        Directory cr = CreateLargeCFS(dir);
         // Open two files
         IndexInput e1 = cr.OpenInput("_123.f11", NewIOContext(Random()));
         IndexInput e2 = cr.OpenInput("_123.f3", NewIOContext(Random()));
@@ -577,10 +577,10 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestFileNotFound()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Store.Directory cr = CreateLargeCFS(dir);
+        Directory dir = NewDirectory();
+        Directory cr = CreateLargeCFS(dir);
         // Open bogus file
-        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
+        ExpectThrows<IOException>(typeof(IOException), (() =>
         {
             cr.OpenInput("bogus", NewIOContext(Random()));
         }));
@@ -590,20 +590,20 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestReadPastEOF()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Store.Directory cr = CreateLargeCFS(dir);
+        Directory dir = NewDirectory();
+        Directory cr = CreateLargeCFS(dir);
         IndexInput @is = cr.OpenInput("_123.f2", NewIOContext(Random()));
         @is.Seek(@is.Length() - 10);
         byte[] b = new byte[100];
         @is.ReadBytes(b, 0, 10);
         // Single byte read past end of file
-        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
+        ExpectThrows<IOException>(typeof(IOException), (() =>
         {
             @is.ReadByte();
         }));
         @is.Seek(@is.Length() - 10);
         // Block read past end of file
-        ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
+        ExpectThrows<IOException>(typeof(IOException), (() =>
         {
             @is.ReadBytes(b, 0, 50);
         }));
@@ -615,19 +615,19 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     /// <summary>
     /// Returns a new fake segment
     /// </summary>
-    protected static Lucene.Index.SegmentInfo NewSegmentInfo(Lucene.Store.Directory dir, string name)
+    protected static SegmentInfo NewSegmentInfo(Directory dir, string name)
     {
-        Lucene.Util.Version minVersion = Random().NextBoolean() ? null : Lucene.Util.Version.LATEST;
-        return new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, minVersion, name, 10000, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+        Version minVersion = Random().NextBoolean() ? null : Version.LATEST;
+        return new SegmentInfo(dir, Version.LATEST, minVersion, name, 10000, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
     }
 
     /// <summary>
     /// Creates a file of the specified size with random data.
     /// </summary>
-    protected static void CreateRandomFile(Lucene.Store.Directory dir, string name, int size, byte[] segId)
+    protected static void CreateRandomFile(Directory dir, string name, int size, byte[] segId)
     {
         Random rnd = NonAssertingRandom(Random());
-        using (Lucene.Store.IndexOutput os = dir.CreateOutput(name, NewIOContext(rnd)))
+        using (IndexOutput os = dir.CreateOutput(name, NewIOContext(rnd)))
         {
             CodecUtil.WriteIndexHeader(os, "Foo", 0, segId, "suffix");
             for (int i = 0; i < size; i++)
@@ -645,9 +645,9 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     /// start byte provided. All subsequent bytes are computed as start + offset where offset is the
     /// number of the byte.
     /// </summary>
-    protected static void CreateSequenceFile(Lucene.Store.Directory dir, string name, byte start, int size, byte[] segID, string segSuffix)
+    protected static void CreateSequenceFile(Directory dir, string name, byte start, int size, byte[] segID, string segSuffix)
     {
-        using (Lucene.Store.IndexOutput os = dir.CreateOutput(name, NewIOContext(Random())))
+        using (IndexOutput os = dir.CreateOutput(name, NewIOContext(Random())))
         {
             CodecUtil.WriteIndexHeader(os, "Foo", 0, segID, segSuffix);
             for (int i = 0; i < size; i++)
@@ -726,10 +726,10 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     /// that we can easily tell that we are reading in the right byte). The methods sets up 20 files -
     /// _123.0 to _123.19, the size of each file is 1000 bytes.
     /// </summary>
-    protected static Lucene.Store.Directory CreateLargeCFS(Lucene.Store.Directory dir)
+    protected static Directory CreateLargeCFS(Directory dir)
     {
         IList<string> files = new List<string>();
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
         for (int i = 0; i < 20; i++)
         {
             CreateSequenceFile(dir, "_123.f" + i, (byte)(0), 2000, si.GetId(), "suffix");
@@ -738,11 +738,11 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
         si.SetFiles(files);
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
-        Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         return cfs;
     }
 
-    protected override void AddRandomFields(Lucene.Documents.Document doc)
+    protected override void AddRandomFields(Document doc)
     {
         doc.Add(new StoredField("foobar", TestUtil.RandomSimpleString(Random())));
     }
@@ -756,13 +756,13 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
     // compound file
     public virtual void TestResourceNameInsideCompoundFile()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         string subFile = "_123.xyz";
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
         CreateSequenceFile(dir, subFile, (byte)(0), 10, si.GetId(), "suffix");
         si.SetFiles(Collections.SingletonList(subFile));
         si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT);
-        Lucene.Store.Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
+        Directory cfs = si.GetCodec().CompoundFormat().GetCompoundReader(dir, si);
         IndexInput @in = cfs.OpenInput(subFile, IOContext.DEFAULT);
         string desc = @in.ToString();
         AssertTrue("resource description hides that it's inside a compound file: " + desc, desc.Contains("[slice=" + subFile + "]"));
@@ -772,10 +772,10 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestMissingCodecHeadersAreCaught()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         string subFile = "_123.xyz";
         // missing codec header
-        using (Lucene.Store.IndexOutput os = dir.CreateOutput(subFile, NewIOContext(Random())))
+        using (IndexOutput os = dir.CreateOutput(subFile, NewIOContext(Random())))
         {
             for (int i = 0; i < 1024; i++)
             {
@@ -783,20 +783,20 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
             }
         }
 
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
         si.SetFiles(Collections.SingletonList(subFile));
-        Exception e = ExpectThrows<Lucene.Index.CorruptIndexException>(typeof(Lucene.Index.CorruptIndexException), (() => si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT)));
+        Exception e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() => si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT)));
         AssertTrue(e.GetMessage().Contains("codec header mismatch"));
         dir.Dispose();
     }
 
     public virtual void TestCorruptFilesAreCaught()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         string subFile = "_123.xyz";
         // wrong checksum
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
-        using (Lucene.Store.IndexOutput os = dir.CreateOutput(subFile, NewIOContext(Random())))
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
+        using (IndexOutput os = dir.CreateOutput(subFile, NewIOContext(Random())))
         {
             CodecUtil.WriteIndexHeader(os, "Foo", 0, si.GetId(), "suffix");
             for (int i = 0; i < 1024; i++)
@@ -812,17 +812,17 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         si.SetFiles(Collections.SingletonList(subFile));
-        Exception e = ExpectThrows<Lucene.Index.CorruptIndexException>(typeof(Lucene.Index.CorruptIndexException), (() => si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT)));
+        Exception e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() => si.GetCodec().CompoundFormat().Write(dir, si, IOContext.DEFAULT)));
         AssertTrue(e.GetMessage().Contains("checksum failed (hardware problem?)"));
         dir.Dispose();
     }
 
     public virtual void TestCheckIntegrity()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         string subFile = "_123.xyz";
-        Lucene.Index.SegmentInfo si = NewSegmentInfo(dir, "_123");
-        using (Lucene.Store.IndexOutput os = dir.CreateOutput(subFile, NewIOContext(Random())))
+        SegmentInfo si = NewSegmentInfo(dir, "_123");
+        using (IndexOutput os = dir.CreateOutput(subFile, NewIOContext(Random())))
         {
             CodecUtil.WriteIndexHeader(os, "Foo", 0, si.GetId(), "suffix");
             for (int i = 0; i < 1024; i++)

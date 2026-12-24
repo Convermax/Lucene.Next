@@ -1,3 +1,4 @@
+using System.Runtime.Intrinsics.Arm;
 using System.Numerics;
 using System.Runtime.InteropServices;
 using System.Runtime.Intrinsics;
@@ -1272,7 +1273,7 @@ internal sealed class SimdVectorUtilSupport : VectorUtilSupport
             return Int4BitDotProductAvx2(q, d, dOffset, stripeSize);
         }
 
-        if (stripeSize >= Vector128<byte>.Count && System.Runtime.Intrinsics.Arm.AdvSimd.IsSupported)
+        if (stripeSize >= Vector128<byte>.Count && AdvSimd.IsSupported)
         {
             return Int4BitDotProductAdvSimd(q, d, dOffset, stripeSize);
         }
@@ -1365,16 +1366,16 @@ internal sealed class SimdVectorUtilSupport : VectorUtilSupport
             for (; i < end; i++)
             {
                 var dv = vd[i];
-                a0 += System.Runtime.Intrinsics.Arm.AdvSimd.PopCount(vq0[i] & dv);
-                a1 += System.Runtime.Intrinsics.Arm.AdvSimd.PopCount(vq1[i] & dv);
-                a2 += System.Runtime.Intrinsics.Arm.AdvSimd.PopCount(vq2[i] & dv);
-                a3 += System.Runtime.Intrinsics.Arm.AdvSimd.PopCount(vq3[i] & dv);
+                a0 += AdvSimd.PopCount(vq0[i] & dv);
+                a1 += AdvSimd.PopCount(vq1[i] & dv);
+                a2 += AdvSimd.PopCount(vq2[i] & dv);
+                a3 += AdvSimd.PopCount(vq3[i] & dv);
             }
 
-            s0 += System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(a0)));
-            s1 += System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(a1)));
-            s2 += System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(a2)));
-            s3 += System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(a3)));
+            s0 += AdvSimd.AddPairwiseWidening(AdvSimd.AddPairwiseWidening(AdvSimd.AddPairwiseWidening(a0)));
+            s1 += AdvSimd.AddPairwiseWidening(AdvSimd.AddPairwiseWidening(AdvSimd.AddPairwiseWidening(a1)));
+            s2 += AdvSimd.AddPairwiseWidening(AdvSimd.AddPairwiseWidening(AdvSimd.AddPairwiseWidening(a2)));
+            s3 += AdvSimd.AddPairwiseWidening(AdvSimd.AddPairwiseWidening(AdvSimd.AddPairwiseWidening(a3)));
         }
 
         return Int4BitDotProductScalarTail(

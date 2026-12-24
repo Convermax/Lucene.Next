@@ -4,10 +4,10 @@ namespace Lucene.Tests.Store;
 
 public class CorruptingIndexOutput : FilterIndexOutput
 {
-    internal readonly Lucene.Store.Directory dir;
+    internal readonly Directory dir;
     internal readonly long byteToCorrupt;
     private bool closed;
-    public CorruptingIndexOutput(Lucene.Store.Directory dir, long byteToCorrupt, Lucene.Store.IndexOutput @out) : base("CorruptingIndexOutput(" + @out + ")", @out.GetName(), @out)
+    public CorruptingIndexOutput(Directory dir, long byteToCorrupt, IndexOutput @out) : base("CorruptingIndexOutput(" + @out + ")", @out.GetName(), @out)
     {
         this.dir = dir;
         this.byteToCorrupt = byteToCorrupt;
@@ -35,7 +35,7 @@ public class CorruptingIndexOutput : FilterIndexOutput
     {
         // Now corrupt the specified byte:
         string newTempName;
-        using (Lucene.Store.IndexOutput tmpOut = dir.CreateTempOutput("tmp", "tmp", IOContext.DEFAULT))
+        using (IndexOutput tmpOut = dir.CreateTempOutput("tmp", "tmp", IOContext.DEFAULT))
         using (IndexInput @in = dir.OpenInput(@out.GetName(), IOContext.DEFAULT))
         {
             newTempName = tmpOut.GetName();

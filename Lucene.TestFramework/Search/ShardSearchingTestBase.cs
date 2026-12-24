@@ -153,8 +153,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     /// </summary>
     protected sealed class NodeState : IDisposable
     {
-        public readonly Lucene.Store.Directory dir;
-        public readonly Lucene.Index.IndexWriter writer;
+        public readonly Directory dir;
+        public readonly IndexWriter writer;
         public readonly SearcherLifetimeManager searchers;
         public readonly SearcherManager mgr;
         public readonly int myNodeID;
@@ -457,14 +457,14 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             // TODO: set warmer
             MockAnalyzer analyzer = new MockAnalyzer(Random());
             analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(analyzer);
+            IndexWriterConfig iwc = new IndexWriterConfig(analyzer);
             iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
             if (VERBOSE)
             {
                 iwc.SetInfoStream(new PrintStreamInfoStream(JavaSystem.@out));
             }
 
-            writer = new Lucene.Index.IndexWriter(dir, iwc);
+            writer = new IndexWriter(dir, iwc);
             mgr = new SearcherManager(writer, null);
             searchers = new SearcherLifetimeManager();
             // Init w/ 0s... caller above will do initial

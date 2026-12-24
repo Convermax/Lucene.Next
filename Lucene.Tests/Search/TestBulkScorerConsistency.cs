@@ -21,7 +21,7 @@ public class TestBulkScorerConsistency : LuceneTestCase
     /// </summary>
     public virtual void TestBulkEqualsScorer()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             IList<FieldSpec> fields = new RandomIndexBuilder(Random()).Build(dir);
             using (DirectoryReader reader = DirectoryReader.Open(dir))
@@ -46,13 +46,13 @@ public class TestBulkScorerConsistency : LuceneTestCase
     /// </summary>
     public virtual void TestHarnessDetectsBrokenBulkScorer()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig()))
             {
                 for (int i = 0; i < 100; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new StringField("f", i % 2 == 0 ? "even" : "odd", Field.Store.NO));
                     w.AddDocument(doc);
                 }
@@ -87,13 +87,13 @@ public class TestBulkScorerConsistency : LuceneTestCase
     public virtual void TestDVOrdinalSetFalsePositive()
     {
         int maxDoc = DenseConjunctionBulkScorer.WINDOW_SIZE + 1;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig()))
             {
                 for (int i = 0; i < maxDoc; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     // Most docs: "aaa" (ord 0). Every 100th: "ccc" (ord 2) to establish the 3-term vocab.
                     // Last doc: "bbb" (ord 1) — inside bounding range [0,2] but NOT in set {0,2}.
                     string val = (i == maxDoc - 1) ? "bbb" : (i % 100 == 0 ? "ccc" : "aaa");
@@ -151,7 +151,7 @@ public class TestBulkScorerConsistency : LuceneTestCase
     // to confirm the oracle catches a scorer that over-reports.
     internal class LyingIndexSearcher : IndexSearcher
     {
-        internal LyingIndexSearcher(Lucene.Index.IndexReader r) : base(r)
+        internal LyingIndexSearcher(IndexReader r) : base(r)
         {
         }
 

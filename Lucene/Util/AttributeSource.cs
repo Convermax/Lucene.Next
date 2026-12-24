@@ -29,7 +29,7 @@ public class AttributeSource
             return clone;
         }
 
-        object System.ICloneable.Clone()
+        object ICloneable.Clone()
         {
             return Clone();
         }
@@ -155,9 +155,9 @@ public class AttributeSource
             {
                 foreach (Type curInterface in clazz.GetInterfaces())
                 {
-                    if (curInterface != typeof(Lucene.Util.Attribute) && typeof(Lucene.Util.Attribute).IsAssignableFrom(curInterface))
+                    if (curInterface != typeof(Attribute) && typeof(Attribute).IsAssignableFrom(curInterface))
                     {
-                        intfSet.Add(curInterface.AsSubclass(typeof(Lucene.Util.Attribute)));
+                        intfSet.Add(curInterface.AsSubclass(typeof(Attribute)));
                     }
                 }
 
@@ -219,12 +219,12 @@ public class AttributeSource
     /// instance is created, added to this AttributeSource and returned.
     /// </summary>
     public T AddAttribute<T>(Type attClass)
-        where T : Lucene.Util.Attribute
+        where T : Attribute
     {
         AttributeImpl attImpl = attributes.GetValueOrDefault(attClass);
         if (attImpl == null)
         {
-            if (!(attClass.IsInterface && typeof(Lucene.Util.Attribute).IsAssignableFrom(attClass)))
+            if (!(attClass.IsInterface && typeof(Attribute).IsAssignableFrom(attClass)))
             {
                 throw new ArgumentException("addAttribute() only accepts an interface that extends Attribute, but " + attClass.GetName() + " does not fulfil this contract.");
             }
@@ -236,7 +236,7 @@ public class AttributeSource
     }
 
     public T AddAttribute<T>()
-        where T : Lucene.Util.Attribute
+        where T : Attribute
     {
         return AddAttribute<T>(typeof(T));
     }
@@ -270,7 +270,7 @@ public class AttributeSource
     ///     If you want to only use the attribute, if it is available (to optimize consuming), use
     ///     {@link #hasAttribute}.</returns>
     public T GetAttribute<T>(Type attClass)
-        where T : Lucene.Util.Attribute
+        where T : Attribute
     {
         return attClass.Cast<T>(attributes.GetValueOrDefault(attClass));
     }

@@ -31,9 +31,9 @@ public class TestIndexRearranger : LuceneTestCase
     /// </summary>
     public virtual void TestLiveDeleteCombinations()
     {
-        Lucene.Store.Directory inputDir = NewDirectory();
+        Directory inputDir = NewDirectory();
         CreateIndex(inputDir);
-        Lucene.Store.Directory outputDir = NewDirectory();
+        Directory outputDir = NewDirectory();
         IndexRearranger rearranger = new IndexRearranger(inputDir, outputDir, GetIndexWriterConfig(), new List<IndexRearranger.DocumentSelector> { new TestIndexRearranger.LiveToLiveSelector(), new TestIndexRearranger.DeleteToLiveSelector() }, new TestIndexRearranger.DeleteSelector());
         rearranger.Execute();
         IndexReader reader = DirectoryReader.Open(outputDir);
@@ -75,9 +75,9 @@ public class TestIndexRearranger : LuceneTestCase
     /// </summary>
     public virtual void TestDeleteEverything()
     {
-        Lucene.Store.Directory inputDir = NewDirectory();
+        Directory inputDir = NewDirectory();
         CreateIndex(inputDir);
-        Lucene.Store.Directory outputDir = NewDirectory();
+        Directory outputDir = NewDirectory();
         IndexRearranger rearranger = new IndexRearranger(inputDir, outputDir, GetIndexWriterConfig(), new List<IndexRearranger.DocumentSelector> { new TestIndexRearranger.LiveToLiveSelector() }, new TestIndexRearranger.LiveToLiveSelector());
         rearranger.Execute();
         IndexReader reader = DirectoryReader.Open(outputDir);
@@ -92,9 +92,9 @@ public class TestIndexRearranger : LuceneTestCase
     /// </summary>
     public virtual void TestDeleteNothing()
     {
-        Lucene.Store.Directory inputDir = NewDirectory();
+        Directory inputDir = NewDirectory();
         CreateIndex(inputDir);
-        Lucene.Store.Directory outputDir = NewDirectory();
+        Directory outputDir = NewDirectory();
         IndexRearranger rearranger = new IndexRearranger(inputDir, outputDir, GetIndexWriterConfig(), new List<IndexRearranger.DocumentSelector> { new TestIndexRearranger.LiveToLiveSelector(), new TestIndexRearranger.DeleteToLiveSelector() });
         rearranger.Execute();
         IndexReader reader = DirectoryReader.Open(outputDir);
@@ -126,17 +126,17 @@ public class TestIndexRearranger : LuceneTestCase
         outputDir.Dispose();
     }
 
-    private static Lucene.Index.IndexWriterConfig GetIndexWriterConfig()
+    private static IndexWriterConfig GetIndexWriterConfig()
     {
-        return new Lucene.Index.IndexWriterConfig(null).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexSort(new Sort(new SortField("ord", SortField.Type.INT)));
+        return new IndexWriterConfig(null).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetMergePolicy(NoMergePolicy.INSTANCE).SetIndexSort(new Sort(new SortField("ord", SortField.Type.INT)));
     }
 
-    private static void CreateIndex(Lucene.Store.Directory dir)
+    private static void CreateIndex(Directory dir)
     {
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, GetIndexWriterConfig());
+        IndexWriter w = new IndexWriter(dir, GetIndexWriterConfig());
         for (int i = 0; i < 6; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new NumericDocValuesField("ord", i));
             if (i % 2 == 1)
             {
@@ -155,7 +155,7 @@ public class TestIndexRearranger : LuceneTestCase
         w.Dispose();
     }
 
-    private static void AssertCreatedIndex(Lucene.Store.Directory dir)
+    private static void AssertCreatedIndex(Directory dir)
     {
         IndexReader reader = DirectoryReader.Open(dir);
         AssertEquals(3, reader.Leaves().Count);
@@ -181,7 +181,7 @@ public class TestIndexRearranger : LuceneTestCase
 
     private class LiveToLiveSelector : IndexRearranger.DocumentSelector
     {
-        public virtual Lucene.Util.BitSet GetFilteredDocs(CodecReader reader)
+        public virtual BitSet GetFilteredDocs(CodecReader reader)
         {
             FixedBitSet filteredSet = new FixedBitSet(reader.MaxDoc());
             NumericDocValues numericDocValues = reader.GetNumericDocValues("ord");
@@ -201,7 +201,7 @@ public class TestIndexRearranger : LuceneTestCase
 
     private class DeleteToLiveSelector : IndexRearranger.DocumentSelector
     {
-        public virtual Lucene.Util.BitSet GetFilteredDocs(CodecReader reader)
+        public virtual BitSet GetFilteredDocs(CodecReader reader)
         {
             FixedBitSet filteredSet = new FixedBitSet(reader.MaxDoc());
             NumericDocValues numericDocValues = reader.GetNumericDocValues("ord");
@@ -221,7 +221,7 @@ public class TestIndexRearranger : LuceneTestCase
 
     private class DeleteSelector : IndexRearranger.DocumentSelector
     {
-        public virtual Lucene.Util.BitSet GetFilteredDocs(CodecReader reader)
+        public virtual BitSet GetFilteredDocs(CodecReader reader)
         {
             FixedBitSet filteredSet = new FixedBitSet(reader.MaxDoc());
             NumericDocValues numericDocValues = reader.GetNumericDocValues("ord");

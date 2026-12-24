@@ -54,13 +54,13 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestString()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedDocValuesField("value", NewBytesRef("foo")));
         doc.Add(NewStringField("value", "foo", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("value", NewBytesRef("bar")));
         doc.Add(NewStringField("value", "bar", Field.Store.YES));
         writer.AddDocument(doc);
@@ -82,13 +82,13 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestStringReverse()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedDocValuesField("value", NewBytesRef("bar")));
         doc.Add(NewStringField("value", "bar", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("value", NewBytesRef("foo")));
         doc.Add(NewStringField("value", "foo", Field.Store.YES));
         writer.AddDocument(doc);
@@ -110,13 +110,13 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestStringVal()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new BinaryDocValuesField("value", NewBytesRef("foo")));
         doc.Add(NewStringField("value", "foo", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new BinaryDocValuesField("value", NewBytesRef("bar")));
         doc.Add(NewStringField("value", "bar", Field.Store.YES));
         writer.AddDocument(doc);
@@ -138,13 +138,13 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestStringValReverse()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new BinaryDocValuesField("value", NewBytesRef("bar")));
         doc.Add(NewStringField("value", "bar", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new BinaryDocValuesField("value", NewBytesRef("foo")));
         doc.Add(NewStringField("value", "foo", Field.Store.YES));
         writer.AddDocument(doc);
@@ -166,17 +166,17 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestInt()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("value", 300000));
         doc.Add(NewStringField("value", "300000", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
         doc.Add(NewStringField("value", "-1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
         doc.Add(NewStringField("value", "4", Field.Store.YES));
         writer.AddDocument(doc);
@@ -199,17 +199,17 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestIntReverse()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("value", 300000));
         doc.Add(NewStringField("value", "300000", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
         doc.Add(NewStringField("value", "-1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
         doc.Add(NewStringField("value", "4", Field.Store.YES));
         writer.AddDocument(doc);
@@ -232,15 +232,15 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestIntMissing()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
         doc.Add(NewStringField("value", "-1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
         doc.Add(NewStringField("value", "4", Field.Store.YES));
         writer.AddDocument(doc);
@@ -263,15 +263,15 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestIntMissingLast()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
         doc.Add(NewStringField("value", "-1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
         doc.Add(NewStringField("value", "4", Field.Store.YES));
         writer.AddDocument(doc);
@@ -295,17 +295,17 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestLong()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("value", 3000000000L));
         doc.Add(NewStringField("value", "3000000000", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
         doc.Add(NewStringField("value", "-1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
         doc.Add(NewStringField("value", "4", Field.Store.YES));
         writer.AddDocument(doc);
@@ -328,17 +328,17 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestLongReverse()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("value", 3000000000L));
         doc.Add(NewStringField("value", "3000000000", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
         doc.Add(NewStringField("value", "-1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
         doc.Add(NewStringField("value", "4", Field.Store.YES));
         writer.AddDocument(doc);
@@ -361,15 +361,15 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestLongMissing()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
         doc.Add(NewStringField("value", "-1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
         doc.Add(NewStringField("value", "4", Field.Store.YES));
         writer.AddDocument(doc);
@@ -392,15 +392,15 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestLongMissingLast()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", -1));
         doc.Add(NewStringField("value", "-1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("value", 4));
         doc.Add(NewStringField("value", "4", Field.Store.YES));
         writer.AddDocument(doc);
@@ -424,17 +424,17 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestFloat()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new FloatDocValuesField("value", 30.1F));
         doc.Add(NewStringField("value", "30.1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatDocValuesField("value", -1.3F));
         doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatDocValuesField("value", 4.2F));
         doc.Add(NewStringField("value", "4.2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -457,17 +457,17 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestFloatReverse()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new FloatDocValuesField("value", 30.1F));
         doc.Add(NewStringField("value", "30.1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatDocValuesField("value", -1.3F));
         doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatDocValuesField("value", 4.2F));
         doc.Add(NewStringField("value", "4.2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -490,15 +490,15 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestFloatMissing()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatDocValuesField("value", -1.3F));
         doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatDocValuesField("value", 4.2F));
         doc.Add(NewStringField("value", "4.2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -521,15 +521,15 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestFloatMissingLast()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatDocValuesField("value", -1.3F));
         doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatDocValuesField("value", 4.2F));
         doc.Add(NewStringField("value", "4.2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -553,21 +553,21 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestDouble()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 30.1));
         doc.Add(NewStringField("value", "30.1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoubleDocValuesField("value", -1.3));
         doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333333));
         doc.Add(NewStringField("value", "4.2333333333333", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333332));
         doc.Add(NewStringField("value", "4.2333333333332", Field.Store.YES));
         writer.AddDocument(doc);
@@ -591,17 +591,17 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestDoubleSignedZero()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new DoubleDocValuesField("value", +0D));
         doc.Add(NewStringField("value", "+0", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoubleDocValuesField("value", -0D));
         doc.Add(NewStringField("value", "-0", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         IndexReader ir = writer.GetReader();
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(ir);
@@ -620,21 +620,21 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestDoubleReverse()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 30.1));
         doc.Add(NewStringField("value", "30.1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoubleDocValuesField("value", -1.3));
         doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333333));
         doc.Add(NewStringField("value", "4.2333333333333", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333332));
         doc.Add(NewStringField("value", "4.2333333333332", Field.Store.YES));
         writer.AddDocument(doc);
@@ -658,19 +658,19 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestDoubleMissing()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoubleDocValuesField("value", -1.3));
         doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333333));
         doc.Add(NewStringField("value", "4.2333333333333", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333332));
         doc.Add(NewStringField("value", "4.2333333333332", Field.Store.YES));
         writer.AddDocument(doc);
@@ -695,19 +695,19 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestDoubleMissingLast()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoubleDocValuesField("value", -1.3));
         doc.Add(NewStringField("value", "-1.3", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333333));
         doc.Add(NewStringField("value", "4.2333333333333", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 4.2333333333332));
         doc.Add(NewStringField("value", "4.2333333333332", Field.Store.YES));
         writer.AddDocument(doc);
@@ -732,27 +732,27 @@ public class TestSort : LuceneTestCase
     /// </summary>
     public virtual void TestMultiSort()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedDocValuesField("value1", NewBytesRef("foo")));
         doc.Add(new NumericDocValuesField("value2", 0));
         doc.Add(NewStringField("value1", "foo", Field.Store.YES));
         doc.Add(NewStringField("value2", "0", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("value1", NewBytesRef("bar")));
         doc.Add(new NumericDocValuesField("value2", 1));
         doc.Add(NewStringField("value1", "bar", Field.Store.YES));
         doc.Add(NewStringField("value2", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("value1", NewBytesRef("bar")));
         doc.Add(new NumericDocValuesField("value2", 0));
         doc.Add(NewStringField("value1", "bar", Field.Store.YES));
         doc.Add(NewStringField("value2", "0", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("value1", NewBytesRef("foo")));
         doc.Add(new NumericDocValuesField("value2", 1));
         doc.Add(NewStringField("value1", "foo", Field.Store.YES));
@@ -785,9 +785,9 @@ public class TestSort : LuceneTestCase
 
     public virtual void TestRewrite()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir))
-        using (Lucene.Index.DirectoryReader reader = writer.GetReader())
+        using (DirectoryReader reader = writer.GetReader())
         {
             IndexSearcher searcher = NewSearcher(reader);
             LongValuesSource longSource = LongValuesSource.Constant(1L);
@@ -807,9 +807,9 @@ public class TestSort : LuceneTestCase
 
     private void DoTestStringGhost(bool indexed)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new SortedDocValuesField("value", NewBytesRef("foo")));
         if (indexed)
         {
@@ -818,9 +818,9 @@ public class TestSort : LuceneTestCase
 
         doc.Add(new StringField("id", "0", Field.Store.NO));
         writer.AddDocument(doc);
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Flush();
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Flush();
         writer.DeleteDocuments(new Term("id", "0"));
         writer.ForceMerge(1);
@@ -844,9 +844,9 @@ public class TestSort : LuceneTestCase
 
     private void DoTestIntGhost(bool indexed)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("value", 3));
         if (indexed)
         {
@@ -855,9 +855,9 @@ public class TestSort : LuceneTestCase
 
         doc.Add(new StringField("id", "0", Field.Store.NO));
         writer.AddDocument(doc);
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Flush();
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Flush();
         writer.DeleteDocuments(new Term("id", "0"));
         writer.ForceMerge(1);
@@ -881,9 +881,9 @@ public class TestSort : LuceneTestCase
 
     private void DoTestLongGhost(bool indexed)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("value", 3L));
         if (indexed)
         {
@@ -892,9 +892,9 @@ public class TestSort : LuceneTestCase
 
         doc.Add(new StringField("id", "0", Field.Store.NO));
         writer.AddDocument(doc);
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Flush();
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Flush();
         writer.DeleteDocuments(new Term("id", "0"));
         writer.ForceMerge(1);
@@ -918,9 +918,9 @@ public class TestSort : LuceneTestCase
 
     private void DoTestDoubleGhost(bool indexed)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new DoubleDocValuesField("value", 1.25));
         if (indexed)
         {
@@ -929,9 +929,9 @@ public class TestSort : LuceneTestCase
 
         doc.Add(new StringField("id", "0", Field.Store.NO));
         writer.AddDocument(doc);
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Flush();
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Flush();
         writer.DeleteDocuments(new Term("id", "0"));
         writer.ForceMerge(1);
@@ -955,9 +955,9 @@ public class TestSort : LuceneTestCase
 
     private void DoTestFloatGhost(bool indexed)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new FloatDocValuesField("value", 1.25F));
         if (indexed)
         {
@@ -966,9 +966,9 @@ public class TestSort : LuceneTestCase
 
         doc.Add(new StringField("id", "0", Field.Store.NO));
         writer.AddDocument(doc);
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Flush();
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Flush();
         writer.DeleteDocuments(new Term("id", "0"));
         writer.ForceMerge(1);

@@ -49,7 +49,7 @@ public class CompiledAutomaton : Accountable
     /// numbering is consistent with {@link #runAutomaton}. Only valid for {@link
     /// AUTOMATON_TYPE#NORMAL}.
     /// </summary>
-    public readonly Lucene.Util.Automaton.Automaton automaton;
+    public readonly Automaton automaton;
     /// <summary>
     /// Matcher directly run on a NFA, it will determinize the state on need and caches it, note that
     /// this field and {@link #runAutomaton} will not be non-null at the same time
@@ -75,14 +75,14 @@ public class CompiledAutomaton : Accountable
     /// <summary>
     /// Create this, passing simplify=true, so that we try to simplify the automaton.
     /// </summary>
-    public CompiledAutomaton(Lucene.Util.Automaton.Automaton automaton) : this(automaton, false, true)
+    public CompiledAutomaton(Automaton automaton) : this(automaton, false, true)
     {
     }
 
     /// <summary>
     /// Returns sink state, if present, else -1.
     /// </summary>
-    private static int FindSinkState(Lucene.Util.Automaton.Automaton automaton)
+    private static int FindSinkState(Automaton automaton)
     {
         int numStates = automaton.GetNumStates();
         Transition t = new Transition();
@@ -119,7 +119,7 @@ public class CompiledAutomaton : Accountable
     /// automaton is one the cases in {@link CompiledAutomaton.AUTOMATON_TYPE}. Set finite to true if
     /// the automaton is finite, otherwise set to false if infinite or you don't know.
     /// </summary>
-    public CompiledAutomaton(Lucene.Util.Automaton.Automaton automaton, bool finite, bool simplify) : this(automaton, finite, simplify, false)
+    public CompiledAutomaton(Automaton automaton, bool finite, bool simplify) : this(automaton, finite, simplify, false)
     {
     }
 
@@ -128,11 +128,11 @@ public class CompiledAutomaton : Accountable
     /// automaton is one the cases in {@link CompiledAutomaton.AUTOMATON_TYPE}. Set finite to true if
     /// the automaton is finite, otherwise set to false if infinite or you don't know.
     /// </summary>
-    public CompiledAutomaton(Lucene.Util.Automaton.Automaton automaton, bool finite, bool simplify, bool isBinary)
+    public CompiledAutomaton(Automaton automaton, bool finite, bool simplify, bool isBinary)
     {
         if (automaton.GetNumStates() == 0)
         {
-            automaton = new Lucene.Util.Automaton.Automaton();
+            automaton = new Automaton();
             automaton.CreateState();
         }
 
@@ -205,7 +205,7 @@ public class CompiledAutomaton : Accountable
         type = AUTOMATON_TYPE.NORMAL;
         term = null;
         this.finite = finite;
-        Lucene.Util.Automaton.Automaton binary;
+        Automaton binary;
         if (isBinary)
         {
             // Caller already built binary automaton themselves, e.g. PrefixQuery
@@ -341,7 +341,7 @@ public class CompiledAutomaton : Accountable
     /// Return a {@link TermsEnum} intersecting the provided {@link Terms} with the terms accepted by
     /// this automaton.
     /// </summary>
-    public virtual Lucene.Index.TermsEnum GetTermsEnum(Terms terms)
+    public virtual TermsEnum GetTermsEnum(Terms terms)
     {
         switch (type)
         {
@@ -525,7 +525,7 @@ public class CompiledAutomaton : Accountable
     /// <p>Useful for callers that keep their own reference to the same {@link Automaton} and want to
     /// avoid double-counting it in their own {@link Accountable#ramBytesUsed()} calculation.
     /// </summary>
-    public virtual bool SharesAutomaton(Lucene.Util.Automaton.Automaton a)
+    public virtual bool SharesAutomaton(Automaton a)
     {
         return a == automaton || (nfaRunAutomaton != null && nfaRunAutomaton.GetAutomaton() == a);
     }

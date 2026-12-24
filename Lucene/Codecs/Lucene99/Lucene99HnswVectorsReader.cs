@@ -31,7 +31,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         int versionMeta = -1;
         try
         {
-            using (Lucene.Store.ChecksumIndexInput meta = state.directory.OpenChecksumInput(metaFileName))
+            using (ChecksumIndexInput meta = state.directory.OpenChecksumInput(metaFileName))
             {
                 Exception priorE = null;
                 try
@@ -83,7 +83,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         return flatVectorsReader;
     }
 
-    private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileExtension, string codecName, Lucene.Store.IOContext context)
+    private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileExtension, string codecName, IOContext context)
     {
         string fileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, fileExtension);
         IndexInput @in = state.directory.OpenInput(fileName, context);
@@ -92,7 +92,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
             int versionVectorData = CodecUtil.CheckIndexHeader(@in, codecName, Lucene99HnswVectorsFormat.VERSION_START, Lucene99HnswVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             if (versionMeta != versionVectorData)
             {
-                throw new Lucene.Index.CorruptIndexException("Format versions mismatch: meta=" + versionMeta + ", " + codecName + "=" + versionVectorData, @in);
+                throw new CorruptIndexException("Format versions mismatch: meta=" + versionMeta + ", " + codecName + "=" + versionVectorData, @in);
             }
 
             CodecUtil.RetrieveChecksum(@in);
@@ -105,14 +105,14 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         }
     }
 
-    private void ReadFields(Lucene.Store.ChecksumIndexInput meta)
+    private void ReadFields(ChecksumIndexInput meta)
     {
         for (int fieldNumber = meta.ReadInt(); fieldNumber != -1; fieldNumber = meta.ReadInt())
         {
             FieldInfo info = fieldInfos.FieldInfo(fieldNumber);
             if (info == null)
             {
-                throw new Lucene.Index.CorruptIndexException("Invalid field number: " + fieldNumber, meta);
+                throw new CorruptIndexException("Invalid field number: " + fieldNumber, meta);
             }
 
             FieldEntry fieldEntry = ReadField(meta, info);
@@ -135,7 +135,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
     // in VectorSimilarityFunction. The list values and order must be identical
     // to that of {@link o.a.l.c.l.Lucene94FieldInfosFormat#SIMILARITY_FUNCTIONS}.
     public static readonly IList<VectorSimilarityFunction> SIMILARITY_FUNCTIONS = ListUtils.Of(VectorSimilarityFunction.EUCLIDEAN, VectorSimilarityFunction.DOT_PRODUCT, VectorSimilarityFunction.COSINE, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT);
-    public static VectorSimilarityFunction ReadSimilarityFunction(Lucene.Store.DataInput input)
+    public static VectorSimilarityFunction ReadSimilarityFunction(DataInput input)
     {
         int i = input.ReadInt();
         if (i < 0 || i >= SIMILARITY_FUNCTIONS.Count)
@@ -146,13 +146,13 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
         return SIMILARITY_FUNCTIONS[i];
     }
 
-    public static VectorEncoding ReadVectorEncoding(Lucene.Store.DataInput input)
+    public static VectorEncoding ReadVectorEncoding(DataInput input)
     {
         int encodingId = input.ReadInt();
         var values = Enum.GetValues<VectorEncoding>();
         if (encodingId < 0 || encodingId >= values.Length)
         {
-            throw new Lucene.Index.CorruptIndexException("Invalid vector encoding id: " + encodingId, input);
+            throw new CorruptIndexException("Invalid vector encoding id: " + encodingId, input);
         }
 
         return values[encodingId];
@@ -563,7 +563,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
             return entryNode;
         }
 
-        public override Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
+        public override HnswGraph.NodesIterator GetNodesOnLevel(int level)
         {
             if (level == 0)
             {

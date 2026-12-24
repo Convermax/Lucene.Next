@@ -42,12 +42,12 @@ internal sealed class SimpleTextBKDReader : PointValues
             throw new InvalidOperationException("maxPackedValue.length==config.PackedIndexBytesLength()");
     }
 
-    public override Lucene.Index.PointValues.PointTree GetPointTree()
+    public override PointValues.PointTree GetPointTree()
     {
         return new SimpleTextPointTree(this, @in.Clone(), 1, 1, minPackedValue, maxPackedValue);
     }
 
-    private class SimpleTextPointTree : Lucene.Index.PointValues.PointTree
+    private class SimpleTextPointTree : PointValues.PointTree
     {
         internal readonly int[] scratchDocIDs;
         internal readonly byte[] scratchPackedValue;
@@ -87,7 +87,7 @@ internal sealed class SimpleTextBKDReader : PointValues
             return MathUtil.Log(numLeaves, 2) + 2;
         }
 
-        public virtual Lucene.Index.PointValues.PointTree Clone()
+        public virtual PointValues.PointTree Clone()
         {
             SimpleTextPointTree index = new SimpleTextPointTree(this.pclass, @in.Clone(), nodeID, level, minPackedValue, maxPackedValue);
             if (IsLeafNode() == false)
@@ -426,7 +426,7 @@ internal sealed class SimpleTextBKDReader : PointValues
             SimpleTextUtil.ReadLine(@in, scratch);
         }
 
-        object System.ICloneable.Clone()
+        object ICloneable.Clone()
         {
             return Clone();
         }

@@ -53,9 +53,9 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
 
     public virtual void TestBooleanQueries()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = new IndexSearcher(reader);
@@ -159,10 +159,10 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
                 return true;
             }
 
-            private readonly Lucene.Search.Query query;
+            private readonly Query query;
             private readonly float boost;
             private readonly ScoreMode scoreMode;
-            public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, ScoreMode scoreMode) : base(query, boost)
+            public AnonymousConstantScoreWeight(Query query, float boost, ScoreMode scoreMode) : base(query, boost)
             {
                 this.boost = boost;
                 this.scoreMode = scoreMode;

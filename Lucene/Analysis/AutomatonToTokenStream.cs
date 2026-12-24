@@ -18,7 +18,7 @@ public class AutomatonToTokenStream
     /// </summary>
     /// <param name = "automaton">automaton to convert. Must be a finite DAG to avoid infinite loops!</param>
     /// <returns>TokenStream representation of automaton.</returns>
-    public static TokenStream ToTokenStream(Lucene.Util.Automaton.Automaton automaton)
+    public static TokenStream ToTokenStream(Automaton automaton)
     {
         IList<IntArrayList> positionNodes = new List<IntArrayList>();
         Transition[][] transitions = automaton.GetSortedTransitions();

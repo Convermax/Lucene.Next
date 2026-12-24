@@ -63,7 +63,7 @@ public abstract class TermsEnum : BytesRefIterator
     /// term may be before or after the current term. If this returns SeekStatus.END, the enum is
     /// unpositioned.
     /// </summary>
-    public abstract Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text);
+    public abstract TermsEnum.SeekStatus SeekCeil(BytesRef text);
     /// <summary>
     /// Seeks to the specified term by ordinal (position) as previously returned by {@link #ord}. The
     /// target ord may be before or after the current ord, and must be within bounds.
@@ -177,8 +177,8 @@ public abstract class TermsEnum : BytesRefIterator
     /// </summary>
      // Avoid refactoring that results in a dependency on a subclass, like
     // BaseTermsEnum. See: https://github.com/apache/lucene/issues/15317
-    public static readonly Lucene.Index.TermsEnum EMPTY = new AnonymousLuceneIndexTermsEnum();
-    private sealed class AnonymousLuceneIndexTermsEnum : Lucene.Index.TermsEnum
+    public static readonly TermsEnum EMPTY = new AnonymousLuceneIndexTermsEnum();
+    private sealed class AnonymousLuceneIndexTermsEnum : TermsEnum
     {
         private AttributeSource atts;
         public override AttributeSource Attributes()
@@ -201,7 +201,7 @@ public abstract class TermsEnum : BytesRefIterator
             return IOBooleanSupplier.ToSupplier(() => SeekExact(text));
         }
 
-        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+        public override TermsEnum.SeekStatus SeekCeil(BytesRef term)
         {
             return SeekStatus.END;
         }
@@ -256,5 +256,5 @@ public abstract class TermsEnum : BytesRefIterator
         }
     }
 
-    public abstract Lucene.Util.BytesRef Next();
+    public abstract BytesRef Next();
 }

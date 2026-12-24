@@ -116,7 +116,7 @@ public class AssertingPostingsFormat : PostingsFormat
 
                 if (Asserts.Enabled && !(terms != null))
                     throw new InvalidOperationException("terms!=null");
-                Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+                TermsEnum termsEnum = terms.GetEnumerator();
                 BytesRefBuilder lastTerm = null;
                 PostingsEnum postingsEnum = null;
                 bool hasFreqs = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
@@ -225,7 +225,7 @@ public class AssertingPostingsFormat : PostingsFormat
         public override void Merge(MergeState mergeState, NormsProducer norms)
         {
             // postings is per-field, so we need to take a copy so the PerFieldMergeState is maintained
-            FieldsProducer[] assertingProducers = (Lucene.Codecs.FieldsProducer[])mergeState.fieldsProducers.Clone();
+            FieldsProducer[] assertingProducers = (FieldsProducer[])mergeState.fieldsProducers.Clone();
             for (int i = 0; i < assertingProducers.Length; i++)
             {
                 if (assertingProducers[i] != null && assertingProducers[i] is AssertingFieldsProducer == false)

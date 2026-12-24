@@ -29,19 +29,19 @@ public class TestLatLonShape : LuceneTestCase
         return DecodeLongitude(EncodeLongitude(rawLon));
     }
 
-    private void AddPolygonsToDoc(string field, Lucene.Documents.Document doc, Polygon polygon)
+    private void AddPolygonsToDoc(string field, Document doc, Polygon polygon)
     {
-        Lucene.Documents.Field[] fields = LatLonShape.CreateIndexableFields(field, polygon, Random().NextBoolean());
-        foreach (Lucene.Documents.Field f in fields)
+        Field[] fields = LatLonShape.CreateIndexableFields(field, polygon, Random().NextBoolean());
+        foreach (Field f in fields)
         {
             doc.Add(f);
         }
     }
 
-    private void AddLineToDoc(string field, Lucene.Documents.Document doc, Line line)
+    private void AddLineToDoc(string field, Document doc, Line line)
     {
-        Lucene.Documents.Field[] fields = LatLonShape.CreateIndexableFields(field, line);
-        foreach (Lucene.Documents.Field f in fields)
+        Field[] fields = LatLonShape.CreateIndexableFields(field, line);
+        foreach (Field f in fields)
         {
             doc.Add(f);
         }
@@ -57,13 +57,13 @@ public class TestLatLonShape : LuceneTestCase
     {
         int numVertices;
         int numPolys = RandomNumbers.RandomIntBetween(Random(), 10, 20);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Polygon polygon;
-        Lucene.Documents.Document document;
+        Document document;
         for (int i = 0; i < numPolys; i++)
         {
-            document = new Lucene.Documents.Document();
+            document = new Document();
             numVertices = TestUtil.NextInt(Random(), 100000, 200000);
             polygon = GeoTestUtil.CreateRegularPolygon(0, 0, AtLeast(1000000), numVertices);
             AddPolygonsToDoc(FIELDNAME, document, polygon);
@@ -85,15 +85,15 @@ public class TestLatLonShape : LuceneTestCase
     public virtual void TestBasicIntersects()
     {
         int numVertices = TestUtil.NextInt(Random(), 50, 100);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a random polygon document
         Polygon p = GeoTestUtil.CreateRegularPolygon(0, 90, AtLeast(1000000), numVertices);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPolygonsToDoc(FIELDNAME, document, p);
         writer.AddDocument(document);
         // add a line document
-        document = new Lucene.Documents.Document();
+        document = new Document();
         // add a line string
         double[] lats = new double[p.NumPoints() - 1];
         double[] lons = new double[p.NumPoints() - 1];
@@ -127,7 +127,7 @@ public class TestLatLonShape : LuceneTestCase
 
     public virtual void TestBasicContains()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a random polygon document
         double[] polyLats = new double[]
@@ -147,11 +147,11 @@ public class TestLatLonShape : LuceneTestCase
             -10
         };
         Polygon p = new Polygon(polyLats, polyLons);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPolygonsToDoc(FIELDNAME, document, p);
         writer.AddDocument(document);
         // add a line document
-        document = new Lucene.Documents.Document();
+        document = new Document();
         // add a line string
         double[] lats = new double[p.NumPoints() - 1];
         double[] lons = new double[p.NumPoints() - 1];
@@ -203,12 +203,12 @@ public class TestLatLonShape : LuceneTestCase
     public virtual void TestPolygonWithHole()
     {
         int numVertices = TestUtil.NextInt(Random(), 50, 100);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a random polygon with a hole
         Polygon inner = new Polygon(new double[] { -1D, -1D, 1D, 1D, -1D }, new double[] { -91D, -89D, -89D, -91.0, -91.0 });
         Polygon outer = GeoTestUtil.CreateRegularPolygon(0, -90, AtLeast(1000000), numVertices);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPolygonsToDoc(FIELDNAME, document, new Polygon(outer.GetPolyLats(), outer.GetPolyLons(), inner));
         writer.AddDocument(document);
         /// <summary>
@@ -229,7 +229,7 @@ public class TestLatLonShape : LuceneTestCase
     public virtual void TestLargeVertexPolygon()
     {
         int numVertices = TEST_NIGHTLY ? TestUtil.NextInt(Random(), 200000, 500000) : TestUtil.NextInt(Random(), 20000, 50000);
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         int mbd = iwc.GetMaxBufferedDocs();
         if (mbd != -1 && mbd < numVertices / 100)
@@ -237,17 +237,17 @@ public class TestLatLonShape : LuceneTestCase
             iwc.SetMaxBufferedDocs(numVertices / 100);
         }
 
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir(GetType().GetSimpleName()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
+        Directory dir = NewFSDirectory(CreateTempDir(GetType().GetSimpleName()));
+        IndexWriter writer = new IndexWriter(dir, iwc);
         // add a random polygon without a hole
         Polygon p = GeoTestUtil.CreateRegularPolygon(0, 90, AtLeast(1000000), numVertices);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPolygonsToDoc(FIELDNAME, document, p);
         writer.AddDocument(document);
         // add a random polygon with a hole
         Polygon inner = new Polygon(new double[] { -1D, -1D, 1D, 1D, -1D }, new double[] { -91D, -89D, -89D, -91.0, -91.0 });
         Polygon outer = GeoTestUtil.CreateRegularPolygon(0, -90, AtLeast(1000000), numVertices);
-        document = new Lucene.Documents.Document();
+        document = new Document();
         AddPolygonsToDoc(FIELDNAME, document, new Polygon(outer.GetPolyLats(), outer.GetPolyLons(), inner));
         writer.AddDocument(document);
         /// <summary>
@@ -270,9 +270,9 @@ public class TestLatLonShape : LuceneTestCase
 
     public virtual void TestWithinDateLine()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         Polygon indexPoly1 = new Polygon(new double[] { -7.5D, 15D, 15D, 0D, -7.5D }, new double[] { -180D, -180D, -176D, -176D, -180D });
         Polygon indexPoly2 = new Polygon(new double[] { 15D, -7.5D, -15D, -10D, 15D, 15D }, new double[] { 180D, 180D, 176D, 174D, 176D, 180D });
         AddPolygonsToDoc("test", doc, indexPoly1);
@@ -311,9 +311,9 @@ public class TestLatLonShape : LuceneTestCase
 
     public virtual void TestContainsDateLine()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         Polygon indexPoly1 = new Polygon(new double[] { -2D, -2D, 2D, 2D, -2D }, new double[] { 178D, 180D, 180D, 178D, 178D });
         Polygon indexPoly2 = new Polygon(new double[] { -2D, -2D, 2D, 2D, -2D }, new double[] { -180D, -178D, -178D, -180D, -180D });
         AddPolygonsToDoc("test", doc, indexPoly1);
@@ -349,10 +349,10 @@ public class TestLatLonShape : LuceneTestCase
 
     public virtual void TestLUCENE8454()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         Polygon poly = new Polygon(new double[] { -1.490648725633769E-132D, 90D, 90D, -1.490648725633769E-132D }, new double[] { 0D, 0D, 180D, 0D });
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPolygonsToDoc(FIELDNAME, document, poly);
         writer.AddDocument(document);
         /// <summary>
@@ -369,15 +369,15 @@ public class TestLatLonShape : LuceneTestCase
 
     public virtual void TestPointIndexAndQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         Point p = GeoTestUtil.NextPoint();
         double qLat = GeoEncodingUtils.DecodeLatitude(GeoEncodingUtils.EncodeLatitude(p.GetLat()));
         double qLon = GeoEncodingUtils.DecodeLongitude(GeoEncodingUtils.EncodeLongitude(p.GetLon()));
         p = new Point(qLat, qLon);
-        Lucene.Documents.Field[] fields = LatLonShape.CreateIndexableFields(FIELDNAME, p.GetLat(), p.GetLon());
-        foreach (Lucene.Documents.Field f in fields)
+        Field[] fields = LatLonShape.CreateIndexableFields(FIELDNAME, p.GetLat(), p.GetLon());
+        foreach (Field f in fields)
         {
             document.Add(f);
         }
@@ -397,9 +397,9 @@ public class TestLatLonShape : LuceneTestCase
 
     public virtual void TestLUCENE8669()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         Polygon indexPoly1 = new Polygon(new double[] { -7.5D, 15D, 15D, 0D, -7.5D }, new double[] { -180D, -180D, -176D, -176D, -180D });
         Polygon indexPoly2 = new Polygon(new double[] { 15D, -7.5D, -15D, -10D, 15D, 15D }, new double[] { 180D, 180D, 176D, 174D, 176D, 180D });
         AddPolygonsToDoc(FIELDNAME, doc, indexPoly1);
@@ -489,7 +489,7 @@ public class TestLatLonShape : LuceneTestCase
 
     public virtual void TestLUCENE8736()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         // test polygons:
         Polygon indexPoly1 = new Polygon(new double[] { 4D, 4D, 3D, 3D, 4D }, new double[] { 3D, 4D, 4D, 3D, 3D });
@@ -497,14 +497,14 @@ public class TestLatLonShape : LuceneTestCase
         Polygon indexPoly3 = new Polygon(new double[] { 1D, 1D, 0D, 0D, 1D }, new double[] { 3D, 4D, 4D, 3D, 3D });
         Polygon indexPoly4 = new Polygon(new double[] { 2D, 2D, 1D, 1D, 2D }, new double[] { 0D, 1D, 1D, 0D, 0D });
         // index polygons:
-        Lucene.Documents.Document doc;
-        AddPolygonsToDoc(FIELDNAME, doc = new Lucene.Documents.Document(), indexPoly1);
+        Document doc;
+        AddPolygonsToDoc(FIELDNAME, doc = new Document(), indexPoly1);
         w.AddDocument(doc);
-        AddPolygonsToDoc(FIELDNAME, doc = new Lucene.Documents.Document(), indexPoly2);
+        AddPolygonsToDoc(FIELDNAME, doc = new Document(), indexPoly2);
         w.AddDocument(doc);
-        AddPolygonsToDoc(FIELDNAME, doc = new Lucene.Documents.Document(), indexPoly3);
+        AddPolygonsToDoc(FIELDNAME, doc = new Document(), indexPoly3);
         w.AddDocument(doc);
-        AddPolygonsToDoc(FIELDNAME, doc = new Lucene.Documents.Document(), indexPoly4);
+        AddPolygonsToDoc(FIELDNAME, doc = new Document(), indexPoly4);
         w.AddDocument(doc);
         w.ForceMerge(1);
         /// <summary>
@@ -548,7 +548,7 @@ public class TestLatLonShape : LuceneTestCase
 
     public virtual void TestLUCENE9055()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         // test polygons:
         // [5, 5], [10, 6], [10, 10], [5, 10], [5, 5] ]
@@ -556,10 +556,10 @@ public class TestLatLonShape : LuceneTestCase
         // [ [6, 6], [9, 6], [9, 9], [6, 9], [6, 6] ]
         Polygon indexPoly2 = new Polygon(new double[] { 6D, 6D, 9D, 9D, 6D }, new double[] { 6D, 9D, 9D, 6D, 6D });
         // index polygons:
-        Lucene.Documents.Document doc;
-        AddPolygonsToDoc(FIELDNAME, doc = new Lucene.Documents.Document(), indexPoly1);
+        Document doc;
+        AddPolygonsToDoc(FIELDNAME, doc = new Document(), indexPoly1);
         w.AddDocument(doc);
-        AddPolygonsToDoc(FIELDNAME, doc = new Lucene.Documents.Document(), indexPoly2);
+        AddPolygonsToDoc(FIELDNAME, doc = new Document(), indexPoly2);
         w.AddDocument(doc);
         w.ForceMerge(1);
         /// <summary>
@@ -577,9 +577,9 @@ public class TestLatLonShape : LuceneTestCase
 
     public virtual void TestIndexAndQuerySamePolygon()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         Polygon polygon;
         while (true)
         {
@@ -624,12 +624,12 @@ public class TestLatLonShape : LuceneTestCase
 
     public virtual void TestPointIndexAndDistanceQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         Point p = GeoTestUtil.NextPoint();
-        Lucene.Documents.Field[] fields = LatLonShape.CreateIndexableFields(FIELDNAME, p.GetLat(), p.GetLon());
-        foreach (Lucene.Documents.Field f in fields)
+        Field[] fields = LatLonShape.CreateIndexableFields(FIELDNAME, p.GetLat(), p.GetLon());
+        foreach (Field f in fields)
         {
             document.Add(f);
         }
@@ -687,9 +687,9 @@ public class TestLatLonShape : LuceneTestCase
             49.931598911327825
         };
         Polygon polygon = new Polygon(lats, lons);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPolygonsToDoc(FIELDNAME, document, polygon);
         writer.AddDocument(document);
         /// <summary>
@@ -724,9 +724,9 @@ public class TestLatLonShape : LuceneTestCase
             -30
         };
         Polygon polygon = new Polygon(lats, lons);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPolygonsToDoc(FIELDNAME, document, polygon);
         writer.AddDocument(document);
         /// <summary>
@@ -790,9 +790,9 @@ public class TestLatLonShape : LuceneTestCase
         Polygon polygon = new Polygon(lats, lons);
         Line line = new Line(new double[] { 0.0, 0.001 }, new double[] { 0.0, 0.0 });
         // Index the polygon
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPolygonsToDoc(FIELDNAME, document, polygon);
         writer.AddDocument(document);
         // search
@@ -807,23 +807,23 @@ public class TestLatLonShape : LuceneTestCase
         IOUtils.Dispose(r, dir);
     }
 
-    private void DoTestContainsGeometryCollectionIntersects(Lucene.Documents.Field[] containsFields, Lucene.Documents.Field[] intersectsField)
+    private void DoTestContainsGeometryCollectionIntersects(Field[] containsFields, Field[] intersectsField)
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numDocs = Random().NextInt(1000);
         // index the same multi geometry many times
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            foreach (Lucene.Documents.Field f in containsFields)
+            Document doc = new Document();
+            foreach (Field f in containsFields)
             {
                 doc.Add(f);
             }
 
             for (int j = 0; j < 10; j++)
             {
-                foreach (Lucene.Documents.Field f in intersectsField)
+                foreach (Field f in intersectsField)
                 {
                     doc.Add(f);
                 }

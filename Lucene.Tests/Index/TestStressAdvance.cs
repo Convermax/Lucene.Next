@@ -18,13 +18,13 @@ public class TestStressAdvance : LuceneTestCase
                 JavaSystem.@out.Println("\nTEST: iter=" + iter);
             }
 
-            Lucene.Store.Directory dir = NewDirectory();
+            Directory dir = NewDirectory();
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
             HashSet<int> aDocs = new HashSet<int>();
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            Lucene.Documents.Field f = NewStringField("field", "", Field.Store.NO);
+            Document doc = new Document();
+            Field f = NewStringField("field", "", Field.Store.NO);
             doc.Add(f);
-            Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.YES);
+            Field idField = NewStringField("id", "", Field.Store.YES);
             doc.Add(idField);
             int num = AtLeast(4097);
             if (VERBOSE)
@@ -55,7 +55,7 @@ public class TestStressAdvance : LuceneTestCase
             w.ForceMerge(1);
             IList<int> aDocIDs = new List<int>();
             IList<int> bDocIDs = new List<int>();
-            Lucene.Index.DirectoryReader r = w.GetReader();
+            DirectoryReader r = w.GetReader();
             StoredFields storedFields = r.StoredFields();
             int[] idToDocID = new int[r.MaxDoc()];
             for (int docID = 0; docID < idToDocID.Length; docID++)
@@ -71,7 +71,7 @@ public class TestStressAdvance : LuceneTestCase
                 }
             }
 
-            Lucene.Index.TermsEnum te = GetOnlyLeafReader(r).Terms("field").GetEnumerator();
+            TermsEnum te = GetOnlyLeafReader(r).Terms("field").GetEnumerator();
             PostingsEnum de = null;
             for (int iter2 = 0; iter2 < 10; iter2++)
             {

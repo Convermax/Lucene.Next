@@ -1,3 +1,4 @@
+using Lucene.Index;
 using Lucene.Tests.Geo;
 using Lucene.Tests.Util;
 using static Lucene.Index.PointValues;
@@ -73,7 +74,7 @@ public class TestLine2D : LuceneTestCase
             double tMaxX = StrictMath.Max(StrictMath.Max(ax, bx), cx);
             double tMinY = StrictMath.Min(StrictMath.Min(ay, by), cy);
             double tMaxY = StrictMath.Max(StrictMath.Max(ay, by), cy);
-            Lucene.Index.PointValues.Relation r = line2D.Relate(tMinX, tMaxX, tMinY, tMaxY);
+            PointValues.Relation r = line2D.Relate(tMinX, tMaxX, tMinY, tMaxY);
             if (r == Relation.CELL_OUTSIDE_QUERY)
             {
                 AssertFalse(line2D.IntersectsTriangle(ax, ay, bx, by, cx, cy));

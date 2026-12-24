@@ -14,12 +14,12 @@ public class TestMultiLevelSkipList : LuceneTestCase
     internal class CountingDirectory : MockDirectoryWrapper
     {
         private readonly TestMultiLevelSkipList pclass;
-        public CountingDirectory(TestMultiLevelSkipList pclass, Lucene.Store.Directory @delegate) : base(Random(), @delegate)
+        public CountingDirectory(TestMultiLevelSkipList pclass, Directory @delegate) : base(Random(), @delegate)
         {
             this.pclass = pclass;
         }
 
-        public override IndexInput OpenInput(string fileName, Lucene.Store.IOContext context)
+        public override IndexInput OpenInput(string fileName, IOContext context)
         {
             IndexInput @in = base.OpenInput(fileName, context);
             if (fileName.EndsWith(".frq"))
@@ -35,12 +35,12 @@ public class TestMultiLevelSkipList : LuceneTestCase
 
     public virtual void TestSimpleSkip()
     {
-        Lucene.Store.Directory dir = new CountingDirectory(this, new ByteBuffersDirectory());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new PayloadAnalyzer()).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())).SetMergePolicy(NewLogMergePolicy()));
+        Directory dir = new CountingDirectory(this, new ByteBuffersDirectory());
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new PayloadAnalyzer()).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())).SetMergePolicy(NewLogMergePolicy()));
         Term term = new Term("test", "a");
         for (int i = 0; i < 5000; i++)
         {
-            Lucene.Documents.Document d1 = new Lucene.Documents.Document();
+            Document d1 = new Document();
             d1.Add(NewTextField(term.Field(), term.Text(), Field.Store.NO));
             writer.AddDocument(d1);
         }

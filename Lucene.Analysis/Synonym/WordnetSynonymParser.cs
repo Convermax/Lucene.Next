@@ -10,7 +10,7 @@ public class WordnetSynonymParser : SynonymMap.Parser
         this.expand = expand;
     }
 
-    public override void Parse(System.IO.TextReader @in)
+    public override void Parse(TextReader @in)
     {
         LineNumberReader br = new LineNumberReader(@in);
         try

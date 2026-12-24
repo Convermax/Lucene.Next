@@ -8,7 +8,7 @@ public class HandleLimitFS : HandleTrackingFS
     /// An annotation
     /// </summary>
     [AttributeUsage(AttributeTargets.Class)]
-    public class MaxOpenHandlesAttribute : System.Attribute
+    public class MaxOpenHandlesAttribute : Attribute
     {
         // TODO: can we make the default even lower?
         public const int MAX_OPEN_FILES = 2048;
@@ -30,7 +30,7 @@ public class HandleLimitFS : HandleTrackingFS
         this.limit = limit;
     }
 
-    protected override void OnOpen(System.IO.FileSystemInfo path, object stream)
+    protected override void OnOpen(FileSystemInfo path, object stream)
     {
         if (count.IncrementAndGet() > limit)
         {
@@ -39,7 +39,7 @@ public class HandleLimitFS : HandleTrackingFS
         }
     }
 
-    protected override void OnClose(System.IO.FileSystemInfo path, object stream)
+    protected override void OnClose(FileSystemInfo path, object stream)
     {
         count.DecrementAndGet();
     }

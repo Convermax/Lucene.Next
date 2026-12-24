@@ -39,12 +39,12 @@ internal sealed class XYPointInGeometryQuery : Query
         }
     }
 
-    private Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result, Component2D tree)
+    private PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result, Component2D tree)
     {
         return new AnonymousLuceneIndexPointValuesIntersectVisitor(result, tree);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
         public override void Grow(int count)
@@ -87,7 +87,7 @@ internal sealed class XYPointInGeometryQuery : Query
             }
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             double cellMinX = XYEncodingUtils.Decode(minPackedValue, 0);
             double cellMinY = XYEncodingUtils.Decode(minPackedValue, sizeof(int));
@@ -115,7 +115,7 @@ internal sealed class XYPointInGeometryQuery : Query
     {
         internal long cost = -1;
         internal readonly DocIdSetBuilder result;
-        internal readonly Lucene.Index.PointValues.IntersectVisitor visitor;
+        internal readonly PointValues.IntersectVisitor visitor;
         public override Scorer Get(long leadCost)
         {
             values.Intersect(visitor);
@@ -181,13 +181,13 @@ internal sealed class XYPointInGeometryQuery : Query
             return true;
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly float boost;
         private readonly XYPointInGeometryQuery pclass;
         private readonly ScoreMode scoreMode;
         private readonly Component2D tree;
 
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, XYPointInGeometryQuery pclass, ScoreMode scoreMode, Component2D tree) : base(query, boost)
+        public AnonymousConstantScoreWeight(Query query, float boost, XYPointInGeometryQuery pclass, ScoreMode scoreMode, Component2D tree) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

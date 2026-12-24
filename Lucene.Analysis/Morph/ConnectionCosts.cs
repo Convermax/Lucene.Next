@@ -9,11 +9,11 @@ public abstract class ConnectionCosts
     public static readonly string FILENAME_SUFFIX = ".dat";
     private readonly ByteBuffer buffer;
     private readonly int forwardSize;
-    protected ConnectionCosts(IOSupplier<System.IO.Stream> connectionCostResource, string connectionCostsCodecHeader, int dictCodecVersion)
+    protected ConnectionCosts(IOSupplier<Stream> connectionCostResource, string connectionCostsCodecHeader, int dictCodecVersion)
     {
-        using (System.IO.Stream @is = new System.IO.BufferedStream(connectionCostResource()))
+        using (Stream @is = new BufferedStream(connectionCostResource()))
         {
-            Lucene.Store.DataInput @in = new InputStreamDataInput(@is);
+            DataInput @in = new InputStreamDataInput(@is);
             CodecUtil.CheckHeader(@in, connectionCostsCodecHeader, dictCodecVersion, dictCodecVersion);
             forwardSize = @in.ReadVInt();
             int backwardSize = @in.ReadVInt();

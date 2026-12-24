@@ -2,14 +2,14 @@ using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Analysis;
 
-public class MockReaderWrapper : System.IO.TextReader, IDisposable
+public class MockReaderWrapper : TextReader, IDisposable
 {
-    private readonly System.IO.TextReader @in;
+    private readonly TextReader @in;
     private readonly Random random;
     private int excAtChar = -1;
     private int readSoFar;
     private bool throwExcNext;
-    public MockReaderWrapper(Random random, System.IO.TextReader @in)
+    public MockReaderWrapper(Random random, TextReader @in)
     {
         this.@in = @in;
         this.random = random;

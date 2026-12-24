@@ -31,7 +31,7 @@ public class Lucene90PointsReader : PointsReader
             CodecUtil.CheckIndexHeader(dataIn, Lucene90PointsFormat.DATA_CODEC_NAME, Lucene90PointsFormat.VERSION_START, Lucene90PointsFormat.VERSION_CURRENT, readState.segmentInfo.GetId(), readState.segmentSuffix);
             CodecUtil.RetrieveChecksum(dataIn);
             long indexLength = -1, dataLength = -1;
-            using (Lucene.Store.ChecksumIndexInput metaIn = readState.directory.OpenChecksumInput(metaFileName))
+            using (ChecksumIndexInput metaIn = readState.directory.OpenChecksumInput(metaFileName))
             {
                 Exception priorE = null;
                 try
@@ -46,7 +46,7 @@ public class Lucene90PointsReader : PointsReader
                         }
                         else if (fieldNumber < 0)
                         {
-                            throw new Lucene.Index.CorruptIndexException("Illegal field number: " + fieldNumber, metaIn);
+                            throw new CorruptIndexException("Illegal field number: " + fieldNumber, metaIn);
                         }
 
                         PointValues reader = new BKDReader(metaIn, indexIn, dataIn);

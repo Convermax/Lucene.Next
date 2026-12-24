@@ -39,7 +39,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     {
     }
 
-    public BufferedIndexInput(string resourceDesc, Lucene.Store.IOContext context) : this(resourceDesc, BufferSize(context))
+    public BufferedIndexInput(string resourceDesc, IOContext context) : this(resourceDesc, BufferSize(context))
     {
     }
 
@@ -101,7 +101,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
                 {
                     // Throw an exception when refill() could not read len bytes:
                     buffer.Get(b, offset, buffer.Remaining);
-                    throw new System.IO.EndOfStreamException("read past EOF: " + this);
+                    throw new EndOfStreamException("read past EOF: " + this);
                 }
                 else
                 {
@@ -119,7 +119,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
                 // had in the buffer.
                 long after = bufferStart + buffer.Position + len;
                 if (after > Length())
-                    throw new System.IO.EndOfStreamException("read past EOF: " + this);
+                    throw new EndOfStreamException("read past EOF: " + this);
                 ReadInternal(ByteBuffer.Wrap(b, offset, len));
                 bufferStart = after;
                 // trigger refill() on read
@@ -330,7 +330,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
             end = Length();
         int newLength = (int)((end - start));
         if (newLength <= 0)
-            throw new System.IO.EndOfStreamException("read past EOF: " + this);
+            throw new EndOfStreamException("read past EOF: " + this);
         if (buffer == EMPTY_BYTEBUFFER)
         {
             buffer = ByteBuffer.Allocate(bufferSize).Order(ByteOrder.LittleEndian); // allocate buffer lazily
@@ -397,7 +397,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     /// <summary>
     /// Returns default buffer sizes for the given {@link IOContext}
     /// </summary>
-    public static int BufferSize(Lucene.Store.IOContext context)
+    public static int BufferSize(IOContext context)
     {
         switch (context.DoContext())
         {
@@ -455,7 +455,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
             long start = GetFilePointer();
             if (start + b.Remaining > length)
             {
-                throw new System.IO.EndOfStreamException("read past EOF: " + this);
+                throw new EndOfStreamException("read past EOF: " + this);
             }
 
             @base.Seek(fileOffset + start);

@@ -1,6 +1,8 @@
+using Lucene.Store;
+
 namespace Lucene.Index;
 
-public class IndexFormatTooNewException : System.IO.IOException
+public class IndexFormatTooNewException : IOException
 {
     private readonly string resourceDescription;
     private readonly int version;
@@ -30,7 +32,7 @@ public class IndexFormatTooNewException : System.IO.IOException
     /// <param name = "minVersion">the minimum version accepted</param>
     /// <param name = "maxVersion">the maximum version accepted</param>
     /// <remarks>@lucene.internal</remarks>
-    public IndexFormatTooNewException(Lucene.Store.DataInput @in, int version, int minVersion, int maxVersion) : this(Objects.ToString(@in), version, minVersion, maxVersion)
+    public IndexFormatTooNewException(DataInput @in, int version, int minVersion, int maxVersion) : this(Objects.ToString(@in), version, minVersion, maxVersion)
     {
     }
 

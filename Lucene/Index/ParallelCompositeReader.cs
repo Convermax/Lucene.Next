@@ -151,7 +151,7 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
     {
         lock (this)
         {
-            System.IO.IOException ioe = null;
+            IOException ioe = null;
             foreach (IndexReader reader in completeReaderSet)
             {
                 try
@@ -165,7 +165,7 @@ public class ParallelCompositeReader : BaseCompositeReader<LeafReader>
                         reader.DecRef();
                     }
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     if (ioe == null)
                         ioe = e;

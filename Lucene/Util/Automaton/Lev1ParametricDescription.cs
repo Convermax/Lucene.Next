@@ -1,6 +1,6 @@
 namespace Lucene.Util.Automaton;
 
-internal class Lev1ParametricDescription : Lucene.Util.Automaton.LevenshteinAutomata.ParametricDescription
+internal class Lev1ParametricDescription : LevenshteinAutomata.ParametricDescription
 {
     internal override int Transition(int absState, int position, int vector)
     {

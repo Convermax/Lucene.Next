@@ -281,7 +281,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         return this;
     }
 
-    public IAppendable Append(System.Text.StringBuilder? value, int start, int end)
+    public IAppendable Append(StringBuilder? value, int start, int end)
     {
         if (value == null)
             return Append(CharBuffer.Wrap("null"), start, end);
@@ -323,7 +323,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
         return Append(value);
     }
 
-    IAppendable IAppendable.Append(System.Text.StringBuilder? value)
+    IAppendable IAppendable.Append(StringBuilder? value)
     {
         return Append(value);
     }

@@ -21,7 +21,7 @@ public class TestOffHeapScalarQuantizedVectorValues : LuceneTestCase
 
     public virtual void TestQuantizedValuesKeepCachedCorrectiveTerms()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (IndexInput data = WriteRecords(dir))
         {
             // the quantizer and the scorer are not used by the methods under test
@@ -34,7 +34,7 @@ public class TestOffHeapScalarQuantizedVectorValues : LuceneTestCase
 
     public virtual void TestFloatValuesKeepCachedCorrectiveTerms()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (IndexInput data = WriteRecords(dir))
         {
             OffHeapScalarQuantizedFloatVectorValues values = OffHeapScalarQuantizedFloatVectorValues.Load(DenseConfiguration(dir), DIMS, NUM_VECTORS, ENCODING, SIMILARITY, null, new float[DIMS], 0, data.Length(), data);
@@ -46,7 +46,7 @@ public class TestOffHeapScalarQuantizedVectorValues : LuceneTestCase
 
     public virtual void TestFloat16ValuesKeepCachedCorrectiveTerms()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (IndexInput data = WriteRecords(dir))
         {
             OffHeapScalarQuantizedFloat16VectorValues values = OffHeapScalarQuantizedFloat16VectorValues.Load(DenseConfiguration(dir), DIMS, NUM_VECTORS, ENCODING, SIMILARITY, null, new float[DIMS], 0, data.Length(), data);
@@ -67,9 +67,9 @@ public class TestOffHeapScalarQuantizedVectorValues : LuceneTestCase
     /// <summary>
     /// Writes one record per ordinal: the packed vector, then its corrective terms.
     /// </summary>
-    private static IndexInput WriteRecords(Lucene.Store.Directory dir)
+    private static IndexInput WriteRecords(Directory dir)
     {
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput("vectors", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("vectors", IOContext.DEFAULT))
         {
             for (int ord = 0; ord < NUM_VECTORS; ord++)
             {
@@ -92,9 +92,9 @@ public class TestOffHeapScalarQuantizedVectorValues : LuceneTestCase
     /// <summary>
     /// A configuration for a field where every document has a vector.
     /// </summary>
-    private static OrdToDocDISIReaderConfiguration DenseConfiguration(Lucene.Store.Directory dir)
+    private static OrdToDocDISIReaderConfiguration DenseConfiguration(Directory dir)
     {
-        using (Lucene.Store.IndexOutput meta = dir.CreateOutput("meta", IOContext.DEFAULT))
+        using (IndexOutput meta = dir.CreateOutput("meta", IOContext.DEFAULT))
         {
             OrdToDocDISIReaderConfiguration.WriteStoredMeta(16, meta, null, NUM_VECTORS, NUM_VECTORS, null);
         }

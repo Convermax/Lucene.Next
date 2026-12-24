@@ -15,7 +15,7 @@ namespace Lucene.Tests.Index;
 
 public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCase
 {
-    protected override void AddRandomFields(Lucene.Documents.Document d)
+    protected override void AddRandomFields(Document d)
     {
         int numValues = Random().NextInt(3);
         for (int i = 0; i < numValues; ++i)
@@ -26,7 +26,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
     public virtual void TestRandomStoredFields()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Random rand = NonAssertingRandom(Random());
         RandomIndexWriter w = new RandomIndexWriter(rand, dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(TestUtil.NextInt(rand, 5, 20)));
         // w.w.setNoCFSRatio(0.0);
@@ -35,13 +35,13 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         IList<int> fieldIDs = new List<int>();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetTokenized(false);
-        Lucene.Documents.Field idField = NewField("id", "", customType);
+        Field idField = NewField("id", "", customType);
         for (int i = 0; i < fieldCount; i++)
         {
             fieldIDs.Add(i);
         }
 
-        Dictionary<string, Lucene.Documents.Document> docs = new Dictionary<string, Lucene.Documents.Document>();
+        Dictionary<string, Document> docs = new Dictionary<string, Document>();
         if (VERBOSE)
         {
             JavaSystem.@out.Println("TEST: build index docCount=" + docCount);
@@ -51,7 +51,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         customType2.SetStored(true);
         for (int i = 0; i < docCount; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(idField);
             string id = "" + i;
             idField.SetStringValue(id);
@@ -100,7 +100,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             string[] idsList = docs.KeySet().ToArray();
             for (int x = 0; x < 2; x++)
             {
-                Lucene.Index.DirectoryReader r = MaybeWrapWithMergingReader(w.GetReader());
+                DirectoryReader r = MaybeWrapWithMergingReader(w.GetReader());
                 IndexSearcher s = NewSearcher(r);
                 StoredFields storedFields = r.StoredFields();
                 if (VERBOSE)
@@ -119,8 +119,8 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
                     TopDocs hits = s.Search(new TermQuery(new Term("id", testID)), 1);
                     AssertEquals(1, hits.totalHits.value);
-                    Lucene.Documents.Document doc = storedFields.Document(hits.scoreDocs[0].doc);
-                    Lucene.Documents.Document docExp = docs[testID];
+                    Document doc = storedFields.Document(hits.scoreDocs[0].doc);
+                    Document docExp = docs[testID];
                     for (int i = 0; i < fieldCount; i++)
                     {
                         AssertEquals("doc " + testID + ", field f" + fieldCount + " is wrong", docExp["f" + i], doc["f" + i]);
@@ -139,9 +139,9 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     // LUCENE-1727: make sure doc fields are stored in order
     public virtual void TestStoredFieldsOrder()
     {
-        Lucene.Store.Directory d = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory d = NewDirectory();
+        IndexWriter w = new IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         FieldType customType = new FieldType();
         customType.SetStored(true);
         doc.Add(NewField("zzz", "a b c", customType));
@@ -150,18 +150,18 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         w.AddDocument(doc);
         IndexReader r = MaybeWrapWithMergingReader(DirectoryReader.Open(w));
         StoredFields storedFields = r.StoredFields();
-        Lucene.Documents.Document doc2 = storedFields.Document(0);
+        Document doc2 = storedFields.Document(0);
         IEnumerator<IndexableField> it = doc2.GetFields().GetEnumerator();
         AssertTrue(it.MoveNext());
-        Lucene.Documents.Field f = (Lucene.Documents.Field)(it.Current);
+        Field f = (Field)(it.Current);
         AssertEquals(f.Name(), "zzz");
         AssertEquals(f.StringValue(), "a b c");
         AssertTrue(it.MoveNext());
-        f = (Lucene.Documents.Field)(it.Current);
+        f = (Field)(it.Current);
         AssertEquals(f.Name(), "aaa");
         AssertEquals(f.StringValue(), "a b c");
         AssertTrue(it.MoveNext());
-        f = (Lucene.Documents.Field)(it.Current);
+        f = (Field)(it.Current);
         AssertEquals(f.Name(), "zzz");
         AssertEquals(f.StringValue(), "1 2 3");
         AssertFalse(it.MoveNext());
@@ -173,13 +173,13 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     // LUCENE-1219
     public virtual void TestBinaryFieldOffsetLength()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         byte[] b = new byte[50];
         for (int i = 0; i < 50; i++)
             b[i] = (byte)((i + 77));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field f = new StoredField("binary", b, 10, 17);
+        Document doc = new Document();
+        Field f = new StoredField("binary", b, 10, 17);
         byte[] bx = f.BinaryValue().bytes;
         AssertTrue(bx != null);
         AssertEquals(50, bx.Length);
@@ -190,7 +190,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         w.Dispose();
         IndexReader ir = DirectoryReader.Open(dir);
         StoredFields storedFields = ir.StoredFields();
-        Lucene.Documents.Document doc2 = storedFields.Document(0);
+        Document doc2 = storedFields.Document(0);
         IndexableField f2 = doc2.GetField("binary");
         b = f2.BinaryValue().bytes;
         AssertTrue(b != null);
@@ -202,15 +202,15 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
     public virtual void TestNumericField()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numDocs = AtLeast(500);
         Number[] answers = new Number[numDocs];
         Type[] typeAnswers = new Type[numDocs];
         for (int id = 0; id < numDocs; id++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            Lucene.Documents.Field nf;
+            Document doc = new Document();
+            Field nf;
             Number answer;
             Type typeAnswer;
             if (Random().NextBoolean())
@@ -259,7 +259,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             w.AddDocument(doc);
         }
 
-        Lucene.Index.DirectoryReader r = MaybeWrapWithMergingReader(w.GetReader());
+        DirectoryReader r = MaybeWrapWithMergingReader(w.GetReader());
         w.Dispose();
         AssertEquals(numDocs, r.NumDocs());
         foreach (LeafReaderContext ctx in r.Leaves())
@@ -269,8 +269,8 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             StoredFields storedFields = sub.StoredFields();
             for (int docID = 0; docID < sub.NumDocs(); docID++)
             {
-                Lucene.Documents.Document doc = storedFields.Document(docID);
-                Lucene.Documents.Field f = (Lucene.Documents.Field)(doc.GetField("nf"));
+                Document doc = storedFields.Document(docID);
+                Field f = (Field)(doc.GetField("nf"));
                 AssertTrue("got f=" + f, f is StoredField);
                 AssertEquals(docID, ids.NextDoc());
                 AssertEquals(answers[(int)(ids.LongValue())], f.NumericValue());
@@ -284,12 +284,12 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
     public virtual void TestIndexedBit()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType onlyStored = new FieldType();
         onlyStored.SetStored(true);
-        doc.Add(new Lucene.Documents.Field("field", "value", onlyStored));
+        doc.Add(new Field("field", "value", onlyStored));
         doc.Add(new StringField("field2", "value", Field.Store.YES));
         w.AddDocument(doc);
         IndexReader r = MaybeWrapWithMergingReader(w.GetReader());
@@ -303,8 +303,8 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
     public virtual void TestReadSkip()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwConf.SetMaxBufferedDocs(RandomNumbers.RandomIntBetween(Random(), 2, 30));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         FieldType ft = new FieldType();
@@ -316,11 +316,11 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         int i = Random().NextBoolean() ? Random().NextInt(42) : Random().NextInt();
         float f = Random().NextFloat();
         double d = Random().NextDouble();
-        IList<Lucene.Documents.Field> fields = Arrays.AsList(new Lucene.Documents.Field("bytes", bytes, ft), new Lucene.Documents.Field("string", @string, ft), new StoredField("long", l), new StoredField("int", i), new StoredField("float", f), new StoredField("double", d));
+        IList<Field> fields = Arrays.AsList(new Field("bytes", bytes, ft), new Field("string", @string, ft), new StoredField("long", l), new StoredField("int", i), new StoredField("float", f), new StoredField("double", d));
         for (int k = 0; k < 100; ++k)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            foreach (Lucene.Documents.Field fld in fields)
+            Document doc = new Document();
+            foreach (Field fld in fields)
             {
                 doc.Add(fld);
             }
@@ -329,15 +329,15 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         }
 
         iw.Commit();
-        Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
+        DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
         StoredFields storedFields = reader.StoredFields();
         int docID = Random().NextInt(100);
-        foreach (Lucene.Documents.Field fld in fields)
+        foreach (Field fld in fields)
         {
             string fldName = fld.Name();
-            Lucene.Documents.Document sDoc = storedFields.Document(docID, Collections.Singleton(fldName));
+            Document sDoc = storedFields.Document(docID, Collections.Singleton(fldName));
             IndexableField sField = sDoc.GetField(fldName);
-            if (typeof(Lucene.Documents.Field).Equals(fld.GetType()))
+            if (typeof(Field).Equals(fld.GetType()))
             {
                 AssertEquals(fld.BinaryValue(), sField.BinaryValue());
                 AssertEquals(fld.StringValue(), sField.StringValue());
@@ -355,12 +355,12 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
     public virtual void TestEmptyDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwConf.SetMaxBufferedDocs(RandomNumbers.RandomIntBetween(Random(), 2, 30));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         // make sure that the fact that documents might be empty is not a problem
-        Lucene.Documents.Document emptyDoc = new Lucene.Documents.Document();
+        Document emptyDoc = new Document();
         int numDocs = Random().NextBoolean() ? 1 : AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
@@ -368,11 +368,11 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         }
 
         iw.Commit();
-        Lucene.Index.DirectoryReader rd = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
+        DirectoryReader rd = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
         StoredFields storedFields = rd.StoredFields();
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = storedFields.Document(i);
+            Document doc = storedFields.Document(i);
             AssertNotNull(doc);
             AssertTrue(doc.GetFields().IsEmpty());
         }
@@ -384,13 +384,13 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
     public virtual void TestConcurrentReads()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwConf.SetMaxBufferedDocs(RandomNumbers.RandomIntBetween(Random(), 2, 30));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         // make sure the readers are properly cloned
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field field = new StringField("fld", "", Field.Store.YES);
+        Document doc = new Document();
+        Field field = new StringField("fld", "", Field.Store.YES);
         doc.Add(field);
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
@@ -400,7 +400,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         }
 
         iw.Commit();
-        Lucene.Index.DirectoryReader rd = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
+        DirectoryReader rd = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
         IndexSearcher searcher = new IndexSearcher(rd);
         int concurrentReads = AtLeast(5);
         int readsPerThread = AtLeast(50);
@@ -468,7 +468,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                         throw new InvalidOperationException("Expected 1 hit, got " + topDocs.totalHits.value);
                     }
 
-                    Lucene.Documents.Document sdoc = storedFields.Document(topDocs.scoreDocs[0].doc);
+                    Document sdoc = storedFields.Document(topDocs.scoreDocs[0].doc);
                     if (sdoc == null || sdoc["fld"] == null)
                     {
                         throw new InvalidOperationException("Could not find document " + q);
@@ -511,8 +511,8 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             otherCodec = new SimpleTextCodec();
         }
 
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwConf.SetMaxBufferedDocs(RandomNumbers.RandomIntBetween(Random(), 2, 30));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         int docCount = AtLeast(200);
@@ -536,14 +536,14 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         StoredField idStored = new StoredField("id", 0);
         for (int i = 0; i < data.Length; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(id);
             doc.Add(idStored);
             id.SetIntValue(i);
             idStored.SetIntValue(i);
             for (int j = 0; j < data[i].Length; ++j)
             {
-                Lucene.Documents.Field f = new Lucene.Documents.Field("bytes" + j, data[i][j], type);
+                Field f = new Field("bytes" + j, data[i][j], type);
                 doc.Add(f);
             }
 
@@ -551,7 +551,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             if (Random().NextBoolean() && (i % (data.Length / 10) == 0))
             {
                 iw.w.Dispose();
-                Lucene.Index.IndexWriterConfig iwConfNew = NewIndexWriterConfig(new MockAnalyzer(Random()));
+                IndexWriterConfig iwConfNew = NewIndexWriterConfig(new MockAnalyzer(Random()));
                 // test merging against a non-compressing codec
                 if (iwConf.GetCodec() == otherCodec)
                 {
@@ -577,13 +577,13 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         // force merges with deletions
         iw.ForceMerge(2);
         iw.Commit();
-        Lucene.Index.DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
+        DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
         StoredFields storedFields = ir.StoredFields();
         AssertTrue(ir.NumDocs() > 0);
         int numDocs = 0;
         for (int i = 0; i < ir.MaxDoc(); ++i)
         {
-            Lucene.Documents.Document doc = storedFields.Document(i);
+            Document doc = storedFields.Document(i);
             if (doc == null)
             {
                 continue;
@@ -656,11 +656,11 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
     private class DummyFilterDirectoryReader : FilterDirectoryReader
     {
-        public DummyFilterDirectoryReader(Lucene.Index.DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+        public DummyFilterDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
         {
         }
 
-        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
         {
             public override LeafReader Wrap(LeafReader reader)
             {
@@ -668,7 +668,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             }
         }
 
-        protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
+        protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
         {
             return new DummyFilterDirectoryReader(@in);
         }
@@ -681,7 +681,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
     public virtual void TestMergeFilterReader()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numDocs = AtLeast(200);
         string[] stringValues = new string[10];
@@ -690,10 +690,10 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             stringValues[i] = RandomStrings.RandomRealisticUnicodeOfLength(Random(), 10);
         }
 
-        Lucene.Documents.Document[] docs = new Lucene.Documents.Document[numDocs];
+        Document[] docs = new Document[numDocs];
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("to_delete", Random().NextBoolean() ? "yes" : "no", Field.Store.NO));
             doc.Add(new StoredField("id", i));
             doc.Add(new StoredField("i", Random().NextInt(50)));
@@ -715,8 +715,8 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
         w.Commit();
         w.Dispose();
-        Lucene.Index.DirectoryReader reader = new DummyFilterDirectoryReader(MaybeWrapWithMergingReader(DirectoryReader.Open(dir)));
-        Lucene.Store.Directory dir2 = NewDirectory();
+        DirectoryReader reader = new DummyFilterDirectoryReader(MaybeWrapWithMergingReader(DirectoryReader.Open(dir)));
+        Directory dir2 = NewDirectory();
         w = new RandomIndexWriter(Random(), dir2);
         TestUtil.AddIndexesSlowly(w.w, reader);
         reader.Dispose();
@@ -725,9 +725,9 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         StoredFields storedFields = reader.StoredFields();
         for (int i = 0; i < reader.MaxDoc(); ++i)
         {
-            Lucene.Documents.Document doc = storedFields.Document(i);
+            Document doc = storedFields.Document(i);
             int id = doc.GetField("id").NumericValue().IntValue();
-            Lucene.Documents.Document expected = docs[id];
+            Document expected = docs[id];
             AssertEquals(expected["s"], doc["s"]);
             AssertEquals(expected.GetField("i").NumericValue(), doc.GetField("i").NumericValue());
             AssertEquals(expected.GetField("l").NumericValue(), doc.GetField("l").NumericValue());
@@ -752,8 +752,8 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         // for this test we force an FS dir
         // we can't just use newFSDirectory, because this test doesn't really index anything.
         // so if we get NRTCachingDir+SimpleText, we make massive stored fields and OOM (LUCENE-4484)
-        Lucene.Store.Directory dir = new MockDirectoryWrapper(Random(), new MMapDirectory(CreateTempDir("testBigDocuments")));
-        Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = new MockDirectoryWrapper(Random(), new MMapDirectory(CreateTempDir("testBigDocuments")));
+        IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwConf.SetMaxBufferedDocs(RandomNumbers.RandomIntBetween(Random(), 2, 30));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         if (dir is MockDirectoryWrapper)
@@ -762,28 +762,28 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         }
 
         // emptyDoc
-        Lucene.Documents.Document emptyDoc = new Lucene.Documents.Document();
+        Document emptyDoc = new Document();
         // lot of small fields
-        Lucene.Documents.Document bigDoc1 = new Lucene.Documents.Document();
+        Document bigDoc1 = new Document();
         // 1 very big field
-        Lucene.Documents.Document bigDoc2 = new Lucene.Documents.Document();
-        Lucene.Documents.Field idField = new StringField("id", "", Field.Store.NO);
+        Document bigDoc2 = new Document();
+        Field idField = new StringField("id", "", Field.Store.NO);
         emptyDoc.Add(idField);
         bigDoc1.Add(idField);
         bigDoc2.Add(idField);
         FieldType onlyStored = new FieldType(StringField.TYPE_STORED);
         onlyStored.SetIndexOptions(IndexOptions.NONE);
-        Lucene.Documents.Field smallField = new Lucene.Documents.Field("fld", RandomByteArray(Random().NextInt(10), 256), onlyStored);
+        Field smallField = new Field("fld", RandomByteArray(Random().NextInt(10), 256), onlyStored);
         int numFields = RandomNumbers.RandomIntBetween(Random(), 500000, 1000000);
         for (int i = 0; i < numFields; ++i)
         {
             bigDoc1.Add(smallField);
         }
 
-        Lucene.Documents.Field bigField = new Lucene.Documents.Field("fld", RandomByteArray(RandomNumbers.RandomIntBetween(Random(), 1000000, 5000000), 2), onlyStored);
+        Field bigField = new Field("fld", RandomByteArray(RandomNumbers.RandomIntBetween(Random(), 1000000, 5000000), 2), onlyStored);
         bigDoc2.Add(bigField);
         int numDocs = AtLeast(5);
-        Lucene.Documents.Document[] docs = new Lucene.Documents.Document[numDocs];
+        Document[] docs = new Document[numDocs];
         for (int i = 0; i < numDocs; ++i)
         {
             docs[i] = RandomPicks.RandomFrom(Random(), Arrays.AsList(emptyDoc, bigDoc1, bigDoc2));
@@ -802,7 +802,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         iw.Commit();
         // look at what happens when big docs are merged
         iw.ForceMerge(1);
-        Lucene.Index.DirectoryReader rd = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
+        DirectoryReader rd = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
         IndexSearcher searcher = new IndexSearcher(rd);
         StoredFields storedFields = rd.StoredFields();
         for (int i = 0; i < numDocs; ++i)
@@ -810,7 +810,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             Query query = new TermQuery(new Term("id", "" + i));
             TopDocs topDocs = searcher.Search(query, 1);
             AssertEquals("" + i, 1, topDocs.totalHits.value);
-            Lucene.Documents.Document doc = storedFields.Document(topDocs.scoreDocs[0].doc);
+            Document doc = storedFields.Document(topDocs.scoreDocs[0].doc);
             AssertNotNull(doc);
             IndexableField[] fieldValues = doc.GetFields("fld");
             AssertEquals(docs[i].GetFields("fld").Length, fieldValues.Length);
@@ -828,11 +828,11 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     public virtual void TestBulkMergeWithDeletes()
     {
         int numDocs = AtLeast(200);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             doc.Add(new StoredField("f", TestUtil.RandomSimpleString(Random())));
             w.AddDocument(doc);
@@ -860,13 +860,13 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     /// </summary>
     public virtual void TestMismatchedFields()
     {
-        Lucene.Store.Directory[] dirs = new Lucene.Store.Directory[10];
+        Directory[] dirs = new Directory[10];
         for (int i = 0; i < dirs.Length; i++)
         {
-            Lucene.Store.Directory dir = NewDirectory();
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
-            Lucene.Index.IndexWriter subiw = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Directory dir = NewDirectory();
+            IndexWriterConfig iwc = new IndexWriterConfig(null);
+            IndexWriter subiw = new IndexWriter(dir, iwc);
+            Document doc = new Document();
             for (int j = 0; j < 10; j++)
             {
                 // add fields where name=value (e.g. 3=3) so we can detect if stuff gets screwed up.
@@ -878,7 +878,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 subiw.AddDocument(doc);
             }
 
-            Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(subiw));
+            DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(subiw));
             // mix up fields explicitly
             if (Random().NextBoolean())
             {
@@ -886,22 +886,22 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             }
 
             dirs[i] = NewDirectory();
-            Lucene.Index.IndexWriter adder = new Lucene.Index.IndexWriter(dirs[i], new Lucene.Index.IndexWriterConfig(null));
+            IndexWriter adder = new IndexWriter(dirs[i], new IndexWriterConfig(null));
             TestUtil.AddIndexesSlowly(adder, reader);
             adder.Commit();
             adder.Dispose();
             IOUtils.Dispose(reader, subiw, dir);
         }
 
-        Lucene.Store.Directory everything = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(everything, new Lucene.Index.IndexWriterConfig(null));
+        Directory everything = NewDirectory();
+        IndexWriter iw = new IndexWriter(everything, new IndexWriterConfig(null));
         iw.AddIndexes(dirs);
         iw.ForceMerge(1);
         LeafReader ir = GetOnlyLeafReader(DirectoryReader.Open(iw));
         StoredFields storedFields = ir.StoredFields();
         for (int i = 0; i < ir.MaxDoc(); i++)
         {
-            Lucene.Documents.Document doc = storedFields.Document(i);
+            Document doc = storedFields.Document(i);
             AssertEquals(10, doc.GetFields().Count);
             for (int j = 0; j < 10; j++)
             {
@@ -941,9 +941,9 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
         FieldType storeType = new FieldType(TextField.TYPE_STORED);
         storeType.SetStored(true);
-        Func<string, Lucene.Documents.Document> documentFactory = ((id) =>
+        Func<string, Document> documentFactory = ((id) =>
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", id, Random().NextBoolean() ? Field.Store.YES : Field.Store.NO));
             if (Random().NextInt(100) <= 5)
             {
@@ -966,7 +966,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
             return doc;
         });
-        Dictionary<string, Lucene.Documents.Document> docs = new Dictionary<string, Lucene.Documents.Document>();
+        Dictionary<string, Document> docs = new Dictionary<string, Document>();
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; i++)
         {
@@ -974,8 +974,8 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             docs.Put(id, documentFactory.Apply(id));
         }
 
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 5, 20));
         iwc.SetIndexSort(new Sort(sortFields));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
@@ -989,7 +989,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
             try
             {
-                using (Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(iw.GetReader()))
+                using (DirectoryReader reader = MaybeWrapWithMergingReader(iw.GetReader()))
                 {
                     StoredFields actualStoredFields = reader.StoredFields();
                     IndexSearcher searcher = new IndexSearcher(reader);
@@ -1005,7 +1005,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                         TopDocs hits = searcher.Search(new TermQuery(new Term("id", testID)), 1);
                         AssertEquals(1, hits.totalHits.value);
                         IList<IndexableField> expectedFields = docs[testID].GetFields().Stream().Filter(((f) => f.FieldType().IsStored)).ToList();
-                        Lucene.Documents.Document actualDoc = actualStoredFields.Document(hits.scoreDocs[0].doc);
+                        Document actualDoc = actualStoredFields.Document(hits.scoreDocs[0].doc);
                         AssertEquals(expectedFields.Count, actualDoc.GetFields().Count);
                         foreach (IndexableField expectedField in expectedFields)
                         {
@@ -1016,9 +1016,9 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                     }
                 }
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
-                throw new System.IO.IOException(nameof(IOException), e);
+                throw new IOException(nameof(IOException), e);
             }
         });
         IList<string> ids = new List<string>(docs.KeySet());
@@ -1028,13 +1028,13 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             if (Random().NextInt(100) < 5)
             {
                 // add via foreign reader
-                Lucene.Index.IndexWriterConfig otherIwc = NewIndexWriterConfig();
+                IndexWriterConfig otherIwc = NewIndexWriterConfig();
                 otherIwc.SetIndexSort(new Sort(sortFields));
-                using (Lucene.Store.Directory otherDir = NewDirectory())
+                using (Directory otherDir = NewDirectory())
                 using (RandomIndexWriter otherIw = new RandomIndexWriter(Random(), otherDir, otherIwc))
                 {
                     otherIw.AddDocument(docs[id]);
-                    using (Lucene.Index.DirectoryReader otherReader = otherIw.GetReader())
+                    using (DirectoryReader otherReader = otherIw.GetReader())
                     {
                         TestUtil.AddIndexesSlowly(iw.w, otherReader);
                     }
@@ -1057,7 +1057,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 }
                 else
                 {
-                    Lucene.Documents.Document newDoc = documentFactory.Apply(deletingId);
+                    Document newDoc = documentFactory.Apply(deletingId);
                     docs.Put(deletingId, newDoc);
                     iw.UpdateDocument(new Term("id", deletingId), newDoc);
                 }
@@ -1089,17 +1089,17 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
     public virtual void TestLineFileDocs()
     {
         // Use an FS dir and a non-randomized IWC to not slow down indexing
-        using (Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir()))
+        using (Directory dir = NewFSDirectory(CreateTempDir()))
         {
             using (LineFileDocs docs = new LineFileDocs(Random()))
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig()))
             {
                 int numDocs = AtLeast(10000);
                 for (int i = 0; i < numDocs; ++i)
                 {
                     // Only keep stored fields
-                    Lucene.Documents.Document doc = docs.NextDoc();
-                    Lucene.Documents.Document storedDoc = new Lucene.Documents.Document();
+                    Document doc = docs.NextDoc();
+                    Document storedDoc = new Document();
                     foreach (IndexableField field in doc.GetFields())
                     {
                         if (field.FieldType().IsStored)

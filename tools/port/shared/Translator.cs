@@ -691,7 +691,7 @@ sealed partial class Translator
     {
         Dictionary<string, string> types = new()
         {
-            ["NoSuchFileException"] = "FileNotFoundException", ["FileOpenHint"] = "object", ["UncheckedIOException"] = "System.IO.IOException",
+            ["NoSuchFileException"] = "FileNotFoundException", ["FileOpenHint"] = "object", ["UncheckedIOException"] = "IOException",
             ["LongUnaryOperator"] = "Func<long, long>", ["IntUnaryOperator"] = "Func<int, int>", ["IntSupplier"] = "Func<int>",
             ["BooleanSupplier"] = "Func<bool>", ["ShortBuffer"] = "ShortBuffer", ["IntBuffer"] = "IntBuffer", ["LongBuffer"] = "LongBuffer",
             ["FloatBuffer"] = "SingleBuffer", ["boolean"] = "bool", ["String"] = "string", ["Object"] = "object", ["byte"] = "byte",
@@ -703,18 +703,14 @@ sealed partial class Translator
             ["Predicate"] = "Predicate", ["CharSequence"] = "ICharSequence", ["AtomicInteger"] = "AtomicInt32", ["Void"] = "JavaVoid",
             ["ClassCastException"] = "InvalidCastException", ["ArrayStoreException"] = "ArrayTypeMismatchException",
             ["ByteArrayOutputStream"] = "MemoryStream", ["AtomicLong"] = "AtomicInt64", ["Thread"] = "ThreadWrapper", ["InputStream"] = "Stream",
-            ["OutputStream"] = "Stream", ["Reader"] = "System.IO.TextReader", ["StringReader"] = "System.IO.StringReader",
-            ["Closeable"] = "IDisposable", ["Throwable"] = "Exception", ["InterruptedException"] = "System.Threading.ThreadInterruptedException",
+            ["OutputStream"] = "Stream", ["Reader"] = "TextReader", ["Closeable"] = "IDisposable", ["Throwable"] = "Exception", ["InterruptedException"] = "System.Threading.ThreadInterruptedException",
             ["ThreadInterruptedException"] = "Lucene.Util.ThreadInterruptedException", ["RuntimeException"] = "Exception", ["Error"] = "Exception",
             ["IllegalArgumentException"] = "ArgumentException", ["IllegalStateException"] = "InvalidOperationException",
-            ["UnsupportedOperationException"] = "NotSupportedException", ["IOException"] = "System.IO.IOException",
+            ["UnsupportedOperationException"] = "NotSupportedException",
             ["IndexOutOfBoundsException"] = "IndexOutOfRangeException", ["ArrayIndexOutOfBoundsException"] = "IndexOutOfRangeException",
             ["NullPointerException"] = "NullReferenceException", ["EOFException"] = "EndOfStreamException",
             ["AlreadyClosedException"] = "ObjectDisposedException", ["ArithmeticException"] = "OverflowException",
-            ["NumberFormatException"] = "FormatException", ["Directory"] = "Lucene.Store.Directory", ["Document"] = "Lucene.Documents.Document",
-            ["IndexWriter"] = "Lucene.Index.IndexWriter", ["IndexWriterConfig"] = "Lucene.Index.IndexWriterConfig",
-            ["IndexOutput"] = "Lucene.Store.IndexOutput", ["Automaton"] = "Lucene.Util.Automaton.Automaton",
-            ["SegmentInfo"] = "Lucene.Index.SegmentInfo",
+            ["NumberFormatException"] = "FormatException",
         };
         foreach (string boxed in (string[])["Integer", "Long", "Float", "Double", "Boolean"]) types[boxed + "?"] = types[boxed] + "?";
         return types;
@@ -1264,7 +1260,6 @@ sealed partial class Translator
 
             if (name == "synchronized" && n == "(") return Put("lock", x, i + 1);
             if (name == "Occur" && (n == "." || i != 0)) return Put("BooleanClause.Occur", x, i + 1);
-            if (name == "Field" && n != ".") return Put("Lucene.Documents.Field", x, i + 1);
             if ((Boxed.ContainsKey(name) || name == "Boolean") && i + 1 < t.Count && t[i + 1].Kind == Kind.Name && !IsStatementWord(t[i + 1].Text))
             {
                 return Put(TypeName(name) + "?", x, i + 1);
@@ -1303,7 +1298,7 @@ sealed partial class Translator
                 if (t[k].Text == "," && depth == 0 && t[k].Mark is null) commas.Add(k);
             }
 
-            Word("System.IO.StreamWriter", x);
+            Word("StreamWriter", x);
             Sign("(");
             output.AddRange(Inner(i + 2, commas[0]));
             Sign(",");

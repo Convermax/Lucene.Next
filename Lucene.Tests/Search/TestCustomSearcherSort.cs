@@ -10,7 +10,7 @@ namespace Lucene.Search;
 
 public class TestCustomSearcherSort : LuceneTestCase
 {
-    private Lucene.Store.Directory index = null;
+    private Directory index = null;
     private IndexReader reader;
     private Query query = null;
     // reduced from 20000 to 2000 to speed up test...
@@ -29,7 +29,7 @@ public class TestCustomSearcherSort : LuceneTestCase
         {
             // don't decrease; if to low the
             // problem doesn't show up
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             if ((i % 5) != 0)
             {
                 // some documents must not have an entry in the first

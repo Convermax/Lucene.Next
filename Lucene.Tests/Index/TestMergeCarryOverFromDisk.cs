@@ -18,15 +18,15 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
 {
     public virtual void TestReleasePendingUpdatesWithoutReaderPooling()
     {
-        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig().SetReaderPooling(false).SetMergeScheduler(new SerialMergeScheduler()).SetMaxDocValuesOverlays(1);
+        IndexWriterConfig conf = new IndexWriterConfig().SetReaderPooling(false).SetMergeScheduler(new SerialMergeScheduler()).SetMaxDocValuesOverlays(1);
         using (MergePausingDirectory dir = new MergePausingDirectory(NewDirectory()))
         {
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
+            using (IndexWriter writer = new IndexWriter(dir, conf))
             {
                 // Create two source segments with the same id so each update affects both documents.
                 for (int segment = 0; segment < 2; segment++)
                 {
-                    Lucene.Documents.Document document = new Lucene.Documents.Document();
+                    Document document = new Document();
                     document.Add(new StringField("id", "0", StringField.Store.NO));
                     document.Add(new NumericDocValuesField("ndv", 0));
                     writer.AddDocument(document);
@@ -54,7 +54,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
                     writer.Flush();
                     // Crating another update without writing all pending DV updates to disk.
                     writer.UpdateNumericDocValue(new Term("id", "0"), "ndv", 200);
-                    writer.AddDocument(new Lucene.Documents.Document());
+                    writer.AddDocument(new Document());
                     // Only flush the empty document buffer, without written DV to disk, to make sure we can
                     // trigger the written DV updates to disk in merge thread.
                     AssertTrue(writer.FlushNextBuffer());
@@ -94,11 +94,11 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
         internal readonly CountDownLatch resumeMerge = new CountDownLatch(1);
         internal readonly AtomicReference<Exception> failure = new AtomicReference<Exception>();
 
-        internal MergePausingDirectory(Lucene.Store.Directory @in) : base(@in)
+        internal MergePausingDirectory(Directory @in) : base(@in)
         {
         }
 
-        public override Lucene.Store.IndexOutput CreateOutput(string name, IOContext context)
+        public override IndexOutput CreateOutput(string name, IOContext context)
         {
             if (context != null && context.MergeInfo() != null && mergeStarted.GetCount() > 0)
             {
@@ -110,7 +110,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
                 catch (System.Threading.ThreadInterruptedException e)
                 {
                     Thread.CurrentThread.Interrupt();
-                    throw new System.IO.IOException(e.Message, e);
+                    throw new IOException(e.Message, e);
                 }
             }
 
@@ -118,7 +118,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
         }
     }
 
-    private static Lucene.Documents.Document Doc(int id, long ndv, string bdv)
+    private static Document Doc(int id, long ndv, string bdv)
     {
         return Doc(id, ndv, bdv, ndv);
     }
@@ -126,9 +126,9 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
     /// <summary>
     /// As {@link #doc(int, long, String)} but with an explicit, possibly multi-valued, snv set.
     /// </summary>
-    private static Lucene.Documents.Document Doc(int id, long ndv, string bdv, params long[] snv)
+    private static Document Doc(int id, long ndv, string bdv, params long[] snv)
     {
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Document d = new Document();
         d.Add(new StringField("id", Convert.ToString(id), StringField.Store.NO));
         d.Add(new NumericDocValuesField("ndv", ndv));
         d.Add(new BinaryDocValuesField("bdv", new BytesRef(bdv)));
@@ -144,8 +144,8 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
     public virtual void TestUpdatesResolvedDuringMergeAreCarriedOver()
     {
         MergePausingDirectory dir = new MergePausingDirectory(NewDirectory());
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler());
+        IndexWriter writer = new IndexWriter(dir, conf);
 
         // Two segments; the default TieredMergePolicy won't auto-merge two small segments. docs 0-3 are
         // single-valued and should create a NumericDocValues on disk; docs 4-7 are genuinely
@@ -294,8 +294,8 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
     public virtual void TestFoldedOverlaysCarriedOverDuringMerge()
     {
         MergePausingDirectory dir = new MergePausingDirectory(NewDirectory());
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()) /* small overlay budget so a handful of updates already triggers a fold */ .SetMaxDocValuesOverlays(4);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()) /* small overlay budget so a handful of updates already triggers a fold */ .SetMaxDocValuesOverlays(4);
+        IndexWriter writer = new IndexWriter(dir, conf);
         // Segment 1 (docs 0-3): single-valued snv, stored as a numeric column. Segment 2 (docs 4-7):
         // multi-valued snv ({i, i+1000}), stored as a sorted-numeric column.
         for (int i = 0; i < 4; i++)
@@ -383,8 +383,8 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
     public virtual void TestSoftDeleteResolvedDuringMergeIsCarriedOver()
     {
         MergePausingDirectory dir = new MergePausingDirectory(NewDirectory());
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()).SetSoftDeletesField("__soft");
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()).SetSoftDeletesField("__soft");
+        IndexWriter writer = new IndexWriter(dir, conf);
         // Segment 1 (docs 0-3): single-valued snv, stored as a numeric column. Segment 2 (docs 4-7):
         // multi-valued snv ({i, i+1000}), stored as a sorted-numeric column.
         for (int i = 0; i < 4; i++)
@@ -416,7 +416,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
 
         // Replace doc id=1 (in the merging segment): adds a new doc and soft-deletes the old one via a
         // doc-values update to the soft-deletes field. Resolve it onto the merging segment.
-        Lucene.Documents.Document replacement = Doc(1, 101, "updated-1");
+        Document replacement = Doc(1, 101, "updated-1");
         writer.SoftUpdateDocument(new Term("id", "1"), replacement, new NumericDocValuesField("__soft", 1));
         // Also update a sorted-numeric value on a surviving multi-valued doc (id 5, in segment 2), to
         // confirm the update collapses it to a single value and is carried over alongside the

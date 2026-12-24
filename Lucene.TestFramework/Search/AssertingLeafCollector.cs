@@ -1,3 +1,4 @@
+using Lucene.Tests.Util;
 using Lucene.Search;
 using Lucene.Util;
 
@@ -68,7 +69,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
 
     public virtual void Collect(DocIdStream stream)
     {
-        if (Lucene.Tests.Util.LuceneTestCase.Rarely())
+        if (LuceneTestCase.Rarely())
         {
             if (docBuffer == null)
             {
@@ -182,9 +183,9 @@ internal class AssertingLeafCollector : FilterLeafCollector
             return nextNonMatchingDocID;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator @in;
+        private readonly DocIdSetIterator @in;
         private readonly AssertingLeafCollector pclass;
-        public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator @in, AssertingLeafCollector pclass) : base(@in)
+        public AnonymousFilterDocIdSetIterator(DocIdSetIterator @in, AssertingLeafCollector pclass) : base(@in)
         {
             this.pclass = pclass;
             this.@in = @in;
@@ -239,7 +240,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
         public override DocIdStream Fork()
         {
             AssertValid();
-            if (Lucene.Tests.Util.LuceneTestCase.Rarely())
+            if (LuceneTestCase.Rarely())
             {
                 // Forking is optional, exercise callers' fallback path.
                 return null;

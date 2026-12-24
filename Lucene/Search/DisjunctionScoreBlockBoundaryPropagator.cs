@@ -8,7 +8,7 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
         {
             return s.GetMaxScore(DocIdSetIterator.NO_MORE_DOCS);
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             throw new Exception(nameof(IOException), e);
         }

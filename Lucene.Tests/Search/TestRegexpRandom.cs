@@ -11,16 +11,16 @@ public class TestRegexpRandom : LuceneTestCase
 {
     private IndexSearcher searcher;
     private IndexReader reader;
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     public override void SetUp()
     {
         base.SetUp();
         dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetOmitNorms(true);
-        Lucene.Documents.Field field = NewField("field", "", customType);
+        Field field = NewField("field", "", customType);
         doc.Add(field);
         NumberFormat df = new DecimalFormat("000", new DecimalFormatSymbols(Locale.ROOT));
         for (int i = 0; i < 1000; i++)

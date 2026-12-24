@@ -41,7 +41,7 @@ public abstract class ScorerSupplier
     {
     }
 
-    public Lucene.Search.Scorer this[long leadCost]
+    public Scorer this[long leadCost]
     {
         get
         {

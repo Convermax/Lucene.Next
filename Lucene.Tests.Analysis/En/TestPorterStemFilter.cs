@@ -43,7 +43,7 @@ public class TestPorterStemFilter : BaseTokenStreamTestCase
         CharArraySet set = new CharArraySet(1, true);
         set.Add("yourselves");
         Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        tokenizer.SetReader(new System.IO.StringReader("yourselves yours"));
+        tokenizer.SetReader(new StringReader("yourselves yours"));
         TokenStream filter = new PorterStemFilter(new SetKeywordMarkerFilter(tokenizer, set));
         AssertTokenStreamContents(filter, new string[] { "yourselves", "your" });
     }

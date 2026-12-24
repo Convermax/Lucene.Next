@@ -1,3 +1,4 @@
+using Lucene.Search.Similarities;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Util;
@@ -16,7 +17,7 @@ public sealed class MaxScoreCache
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public MaxScoreCache(ImpactsSource impactsSource, Lucene.Search.Similarities.Similarity.SimScorer scorer)
+    public MaxScoreCache(ImpactsSource impactsSource, Similarity.SimScorer scorer)
     {
         this.impactsSource = impactsSource;
         this.bulkScorer = scorer.AsBulkSimScorer();

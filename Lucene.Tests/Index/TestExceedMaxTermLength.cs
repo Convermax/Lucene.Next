@@ -9,7 +9,7 @@ public class TestExceedMaxTermLength : LuceneTestCase
 {
     private static readonly int minTestTermLength = IndexWriter.MAX_TERM_LENGTH + 1;
     private static readonly int maxTestTermLength = IndexWriter.MAX_TERM_LENGTH * 2;
-    internal Lucene.Store.Directory dir = null;
+    internal Directory dir = null;
     public TestExceedMaxTermLength()
     {
         dir = NewDirectory();
@@ -26,28 +26,28 @@ public class TestExceedMaxTermLength : LuceneTestCase
     {
         MockAnalyzer mockAnalyzer = new MockAnalyzer(Random());
         mockAnalyzer.SetMaxTokenLength(int.MaxValue);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(Random(), mockAnalyzer));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(Random(), mockAnalyzer));
         try
         {
             FieldType ft = new FieldType();
             ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
             ft.SetStored(Random().NextBoolean());
             ft.Freeze();
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             if (Random().NextBoolean())
             {
                 // totally ok short field value
-                doc.Add(new Lucene.Documents.Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomSimpleString(Random(), 1, 10), ft));
+                doc.Add(new Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomSimpleString(Random(), 1, 10), ft));
             }
 
             // problematic field
             string name = TestUtil.RandomSimpleString(Random(), 1, 50);
             string value = TestUtil.RandomSimpleString(Random(), minTestTermLength, maxTestTermLength);
-            Lucene.Documents.Field f = new Lucene.Documents.Field(name, value, ft);
+            Field f = new Field(name, value, ft);
             if (Random().NextBoolean())
             {
                 // totally ok short field value
-                doc.Add(new Lucene.Documents.Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomSimpleString(Random(), 1, 10), ft));
+                doc.Add(new Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomSimpleString(Random(), 1, 10), ft));
             }
 
             doc.Add(f);
@@ -70,7 +70,7 @@ public class TestExceedMaxTermLength : LuceneTestCase
 
     public virtual void TestBinaryValue()
     {
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         try
         {
             FieldType ft = new FieldType();
@@ -78,21 +78,21 @@ public class TestExceedMaxTermLength : LuceneTestCase
             ft.SetStored(Random().NextBoolean());
             ft.SetTokenized(false);
             ft.Freeze();
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             if (Random().NextBoolean())
             {
                 // totally ok short field value
-                doc.Add(new Lucene.Documents.Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomBinaryTerm(Random(), 10), ft));
+                doc.Add(new Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomBinaryTerm(Random(), 10), ft));
             }
 
             // problematic field
             string name = TestUtil.RandomSimpleString(Random(), 1, 50);
             BytesRef value = TestUtil.RandomBinaryTerm(Random(), TestUtil.NextInt(Random(), minTestTermLength, maxTestTermLength));
-            Lucene.Documents.Field f = new Lucene.Documents.Field(name, value, ft);
+            Field f = new Field(name, value, ft);
             if (Random().NextBoolean())
             {
                 // totally ok short field value
-                doc.Add(new Lucene.Documents.Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomBinaryTerm(Random(), 10), ft));
+                doc.Add(new Field(TestUtil.RandomSimpleString(Random(), 1, 10), TestUtil.RandomBinaryTerm(Random(), 10), ft));
             }
 
             doc.Add(f);

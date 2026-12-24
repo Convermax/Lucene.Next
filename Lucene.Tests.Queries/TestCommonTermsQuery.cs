@@ -15,7 +15,7 @@ public class TestCommonTermsQuery : LuceneTestCase
 {
     public virtual void TestBasics()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, LuceneTestCase.NewIndexWriterConfig(analyzer).SetMergePolicy(LuceneTestCase.NewMergePolicy(Random(), false)));
         string[] docs = new string[]
@@ -27,7 +27,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         };
         for (int i = 0; i < docs.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.YES));
             doc.Add(NewTextField("field", docs[i], Field.Store.NO));
             w.AddDocument(doc);
@@ -124,7 +124,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         }
     }
 
-    private static Lucene.Search.BooleanClause.Occur RandomOccur(Random random)
+    private static BooleanClause.Occur RandomOccur(Random random)
     {
         return random.NextBoolean() ? Occur.MUST : Occur.SHOULD;
     }
@@ -142,7 +142,7 @@ public class TestCommonTermsQuery : LuceneTestCase
 
     public virtual void TestMinShouldMatch()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, LuceneTestCase.NewIndexWriterConfig(analyzer).SetMergePolicy(LuceneTestCase.NewMergePolicy(Random(), false)));
         string[] docs = new string[]
@@ -154,7 +154,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         };
         for (int i = 0; i < docs.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.YES));
             doc.Add(NewTextField("field", docs[i], Field.Store.NO));
             w.AddDocument(doc);
@@ -287,7 +287,7 @@ public class TestCommonTermsQuery : LuceneTestCase
 
     public virtual void TestExtend()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, analyzer);
         string[] docs = new string[]
@@ -299,7 +299,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         };
         for (int i = 0; i < docs.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.YES));
             doc.Add(NewTextField("field", docs[i], Field.Store.NO));
             w.AddDocument(doc);
@@ -346,13 +346,13 @@ public class TestCommonTermsQuery : LuceneTestCase
 
     public virtual void TestRandomIndex()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, analyzer);
         CreateRandomIndex(AtLeast(50), w, Random().NextInt());
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader reader = w.GetReader();
+        DirectoryReader reader = w.GetReader();
         LeafReader wrapper = GetOnlyLeafReader(reader);
         string field = "body";
         Terms terms = wrapper.Terms(field);
@@ -361,7 +361,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         PriorityQueue<TermAndFreq> highFreqQueue = PriorityQueue.UsingComparator(5, compareFreq);
         try
         {
-            Lucene.Index.TermsEnum iterator = terms.GetEnumerator();
+            TermsEnum iterator = terms.GetEnumerator();
             while (iterator.Next() != null)
             {
                 if (highFreqQueue.Count() < 5)
@@ -393,7 +393,7 @@ public class TestCommonTermsQuery : LuceneTestCase
             IList<TermAndFreq> highTerms = QueueToList(highFreqQueue);
             IList<TermAndFreq> lowTerms = QueueToList(lowFreqQueue);
             IndexSearcher searcher = NewSearcher(reader);
-            Lucene.Search.BooleanClause.Occur lowFreqOccur = RandomOccur(Random());
+            BooleanClause.Occur lowFreqOccur = RandomOccur(Random());
             BooleanQuery.Builder verifyQuery = new BooleanQuery.Builder();
             CommonTermsQuery cq = new CommonTermsQuery(RandomOccur(Random()), lowFreqOccur, highFreq - 1);
             foreach (TermAndFreq termAndFreq in lowTerms)
@@ -429,7 +429,7 @@ public class TestCommonTermsQuery : LuceneTestCase
              *  result in a different query / results.
              */
             w.ForceMerge(1);
-            Lucene.Index.DirectoryReader reader2 = w.GetReader();
+            DirectoryReader reader2 = w.GetReader();
             QueryUtils.Check(Random(), cq, NewSearcher(reader2));
             reader2.Dispose();
         }
@@ -482,7 +482,7 @@ public class TestCommonTermsQuery : LuceneTestCase
 
     private sealed class ExtendedCommonTermsQuery : CommonTermsQuery
     {
-        public ExtendedCommonTermsQuery(Lucene.Search.BooleanClause.Occur highFreqOccur, Lucene.Search.BooleanClause.Occur lowFreqOccur, float maxTermFrequency) : base(highFreqOccur, lowFreqOccur, maxTermFrequency)
+        public ExtendedCommonTermsQuery(BooleanClause.Occur highFreqOccur, BooleanClause.Occur lowFreqOccur, float maxTermFrequency) : base(highFreqOccur, lowFreqOccur, maxTermFrequency)
         {
         }
 

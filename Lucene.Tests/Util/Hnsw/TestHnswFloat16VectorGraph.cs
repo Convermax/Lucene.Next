@@ -86,7 +86,7 @@ public class TestHnswFloat16VectorGraph : HnswGraphTestCase<short[]>
         return MockFloat16VectorValues.FromValues(vectors);
     }
 
-    internal override Lucene.Documents.Field KnnVectorField(string name, short[] vector, VectorSimilarityFunction similarityFunction)
+    internal override Field KnnVectorField(string name, short[] vector, VectorSimilarityFunction similarityFunction)
     {
         return new KnnFloat16VectorField(name, vector, similarityFunction);
     }

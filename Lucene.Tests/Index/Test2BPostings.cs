@@ -20,9 +20,9 @@ public class Test2BPostings : LuceneTestCase
             ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
         iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
         if (mp is LogByteSizeMergePolicy)
         {
@@ -30,11 +30,11 @@ public class Test2BPostings : LuceneTestCase
             ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
         }
 
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetOmitNorms(true);
         ft.SetIndexOptions(IndexOptions.DOCS);
-        Lucene.Documents.Field field = new Lucene.Documents.Field("field", new MyTokenStream(), ft);
+        Field field = new Field("field", new MyTokenStream(), ft);
         doc.Add(field);
         int numDocs = (int.MaxValue / 26) + 1;
         for (int i = 0; i < numDocs; i++)

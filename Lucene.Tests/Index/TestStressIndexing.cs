@@ -55,9 +55,9 @@ public class TestStressIndexing : LuceneTestCase
 
     private class IndexerThread : TimedThread
     {
-        internal Lucene.Index.IndexWriter writer;
+        internal IndexWriter writer;
         internal int nextID;
-        public IndexerThread(Lucene.Index.IndexWriter writer, TimedThread[] threads) : base(threads)
+        public IndexerThread(IndexWriter writer, TimedThread[] threads) : base(threads)
         {
             this.writer = writer;
         }
@@ -67,7 +67,7 @@ public class TestStressIndexing : LuceneTestCase
             // Add 10 docs:
             for (int j = 0; j < 10; j++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 int n = Random().NextInt();
                 d.Add(NewStringField("id", Convert.ToString(nextID++), Field.Store.YES));
                 d.Add(NewTextField("contents", English.IntToEnglish(n), Field.Store.NO));
@@ -86,8 +86,8 @@ public class TestStressIndexing : LuceneTestCase
 
     private class SearcherThread : TimedThread
     {
-        private readonly Lucene.Store.Directory directory;
-        public SearcherThread(Lucene.Store.Directory directory, TimedThread[] threads) : base(threads)
+        private readonly Directory directory;
+        public SearcherThread(Directory directory, TimedThread[] threads) : base(threads)
         {
             this.directory = directory;
         }
@@ -107,9 +107,9 @@ public class TestStressIndexing : LuceneTestCase
      Run one indexer and 2 searchers against single index as
      stress test.
      */
-    public virtual void RunStressTest(Lucene.Store.Directory directory, MergeScheduler mergeScheduler)
+    public virtual void RunStressTest(Directory directory, MergeScheduler mergeScheduler)
     {
-        Lucene.Index.IndexWriter modifier = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(10).SetMergeScheduler(mergeScheduler));
+        IndexWriter modifier = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(10).SetMergeScheduler(mergeScheduler));
         modifier.Commit();
         TimedThread[] threads = new TimedThread[4];
         int numThread = 0;
@@ -142,7 +142,7 @@ public class TestStressIndexing : LuceneTestCase
     [Nightly]
     public virtual void TestStressIndexAndSearching()
     {
-        Lucene.Store.Directory directory;
+        Directory directory;
         if (TEST_NIGHTLY)
         {
             directory = NewMaybeVirusCheckingDirectory();

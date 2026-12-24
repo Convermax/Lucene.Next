@@ -82,14 +82,14 @@ public class TestSnowball : BaseTokenStreamTestCase
     {
         try
         {
-            using (System.IO.Stream @in = typeof(TestSnowball).GetResourceAsStream("languages.txt"))
+            using (Stream @in = typeof(TestSnowball).GetResourceAsStream("languages.txt"))
             {
                 SNOWBALL_LANGS = WordlistLoader.GetLines(@in, Encoding.UTF8);
             }
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
     }
 

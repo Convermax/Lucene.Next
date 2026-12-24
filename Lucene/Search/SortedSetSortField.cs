@@ -1,3 +1,4 @@
+using Lucene.Store;
 using System.Text;
 using Lucene.Index;
 using Lucene.Search.Comparators;
@@ -55,7 +56,7 @@ public class SortedSetSortField : SortField
         {
         }
 
-        public override SortField ReadSortField(Lucene.Store.DataInput @in)
+        public override SortField ReadSortField(DataInput @in)
         {
             string field = @in.ReadString();
             bool reverse = @in.ReadInt() == 1;
@@ -73,7 +74,7 @@ public class SortedSetSortField : SortField
             return new SortedSetSortField(field, reverse, type, null);
         }
 
-        public override void WriteSortField(SortField sf, Lucene.Store.DataOutput @out)
+        public override void WriteSortField(SortField sf, DataOutput @out)
         {
             if (Asserts.Enabled && !(sf is SortedSetSortField))
                 throw new InvalidOperationException("sfisSortedSetSortField");
@@ -81,7 +82,7 @@ public class SortedSetSortField : SortField
         }
     }
 
-    private static SortedSetSelector.Type ReadSelectorType(Lucene.Store.DataInput @in)
+    private static SortedSetSelector.Type ReadSelectorType(DataInput @in)
     {
         int type = @in.ReadInt();
         if (type >= Enum.GetValues<SortedSetSelector.Type>().Length)
@@ -92,7 +93,7 @@ public class SortedSetSortField : SortField
         return Enum.GetValues<SortedSetSelector.Type>()[type];
     }
 
-    private void Serialize(Lucene.Store.DataOutput @out)
+    private void Serialize(DataOutput @out)
     {
         @out.WriteString(GetField());
         @out.WriteInt(reverse ? 1 : 0);
@@ -189,7 +190,7 @@ public class SortedSetSortField : SortField
         return SortedSetSelector.Wrap(DocValues.GetSortedSet(reader, GetField()), selector);
     }
 
-    public override Lucene.Index.IndexSorter GetIndexSorter()
+    public override IndexSorter GetIndexSorter()
     {
         return new IndexSorter.StringSorter(Provider.NAME, missingValue, reverse, this.GetValues);
     }

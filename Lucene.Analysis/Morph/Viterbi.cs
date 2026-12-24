@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lucene.Analysis.Util;
 using Lucene.Util;
 using Lucene.Util.Fst;
@@ -212,7 +213,7 @@ public abstract class Viterbi<T, U>
                 JavaSystem.@out.Println("    " + posData.count + " arcs in");
             }
 
-            if (enableSpacePenaltyFactor && Character.GetType(buffer[pos]) == System.Globalization.UnicodeCategory.SpaceSeparator)
+            if (enableSpacePenaltyFactor && Character.GetType(buffer[pos]) == UnicodeCategory.SpaceSeparator)
             {
                 // We add single space separator as prefixes of the terms that we extract.
                 // This information is needed to compute the space penalty factor of each term.
@@ -491,7 +492,7 @@ public abstract class Viterbi<T, U>
         return outputNBest;
     }
 
-    public virtual void ResetBuffer(System.IO.TextReader reader)
+    public virtual void ResetBuffer(TextReader reader)
     {
         buffer.Reset(reader);
     }

@@ -4,7 +4,7 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
-public sealed class IntField : Lucene.Documents.Field
+public sealed class IntField : Field
 {
     private static readonly FieldType FIELD_TYPE = new FieldType();
     private static readonly FieldType FIELD_TYPE_STORED;

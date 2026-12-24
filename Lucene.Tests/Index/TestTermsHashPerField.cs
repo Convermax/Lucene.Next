@@ -63,16 +63,16 @@ public class TestTermsHashPerField : LuceneTestCase
         }
 
         private readonly int streamCount;
-        private readonly Lucene.Util.IntBlockPool intBlockPool;
-        private readonly Lucene.Util.ByteBlockPool byteBlockPool;
-        private readonly Lucene.Util.ByteBlockPool termBlockPool;
-        private readonly Lucene.Util.Counter bytesUsed;
-        private readonly Lucene.Index.TermsHashPerField nextPerField;
+        private readonly IntBlockPool intBlockPool;
+        private readonly ByteBlockPool byteBlockPool;
+        private readonly ByteBlockPool termBlockPool;
+        private readonly Counter bytesUsed;
+        private readonly TermsHashPerField nextPerField;
         private readonly string fieldName;
-        private readonly Lucene.Index.IndexOptions indexOptions;
+        private readonly IndexOptions indexOptions;
         private readonly AtomicInt32 newCalled;
         private readonly AtomicInt32 addCalled;
-        public AnonymousTermsHashPerField(int streamCount, Lucene.Util.IntBlockPool intBlockPool, Lucene.Util.ByteBlockPool byteBlockPool, Lucene.Util.ByteBlockPool termBlockPool, Lucene.Util.Counter bytesUsed, Lucene.Index.TermsHashPerField nextPerField, string fieldName, Lucene.Index.IndexOptions indexOptions, AtomicInt32 newCalled, AtomicInt32 addCalled) : base(streamCount, intBlockPool, byteBlockPool, termBlockPool, bytesUsed, nextPerField, fieldName, indexOptions)
+        public AnonymousTermsHashPerField(int streamCount, IntBlockPool intBlockPool, ByteBlockPool byteBlockPool, ByteBlockPool termBlockPool, Counter bytesUsed, TermsHashPerField nextPerField, string fieldName, IndexOptions indexOptions, AtomicInt32 newCalled, AtomicInt32 addCalled) : base(streamCount, intBlockPool, byteBlockPool, termBlockPool, bytesUsed, nextPerField, fieldName, indexOptions)
         {
             this.intBlockPool = intBlockPool;
             this.byteBlockPool = byteBlockPool;

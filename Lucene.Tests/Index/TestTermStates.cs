@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -9,9 +10,9 @@ public class TestTermStates : LuceneTestCase
 {
     public virtual void TestToStringOnNullTermState()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         IndexReader r = w.GetReader();
         IndexSearcher s = new IndexSearcher(r);
         TermStates states = TermStates.Build(s, new Term("foo", "bar"), Random().NextBoolean());

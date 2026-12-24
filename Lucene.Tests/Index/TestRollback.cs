@@ -10,21 +10,21 @@ public class TestRollback : LuceneTestCase
     // LUCENE-2536
     public virtual void TestRollbackIntegrityWithBufferFlush()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter rw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("pk", Convert.ToString(i), Field.Store.YES));
             rw.AddDocument(doc);
         }
 
         rw.Dispose();
         // If buffer size is small enough to cause a flush, errors ensue...
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetOpenMode(IndexWriterConfig.OpenMode.APPEND));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetOpenMode(IndexWriterConfig.OpenMode.APPEND));
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             string value = Convert.ToString(i);
             doc.Add(NewStringField("pk", value, Field.Store.YES));
             doc.Add(NewStringField("text", "foo", Field.Store.YES));

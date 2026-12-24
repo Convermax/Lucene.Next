@@ -13,7 +13,7 @@ public class LiveIndexWriterConfig
     private readonly Analyzer analyzer;
     private volatile int maxBufferedDocs;
     private /*volatile*/ double ramBufferSizeMB;
-    private volatile Lucene.Index.IndexWriter.IndexReaderWarmer mergedSegmentWarmer;
+    private volatile IndexWriter.IndexReaderWarmer mergedSegmentWarmer;
     // modified by IndexWriterConfig
     /// <summary>
     /// {@link IndexDeletionPolicy} controlling when commit points are deleted.
@@ -26,11 +26,11 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// {@link OpenMode} that {@link IndexWriter} is opened with.
     /// </summary>
-    protected volatile Lucene.Index.IndexWriterConfig.OpenMode openMode;
+    protected volatile IndexWriterConfig.OpenMode openMode;
     /// <summary>
     /// Compatibility version to use for this index.
     /// </summary>
-    protected int createdVersionMajor = Util.Version.LATEST.major;
+    protected int createdVersionMajor = Version.LATEST.major;
     /// <summary>
     /// {@link Similarity} to use when encoding norms.
     /// </summary>
@@ -277,7 +277,7 @@ public class LiveIndexWriterConfig
     ///
     /// <p>Takes effect on the next merge.
     /// </summary>
-    public virtual LiveIndexWriterConfig SetMergedSegmentWarmer(Lucene.Index.IndexWriter.IndexReaderWarmer mergeSegmentWarmer)
+    public virtual LiveIndexWriterConfig SetMergedSegmentWarmer(IndexWriter.IndexReaderWarmer mergeSegmentWarmer)
     {
         this.mergedSegmentWarmer = mergeSegmentWarmer;
         return this;
@@ -286,7 +286,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Returns the current merged segment warmer. See {@link IndexReaderWarmer}.
     /// </summary>
-    public virtual Lucene.Index.IndexWriter.IndexReaderWarmer GetMergedSegmentWarmer()
+    public virtual IndexWriter.IndexReaderWarmer GetMergedSegmentWarmer()
     {
         return mergedSegmentWarmer;
     }
@@ -294,7 +294,7 @@ public class LiveIndexWriterConfig
     /// <summary>
     /// Returns the {@link OpenMode} set by {@link IndexWriterConfig#setOpenMode(OpenMode)}.
     /// </summary>
-    public virtual Lucene.Index.IndexWriterConfig.OpenMode GetOpenMode()
+    public virtual IndexWriterConfig.OpenMode GetOpenMode()
     {
         return openMode;
     }

@@ -16,8 +16,8 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     private readonly FlatVectorsScorer vectorScorer;
     private readonly IndexInput vectorData;
     private readonly FieldInfos fieldInfos;
-    private readonly Lucene.Store.IOContext dataContext;
-    private readonly Lucene.Store.Directory directory;
+    private readonly IOContext dataContext;
+    private readonly Directory directory;
     private readonly string vectorDataFN;
     // the reader this one was created from
     private readonly Lucene99FlatVectorsReader original;
@@ -86,7 +86,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     {
         string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene99FlatVectorsFormat.META_EXTENSION);
         int versionMeta = -1;
-        using (Lucene.Store.ChecksumIndexInput meta = state.directory.OpenChecksumInput(metaFileName))
+        using (ChecksumIndexInput meta = state.directory.OpenChecksumInput(metaFileName))
         {
             Exception priorE = null;
             try
@@ -107,7 +107,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         return versionMeta;
     }
 
-    private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileName, string codecName, Lucene.Store.IOContext context)
+    private static IndexInput OpenDataInput(SegmentReadState state, int versionMeta, string fileName, string codecName, IOContext context)
     {
         IndexInput @in = state.directory.OpenInput(fileName, context);
         try
@@ -115,7 +115,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
             int versionVectorData = CodecUtil.CheckIndexHeader(@in, codecName, Lucene99FlatVectorsFormat.VERSION_START, Lucene99FlatVectorsFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             if (versionMeta != versionVectorData)
             {
-                throw new Lucene.Index.CorruptIndexException("Format versions mismatch: meta=" + versionMeta + ", " + codecName + "=" + versionVectorData, @in);
+                throw new CorruptIndexException("Format versions mismatch: meta=" + versionMeta + ", " + codecName + "=" + versionVectorData, @in);
             }
 
             CodecUtil.RetrieveChecksum(@in);
@@ -128,14 +128,14 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         }
     }
 
-    private void ReadFields(Lucene.Store.ChecksumIndexInput meta, FieldInfos infos)
+    private void ReadFields(ChecksumIndexInput meta, FieldInfos infos)
     {
         for (int fieldNumber = meta.ReadInt(); fieldNumber != -1; fieldNumber = meta.ReadInt())
         {
             FieldInfo info = infos.FieldInfo(fieldNumber);
             if (info == null)
             {
-                throw new Lucene.Index.CorruptIndexException("Invalid field number: " + fieldNumber, meta);
+                throw new CorruptIndexException("Invalid field number: " + fieldNumber, meta);
             }
 
             FieldEntry fieldEntry = FieldEntry.Create(meta, info);
@@ -182,7 +182,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
             EnsureOpen();
             if (mergeVectorData == null)
             {
-                mergeVectorData = VectorDataFor(Lucene.Store.IOContext.Merge().WithHints(SequentialHints()), sequentialVectorData);
+                mergeVectorData = VectorDataFor(IOContext.Merge().WithHints(SequentialHints()), sequentialVectorData);
             }
 
             return mergeVectorData;
@@ -203,7 +203,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
             if (sequentialVectorData == null)
             {
                 // read by searches, even on a reader a merge opened
-                sequentialVectorData = VectorDataFor(Lucene.Store.IOContext.DEFAULT.WithHints(SequentialHints()), mergeVectorData);
+                sequentialVectorData = VectorDataFor(IOContext.DEFAULT.WithHints(SequentialHints()), mergeVectorData);
             }
 
             return sequentialVectorData;
@@ -213,7 +213,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
     /// <summary>
     /// Returns an input efficient for {@code context}, opening the data file again if none is.
     /// </summary>
-    private IndexInput VectorDataFor(Lucene.Store.IOContext context, IndexInput other)
+    private IndexInput VectorDataFor(IOContext context, IndexInput other)
     {
         if (vectorData.IsEfficientFor(context))
         {

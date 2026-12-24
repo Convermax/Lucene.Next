@@ -64,7 +64,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         FileEntry removed = files.RemoveAt(name);
         if (removed == null)
         {
-            throw new System.IO.FileNotFoundException(name);
+            throw new FileNotFoundException(name);
         }
     }
 
@@ -73,7 +73,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         EnsureOpen();
         if (!files.TryGetValue(name, out FileEntry? file))
         {
-            throw new System.IO.FileNotFoundException(name);
+            throw new FileNotFoundException(name);
         }
 
         return file.Length();
@@ -85,7 +85,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         return files.TryGetValue(name, out FileEntry? file);
     }
 
-    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
+    public override IndexOutput CreateOutput(string name, IOContext context)
     {
         EnsureOpen();
         FileEntry e = new FileEntry(name, this);
@@ -97,7 +97,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         return e.CreateOutput(outputToInput);
     }
 
-    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
+    public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
     {
         EnsureOpen();
         while (true)
@@ -117,7 +117,7 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         FileEntry file = files.GetValueOrDefault(source);
         if (file == null)
         {
-            throw new System.IO.FileNotFoundException(source);
+            throw new FileNotFoundException(source);
         }
 
         if (files.PutIfAbsent(dest, file) != null)
@@ -143,13 +143,13 @@ public sealed class ByteBuffersDirectory : BaseDirectory
         EnsureOpen();
     }
 
-    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, IOContext context)
     {
         EnsureOpen();
         FileEntry? e = files.GetValueOrDefault(name);
         if (e == null)
         {
-            throw new System.IO.FileNotFoundException(name);
+            throw new FileNotFoundException(name);
         }
         else
         {
@@ -196,11 +196,11 @@ public sealed class ByteBuffersDirectory : BaseDirectory
             return local.Clone();
         }
 
-        internal Lucene.Store.IndexOutput CreateOutput(Func<string, ByteBuffersDataOutput, IndexInput> outputToInput)
+        internal IndexOutput CreateOutput(Func<string, ByteBuffersDataOutput, IndexInput> outputToInput)
         {
             if (content != null)
             {
-                throw new System.IO.IOException("Can only write to a file once: " + fileName);
+                throw new IOException("Can only write to a file once: " + fileName);
             }
 
             string clazzName = nameof(ByteBuffersDirectory);

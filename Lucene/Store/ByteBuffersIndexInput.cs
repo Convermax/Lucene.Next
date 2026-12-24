@@ -177,9 +177,9 @@ public sealed class ByteBuffersIndexInput : IndexInput, RandomAccessInput
         {
             cloned.Seek(GetFilePointer());
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
 
         return cloned;

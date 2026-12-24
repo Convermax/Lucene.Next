@@ -619,12 +619,12 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         private readonly LeafReaderContext context;
         private readonly string field;
         private readonly bool dense;
-        private readonly Lucene.Index.TermsEnum docValuesTerms;
+        private readonly TermsEnum docValuesTerms;
         private Deque<PostingsEnumAndOrd> postings;
         private DocIdSetIterator docsWithField;
         private PriorityQueue<PostingsEnumAndOrd> disjunction;
         private readonly DocIdSetIterator disjunctionIterator;
-        internal PostingsBasedCompetitiveState(LeafReaderContext context, string field, bool dense, Lucene.Index.TermsEnum docValuesTerms, TermOrdValComparator pclass) : base(context)
+        internal PostingsBasedCompetitiveState(LeafReaderContext context, string field, bool dense, TermsEnum docValuesTerms, TermOrdValComparator pclass) : base(context)
         {
             this.pclass = pclass;
             this.context = context;
@@ -733,7 +733,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
             {
                 docValuesTerms.SeekExact(minOrd);
                 BytesRef minTerm = docValuesTerms.Term();
-                Lucene.Index.TermsEnum terms = context.Reader().Terms(field).GetEnumerator();
+                TermsEnum terms = context.Reader().Terms(field).GetEnumerator();
                 if (terms.SeekExact(minTerm) == false)
                 {
                     throw new InvalidOperationException("Term " + minTerm + " exists in doc values but not in the terms index");

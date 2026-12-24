@@ -44,10 +44,10 @@ public class LinearFloatFunction : ValueSource
             return JavaText.Format(this.pclass.slope) + "*float(" + vals.ToString(doc) + ")+" + JavaText.Format(this.pclass.intercept);
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly LinearFloatFunction pclass;
         private readonly FunctionValues vals;
-        public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, LinearFloatFunction pclass, FunctionValues vals) : base(vs)
+        public AnonymousFloatDocValues(ValueSource vs, LinearFloatFunction pclass, FunctionValues vals) : base(vs)
         {
             this.pclass = pclass;
             this.vals = vals;

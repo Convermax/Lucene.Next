@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Internal.Vectorization;
 using Lucene.Util;
 
@@ -70,7 +71,7 @@ public sealed class ForUtil
     /// <summary>
     /// Encode 256 integers from {@code ints} into {@code out}.
     /// </summary>
-    internal void Encode(int[] ints, int bitsPerValue, Lucene.Store.DataOutput @out)
+    internal void Encode(int[] ints, int bitsPerValue, DataOutput @out)
     {
         int nextPrimitive;
         if (bitsPerValue <= 8)
@@ -91,7 +92,7 @@ public sealed class ForUtil
         Encode(ints, bitsPerValue, nextPrimitive, @out, tmp);
     }
 
-    internal static void Encode(int[] ints, int bitsPerValue, int primitiveSize, Lucene.Store.DataOutput @out, int[] tmp)
+    internal static void Encode(int[] ints, int bitsPerValue, int primitiveSize, DataOutput @out, int[] tmp)
     {
         int numInts = BLOCK_SIZE * primitiveSize / (sizeof(int) * 8);
         int numIntsPerShift = bitsPerValue * 8;

@@ -1,3 +1,4 @@
+using Lucene.Store;
 using System.Globalization;
 using System.Numerics;
 using System.Text;
@@ -36,7 +37,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
     internal static readonly BytesRef SKIP_DOC_COUNT = new BytesRef("      docCount ");
     internal static readonly BytesRef SKIP_END = new BytesRef("  skipend");
     internal static readonly int SKIP_INTERVAL_SIZE = 8;
-    internal Lucene.Store.IndexOutput data;
+    internal IndexOutput data;
     internal readonly BytesRefBuilder scratch = new BytesRefBuilder();
     internal readonly int numDocs;
     // for asserting
@@ -332,7 +333,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         SimpleTextUtil.WriteNewline(data);
         int valueCount = 0;
         int maxLength = -1;
-        Lucene.Index.TermsEnum terms = valuesProducer.GetSorted(field).TermsEnum();
+        TermsEnum terms = valuesProducer.GetSorted(field).TermsEnum();
         for (BytesRef value = terms.Next(); value != null; value = terms.Next())
         {
             maxLength = Math.Max(maxLength, value.length);
@@ -627,7 +628,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         SimpleTextUtil.WriteNewline(data);
         long valueCount = 0;
         int maxLength = 0;
-        Lucene.Index.TermsEnum terms = valuesProducer.GetSortedSet(field).TermsEnum();
+        TermsEnum terms = valuesProducer.GetSortedSet(field).TermsEnum();
         for (BytesRef value = terms.Next(); value != null; value = terms.Next())
         {
             maxLength = Math.Max(maxLength, value.length);
@@ -802,7 +803,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
         {
             try
             {
-                using (Lucene.Store.IndexOutput _ = data)
+                using (IndexOutput _ = data)
                 {
                     if (Asserts.Enabled && !(!fieldsSeen.IsEmpty()))
                         throw new InvalidOperationException("!fieldsSeen.IsEmpty()");

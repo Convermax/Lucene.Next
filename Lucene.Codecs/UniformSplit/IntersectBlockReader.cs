@@ -191,7 +191,7 @@ public class IntersectBlockReader : BlockReader
         }
         else
         {
-            Lucene.Index.TermsEnum.SeekStatus seekStatus = SeekInBlock(seekTerm);
+            TermsEnum.SeekStatus seekStatus = SeekInBlock(seekTerm);
             seekTerm = null;
             if (seekStatus == SeekStatus.END)
             {
@@ -381,7 +381,7 @@ public class IntersectBlockReader : BlockReader
         throw new NotSupportedException();
     }
 
-    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+    public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
     {
         throw new NotSupportedException();
     }

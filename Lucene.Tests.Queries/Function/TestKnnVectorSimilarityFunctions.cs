@@ -19,7 +19,7 @@ namespace Lucene.Queries.Function;
 
 public class TestKnnVectorSimilarityFunctions : LuceneTestCase
 {
-    internal static Lucene.Store.Directory dir;
+    internal static Directory dir;
     internal static Analyzer analyzer;
     internal static IndexReader reader;
     internal static IndexSearcher searcher;
@@ -28,10 +28,10 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
     {
         dir = NewDirectory();
         analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
         iwConfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         document.Add(new StringField("id", "1", Field.Store.NO));
         document.Add(new SortedDocValuesField("id", new BytesRef("1")));
         document.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.0F, 2.0F, 3.0F }));
@@ -47,7 +47,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
             iw.Commit();
         }
 
-        Lucene.Documents.Document document2 = new Lucene.Documents.Document();
+        Document document2 = new Document();
         document2.Add(new StringField("id", "2", Field.Store.NO));
         document2.Add(new SortedDocValuesField("id", new BytesRef("2")));
         document2.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.0F, 2.0F, 3.0F }));

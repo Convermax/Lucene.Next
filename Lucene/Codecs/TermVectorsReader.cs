@@ -37,7 +37,7 @@ public abstract class TermVectorsReader : TermVectors, ICloneable, IDisposable
         return this;
     }
 
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }

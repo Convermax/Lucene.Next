@@ -9,7 +9,7 @@ public class TestGreekLowerCaseFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestNormalization()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("Μάϊος ΜΆΪΟΣ");
+        TextReader reader = new StringReader("Μάϊος ΜΆΪΟΣ");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("GreekLowerCase").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "μαιοσ", "μαιοσ" });

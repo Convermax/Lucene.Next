@@ -17,7 +17,7 @@ public class TestBooleanOr : LuceneTestCase
     private readonly TermQuery c1 = new TermQuery(new Term(FIELD_C, "production"));
     private readonly TermQuery c2 = new TermQuery(new Term(FIELD_C, "optimize"));
     private IndexSearcher searcher = null;
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     private IndexReader reader;
     private long Search(Query q)
     {
@@ -105,7 +105,7 @@ public class TestBooleanOr : LuceneTestCase
         //
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         //
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Document d = new Document();
         d.Add(NewField(FIELD_T, "Optimize not deleting all files", TextField.TYPE_STORED));
         d.Add(NewField(FIELD_C, "Deleted When I run an optimize in our production environment.", TextField.TYPE_STORED));
         //
@@ -125,12 +125,12 @@ public class TestBooleanOr : LuceneTestCase
 
     public virtual void TestBooleanScorerMax()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         int docCount = AtLeast(10000);
         for (int i = 0; i < docCount; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewField("field", "a", TextField.TYPE_NOT_STORED));
             riw.AddDocument(doc);
         }

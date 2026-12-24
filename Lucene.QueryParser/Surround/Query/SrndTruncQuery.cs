@@ -31,7 +31,7 @@ public class SrndTruncQuery : SimpleTerm
         Terms terms = MultiTerms.GetTerms(reader, fieldName);
         if (terms != null)
         {
-            Lucene.Index.TermsEnum termsEnum = compiled.GetTermsEnum(terms);
+            TermsEnum termsEnum = compiled.GetTermsEnum(terms);
             BytesRef br;
             while ((br = termsEnum.Next()) != null)
             {

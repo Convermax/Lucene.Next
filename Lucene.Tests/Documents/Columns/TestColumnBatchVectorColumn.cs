@@ -14,8 +14,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 {
     public virtual void TestDenseFloatVectorColumn()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType vectorType = FloatVectorType(3, VectorSimilarityFunction.EUCLIDEAN);
         float[][] vectors = new[]
         {
@@ -39,7 +39,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
             }
         };
         w.AddBatch(SimpleBatch(3, new ArrayDenseFloatVectorColumn("v", vectorType, vectors)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         FloatVectorValues values = leaf.GetFloatVectorValues("v");
         AssertNotNull(values);
@@ -58,8 +58,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestDenseByteVectorColumn()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType vectorType = ByteVectorType(4, VectorSimilarityFunction.EUCLIDEAN);
         byte[][] vectors = new byte[][]
         {
@@ -86,7 +86,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
             }
         };
         w.AddBatch(SimpleBatch(3, new ArrayDenseByteVectorColumn("v", vectorType, vectors)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         ByteVectorValues values = leaf.GetByteVectorValues("v");
         AssertNotNull(values);
@@ -105,8 +105,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestSparseFloatVectorColumn()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         int[] docIds = new[]
         {
@@ -150,7 +150,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
             9L
         };
         w.AddBatch(SimpleBatch(10, new ArrayFloatVectorColumn("v", vectorType, docIds, vectors), new ArrayLongColumn("anchor", NumericDocValuesField.TYPE, anchorIds, anchorVals)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         FloatVectorValues values = leaf.GetFloatVectorValues("v");
         AssertNotNull(values);
@@ -169,8 +169,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestSparseByteVectorColumn()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType vectorType = ByteVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         int[] docIds = new[]
         {
@@ -201,7 +201,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
             5L
         };
         w.AddBatch(SimpleBatch(6, new ArrayByteVectorColumn("v", vectorType, docIds, vectors), new ArrayLongColumn("anchor", NumericDocValuesField.TYPE, anchorIds, anchorVals)));
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         ByteVectorValues values = leaf.GetByteVectorValues("v");
         AssertNotNull(values);
@@ -220,8 +220,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestFloatVectorEncodingMismatchFails()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // FieldType says FLOAT32 but column carries byte[] vectors.
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         byte[][] vectors = new byte[][]
@@ -247,8 +247,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestWrongDimensionFails()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType vectorType = FloatVectorType(3, VectorSimilarityFunction.EUCLIDEAN);
         float[][] vectors = new[]
         {
@@ -285,8 +285,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestFloatVectorValueValidation()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType euclidean = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         FieldType cosine = FloatVectorType(2, VectorSimilarityFunction.COSINE);
 
@@ -315,8 +315,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestFloat16VectorValueValidation()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType euclidean = Float16VectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         FieldType cosine = Float16VectorType(2, VectorSimilarityFunction.COSINE);
 
@@ -337,8 +337,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestByteVectorValueValidation()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType cosine = ByteVectorType(2, VectorSimilarityFunction.COSINE);
 
         // zero vector with COSINE
@@ -362,8 +362,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestVectorWithDocValuesRejected()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType bad = new FieldType();
         bad.SetVectorAttributes(2, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN);
         bad.SetDocValuesType(DocValuesType.NUMERIC);
@@ -376,8 +376,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestVectorWithStoredRejected()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType bad = new FieldType();
         bad.SetVectorAttributes(2, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN);
         bad.SetStored(true);
@@ -390,8 +390,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestVectorWithIndexOptionsRejected()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType bad = new FieldType();
         bad.SetVectorAttributes(2, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN);
         bad.SetIndexOptions(IndexOptions.DOCS);
@@ -405,8 +405,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestVectorWithPointsRejected()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType bad = new FieldType();
         bad.SetVectorAttributes(2, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN);
         bad.SetDimensions(1, sizeof(int));
@@ -419,8 +419,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestDuplicateDocIDFails()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         int[] docIds = new[]
         {
@@ -448,8 +448,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestDecreasingDocIDFails()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         int[] docIds = new[]
         {
@@ -477,8 +477,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestVectorOutOfRangeDocIDFails()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         int[] docIds = new[]
         {
@@ -506,8 +506,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestDenseVectorColumnTooFewValuesFails()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         // 2 values declared DENSE but the batch has 3 docs.
         float[][] vectors = new[]
@@ -531,8 +531,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
     public virtual void TestVectorColumnSchemaConsistencyAcrossBatches()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType float32Type = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         w.AddBatch(SimpleBatch(1, new ArrayDenseFloatVectorColumn("v", float32Type, new float[][] { new[] { 1F, 2F } })));
         FieldType byteType = ByteVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
@@ -547,8 +547,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
     /// </summary>
     public virtual void TestVectorWithDeletes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         FieldType idType = new FieldType(StringField.TYPE_NOT_STORED);
         idType.Freeze();
@@ -594,7 +594,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         w.DeleteDocuments(new Term("id", "c"));
         // Commit to materialize deletes into the segment before opening the reader.
         w.Commit();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        DirectoryReader r = DirectoryReader.Open(dir);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(2, leaf.NumDocs());
         // Iterate the vector values. Either the deletes have been physically merged out (so the
@@ -625,8 +625,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
     /// </summary>
     public virtual void TestVectorForceMerge()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
         float[][] firstBatch = new[]
         {
@@ -664,7 +664,7 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         w.AddBatch(SimpleBatch(3, new ArrayDenseFloatVectorColumn("v", vectorType, secondBatch)));
         w.Commit();
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(5, leaf.MaxDoc());
         FloatVectorValues vv = leaf.GetFloatVectorValues("v");
@@ -738,10 +738,10 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
 
         FieldType vectorType = FloatVectorType(dim, sim);
 
-        using (Lucene.Store.Directory batchDir = NewDirectory())
-        using (Lucene.Store.Directory docDir = NewDirectory())
+        using (Directory batchDir = NewDirectory())
+        using (Directory docDir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(batchDir, SingleSegmentConfig(format)))
+            using (IndexWriter w = new IndexWriter(batchDir, SingleSegmentConfig(format)))
             {
                 for (int from = 0; from < vectors.Length;)
                 {
@@ -752,11 +752,11 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(docDir, SingleSegmentConfig(format)))
+            using (IndexWriter w = new IndexWriter(docDir, SingleSegmentConfig(format)))
             {
                 foreach (float[] vector in vectors)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new KnnFloatVectorField("v", vector, vectorType));
                     w.AddDocument(doc);
                 }
@@ -797,8 +797,8 @@ public class TestColumnBatchVectorColumn : LuceneTestCase
         }
     }
 
-    private static Lucene.Index.IndexWriterConfig SingleSegmentConfig(KnnVectorsFormat format)
+    private static IndexWriterConfig SingleSegmentConfig(KnnVectorsFormat format)
     {
-        return new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(format)).SetMergePolicy(NoMergePolicy.INSTANCE).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(64);
+        return new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(format)).SetMergePolicy(NoMergePolicy.INSTANCE).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(64);
     }
 }

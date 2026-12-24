@@ -1,6 +1,6 @@
 namespace Lucene.Index;
 
-public class MappedMultiFields : Lucene.Index.FilterLeafReader.FilterFields
+public class MappedMultiFields : FilterLeafReader.FilterFields
 {
     internal readonly MergeState mergeState;
     /// <summary>
@@ -25,7 +25,7 @@ public class MappedMultiFields : Lucene.Index.FilterLeafReader.FilterFields
         }
     }
 
-    private class MappedMultiTerms : Lucene.Index.FilterLeafReader.FilterTerms
+    private class MappedMultiTerms : FilterLeafReader.FilterTerms
     {
         internal readonly MergeState mergeState;
         internal readonly string field;
@@ -35,9 +35,9 @@ public class MappedMultiFields : Lucene.Index.FilterLeafReader.FilterFields
             this.mergeState = mergeState;
         }
 
-        public override Lucene.Index.TermsEnum GetEnumerator()
+        public override TermsEnum GetEnumerator()
         {
-            Lucene.Index.TermsEnum iterator = @in.GetEnumerator();
+            TermsEnum iterator = @in.GetEnumerator();
             if (iterator == TermsEnum.EMPTY)
             {
                 // LUCENE-6826
@@ -70,7 +70,7 @@ public class MappedMultiFields : Lucene.Index.FilterLeafReader.FilterFields
         }
     }
 
-    private class MappedMultiTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
+    private class MappedMultiTermsEnum : FilterLeafReader.FilterTermsEnum
     {
         internal readonly MergeState mergeState;
         internal readonly string field;

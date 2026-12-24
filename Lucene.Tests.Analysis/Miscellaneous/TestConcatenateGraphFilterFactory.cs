@@ -15,7 +15,7 @@ public class TestConcatenateGraphFilterFactory : BaseTokenStreamFactoryTestCase
         )
         {
             string input = "A1 B2 A1 D4 C3";
-            System.IO.TextReader reader = new System.IO.StringReader(input);
+            TextReader reader = new StringReader(input);
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             tokenizer.SetReader(reader);
             tokenizer.SetEnableChecks(consumeAll);
@@ -29,7 +29,7 @@ public class TestConcatenateGraphFilterFactory : BaseTokenStreamFactoryTestCase
     {
         string input = "A1 B2 A1 D4 C3";
         string output = "A1A1D4C3";
-        System.IO.TextReader reader = new System.IO.StringReader(input);
+        TextReader reader = new StringReader(input);
         MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         tokenizer.SetReader(reader);
         TokenStream stream = tokenizer;
@@ -42,7 +42,7 @@ public class TestConcatenateGraphFilterFactory : BaseTokenStreamFactoryTestCase
     {
         string input = "A1 B2 A1 D4 C3";
         string output = "A1 A1 D4 C3";
-        System.IO.TextReader reader = new System.IO.StringReader(input);
+        TextReader reader = new StringReader(input);
         MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         tokenizer.SetReader(reader);
         TokenStream stream = tokenizer;
@@ -70,7 +70,7 @@ public class TestConcatenateGraphFilterFactory : BaseTokenStreamFactoryTestCase
     {
         string input = "A B C D E F J H";
         string output = "B-C-F-H";
-        System.IO.TextReader reader = new System.IO.StringReader(input);
+        TextReader reader = new StringReader(input);
         MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         tokenizer.SetReader(reader);
         TokenStream stream = tokenizer;

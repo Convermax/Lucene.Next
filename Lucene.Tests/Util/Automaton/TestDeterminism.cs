@@ -26,19 +26,19 @@ public class TestDeterminism : LuceneTestCase
         int num = AtLeast(200);
         for (int i = 0; i < num; i++)
         {
-            Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
+            Automaton a = AutomatonTestUtil.RandomAutomaton(Random());
             a = AutomatonTestUtil.DeterminizeSimple(a);
-            Lucene.Util.Automaton.Automaton b = Operations.Determinize(a, int.MaxValue);
+            Automaton b = Operations.Determinize(a, int.MaxValue);
             // TODO: more verifications possible?
             AssertTrue(AutomatonTestUtil.SameLanguage(a, b));
         }
     }
 
-    private static void AssertAutomaton(Lucene.Util.Automaton.Automaton a)
+    private static void AssertAutomaton(Automaton a)
     {
         a = Operations.Determinize(Operations.RemoveDeadStates(a), DEFAULT_DETERMINIZE_WORK_LIMIT);
         // complement(complement(a)) = a
-        Lucene.Util.Automaton.Automaton equivalent = Operations.Complement(Operations.Complement(a, DEFAULT_DETERMINIZE_WORK_LIMIT), DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Automaton equivalent = Operations.Complement(Operations.Complement(a, DEFAULT_DETERMINIZE_WORK_LIMIT), DEFAULT_DETERMINIZE_WORK_LIMIT);
         AssertTrue(AutomatonTestUtil.SameLanguage(a, equivalent));
         // a union a = a
         equivalent = Operations.Determinize(Operations.RemoveDeadStates(Operations.Union(ListUtils.Of(a, a))), DEFAULT_DETERMINIZE_WORK_LIMIT);
@@ -47,14 +47,14 @@ public class TestDeterminism : LuceneTestCase
         equivalent = Operations.Determinize(Operations.RemoveDeadStates(Operations.Intersection(a, a)), DEFAULT_DETERMINIZE_WORK_LIMIT);
         AssertTrue(AutomatonTestUtil.SameLanguage(a, equivalent));
         // a minus a = empty
-        Lucene.Util.Automaton.Automaton empty = AutomatonTestUtil.Minus(a, a, DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Automaton empty = AutomatonTestUtil.Minus(a, a, DEFAULT_DETERMINIZE_WORK_LIMIT);
         AssertTrue(Operations.IsEmpty(empty));
         // as long as don't accept the empty string
         // then optional(a) - empty = a
         if (!Operations.Run(a, ""))
         {
             // System.out.println("test " + a);
-            Lucene.Util.Automaton.Automaton optional = Operations.Optional(a);
+            Automaton optional = Operations.Optional(a);
             // System.out.println("optional " + optional);
             equivalent = AutomatonTestUtil.Minus(optional, Automata.MakeEmptyString(), DEFAULT_DETERMINIZE_WORK_LIMIT);
             // System.out.println("equiv " + equivalent);

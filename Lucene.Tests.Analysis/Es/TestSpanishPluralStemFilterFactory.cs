@@ -6,7 +6,7 @@ public class TestSpanishPluralStemFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("sociedades");
+        TextReader reader = new StringReader("sociedades");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("SpanishPluralStem").Create(stream);

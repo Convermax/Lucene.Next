@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -88,9 +89,9 @@ public class TestPositiveScoresOnlyCollector : LuceneTestCase
             }
         }
 
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Commit();
         IndexReader ir = writer.GetReader();
         writer.Dispose();

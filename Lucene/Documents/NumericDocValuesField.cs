@@ -3,7 +3,7 @@ using Lucene.Search;
 
 namespace Lucene.Documents;
 
-public class NumericDocValuesField : Lucene.Documents.Field
+public class NumericDocValuesField : Field
 {
     /// <summary>
     /// Type for numeric DocValues.

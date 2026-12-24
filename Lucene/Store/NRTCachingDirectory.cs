@@ -20,7 +20,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     /// We will cache a newly created output if 1) it's a flush or a merge and the estimated size of
     /// the merged segment is {@code <  =  maxMergeSizeMB } , and 2 ) the  total  cached  bytes  is { @ code   <  =  / / / maxCachedMB }
     /// </summary>
-    public NRTCachingDirectory(Lucene.Store.Directory @delegate, double maxMergeSizeMB, double maxCachedMB) : base(@delegate)
+    public NRTCachingDirectory(Directory @delegate, double maxMergeSizeMB, double maxCachedMB) : base(@delegate)
     {
         maxMergeSizeBytes = (long)((maxMergeSizeMB * 1024 * 1024));
         maxCachedBytes = (long)((maxCachedMB * 1024 * 1024));
@@ -105,13 +105,13 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         {
             return cacheDirectory.ListAll();
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
     }
 
-    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
+    public override IndexOutput CreateOutput(string name, IOContext context)
     {
         if (VERBOSE)
         {
@@ -159,7 +159,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         @in.Rename(source, dest);
     }
 
-    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, IOContext context)
     {
         lock (this)
         {
@@ -211,7 +211,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     /// Subclass can override this to customize logic; return true if this file should be written to
     /// the RAM-based cache first.
     /// </summary>
-    protected virtual bool DoCacheWrite(string name, Lucene.Store.IOContext context)
+    protected virtual bool DoCacheWrite(string name, IOContext context)
     {
         long bytes = 0;
         if (context.MergeInfo() != null)
@@ -230,7 +230,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         return (bytes <= maxMergeSizeBytes) && (bytes + cacheSize.Get()) <= maxCachedBytes;
     }
 
-    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
+    public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
     {
         if (VERBOSE)
         {
@@ -240,8 +240,8 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         // This is very ugly/messy/dangerous (can in some disastrous case maybe create too many temp
         // files), but I don't know of a cleaner way:
         HashSet<string> toDelete = new HashSet<string>();
-        Lucene.Store.Directory first;
-        Lucene.Store.Directory second;
+        Directory first;
+        Directory second;
         if (DoCacheWrite(prefix, context))
         {
             first = cacheDirectory;
@@ -253,7 +253,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
             second = cacheDirectory;
         }
 
-        Lucene.Store.IndexOutput @out = null;
+        IndexOutput @out = null;
         try
         {
             using (IDisposable _ = WrapperUtils.Create(() => IOUtils.DeleteFiles(first, toDelete)))
@@ -288,14 +288,14 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     /// Returns true if the file exists (can be opened), false if it cannot be opened, and (unlike
     /// Java's File.exists) throws IOException if there's some unexpected error.
     /// </summary>
-    internal static bool SlowFileExists(Lucene.Store.Directory dir, string fileName)
+    internal static bool SlowFileExists(Directory dir, string fileName)
     {
         try
         {
             dir.FileLength(fileName);
             return true;
         }
-        catch (System.IO.FileNotFoundException _)
+        catch (FileNotFoundException _)
         {
             return false;
         }

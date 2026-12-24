@@ -9,9 +9,9 @@ public class TestPostingDecodingUtil : LuceneTestCase
     public virtual void TestDuelSplitInts()
     {
         int iterations = AtLeast(100);
-        using (Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir()))
+        using (Directory dir = new MMapDirectory(CreateTempDir()))
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("tests.bin", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("tests.bin", IOContext.DEFAULT))
             {
                 @out.WriteInt(Random().NextInt());
                 for (int i = 0; i < ForUtil.BLOCK_SIZE; ++i)

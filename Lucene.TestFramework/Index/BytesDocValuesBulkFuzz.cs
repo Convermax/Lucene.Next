@@ -138,7 +138,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
         return values[id].Length > 0;
     }
 
-    internal override void AddFields(Lucene.Documents.Document doc, int id)
+    internal override void AddFields(Document doc, int id)
     {
         foreach (BytesRef value in values[id])
         {

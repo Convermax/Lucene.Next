@@ -1,3 +1,4 @@
+using Lucene.Store;
 using System.Globalization;
 using Lucene.Index;
 using Lucene.Util;
@@ -6,7 +7,7 @@ namespace Lucene.Codecs.SimpleText;
 
 internal class SimpleTextFieldsWriter : FieldsConsumer
 {
-    private Lucene.Store.IndexOutput @out;
+    private IndexOutput @out;
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
     private readonly SegmentWriteState writeState;
     internal readonly string segment;
@@ -87,7 +88,7 @@ internal class SimpleTextFieldsWriter : FieldsConsumer
                 }
             }
 
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             PostingsEnum postingsEnum = null;
             // for each term in field
             while (true)

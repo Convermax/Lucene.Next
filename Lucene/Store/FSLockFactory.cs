@@ -11,7 +11,7 @@ public abstract class FSLockFactory : LockFactory
         return NativeFSLockFactory.INSTANCE;
     }
 
-    public override Lucene.Store.Lock ObtainLock(Lucene.Store.Directory dir, string lockName)
+    public override Lock ObtainLock(Directory dir, string lockName)
     {
         if (!(dir is FSDirectory))
         {
@@ -25,5 +25,5 @@ public abstract class FSLockFactory : LockFactory
     /// Implement this method to obtain a lock for a FSDirectory instance.
     /// </summary>
     /// <exception cref = "IOException">if the lock could not be obtained.</exception>
-    protected abstract Lucene.Store.Lock ObtainFSLock(FSDirectory dir, string lockName);
+    protected abstract Lock ObtainFSLock(FSDirectory dir, string lockName);
 }

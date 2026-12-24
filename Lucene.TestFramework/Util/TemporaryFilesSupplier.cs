@@ -15,11 +15,11 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
     /// <summary>
     /// Writable temporary base folder.
     /// </summary>
-    private System.IO.FileSystemInfo javaTempDir;
+    private FileSystemInfo javaTempDir;
     /// <summary>
     /// Per-test class temporary folder.
     /// </summary>
-    private System.IO.FileSystemInfo tempDirBase;
+    private FileSystemInfo tempDirBase;
     /// <summary>
     /// Per-test filesystem
     /// </summary>
@@ -32,7 +32,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
     /// A queue of paths to be removed after the suite completes.
     /// </summary>
     /// <remarks>@see#registerToCloseAfterSuite(Path)</remarks>
-    private static readonly ArrayDeque<System.IO.FileSystemInfo> pathQueue = new ArrayDeque<System.IO.FileSystemInfo>();
+    private static readonly ArrayDeque<FileSystemInfo> pathQueue = new ArrayDeque<FileSystemInfo>();
     /// <summary>
     /// A queue of closeables to be closed after the suite completes.
     /// </summary>
@@ -59,7 +59,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
     /// <summary>
     /// Register temporary folder for removal after the suite completes.
     /// </summary>
-    internal void RegisterToCloseAfterSuite(System.IO.FileSystemInfo f)
+    internal void RegisterToCloseAfterSuite(FileSystemInfo f)
     {
         if (Asserts.Enabled && !(f != null))
             throw new InvalidOperationException("f!=null");
@@ -177,9 +177,9 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
         return fs.Provider().GetFileSystem(new Uri("file:///"));
     }
 
-    private System.IO.FileSystemInfo InitializeJavaTempDir()
+    private FileSystemInfo InitializeJavaTempDir()
     {
-        System.IO.FileSystemInfo javaTempDir = fileSystem.GetPath(JavaSystem.GetProperty("tempDir", JavaSystem.GetProperty("java.io.tmpdir")));
+        FileSystemInfo javaTempDir = fileSystem.GetPath(JavaSystem.GetProperty("tempDir", JavaSystem.GetProperty("java.io.tmpdir")));
         Files.CreateDirectories(javaTempDir);
         if (Asserts.Enabled && !(Files.IsDirectory(javaTempDir)))
             throw new InvalidOperationException("Files.IsDirectory(javaTempDir)&&Files.IsWritable(javaTempDir)");
@@ -191,7 +191,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
         string tempDirBasePath = (tempDirBase != null ? tempDirBase.ToAbsolutePath().ToString() : null);
         tempDirBase = null;
         // Drain cleanup queue and clear it.
-        System.IO.FileSystemInfo[] paths;
+        FileSystemInfo[] paths;
         lock (pathQueue)
         {
             paths = pathQueue.Reverse().ToArray();
@@ -209,7 +209,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
                 {
                     IOUtils.Rm(paths);
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     Type suiteClass = targetClassSupplier.Get();
                     if (suiteClass.IsAnnotationPresent(typeof(SuppressTempFileChecksAttribute)))
@@ -240,7 +240,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
         IOUtils.Dispose(toClose);
     }
 
-    internal System.IO.FileSystemInfo GetPerTestClassTempDir()
+    internal FileSystemInfo GetPerTestClassTempDir()
     {
         if (tempDirBase == null)
         {
@@ -248,7 +248,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
             string prefix = clazz.GetName();
             prefix = prefix.ReplaceFirst("^Lucene.", "Lucene.");
             int attempt = 0;
-            System.IO.FileSystemInfo f;
+            FileSystemInfo f;
             bool success = false;
             do
             {
@@ -263,7 +263,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
                     Files.CreateDirectory(f);
                     success = true;
                 }
-                catch (System.IO.IOException _)
+                catch (IOException _)
                 {
                 }
             }
@@ -278,11 +278,11 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
     /// <summary>
     /// </summary>
     /// <remarks>@seeLuceneTestCase#createTempDir()</remarks>
-    public System.IO.FileSystemInfo CreateTempDir(string prefix)
+    public FileSystemInfo CreateTempDir(string prefix)
     {
-        System.IO.FileSystemInfo @base = GetPerTestClassTempDir();
+        FileSystemInfo @base = GetPerTestClassTempDir();
         int attempt = 0;
-        System.IO.FileSystemInfo f;
+        FileSystemInfo f;
         bool success = false;
         do
         {
@@ -297,7 +297,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
                 Files.CreateDirectory(f);
                 success = true;
             }
-            catch (System.IO.IOException _)
+            catch (IOException _)
             {
             }
         }
@@ -309,11 +309,11 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
     /// <summary>
     /// </summary>
     /// <remarks>@seeLuceneTestCase#createTempFile()</remarks>
-    public System.IO.FileSystemInfo CreateTempFile(string prefix, string suffix)
+    public FileSystemInfo CreateTempFile(string prefix, string suffix)
     {
-        System.IO.FileSystemInfo @base = GetPerTestClassTempDir();
+        FileSystemInfo @base = GetPerTestClassTempDir();
         int attempt = 0;
-        System.IO.FileSystemInfo f;
+        FileSystemInfo f;
         bool success = false;
         do
         {
@@ -328,7 +328,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
                 Files.CreateFile(f);
                 success = true;
             }
-            catch (System.IO.IOException _)
+            catch (IOException _)
             {
             }
         }

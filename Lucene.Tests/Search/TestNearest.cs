@@ -12,17 +12,17 @@ public class TestNearest : LuceneTestCase
 {
     public virtual void TestNearestNeighborWithDeletedDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, GetIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new LatLonPoint("point", 40.0, 50.0));
         doc.Add(new StringField("id", "0", Field.Store.YES));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new LatLonPoint("point", 45.0, 55.0));
         doc.Add(new StringField("id", "1", Field.Store.YES));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader r = w.GetReader();
+        DirectoryReader r = w.GetReader();
         // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
         // with its own points impl:
         IndexSearcher s = NewSearcher(r, false);
@@ -43,17 +43,17 @@ public class TestNearest : LuceneTestCase
 
     public virtual void TestNearestNeighborWithAllDeletedDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, GetIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new LatLonPoint("point", 40.0, 50.0));
         doc.Add(new StringField("id", "0", Field.Store.YES));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new LatLonPoint("point", 45.0, 55.0));
         doc.Add(new StringField("id", "1", Field.Store.YES));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader r = w.GetReader();
+        DirectoryReader r = w.GetReader();
         // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
         // with its own points impl:
         IndexSearcher s = NewSearcher(r, false);
@@ -74,17 +74,17 @@ public class TestNearest : LuceneTestCase
 
     public virtual void TestTieBreakByDocID()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, GetIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, GetIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new LatLonPoint("point", 40.0, 50.0));
         doc.Add(new StringField("id", "0", Field.Store.YES));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new LatLonPoint("point", 40.0, 50.0));
         doc.Add(new StringField("id", "1", Field.Store.YES));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
         // with its own points impl:
         ScoreDoc[] hits = LatLonPoint.Nearest(NewSearcher(r, false), "point", 45.0, 50.0, 2).scoreDocs;
@@ -97,9 +97,9 @@ public class TestNearest : LuceneTestCase
 
     public virtual void TestNearestNeighborWithNoDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, GetIndexWriterConfig());
-        Lucene.Index.DirectoryReader r = w.GetReader();
+        DirectoryReader r = w.GetReader();
         // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
         // with its own points impl:
         AssertEquals(0, LatLonPoint.Nearest(NewSearcher(r, false), "point", 40.0, 50.0, 1).scoreDocs.Length);
@@ -121,7 +121,7 @@ public class TestNearest : LuceneTestCase
     public virtual void TestNearestNeighborRandom()
     {
         int numPoints = AtLeast(1000);
-        Lucene.Store.Directory dir;
+        Directory dir;
         if (numPoints > 100000)
         {
             dir = NewFSDirectory(CreateTempDir(GetType().GetSimpleName()));
@@ -133,7 +133,7 @@ public class TestNearest : LuceneTestCase
 
         double[] lats = new double[numPoints];
         double[] lons = new double[numPoints];
-        Lucene.Index.IndexWriterConfig iwc = GetIndexWriterConfig();
+        IndexWriterConfig iwc = GetIndexWriterConfig();
         iwc.SetMergePolicy(NewLogMergePolicy());
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
@@ -141,7 +141,7 @@ public class TestNearest : LuceneTestCase
         {
             lats[id] = QuantizeLat(GeoTestUtil.NextLatitude());
             lons[id] = QuantizeLon(GeoTestUtil.NextLongitude());
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new LatLonPoint("point", lats[id], lons[id]));
             doc.Add(new LatLonDocValuesField("point", lats[id], lons[id]));
             doc.Add(new StoredField("id", id));
@@ -153,7 +153,7 @@ public class TestNearest : LuceneTestCase
             w.ForceMerge(1);
         }
 
-        Lucene.Index.DirectoryReader r = w.GetReader();
+        DirectoryReader r = w.GetReader();
         if (VERBOSE)
         {
             JavaSystem.@out.Println("TEST: reader=" + r);
@@ -197,7 +197,7 @@ public class TestNearest : LuceneTestCase
                 FieldDoc expected = expectedHits[i];
                 FieldDoc expected2 = (FieldDoc)(fieldDocs.scoreDocs[i]);
                 FieldDoc actual = (FieldDoc)(hits[i]);
-                Lucene.Documents.Document actualDoc = storedFields.Document(actual.doc);
+                Document actualDoc = storedFields.Document(actual.doc);
                 if (VERBOSE)
                 {
                     JavaSystem.@out.Println("hit " + i);
@@ -232,9 +232,9 @@ public class TestNearest : LuceneTestCase
         }
     }
 
-    private Lucene.Index.IndexWriterConfig GetIndexWriterConfig()
+    private IndexWriterConfig GetIndexWriterConfig()
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(TestUtil.GetDefaultCodec());
         return iwc;
     }

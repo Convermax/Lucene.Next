@@ -28,10 +28,10 @@ public class TestPayloadSpanPositions : LuceneTestCase
 
     public virtual void TestPayloadsPos0()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, new MockPayloadAnalyzer());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(new TextField("content", new System.IO.StringReader("a a b c d e a f g h i j a b k k")));
+        Document doc = new Document();
+        doc.Add(new TextField("content", new StringReader("a a b c d e a f g h i j a b k k")));
         writer.AddDocument(doc);
         IndexReader readerFromWriter = writer.GetReader();
         LeafReader r = GetOnlyLeafReader(readerFromWriter);

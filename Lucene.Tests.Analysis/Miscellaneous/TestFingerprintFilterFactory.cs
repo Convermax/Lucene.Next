@@ -14,7 +14,7 @@ public class TestFingerprintFilterFactory : BaseTokenStreamFactoryTestCase
 
         )
         {
-            System.IO.TextReader reader = new System.IO.StringReader("A1 B2 A1 D4 C3");
+            TextReader reader = new StringReader("A1 B2 A1 D4 C3");
             MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
             tokenizer.SetReader(reader);
             tokenizer.SetEnableChecks(consumeAll);

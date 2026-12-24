@@ -27,13 +27,13 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 
     public virtual void TestMissingFieldReturnsNoResults()
     {
-        using (Lucene.Store.Directory directory = NewDirectory())
+        using (Directory directory = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             iwc.SetCodec(new AnonymousAssertingCodec());
-            using (Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc))
+            using (IndexWriter iwriter = new IndexWriter(directory, iwc))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewTextField("id", "1", Field.Store.YES));
                 iwriter.AddDocument(doc);
             }
@@ -59,16 +59,16 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 
     public virtual void TestTwoFieldsTwoFormats()
     {
-        using (Lucene.Store.Directory directory = NewDirectory())
+        using (Directory directory = NewDirectory())
         {
             // we don't use RandomIndexWriter because it might add more values than we expect !!!!1
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             WriteRecordingKnnVectorsFormat format1 = new WriteRecordingKnnVectorsFormat(TestUtil.GetDefaultKnnVectorsFormat());
             WriteRecordingKnnVectorsFormat format2 = new WriteRecordingKnnVectorsFormat(TestUtil.GetDefaultKnnVectorsFormat());
             iwc.SetCodec(new AnonymousAssertingCodec1(format1, format2));
-            using (Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc))
+            using (IndexWriter iwriter = new IndexWriter(directory, iwc))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewTextField("id", "1", Field.Store.YES));
                 doc.Add(new KnnFloatVectorField("field1", new float[] { 1, 2, 3 }));
                 iwriter.AddDocument(doc);
@@ -119,14 +119,14 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 
     public virtual void TestMergeUsesNewFormat()
     {
-        using (Lucene.Store.Directory directory = NewDirectory())
+        using (Directory directory = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig initialConfig = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
-            using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(directory, initialConfig))
+            IndexWriterConfig initialConfig = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+            using (IndexWriter iw = new IndexWriter(directory, initialConfig))
             {
                 for (int i = 0; i < 3; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(NewTextField("id", "1", Field.Store.YES));
                     doc.Add(new KnnFloatVectorField("field1", new float[] { 1, 2, 3 }));
                     doc.Add(new KnnFloatVectorField("field2", new float[] { 1, 2, 3 }));
@@ -135,11 +135,11 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
                 }
             }
 
-            Lucene.Index.IndexWriterConfig newConfig = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            IndexWriterConfig newConfig = NewIndexWriterConfig(new MockAnalyzer(Random()));
             WriteRecordingKnnVectorsFormat format1 = new WriteRecordingKnnVectorsFormat(TestUtil.GetDefaultKnnVectorsFormat());
             WriteRecordingKnnVectorsFormat format2 = new WriteRecordingKnnVectorsFormat(TestUtil.GetDefaultKnnVectorsFormat());
             newConfig.SetCodec(new AnonymousAssertingCodec2(format1, format2));
-            using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(directory, newConfig))
+            using (IndexWriter iw = new IndexWriter(directory, newConfig))
             {
                 iw.ForceMerge(1);
             }
@@ -176,19 +176,19 @@ public class TestPerFieldKnnVectorsFormat : BaseKnnVectorsFormatTestCase
 
     public virtual void TestMaxDimensionsPerFieldFormat()
     {
-        using (Lucene.Store.Directory directory = NewDirectory())
+        using (Directory directory = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             KnnVectorsFormat format1 = new KnnVectorsFormatMaxDims32(new Lucene99HnswVectorsFormat(16, 100));
             KnnVectorsFormat format2 = new Lucene99HnswVectorsFormat(16, 100);
             iwc.SetCodec(new AnonymousAssertingCodec3(format1, format2));
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, iwc))
+            using (IndexWriter writer = new IndexWriter(directory, iwc))
             {
-                Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
+                Document doc1 = new Document();
                 doc1.Add(new KnnFloatVectorField("field1", new float[33]));
                 Exception exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc1)));
                 AssertTrue(exc.GetMessage().Contains("vector's dimensions must be <= [32]"));
-                Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+                Document doc2 = new Document();
                 doc2.Add(new KnnFloatVectorField("field1", new float[32]));
                 doc2.Add(new KnnFloatVectorField("field2", new float[33]));
                 writer.AddDocument(doc2);

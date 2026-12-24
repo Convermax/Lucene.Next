@@ -13,21 +13,21 @@ public class TestFilterLeafReader : LuceneTestCase
 {
     private class TestReader : FilterLeafReader
     {
-        private class TestTerms : Lucene.Index.FilterLeafReader.FilterTerms
+        private class TestTerms : FilterLeafReader.FilterTerms
         {
             internal TestTerms(Terms @in) : base(@in)
             {
             }
 
-            public override Lucene.Index.TermsEnum GetEnumerator()
+            public override TermsEnum GetEnumerator()
             {
                 return new TestTermsEnum(base.GetEnumerator());
             }
         }
 
-        private class TestTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
+        private class TestTermsEnum : FilterLeafReader.FilterTermsEnum
         {
-            public TestTermsEnum(Lucene.Index.TermsEnum @in) : base(@in)
+            public TestTermsEnum(TermsEnum @in) : base(@in)
             {
             }
 
@@ -96,7 +96,7 @@ public class TestFilterLeafReader : LuceneTestCase
             }
 
             FixedBitSet docsWithTerms = new FixedBitSet(MaxDoc());
-            Lucene.Index.TermsEnum termsEnum = Terms(field).GetEnumerator();
+            TermsEnum termsEnum = Terms(field).GetEnumerator();
             PostingsEnum postings = null;
             while (termsEnum.Next() != null)
             {
@@ -114,9 +114,9 @@ public class TestFilterLeafReader : LuceneTestCase
                 return docsWithTerms[DocID()] ? base.LongValue() : 0L;
             }
 
-            private readonly Lucene.Index.NumericDocValues ndv;
+            private readonly NumericDocValues ndv;
             private readonly FixedBitSet docsWithTerms;
-            public AnonymousFilterNumericDocValues(Lucene.Index.NumericDocValues ndv, FixedBitSet docsWithTerms) : base(ndv)
+            public AnonymousFilterNumericDocValues(NumericDocValues ndv, FixedBitSet docsWithTerms) : base(ndv)
             {
                 this.ndv = ndv;
                 this.docsWithTerms = docsWithTerms;
@@ -140,23 +140,23 @@ public class TestFilterLeafReader : LuceneTestCase
     /// <exception cref = "Exception">on error</exception>
     public virtual void TestFilterIndexReader()
     {
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document d1 = new Lucene.Documents.Document();
+        Directory directory = NewDirectory();
+        IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Document d1 = new Document();
         d1.Add(NewTextField("default", "one two", Field.Store.YES));
         writer.AddDocument(d1);
-        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
+        Document d2 = new Document();
         d2.Add(NewTextField("default", "one three", Field.Store.YES));
         writer.AddDocument(d2);
-        Lucene.Documents.Document d3 = new Lucene.Documents.Document();
+        Document d3 = new Document();
         d3.Add(NewTextField("default", "two four", Field.Store.YES));
         writer.AddDocument(d3);
         writer.ForceMerge(1);
         writer.Dispose();
-        Lucene.Store.Directory target = NewDirectory();
+        Directory target = NewDirectory();
         // We mess with the postings so this can fail:
         ((BaseDirectoryWrapper)(target)).SetCrossCheckTermVectorsOnClose(false);
-        writer = new Lucene.Index.IndexWriter(target, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        writer = new IndexWriter(target, NewIndexWriterConfig(new MockAnalyzer(Random())));
         using (LeafReader subreader = new TestReader(GetOnlyLeafReader(DirectoryReader.Open(directory))))
         {
             writer.AddIndexes(SlowCodecReaderWrapper.Wrap(subreader));
@@ -164,7 +164,7 @@ public class TestFilterLeafReader : LuceneTestCase
 
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(target);
-        Lucene.Index.TermsEnum terms = MultiTerms.GetTerms(reader, "default").GetEnumerator();
+        TermsEnum terms = MultiTerms.GetTerms(reader, "default").GetEnumerator();
         while (terms.Next() != null)
         {
             AssertTrue(terms.Term().Utf8ToString().IndexOf('e') != -1);
@@ -216,10 +216,10 @@ public class TestFilterLeafReader : LuceneTestCase
 
     public virtual void TestUnwrap()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Index.DirectoryReader dr = w.GetReader();
+        w.AddDocument(new Document());
+        DirectoryReader dr = w.GetReader();
         LeafReader r = dr.Leaves()[0].Reader();
         FilterLeafReader r2 = new AnonymousFilterLeafReader(r);
         AssertEquals(r, r2.GetDelegate());

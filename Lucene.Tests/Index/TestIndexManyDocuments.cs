@@ -10,11 +10,11 @@ public class TestIndexManyDocuments : LuceneTestCase
     [Nightly]
     public virtual void Test()
     {
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+        Directory dir = NewFSDirectory(CreateTempDir());
+        IndexWriterConfig iwc = new IndexWriterConfig();
         iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 2000));
         int numDocs = AtLeast(10000);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         AtomicInt32 count = new AtomicInt32();
         ThreadWrapper[] threads = new ThreadWrapper[2];
         for (int i = 0; i < threads.Length; i++)
@@ -41,13 +41,13 @@ public class TestIndexManyDocuments : LuceneTestCase
         {
             while (count.GetAndIncrement() < numDocs)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewTextField("field", "text", Field.Store.NO));
                 try
                 {
                     w.AddDocument(doc);
                 }
-                catch (System.IO.IOException ioe)
+                catch (IOException ioe)
                 {
                     throw new Exception(nameof(IOException), ioe);
                 }
@@ -56,8 +56,8 @@ public class TestIndexManyDocuments : LuceneTestCase
 
         private readonly AtomicInt32 count;
         private readonly int numDocs;
-        private readonly Lucene.Index.IndexWriter w;
-        public AnonymousThreadWrapper(AtomicInt32 count, int numDocs, Lucene.Index.IndexWriter w)
+        private readonly IndexWriter w;
+        public AnonymousThreadWrapper(AtomicInt32 count, int numDocs, IndexWriter w)
         {
             this.count = count;
             this.numDocs = numDocs;

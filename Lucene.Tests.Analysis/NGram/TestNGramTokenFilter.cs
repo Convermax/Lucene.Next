@@ -84,10 +84,10 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
     public virtual void TestReset()
     {
         WhitespaceTokenizer tokenizer = new WhitespaceTokenizer();
-        tokenizer.SetReader(new System.IO.StringReader("abcde"));
+        tokenizer.SetReader(new StringReader("abcde"));
         NGramTokenFilter filter = new NGramTokenFilter(tokenizer, 1, 1, false);
         AssertTokenStreamContents(filter, new string[] { "a", "b", "c", "d", "e" }, new int[] { 0, 0, 0, 0, 0 }, new int[] { 5, 5, 5, 5, 5 }, new int[] { 1, 0, 0, 0, 0 });
-        tokenizer.SetReader(new System.IO.StringReader("abcde"));
+        tokenizer.SetReader(new StringReader("abcde"));
         AssertTokenStreamContents(filter, new string[] { "a", "b", "c", "d", "e" }, new int[] { 0, 0, 0, 0, 0 }, new int[] { 5, 5, 5, 5, 5 }, new int[] { 1, 0, 0, 0, 0 });
     }
 
@@ -207,7 +207,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
             int maxGram = TestUtil.NextInt(Random(), minGram, 10);
             bool preserveOriginal = TestUtil.NextInt(Random(), 0, 1) % 2 == 0;
             TokenStream tk = new KeywordTokenizer();
-            ((Tokenizer)(tk)).SetReader(new System.IO.StringReader(s));
+            ((Tokenizer)(tk)).SetReader(new StringReader(s));
             tk = new NGramTokenFilter(tk, minGram, maxGram, preserveOriginal);
             CharTermAttribute termAtt = tk.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             OffsetAttribute offsetAtt = tk.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));

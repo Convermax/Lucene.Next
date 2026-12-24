@@ -74,10 +74,10 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             return matchCost;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator approx;
+        private readonly DocIdSetIterator approx;
         private readonly BlockMaxConjunctionScorer pclass;
         private readonly float matchCost;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approx, BlockMaxConjunctionScorer pclass, float matchCost) : base(approx)
+        public AnonymousTwoPhaseIterator(DocIdSetIterator approx, BlockMaxConjunctionScorer pclass, float matchCost) : base(approx)
         {
             this.approx = approx;
             this.pclass = pclass;
@@ -205,9 +205,9 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             }
         }
 
-        private readonly Lucene.Search.DocIdSetIterator lead;
+        private readonly DocIdSetIterator lead;
         private readonly BlockMaxConjunctionScorer pclass;
-        public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator lead, BlockMaxConjunctionScorer pclass) : base(lead)
+        public AnonymousFilterDocIdSetIterator(DocIdSetIterator lead, BlockMaxConjunctionScorer pclass) : base(lead)
         {
             this.pclass = pclass;
             this.lead = lead;

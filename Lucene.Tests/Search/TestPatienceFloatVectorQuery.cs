@@ -36,19 +36,19 @@ public class TestPatienceFloatVectorQuery : BaseKnnVectorQueryTestCase
         return TestVectorUtil.RandomVector(dim);
     }
 
-    internal override Lucene.Documents.Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
+    internal override Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
     {
         return new KnnFloatVectorField(name, vector, similarityFunction);
     }
 
-    internal override Lucene.Documents.Field GetKnnVectorField(string name, float[] vector)
+    internal override Field GetKnnVectorField(string name, float[] vector)
     {
         return new KnnFloatVectorField(name, vector);
     }
 
     public virtual void TestToString()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
+        using (Directory indexStore = GetIndexStore("field", new float[] { 0, 1 }, new float[] { 1, 2 }, new float[] { 0, 0 }))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             AbstractKnnVectorQuery query = GetKnnVectorQuery("field", new float[] { 0.0F, 1.0F }, 10);

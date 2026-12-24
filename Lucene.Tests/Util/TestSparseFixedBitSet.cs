@@ -5,7 +5,7 @@ namespace Lucene.Util;
 
 public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
 {
-    public override SparseFixedBitSet CopyOf(Lucene.Util.BitSet bs, int length)
+    public override SparseFixedBitSet CopyOf(BitSet bs, int length)
     {
         SparseFixedBitSet set = new SparseFixedBitSet(length);
         for (int doc = bs.NextSetBit(0); doc != DocIdSetIterator.NO_MORE_DOCS; doc = doc + 1 >= length ? DocIdSetIterator.NO_MORE_DOCS : bs.NextSetBit(doc + 1))
@@ -16,7 +16,7 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
         return set;
     }
 
-    protected override void AssertEquals(Lucene.Util.BitSet set1, SparseFixedBitSet set2, int maxDoc)
+    protected override void AssertEquals(BitSet set1, SparseFixedBitSet set2, int maxDoc)
     {
         base.AssertEquals(set1, set2, maxDoc);
         // check invariants of the sparse set
@@ -67,7 +67,7 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
     public virtual void TestRamBytesUsed()
     {
         int size = 1000 + Random().NextInt(10000);
-        Lucene.Util.BitSet original = new SparseFixedBitSet(size);
+        BitSet original = new SparseFixedBitSet(size);
         for (int i = 0; i < 3; i++)
         {
             original.Set(Random().NextInt(size));
@@ -75,8 +75,8 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
 
         AssertTrue(original.RamBytesUsed() > 0);
         // Take union with a random sparse iterator, then check memory usage
-        Lucene.Util.BitSet copy = CopyOf(original, size);
-        Lucene.Util.BitSet otherBitSet = new SparseFixedBitSet(size);
+        BitSet copy = CopyOf(original, size);
+        BitSet otherBitSet = new SparseFixedBitSet(size);
         int interval = 10 + Random().NextInt(100);
         for (int i = 0; i < size; i += interval)
         {
@@ -92,9 +92,9 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
         AssertTrue(copy.RamBytesUsed() > size / (sizeof(byte) * 8));
         // Check that both "copy" strategies result in bit sets with
         // (roughly) same memory usage as original
-        Lucene.Util.BitSet setCopy = CopyOf(original, size);
+        BitSet setCopy = CopyOf(original, size);
         AssertEquals(setCopy.RamBytesUsed(), original.RamBytesUsed());
-        Lucene.Util.BitSet orCopy = new SparseFixedBitSet(size);
+        BitSet orCopy = new SparseFixedBitSet(size);
         orCopy.Or(new BitSetIterator(original, size));
         AssertTrue(Math.Abs(original.RamBytesUsed() - orCopy.RamBytesUsed()) <= 64L);
     }

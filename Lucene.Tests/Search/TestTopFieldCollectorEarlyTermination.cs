@@ -14,14 +14,14 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 {
     private int numDocs;
     private IList<string> terms;
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     private readonly Sort sort = new Sort(new SortField("ndv1", SortField.Type.LONG));
     private RandomIndexWriter iw;
     private IndexReader reader;
     private static readonly int FORCE_MERGE_MAX_SEGMENT_COUNT = 5;
-    private Lucene.Documents.Document RandomDocument()
+    private Document RandomDocument()
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("ndv1", Random().NextInt(10)));
         doc.Add(new NumericDocValuesField("ndv2", Random().NextInt(10)));
         doc.Add(new StringField("s", RandomPicks.RandomFrom(Random(), terms), Field.Store.YES));
@@ -41,7 +41,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
         terms = new List<string>(randomTerms);
         int seed = Random().NextInt();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(new Random(seed)));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(new Random(seed)));
         if (iwc.GetMergePolicy() is MockRandomMergePolicy)
         {
             // MockRandomMP randomly wraps the leaf readers which makes merging angry
@@ -56,7 +56,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         iw.SetDoRandomForceMerge(false);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = RandomDocument();
+            Document doc = RandomDocument();
             iw.AddDocument(doc);
             if (i == numDocs / 2 || (i != numDocs - 1 && Random().NextInt(8) == 0))
             {
@@ -82,7 +82,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         reader = iw.GetReader();
         if (reader.NumDocs() == 0)
         {
-            iw.AddDocument(new Lucene.Documents.Document());
+            iw.AddDocument(new Document());
             reader.Dispose();
             reader = iw.GetReader();
         }
@@ -239,13 +239,13 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
 
         // Index A: sorted ndv ASC, many docs with a moderate value (50). Under an ASC search sort this
         // leaf is prefix-sorted, so its leaf comparator is the early-terminating one.
-        Lucene.Store.Directory dirA = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwcA = NewIndexWriterConfig().SetIndexSort(ascSort);
+        Directory dirA = NewDirectory();
+        IndexWriterConfig iwcA = NewIndexWriterConfig().SetIndexSort(ascSort);
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), dirA, iwcA))
         {
             for (int i = 0; i < 20; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new NumericDocValuesField("ndv", 50L));
                 w.AddDocument(doc);
             }
@@ -257,18 +257,18 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         // (value 1) is written LAST, so in docid order the leaf is [90, 90, ..., 1]. If leaf B is
         // wrongly treated as prefix-sorted, collection terminates in docid order after the threshold
         // and never reaches the trailing value 1 -- the true top result is dropped.
-        Lucene.Store.Directory dirB = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwcB = NewIndexWriterConfig().SetIndexSort(new Sort(new SortField("ndv", SortField.Type.LONG, true)));
+        Directory dirB = NewDirectory();
+        IndexWriterConfig iwcB = NewIndexWriterConfig().SetIndexSort(new Sort(new SortField("ndv", SortField.Type.LONG, true)));
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), dirB, iwcB))
         {
             for (int i = 0; i < 20; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new NumericDocValuesField("ndv", 90L));
                 w.AddDocument(doc);
             }
 
-            Lucene.Documents.Document winner = new Lucene.Documents.Document();
+            Document winner = new Document();
             winner.Add(new NumericDocValuesField("ndv", 1L)); // the smallest value overall
             w.AddDocument(winner);
             w.ForceMerge(1);
@@ -319,15 +319,15 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
     /// <summary>
     /// Builds a single segment index sorted by {@code indexSort}, with docs {@code (a(i), b(i))}.
     /// </summary>
-    private Lucene.Store.Directory IndexAB(Sort indexSort, Func<long, long> a, int numDocs)
+    private Directory IndexAB(Sort indexSort, Func<long, long> a, int numDocs)
     {
-        Lucene.Store.Directory d = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetIndexSort(indexSort);
+        Directory d = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig().SetIndexSort(indexSort);
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc))
         {
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NumericDocValuesField.IndexedField("a", a(i)));
                 doc.Add(new NumericDocValuesField("b", i));
                 w.AddDocument(doc);
@@ -339,7 +339,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         return d;
     }
 
-    private TopFieldDocs Search(Lucene.Store.Directory d, Sort sort, int numHits, FieldDoc after)
+    private TopFieldDocs Search(Directory d, Sort sort, int numHits, FieldDoc after)
     {
         using (DirectoryReader r = DirectoryReader.Open(d))
         {
@@ -355,7 +355,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         int numDocs = 500;
 
         // "a" is constant, so docs are really ordered by "b" and we can stop early
-        Lucene.Store.Directory constant = IndexAB(indexSort, _ => 7, numDocs);
+        Directory constant = IndexAB(indexSort, _ => 7, numDocs);
         TopFieldDocs td = Search(constant, searchSort, 5, null);
         AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td.totalHits.relation);
         AssertTrue(td.totalHits.value < numDocs);
@@ -365,7 +365,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         }
 
         // "a" varies, so "b" is not globally ordered and every doc has to be visited
-        Lucene.Store.Directory varying = IndexAB(indexSort, i => i % 2, numDocs);
+        Directory varying = IndexAB(indexSort, i => i % 2, numDocs);
         td = Search(varying, searchSort, 5, null);
         AssertEquals(numDocs, td.totalHits.value);
         for (int i = 0; i < 5; i++)
@@ -381,7 +381,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         Sort indexSort = new Sort(new SortField("b", SortField.Type.LONG));
         Sort searchSort = new Sort(SortField.WithoutPruning(new SortField("b", SortField.Type.LONG)));
         int numDocs = 500;
-        Lucene.Store.Directory d = IndexAB(indexSort, i => i, numDocs);
+        Directory d = IndexAB(indexSort, i => i, numDocs);
         TopFieldDocs td = Search(d, searchSort, 5, null);
         AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, td.totalHits.relation);
         AssertTrue(td.totalHits.value < numDocs);
@@ -397,15 +397,15 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
     {
         Sort indexSort = new Sort(new SortField("b", SortField.Type.LONG));
         int numBlocks = 200;
-        Lucene.Store.Directory d = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetIndexSort(indexSort).SetParentField("parent");
+        Directory d = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig().SetIndexSort(indexSort).SetParentField("parent");
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc))
         {
             for (int i = 0; i < numBlocks; i++)
             {
-                Lucene.Documents.Document child1 = new Lucene.Documents.Document();
-                Lucene.Documents.Document child2 = new Lucene.Documents.Document();
-                Lucene.Documents.Document parent = new Lucene.Documents.Document();
+                Document child1 = new Document();
+                Document child2 = new Document();
+                Document parent = new Document();
                 parent.Add(new NumericDocValuesField("b", i + 1));
                 w.AddDocuments(ListUtils.Of(child1, child2, parent));
             }
@@ -438,15 +438,15 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
     {
         Sort indexSort = new Sort(new SortField("b", SortField.Type.LONG));
         int numBlocks = 200;
-        Lucene.Store.Directory d = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetIndexSort(indexSort).SetParentField("parent").SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
+        Directory d = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig().SetIndexSort(indexSort).SetParentField("parent").SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc))
         {
             for (int i = 0; i < numBlocks; i++)
             {
-                Lucene.Documents.Document child1 = new Lucene.Documents.Document();
-                Lucene.Documents.Document child2 = new Lucene.Documents.Document();
-                Lucene.Documents.Document parent = new Lucene.Documents.Document();
+                Document child1 = new Document();
+                Document child2 = new Document();
+                Document parent = new Document();
                 child1.Add(NumericDocValuesField.IndexedField("b", 1000 + i));
                 child2.Add(NumericDocValuesField.IndexedField("b", 1000 + i));
                 parent.Add(NumericDocValuesField.IndexedField("b", i));
@@ -476,7 +476,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
     {
         Sort sort = new Sort(new SortField("b", SortField.Type.LONG));
         int numDocs = 500;
-        Lucene.Store.Directory d = IndexAB(sort, i => i, numDocs);
+        Directory d = IndexAB(sort, i => i, numDocs);
         FieldDoc after = null;
         int expected = 0;
         while (expected < numDocs)
@@ -498,8 +498,8 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
     public virtual void TestEarlyTerminationInEverySegment()
     {
         Sort sort = new Sort(new SortField("b", SortField.Type.LONG));
-        Lucene.Store.Directory d = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetIndexSort(sort);
+        Directory d = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetIndexSort(sort);
         int numSegments = 4;
         int docsPerSegment = 500;
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc))
@@ -508,7 +508,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
             {
                 for (int i = 0; i < docsPerSegment; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new NumericDocValuesField("b", i));
                     w.AddDocument(doc);
                 }
@@ -546,15 +546,15 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
     {
         Sort sort = new Sort(new SortField("b", SortField.Type.LONG));
         int numHits = 5;
-        Lucene.Store.Directory d = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetIndexSort(sort);
+        Directory d = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig().SetIndexSort(sort);
         iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, iwc))
+        using (IndexWriter w = new IndexWriter(d, iwc))
         {
             // segment A: exactly numHits docs, all worse than those in B
             for (int i = 0; i < numHits; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new NumericDocValuesField("b", 1000 + i));
                 w.AddDocument(doc);
             }
@@ -563,7 +563,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
             // segment B: the threshold (numHits) is crossed on its first doc
             for (int i = 0; i < 50; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new NumericDocValuesField("b", i));
                 w.AddDocument(doc);
             }

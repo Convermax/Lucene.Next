@@ -52,18 +52,18 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestBasicInts()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(new IntPoint("point", -7));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new IntPoint("point", 0));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new IntPoint("point", 3));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(2, s.Count(IntPoint.NewRangeQuery("point", -8, 1)));
         AssertEquals(3, s.Count(IntPoint.NewRangeQuery("point", -7, 3)));
@@ -76,18 +76,18 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestBasicFloats()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(new FloatPoint("point", -7.0F));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatPoint("point", 0.0F));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatPoint("point", 3.0F));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(2, s.Count(FloatPoint.NewRangeQuery("point", -8.0F, 1.0F)));
         AssertEquals(3, s.Count(FloatPoint.NewRangeQuery("point", -7.0F, 3.0F)));
@@ -100,18 +100,18 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestBasicLongs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(new LongPoint("point", -7));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new LongPoint("point", 0));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new LongPoint("point", 3));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(2, s.Count(LongPoint.NewRangeQuery("point", -8L, 1L)));
         AssertEquals(3, s.Count(LongPoint.NewRangeQuery("point", -7L, 3L)));
@@ -124,18 +124,18 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestBasicDoubles()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(new DoublePoint("point", -7.0));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoublePoint("point", 0.0));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoublePoint("point", 3.0));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(2, s.Count(DoublePoint.NewRangeQuery("point", -8.0, 1.0)));
         AssertEquals(3, s.Count(DoublePoint.NewRangeQuery("point", -7.0, 3.0)));
@@ -148,30 +148,30 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestCrazyDoubles()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(new DoublePoint("point", double.NegativeInfinity));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoublePoint("point", -0.0D));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoublePoint("point", +0.0D));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoublePoint("point", double.Epsilon));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoublePoint("point", double.MaxValue));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoublePoint("point", double.PositiveInfinity));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoublePoint("point", double.NaN));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         // exact queries
         AssertEquals(1, s.Count(DoublePoint.NewExactQuery("point", double.NegativeInfinity)));
@@ -207,30 +207,30 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestCrazyFloats()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
+        Document doc = new Document();
         doc.Add(new FloatPoint("point", float.NegativeInfinity));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatPoint("point", -0.0F));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatPoint("point", +0.0F));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatPoint("point", float.Epsilon));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatPoint("point", float.MaxValue));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatPoint("point", float.PositiveInfinity));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatPoint("point", float.NaN));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         // exact queries
         AssertEquals(1, s.Count(FloatPoint.NewExactQuery("point", float.NegativeInfinity)));
@@ -346,7 +346,7 @@ public class TestPointQueries : LuceneTestCase
     // verify for long values
     private static void VerifyLongs(long[] values, int[] ids)
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else we can get O(N^2) merging:
         int mbd = iwc.GetMaxBufferedDocs();
         if (mbd != -1 && mbd < values.Length / 100)
@@ -355,7 +355,7 @@ public class TestPointQueries : LuceneTestCase
         }
 
         iwc.SetCodec(GetCodec());
-        Lucene.Store.Directory dir;
+        Directory dir;
         if (values.Length > 100000)
         {
             dir = NewMaybeVirusCheckingFSDirectory(CreateTempDir("TestRangeTree"));
@@ -381,9 +381,9 @@ public class TestPointQueries : LuceneTestCase
 
         JavaBitSet missing = new JavaBitSet();
         JavaBitSet deleted = new JavaBitSet();
-        Lucene.Documents.Document doc = null;
+        Document doc = null;
         int lastID = -1;
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         for (int ord = 0; ord < values.Length; ord++)
         {
             int id;
@@ -422,7 +422,7 @@ public class TestPointQueries : LuceneTestCase
                     }
                 }
 
-                doc = new Lucene.Documents.Document();
+                doc = new Document();
                 doc.Add(NewStringField("id", "" + id, Field.Store.NO));
                 doc.Add(new NumericDocValuesField("id", id));
                 lastID = id;
@@ -641,7 +641,7 @@ public class TestPointQueries : LuceneTestCase
     // verify for byte[][] values
     private void VerifyBinary(byte[][][] docValues, int[] ids, int numBytesPerDim)
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         int numDims = docValues[0].Length;
         int bytesPerDim = docValues[0][0].Length;
         // Else we can get O(N^2) merging:
@@ -652,7 +652,7 @@ public class TestPointQueries : LuceneTestCase
         }
 
         iwc.SetCodec(GetCodec());
-        Lucene.Store.Directory dir;
+        Directory dir;
         if (docValues.Length > 100000)
         {
             dir = NewFSDirectory(CreateTempDir("TestPointQueries"));
@@ -662,7 +662,7 @@ public class TestPointQueries : LuceneTestCase
             dir = NewDirectory();
         }
 
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         int numValues = docValues.Length;
         if (VERBOSE)
         {
@@ -679,7 +679,7 @@ public class TestPointQueries : LuceneTestCase
 
         JavaBitSet missing = new JavaBitSet();
         JavaBitSet deleted = new JavaBitSet();
-        Lucene.Documents.Document doc = null;
+        Document doc = null;
         int lastID = -1;
         for (int ord = 0; ord < numValues; ord++)
         {
@@ -718,7 +718,7 @@ public class TestPointQueries : LuceneTestCase
                     }
                 }
 
-                doc = new Lucene.Documents.Document();
+                doc = new Document();
                 doc.Add(NewStringField("id", "" + id, Field.Store.NO));
                 doc.Add(new NumericDocValuesField("id", id));
                 lastID = id;
@@ -945,14 +945,14 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestMinMaxLong()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new LongPoint("value", long.MinValue));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new LongPoint("value", long.MaxValue));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -984,14 +984,14 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestBasicSortedSet()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new BinaryPoint("value", ToUTF8("abc")));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new BinaryPoint("value", ToUTF8("def")));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -1010,14 +1010,14 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestLongMinMaxNumeric()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new LongPoint("value", long.MinValue));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new LongPoint("value", long.MaxValue));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -1031,14 +1031,14 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestLongMinMaxSortedSet()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new LongPoint("value", long.MinValue));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new LongPoint("value", long.MaxValue));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -1052,14 +1052,14 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestSortedSetNoOrdsMatch()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new BinaryPoint("value", ToUTF8("a")));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new BinaryPoint("value", ToUTF8("z")));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -1070,14 +1070,14 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestNumericNoValuesMatch()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedNumericDocValuesField("value", 17));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedNumericDocValuesField("value", 22));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -1088,11 +1088,11 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestNoDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         IndexReader r = w.GetReader();
         IndexSearcher s = NewSearcher(r, false);
         AssertEquals(0, s.Count(LongPoint.NewRangeQuery("value", 17L, 13L)));
@@ -1101,11 +1101,11 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestWrongNumDims()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new LongPoint("value", long.MinValue));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -1124,11 +1124,11 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestWrongNumBytes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new LongPoint("value", long.MinValue));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -1146,31 +1146,31 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestAllPointDocsWereDeletedAndThenMergedAgain()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         doc.Add(new LongPoint("value", 0L));
         w.AddDocument(doc);
         // Add document that won't be deleted to avoid IW dropping
         // segment below since it's 100% deleted:
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         w.Commit();
         // Need another segment so we invoke BKDWriter.merge
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         doc.Add(new LongPoint("value", 0L));
         w.AddDocument(doc);
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         w.DeleteDocuments(new Term("id", "0"));
         w.ForceMerge(1);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         doc.Add(new LongPoint("value", 0L));
         w.AddDocument(doc);
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         w.DeleteDocuments(new Term("id", "0"));
         w.ForceMerge(1);
         IOUtils.Dispose(w, dir);
@@ -1236,20 +1236,20 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestExactPoints()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new LongPoint("long", 5L));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new IntPoint("int", 42));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new FloatPoint("float", 2.0F));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new DoublePoint("double", 1.0));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
@@ -1342,7 +1342,7 @@ public class TestPointQueries : LuceneTestCase
             JavaSystem.@out.Println("TEST: numValues=" + numValues + " numDocs=" + numDocs);
         }
 
-        Lucene.Store.Directory dir;
+        Directory dir;
         if (numDocs > 100000)
         {
             dir = NewFSDirectory(CreateTempDir("TestPointQueries"));
@@ -1352,14 +1352,14 @@ public class TestPointQueries : LuceneTestCase
             dir = NewDirectory();
         }
 
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         int[] docValues = new int[numDocs];
         for (int i = 0; i < numDocs; i++)
         {
             int x = values[Random().NextInt(values.Length)];
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new IntPoint("int", x));
             docValues[i] = x;
             w.AddDocument(doc);
@@ -1564,11 +1564,11 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestBasicMultiDimPointInSetQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new IntPoint("int", 17, 42));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
@@ -1584,11 +1584,11 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestBasicMultiValueMultiDimPointInSetQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new IntPoint("int", 17, 42));
         doc.Add(new IntPoint("int", 34, 79));
         w.AddDocument(doc);
@@ -1608,10 +1608,10 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestManyEqualValuesMultiDimPointInSetQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         int zeroCount = 0;
         for (int i = 0; i < 10000; i++)
         {
@@ -1621,7 +1621,7 @@ public class TestPointQueries : LuceneTestCase
                 zeroCount++;
             }
 
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new IntPoint("int", x, x));
             w.AddDocument(doc);
         }
@@ -1647,25 +1647,25 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestBasicPointInSetQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new IntPoint("int", 17));
         doc.Add(new LongPoint("long", 17L));
         doc.Add(new FloatPoint("float", 17.0F));
         doc.Add(new DoublePoint("double", 17.0));
         doc.Add(new BinaryPoint("bytes", new byte[] { 0, 17 }));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new IntPoint("int", 42));
         doc.Add(new LongPoint("long", 42L));
         doc.Add(new FloatPoint("float", 42.0F));
         doc.Add(new DoublePoint("double", 42.0));
         doc.Add(new BinaryPoint("bytes", new byte[] { 0, 42 }));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new IntPoint("int", 97));
         doc.Add(new LongPoint("long", 97L));
         doc.Add(new FloatPoint("float", 97.0F));
@@ -1722,11 +1722,11 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestBasicMultiValuedPointInSetQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new IntPoint("int", 17));
         doc.Add(new IntPoint("int", 42));
         doc.Add(new LongPoint("long", 17L));
@@ -1772,11 +1772,11 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestEmptyPointInSetQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         doc.Add(new IntPoint("int", 17));
         doc.Add(new LongPoint("long", 17L));
         doc.Add(new FloatPoint("float", 17.0F));
@@ -1797,10 +1797,10 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestPointInSetQueryManyEqualValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         int zeroCount = 0;
         for (int i = 0; i < 10000; i++)
         {
@@ -1810,7 +1810,7 @@ public class TestPointQueries : LuceneTestCase
                 zeroCount++;
             }
 
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new IntPoint("int", x));
             doc.Add(new LongPoint("long", (long)(x)));
             doc.Add(new FloatPoint("float", (float)(x)));
@@ -1853,10 +1853,10 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestPointRangeQueryManyEqualValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         int cardinality = TestUtil.NextInt(Random(), 2, 20);
         int zeroCount = 0;
         int oneCount = 0;
@@ -1872,7 +1872,7 @@ public class TestPointQueries : LuceneTestCase
                 oneCount++;
             }
 
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new IntPoint("int", x));
             doc.Add(new LongPoint("long", (long)(x)));
             doc.Add(new FloatPoint("float", (float)(x)));
@@ -1910,10 +1910,10 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestPointInSetQueryManyEqualValuesWithBigGap()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         int zeroCount = 0;
         for (int i = 0; i < 10000; i++)
         {
@@ -1923,7 +1923,7 @@ public class TestPointQueries : LuceneTestCase
                 zeroCount++;
             }
 
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new IntPoint("int", x));
             doc.Add(new LongPoint("long", (long)(x)));
             doc.Add(new FloatPoint("float", (float)(x)));
@@ -2041,9 +2041,9 @@ public class TestPointQueries : LuceneTestCase
     public virtual void TestRangeOptimizesIfAllPointsMatch()
     {
         int numDims = TestUtil.NextInt(Random(), 1, 3);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         int[] value = new int[numDims];
         for (int i = 0; i < numDims; ++i)
         {
@@ -2069,7 +2069,7 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(DocIdSetIterator.All(1).GetType(), scorer.GetEnumerator().GetType());
         // When not all documents in the query have a value, the optimization is not applicable
         reader.Dispose();
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         w.ForceMerge(1);
         reader = w.GetReader();
         searcher = new IndexSearcher(reader);
@@ -2085,7 +2085,7 @@ public class TestPointQueries : LuceneTestCase
     public virtual void TestPointRangeWeightCount()
     {
         // the optimization for Weight#count kicks in only when the number of dimensions is 1
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numPoints = Random().NextInt(1, 10);
         int[] points = new int[numPoints];
@@ -2108,7 +2108,7 @@ public class TestPointQueries : LuceneTestCase
             if (Random().NextBoolean())
             {
                 // the doc may have at-most 1 point
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new IntPoint("point", points[i]));
                 w.AddDocument(doc);
                 for (int j = 0; j < numQueries; j++)
@@ -2326,14 +2326,14 @@ public class TestPointQueries : LuceneTestCase
     [Nightly]
     public virtual void TestInversePointRange()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         int numDims = TestUtil.NextInt(Random(), 1, 3);
         int numDocs = AtLeast(10 * BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE); // we need multiple leaves to enable this
         // optimization
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             int[] values = new int[numDims];
             Arrays.Fill(values, i);
             doc.Add(new IntPoint("f", values));
@@ -2362,7 +2362,7 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestRangeQueryOptimizesRewrites()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         int numDims = RandomIntValue(1, PointValues.MAX_INDEX_DIMENSIONS);
         int[] point = new int[numDims];
@@ -2384,7 +2384,7 @@ public class TestPointQueries : LuceneTestCase
         AssertTrue("Expected MatchAllDocsQuery, but got [" + rewritten.GetType().GetName() + "]", rewritten is MatchAllDocsQuery);
         AssertEquals(1, searcher.Count(query));
         // Should rewrite to FieldExistsQuery if fully contained but not all docs have values
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         w.ForceMerge(1);
         reader.Dispose();
         reader = w.GetReader();
@@ -2410,13 +2410,13 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestRangeQuerySkipsNonMatchingSegments()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new IntPoint("field", 2));
         doc.Add(new IntPoint("field2d", 1, 3));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
+        DirectoryReader reader = DirectoryReader.Open(w);
         IndexSearcher searcher = NewSearcher(reader);
         Query query = IntPoint.NewRangeQuery("field", 0, 1);
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);
@@ -2437,13 +2437,13 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestPointInSetQuerySkipsNonMatchingSegments()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new IntPoint("field", 10));
         doc.Add(new IntPoint("field2d", 10, 10));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
+        DirectoryReader reader = DirectoryReader.Open(w);
         IndexSearcher searcher = NewSearcher(reader);
         Query query = IntPoint.NewSetQuery("field", 1, 3, 5);
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1F);

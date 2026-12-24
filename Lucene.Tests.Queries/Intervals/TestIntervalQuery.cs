@@ -13,7 +13,7 @@ public class TestIntervalQuery : LuceneTestCase
 {
     private IndexSearcher searcher;
     private IndexReader reader;
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     public static readonly string field = "field";
     public override void SetUp()
     {
@@ -22,7 +22,7 @@ public class TestIntervalQuery : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         foreach (string docField in docFields)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField(field, docField, Field.Store.YES));
             writer.AddDocument(doc);
         }

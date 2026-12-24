@@ -160,7 +160,7 @@ public class TestIndexInput : LuceneTestCase
         RANDOM_TEST_BYTES = null;
     }
 
-    internal virtual void CheckReads(Lucene.Store.DataInput @is, Type expectedEx)
+    internal virtual void CheckReads(DataInput @is, Type expectedEx)
     {
         AssertEquals(128, @is.ReadVInt());
         AssertEquals(16383, @is.ReadVInt());
@@ -182,7 +182,7 @@ public class TestIndexInput : LuceneTestCase
         AssertEquals("Lu\0ce\0ne", @is.ReadString());
     }
 
-    internal virtual void CheckRandomReads(Lucene.Store.DataInput @is)
+    internal virtual void CheckRandomReads(DataInput @is)
     {
         for (int i = 0; i < COUNT; i++)
         {
@@ -232,12 +232,12 @@ public class TestIndexInput : LuceneTestCase
         for (int i = 0; i < 10; i++)
         {
             Random random = Random();
-            Lucene.Store.Directory dir = NewDirectory();
-            Lucene.Store.IndexOutput os = dir.CreateOutput("foo", NewIOContext(random));
+            Directory dir = NewDirectory();
+            IndexOutput os = dir.CreateOutput("foo", NewIOContext(random));
             os.WriteBytes(READ_TEST_BYTES, READ_TEST_BYTES.Length);
             os.Dispose();
             IndexInput @is = dir.OpenInput("foo", NewIOContext(random));
-            CheckReads(@is, typeof(System.IO.IOException));
+            CheckReads(@is, typeof(IOException));
             CheckSeeksAndSkips(@is, random);
             @is.Dispose();
             os = dir.CreateOutput("bar", NewIOContext(random));

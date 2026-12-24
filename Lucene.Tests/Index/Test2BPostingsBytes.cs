@@ -16,9 +16,9 @@ public class Test2BPostingsBytes : LuceneTestCase
 {
     public virtual void Test()
     {
-        Lucene.Index.IndexWriterConfig defaultConfig = new Lucene.Index.IndexWriterConfig(null);
+        IndexWriterConfig defaultConfig = new IndexWriterConfig(null);
         Codec defaultCodec = defaultConfig.GetCodec();
-        if ((new Lucene.Index.IndexWriterConfig(null)).GetCodec() is CompressingCodec)
+        if ((new IndexWriterConfig(null)).GetCodec() is CompressingCodec)
         {
             Regex regex = new Regex("maxDocsPerChunk=(\\d+), blockSize=(\\d+)", RegexOptions.Compiled);
             Matcher matcher = regex.Matcher(defaultCodec.ToString());
@@ -35,7 +35,7 @@ public class Test2BPostingsBytes : LuceneTestCase
             ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
         if (mp is LogByteSizeMergePolicy)
@@ -44,12 +44,12 @@ public class Test2BPostingsBytes : LuceneTestCase
             ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
         }
 
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
         ft.SetOmitNorms(true);
         MyTokenStream tokenStream = new MyTokenStream();
-        Lucene.Documents.Field field = new Lucene.Documents.Field("field", tokenStream, ft);
+        Field field = new Field("field", tokenStream, ft);
         doc.Add(field);
         int numDocs = 1000;
         for (int i = 0; i < numDocs; i++)
@@ -69,8 +69,8 @@ public class Test2BPostingsBytes : LuceneTestCase
 
         w.ForceMerge(1);
         w.Dispose();
-        Lucene.Index.DirectoryReader oneThousand = DirectoryReader.Open(dir);
-        Lucene.Index.DirectoryReader[] subReaders = new Lucene.Index.DirectoryReader[1000];
+        DirectoryReader oneThousand = DirectoryReader.Open(dir);
+        DirectoryReader[] subReaders = new DirectoryReader[1000];
         Arrays.Fill(subReaders, oneThousand);
         BaseDirectoryWrapper dir2 = NewFSDirectory(CreateTempDir("2BPostingsBytes2"));
         if (dir2 is MockDirectoryWrapper)
@@ -78,13 +78,13 @@ public class Test2BPostingsBytes : LuceneTestCase
             ((MockDirectoryWrapper)(dir2)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, new Lucene.Index.IndexWriterConfig(null));
+        IndexWriter w2 = new IndexWriter(dir2, new IndexWriterConfig(null));
         TestUtil.AddIndexesSlowly(w2, subReaders);
         w2.ForceMerge(1);
         w2.Dispose();
         oneThousand.Dispose();
-        Lucene.Index.DirectoryReader oneMillion = DirectoryReader.Open(dir2);
-        subReaders = new Lucene.Index.DirectoryReader[2000];
+        DirectoryReader oneMillion = DirectoryReader.Open(dir2);
+        subReaders = new DirectoryReader[2000];
         Arrays.Fill(subReaders, oneMillion);
         BaseDirectoryWrapper dir3 = NewFSDirectory(CreateTempDir("2BPostingsBytes3"));
         if (dir3 is MockDirectoryWrapper)
@@ -92,7 +92,7 @@ public class Test2BPostingsBytes : LuceneTestCase
             ((MockDirectoryWrapper)(dir3)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
-        Lucene.Index.IndexWriter w3 = new Lucene.Index.IndexWriter(dir3, new Lucene.Index.IndexWriterConfig(null));
+        IndexWriter w3 = new IndexWriter(dir3, new IndexWriterConfig(null));
         TestUtil.AddIndexesSlowly(w3, subReaders);
         w3.ForceMerge(1);
         w3.Dispose();

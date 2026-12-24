@@ -63,7 +63,7 @@ public sealed class BytesRefHash : Accountable
     /// <p>This significantly improves performance for hash lookups, especially with many collisions.
     /// </summary>
     private int[] ids;
-    private readonly Lucene.Util.BytesRefHash.BytesStartArray bytesStartArray;
+    private readonly BytesRefHash.BytesStartArray bytesStartArray;
     private readonly Counter bytesUsed;
     /// <summary>
     /// Creates a new {@link BytesRefHash} with a {@link ByteBlockPool} using a {@link
@@ -76,14 +76,14 @@ public sealed class BytesRefHash : Accountable
     /// <summary>
     /// Creates a new {@link BytesRefHash}
     /// </summary>
-    public BytesRefHash(ByteBlockPool pool) : this(pool, DEFAULT_CAPACITY, new Lucene.Util.BytesRefHash.DirectBytesStartArray(DEFAULT_CAPACITY))
+    public BytesRefHash(ByteBlockPool pool) : this(pool, DEFAULT_CAPACITY, new BytesRefHash.DirectBytesStartArray(DEFAULT_CAPACITY))
     {
     }
 
     /// <summary>
     /// Creates a new {@link BytesRefHash}
     /// </summary>
-    public BytesRefHash(ByteBlockPool pool, int capacity, Lucene.Util.BytesRefHash.BytesStartArray bytesStartArray)
+    public BytesRefHash(ByteBlockPool pool, int capacity, BytesRefHash.BytesStartArray bytesStartArray)
     {
         if (capacity <= 0)
         {
@@ -234,7 +234,7 @@ public sealed class BytesRefHash : Accountable
 
     private sealed class AnonymousStringSorter : StringSorter
     {
-        protected override Lucene.Util.Sorter RadixSorter(BytesRefComparator cmp)
+        protected override Sorter RadixSorter(BytesRefComparator cmp)
         {
             return new AnonymousMSBStringRadixSorter(cmp, compact, tmpOffset, this);
         }
@@ -251,12 +251,12 @@ public sealed class BytesRefHash : Accountable
             this.pclass.pool.FillBytesRef(result, this.pclass.bytesStart[compact[i]]);
         }
 
-        private readonly System.Collections.Generic.IComparer<Lucene.Util.BytesRef> cmp;
+        private readonly IComparer<BytesRef> cmp;
         private readonly BytesRefHash pclass;
         private readonly int[] compact;
         private readonly int tmpOffset;
 
-        public AnonymousStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> cmp, BytesRefHash pclass, int[] compact, int tmpOffset) : base(cmp)
+        public AnonymousStringSorter(IComparer<BytesRef> cmp, BytesRefHash pclass, int[] compact, int tmpOffset) : base(cmp)
         {
             this.pclass = pclass;
             this.compact = compact;
@@ -578,7 +578,7 @@ public sealed class BytesRefHash : Accountable
     /// A simple {@link BytesStartArray} that tracks memory allocation using a private {@link Counter}
     /// instance.
     /// </summary>
-    public class DirectBytesStartArray : Lucene.Util.BytesRefHash.BytesStartArray
+    public class DirectBytesStartArray : BytesRefHash.BytesStartArray
     {
         protected readonly int initSize;
         private int[] bytesStart;

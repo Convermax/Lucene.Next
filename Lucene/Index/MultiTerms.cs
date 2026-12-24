@@ -101,7 +101,7 @@ public sealed class MultiTerms : Terms
         Terms terms = GetTerms(r, field);
         if (terms != null)
         {
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             if (termsEnum.SeekExact(term))
             {
                 return termsEnum.Postings(null, flags);
@@ -127,7 +127,7 @@ public sealed class MultiTerms : Terms
         return subSlices;
     }
 
-    public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+    public override TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
     {
         return Intersect(compiled, startTerm, null);
     }
@@ -137,7 +137,7 @@ public sealed class MultiTerms : Terms
         IList<TermsEnumIndex> termsEnums = new List<TermsEnumIndex>();
         for (int i = 0; i < subs.Length; i++)
         {
-            Lucene.Index.TermsEnum termsEnum = subs[i].Intersect(compiled, startTerm, queryTimeout);
+            TermsEnum termsEnum = subs[i].Intersect(compiled, startTerm, queryTimeout);
             if (termsEnum != null)
             {
                 termsEnums.Add(new TermsEnumIndex(termsEnum, i));
@@ -184,12 +184,12 @@ public sealed class MultiTerms : Terms
         return maxTerm;
     }
 
-    public override Lucene.Index.TermsEnum GetEnumerator()
+    public override TermsEnum GetEnumerator()
     {
         IList<TermsEnumIndex> termsEnums = new List<TermsEnumIndex>();
         for (int i = 0; i < subs.Length; i++)
         {
-            Lucene.Index.TermsEnum termsEnum = subs[i].GetEnumerator();
+            TermsEnum termsEnum = subs[i].GetEnumerator();
             if (termsEnum != null)
             {
                 termsEnums.Add(new TermsEnumIndex(termsEnum, i));

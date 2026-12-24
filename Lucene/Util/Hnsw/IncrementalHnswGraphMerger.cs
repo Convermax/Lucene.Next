@@ -115,7 +115,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         }
 
         HnswGraph[] graphs = OrderGraphReaders();
-        Lucene.Util.BitSet initializedNodes = graphReaders.Count == numReaders ? null : new FixedBitSet(maxOrd);
+        BitSet initializedNodes = graphReaders.Count == numReaders ? null : new FixedBitSet(maxOrd);
         int[][] ordMaps = GetNewOrdMapping(mergedVectorValues, initializedNodes);
 
         return MergingHnswGraphBuilder.FromGraphs(scorerSupplier, beamWidth, HnswGraphBuilder.randSeed, graphs, ordMaps, maxOrd, initializedNodes, abortCheck);
@@ -154,7 +154,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         return graphs;
     }
 
-    protected int[][] GetNewOrdMapping(KnnVectorValues mergedVectorValues, Lucene.Util.BitSet initializedNodes)
+    protected int[][] GetNewOrdMapping(KnnVectorValues mergedVectorValues, BitSet initializedNodes)
     {
         int numGraphs = graphReaders.Count;
         IntIntHashMap[] newDocIdToOldOrdinals = new IntIntHashMap[numGraphs];
@@ -242,7 +242,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         return count;
     }
 
-    Lucene.Util.Hnsw.HnswGraphMerger Lucene.Util.Hnsw.HnswGraphMerger.AddReader(Lucene.Codecs.KnnVectorsReader reader, Lucene.Index.MergeState.DocMap docMap, Lucene.Util.Bits liveDocs)
+    HnswGraphMerger HnswGraphMerger.AddReader(KnnVectorsReader reader, MergeState.DocMap docMap, Bits liveDocs)
     {
         return AddReader(reader, docMap, liveDocs);
     }

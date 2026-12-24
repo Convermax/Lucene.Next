@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 using Lucene.Util;
 using Lucene.Util.Fst;
@@ -171,7 +172,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
         return ret;
     }
 
-    public override void Write(TermData data, Lucene.Store.DataOutput @out)
+    public override void Write(TermData data, DataOutput @out)
     {
         if (Asserts.Enabled && !(hasPos || data.totalTermFreq == -1))
             throw new InvalidOperationException("hasPos||data.totalTermFreq==-1");
@@ -225,7 +226,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
         }
     }
 
-    public override TermData Read(Lucene.Store.DataInput @in)
+    public override TermData Read(DataInput @in)
     {
         byte[] bytes = null;
         int docFreq = 0;
@@ -268,7 +269,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
         return new TermData(bytes, docFreq, totalTermFreq);
     }
 
-    public override void SkipOutput(Lucene.Store.DataInput @in)
+    public override void SkipOutput(DataInput @in)
     {
         int bits = @in.ReadByte() & 0xff;
         int bit0 = bits & 1;

@@ -102,16 +102,16 @@ public class PatternParser
         }
         catch (SAXException e)
         {
-            throw new System.IO.IOException(e.Message, e);
+            throw new IOException(e.Message, e);
         }
         catch (XmlException e)
         {
             if (e.InnerException is SAXException sax)
             {
-                throw new System.IO.IOException(sax.Message, sax);
+                throw new IOException(sax.Message, sax);
             }
 
-            throw new System.IO.IOException(e.Message, new SAXException(e.Message, e));
+            throw new IOException(e.Message, new SAXException(e.Message, e));
         }
         finally
         {

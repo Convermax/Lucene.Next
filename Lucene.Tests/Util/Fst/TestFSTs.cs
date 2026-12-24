@@ -313,11 +313,11 @@ public class TestFSTs : LuceneTestCase
         int numDocs = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(50);
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(Tests.Util.TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(64);
-        System.IO.FileSystemInfo tempDir = CreateTempDir("fstlines");
-        Lucene.Store.Directory dir = NewFSDirectory(tempDir);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc;
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(-1).SetRAMBufferSizeMB(64);
+        FileSystemInfo tempDir = CreateTempDir("fstlines");
+        Directory dir = NewFSDirectory(tempDir);
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc;
         int docCount = 0;
         while ((doc = docs.NextDoc()) != null && docCount < numDocs)
         {
@@ -364,7 +364,7 @@ public class TestFSTs : LuceneTestCase
         if (terms != null)
         {
             IntsRefBuilder scratchIntsRef = new IntsRefBuilder();
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             if (VERBOSE)
             {
                 JavaSystem.@out.Println("TEST: got termsEnum=" + termsEnum);
@@ -373,7 +373,7 @@ public class TestFSTs : LuceneTestCase
             BytesRef term;
             int ord = 0;
             Lucene.Util.Automaton.Automaton automaton = Automata.MakeAnyString();
-            Lucene.Index.TermsEnum termsEnum2 = terms.Intersect(new CompiledAutomaton(automaton, false, false), null);
+            TermsEnum termsEnum2 = terms.Intersect(new CompiledAutomaton(automaton, false, false), null);
             while ((term = termsEnum.Next()) != null)
             {
                 BytesRef term2 = termsEnum2.Next();
@@ -493,7 +493,7 @@ public class TestFSTs : LuceneTestCase
         dir.Dispose();
     }
 
-    private void AssertSame<T>(Lucene.Index.TermsEnum termsEnum, BytesRefFSTEnum<T> fstEnum, bool storeOrd)
+    private void AssertSame<T>(TermsEnum termsEnum, BytesRefFSTEnum<T> fstEnum, bool storeOrd)
         where T : class
     {
         if (termsEnum.Term() == null)
@@ -520,12 +520,12 @@ public class TestFSTs : LuceneTestCase
     private abstract class VisitTerms<T>
         where T : class
     {
-        private readonly System.IO.FileSystemInfo dirOut;
-        private readonly System.IO.FileSystemInfo wordsFileIn;
+        private readonly FileSystemInfo dirOut;
+        private readonly FileSystemInfo wordsFileIn;
         private readonly int inputMode;
         internal readonly Outputs<T> outputs;
         private readonly FSTCompiler<T> fstCompiler;
-        public VisitTerms(System.IO.FileSystemInfo dirOut, System.IO.FileSystemInfo wordsFileIn, int inputMode, Outputs<T> outputs, bool noArcArrays)
+        public VisitTerms(FileSystemInfo dirOut, FileSystemInfo wordsFileIn, int inputMode, Outputs<T> outputs, bool noArcArrays)
         {
             this.dirOut = dirOut;
             this.wordsFileIn = wordsFileIn;
@@ -537,7 +537,7 @@ public class TestFSTs : LuceneTestCase
         protected abstract T GetOutput(IntsRef input, int ord);
         public virtual void Run(int limit, bool verify)
         {
-            System.IO.StreamReader @is = Files.NewBufferedReader(wordsFileIn, Encoding.UTF8);
+            StreamReader @is = Files.NewBufferedReader(wordsFileIn, Encoding.UTF8);
             try
             {
                 IntsRefBuilder intsRefBuilder = new IntsRefBuilder();
@@ -551,7 +551,7 @@ public class TestFSTs : LuceneTestCase
                         break;
                     }
 
-                    Tests.Util.Fst.FSTTester<T>.ToIntsRef(w, inputMode, intsRefBuilder);
+                    FSTTester<T>.ToIntsRef(w, inputMode, intsRefBuilder);
                     fstCompiler.Add(intsRefBuilder.Get(), GetOutput(intsRefBuilder.Get(), ord));
                     ord++;
                     if (ord % 500000 == 0)
@@ -584,8 +584,8 @@ public class TestFSTs : LuceneTestCase
                     JavaSystem.@out.Println("Wrote FST to out.dot");
                 }
 
-                Lucene.Store.Directory dir = FSDirectory.Open(dirOut);
-                Lucene.Store.IndexOutput @out = dir.CreateOutput("fst.bin", IOContext.DEFAULT);
+                Directory dir = FSDirectory.Open(dirOut);
+                IndexOutput @out = dir.CreateOutput("fst.bin", IOContext.DEFAULT);
                 fst.Save(@out, @out);
                 @out.Dispose();
                 JavaSystem.@out.Println("Saved FST to fst.bin.");
@@ -607,7 +607,7 @@ public class TestFSTs : LuceneTestCase
                         break;
                     }
 
-                    Tests.Util.Fst.FSTTester<T>.ToIntsRef(w, inputMode, intsRefBuilder);
+                    FSTTester<T>.ToIntsRef(w, inputMode, intsRefBuilder);
                     T expected = GetOutput(intsRefBuilder.Get(), ord);
                     T actual = Util.Get(fst, intsRefBuilder.Get());
                     if (actual == null)
@@ -659,8 +659,8 @@ public class TestFSTs : LuceneTestCase
         bool storeDocFreqs = false;
         bool verify = true;
         bool noArcArrays = false;
-        System.IO.FileSystemInfo wordsFileIn = null;
-        System.IO.FileSystemInfo dirOut = null;
+        FileSystemInfo wordsFileIn = null;
+        FileSystemInfo dirOut = null;
         int idx = 0;
         while (idx < args.Length)
         {
@@ -891,7 +891,7 @@ public class TestFSTs : LuceneTestCase
 
     public virtual void TestPrimaryKeys()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         for (int cycle = 0; cycle < 2; cycle++)
         {
             if (VERBOSE)
@@ -900,8 +900,8 @@ public class TestFSTs : LuceneTestCase
             }
 
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE));
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.NO);
+            Document doc = new Document();
+            Field idField = NewStringField("id", "", Field.Store.NO);
             doc.Add(idField);
             int NUM_IDS = AtLeast(200);
             // final int NUM_IDS = (int) (377 * (1.0+random.nextDouble()));
@@ -981,7 +981,7 @@ public class TestFSTs : LuceneTestCase
             }
 
             // Verify w/ MultiTermsEnum
-            Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(r, "id").GetEnumerator();
+            TermsEnum termsEnum = MultiTerms.GetTerms(r, "id").GetEnumerator();
             for (int iter = 0; iter < 2 * NUM_IDS; iter++)
             {
                 string id;
@@ -1059,10 +1059,10 @@ public class TestFSTs : LuceneTestCase
 
     public virtual void TestRandomTermLookup()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field f = NewStringField("field", "", Field.Store.NO);
+        Document doc = new Document();
+        Field f = NewStringField("field", "", Field.Store.NO);
         doc.Add(f);
         int NUM_TERMS = (int)((1000 * RANDOM_MULTIPLIER * (1 + Random().NextDouble())));
         if (VERBOSE)
@@ -1208,7 +1208,7 @@ public class TestFSTs : LuceneTestCase
         fstCompiler.Add(Util.ToUTF32(CharBuffer.Wrap("st"), new IntsRefBuilder()), 17L);
         FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         // Writer w = new OutputStreamWriter(new FileOutputStream("/x/tmp3/out.dot"));
-        System.IO.StringWriter w = new System.IO.StringWriter();
+        StringWriter w = new StringWriter();
         Util.ToDot(fst, w, false, false);
         w.Dispose();
         JavaSystem.@out.Println(w.ToString());
@@ -1222,7 +1222,7 @@ public class TestFSTs : LuceneTestCase
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("stat"), new IntsRefBuilder()), outputs.GetNoOutput());
         fstCompiler.Add(Util.ToIntsRef(NewBytesRef("station"), new IntsRefBuilder()), outputs.GetNoOutput());
         FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
-        System.IO.StringWriter w = new System.IO.StringWriter();
+        StringWriter w = new StringWriter();
         // Writer w = new OutputStreamWriter(new FileOutputStream("/x/tmp/out.dot"));
         Util.ToDot(fst, w, false, false);
         w.Dispose();
@@ -1247,16 +1247,16 @@ public class TestFSTs : LuceneTestCase
         FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         // save the FST to DataOutput, here it would not matter whether we are saving to different
         // DataOutput for meta or not
-        System.IO.MemoryStream outOS = new System.IO.MemoryStream();
+        MemoryStream outOS = new MemoryStream();
         OutputStreamDataOutput @out = new OutputStreamDataOutput(outOS);
         fst.Save(@out, @out);
         // load the FST, which will force it to use FSTStore instead of BytesStore
         ByteArrayDataInput @in = new ByteArrayDataInput(outOS.ToArray());
         FST<Long> loadedFST = new FST<Long>(FST.ReadMetadata(@in, outputs), @in);
         // now save the FST again, this time to different DataOutput for meta
-        System.IO.MemoryStream metadataOS = new System.IO.MemoryStream();
+        MemoryStream metadataOS = new MemoryStream();
         OutputStreamDataOutput metaOut = new OutputStreamDataOutput(metadataOS);
-        System.IO.MemoryStream dataOS = new System.IO.MemoryStream();
+        MemoryStream dataOS = new MemoryStream();
         OutputStreamDataOutput dataOut = new OutputStreamDataOutput(dataOS);
         loadedFST.Save(metaOut, dataOut);
         // finally load it again
@@ -1302,14 +1302,14 @@ public class TestFSTs : LuceneTestCase
 
         fstCompiler.Finish(fstCompiler.AddNode(rootNode));
         FST<Long> fst = new FST<Long>(fstCompiler.fst.metadata, fstCompiler.GetFSTReader());
-        System.IO.StringWriter w = new System.IO.StringWriter();
+        StringWriter w = new StringWriter();
         // Writer w = new OutputStreamWriter(new FileOutputStream("/x/tmp3/out.dot"));
         Util.ToDot(fst, w, false, false);
         w.Dispose();
         CheckStopNodes(fst, outputs);
         // Make sure it still works after save/load:
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Store.IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
+        Directory dir = NewDirectory();
+        IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
         fst.Save(@out, @out);
         @out.Dispose();
         IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);

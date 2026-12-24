@@ -9,7 +9,7 @@ public class TestCoreFactories : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestKeywordTokenizer()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("What's this thing do?");
+        TextReader reader = new StringReader("What's this thing do?");
         Tokenizer stream = TokenizerFactory("Keyword").Create();
         stream.SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "What's this thing do?" });
@@ -20,7 +20,7 @@ public class TestCoreFactories : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestWhitespaceTokenizer()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("What's this thing do?");
+        TextReader reader = new StringReader("What's this thing do?");
         Tokenizer stream = TokenizerFactory("Whitespace").Create(NewAttributeFactory());
         stream.SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "What's", "this", "thing", "do?" });
@@ -31,7 +31,7 @@ public class TestCoreFactories : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestLetterTokenizer()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("What's this thing do?");
+        TextReader reader = new StringReader("What's this thing do?");
         Tokenizer stream = TokenizerFactory("Letter").Create(NewAttributeFactory());
         stream.SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "What", "s", "this", "thing", "do" });

@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -10,11 +11,11 @@ public class TestInfoStream : LuceneTestCase
     /// </summary>
     public virtual void TestTestPointsOff()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(null);
         iwc.SetInfoStream(new AnonymousInfoStream());
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        iw.AddDocument(new Lucene.Documents.Document());
+        IndexWriter iw = new IndexWriter(dir, iwc);
+        iw.AddDocument(new Document());
         iw.Dispose();
         dir.Dispose();
     }
@@ -42,12 +43,12 @@ public class TestInfoStream : LuceneTestCase
     /// </summary>
     public virtual void TestTestPointsOn()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(null);
         AtomicBoolean seenTestPoint = new AtomicBoolean();
         iwc.SetInfoStream(new AnonymousInfoStream1(seenTestPoint));
-        Lucene.Index.IndexWriter iw = new AnonymousLuceneIndexIndexWriter(dir, iwc);
-        iw.AddDocument(new Lucene.Documents.Document());
+        IndexWriter iw = new AnonymousLuceneIndexIndexWriter(dir, iwc);
+        iw.AddDocument(new Document());
         iw.Dispose();
         dir.Dispose();
         AssertTrue(seenTestPoint.Get());
@@ -80,9 +81,9 @@ public class TestInfoStream : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexIndexWriter : Lucene.Index.IndexWriter
+    private sealed class AnonymousLuceneIndexIndexWriter : IndexWriter
     {
-        public AnonymousLuceneIndexIndexWriter(Store.Directory d, IndexWriterConfig conf) : base(d, conf)
+        public AnonymousLuceneIndexIndexWriter(Directory d, IndexWriterConfig conf) : base(d, conf)
         {
         }
 
@@ -95,17 +96,17 @@ public class TestInfoStream : LuceneTestCase
     public virtual void TestMergeSmallIndex()
     {
         // examine info stream output from IW, MP, MS
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
+        IndexWriterConfig iwc = new IndexWriterConfig(null);
         HashSet<string> components = Set.Of("IW", "MP", "MS", "BD", "BU");
         IList<string> infoStream = Collections.SynchronizedList(new List<string>());
         iwc.SetInfoStream(new AnonymousInfoStream2(components, infoStream));
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter iw = new IndexWriter(dir, iwc))
         {
-            iw.AddDocument(new Lucene.Documents.Document());
+            iw.AddDocument(new Document());
             iw.Commit();
-            iw.AddDocument(new Lucene.Documents.Document());
-            iw.AddDocument(new Lucene.Documents.Document());
+            iw.AddDocument(new Document());
+            iw.AddDocument(new Document());
             using (IndexReader reader = DirectoryReader.Open(iw))
             {
                 AssertTrue(iw.TryDeleteDocument(reader, 2) > 0);

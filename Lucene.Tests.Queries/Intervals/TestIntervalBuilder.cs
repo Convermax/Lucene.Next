@@ -104,9 +104,9 @@ public class TestIntervalBuilder : LuceneTestCase
     {
         CannedTokenStream ts = new CannedTokenStream();
         IntervalsSource source = IntervalBuilder.AnalyzeText(new CachingTokenFilter(ts), -1, true);
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("field", "value", Field.Store.NO));
         w.AddDocument(doc);
         w.Dispose();

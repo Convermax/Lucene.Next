@@ -2,7 +2,7 @@ namespace Lucene.Analysis.Fa;
 
 public class PersianCharFilter : CharFilter
 {
-    public PersianCharFilter(System.IO.TextReader @in) : base(@in)
+    public PersianCharFilter(TextReader @in) : base(@in)
     {
     }
 

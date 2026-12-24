@@ -140,7 +140,7 @@ public class TestPatternCaptureGroupTokenFilter : BaseTokenStreamTestCase
         }
 
         Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        tokenizer.SetReader(new System.IO.StringReader(input));
+        tokenizer.SetReader(new StringReader(input));
         TokenStream ts = new PatternCaptureGroupTokenFilter(tokenizer, preserveOriginal, patterns);
         AssertTokenStreamContents(ts, tokens, startOffsets, endOffsets, positions);
     }

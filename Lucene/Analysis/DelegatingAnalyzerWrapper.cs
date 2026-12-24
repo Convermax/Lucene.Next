@@ -23,12 +23,12 @@ public abstract class DelegatingAnalyzerWrapper : AnalyzerWrapper
         return base.WrapTokenStreamForNormalization(fieldName, @in);
     }
 
-    protected override System.IO.TextReader WrapReader(string fieldName, System.IO.TextReader reader)
+    protected override TextReader WrapReader(string fieldName, TextReader reader)
     {
         return base.WrapReader(fieldName, reader);
     }
 
-    protected override System.IO.TextReader WrapReaderForNormalization(string fieldName, System.IO.TextReader reader)
+    protected override TextReader WrapReaderForNormalization(string fieldName, TextReader reader)
     {
         return base.WrapReaderForNormalization(fieldName, reader);
     }

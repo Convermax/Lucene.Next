@@ -8,9 +8,9 @@ public class Test64kAffixes : LuceneTestCase
 {
     public virtual void Test()
     {
-        System.IO.FileSystemInfo tempDir = CreateTempDir("64kaffixes");
-        System.IO.FileSystemInfo affix = tempDir.Resolve("64kaffixes.aff");
-        System.IO.FileSystemInfo dict = tempDir.Resolve("64kaffixes.dic");
+        FileSystemInfo tempDir = CreateTempDir("64kaffixes");
+        FileSystemInfo affix = tempDir.Resolve("64kaffixes.aff");
+        FileSystemInfo dict = tempDir.Resolve("64kaffixes.dic");
         TextWriter affixWriter = Files.NewBufferedWriter(affix, Encoding.UTF8);
         // 65k affixes with flag 1, then an affix with flag 2
         affixWriter.Write("SET UTF-8\nFLAG num\nSFX 1 Y 65536\n");
@@ -25,9 +25,9 @@ public class Test64kAffixes : LuceneTestCase
         // drink signed with affix 2 (takes -s)
         dictWriter.Write("1\ndrink/2\n");
         dictWriter.Dispose();
-        using (System.IO.Stream affStream = Files.NewInputStream(affix))
-        using (System.IO.Stream dictStream = Files.NewInputStream(dict))
-        using (Lucene.Store.Directory tempDir2 = NewDirectory())
+        using (Stream affStream = Files.NewInputStream(affix))
+        using (Stream dictStream = Files.NewInputStream(dict))
+        using (Directory tempDir2 = NewDirectory())
         {
             Dictionary dictionary = new Dictionary(tempDir2, "dictionary", affStream, dictStream);
             Stemmer stemmer = new Stemmer(dictionary);

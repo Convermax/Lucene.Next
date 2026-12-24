@@ -5,13 +5,13 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <summary>
     /// The index directory.
     /// </summary>
-    protected readonly Lucene.Store.Directory directory;
+    protected readonly Directory directory;
     /// <summary>
     /// Returns a IndexReader reading the index in the given Directory
     /// </summary>
     /// <param name = "directory">the index directory</param>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory)
+    public static DirectoryReader Open(Directory directory)
     {
         return StandardDirectoryReader.Open(directory, null, null);
     }
@@ -22,7 +22,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <param name = "directory">the index directory</param>
     /// <param name = "executorService">used to open segment readers in parallel</param>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, ExecutorService executorService)
+    public static DirectoryReader Open(Directory directory, ExecutorService executorService)
     {
         return StandardDirectoryReader.Open(directory, null, null, executorService);
     }
@@ -38,7 +38,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     ///     to speed up this particular type of sort queries by early terminating while iterating
     ///     through segments and segments' documents.</param>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, IComparer<LeafReader> leafSorter)
+    public static DirectoryReader Open(Directory directory, IComparer<LeafReader> leafSorter)
     {
         return StandardDirectoryReader.Open(directory, null, leafSorter, null);
     }
@@ -55,7 +55,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     ///     through segments and segments' documents.</param>
     /// <param name = "executorService">used to open segment readers in parallel</param>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public static Lucene.Index.DirectoryReader Open(Lucene.Store.Directory directory, IComparer<LeafReader> leafSorter, ExecutorService executorService)
+    public static DirectoryReader Open(Directory directory, IComparer<LeafReader> leafSorter, ExecutorService executorService)
     {
         return StandardDirectoryReader.Open(directory, null, leafSorter, executorService);
     }
@@ -71,7 +71,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// @see#openIfChanged(DirectoryReader,IndexWriter,boolean)
     /// @lucene.experimental
     /// </remarks>
-    public static Lucene.Index.DirectoryReader Open(Lucene.Index.IndexWriter writer)
+    public static DirectoryReader Open(IndexWriter writer)
     {
         return Open(writer, true, false);
     }
@@ -92,7 +92,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// @see#open(IndexWriter)
     /// @lucene.experimental
     /// </remarks>
-    public static Lucene.Index.DirectoryReader Open(Lucene.Index.IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes)
+    public static DirectoryReader Open(IndexWriter writer, bool applyAllDeletes, bool writeAllDeletes)
     {
         return writer.GetReader(applyAllDeletes, writeAllDeletes);
     }
@@ -102,7 +102,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     /// <param name = "commit">the commit point to open</param>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public static Lucene.Index.DirectoryReader Open(IndexCommit commit)
+    public static DirectoryReader Open(IndexCommit commit)
     {
         return StandardDirectoryReader.Open(commit.GetDirectory(), commit, null, null);
     }
@@ -113,7 +113,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <param name = "commit">the commit point to open</param>
     /// <param name = "executorService">used to open segment readers in parallel</param>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public static Lucene.Index.DirectoryReader Open(IndexCommit commit, ExecutorService executorService)
+    public static DirectoryReader Open(IndexCommit commit, ExecutorService executorService)
     {
         return StandardDirectoryReader.Open(commit.GetDirectory(), commit, null, executorService);
     }
@@ -137,7 +137,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     ///     to speed up this particular type of sort queries by early terminating while iterating
     ///     through segments and segments' documents</param>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public static Lucene.Index.DirectoryReader Open(IndexCommit commit, int minSupportedMajorVersion, IComparer<LeafReader> leafSorter)
+    public static DirectoryReader Open(IndexCommit commit, int minSupportedMajorVersion, IComparer<LeafReader> leafSorter)
     {
         return StandardDirectoryReader.Open(commit.GetDirectory(), minSupportedMajorVersion, commit, leafSorter, null);
     }
@@ -162,7 +162,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     ///     through segments and segments' documents</param>
     /// <param name = "executorService">used to open segment readers in parallel</param>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public static Lucene.Index.DirectoryReader Open(IndexCommit commit, int minSupportedMajorVersion, IComparer<LeafReader> leafSorter, ExecutorService executorService)
+    public static DirectoryReader Open(IndexCommit commit, int minSupportedMajorVersion, IComparer<LeafReader> leafSorter, ExecutorService executorService)
     {
         return StandardDirectoryReader.Open(commit.GetDirectory(), minSupportedMajorVersion, commit, leafSorter, executorService);
     }
@@ -184,9 +184,9 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance which you must
     ///     eventually close</returns>
-    public static Lucene.Index.DirectoryReader OpenIfChanged(Lucene.Index.DirectoryReader oldReader)
+    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader)
     {
-        Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged();
+        DirectoryReader newReader = oldReader.DoOpenIfChanged();
         if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
@@ -209,9 +209,9 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance which you must
     ///     eventually close</returns>
-    public static Lucene.Index.DirectoryReader OpenIfChanged(Lucene.Index.DirectoryReader oldReader, ExecutorService executorService)
+    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, ExecutorService executorService)
     {
-        Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(executorService);
+        DirectoryReader newReader = oldReader.DoOpenIfChanged(executorService);
         if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
@@ -222,9 +222,9 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// reader; else, return null.
     /// </summary>
     /// <remarks>@see#openIfChanged(DirectoryReader)</remarks>
-    public static Lucene.Index.DirectoryReader OpenIfChanged(Lucene.Index.DirectoryReader oldReader, IndexCommit commit)
+    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, IndexCommit commit)
     {
-        Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(commit);
+        DirectoryReader newReader = oldReader.DoOpenIfChanged(commit);
         if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
@@ -235,9 +235,9 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// reader; else, return null. Executor service used to open segment readers in parallel.
     /// </summary>
     /// <remarks>@see#openIfChanged(DirectoryReader)</remarks>
-    public static Lucene.Index.DirectoryReader OpenIfChanged(Lucene.Index.DirectoryReader oldReader, IndexCommit commit, ExecutorService executorService)
+    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, IndexCommit commit, ExecutorService executorService)
     {
-        Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(commit, executorService);
+        DirectoryReader newReader = oldReader.DoOpenIfChanged(commit, executorService);
         if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
@@ -279,7 +279,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <param name = "writer">The IndexWriter to open from</param>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <remarks>@lucene.experimental</remarks>
-    public static Lucene.Index.DirectoryReader OpenIfChanged(Lucene.Index.DirectoryReader oldReader, Lucene.Index.IndexWriter writer)
+    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, IndexWriter writer)
     {
         return OpenIfChanged(oldReader, writer, true);
     }
@@ -321,7 +321,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <param name = "executorService">used to open segment readers in parallel</param>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <remarks>@lucene.experimental</remarks>
-    public static Lucene.Index.DirectoryReader OpenIfChanged(Lucene.Index.DirectoryReader oldReader, Lucene.Index.IndexWriter writer, ExecutorService executorService)
+    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, IndexWriter writer, ExecutorService executorService)
     {
         return OpenIfChanged(oldReader, writer, true, executorService);
     }
@@ -341,9 +341,9 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// @see#openIfChanged(DirectoryReader,IndexWriter)
     /// @lucene.experimental
     /// </remarks>
-    public static Lucene.Index.DirectoryReader OpenIfChanged(Lucene.Index.DirectoryReader oldReader, Lucene.Index.IndexWriter writer, bool applyAllDeletes)
+    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, IndexWriter writer, bool applyAllDeletes)
     {
-        Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(writer, applyAllDeletes);
+        DirectoryReader newReader = oldReader.DoOpenIfChanged(writer, applyAllDeletes);
         if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
@@ -365,9 +365,9 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// @see#openIfChanged(DirectoryReader,IndexWriter)
     /// @lucene.experimental
     /// </remarks>
-    public static Lucene.Index.DirectoryReader OpenIfChanged(Lucene.Index.DirectoryReader oldReader, Lucene.Index.IndexWriter writer, bool applyAllDeletes, ExecutorService executorService)
+    public static DirectoryReader OpenIfChanged(DirectoryReader oldReader, IndexWriter writer, bool applyAllDeletes, ExecutorService executorService)
     {
-        Lucene.Index.DirectoryReader newReader = oldReader.DoOpenIfChanged(writer, applyAllDeletes, executorService);
+        DirectoryReader newReader = oldReader.DoOpenIfChanged(writer, applyAllDeletes, executorService);
         if (Asserts.Enabled && !(newReader != oldReader))
             throw new InvalidOperationException("newReader!=oldReader");
         return newReader;
@@ -383,7 +383,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// that commit may or may not be returned.
     /// </summary>
     /// <returns>a sorted list of {@link IndexCommit}s, from oldest to latest.</returns>
-    public static IList<IndexCommit> ListCommits(Lucene.Store.Directory dir)
+    public static IList<IndexCommit> ListCommits(Directory dir)
     {
         string[] files = dir.ListAll();
         IList<IndexCommit> commits = new List<IndexCommit>();
@@ -425,7 +425,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     /// <param name = "directory">the directory to check for an index</param>
     /// <returns><code>true</code> if an index exists; <code>false</code> otherwise</returns>
-    public static bool IndexExists(Lucene.Store.Directory directory)
+    public static bool IndexExists(Directory directory)
     {
         // LUCENE-2812, LUCENE-2727, LUCENE-4738: this logic will
         // return true in cases that should arguably be false,
@@ -463,7 +463,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     ///     to not allow modification of this internal array, e.g. {@link #doOpenIfChanged()}.</param>
     /// <param name = "leafSorter">– a comparator for sorting leaf readers. If not {@code null}, this comparator
     ///     is used for sorting leaf readers.</param>
-    protected DirectoryReader(Lucene.Store.Directory directory, LeafReader[] segmentReaders, IComparer<LeafReader> leafSorter) : base(segmentReaders, leafSorter)
+    protected DirectoryReader(Directory directory, LeafReader[] segmentReaders, IComparer<LeafReader> leafSorter) : base(segmentReaders, leafSorter)
     {
         this.directory = directory;
     }
@@ -471,7 +471,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// <summary>
     /// Returns the directory this index resides in.
     /// </summary>
-    public Lucene.Store.Directory Directory()
+    public Directory Directory()
     {
         // Don't ensureOpen here -- in certain cases, when a
         // cloned/reopened reader needs to commit, it may call
@@ -486,7 +486,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    internal abstract Lucene.Index.DirectoryReader DoOpenIfChanged();
+    internal abstract DirectoryReader DoOpenIfChanged();
     /// <summary>
     /// Implement this method to support {@link #openIfChanged(DirectoryReader)}. If this reader does
     /// not support reopen, return {@code null}, so client code is happy. This should be consistent
@@ -495,7 +495,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    internal abstract Lucene.Index.DirectoryReader DoOpenIfChanged(ExecutorService executorService);
+    internal abstract DirectoryReader DoOpenIfChanged(ExecutorService executorService);
     /// <summary>
     /// Implement this method to support {@link #openIfChanged(DirectoryReader,IndexCommit)}. If this
     /// reader does not support reopen from a specific {@link IndexCommit}, throw {@link
@@ -503,7 +503,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    internal abstract Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit);
+    internal abstract DirectoryReader DoOpenIfChanged(IndexCommit commit);
     /// <summary>
     /// Implement this method to support {@link #openIfChanged(DirectoryReader,IndexCommit)}. If this
     /// reader does not support reopen from a specific {@link IndexCommit}, throw {@link
@@ -511,7 +511,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    internal abstract Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit, ExecutorService executorService);
+    internal abstract DirectoryReader DoOpenIfChanged(IndexCommit commit, ExecutorService executorService);
     /// <summary>
     /// Implement this method to support {@link #openIfChanged(DirectoryReader,IndexWriter,boolean)}.
     /// If this reader does not support reopen from {@link IndexWriter}, throw {@link
@@ -519,7 +519,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    internal abstract Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes);
+    internal abstract DirectoryReader DoOpenIfChanged(IndexWriter writer, bool applyAllDeletes);
     /// <summary>
     /// Implement this method to support {@link #openIfChanged(DirectoryReader,IndexWriter,boolean)}.
     /// If this reader does not support reopen from {@link IndexWriter}, throw {@link
@@ -527,7 +527,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
     /// </summary>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <returns>null if there are no changes; else, a new DirectoryReader instance.</returns>
-    internal abstract Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes, ExecutorService executorService);
+    internal abstract DirectoryReader DoOpenIfChanged(IndexWriter writer, bool applyAllDeletes, ExecutorService executorService);
     /// <summary>
     /// Version number when this IndexReader was opened.
     ///

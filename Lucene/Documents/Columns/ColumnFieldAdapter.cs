@@ -6,7 +6,7 @@ using static Lucene.Documents.StoredValue.Type;
 
 namespace Lucene.Documents.Columns;
 
-public abstract class ColumnFieldAdapter : Lucene.Documents.Field
+public abstract class ColumnFieldAdapter : Field
 {
     internal ColumnFieldAdapter(string name, IndexableFieldType fieldType) : base(name, fieldType)
     {
@@ -20,8 +20,8 @@ public abstract class ColumnFieldAdapter : Lucene.Documents.Field
         return column switch
         {
             LongColumn lc => new LongColumnAdapter(lc),
-            BinaryColumn bc => new BinaryColumnAdapter(bc.Name(), bc.FieldType(), bc.FieldType().IsStored ? bc.StoredType() : (Lucene.Documents.StoredValue.Type?)null, bc.Tuples()),
-            DictionaryColumn dc => new BinaryColumnAdapter(dc.Name(), dc.FieldType(), dc.FieldType().IsStored ? dc.StoredType() : (Lucene.Documents.StoredValue.Type?)null, DictionaryCursor(dc.Tuples(), dc.Dictionary())),
+            BinaryColumn bc => new BinaryColumnAdapter(bc.Name(), bc.FieldType(), bc.FieldType().IsStored ? bc.StoredType() : (StoredValue.Type?)null, bc.Tuples()),
+            DictionaryColumn dc => new BinaryColumnAdapter(dc.Name(), dc.FieldType(), dc.FieldType().IsStored ? dc.StoredType() : (StoredValue.Type?)null, DictionaryCursor(dc.Tuples(), dc.Dictionary())),
             TokenStreamColumn tsc => new BinaryColumnAdapter(tsc.Name(), tsc.FieldType(), tsc.Tuples()),
             _ => throw new ArgumentException("Unknown column type: " + column.GetType().GetName())
         };

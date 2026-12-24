@@ -134,7 +134,7 @@ public class TestScoreCachingWrappingScorer : LuceneTestCase
     };
     public virtual void TestGetScores()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         writer.Commit();
         IndexReader ir = writer.GetReader();

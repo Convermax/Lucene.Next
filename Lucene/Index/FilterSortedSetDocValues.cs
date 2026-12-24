@@ -48,12 +48,12 @@ public class FilterSortedSetDocValues : SortedSetDocValues
         return @in.LookupTerm(key);
     }
 
-    public override Lucene.Index.TermsEnum TermsEnum()
+    public override TermsEnum TermsEnum()
     {
         return @in.TermsEnum();
     }
 
-    public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton automaton)
+    public override TermsEnum Intersect(CompiledAutomaton automaton)
     {
         return @in.Intersect(automaton);
     }

@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Codecs;
 using Lucene.Codecs.BlockTerms;
 using Lucene.Codecs.BlockTreeOrds;
@@ -72,7 +73,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
         }
 
         string seedFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, SEED_EXT);
-        using (Lucene.Store.IndexOutput @out = state.directory.CreateOutput(seedFileName, state.context))
+        using (IndexOutput @out = state.directory.CreateOutput(seedFileName, state.context))
         {
             CodecUtil.WriteIndexHeader(@out, "MockRandomSeed", 0, state.segmentInfo.GetId(), state.segmentSuffix);
             @out.WriteLong(seed);
@@ -272,7 +273,7 @@ public sealed class MockRandomPostingsFormat : PostingsFormat
     public override FieldsProducer FieldsProducer(SegmentReadState state)
     {
         string seedFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, SEED_EXT);
-        Lucene.Store.ChecksumIndexInput @in = state.directory.OpenChecksumInput(seedFileName);
+        ChecksumIndexInput @in = state.directory.OpenChecksumInput(seedFileName);
         CodecUtil.CheckIndexHeader(@in, "MockRandomSeed", 0, 0, state.segmentInfo.GetId(), state.segmentSuffix);
         long seed = @in.ReadLong();
         CodecUtil.CheckFooter(@in);

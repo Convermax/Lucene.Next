@@ -7,14 +7,14 @@ namespace Lucene.Index;
 
 internal sealed class SegmentMerger
 {
-    private readonly Lucene.Store.Directory directory;
+    private readonly Directory directory;
     private readonly Codec codec;
-    private readonly Lucene.Store.IOContext context;
+    private readonly IOContext context;
     internal readonly MergeState mergeState;
     private readonly FieldInfos.Builder fieldInfosBuilder;
     internal readonly ThreadWrapper mergeStateCreationThread;
     // note, just like in codec apis Directory 'dir' is NOT the same as segmentInfo.dir!!
-    internal SegmentMerger(IReadOnlyList<CodecReader> readers, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream, Lucene.Store.Directory dir, FieldInfos.FieldNumbers fieldNumbers, Lucene.Store.IOContext context, Executor intraMergeTaskExecutor, MergePolicy.OneMerge oneMerge)
+    internal SegmentMerger(IReadOnlyList<CodecReader> readers, SegmentInfo segmentInfo, InfoStream infoStream, Directory dir, FieldInfos.FieldNumbers fieldNumbers, IOContext context, Executor intraMergeTaskExecutor, MergePolicy.OneMerge oneMerge)
     {
         if (context.DoContext() != IOContext.Context.MERGE)
         {
@@ -27,10 +27,10 @@ internal sealed class SegmentMerger
         this.context = context;
         this.fieldInfosBuilder = new FieldInfos.Builder(fieldNumbers);
         this.mergeState = new MergeState(readers, segmentInfo, infoStream, intraMergeTaskExecutor, oneMerge);
-        Lucene.Util.Version minVersion = Util.Version.LATEST;
+        Version minVersion = Version.LATEST;
         foreach (CodecReader reader in readers)
         {
-            Lucene.Util.Version leafMinVersion = reader.GetMetaData().minVersion;
+            Version leafMinVersion = reader.GetMetaData().minVersion;
             if (leafMinVersion == null)
             {
                 minVersion = null;

@@ -412,11 +412,11 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
 
         acceptStrings.Sort(Comparator.NaturalOrder<BytesRef>());
         acceptStrings = acceptStrings.Stream().Limit(wordCount).ToList();
-        Lucene.Util.Automaton.Automaton nonFlattenedAutomaton = Automata.MakeStringUnion(acceptStrings);
+        Automaton nonFlattenedAutomaton = Automata.MakeStringUnion(acceptStrings);
         TokenStream ts = AutomatonToTokenStream.ToTokenStream(nonFlattenedAutomaton);
         TokenStream flattenedTokenStream = new FlattenGraphFilter(ts);
         TokenStreamToAutomaton tsta = new TokenStreamToAutomaton();
-        Lucene.Util.Automaton.Automaton flattenedAutomaton = tsta.ToAutomaton(flattenedTokenStream);
+        Automaton flattenedAutomaton = tsta.ToAutomaton(flattenedTokenStream);
         // TokenStreamToAutomaton adds position increment transitions into the automaton.
         IList<BytesRef> acceptStringsWithPosSep = CreateAcceptStringsWithPosSep(acceptStrings);
         foreach (BytesRef acceptString in acceptStringsWithPosSep)
@@ -461,7 +461,7 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
     /// <param name = "state">state to transition from. initial value should be 0</param>
     /// <param name = "automaton">Automaton to test</param>
     /// <returns>true if acceptString is accepted by the automaton. otherwise false.</returns>
-    public virtual bool RecursivelyValidate(BytesRef acceptString, int acceptStringIndex, int state, Lucene.Util.Automaton.Automaton automaton)
+    public virtual bool RecursivelyValidate(BytesRef acceptString, int acceptStringIndex, int state, Automaton automaton)
     {
         if (acceptStringIndex == acceptString.length)
         {

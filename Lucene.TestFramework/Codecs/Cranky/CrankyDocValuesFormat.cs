@@ -17,7 +17,7 @@ internal class CrankyDocValuesFormat : DocValuesFormat
     {
         if (random.NextInt(100) == 0)
         {
-            throw new System.IO.IOException("Fake IOException from DocValuesFormat.fieldsConsumer()");
+            throw new IOException("Fake IOException from DocValuesFormat.fieldsConsumer()");
         }
 
         return new CrankyDocValuesConsumer(@delegate.FieldsConsumer(state), random);
@@ -43,7 +43,7 @@ internal class CrankyDocValuesFormat : DocValuesFormat
             @delegate.Dispose();
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from DocValuesConsumer.close()");
+                throw new IOException("Fake IOException from DocValuesConsumer.close()");
             }
         }
 
@@ -51,7 +51,7 @@ internal class CrankyDocValuesFormat : DocValuesFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from DocValuesConsumer.addNumericField()");
+                throw new IOException("Fake IOException from DocValuesConsumer.addNumericField()");
             }
 
             @delegate.AddNumericField(field, valuesProducer);
@@ -61,7 +61,7 @@ internal class CrankyDocValuesFormat : DocValuesFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from DocValuesConsumer.addBinaryField()");
+                throw new IOException("Fake IOException from DocValuesConsumer.addBinaryField()");
             }
 
             @delegate.AddBinaryField(field, valuesProducer);
@@ -71,7 +71,7 @@ internal class CrankyDocValuesFormat : DocValuesFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from DocValuesConsumer.addSortedField()");
+                throw new IOException("Fake IOException from DocValuesConsumer.addSortedField()");
             }
 
             @delegate.AddSortedField(field, valuesProducer);
@@ -81,7 +81,7 @@ internal class CrankyDocValuesFormat : DocValuesFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from DocValuesConsumer.addSortedNumericField()");
+                throw new IOException("Fake IOException from DocValuesConsumer.addSortedNumericField()");
             }
 
             @delegate.AddSortedNumericField(field, valuesProducer);
@@ -91,7 +91,7 @@ internal class CrankyDocValuesFormat : DocValuesFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from DocValuesConsumer.addSortedSetField()");
+                throw new IOException("Fake IOException from DocValuesConsumer.addSortedSetField()");
             }
 
             @delegate.AddSortedSetField(field, valuesProducer);

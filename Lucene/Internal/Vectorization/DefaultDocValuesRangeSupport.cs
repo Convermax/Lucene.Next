@@ -9,7 +9,7 @@ internal sealed class DefaultDocValuesRangeSupport : DocValuesRangeSupport
     {
     }
 
-    public void RangeIntoBitSet(Lucene.Util.LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
+    public void RangeIntoBitSet(LongValues values, int fromDoc, int toDoc, long minValue, long maxValue, FixedBitSet bitSet, int offset)
     {
         // Scalar fallback implementation
         for (int d = fromDoc; d < toDoc; d++)

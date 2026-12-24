@@ -47,7 +47,7 @@ internal class NormValuesWriter
     {
     }
 
-    public virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, NormsConsumer normsConsumer)
+    public virtual void Flush(SegmentWriteState state, Sorter.DocMap sortMap, NormsConsumer normsConsumer)
     {
         PackedLongValues values = pending.Build();
         NumericDocValuesWriter.NumericDVs sorted;

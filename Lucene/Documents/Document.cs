@@ -1,3 +1,4 @@
+using System.Collections;
 using Lucene.Index;
 // for javadoc
 using Lucene.Util;
@@ -248,7 +249,7 @@ public sealed class Document : IEnumerable<IndexableField>
         fields.Clear();
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

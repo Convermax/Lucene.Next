@@ -96,7 +96,7 @@ public abstract class ValueSource : IEquatable<object>
             this.searcher = searcher;
         }
 
-        public override Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        public override LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             Dictionary<object, object> context = NewContext(searcher);
             var scorer = new ScorableView(scores);
@@ -105,7 +105,7 @@ public abstract class ValueSource : IEquatable<object>
             return new AnonymousLuceneUtilLongValues(fv, scorer);
         }
 
-        private sealed class AnonymousLuceneUtilLongValues : Lucene.Search.LongValues
+        private sealed class AnonymousLuceneUtilLongValues : LongValues
         {
             public override long LongValue()
             {

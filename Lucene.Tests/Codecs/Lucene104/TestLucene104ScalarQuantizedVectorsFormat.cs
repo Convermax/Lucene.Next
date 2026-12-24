@@ -43,14 +43,14 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         float[] vector = RandomVector(dims);
         VectorSimilarityFunction similarityFunction = RandomSimilarity();
         KnnFloatVectorField knnField = new KnnFloatVectorField(fieldName, vector, similarityFunction);
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
-        using (Lucene.Store.Directory dir = NewDirectory())
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     knnField.SetVectorValue(RandomVector(dims));
                     doc.Add(knnField);
                     w.AddDocument(doc);
@@ -78,14 +78,14 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         int dims = 2 * Random().NextInt(2, 33);
         VectorSimilarityFunction similarityFunction = RandomSimilarity();
         KnnFloat16VectorField knnField = new KnnFloat16VectorField(fieldName, RandomNormalizedFloat16Vector(dims), similarityFunction);
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
-        using (Lucene.Store.Directory dir = NewDirectory())
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     knnField.SetVectorValue(RandomNormalizedFloat16Vector(dims));
                     doc.Add(knnField);
                     w.AddDocument(doc);
@@ -155,9 +155,9 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         int numKeep = 20;
         int numDelete = 15;
 
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 // "keep" docs get ids with a "keep-" prefix (value 1.0); "delete" docs get ids with a
                 // "del-" prefix (value 100.0). We later delete every "del-" doc by term.
@@ -221,9 +221,9 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         }
     }
 
-    private static Lucene.Documents.Document CentroidDoc(string fieldName, string id, float[] vector, VectorSimilarityFunction similarityFunction)
+    private static Document CentroidDoc(string fieldName, string id, float[] vector, VectorSimilarityFunction similarityFunction)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", id, Field.Store.NO));
         doc.Add(new KnnFloatVectorField(fieldName, vector, similarityFunction));
         return doc;
@@ -244,13 +244,13 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         float[] vector = RandomVector(dims);
         VectorSimilarityFunction similarityFunction = RandomSimilarity();
         KnnFloatVectorField knnField = new KnnFloatVectorField(fieldName, vector, similarityFunction);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     knnField.SetVectorValue(RandomVector(dims));
                     doc.Add(knnField);
                     w.AddDocument(doc);
@@ -314,13 +314,13 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
     public virtual void TestCorrectiveTermsAfterReadingAnotherOrdinal()
     {
         int dims = Random().NextInt(4, 65);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 for (int i = 0; i < 2; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new KnnFloatVectorField("field", RandomVector(dims), VectorSimilarityFunction.EUCLIDEAN));
                     w.AddDocument(doc);
                 }
@@ -352,13 +352,13 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
 
         VectorSimilarityFunction similarityFunction = RandomSimilarity();
         KnnFloat16VectorField knnField = new KnnFloat16VectorField(fieldName, RandomNormalizedFloat16Vector(dims), similarityFunction);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     knnField.SetVectorValue(RandomNormalizedFloat16Vector(dims));
                     doc.Add(knnField);
                     w.AddDocument(doc);
@@ -456,11 +456,11 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         {
             dir.SetCheckIndexOnClose(false); // raw .vec is deliberately emptied below
 
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(Lucene.Index.IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new KnnFloat16VectorField(vectorFieldName, vectors[i], similarityFunction));
                     w.AddDocument(doc);
                 }
@@ -526,11 +526,11 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         {
             dir.SetCheckIndexOnClose(false); // raw .vec is deliberately emptied below
 
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(Lucene.Index.IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetMaxBufferedDocs(numVectors + 1).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NoMergePolicy.INSTANCE).SetUseCompoundFile(false).SetCodec(GetCodecForFloatVectorFallbackTest())))
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new KnnFloat16VectorField(vectorFieldName, RandomNormalizedFloat16Vector(dim), similarityFunction));
                     w.AddDocument(doc);
                 }
@@ -558,7 +558,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
     /// by doc id. Keying by doc id rather than ordinal keeps the comparison meaningful even when a
     /// different {@link Float16VectorValues} implementation backs the iterator.
     /// </summary>
-    private Dictionary<int, float> ScoreAllFloat16Docs(Lucene.Store.Directory dir, string field, short[] query)
+    private Dictionary<int, float> ScoreAllFloat16Docs(Directory dir, string field, short[] query)
     {
         Dictionary<int, float> scores = new Dictionary<int, float>();
         using (IndexReader reader = DirectoryReader.Open(dir))
@@ -599,7 +599,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
     /// <summary>
     /// Simulates empty raw vectors by modifying index files.
     /// </summary>
-    protected override void SimulateEmptyRawVectors(Lucene.Store.Directory dir)
+    protected override void SimulateEmptyRawVectors(Directory dir)
     {
         string[] indexFiles = dir.ListAll();
         string RAW_VECTOR_EXTENSION = "vec";
@@ -620,7 +620,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
     /// <summary>
     /// Replaces a raw vector file with an empty one that has valid header/footer.
     /// </summary>
-    private void ReplaceWithEmptyVectorFile(Lucene.Store.Directory dir, string fileName)
+    private void ReplaceWithEmptyVectorFile(Directory dir, string fileName)
     {
         byte[] indexHeader;
         using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
@@ -629,7 +629,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         }
 
         dir.DeleteFile(fileName);
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
         {
             // Write header
             @out.WriteBytes(indexHeader, 0, indexHeader.Length);
@@ -641,7 +641,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
     /// <summary>
     /// Updates vector metadata file to indicate zero vector length.
     /// </summary>
-    private void UpdateVectorMetadataFile(Lucene.Store.Directory dir, string fileName)
+    private void UpdateVectorMetadataFile(Directory dir, string fileName)
     {
         // Read original metadata
         byte[] indexHeader;
@@ -661,7 +661,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
 
         // Create updated metadata file
         dir.DeleteFile(fileName);
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
         {
             // Write header
             @out.WriteBytes(indexHeader, 0, indexHeader.Length);

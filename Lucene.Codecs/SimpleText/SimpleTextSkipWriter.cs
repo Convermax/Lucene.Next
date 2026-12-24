@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -35,7 +36,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
         ResetSkip();
     }
 
-    protected override void WriteSkipData(int level, Lucene.Store.DataOutput skipBuffer)
+    protected override void WriteSkipData(int level, DataOutput skipBuffer)
     {
         bool? wroteHeader = wroteHeaderPerLevelMap.GetValueOrDefaultNullable(level, null);
         if ((wroteHeader == null) || !wroteHeader.Value)
@@ -92,7 +93,7 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
         }
     }
 
-    public override long WriteSkip(Lucene.Store.IndexOutput output)
+    public override long WriteSkip(IndexOutput output)
     {
         long skipOffset = output.GetFilePointer();
         SimpleTextUtil.Write(output, SKIP_LIST);
@@ -111,14 +112,14 @@ internal class SimpleTextSkipWriter : MultiLevelSkipListWriter
         BufferSkip(numDocs);
     }
 
-    protected override void WriteLevelLength(long levelLength, Lucene.Store.IndexOutput output)
+    protected override void WriteLevelLength(long levelLength, IndexOutput output)
     {
         SimpleTextUtil.Write(output, LEVEL_LENGTH);
         SimpleTextUtil.Write(output, levelLength + "", scratch);
         SimpleTextUtil.WriteNewline(output);
     }
 
-    protected override void WriteChildPointer(long childPointer, Lucene.Store.DataOutput skipBuffer)
+    protected override void WriteChildPointer(long childPointer, DataOutput skipBuffer)
     {
         SimpleTextUtil.Write(skipBuffer, CHILD_POINTER);
         SimpleTextUtil.Write(skipBuffer, childPointer + "", scratch);

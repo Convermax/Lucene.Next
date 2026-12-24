@@ -1,6 +1,8 @@
+using Lucene.Store;
+
 namespace Lucene.Util.Fst;
 
-internal sealed class GrowableByteArrayDataOutput : Lucene.Store.DataOutput, Accountable
+internal sealed class GrowableByteArrayDataOutput : DataOutput, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(GrowableByteArrayDataOutput));
     private static readonly int INITIAL_SIZE = 1 << 8;
@@ -64,7 +66,7 @@ internal sealed class GrowableByteArrayDataOutput : Lucene.Store.DataOutput, Acc
     /// <summary>
     /// Writes all of our bytes to the target {@link DataOutput}.
     /// </summary>
-    public void WriteTo(Lucene.Store.DataOutput @out)
+    public void WriteTo(DataOutput @out)
     {
         @out.WriteBytes(bytes, 0, nextWrite);
     }

@@ -246,10 +246,10 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
                     throw new InvalidOperationException("false");
             }
 
-            private readonly Lucene.Codecs.KnnVectorsReader mergeVectorsReader;
-            private readonly Lucene.Index.FieldInfos fis;
+            private readonly KnnVectorsReader mergeVectorsReader;
+            private readonly FieldInfos fis;
             private readonly AtomicInt32 parentMergeFinishCount;
-            public AnonymousAssertingKnnVectorsReader(Lucene.Codecs.KnnVectorsReader mergeVectorsReader, Lucene.Index.FieldInfos fis, AtomicInt32 parentMergeFinishCount) : base(mergeVectorsReader, fis)
+            public AnonymousAssertingKnnVectorsReader(KnnVectorsReader mergeVectorsReader, FieldInfos fis, AtomicInt32 parentMergeFinishCount) : base(mergeVectorsReader, fis)
             {
                 this.mergeVectorsReader = mergeVectorsReader;
                 this.parentMergeFinishCount = parentMergeFinishCount;

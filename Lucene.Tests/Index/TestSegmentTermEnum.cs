@@ -8,7 +8,7 @@ namespace Lucene.Index;
 
 public class TestSegmentTermEnum : LuceneTestCase
 {
-    internal Lucene.Store.Directory dir;
+    internal Directory dir;
 
     public TestSegmentTermEnum(ITestOutputHelper output) : base(output)
     {
@@ -28,8 +28,8 @@ public class TestSegmentTermEnum : LuceneTestCase
 
     public virtual void TestTermEnum()
     {
-        Lucene.Index.IndexWriter writer = null;
-        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        IndexWriter writer = null;
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         // ADD 100 documents with term : aaa
         // add 100 documents with terms: aaa bbb
         // Therefore, term 'aaa' has document frequency of 200 and term 'bbb' 100
@@ -43,7 +43,7 @@ public class TestSegmentTermEnum : LuceneTestCase
         // verify document frequency of terms in an multi segment index
         VerifyDocFreq();
         // merge segments
-        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
         writer.ForceMerge(1);
         writer.Dispose();
         // verify document frequency of terms in a single segment index
@@ -52,11 +52,11 @@ public class TestSegmentTermEnum : LuceneTestCase
 
     public virtual void TestPrevTermAtEnd()
     {
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())));
         AddDoc(writer, "aaa bbb");
         writer.Dispose();
         LeafReader reader = GetOnlyLeafReader(DirectoryReader.Open(dir));
-        Lucene.Index.TermsEnum terms = reader.Terms("content").GetEnumerator();
+        TermsEnum terms = reader.Terms("content").GetEnumerator();
         AssertNotNull(terms.Next());
         AssertEquals("aaa", terms.Term().Utf8ToString());
         AssertNotNull(terms.Next());
@@ -82,7 +82,7 @@ public class TestSegmentTermEnum : LuceneTestCase
     private void VerifyDocFreq()
     {
         IndexReader reader = DirectoryReader.Open(dir);
-        Lucene.Index.TermsEnum termEnum = MultiTerms.GetTerms(reader, "content").GetEnumerator();
+        TermsEnum termEnum = MultiTerms.GetTerms(reader, "content").GetEnumerator();
         // create enumeration of all terms
         // go to the first term (aaa)
         termEnum.Next();
@@ -108,9 +108,9 @@ public class TestSegmentTermEnum : LuceneTestCase
         reader.Dispose();
     }
 
-    private void AddDoc(Lucene.Index.IndexWriter writer, string value)
+    private void AddDoc(IndexWriter writer, string value)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("content", value, Field.Store.NO));
         writer.AddDocument(doc);
     }

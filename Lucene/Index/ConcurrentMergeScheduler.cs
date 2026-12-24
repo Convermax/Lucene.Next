@@ -290,7 +290,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         }
     }
 
-    public override Executor GetIntraMergeExecutor(Lucene.Index.MergePolicy.OneMerge merge)
+    public override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
     {
         if (Asserts.Enabled && !(intraMergeExecutor != null))
             throw new InvalidOperationException("scaledExecutor is not initialized");
@@ -303,7 +303,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         return intraMergeExecutor;
     }
 
-    public override Lucene.Store.Directory WrapForMerge(Lucene.Index.MergePolicy.OneMerge merge, Lucene.Store.Directory @in)
+    public override Directory WrapForMerge(MergePolicy.OneMerge merge, Directory @in)
     {
         ThreadWrapper mergeThread = ThreadWrapper.Create(Thread.CurrentThread);
         if (!typeof(MergeThread).IsInstance(mergeThread))
@@ -321,7 +321,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     private sealed class AnonymousFilterDirectory : FilterDirectory
     {
-        public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
+        public override IndexOutput CreateOutput(string name, IOContext context)
         {
             EnsureOpen();
             // This Directory is only supposed to be used during merging,
@@ -332,13 +332,13 @@ public class ConcurrentMergeScheduler : MergeScheduler
             return new RateLimitedIndexOutput(rateLimiter, @in.CreateOutput(name, context));
         }
 
-        private readonly Lucene.Store.Directory @in;
+        private readonly Directory @in;
         private readonly // Return a wrapped Directory which has rate-limited output.
         // Note: the rate limiter is only per thread. So, if there are multiple merge threads running
         // and throttling is required, each thread will be throttled independently.
         // The implication of this, is that the total IO rate could be higher than the target rate.
         RateLimiter rateLimiter;
-        public AnonymousFilterDirectory(Lucene.Store.Directory @in, // Return a wrapped Directory which has rate-limited output.
+        public AnonymousFilterDirectory(Directory @in, // Return a wrapped Directory which has rate-limited output.
         // Note: the rate limiter is only per thread. So, if there are multiple merge threads running
         // and throttling is required, each thread will be throttled independently.
         // The implication of this, is that the total IO rate could be higher than the target rate.
@@ -405,7 +405,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             for (threadIdx = 0; threadIdx < activeMergeCount; threadIdx++)
             {
                 MergeThread mergeThread = activeMerges[threadIdx];
-                Lucene.Index.MergePolicy.OneMerge merge = mergeThread.merge;
+                MergePolicy.OneMerge merge = mergeThread.merge;
                 // pause the thread if maxThreadCount is smaller than the number of merge threads.
                 bool doPause = threadIdx < bigMergeCount - maxThreadCount;
                 double newMBPerSec;
@@ -486,7 +486,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         }
     }
 
-    private void InitDynamicDefaults(Lucene.Store.Directory directory)
+    private void InitDynamicDefaults(Directory directory)
     {
         lock (this)
         {
@@ -608,7 +608,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         }
     }
 
-    internal override void Initialize(InfoStream infoStream, Lucene.Store.Directory directory)
+    internal override void Initialize(InfoStream infoStream, Directory directory)
     {
         base.Initialize(infoStream, directory);
         InitDynamicDefaults(directory);
@@ -644,7 +644,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     break;
                 }
 
-                Lucene.Index.MergePolicy.OneMerge merge = mergeSource.GetNextMerge();
+                MergePolicy.OneMerge merge = mergeSource.GetNextMerge();
                 if (merge == null)
                 {
                     if (Verbose())
@@ -749,7 +749,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// lucene.index.MergeScheduler.MergeSource#merge}
     /// </summary>
     [MethodImpl(MethodImplOptions.NoInlining | MethodImplOptions.NoOptimization)]
-    protected virtual void DoMerge(MergeSource mergeSource, Lucene.Index.MergePolicy.OneMerge merge)
+    protected virtual void DoMerge(MergeSource mergeSource, MergePolicy.OneMerge merge)
     {
         mergeSource.Merge(merge);
     }
@@ -757,7 +757,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// Create and return a new MergeThread
     /// </summary>
-    protected virtual MergeThread GetMergeThread(MergeSource mergeSource, Lucene.Index.MergePolicy.OneMerge merge)
+    protected virtual MergeThread GetMergeThread(MergeSource mergeSource, MergePolicy.OneMerge merge)
     {
         lock (this)
         {
@@ -772,7 +772,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// Called when a merge thread finishes.
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    protected virtual void RunOnMergeFinished(MergeSource mergeSource, Lucene.Index.MergePolicy.OneMerge merge, MergeRateLimiter rateLimiter)
+    protected virtual void RunOnMergeFinished(MergeSource mergeSource, MergePolicy.OneMerge merge, MergeRateLimiter rateLimiter)
     {
         lock (this)
         {
@@ -789,9 +789,9 @@ public class ConcurrentMergeScheduler : MergeScheduler
             catch (ObjectDisposedException _)
             {
             }
-            catch (System.IO.IOException ioe)
+            catch (IOException ioe)
             {
-                throw new System.IO.IOException(nameof(IOException), ioe);
+                throw new IOException(nameof(IOException), ioe);
             }
             finally
             {
@@ -810,12 +810,12 @@ public class ConcurrentMergeScheduler : MergeScheduler
     public class MergeThread : ThreadWrapper, IComparable<MergeThread>
     {
         internal readonly MergeSource mergeSource;
-        internal readonly Lucene.Index.MergePolicy.OneMerge merge;
+        internal readonly MergePolicy.OneMerge merge;
         internal readonly MergeRateLimiter rateLimiter;
         /// <summary>
         /// Sole constructor.
         /// </summary>
-        public MergeThread(ConcurrentMergeScheduler pclass, MergeSource mergeSource, Lucene.Index.MergePolicy.OneMerge merge)
+        public MergeThread(ConcurrentMergeScheduler pclass, MergeSource mergeSource, MergePolicy.OneMerge merge)
         {
             this.pclass = pclass;
             this.mergeSource = mergeSource;
@@ -907,7 +907,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         return GetType().GetSimpleName() + ": " + "maxThreadCount=" + maxThreadCount + ", " + "maxMergeCount=" + maxMergeCount + ", " + "ioThrottle=" + JavaText.Format(doAutoIOThrottle);
     }
 
-    private bool IsBacklog(long now, Lucene.Index.MergePolicy.OneMerge merge)
+    private bool IsBacklog(long now, MergePolicy.OneMerge merge)
     {
         double mergeMB = BytesToMB(merge.estimatedMergeBytes);
         foreach (MergeThread mergeThread in mergeThreads)
@@ -930,7 +930,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
     /// <summary>
     /// Tunes IO throttle when a new merge starts.
     /// </summary>
-    private void UpdateIOThrottle(Lucene.Index.MergePolicy.OneMerge newMerge, MergeRateLimiter rateLimiter)
+    private void UpdateIOThrottle(MergePolicy.OneMerge newMerge, MergeRateLimiter rateLimiter)
     {
         lock (this)
         {

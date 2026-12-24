@@ -3,17 +3,17 @@ namespace Lucene.Tests.Util;
 public class TestGroupFiltering : LuceneTestCase
 {
     [TestGroup(enabled: false)]
-    public class FooAttribute : System.Attribute
+    public class FooAttribute : Attribute
     {
     }
 
     [TestGroup(enabled: false)]
-    public class BarAttribute : System.Attribute
+    public class BarAttribute : Attribute
     {
     }
 
     [TestGroup(enabled: false)]
-    public class JiraAttribute : System.Attribute
+    public class JiraAttribute : Attribute
     {
         public string bug { get; private init; }
 

@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
@@ -11,11 +12,11 @@ public class SegmentWriteState
     /// <summary>
     /// {@link Directory} where this segment will be written to.
     /// </summary>
-    public readonly Lucene.Store.Directory directory;
+    public readonly Directory directory;
     /// <summary>
     /// {@link SegmentInfo} describing this segment.
     /// </summary>
-    public readonly Lucene.Index.SegmentInfo segmentInfo;
+    public readonly SegmentInfo segmentInfo;
     /// <summary>
     /// {@link FieldInfos} describing all fields in this segment.
     /// </summary>
@@ -53,11 +54,11 @@ public class SegmentWriteState
     /// {@link IOContext} for all writes; you should pass this to {@link
     /// Directory#createOutput(String,IOContext)}.
     /// </summary>
-    public readonly Lucene.Store.IOContext context;
+    public readonly IOContext context;
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    public SegmentWriteState(InfoStream infoStream, Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segUpdates, Lucene.Store.IOContext context) : this(infoStream, directory, segmentInfo, fieldInfos, segUpdates, context, "")
+    public SegmentWriteState(InfoStream infoStream, Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segUpdates, IOContext context) : this(infoStream, directory, segmentInfo, fieldInfos, segUpdates, context, "")
     {
     }
 
@@ -68,7 +69,7 @@ public class SegmentWriteState
     /// @see#SegmentWriteState(InfoStream, Directory, SegmentInfo, FieldInfos, BufferedUpdates,
     ///     IOContext)
     /// </remarks>
-    public SegmentWriteState(InfoStream infoStream, Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segUpdates, Lucene.Store.IOContext context, string segmentSuffix)
+    public SegmentWriteState(InfoStream infoStream, Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, BufferedUpdates segUpdates, IOContext context, string segmentSuffix)
     {
         this.infoStream = infoStream;
         this.segUpdates = segUpdates;
@@ -84,7 +85,7 @@ public class SegmentWriteState
     /// <summary>
     /// Create a shallow copy of {@link SegmentWriteState} with a new {@link IOContext}.
     /// </summary>
-    public SegmentWriteState(SegmentWriteState state, Lucene.Store.IOContext context)
+    public SegmentWriteState(SegmentWriteState state, IOContext context)
     {
         infoStream = state.infoStream;
         directory = state.directory;

@@ -41,11 +41,11 @@ public sealed class PersianAnalyzer : StopwordAnalyzerBase
             {
                 DEFAULT_STOP_SET = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(PersianAnalyzer).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE), STOPWORDS_COMMENT);
             }
-            catch (System.IO.IOException ex)
+            catch (IOException ex)
             {
                 // default set should always be present as it is part of the
                 // distribution (JAR)
-                throw new System.IO.IOException("Unable to load default stopword set", ex);
+                throw new IOException("Unable to load default stopword set", ex);
             }
         }
     }
@@ -119,7 +119,7 @@ public sealed class PersianAnalyzer : StopwordAnalyzerBase
     /// <summary>
     /// Wraps the Reader with {@link PersianCharFilter}
     /// </summary>
-    public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+    public override TextReader InitReader(string fieldName, TextReader reader)
     {
         return new PersianCharFilter(reader);
     }

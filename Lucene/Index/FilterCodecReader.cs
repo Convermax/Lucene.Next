@@ -146,10 +146,10 @@ public abstract class FilterCodecReader : CodecReader
             return numDocs;
         }
 
-        private readonly Lucene.Index.CodecReader reader;
+        private readonly CodecReader reader;
         private readonly Bits liveDocs;
         private readonly int numDocs;
-        public AnonymousFilterCodecReader(Lucene.Index.CodecReader reader, Bits liveDocs, int numDocs) : base(reader)
+        public AnonymousFilterCodecReader(CodecReader reader, Bits liveDocs, int numDocs) : base(reader)
         {
             this.reader = reader;
             this.liveDocs = liveDocs;

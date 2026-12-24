@@ -5,7 +5,7 @@ namespace Lucene.Store;
 
 public class TestSleepingLockWrapper : BaseLockFactoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
+    protected override Directory GetDirectory(FileSystemInfo path)
     {
         long lockWaitTimeout = TestUtil.NextLong(Random(), 20, 100);
         long pollInterval = TestUtil.NextLong(Random(), 2, 10);

@@ -227,10 +227,10 @@ internal sealed class LongDistanceFeatureQuery : Query
             return new AnonymousScorerSupplier(pclass, context, pointValues, docValues, boost);
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly LongDistanceFeatureQuery pclass;
         private readonly float boost;
-        public AnonymousWeight(Lucene.Search.Query query, LongDistanceFeatureQuery pclass, float boost) : base(query)
+        public AnonymousWeight(Query query, LongDistanceFeatureQuery pclass, float boost) : base(query)
         {
             this.pclass = pclass;
             this.boost = boost;
@@ -415,7 +415,7 @@ internal sealed class LongDistanceFeatureQuery : Query
             long max = maxValue;
             DocIdSetBuilder result = new DocIdSetBuilder(maxDoc);
             int doc = DocID();
-            Lucene.Index.PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result, min, max);
+            PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result, min, max);
             long currentQueryCost = Math.Min(leadCost, it.Cost());
             // TODO: what is the right factor compared to the current disi? Is 8 optimal?
             long threshold = currentQueryCost >>> 3;
@@ -431,7 +431,7 @@ internal sealed class LongDistanceFeatureQuery : Query
             UpdateSkipInterval(true);
         }
 
-        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
         {
             internal DocIdSetBuilder.BulkAdder adder;
             public override void Grow(int count)
@@ -486,7 +486,7 @@ internal sealed class LongDistanceFeatureQuery : Query
                 }
             }
 
-            public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+            public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
             {
                 long minDocValue = NumericUtils.SortableBytesToLong(minPackedValue, 0);
                 long maxDocValue = NumericUtils.SortableBytesToLong(maxPackedValue, 0);

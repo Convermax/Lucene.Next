@@ -4,7 +4,7 @@ namespace Lucene.Store;
 
 public class TestTrackingDirectoryWrapper : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
+    protected override Directory GetDirectory(FileSystemInfo path)
     {
         return new TrackingDirectoryWrapper(new ByteBuffersDirectory());
     }

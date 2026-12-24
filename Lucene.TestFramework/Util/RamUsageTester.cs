@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Reflection;
 using System.Text;
 using Lucene.Util;
@@ -15,7 +16,7 @@ public sealed class RamUsageTester
         /// Accumulate transitive references for the provided fields of the given object into <code>queue
         /// </code> and return the shallow size of this object.
         /// </summary>
-        public virtual long AccumulateObject(object o, long shallowSize, IDictionary<System.Reflection.FieldInfo, object> fieldValues, ICollection<object> queue)
+        public virtual long AccumulateObject(object o, long shallowSize, IDictionary<FieldInfo, object> fieldValues, ICollection<object> queue)
         {
             queue.AddAll(fieldValues.Values());
             return shallowSize;
@@ -148,14 +149,14 @@ public sealed class RamUsageTester
             // Approximate ByteBuffers with their underlying storage (ignores field overhead).
             return ByteArraySize(((ByteBuffer)(ob)).Capacity);
         }
-        else if (isSystemModule.Test(obClazz) && ob is System.Collections.IDictionary dic)
+        else if (isSystemModule.Test(obClazz) && ob is IDictionary dic)
         {
             IReadOnlyList<object> values = dic.Keys.Cast<object>().Concat(dic.Values.Cast<object>()).ToList();
             return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER, values, stack) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
         }
-        else if (isSystemModule.Test(obClazz) && ob is System.Collections.ICollection)
+        else if (isSystemModule.Test(obClazz) && ob is ICollection)
         {
-            IReadOnlyList<object> values = ((System.Collections.ICollection)(ob)).Cast<object>().ToHashSet().ToList();
+            IReadOnlyList<object> values = ((ICollection)(ob)).Cast<object>().ToHashSet().ToList();
             return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER, values, stack) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
         }
 
@@ -165,8 +166,8 @@ public sealed class RamUsageTester
             classCache.Put(obClazz, cachedInfo = CreateCacheEntry(obClazz));
         }
 
-        Dictionary<System.Reflection.FieldInfo, object> fieldValues = new Dictionary<System.Reflection.FieldInfo, object>();
-        foreach (System.Reflection.FieldInfo f in cachedInfo.referenceFields)
+        Dictionary<FieldInfo, object> fieldValues = new Dictionary<FieldInfo, object>();
+        foreach (FieldInfo f in cachedInfo.referenceFields)
         {
             fieldValues.Put(f, f.GetValue(ob));
         }
@@ -245,13 +246,13 @@ public sealed class RamUsageTester
             // Approximate the underlying long[] buffer.
             A<JavaBitSet>(typeof(JavaBitSet), ((v) => (v.Count() / (sizeof(byte) * 8))));
             // Types with large buffers:
-            A<MemoryStream>(typeof(System.IO.MemoryStream), ((v) => ByteArraySize((int)v.Length)));
+            A<MemoryStream>(typeof(MemoryStream), ((v) => ByteArraySize((int)v.Length)));
             // For File and Path, we just take the length of String representation as
             // approximation:
 
             //A<File>(typeof(File), ((v) => CharArraySize(v.ToString().Length())));
             A<FileStream>(typeof(FileStream), ((v) => v.Length / (sizeof(byte) * 8)));
-            A<FileSystemInfo>(typeof(System.IO.FileSystemInfo), ((v) => CharArraySize(v.ToString().Length)));
+            A<FileSystemInfo>(typeof(FileSystemInfo), ((v) => CharArraySize(v.ToString().Length)));
             // Ignorable JDK classes.
             A<ByteOrder>(typeof(ByteOrder), ((_) => 0));
             // For LongAdder, assume it has the size of a single long, as we can't access its
@@ -274,7 +275,7 @@ public sealed class RamUsageTester
     /// <summary>
     /// Cached information about a given class.
     /// </summary>
-    private record ClassCache(long alignedShallowInstanceSize, System.Reflection.FieldInfo[] referenceFields)
+    private record ClassCache(long alignedShallowInstanceSize, FieldInfo[] referenceFields)
     {
     }
 
@@ -286,7 +287,7 @@ public sealed class RamUsageTester
     {
         ClassCache cachedInfo;
         long shallowInstanceSize = RamUsageEstimator.NUM_BYTES_OBJECT_HEADER;
-        List<System.Reflection.FieldInfo> referenceFields = new List<System.Reflection.FieldInfo>(32);
+        List<FieldInfo> referenceFields = new List<FieldInfo>(32);
         for (Type c = clazz; c != null; c = c.GetSuperclass())
         {
             if (c == typeof(Type))
@@ -295,8 +296,8 @@ public sealed class RamUsageTester
                 continue;
             }
 
-            System.Reflection.FieldInfo[] fields = c.GetFields(BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public | BindingFlags.Static);
-            foreach (System.Reflection.FieldInfo f in fields)
+            FieldInfo[] fields = c.GetFields(BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Public | BindingFlags.Static);
+            foreach (FieldInfo f in fields)
             {
                 if (f.DeclaringType != c)
                     continue;

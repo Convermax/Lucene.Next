@@ -86,7 +86,7 @@ public abstract class FilterLeafReader : LeafReader
             this.@in = @in;
         }
 
-        public override Lucene.Index.TermsEnum GetEnumerator()
+        public override TermsEnum GetEnumerator()
         {
             return @in.GetEnumerator();
         }
@@ -140,17 +140,17 @@ public abstract class FilterLeafReader : LeafReader
     /// <summary>
     /// Base class for filtering {@link TermsEnum} implementations.
     /// </summary>
-    public abstract class FilterTermsEnum : Lucene.Index.TermsEnum
+    public abstract class FilterTermsEnum : TermsEnum
     {
         /// <summary>
         /// The underlying TermsEnum instance.
         /// </summary>
-        protected readonly Lucene.Index.TermsEnum @in;
+        protected readonly TermsEnum @in;
         /// <summary>
         /// Creates a new FilterTermsEnum
         /// </summary>
         /// <param name = "in">the underlying TermsEnum instance.</param>
-        protected FilterTermsEnum(Lucene.Index.TermsEnum @in)
+        protected FilterTermsEnum(TermsEnum @in)
         {
             if (@in == null)
             {
@@ -165,7 +165,7 @@ public abstract class FilterLeafReader : LeafReader
             return @in.Attributes();
         }
 
-        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             return @in.SeekCeil(text);
         }

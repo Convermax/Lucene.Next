@@ -25,10 +25,10 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestBasics()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         LongField field = new LongField("foo", 0L, Field.Store.NO);
         doc.Add(field);
         field.SetLongValue(3);
@@ -41,7 +41,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         w.AddDocument(doc);
         field.SetLongValue(7);
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = w.GetReader();
+        DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, 10, 5);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, 1);
@@ -61,10 +61,10 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestOverUnderFlow()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         LongField field = new LongField("foo", 0L, Field.Store.NO);
         doc.Add(field);
         field.SetLongValue(3);
@@ -77,7 +77,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         w.AddDocument(doc);
         field.SetLongValue(long.MinValue);
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = w.GetReader();
+        DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, long.MaxValue - 1, 100);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, 1);
@@ -105,18 +105,18 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestMissingValue()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         LongField field = new LongField("foo", 0L, Field.Store.NO);
         doc.Add(field);
         field.SetLongValue(3);
         w.AddDocument(doc);
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         field.SetLongValue(7);
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = w.GetReader();
+        DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, 10, 5);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(3, 1);
@@ -131,10 +131,10 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestMultiValued()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         foreach (long v in new long[]
         {
             3,
@@ -148,7 +148,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         foreach (long v in new long[]
         {
             -100,
@@ -162,7 +162,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         foreach (long v in new long[]
         {
             long.MinValue,
@@ -176,7 +176,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         foreach (long v in new long[]
         {
             -1
@@ -188,7 +188,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         foreach (long v in new long[]
         {
             long.MinValue,
@@ -201,7 +201,7 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
         }
 
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = w.GetReader();
+        DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         Query q = LongField.NewDistanceFeatureQuery("foo", 3, 10, 5);
         TopScoreDocCollectorManager collectorManager = new TopScoreDocCollectorManager(2, 1);
@@ -221,10 +221,10 @@ public class TestLongDistanceFeatureQuery : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         LongField field = new LongField("foo", 0L, Field.Store.NO);
         doc.Add(field);
         int numDocs = AtLeast(10000);

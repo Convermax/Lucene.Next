@@ -8,9 +8,9 @@ namespace Lucene.Index;
 internal sealed class SegmentDocValues
 {
     private readonly LongObjectHashMap<RefCount<DocValuesProducer>> genDVProducers = new LongObjectHashMap<RefCount<DocValuesProducer>>();
-    private RefCount<DocValuesProducer> NewDocValuesProducer(SegmentCommitInfo si, Lucene.Store.Directory dir, long gen, FieldInfos infos)
+    private RefCount<DocValuesProducer> NewDocValuesProducer(SegmentCommitInfo si, Directory dir, long gen, FieldInfos infos)
     {
-        Lucene.Store.Directory dvDir = dir;
+        Directory dvDir = dir;
         string segmentSuffix = "";
         if (gen != -1)
         {
@@ -50,7 +50,7 @@ internal sealed class SegmentDocValues
     /// <summary>
     /// Returns the {@link DocValuesProducer} for the given generation.
     /// </summary>
-    internal DocValuesProducer GetDocValuesProducer(long gen, SegmentCommitInfo si, Lucene.Store.Directory dir, FieldInfos infos)
+    internal DocValuesProducer GetDocValuesProducer(long gen, SegmentCommitInfo si, Directory dir, FieldInfos infos)
     {
         lock (this)
         {

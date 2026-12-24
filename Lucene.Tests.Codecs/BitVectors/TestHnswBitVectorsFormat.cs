@@ -14,17 +14,17 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
         return TestUtil.AlwaysKnnVectorsFormat(new HnswBitVectorsFormat());
     }
 
-    protected override void AddRandomFields(Lucene.Documents.Document doc)
+    protected override void AddRandomFields(Document doc)
     {
         doc.Add(new KnnByteVectorField("v2", RandomVector8(30), VectorSimilarityFunction.DOT_PRODUCT));
     }
 
     public virtual void TestFloatVectorFails()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
             ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
             e.GetMessage().Contains("HnswBitVectorsFormat only supports BYTE encoding");
@@ -61,13 +61,13 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
                 (byte)(0b00000000)
             }
         };
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             int id = 0;
             foreach (byte[] vector in vectors)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new KnnByteVectorField("v1", vector, VectorSimilarityFunction.DOT_PRODUCT));
                 doc.Add(new StringField("id", Convert.ToString(id++), Field.Store.YES));
                 w.AddDocument(doc);

@@ -50,11 +50,11 @@ public abstract class BaseCompositeReader<R> : CompositeReader
 
         if (maxDoc > IndexWriter.GetActualMaxDocs())
         {
-            if (this is Lucene.Index.DirectoryReader)
+            if (this is DirectoryReader)
             {
                 // A single index has too many documents and it is corrupt (IndexWriter prevents this as of
                 // LUCENE-6299)
-                throw new Lucene.Index.CorruptIndexException("Too many documents: an index cannot exceed " + IndexWriter.GetActualMaxDocs() + " but readers have total maxDoc=" + maxDoc, Arrays.ToString(subReaders));
+                throw new CorruptIndexException("Too many documents: an index cannot exceed " + IndexWriter.GetActualMaxDocs() + " but readers have total maxDoc=" + maxDoc, Arrays.ToString(subReaders));
             }
             else
             {

@@ -12,7 +12,7 @@ public class TestPForUtil : LuceneTestCase
     {
         int iterations = RandomNumbers.RandomIntBetween(Random(), 50, 1000);
         int[] values = CreateTestData(iterations, 31);
-        Lucene.Store.Directory d = new ByteBuffersDirectory();
+        Directory d = new ByteBuffersDirectory();
         long endPointer = EncodeTestData(iterations, values, d);
         IndexInput @in = d.OpenInput("test.bin", IOContext.READONCE);
         PostingDecodingUtil pdu = Lucene104PostingsReader.VECTORIZATION_PROVIDER.NewPostingDecodingUtil(@in);
@@ -70,9 +70,9 @@ public class TestPForUtil : LuceneTestCase
         return values;
     }
 
-    private long EncodeTestData(int iterations, int[] values, Lucene.Store.Directory d)
+    private long EncodeTestData(int iterations, int[] values, Directory d)
     {
-        Lucene.Store.IndexOutput @out = d.CreateOutput("test.bin", IOContext.DEFAULT);
+        IndexOutput @out = d.CreateOutput("test.bin", IOContext.DEFAULT);
         PForUtil pforUtil = new PForUtil(new ForUtil());
         for (int i = 0; i < iterations; ++i)
         {

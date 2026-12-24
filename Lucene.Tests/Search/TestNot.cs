@@ -9,9 +9,9 @@ public class TestNot : LuceneTestCase
 {
     public virtual void DoTestNot()
     {
-        Lucene.Store.Directory store = NewDirectory();
+        Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store);
-        Lucene.Documents.Document d1 = new Lucene.Documents.Document();
+        Document d1 = new Document();
         d1.Add(NewTextField("field", "a b", Field.Store.YES));
         writer.AddDocument(d1);
         IndexReader reader = writer.GetReader();

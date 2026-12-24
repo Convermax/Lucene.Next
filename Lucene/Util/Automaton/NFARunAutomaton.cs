@@ -10,7 +10,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     private static readonly int MISSING = -1;
     private static readonly int NOT_COMPUTED = -2;
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(NFARunAutomaton));
-    private readonly Lucene.Util.Automaton.Automaton automaton;
+    private readonly Automaton automaton;
     private readonly int[] points;
     // guarded by stateRegistryLock
     private readonly Dictionary<DState, int> dStateToOrd = new Dictionary<DState, int>();
@@ -24,7 +24,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     /// </summary>
     /// <param name = "automaton">incoming automaton, should be NFA, for DFA please use {@link RunAutomaton} for
     ///     better efficiency</param>
-    public NFARunAutomaton(Lucene.Util.Automaton.Automaton automaton) : this(automaton, Character.MaxCodePoint + 1)
+    public NFARunAutomaton(Automaton automaton) : this(automaton, Character.MaxCodePoint + 1)
     {
     }
 
@@ -34,7 +34,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     /// <param name = "automaton">incoming automaton, should be NFA, for DFA please use {@link RunAutomaton} *
     ///     for better efficiency</param>
     /// <param name = "alphabetSize">alphabet size</param>
-    public NFARunAutomaton(Lucene.Util.Automaton.Automaton automaton, int alphabetSize)
+    public NFARunAutomaton(Automaton automaton, int alphabetSize)
     {
         this.automaton = automaton;
         points = automaton.GetStartPoints();
@@ -60,7 +60,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
     /// <summary>
     /// Returns the wrapped NFA automaton.
     /// </summary>
-    internal virtual Lucene.Util.Automaton.Automaton GetAutomaton()
+    internal virtual Automaton GetAutomaton()
     {
         return automaton;
     }

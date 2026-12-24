@@ -9,7 +9,7 @@ public class TestShingleFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestDefaults()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("this is a test");
+        TextReader reader = new StringReader("this is a test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Shingle").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "this", "this is", "is", "is a", "a", "a test", "test" });
@@ -20,7 +20,7 @@ public class TestShingleFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestNoUnigrams()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("this is a test");
+        TextReader reader = new StringReader("this is a test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Shingle", "outputUnigrams", "false").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "this is", "is a", "a test" });
@@ -31,7 +31,7 @@ public class TestShingleFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestMaxShingleSize()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("this is a test");
+        TextReader reader = new StringReader("this is a test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Shingle", "maxShingleSize", "3").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "this", "this is", "this is a", "is", "is a", "is a test", "a", "a test", "test" });
@@ -42,7 +42,7 @@ public class TestShingleFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestMinShingleSize()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("this is a test");
+        TextReader reader = new StringReader("this is a test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Shingle", "minShingleSize", "3", "maxShingleSize", "4").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "this", "this is a", "this is a test", "is", "is a test", "a", "test" });
@@ -53,7 +53,7 @@ public class TestShingleFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestMinShingleSizeNoUnigrams()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("this is a test");
+        TextReader reader = new StringReader("this is a test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Shingle", "minShingleSize", "3", "maxShingleSize", "4", "outputUnigrams", "false").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "this is a", "this is a test", "is a test" });
@@ -64,7 +64,7 @@ public class TestShingleFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestEqualMinAndMaxShingleSize()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("this is a test");
+        TextReader reader = new StringReader("this is a test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Shingle", "minShingleSize", "3", "maxShingleSize", "3").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "this", "this is a", "is", "is a test", "a", "test" });
@@ -75,7 +75,7 @@ public class TestShingleFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestEqualMinAndMaxShingleSizeNoUnigrams()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("this is a test");
+        TextReader reader = new StringReader("this is a test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Shingle", "minShingleSize", "3", "maxShingleSize", "3", "outputUnigrams", "false").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "this is a", "is a test" });
@@ -86,7 +86,7 @@ public class TestShingleFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestTokenSeparator()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("this is a test");
+        TextReader reader = new StringReader("this is a test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Shingle", "tokenSeparator", "=BLAH=").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "this", "this=BLAH=is", "is", "is=BLAH=a", "a", "a=BLAH=test", "test" });
@@ -97,7 +97,7 @@ public class TestShingleFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestTokenSeparatorNoUnigrams()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("this is a test");
+        TextReader reader = new StringReader("this is a test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Shingle", "tokenSeparator", "=BLAH=", "outputUnigrams", "false").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "this=BLAH=is", "is=BLAH=a", "a=BLAH=test" });
@@ -108,7 +108,7 @@ public class TestShingleFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestEmptyTokenSeparator()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("this is a test");
+        TextReader reader = new StringReader("this is a test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Shingle", "tokenSeparator", "").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "this", "thisis", "is", "isa", "a", "atest", "test" });
@@ -119,7 +119,7 @@ public class TestShingleFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestMinShingleSizeAndTokenSeparator()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("this is a test");
+        TextReader reader = new StringReader("this is a test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Shingle", "minShingleSize", "3", "maxShingleSize", "4", "tokenSeparator", "=BLAH=").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "this", "this=BLAH=is=BLAH=a", "this=BLAH=is=BLAH=a=BLAH=test", "is", "is=BLAH=a=BLAH=test", "a", "test" });
@@ -131,7 +131,7 @@ public class TestShingleFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestMinShingleSizeAndTokenSeparatorNoUnigrams()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("this is a test");
+        TextReader reader = new StringReader("this is a test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Shingle", "minShingleSize", "3", "maxShingleSize", "4", "tokenSeparator", "=BLAH=", "outputUnigrams", "false").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "this=BLAH=is=BLAH=a", "this=BLAH=is=BLAH=a=BLAH=test", "is=BLAH=a=BLAH=test" });
@@ -145,7 +145,7 @@ public class TestShingleFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestOutputUnigramsIfNoShingles()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("test");
+        TextReader reader = new StringReader("test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Shingle", "outputUnigrams", "false", "outputUnigramsIfNoShingles", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "test" });

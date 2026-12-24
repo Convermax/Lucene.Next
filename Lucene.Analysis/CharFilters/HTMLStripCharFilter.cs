@@ -304,7 +304,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// <summary>
     /// Input device.
     /// </summary>
-    private System.IO.TextReader zzReader;
+    private TextReader zzReader;
     /// <summary>
     /// Current state of the DFA.
     /// </summary>
@@ -927,7 +927,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// <param name = "in">Reader to strip html tags from.</param>
     /// <param name = "escapedTags">Tags in this set (both start and end tags)
     ///  will not be filtered out.</param>
-    public HTMLStripCharFilter(System.IO.TextReader @in, HashSet<string> escapedTags) : this(@in)
+    public HTMLStripCharFilter(TextReader @in, HashSet<string> escapedTags) : this(@in)
     {
         outputSegment = inputSegment;
         if (null != escapedTags)
@@ -1063,7 +1063,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// Creates a new scanner
     /// </summary>
     /// <param name = "">in  the java.io.Reader to read input from.</param>
-    public HTMLStripCharFilter(System.IO.TextReader @in) : base(@in)
+    public HTMLStripCharFilter(TextReader @in) : base(@in)
     {
         outputSegment = inputSegment;
         this.zzReader = @in;
@@ -1186,7 +1186,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
     /// <p>Internal scan buffer is resized down to its initial length, if it has grown.
     /// </summary>
     /// <param name = "reader">The new input stream.</param>
-    private void Yyreset(System.IO.TextReader reader)
+    private void Yyreset(TextReader reader)
     {
         zzReader = reader;
         zzEOFDone = false;

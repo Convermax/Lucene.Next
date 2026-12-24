@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Text;
 using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
@@ -585,7 +586,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
             return array;
         }
 
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+        IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();
         }
@@ -668,7 +669,7 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
             return this.pclass.Size();
         }
 
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+        IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();
         }
@@ -956,17 +957,17 @@ public class LongObjectHashMap<VType> : IEnumerable<LongObjectHashMap<VType>.Lon
         }
     }
 
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }
 
-    System.Collections.Generic.IEnumerator<Lucene.Internal.Hppc.LongObjectHashMap<VType>.LongObjectCursor<VType>> System.Collections.Generic.IEnumerable<Lucene.Internal.Hppc.LongObjectHashMap<VType>.LongObjectCursor<VType>>.GetEnumerator()
+    IEnumerator<LongObjectHashMap<VType>.LongObjectCursor<VType>> IEnumerable<LongObjectHashMap<VType>.LongObjectCursor<VType>>.GetEnumerator()
     {
         return GetEnumerator();
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

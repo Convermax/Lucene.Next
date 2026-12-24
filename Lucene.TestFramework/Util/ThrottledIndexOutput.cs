@@ -14,16 +14,16 @@ public class ThrottledIndexOutput : FilterIndexOutput
     private long minBytesWritten;
     private long timeElapsed;
     private readonly byte[] bytes = new byte[1];
-    public virtual ThrottledIndexOutput NewFromDelegate(Lucene.Store.IndexOutput @out)
+    public virtual ThrottledIndexOutput NewFromDelegate(IndexOutput @out)
     {
         return new ThrottledIndexOutput(bytesPerSecond, flushDelayMillis, closeDelayMillis, seekDelayMillis, minBytesWritten, @out);
     }
 
-    public ThrottledIndexOutput(int bytesPerSecond, long delayInMillis, Lucene.Store.IndexOutput @out) : this(bytesPerSecond, delayInMillis, delayInMillis, delayInMillis, DEFAULT_MIN_WRITTEN_BYTES, @out)
+    public ThrottledIndexOutput(int bytesPerSecond, long delayInMillis, IndexOutput @out) : this(bytesPerSecond, delayInMillis, delayInMillis, delayInMillis, DEFAULT_MIN_WRITTEN_BYTES, @out)
     {
     }
 
-    public ThrottledIndexOutput(int bytesPerSecond, long delays, int minBytesWritten, Lucene.Store.IndexOutput @out) : this(bytesPerSecond, delays, delays, delays, minBytesWritten, @out)
+    public ThrottledIndexOutput(int bytesPerSecond, long delays, int minBytesWritten, IndexOutput @out) : this(bytesPerSecond, delays, delays, delays, minBytesWritten, @out)
     {
     }
 
@@ -32,7 +32,7 @@ public class ThrottledIndexOutput : FilterIndexOutput
         return mbits * 125000000;
     }
 
-    public ThrottledIndexOutput(int bytesPerSecond, long flushDelayMillis, long closeDelayMillis, long seekDelayMillis, long minBytesWritten, Lucene.Store.IndexOutput @out) : base("ThrottledIndexOutput(" + @out + ")", @out == null ? "n/a" : @out.GetName(), @out)
+    public ThrottledIndexOutput(int bytesPerSecond, long flushDelayMillis, long closeDelayMillis, long seekDelayMillis, long minBytesWritten, IndexOutput @out) : base("ThrottledIndexOutput(" + @out + ")", @out == null ? "n/a" : @out.GetName(), @out)
     {
         if (Asserts.Enabled && !(bytesPerSecond > 0))
             throw new InvalidOperationException("bytesPerSecond>0");

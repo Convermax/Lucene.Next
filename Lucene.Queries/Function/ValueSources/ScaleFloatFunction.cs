@@ -108,13 +108,13 @@ public class ScaleFloatFunction : ValueSource
             return "scale(" + vals.ToString(doc) + ",toMin=" + JavaText.Format(this.pclass.min) + ",toMax=" + JavaText.Format(this.pclass.max) + ",fromMin=" + JavaText.Format(minSource) + ",fromMax=" + JavaText.Format(maxSource) + ")";
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly ScaleFloatFunction pclass;
         private readonly FunctionValues vals;
         private readonly float minSource;
         private readonly float scale;
         private readonly float maxSource;
-        public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, ScaleFloatFunction pclass, FunctionValues vals, float minSource, float scale, float maxSource) : base(vs)
+        public AnonymousFloatDocValues(ValueSource vs, ScaleFloatFunction pclass, FunctionValues vals, float minSource, float scale, float maxSource) : base(vs)
         {
             this.pclass = pclass;
             this.vals = vals;

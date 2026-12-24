@@ -109,7 +109,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
             }
 
             // lazy init/consume
-            Lucene.Util.Automaton.Automaton automaton = ToAutomaton(); // calls reset(), incrementToken() repeatedly, and end() on
+            Automaton automaton = ToAutomaton(); // calls reset(), incrementToken() repeatedly, and end() on
             // inputTokenStream
             finiteStrings = new LimitedFiniteStringsIterator(automaton, maxGraphExpansions);
             // note: would be nice to know the startOffset but toAutomaton doesn't capture it.  We'll
@@ -176,7 +176,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
     /// Converts the tokenStream to an automaton, treating the transition labels as utf-8. Does *not*
     /// close it.
     /// </summary>
-    public Lucene.Util.Automaton.Automaton ToAutomaton()
+    public Automaton ToAutomaton()
     {
         return ToAutomaton(false);
     }
@@ -184,7 +184,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
     /// <summary>
     /// Converts the tokenStream to an automaton. Does *not* close it.
     /// </summary>
-    public Lucene.Util.Automaton.Automaton ToAutomaton(bool unicodeAware)
+    public Automaton ToAutomaton(bool unicodeAware)
     {
         // TODO refactor this
         // maybe we could hook up a modified automaton from TermAutomatonQuery here?
@@ -205,7 +205,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
 
         tsta.SetPreservePositionIncrements(preservePositionIncrements);
         tsta.SetUnicodeArcs(unicodeAware);
-        Lucene.Util.Automaton.Automaton automaton = tsta.ToAutomaton(inputTokenStream);
+        Automaton automaton = tsta.ToAutomaton(inputTokenStream);
         // TODO: we can optimize this somewhat by determinizing
         // while we convert
         automaton = ReplaceSep(automaton, tokenSeparator);
@@ -253,9 +253,9 @@ public sealed class ConcatenateGraphFilter : TokenStream
 
     // Replaces SEP with epsilon or remaps them if
     // we were asked to preserve them:
-    private static Lucene.Util.Automaton.Automaton ReplaceSep(Lucene.Util.Automaton.Automaton a, Rune? tokenSeparator)
+    private static Automaton ReplaceSep(Automaton a, Rune? tokenSeparator)
     {
-        Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
+        Automaton result = new Automaton();
         // Copy all states over
         int numStates = a.GetNumStates();
         for (int s = 0; s < numStates; s++)

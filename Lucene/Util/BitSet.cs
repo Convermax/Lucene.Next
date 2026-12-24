@@ -8,11 +8,11 @@ public abstract class BitSet : Bits, Accountable
     /// Build a {@link BitSet} from the content of the provided {@link DocIdSetIterator}. NOTE: this
     /// will fully consume the {@link DocIdSetIterator}.
     /// </summary>
-    public static Lucene.Util.BitSet Of(DocIdSetIterator it, int maxDoc)
+    public static BitSet Of(DocIdSetIterator it, int maxDoc)
     {
         long cost = it.Cost();
         int threshold = maxDoc >>> 7;
-        Lucene.Util.BitSet set;
+        BitSet set;
         if (cost < threshold)
         {
             set = new SparseFixedBitSet(maxDoc);

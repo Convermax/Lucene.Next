@@ -1,3 +1,4 @@
+using Lucene.Index;
 using Lucene.Analysis;
 using Lucene.Search;
 
@@ -97,7 +98,7 @@ public class MultiFieldQueryParser : QueryParser
             PhraseQuery.Builder builder = new PhraseQuery.Builder();
             builder.SetSlop(slop);
             PhraseQuery pq = (PhraseQuery)(q);
-            Lucene.Index.Term[] terms = pq.GetTerms();
+            Term[] terms = pq.GetTerms();
             int[] positions = pq.GetPositions();
             for (int i = 0; i < terms.Length; ++i)
             {

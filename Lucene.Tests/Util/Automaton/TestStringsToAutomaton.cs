@@ -10,7 +10,7 @@ public class TestStringsToAutomaton : LuceneTestCase
     {
         IList<BytesRef> terms = BasicTerms();
         Collections.Sort(terms);
-        Lucene.Util.Automaton.Automaton a = Build(terms, false);
+        Automaton a = Build(terms, false);
         CheckAutomaton(terms, a, false);
         CheckMinimized(a);
     }
@@ -19,7 +19,7 @@ public class TestStringsToAutomaton : LuceneTestCase
     {
         IList<BytesRef> terms = BasicTerms();
         Collections.Sort(terms);
-        Lucene.Util.Automaton.Automaton a = Build(terms, true);
+        Automaton a = Build(terms, true);
         CheckAutomaton(terms, a, true);
         CheckMinimized(a);
     }
@@ -32,7 +32,7 @@ public class TestStringsToAutomaton : LuceneTestCase
             bool buildBinary = Random().NextBoolean();
             int size = Random().NextInt(2, 50);
             HashSet<BytesRef> terms = new HashSet<BytesRef>();
-            IList<Lucene.Util.Automaton.Automaton> automatonList = new List<Lucene.Util.Automaton.Automaton>(size);
+            IList<Automaton> automatonList = new List<Automaton>(size);
             for (int j = 0; j < size; j++)
             {
                 if (buildBinary)
@@ -50,8 +50,8 @@ public class TestStringsToAutomaton : LuceneTestCase
             }
 
             IList<BytesRef> sortedTerms = terms.Stream().Sorted().ToList();
-            Lucene.Util.Automaton.Automaton expected = MinimizationOperations.Minimize(Operations.Union(automatonList), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-            Lucene.Util.Automaton.Automaton actual = Build(sortedTerms, buildBinary);
+            Automaton expected = MinimizationOperations.Minimize(Operations.Union(automatonList), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+            Automaton actual = Build(sortedTerms, buildBinary);
             AssertSameAutomaton(expected, actual);
         }
     }
@@ -98,12 +98,12 @@ public class TestStringsToAutomaton : LuceneTestCase
             }
 
             IList<BytesRef> sorted = terms.Stream().Sorted().ToList();
-            Lucene.Util.Automaton.Automaton a = Build(sorted, allowBinary);
+            Automaton a = Build(sorted, allowBinary);
             CheckAutomaton(sorted, a, allowBinary);
         }
     }
 
-    private void CheckAutomaton(IList<BytesRef> expected, Lucene.Util.Automaton.Automaton a, bool isBinary)
+    private void CheckAutomaton(IList<BytesRef> expected, Automaton a, bool isBinary)
     {
         CompiledAutomaton c = new CompiledAutomaton(a, true, false, isBinary);
         ByteRunAutomaton runAutomaton = c.runAutomaton;
@@ -124,13 +124,13 @@ public class TestStringsToAutomaton : LuceneTestCase
         }
     }
 
-    private void CheckMinimized(Lucene.Util.Automaton.Automaton a)
+    private void CheckMinimized(Automaton a)
     {
-        Lucene.Util.Automaton.Automaton minimized = MinimizationOperations.Minimize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Automaton minimized = MinimizationOperations.Minimize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         AssertSameAutomaton(minimized, a);
     }
 
-    private static void AssertSameAutomaton(Lucene.Util.Automaton.Automaton a, Lucene.Util.Automaton.Automaton b)
+    private static void AssertSameAutomaton(Automaton a, Automaton b)
     {
         AssertEquals(a.GetNumStates(), b.GetNumStates());
         AssertEquals(a.GetNumTransitions(), b.GetNumTransitions());
@@ -148,7 +148,7 @@ public class TestStringsToAutomaton : LuceneTestCase
         return terms;
     }
 
-    private Lucene.Util.Automaton.Automaton Build(ICollection<BytesRef> terms, bool asBinary)
+    private Automaton Build(ICollection<BytesRef> terms, bool asBinary)
     {
         if (Random().NextBoolean())
         {

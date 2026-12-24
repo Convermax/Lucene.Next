@@ -9,7 +9,7 @@ public abstract class BaseDirectoryWrapper : FilterDirectory
     private bool checkIndexOnClose = true;
     private int levelForCheckOnClose = CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS;
     protected volatile bool isOpen = true;
-    protected BaseDirectoryWrapper(Lucene.Store.Directory @delegate) : base(@delegate)
+    protected BaseDirectoryWrapper(Directory @delegate) : base(@delegate)
     {
     }
 

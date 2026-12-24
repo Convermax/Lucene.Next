@@ -1,3 +1,4 @@
+using System.Collections;
 using Lucene.Index;
 
 namespace Lucene.Search;
@@ -388,7 +389,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
         return h;
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

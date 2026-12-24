@@ -5,7 +5,7 @@ namespace Lucene.Documents;
 
 internal sealed class LatLonShapeDocValuesQuery : BaseShapeDocValuesQuery
 {
-    internal LatLonShapeDocValuesQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries) : base(field, queryRelation, geometries)
+    internal LatLonShapeDocValuesQuery(string field, ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries) : base(field, queryRelation, geometries)
     {
     }
 

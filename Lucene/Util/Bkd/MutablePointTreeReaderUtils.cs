@@ -88,7 +88,7 @@ public sealed class MutablePointTreeReaderUtils
     /// </summary>
     public static void SortByDim(BKDConfig config, int sortedDim, int[] commonPrefixLengths, MutablePointTree reader, int from, int to, BytesRef scratch1, BytesRef scratch2)
     {
-        Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(config.bytesPerDim);
+        ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(config.bytesPerDim);
         int start = sortedDim * config.bytesPerDim;
         // No need for a fancy radix sort here, this is called on the leaves only so
         // there are not many values to sort
@@ -129,10 +129,10 @@ public sealed class MutablePointTreeReaderUtils
         private readonly BytesRef scratch1;
         private readonly MutablePointTree reader;
         private readonly BytesRef scratch2;
-        private readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
+        private readonly ArrayUtil.ByteArrayComparator comparator;
         private readonly int start;
         private readonly BKDConfig config;
-        public AnonymousIntroSorter(BytesRef scratch1, MutablePointTree reader, BytesRef scratch2, Lucene.Util.ArrayUtil.ByteArrayComparator comparator, int start, BKDConfig config)
+        public AnonymousIntroSorter(BytesRef scratch1, MutablePointTree reader, BytesRef scratch2, ArrayUtil.ByteArrayComparator comparator, int start, BKDConfig config)
         {
             this.scratch1 = scratch1;
             this.reader = reader;
@@ -198,7 +198,7 @@ public sealed class MutablePointTreeReaderUtils
         }
 
         private readonly int k;
-        private readonly Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator;
+        private readonly ArrayUtil.ByteArrayComparator dimComparator;
         private readonly int dimStart;
         private readonly int dataStart;
         private readonly int dataEnd;
@@ -208,7 +208,7 @@ public sealed class MutablePointTreeReaderUtils
         private readonly int dimCmpBytes;
         private readonly int dataCmpBytes;
 
-        public AnonymousIntroSelector(int k, Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator, int dimStart, int dataStart, int dataEnd, MutablePointTree reader, BytesRef scratch2, BytesRef scratch1, int dimCmpBytes, int dataCmpBytes)
+        public AnonymousIntroSelector(int k, ArrayUtil.ByteArrayComparator dimComparator, int dimStart, int dataStart, int dataEnd, MutablePointTree reader, BytesRef scratch2, BytesRef scratch1, int dimCmpBytes, int dataCmpBytes)
         {
             this.k = k;
             this.dimComparator = dimComparator;
@@ -231,7 +231,7 @@ public sealed class MutablePointTreeReaderUtils
             int dimStart = splitDim * config.bytesPerDim;
             int dataStart = (k < dimCmpBytes) ? config.PackedIndexBytesLength() : config.PackedIndexBytesLength() + k - dimCmpBytes;
             int dataEnd = config.numDims * config.bytesPerDim;
-            Lucene.Util.ArrayUtil.ByteArrayComparator dimComparator = ArrayUtil.GetUnsignedComparator(config.bytesPerDim);
+            ArrayUtil.ByteArrayComparator dimComparator = ArrayUtil.GetUnsignedComparator(config.bytesPerDim);
             return new AnonymousIntroSelector(k, dimComparator, dimStart, dataStart, dataEnd, reader, scratch2, scratch1, dimCmpBytes, dataCmpBytes);
         }
 

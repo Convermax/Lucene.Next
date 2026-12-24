@@ -5,11 +5,11 @@ namespace Lucene.Analysis.NGram;
 
 public class TestEdgeNGramTokenizer : BaseTokenStreamTestCase
 {
-    private System.IO.StringReader input;
+    private StringReader input;
     public override void SetUp()
     {
         base.SetUp();
-        input = new System.IO.StringReader("abcde");
+        input = new StringReader("abcde");
     }
 
     public virtual void TestInvalidInput()
@@ -62,7 +62,7 @@ public class TestEdgeNGramTokenizer : BaseTokenStreamTestCase
         EdgeNGramTokenizer tokenizer = new EdgeNGramTokenizer(1, 3);
         tokenizer.SetReader(input);
         AssertTokenStreamContents(tokenizer, new string[] { "a", "ab", "abc" }, new int[] { 0, 0, 0 }, new int[] { 1, 2, 3 }, 5);
-        tokenizer.SetReader(new System.IO.StringReader("abcde"));
+        tokenizer.SetReader(new StringReader("abcde"));
         AssertTokenStreamContents(tokenizer, new string[] { "a", "ab", "abc" }, new int[] { 0, 0, 0 }, new int[] { 1, 2, 3 }, 5);
     }
 
@@ -103,7 +103,7 @@ public class TestEdgeNGramTokenizer : BaseTokenStreamTestCase
     public virtual void TestTokenizerPositions()
     {
         EdgeNGramTokenizer tokenizer = new EdgeNGramTokenizer(1, 3);
-        tokenizer.SetReader(new System.IO.StringReader("abcde"));
+        tokenizer.SetReader(new StringReader("abcde"));
         AssertTokenStreamContents(tokenizer, new string[] { "a", "ab", "abc" }, new int[] { 0, 0, 0 }, new int[] { 1, 2, 3 }, null, new int[] { 1, 1, 1 }, null, null, false);
     }
 

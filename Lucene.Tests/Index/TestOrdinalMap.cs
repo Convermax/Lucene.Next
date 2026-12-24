@@ -44,14 +44,14 @@ public class TestOrdinalMap : LuceneTestCase
 
     public virtual void TestRamBytesUsed()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig cfg = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat()));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, cfg);
         int maxDoc = TestUtil.NextInt(Random(), 10, 1000);
         int maxTermLength = TestUtil.NextInt(Random(), 1, 4);
         for (int i = 0; i < maxDoc; ++i)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             if (Random().NextBoolean())
             {
                 d.Add(new SortedDocValuesField("sdv", new BytesRef(TestUtil.RandomSimpleString(Random(), maxTermLength))));
@@ -71,7 +71,7 @@ public class TestOrdinalMap : LuceneTestCase
         }
 
         iw.Commit();
-        Lucene.Index.DirectoryReader r = iw.GetReader();
+        DirectoryReader r = iw.GetReader();
         SortedDocValues sdv = MultiDocValues.GetSortedValues(r, "sdv");
         if (sdv is MultiDocValues.MultiSortedDocValues)
         {
@@ -97,13 +97,13 @@ public class TestOrdinalMap : LuceneTestCase
     /// </summary>
     public virtual void TestOneSegmentWithAllValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig cfg = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat())).SetMergePolicy(NoMergePolicy.INSTANCE);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, cfg);
+        Directory dir = NewDirectory();
+        IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat())).SetMergePolicy(NoMergePolicy.INSTANCE);
+        IndexWriter iw = new IndexWriter(dir, cfg);
         int numTerms = 1000;
         for (int i = 0; i < numTerms; ++i)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             string term = Convert.ToString(i);
             d.Add(new SortedDocValuesField("sdv", new BytesRef(term)));
             iw.AddDocument(d);
@@ -112,14 +112,14 @@ public class TestOrdinalMap : LuceneTestCase
         iw.ForceMerge(1);
         for (int i = 0; i < 10; ++i)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             string term = Convert.ToString(Random().NextInt(numTerms));
             d.Add(new SortedDocValuesField("sdv", new BytesRef(term)));
             iw.AddDocument(d);
         }
 
         iw.Commit();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(iw);
+        DirectoryReader r = DirectoryReader.Open(iw);
         SortedDocValues sdv = MultiDocValues.GetSortedValues(r, "sdv");
         AssertNotNull(sdv);
         AssertTrue(sdv is MultiDocValues.MultiSortedDocValues);

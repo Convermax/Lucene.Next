@@ -9,30 +9,30 @@ namespace Lucene.Search;
 
 public class TestBayesianScoreQuery : LuceneTestCase
 {
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     private IndexReader reader;
     private IndexSearcher searcher;
     public override void SetUp()
     {
         base.SetUp();
         dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig());
         // doc0: high tf for "alpha"
-        Lucene.Documents.Document doc0 = new Lucene.Documents.Document();
+        Document doc0 = new Document();
         doc0.Add(new TextField("body", "alpha alpha alpha alpha alpha beta", Field.Store.NO));
         writer.AddDocument(doc0);
         // doc1: low tf for "alpha"
-        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
+        Document doc1 = new Document();
         doc1.Add(new TextField("body", "alpha gamma delta epsilon", Field.Store.NO));
         writer.AddDocument(doc1);
         // doc2: no "alpha"
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
         doc2.Add(new TextField("body", "beta gamma delta epsilon zeta", Field.Store.NO));
         writer.AddDocument(doc2);
         // Filler docs for meaningful IDF
         for (int i = 0; i < 50; i++)
         {
-            Lucene.Documents.Document filler = new Lucene.Documents.Document();
+            Document filler = new Document();
             filler.Add(new TextField("body", "filler content number " + i, Field.Store.NO));
             writer.AddDocument(filler);
         }
@@ -333,11 +333,11 @@ public class TestBayesianScoreQuery : LuceneTestCase
 
     public virtual void TestEstimatorSamplesIndexedVocabularyFromUnstoredField()
     {
-        Lucene.Store.Directory prefixDir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(prefixDir, new Lucene.Index.IndexWriterConfig());
+        Directory prefixDir = NewDirectory();
+        IndexWriter writer = new IndexWriter(prefixDir, new IndexWriterConfig());
         for (int i = 0; i < 20; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new TextField("body", "license header boilerplate sharedprefix topic" + i, Field.Store.NO));
             writer.AddDocument(doc);
         }

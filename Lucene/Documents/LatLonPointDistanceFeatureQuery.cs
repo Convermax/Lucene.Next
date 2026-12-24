@@ -218,10 +218,10 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             return new AnonymousScorerSupplier(this.pclass, context, pointValues, docValues, boost);
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly LatLonPointDistanceFeatureQuery pclass;
         private readonly float boost;
-        public AnonymousWeight(Lucene.Search.Query query, LatLonPointDistanceFeatureQuery pclass, float boost) : base(query)
+        public AnonymousWeight(Query query, LatLonPointDistanceFeatureQuery pclass, float boost) : base(query)
         {
             this.pclass = pclass;
             this.boost = boost;
@@ -400,7 +400,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             bool crossDateLine = box.CrossesDateline();
             DocIdSetBuilder result = new DocIdSetBuilder(maxDoc);
             int doc = DocID();
-            Lucene.Index.PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result, maxLat, minLat, crossDateLine, minLon, maxLon);
+            PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result, maxLat, minLat, crossDateLine, minLon, maxLon);
             long currentQueryCost = Math.Min(leadCost, it.Cost());
             // TODO: what is the right factor compared to the current disi? Is 8 optimal?
             long threshold = currentQueryCost >>> 3;
@@ -414,7 +414,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             it = result.Build().GetEnumerator();
         }
 
-        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
         {
             internal DocIdSetBuilder.BulkAdder adder;
             public override void Grow(int count)
@@ -469,7 +469,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
                 adder.Add(docID);
             }
 
-            public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+            public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
             {
                 int latLowerBound = NumericUtils.SortableBytesToInt(minPackedValue, 0);
                 int latUpperBound = NumericUtils.SortableBytesToInt(maxPackedValue, 0);

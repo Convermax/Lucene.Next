@@ -12,14 +12,14 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     public virtual void TestGreedy()
     {
         Tokenizer t = new SimplePatternSplitTokenizer("(foo)+");
-        t.SetReader(new System.IO.StringReader("bar foofoo baz"));
+        t.SetReader(new StringReader("bar foofoo baz"));
         AssertTokenStreamContents(t, new string[] { "bar ", " baz" }, new int[] { 0, 10 }, new int[] { 4, 14 });
     }
 
     public virtual void TestBackToBack()
     {
         Tokenizer t = new SimplePatternSplitTokenizer("foo");
-        t.SetReader(new System.IO.StringReader("bar foofoo baz"));
+        t.SetReader(new StringReader("bar foofoo baz"));
         AssertTokenStreamContents(t, new string[] { "bar ", " baz" }, new int[] { 0, 10 }, new int[] { 4, 14 });
     }
 
@@ -40,7 +40,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
             b.Append('a');
         }
 
-        t.SetReader(new System.IO.StringReader(b.ToString()));
+        t.SetReader(new StringReader(b.ToString()));
         t.Reset();
         AssertTrue(t.IncrementToken());
         AssertEquals(b.ToString(), termAtt.ToString());
@@ -57,7 +57,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
             s = TestUtil.RandomUnicodeString(Random());
         }
         while (s.IsEmpty());
-        t.SetReader(new System.IO.StringReader(s));
+        t.SetReader(new StringReader(s));
         t.Reset();
         AssertFalse(t.IncrementToken());
     }
@@ -66,7 +66,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     {
         Tokenizer t = new SimplePatternSplitTokenizer("a*");
         CharTermAttribute termAtt = t.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        t.SetReader(new System.IO.StringReader("bbb"));
+        t.SetReader(new StringReader("bbb"));
         t.Reset();
         AssertTrue(t.IncrementToken());
         AssertEquals("bbb", termAtt.ToString());
@@ -77,7 +77,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     {
         Tokenizer t = new SimplePatternSplitTokenizer("[ \t\r\n]");
         t.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        t.SetReader(new System.IO.StringReader("a \tb   c"));
+        t.SetReader(new StringReader("a \tb   c"));
         AssertTokenStreamContents(t, new string[] { "a", "b", "c" }, new int[] { 0, 3, 7 }, new int[] { 1, 4, 8 });
     }
 
@@ -85,7 +85,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     {
         Tokenizer t = new SimplePatternSplitTokenizer("[ \t\r\n]*");
         t.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        t.SetReader(new System.IO.StringReader("a \tb   c"));
+        t.SetReader(new StringReader("a \tb   c"));
         AssertTokenStreamContents(t, new string[] { "a", "b", "c" }, new int[] { 0, 3, 7 }, new int[] { 1, 4, 8 });
     }
 
@@ -93,7 +93,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     {
         Tokenizer t = new SimplePatternSplitTokenizer("[ \t\r\n]*");
         t.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        t.SetReader(new System.IO.StringReader("    a c"));
+        t.SetReader(new StringReader("    a c"));
         AssertTokenStreamContents(t, new string[] { "a", "c" }, new int[] { 4, 6 }, new int[] { 5, 7 });
     }
 
@@ -101,7 +101,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     {
         Tokenizer t = new SimplePatternSplitTokenizer("[ \t\r\n]*");
         t.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        t.SetReader(new System.IO.StringReader("a c   "));
+        t.SetReader(new StringReader("a c   "));
         AssertTokenStreamContents(t, new string[] { "a", "c" }, new int[] { 0, 2 }, new int[] { 1, 3 });
     }
 
@@ -109,7 +109,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     {
         Tokenizer t = new SimplePatternSplitTokenizer("a*");
         t.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        t.SetReader(new System.IO.StringReader("bbab"));
+        t.SetReader(new StringReader("bbab"));
         AssertTokenStreamContents(t, new string[] { "bb", "b" }, new int[] { 0, 3 }, new int[] { 2, 4 });
     }
 
@@ -118,7 +118,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
         Tokenizer t = new SimplePatternSplitTokenizer("a+");
         CharTermAttribute termAtt = t.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         OffsetAttribute offsetAtt = t.GetAttribute<OffsetAttribute>(typeof(OffsetAttribute));
-        t.SetReader(new System.IO.StringReader("aaabbb"));
+        t.SetReader(new StringReader("aaabbb"));
         t.Reset();
         AssertTrue(t.IncrementToken());
         AssertEquals("bbb", termAtt.ToString());
@@ -130,7 +130,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     public virtual void TestFixedToken()
     {
         Tokenizer t = new SimplePatternSplitTokenizer("aaaa");
-        t.SetReader(new System.IO.StringReader("aaaaaaaaaaaaaaa"));
+        t.SetReader(new StringReader("aaaaaaaaaaaaaaa"));
         AssertTokenStreamContents(t, new string[] { "aaa" }, new int[] { 12 }, new int[] { 15 });
     }
 
@@ -166,7 +166,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
         foreach (string[] test in tests)
         {
             Tokenizer stream = new SimplePatternSplitTokenizer(test[0]);
-            stream.SetReader(new System.IO.StringReader(test[1]));
+            stream.SetReader(new StringReader(test[1]));
             string @out = TsToString(stream);
             AssertEquals("pattern: " + test[0] + " with input: " + test[1], test[2], @out);
         }
@@ -174,7 +174,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestNotDeterminized()
     {
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         int start = a.CreateState();
         int mid1 = a.CreateState();
         int mid2 = a.CreateState();
@@ -187,7 +187,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
         a.FinishState();
         AssertFalse(a.IsDeterministic());
         Tokenizer t = new SimplePatternSplitTokenizer(a);
-        t.SetReader(new System.IO.StringReader("1xb2ab3"));
+        t.SetReader(new StringReader("1xb2ab3"));
         AssertTokenStreamContents(t, new string[] { "1", "2", "3" }, new int[] { 0, 3, 6 }, new int[] { 1, 4, 7 });
     }
 
@@ -195,7 +195,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     {
         AssertFalse(new RegExp("ab|ac").ToAutomaton().IsDeterministic());
         Tokenizer t = new SimplePatternSplitTokenizer("ab|ac");
-        t.SetReader(new System.IO.StringReader("xabyacz"));
+        t.SetReader(new StringReader("xabyacz"));
         AssertTokenStreamContents(t, new string[] { "x", "y", "z" }, new int[] { 0, 3, 6 }, new int[] { 1, 4, 7 });
     }
 
@@ -206,7 +206,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
             Operations.Determinize(new RegExp(regexp).ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
         string separator = "a" + new string('b', 20);
         Tokenizer t = new SimplePatternSplitTokenizer(regexp);
-        t.SetReader(new System.IO.StringReader("c" + separator + "c"));
+        t.SetReader(new StringReader("c" + separator + "c"));
         AssertTokenStreamContents(t, new string[] { "c", "c" }, new int[] { 0, 22 }, new int[] { 1, 23 });
     }
 
@@ -222,7 +222,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
         NormalizeCharMap.Builder builder = new NormalizeCharMap.Builder();
         builder.Add("&uuml;", "ü");
         NormalizeCharMap normMap = builder.Build();
-        CharFilter charStream = new MappingCharFilter(normMap, new System.IO.StringReader(INPUT));
+        CharFilter charStream = new MappingCharFilter(normMap, new StringReader(INPUT));
         // create SimplePatternSplitTokenizer
         Tokenizer stream = new SimplePatternSplitTokenizer("Günther");
         stream.SetReader(charStream);
@@ -304,7 +304,7 @@ public class TestSimplePatternSplitTokenizer : BaseTokenStreamTestCase
     public virtual void TestEndLookahead()
     {
         Tokenizer t = new SimplePatternSplitTokenizer("(ab)+");
-        t.SetReader(new System.IO.StringReader("aba"));
+        t.SetReader(new StringReader("aba"));
         AssertTokenStreamContents(t, new string[] { "a" }, new int[] { 2 }, new int[] { 3 }, 3);
     }
 }

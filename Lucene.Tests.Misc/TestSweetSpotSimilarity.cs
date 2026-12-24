@@ -12,10 +12,10 @@ public class TestSweetSpotSimilarity : LuceneTestCase
     private static float ComputeNorm(Similarity sim, string field, int length)
     {
         string value = IntStream.Range(0, length).MapToObj(((_) => "a")).Collect(Collectors.Joining(" "));
-        Lucene.Store.Directory dir = new ByteBuffersDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSimilarity(sim));
+        Directory dir = new ByteBuffersDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetSimilarity(sim));
         w.AddDocument(Collections.Singleton(NewTextField(field, value, Field.Store.NO)));
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
+        DirectoryReader reader = DirectoryReader.Open(w);
         w.Dispose();
         IndexSearcher searcher = new IndexSearcher(reader);
         searcher.SetSimilarity(sim);

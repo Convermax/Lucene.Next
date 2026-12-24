@@ -6,7 +6,7 @@ public class TestPortugueseMinimalStemFilterFactory : BaseTokenStreamFactoryTest
 {
     public virtual void TestStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("questões");
+        TextReader reader = new StringReader("questões");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("PortugueseMinimalStem").Create(stream);

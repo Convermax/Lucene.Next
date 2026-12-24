@@ -1,12 +1,12 @@
 namespace Lucene.Index;
 
-public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
+public abstract class FilterDirectoryReader : DirectoryReader
 {
     /// <summary>
     /// Get the wrapped instance by <code>reader</code> as long as this reader is an instance of {@link
     /// FilterDirectoryReader}.
     /// </summary>
-    public static Lucene.Index.DirectoryReader Unwrap(Lucene.Index.DirectoryReader reader)
+    public static DirectoryReader Unwrap(DirectoryReader reader)
     {
         while (reader is FilterDirectoryReader fdr)
         {
@@ -61,14 +61,14 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
     /// <summary>
     /// The filtered DirectoryReader
     /// </summary>
-    protected readonly Lucene.Index.DirectoryReader @in;
+    protected readonly DirectoryReader @in;
     /// <summary>
     /// Create a new FilterDirectoryReader that filters a passed in DirectoryReader, using the supplied
     /// SubReaderWrapper to wrap its subreader.
     /// </summary>
     /// <param name = "in">the DirectoryReader to filter</param>
     /// <param name = "wrapper">the SubReaderWrapper to use to wrap subreaders</param>
-    public FilterDirectoryReader(Lucene.Index.DirectoryReader @in, Lucene.Index.FilterDirectoryReader.SubReaderWrapper wrapper) : base(@in.Directory(), wrapper.Wrap(@in.GetSequentialSubReaders()), null)
+    public FilterDirectoryReader(DirectoryReader @in, FilterDirectoryReader.SubReaderWrapper wrapper) : base(@in.Directory(), wrapper.Wrap(@in.GetSequentialSubReaders()), null)
     {
         this.@in = @in;
     }
@@ -81,38 +81,38 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
     /// </summary>
     /// <param name = "in">the DirectoryReader to wrap</param>
     /// <returns>the wrapped DirectoryReader</returns>
-    protected abstract Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in);
-    private Lucene.Index.DirectoryReader WrapDirectoryReader(Lucene.Index.DirectoryReader @in)
+    protected abstract DirectoryReader DoWrapDirectoryReader(DirectoryReader @in);
+    private DirectoryReader WrapDirectoryReader(DirectoryReader @in)
     {
         return @in == null ? null : DoWrapDirectoryReader(@in);
     }
 
-    internal override Lucene.Index.DirectoryReader DoOpenIfChanged()
+    internal override DirectoryReader DoOpenIfChanged()
     {
         return WrapDirectoryReader(@in.DoOpenIfChanged());
     }
 
-    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(ExecutorService executorService)
+    internal override DirectoryReader DoOpenIfChanged(ExecutorService executorService)
     {
         return WrapDirectoryReader(@in.DoOpenIfChanged(executorService));
     }
 
-    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit)
+    internal override DirectoryReader DoOpenIfChanged(IndexCommit commit)
     {
         return WrapDirectoryReader(@in.DoOpenIfChanged(commit));
     }
 
-    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(IndexCommit commit, ExecutorService executorService)
+    internal override DirectoryReader DoOpenIfChanged(IndexCommit commit, ExecutorService executorService)
     {
         return WrapDirectoryReader(@in.DoOpenIfChanged(commit, executorService));
     }
 
-    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes)
+    internal override DirectoryReader DoOpenIfChanged(IndexWriter writer, bool applyAllDeletes)
     {
         return WrapDirectoryReader(@in.DoOpenIfChanged(writer, applyAllDeletes));
     }
 
-    internal override Lucene.Index.DirectoryReader DoOpenIfChanged(Lucene.Index.IndexWriter writer, bool applyAllDeletes, ExecutorService executorService)
+    internal override DirectoryReader DoOpenIfChanged(IndexWriter writer, bool applyAllDeletes, ExecutorService executorService)
     {
         return WrapDirectoryReader(@in.DoOpenIfChanged(writer, applyAllDeletes, executorService));
     }
@@ -140,7 +140,7 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
     /// <summary>
     /// Returns the wrapped {@link DirectoryReader}.
     /// </summary>
-    public virtual Lucene.Index.DirectoryReader GetDelegate()
+    public virtual DirectoryReader GetDelegate()
     {
         return @in;
     }
@@ -153,7 +153,7 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
     protected class DelegatingCacheHelper : CacheHelper
     {
         private readonly CacheHelper @delegate;
-        private readonly Lucene.Index.IndexReader.CacheKey cacheKey = new Lucene.Index.IndexReader.CacheKey();
+        private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();
         /// <summary>
         /// Create a new DelegatingCacheHelper that delegates the cache onClose listener to another
         /// CacheHelper, but with its own unique CacheKey.
@@ -164,12 +164,12 @@ public abstract class FilterDirectoryReader : Lucene.Index.DirectoryReader
             this.@delegate = @delegate;
         }
 
-        public virtual Lucene.Index.IndexReader.CacheKey GetKey()
+        public virtual IndexReader.CacheKey GetKey()
         {
             return cacheKey;
         }
 
-        public virtual void AddClosedListener(Lucene.Index.IndexReader.ClosedListener listener)
+        public virtual void AddClosedListener(IndexReader.ClosedListener listener)
         {
             // here we wrap the listener and call it with our cache key
             // this is important since this key will be used to cache the reader and otherwise we won't

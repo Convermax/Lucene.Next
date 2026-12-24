@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Fst;
 
@@ -136,7 +137,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         }
     }
 
-    public override void Write(object _output, Lucene.Store.DataOutput @out)
+    public override void Write(object _output, DataOutput @out)
     {
         if (Asserts.Enabled && !(Valid(_output, true)))
             throw new InvalidOperationException("Valid(_output,true)");
@@ -153,7 +154,7 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
         }
     }
 
-    public override object Read(Lucene.Store.DataInput @in)
+    public override object Read(DataInput @in)
     {
         long code = @in.ReadVLong();
         if ((code & 1) == 0)

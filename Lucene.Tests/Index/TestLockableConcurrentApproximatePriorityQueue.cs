@@ -4,9 +4,9 @@ namespace Lucene.Index;
 
 public class TestLockableConcurrentApproximatePriorityQueue : LuceneTestCase
 {
-    private class WeightedLock : Lucene.Index.IDummyLockLike
+    private class WeightedLock : IDummyLockLike
     {
-        private readonly System.Threading.Lock @lock = new System.Threading.Lock();
+        private readonly Lock @lock = new Lock();
         internal long weight;
         public virtual void Lock()
         {

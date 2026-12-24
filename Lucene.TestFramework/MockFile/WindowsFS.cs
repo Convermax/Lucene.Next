@@ -7,7 +7,7 @@ public class WindowsFS : HandleTrackingFS
     // in the rename case we have to transfer ownership but need to make sure we only transfer
     // ownership for
     // the path we rename ie. hardlinks will still resolve to the same key
-    internal readonly Dictionary<object, Dictionary<System.IO.FileSystemInfo, int>> openFiles = new Dictionary<object, Dictionary<System.IO.FileSystemInfo, int>>();
+    internal readonly Dictionary<object, Dictionary<FileSystemInfo, int>> openFiles = new Dictionary<object, Dictionary<FileSystemInfo, int>>();
     // TODO: try to make this as realistic as possible... it depends e.g. how you
     // open files, if you map them, etc, if you can delete them (Uwe knows the rules)
     // TODO: add case-insensitivity
@@ -22,33 +22,33 @@ public class WindowsFS : HandleTrackingFS
     /// <summary>
     /// Returns file "key" (e.g. inode) for the specified path
     /// </summary>
-    private object GetKey(System.IO.FileSystemInfo existing)
+    private object GetKey(FileSystemInfo existing)
     {
         // the key may be null, e.g. on real Windows!
         // in that case we fallback to the file path as key.
         return Optional<object>.OfNullable(Files.ReadAttributes(existing, typeof(BasicFileAttributes)).FileKey()).OrElse(existing);
     }
 
-    protected override void OnOpen(System.IO.FileSystemInfo path, object stream)
+    protected override void OnOpen(FileSystemInfo path, object stream)
     {
         lock (openFiles)
         {
             object key = GetKey(path);
             // we have to read the key under the lock otherwise me might leak the openFile handle
             // if we concurrently delete or move this file.
-            Dictionary<System.IO.FileSystemInfo, int> pathMap = openFiles.ComputeIfAbsent(key, ((_) => new Dictionary<System.IO.FileSystemInfo, int>()));
+            Dictionary<FileSystemInfo, int> pathMap = openFiles.ComputeIfAbsent(key, ((_) => new Dictionary<FileSystemInfo, int>()));
             pathMap.Put(path, pathMap.GetOrDefault(path, 0) + 1);
         }
     }
 
-    protected override void OnClose(System.IO.FileSystemInfo path, object stream)
+    protected override void OnClose(FileSystemInfo path, object stream)
     {
         lock (openFiles)
         {
             // we have to read the key under the lock; otherwise concurrent move might change the inode
             // of the path and therefore the key, meaning won't be able to find it in openFiles
             object key = GetKey(path);
-            openFiles.TryGetValue(key, out Dictionary<System.IO.FileSystemInfo, int>? pathMap);
+            openFiles.TryGetValue(key, out Dictionary<FileSystemInfo, int>? pathMap);
             if (Asserts.Enabled && !(pathMap != null))
                 throw new InvalidOperationException("no open file for key " + key + " on path " + path);
             if (Asserts.Enabled && !(pathMap.ContainsKey(path)))
@@ -73,7 +73,7 @@ public class WindowsFS : HandleTrackingFS
         }
     }
 
-    private object GetKeyOrNull(System.IO.FileSystemInfo path)
+    private object GetKeyOrNull(FileSystemInfo path)
     {
         try
         {
@@ -90,7 +90,7 @@ public class WindowsFS : HandleTrackingFS
     /// Checks that it's ok to delete {@code Path}. If the file is still open, it throws
     /// IOException("access denied").
     /// </summary>
-    private void CheckDeleteAccess(System.IO.FileSystemInfo path)
+    private void CheckDeleteAccess(FileSystemInfo path)
     {
         object key = GetKeyOrNull(path);
         if (key != null)
@@ -99,13 +99,13 @@ public class WindowsFS : HandleTrackingFS
             {
                 if (openFiles.ContainsKey(key))
                 {
-                    throw new System.IO.IOException("access denied: " + path);
+                    throw new IOException("access denied: " + path);
                 }
             }
         }
     }
 
-    public override void Delete(System.IO.FileSystemInfo path)
+    public override void Delete(FileSystemInfo path)
     {
         lock (openFiles)
         {
@@ -114,7 +114,7 @@ public class WindowsFS : HandleTrackingFS
         }
     }
 
-    public override void Move(System.IO.FileSystemInfo source, System.IO.FileSystemInfo target, params CopyOption[] options)
+    public override void Move(FileSystemInfo source, FileSystemInfo target, params CopyOption[] options)
     {
         lock (openFiles)
         {
@@ -131,11 +131,11 @@ public class WindowsFS : HandleTrackingFS
                     // return a different i-node next time we call it with the target path and our onClose
                     // method will
                     // trip an assert
-                    if (openFiles.TryGetValue(key, out Dictionary<System.IO.FileSystemInfo, int>? map) && map != null)
+                    if (openFiles.TryGetValue(key, out Dictionary<FileSystemInfo, int>? map) && map != null)
                     {
                         if (map.Remove(target, out int v))
                         {
-                            Dictionary<System.IO.FileSystemInfo, int> pathIntegerMap = openFiles.ComputeIfAbsent(newKey, ((_) => new Dictionary<System.IO.FileSystemInfo, int>()));
+                            Dictionary<FileSystemInfo, int> pathIntegerMap = openFiles.ComputeIfAbsent(newKey, ((_) => new Dictionary<FileSystemInfo, int>()));
                             int existingValue = pathIntegerMap.GetOrDefault(target, 0);
                             pathIntegerMap.Put(target, existingValue + v);
                         }
@@ -150,7 +150,7 @@ public class WindowsFS : HandleTrackingFS
         }
     }
 
-    public override bool DeleteIfExists(System.IO.FileSystemInfo path)
+    public override bool DeleteIfExists(FileSystemInfo path)
     {
         lock (openFiles)
         {
@@ -159,7 +159,7 @@ public class WindowsFS : HandleTrackingFS
         }
     }
 
-    public override FilterPath WrapPath(System.IO.FileSystemInfo path)
+    public override FilterPath WrapPath(FileSystemInfo path)
     {
         return new WindowsPath(path, fileSystem);
     }

@@ -17,27 +17,27 @@ public class FilterMergePolicy : MergePolicy, Unwrappable<MergePolicy>
         this.@in = @in;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return @in.FindMerges(mergeTrigger, segmentInfos, mergeContext);
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(params CodecReader[] readers)
+    public override MergePolicy.MergeSpecification FindMerges(params CodecReader[] readers)
     {
         return @in.FindMerges(readers);
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         return @in.FindForcedMerges(segmentInfos, maxSegmentCount, segmentsToMerge, mergeContext);
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return @in.FindForcedDeletesMerges(segmentInfos, mergeContext);
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return @in.FindFullFlushMerges(mergeTrigger, segmentInfos, mergeContext);
     }

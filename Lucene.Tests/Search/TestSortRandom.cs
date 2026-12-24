@@ -18,7 +18,7 @@ public class TestSortRandom : LuceneTestCase
     {
         Random random = new Random(Random().NextInt());
         int NUM_DOCS = AtLeast(100);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(random, dir);
         bool allowDups = random.NextBoolean();
         HashSet<string> seen = new HashSet<string>();
@@ -33,7 +33,7 @@ public class TestSortRandom : LuceneTestCase
         // TODO: deletions
         while (numDocs < NUM_DOCS)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             // 10% of the time, the document is missing the value:
             BytesRef br;
             if (Random().NextInt(10) != 7)
@@ -263,9 +263,9 @@ public class TestSortRandom : LuceneTestCase
 
                         return bitset;
                     }
-                    catch (System.IO.IOException e)
+                    catch (IOException e)
                     {
-                        throw new System.IO.IOException(nameof(IOException), e);
+                        throw new IOException(nameof(IOException), e);
                     }
                 }));
                 // The bitset is built for the whole segment, the first time each leaf is seen. Every
@@ -280,11 +280,11 @@ public class TestSortRandom : LuceneTestCase
                 return false;
             }
 
-            private readonly Lucene.Search.Query query;
+            private readonly Query query;
             private readonly float boost;
             private readonly RandomQuery pclass;
             private readonly ScoreMode scoreMode;
-            public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, RandomQuery pclass, ScoreMode scoreMode) : base(query, boost)
+            public AnonymousConstantScoreWeight(Query query, float boost, RandomQuery pclass, ScoreMode scoreMode) : base(query, boost)
             {
                 this.boost = boost;
                 this.pclass = pclass;

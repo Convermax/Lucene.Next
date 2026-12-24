@@ -170,7 +170,7 @@ public class BayesianScoreEstimator
         }
 
         IList<BytesRef> reservoir = new List<BytesRef>(sampleSize);
-        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetEnumerator();
         BytesRef term;
         long seen = 0;
         while ((term = termsEnum.Next()) != null)

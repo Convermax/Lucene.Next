@@ -26,7 +26,7 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
         // internal buffer size is 1024 make sure we have a surrogate pair right at the border
         builder.Insert(1023, "𐐜");
         Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
-        tokenizer.SetReader(new System.IO.StringReader(builder.ToString()));
+        tokenizer.SetReader(new StringReader(builder.ToString()));
         AssertTokenStreamContents(new LowerCaseFilter(tokenizer), builder.ToString().ToLowerCase(Locale.ROOT).SplitJava(" "));
     }
 
@@ -48,7 +48,7 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
 
             builder.Append("𐐜abc");
             Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
-            tokenizer.SetReader(new System.IO.StringReader(builder.ToString()));
+            tokenizer.SetReader(new StringReader(builder.ToString()));
             AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.ROOT) });
         }
     }
@@ -65,7 +65,7 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
         }
 
         Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
-        tokenizer.SetReader(new System.IO.StringReader(builder.ToString() + builder.ToString()));
+        tokenizer.SetReader(new StringReader(builder.ToString() + builder.ToString()));
         AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.ROOT), builder.ToString().ToLowerCase(Locale.ROOT) });
     }
 
@@ -82,12 +82,12 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
 
         Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory(), 100);
         // Tricky, passing two copies of the string to the reader....
-        tokenizer.SetReader(new System.IO.StringReader(builder.ToString() + builder.ToString()));
+        tokenizer.SetReader(new StringReader(builder.ToString() + builder.ToString()));
         AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.ROOT), builder.ToString().ToLowerCase(Locale.ROOT) });
         Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new LetterTokenizer(NewAttributeFactory(), -1)));
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: -1", e.GetMessage());
         tokenizer = new LetterTokenizer(NewAttributeFactory(), 100);
-        tokenizer.SetReader(new System.IO.StringReader(builder.ToString() + builder.ToString()));
+        tokenizer.SetReader(new StringReader(builder.ToString() + builder.ToString()));
         AssertTokenStreamContents(tokenizer, new string[] { builder.ToString(), builder.ToString() });
         // Let's test that we can get a token longer than 255 through.
         builder.SetLength(0);
@@ -97,7 +97,7 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
         }
 
         tokenizer = new LetterTokenizer(NewAttributeFactory(), 500);
-        tokenizer.SetReader(new System.IO.StringReader(builder.ToString()));
+        tokenizer.SetReader(new StringReader(builder.ToString()));
         AssertTokenStreamContents(tokenizer, new string[] { builder.ToString() });
         // Just to be sure what is happening here, token lengths of zero make no sense,
         // Let's try the edge cases, token > I/O buffer (4096)
@@ -113,28 +113,28 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
         e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new LetterTokenizer(NewAttributeFactory(), 10000000)));
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: 10000000", e.GetMessage());
         tokenizer = new LetterTokenizer(NewAttributeFactory(), 4800);
-        tokenizer.SetReader(new System.IO.StringReader(builder.ToString()));
+        tokenizer.SetReader(new StringReader(builder.ToString()));
         AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.ROOT) });
         e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KeywordTokenizer(NewAttributeFactory(), 0)));
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: 0", e.GetMessage());
         e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KeywordTokenizer(NewAttributeFactory(), 10000000)));
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: 10000000", e.GetMessage());
         tokenizer = new KeywordTokenizer(NewAttributeFactory(), 4800);
-        tokenizer.SetReader(new System.IO.StringReader(builder.ToString()));
+        tokenizer.SetReader(new StringReader(builder.ToString()));
         AssertTokenStreamContents(tokenizer, new string[] { builder.ToString() });
         e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new LetterTokenizer(NewAttributeFactory(), 0)));
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: 0", e.GetMessage());
         e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new LetterTokenizer(NewAttributeFactory(), 2000000)));
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: 2000000", e.GetMessage());
         tokenizer = new LetterTokenizer(NewAttributeFactory(), 4800);
-        tokenizer.SetReader(new System.IO.StringReader(builder.ToString()));
+        tokenizer.SetReader(new StringReader(builder.ToString()));
         AssertTokenStreamContents(tokenizer, new string[] { builder.ToString() });
         e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new WhitespaceTokenizer(NewAttributeFactory(), 0)));
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: 0", e.GetMessage());
         e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new WhitespaceTokenizer(NewAttributeFactory(), 3000000)));
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: 3000000", e.GetMessage());
         tokenizer = new WhitespaceTokenizer(NewAttributeFactory(), 4800);
-        tokenizer.SetReader(new System.IO.StringReader(builder.ToString()));
+        tokenizer.SetReader(new StringReader(builder.ToString()));
         AssertTokenStreamContents(tokenizer, new string[] { builder.ToString() });
     }
 
@@ -151,13 +151,13 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
 
         builder.Append("𐐜");
         Tokenizer tokenizer = new LetterTokenizer(NewAttributeFactory());
-        tokenizer.SetReader(new System.IO.StringReader(builder.ToString() + builder.ToString()));
+        tokenizer.SetReader(new StringReader(builder.ToString() + builder.ToString()));
         AssertTokenStreamContents(new LowerCaseFilter(tokenizer), new string[] { builder.ToString().ToLowerCase(Locale.ROOT), builder.ToString().ToLowerCase(Locale.ROOT) });
     }
 
     public virtual void TestDefinitionUsingMethodReference1()
     {
-        System.IO.StringReader reader = new System.IO.StringReader("Tokenizer Test");
+        StringReader reader = new StringReader("Tokenizer Test");
         Tokenizer tokenizer = CharTokenizer.FromSeparatorCharPredicate(Character.IsWhiteSpace);
         tokenizer.SetReader(reader);
         AssertTokenStreamContents(tokenizer, new string[] { "Tokenizer", "Test" });
@@ -165,7 +165,7 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
 
     public virtual void TestDefinitionUsingMethodReference2()
     {
-        System.IO.StringReader reader = new System.IO.StringReader("Tokenizer(Test)");
+        StringReader reader = new StringReader("Tokenizer(Test)");
         Tokenizer tokenizer = CharTokenizer.FromTokenCharPredicate(Character.IsLetter);
         tokenizer.SetReader(reader);
         AssertTokenStreamContents(tokenizer, new string[] { "Tokenizer", "Test" });
@@ -173,7 +173,7 @@ public class TestCharTokenizers : BaseTokenStreamTestCase
 
     public virtual void TestDefinitionUsingLambda()
     {
-        System.IO.StringReader reader = new System.IO.StringReader("Tokenizer Test Foo");
+        StringReader reader = new StringReader("Tokenizer Test Foo");
         Tokenizer tokenizer = CharTokenizer.FromSeparatorCharPredicate(((c) => c == ' ' || Character.IsWhiteSpace(c)));
         tokenizer.SetReader(reader);
         AssertTokenStreamContents(tokenizer, new string[] { "Tokenizer", "Test", "Foo" });

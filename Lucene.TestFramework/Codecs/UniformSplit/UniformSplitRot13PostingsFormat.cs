@@ -72,13 +72,13 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
             this.pclass.RecordFieldsMetadataEncodingCall();
         }
 
-        private readonly Lucene.Codecs.PostingsWriterBase postingsWriter;
-        private readonly Lucene.Index.SegmentWriteState segmentWriteState;
+        private readonly PostingsWriterBase postingsWriter;
+        private readonly SegmentWriteState segmentWriteState;
         private readonly int targetNumBlockLines;
         private readonly int deltaNumLines;
-        private readonly Lucene.Codecs.UniformSplit.BlockEncoder blockEncoder;
+        private readonly BlockEncoder blockEncoder;
         private readonly UniformSplitRot13PostingsFormat pclass;
-        public AnonymousUniformSplitTermsWriter(Lucene.Codecs.PostingsWriterBase postingsWriter, Lucene.Index.SegmentWriteState segmentWriteState, int targetNumBlockLines, int deltaNumLines, Lucene.Codecs.UniformSplit.BlockEncoder blockEncoder, UniformSplitRot13PostingsFormat pclass) : base(postingsWriter, segmentWriteState, targetNumBlockLines, deltaNumLines, blockEncoder)
+        public AnonymousUniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState segmentWriteState, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder, UniformSplitRot13PostingsFormat pclass) : base(postingsWriter, segmentWriteState, targetNumBlockLines, deltaNumLines, blockEncoder)
         {
             this.postingsWriter = postingsWriter;
             this.segmentWriteState = segmentWriteState;
@@ -129,7 +129,7 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
             return encodedBytes.LongLength;
         }
 
-        public void WriteTo(Lucene.Store.DataOutput dataOutput)
+        public void WriteTo(DataOutput dataOutput)
         {
             encoderCalled = true;
             dataOutput.WriteBytes(encodedBytes, 0, encodedBytes.Length);

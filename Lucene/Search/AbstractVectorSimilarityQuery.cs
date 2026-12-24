@@ -209,11 +209,11 @@ public abstract class AbstractVectorSimilarityQuery : Query
             return true;
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly AbstractVectorSimilarityQuery pclass;
         private readonly IndexSearcher searcher;
         private readonly float boost;
-        public AnonymousWeight(Lucene.Search.Query query, AbstractVectorSimilarityQuery pclass, IndexSearcher searcher, float boost) : base(query)
+        public AnonymousWeight(Query query, AbstractVectorSimilarityQuery pclass, IndexSearcher searcher, float boost) : base(query)
         {
             this.pclass = pclass;
             this.searcher = searcher;
@@ -346,13 +346,13 @@ public abstract class AbstractVectorSimilarityQuery : Query
                 return score >= threshold;
             }
 
-            private readonly Lucene.Search.DocIdSetIterator conjunction;
+            private readonly DocIdSetIterator conjunction;
             private readonly float[] cachedScore;
             private readonly DocIdSetIterator vectorIterator;
             private readonly VectorScorer scorer;
             private readonly float boost;
             private readonly float threshold;
-            public AnonymousFilteredDocIdSetIterator(Lucene.Search.DocIdSetIterator conjunction, DocIdSetIterator vectorIterator, VectorScorer scorer, float boost, float threshold, float[] cachedScore) : base(conjunction)
+            public AnonymousFilteredDocIdSetIterator(DocIdSetIterator conjunction, DocIdSetIterator vectorIterator, VectorScorer scorer, float boost, float threshold, float[] cachedScore) : base(conjunction)
             {
                 this.conjunction = conjunction;
                 this.cachedScore = cachedScore;

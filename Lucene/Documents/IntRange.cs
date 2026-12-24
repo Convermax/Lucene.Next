@@ -6,7 +6,7 @@ using static Lucene.Documents.RangeFieldQuery;
 
 namespace Lucene.Documents;
 
-public class IntRange : Lucene.Documents.Field
+public class IntRange : Field
 {
     /// <summary>
     /// stores integer values so number of bytes is 4
@@ -238,7 +238,7 @@ public class IntRange : Lucene.Documents.Field
     /// <summary>
     /// helper method for creating the desired relational query
     /// </summary>
-    private static Query NewRelationQuery(string field, int[] min, int[] max, Lucene.Documents.RangeFieldQuery.QueryType relation)
+    private static Query NewRelationQuery(string field, int[] min, int[] max, RangeFieldQuery.QueryType relation)
     {
         CheckArgs(min, max);
         return new AnonymousRangeFieldQuery(field, Encode(min, max), min.Length, relation);

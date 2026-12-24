@@ -55,7 +55,7 @@ public class BKDReader : PointValues
         {
             if (comparator(minPackedValue, dim * config.bytesPerDim, maxPackedValue, dim * config.bytesPerDim) > 0)
             {
-                throw new Lucene.Index.CorruptIndexException("minPackedValue " + new BytesRef(minPackedValue) + " is > maxPackedValue " + new BytesRef(maxPackedValue) + " for dim=" + dim, metaIn);
+                throw new CorruptIndexException("minPackedValue " + new BytesRef(minPackedValue) + " is > maxPackedValue " + new BytesRef(maxPackedValue) + " for dim=" + dim, metaIn);
             }
         }
 
@@ -117,7 +117,7 @@ public class BKDReader : PointValues
         // count of the last node for unbalanced trees
         int lastLeafNodePointCount = checked((int)(pointCount % config.maxPointsInLeafNode));
         // navigate to last node
-        Lucene.Index.PointValues.PointTree pointTree = GetPointTree();
+        PointValues.PointTree pointTree = GetPointTree();
         do
         {
             while (pointTree.MoveToSibling())
@@ -134,7 +134,7 @@ public class BKDReader : PointValues
         return count[0] != lastLeafNodePointCount;
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         private int[] count;
 
@@ -167,18 +167,18 @@ public class BKDReader : PointValues
             throw new InvalidOperationException();
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             throw new InvalidOperationException();
         }
     }
 
-    public override Lucene.Index.PointValues.PointTree GetPointTree()
+    public override PointValues.PointTree GetPointTree()
     {
         return new BKDPointTree(indexIn.Slice("packedIndex", indexStartPointer, numIndexBytes), this.@in.Clone(), config, numLeaves, version, pointCount, minPackedValue, maxPackedValue, isTreeBalanced);
     }
 
-    private class BKDPointTree : Lucene.Index.PointValues.PointTree
+    private class BKDPointTree : PointValues.PointTree
     {
         private int nodeID;
         // during clone, the node root can be different to 1
@@ -279,7 +279,7 @@ public class BKDReader : PointValues
             this.docIdsWriter = scratchIterator.docIdsWriter;
         }
 
-        public virtual Lucene.Index.PointValues.PointTree Clone()
+        public virtual PointValues.PointTree Clone()
         {
             BKDPointTree index = new BKDPointTree(innerNodes.Clone(), leafNodes.Clone(), config, leafNodeOffset, version, pointCount, nodeID, level, minPackedValue, maxPackedValue, scratchIterator, scratchDataPackedValue, scratchMinIndexPackedValue, scratchMaxIndexPackedValue, commonPrefixLengths, isTreeBalanced);
             index.leafBlockFPStack[index.level] = leafBlockFPStack[level];
@@ -840,7 +840,7 @@ public class BKDReader : PointValues
 
             if (i != count)
             {
-                throw new Lucene.Index.CorruptIndexException("Sub blocks do not add up to the expected count: " + count + " != " + i, @in);
+                throw new CorruptIndexException("Sub blocks do not add up to the expected count: " + count + " != " + i, @in);
             }
         }
 
@@ -878,7 +878,7 @@ public class BKDReader : PointValues
 
             if (i != count)
             {
-                throw new Lucene.Index.CorruptIndexException("Sub blocks do not add up to the expected count: " + count + " != " + i, @in);
+                throw new CorruptIndexException("Sub blocks do not add up to the expected count: " + count + " != " + i, @in);
             }
         }
 
@@ -887,7 +887,7 @@ public class BKDReader : PointValues
             int compressedDim = @in.ReadByte();
             if ((((sbyte)compressedDim) < -2) || ((sbyte)compressedDim) >= config.numDims || (version < BKDWriter.VERSION_LOW_CARDINALITY_LEAVES && ((sbyte)compressedDim) == -2))
             {
-                throw new Lucene.Index.CorruptIndexException("Got compressedDim=" + compressedDim, @in);
+                throw new CorruptIndexException("Got compressedDim=" + compressedDim, @in);
             }
 
             return (sbyte)compressedDim;
@@ -911,7 +911,7 @@ public class BKDReader : PointValues
             return "nodeID=" + nodeID;
         }
 
-        object System.ICloneable.Clone()
+        object ICloneable.Clone()
         {
             return Clone();
         }

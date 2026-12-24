@@ -1,6 +1,6 @@
 namespace Lucene.Util;
 
-public sealed class RecyclingIntBlockAllocator : Lucene.Util.IntBlockPool.Allocator
+public sealed class RecyclingIntBlockAllocator : IntBlockPool.Allocator
 {
     private int[][] freeByteBlocks;
     private readonly int maxBufferedBlocks;

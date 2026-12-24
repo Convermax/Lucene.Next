@@ -9,7 +9,7 @@ namespace Lucene.Tests.Search;
 
 public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
 {
-    protected abstract Lucene.Documents.Field NewRangeField(Range box);
+    protected abstract Field NewRangeField(Range box);
     protected abstract Query NewIntersectsQuery(Range box);
     protected abstract Query NewContainsQuery(Range box);
     protected abstract Query NewWithinQuery(Range box);
@@ -198,7 +198,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
 
     private void Verify(Range[][] ranges)
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         // Else we can get O(N^2) merging
@@ -208,7 +208,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
             iwc.SetMaxBufferedDocs(ranges.Length / 100);
         }
 
-        Lucene.Store.Directory dir;
+        Directory dir;
         if (ranges.Length > 50000)
         {
             // Avoid slow codecs like SimpleText
@@ -221,10 +221,10 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         }
 
         HashSet<int> deleted = new HashSet<int>();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         for (int id = 0; id < ranges.Length; ++id)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", "" + id, Field.Store.NO));
             doc.Add(new NumericDocValuesField("id", id));
             if (ranges[id][0].isMissing == false)
@@ -350,7 +350,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         IOUtils.Dispose(r, dir);
     }
 
-    protected virtual void AddRange(Lucene.Documents.Document doc, Range box)
+    protected virtual void AddRange(Document doc, Range box)
     {
         doc.Add(NewRangeField(box));
     }

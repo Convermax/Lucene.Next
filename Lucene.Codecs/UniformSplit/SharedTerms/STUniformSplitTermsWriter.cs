@@ -341,8 +341,8 @@ public class STUniformSplitTermsWriter : UniformSplitTermsWriter
     private class FieldTerms : TermIterator<FieldTerms>
     {
         internal readonly FieldMetadata fieldMetadata;
-        internal readonly Lucene.Index.TermsEnum termsEnum;
-        internal FieldTerms(FieldMetadata fieldMetadata, Lucene.Index.TermsEnum termsEnum)
+        internal readonly TermsEnum termsEnum;
+        internal FieldTerms(FieldMetadata fieldMetadata, TermsEnum termsEnum)
         {
             this.fieldMetadata = fieldMetadata;
             this.termsEnum = termsEnum;

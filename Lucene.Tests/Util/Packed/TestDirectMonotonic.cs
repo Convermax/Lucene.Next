@@ -17,11 +17,11 @@ public class TestDirectMonotonic : LuceneTestCase
 
     public virtual void TestEmpty()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int blockShift = TestUtil.NextInt(Random(), DirectMonotonicWriter.MIN_BLOCK_SHIFT, DirectMonotonicWriter.MAX_BLOCK_SHIFT);
         long dataLength;
-        using (Lucene.Store.IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
-        using (Lucene.Store.IndexOutput dataOut = dir.CreateOutput("data", IOContext.DEFAULT))
+        using (IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
+        using (IndexOutput dataOut = dir.CreateOutput("data", IOContext.DEFAULT))
         {
             DirectMonotonicWriter w = DirectMonotonicWriter.GetInstance(metaOut, dataOut, 0, blockShift);
             w.Finish();
@@ -40,13 +40,13 @@ public class TestDirectMonotonic : LuceneTestCase
 
     public virtual void TestSimple()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int blockShift = 2;
         IList<long> actualValues = Arrays.AsList(1L, 2L, 5L, 7L, 8L, 100L);
         int numValues = actualValues.Count;
         long dataLength;
-        using (Lucene.Store.IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
-        using (Lucene.Store.IndexOutput dataOut = dir.CreateOutput("data", IOContext.DEFAULT))
+        using (IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
+        using (IndexOutput dataOut = dir.CreateOutput("data", IOContext.DEFAULT))
         {
             DirectMonotonicWriter w = DirectMonotonicWriter.GetInstance(metaOut, dataOut, numValues, blockShift);
             foreach (long v in actualValues)
@@ -62,7 +62,7 @@ public class TestDirectMonotonic : LuceneTestCase
         using (IndexInput dataIn = dir.OpenInput("data", IOContext.DEFAULT))
         {
             DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift);
-            Lucene.Util.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
+            LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
             for (int i = 0; i < numValues; ++i)
             {
                 long v = values[i];
@@ -75,7 +75,7 @@ public class TestDirectMonotonic : LuceneTestCase
 
     public virtual void TestConstantSlope()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int blockShift = TestUtil.NextInt(Random(), DirectMonotonicWriter.MIN_BLOCK_SHIFT, DirectMonotonicWriter.MAX_BLOCK_SHIFT);
         int numValues = TestUtil.NextInt(Random(), 1, 1 << 20);
         long min = Random().NextLong();
@@ -87,8 +87,8 @@ public class TestDirectMonotonic : LuceneTestCase
         }
 
         long dataLength;
-        using (Lucene.Store.IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
-        using (Lucene.Store.IndexOutput dataOut = dir.CreateOutput("data", IOContext.DEFAULT))
+        using (IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
+        using (IndexOutput dataOut = dir.CreateOutput("data", IOContext.DEFAULT))
         {
             DirectMonotonicWriter w = DirectMonotonicWriter.GetInstance(metaOut, dataOut, numValues, blockShift);
             foreach (long v in actualValues)
@@ -104,7 +104,7 @@ public class TestDirectMonotonic : LuceneTestCase
         using (IndexInput dataIn = dir.OpenInput("data", IOContext.DEFAULT))
         {
             DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift);
-            Lucene.Util.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
+            LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
             for (int i = 0; i < numValues; ++i)
             {
                 AssertEquals(actualValues[i], values[i]);
@@ -118,13 +118,13 @@ public class TestDirectMonotonic : LuceneTestCase
 
     public virtual void TestZeroValuesSmallBlobShift()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int numValues = TestUtil.NextInt(Random(), 8, 1 << 20);
         // use blockShift < log2(numValues)
         int blockShift = TestUtil.NextInt(Random(), DirectMonotonicWriter.MIN_BLOCK_SHIFT, checked((int)Math.Round(Math.Log(numValues) / Math.Log(2))) - 1);
         long dataLength;
-        using (Lucene.Store.IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
-        using (Lucene.Store.IndexOutput dataOut = dir.CreateOutput("data", IOContext.DEFAULT))
+        using (IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
+        using (IndexOutput dataOut = dir.CreateOutput("data", IOContext.DEFAULT))
         {
             DirectMonotonicWriter w = DirectMonotonicWriter.GetInstance(metaOut, dataOut, numValues, blockShift);
             for (int i = 0; i < numValues; i++)
@@ -144,7 +144,7 @@ public class TestDirectMonotonic : LuceneTestCase
             // read meta again and assert singleton Meta#SINGLE_ZERO_BLOCK instance is read every time
             metaIn.Seek(0L);
             AssertSame(meta, DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift));
-            Lucene.Util.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
+            LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength));
             for (int i = 0; i < numValues; ++i)
             {
                 AssertEquals(0, values[i]);
@@ -172,7 +172,7 @@ public class TestDirectMonotonic : LuceneTestCase
         int iters = AtLeast(random, 3);
         for (int iter = 0; iter < iters; ++iter)
         {
-            Lucene.Store.Directory dir = NewDirectory();
+            Directory dir = NewDirectory();
             int blockShift = TestUtil.NextInt(random, DirectMonotonicWriter.MIN_BLOCK_SHIFT, DirectMonotonicWriter.MAX_BLOCK_SHIFT);
             int maxNumValues = 1 << 20;
             int numValues;
@@ -202,8 +202,8 @@ public class TestDirectMonotonic : LuceneTestCase
             }
 
             long dataLength;
-            using (Lucene.Store.IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
-            using (Lucene.Store.IndexOutput dataOut = dir.CreateOutput("data", IOContext.DEFAULT))
+            using (IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
+            using (IndexOutput dataOut = dir.CreateOutput("data", IOContext.DEFAULT))
             {
                 DirectMonotonicWriter w = DirectMonotonicWriter.GetInstance(metaOut, dataOut, numValues, blockShift);
                 foreach (long v in actualValues)
@@ -219,7 +219,7 @@ public class TestDirectMonotonic : LuceneTestCase
             using (IndexInput dataIn = dir.OpenInput("data", IOContext.DEFAULT))
             {
                 DirectMonotonicReader.Meta meta = DirectMonotonicReader.LoadMeta(metaIn, numValues, blockShift);
-                Lucene.Util.LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength), merging);
+                LongValues values = DirectMonotonicReader.GetInstance(meta, dataIn.RandomAccessSlice(0, dataLength), merging);
                 for (int i = 0; i < numValues; ++i)
                 {
                     AssertEquals(actualValues[i], values[i]);
@@ -232,7 +232,7 @@ public class TestDirectMonotonic : LuceneTestCase
 
     public virtual void TestMonotonicBinarySearch()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             DoTestMonotonicBinarySearchAgainstLongArray(dir, new long[] { 4, 7, 8, 10, 19, 30, 55, 78, 100 }, 2);
         }
@@ -240,7 +240,7 @@ public class TestDirectMonotonic : LuceneTestCase
 
     public virtual void TestMonotonicBinarySearchRandom()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int iters = AtLeast(100);
             for (int iter = 0; iter < iters; ++iter)
@@ -260,10 +260,10 @@ public class TestDirectMonotonic : LuceneTestCase
         }
     }
 
-    private void DoTestMonotonicBinarySearchAgainstLongArray(Lucene.Store.Directory dir, long[] array, int blockShift)
+    private void DoTestMonotonicBinarySearchAgainstLongArray(Directory dir, long[] array, int blockShift)
     {
-        using (Lucene.Store.IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
-        using (Lucene.Store.IndexOutput dataOut = dir.CreateOutput("data", IOContext.DEFAULT))
+        using (IndexOutput metaOut = dir.CreateOutput("meta", IOContext.DEFAULT))
+        using (IndexOutput dataOut = dir.CreateOutput("data", IOContext.DEFAULT))
         {
             DirectMonotonicWriter writer = DirectMonotonicWriter.GetInstance(metaOut, dataOut, array.Length, blockShift);
             foreach (long l in array)

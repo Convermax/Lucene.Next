@@ -22,11 +22,11 @@ public sealed class Operations
     /// <p>Complexity: linear in total number of states.
     /// </summary>
     /// <param name = "list">List of automata to be joined</param>
-    public static Lucene.Util.Automaton.Automaton Concatenate(IList<Lucene.Util.Automaton.Automaton> list)
+    public static Automaton Concatenate(IList<Automaton> list)
     {
-        Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
+        Automaton result = new Automaton();
         // First pass: create all states
-        foreach (Lucene.Util.Automaton.Automaton a in list)
+        foreach (Automaton a in list)
         {
             if (a.GetNumStates() == 0)
             {
@@ -47,9 +47,9 @@ public sealed class Operations
         Transition t = new Transition();
         for (int i = 0; i < list.Count; i++)
         {
-            Lucene.Util.Automaton.Automaton a = list[i];
+            Automaton a = list[i];
             int numStates = a.GetNumStates();
-            Lucene.Util.Automaton.Automaton nextA = (i == list.Count - 1) ? null : list[i + 1];
+            Automaton nextA = (i == list.Count - 1) ? null : list[i + 1];
             for (int s = 0; s < numStates; s++)
             {
                 int numTransitions = a.InitTransition(s, t);
@@ -61,7 +61,7 @@ public sealed class Operations
 
                 if (a.IsAccept(s))
                 {
-                    Lucene.Util.Automaton.Automaton followA = nextA;
+                    Automaton followA = nextA;
                     int followOffset = stateOffset;
                     int upto = i + 1;
                     while (true)
@@ -115,7 +115,7 @@ public sealed class Operations
     ///
     /// <p>Complexity: linear in number of states.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton Optional(Lucene.Util.Automaton.Automaton a)
+    public static Automaton Optional(Automaton a)
     {
         if (a.IsAccept(0))
         {
@@ -145,7 +145,7 @@ public sealed class Operations
         {
             // If the automaton has no transition to the initial state, we can simply mark the initial
             // state as accepted.
-            Lucene.Util.Automaton.Automaton trresult = new Lucene.Util.Automaton.Automaton();
+            Automaton trresult = new Automaton();
             trresult.Copy(a);
             if (trresult.GetNumStates() == 0)
             {
@@ -156,7 +156,7 @@ public sealed class Operations
             return trresult;
         }
 
-        Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
+        Automaton result = new Automaton();
         result.CreateState();
         result.SetAccept(0, true);
         if (a.GetNumStates() > 0)
@@ -175,7 +175,7 @@ public sealed class Operations
     ///
     /// <p>Complexity: linear in number of states.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton Repeat(Lucene.Util.Automaton.Automaton a)
+    public static Automaton Repeat(Automaton a)
     {
         if (a.GetNumStates() == 0)
         {
@@ -259,14 +259,14 @@ public sealed class Operations
     ///
     /// <p>Complexity: linear in number of states and in <code>min</code>.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton Repeat(Lucene.Util.Automaton.Automaton a, int count)
+    public static Automaton Repeat(Automaton a, int count)
     {
         if (count == 0)
         {
             return Repeat(a);
         }
 
-        IList<Lucene.Util.Automaton.Automaton> @as = new List<Automaton>();
+        IList<Automaton> @as = new List<Automaton>();
         while (count-- > 0)
         {
             @as.Add(a);
@@ -282,26 +282,26 @@ public sealed class Operations
     ///
     /// <p>Complexity: linear in number of states and in <code>min</code> and <code>max</code>.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton Repeat(Lucene.Util.Automaton.Automaton a, int min, int max)
+    public static Automaton Repeat(Automaton a, int min, int max)
     {
         if (min > max)
         {
             return Automata.MakeEmpty();
         }
 
-        Lucene.Util.Automaton.Automaton b;
+        Automaton b;
         if (min == 0)
         {
             b = Automata.MakeEmptyString();
         }
         else if (min == 1)
         {
-            b = new Lucene.Util.Automaton.Automaton();
+            b = new Automaton();
             b.Copy(a);
         }
         else
         {
-            IList<Lucene.Util.Automaton.Automaton> @as = new List<Automaton>();
+            IList<Automaton> @as = new List<Automaton>();
             for (int i = 0; i < min; i++)
             {
                 @as.Add(a);
@@ -328,7 +328,7 @@ public sealed class Operations
         return Operations.RemoveDeadStates(builder.Finish());
     }
 
-    private static IntHashSet ToSet(Lucene.Util.Automaton.Automaton a, int offset)
+    private static IntHashSet ToSet(Automaton a, int offset)
     {
         int numStates = a.GetNumStates();
         JavaBitSet isAccept = a.GetAcceptStates();
@@ -357,7 +357,7 @@ public sealed class Operations
     ///     removed in Lucene 12.
     /// </remarks>
     [Obsolete("Obsolete")]
-    public static Lucene.Util.Automaton.Automaton Complement(Lucene.Util.Automaton.Automaton a, int determinizeWorkLimit)
+    public static Automaton Complement(Automaton a, int determinizeWorkLimit)
     {
         a = Totalize(Determinize(a, determinizeWorkLimit));
         int numStates = a.GetNumStates();
@@ -387,7 +387,7 @@ public sealed class Operations
     ///     use {@code AutomatonTestUtil.minus()} instead. This method will be removed in Lucene 12.
     /// </remarks>
     [Obsolete("Obsolete")]
-    public static Lucene.Util.Automaton.Automaton Minus(Lucene.Util.Automaton.Automaton a1, Lucene.Util.Automaton.Automaton a2, int determinizeWorkLimit)
+    public static Automaton Minus(Automaton a1, Automaton a2, int determinizeWorkLimit)
     {
         if (Operations.IsEmpty(a1) || a1 == a2)
         {
@@ -408,7 +408,7 @@ public sealed class Operations
     ///
     /// <p>Complexity: quadratic in number of states.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton Intersection(Lucene.Util.Automaton.Automaton a1, Lucene.Util.Automaton.Automaton a2)
+    public static Automaton Intersection(Automaton a1, Automaton a2)
     {
         if (a1 == a2)
         {
@@ -427,7 +427,7 @@ public sealed class Operations
 
         Transition[][] transitions1 = a1.GetSortedTransitions();
         Transition[][] transitions2 = a2.GetSortedTransitions();
-        Lucene.Util.Automaton.Automaton c = new Lucene.Util.Automaton.Automaton();
+        Automaton c = new Automaton();
         c.CreateState();
         Deque<StatePair> worklist = new Deque<StatePair>();
         Dictionary<StatePair, StatePair> newstates = new Dictionary<StatePair, StatePair>();
@@ -473,7 +473,7 @@ public sealed class Operations
     /// Returns true if this automaton has any states that cannot be reached from the initial state or
     /// cannot reach an accept state. Cost is O(numTransitions+numStates).
     /// </summary>
-    public static bool HasDeadStates(Lucene.Util.Automaton.Automaton a)
+    public static bool HasDeadStates(Automaton a)
     {
         JavaBitSet liveStates = GetLiveStates(a);
         int numLive = liveStates.Cardinality();
@@ -487,7 +487,7 @@ public sealed class Operations
     /// <summary>
     /// Returns true if there are dead states reachable from an initial state.
     /// </summary>
-    public static bool HasDeadStatesFromInitial(Lucene.Util.Automaton.Automaton a)
+    public static bool HasDeadStatesFromInitial(Automaton a)
     {
         JavaBitSet reachableFromInitial = GetLiveStatesFromInitial(a);
         JavaBitSet reachableFromAccept = GetLiveStatesToAccept(a);
@@ -499,7 +499,7 @@ public sealed class Operations
     /// <summary>
     /// Returns true if there are dead states that reach an accept state.
     /// </summary>
-    public static bool HasDeadStatesToAccept(Lucene.Util.Automaton.Automaton a)
+    public static bool HasDeadStatesToAccept(Automaton a)
     {
         JavaBitSet reachableFromInitial = GetLiveStatesFromInitial(a);
         JavaBitSet reachableFromAccept = GetLiveStatesToAccept(a);
@@ -513,20 +513,20 @@ public sealed class Operations
     /// <p>Complexity: linear in number of states.
     /// </summary>
     /// <param name = "list">List of automata to be unioned.</param>
-    public static Lucene.Util.Automaton.Automaton Union(ICollection<Lucene.Util.Automaton.Automaton> list)
+    public static Automaton Union(ICollection<Automaton> list)
     {
-        Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
+        Automaton result = new Automaton();
         // Create initial state:
         result.CreateState();
         // Copy over all automata
-        foreach (Lucene.Util.Automaton.Automaton a in list)
+        foreach (Automaton a in list)
         {
             result.Copy(a);
         }
 
         // Add epsilon transition from new initial state
         int stateOffset = 1;
-        foreach (Lucene.Util.Automaton.Automaton a in list)
+        foreach (Automaton a in list)
         {
             if (a.GetNumStates() == 0)
             {
@@ -714,7 +714,7 @@ public sealed class Operations
     ///     specify.</param>
     /// <exception cref = "TooComplexToDeterminizeException">if determinizing requires more than {@code workLimit}
     ///     "effort"</exception>
-    public static Lucene.Util.Automaton.Automaton Determinize(Lucene.Util.Automaton.Automaton a, int workLimit)
+    public static Automaton Determinize(Automaton a, int workLimit)
     {
         if (a.IsDeterministic())
         {
@@ -847,7 +847,7 @@ public sealed class Operations
                 throw new InvalidOperationException("size=" + statesSet.Size());
         }
 
-        Lucene.Util.Automaton.Automaton result = b.Finish();
+        Automaton result = b.Finish();
         if (Asserts.Enabled && !(result.IsDeterministic()))
             throw new InvalidOperationException("result.IsDeterministic()");
         return result;
@@ -856,7 +856,7 @@ public sealed class Operations
     /// <summary>
     /// Returns true if the given automaton accepts no strings.
     /// </summary>
-    public static bool IsEmpty(Lucene.Util.Automaton.Automaton a)
+    public static bool IsEmpty(Automaton a)
     {
         if (a.GetNumStates() == 0)
         {
@@ -911,7 +911,7 @@ public sealed class Operations
     ///
     /// <p>Complexity: linear in number of states and transitions.
     /// </summary>
-    public static bool IsTotal(Lucene.Util.Automaton.Automaton a)
+    public static bool IsTotal(Automaton a)
     {
         return IsTotal(a, Character.MinCodePoint, Character.MaxCodePoint);
     }
@@ -924,7 +924,7 @@ public sealed class Operations
     ///
     /// <p>Complexity: linear in number of states and transitions.
     /// </summary>
-    public static bool IsTotal(Lucene.Util.Automaton.Automaton a, int minAlphabet, int maxAlphabet)
+    public static bool IsTotal(Automaton a, int minAlphabet, int maxAlphabet)
     {
         JavaBitSet states = GetLiveStates(a);
         Transition spare = new Transition();
@@ -967,7 +967,7 @@ public sealed class Operations
     ///
     /// <p><b>Note:</b> for full performance, use the {@link RunAutomaton} class.
     /// </summary>
-    public static bool Run(Lucene.Util.Automaton.Automaton a, string s)
+    public static bool Run(Automaton a, string s)
     {
         if (Asserts.Enabled && !(a.IsDeterministic()))
             throw new InvalidOperationException("a.IsDeterministic()");
@@ -994,7 +994,7 @@ public sealed class Operations
     ///
     /// <p><b>Note:</b> for full performance, use the {@link RunAutomaton} class.
     /// </summary>
-    public static bool Run(Lucene.Util.Automaton.Automaton a, IntsRef s)
+    public static bool Run(Automaton a, IntsRef s)
     {
         if (Asserts.Enabled && !(a.IsDeterministic()))
             throw new InvalidOperationException("a.IsDeterministic()");
@@ -1017,7 +1017,7 @@ public sealed class Operations
     /// Returns the set of live states. A state is "live" if an accept state is reachable from it and
     /// if it is reachable from the initial state.
     /// </summary>
-    private static JavaBitSet GetLiveStates(Lucene.Util.Automaton.Automaton a)
+    private static JavaBitSet GetLiveStates(Automaton a)
     {
         JavaBitSet live = GetLiveStatesFromInitial(a);
         live.And(GetLiveStatesToAccept(a));
@@ -1027,7 +1027,7 @@ public sealed class Operations
     /// <summary>
     /// Returns bitset marking states reachable from the initial state.
     /// </summary>
-    private static JavaBitSet GetLiveStatesFromInitial(Lucene.Util.Automaton.Automaton a)
+    private static JavaBitSet GetLiveStatesFromInitial(Automaton a)
     {
         int numStates = a.GetNumStates();
         JavaBitSet live = new JavaBitSet(numStates);
@@ -1061,7 +1061,7 @@ public sealed class Operations
     /// <summary>
     /// Returns bitset marking states that can reach an accept state.
     /// </summary>
-    private static JavaBitSet GetLiveStatesToAccept(Lucene.Util.Automaton.Automaton a)
+    private static JavaBitSet GetLiveStatesToAccept(Automaton a)
     {
         Automaton.Builder builder = new Automaton.Builder();
         // NOTE: not quite the same thing as what reverse() does:
@@ -1082,7 +1082,7 @@ public sealed class Operations
             }
         }
 
-        Lucene.Util.Automaton.Automaton a2 = builder.Finish();
+        Automaton a2 = builder.Finish();
         Deque<int> workList = new Deque<int>();
         JavaBitSet live = new JavaBitSet(numStates);
         JavaBitSet acceptBits = a.GetAcceptStates();
@@ -1116,7 +1116,7 @@ public sealed class Operations
     /// Removes transitions to dead states (a state is "dead" if it is not reachable from the initial
     /// state or no accept state is reachable from it.)
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton RemoveDeadStates(Lucene.Util.Automaton.Automaton a)
+    public static Automaton RemoveDeadStates(Automaton a)
     {
         int numStates = a.GetNumStates();
         JavaBitSet liveSet = GetLiveStates(a);
@@ -1126,7 +1126,7 @@ public sealed class Operations
         }
 
         int[] map = new int[numStates];
-        Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
+        Automaton result = new Automaton();
         // System.out.println("liveSet: " + liveSet + " numStates=" + numStates);
         for (int i = 0; i < numStates; i++)
         {
@@ -1167,7 +1167,7 @@ public sealed class Operations
     /// concatenation need to connect accept states of an automaton with the start state of the next
     /// one, so having fewer accept states makes the produced automata simpler.
     /// </summary>
-    internal static Lucene.Util.Automaton.Automaton MergeAcceptStatesWithNoTransition(Lucene.Util.Automaton.Automaton a)
+    internal static Automaton MergeAcceptStatesWithNoTransition(Automaton a)
     {
         int numStates = a.GetNumStates();
         int numAcceptStatesWithNoTransition = 0;
@@ -1191,7 +1191,7 @@ public sealed class Operations
         // Shrink for simplicity.
         acceptStatesWithNoTransition = ArrayUtil.CopyOfSubArray(acceptStatesWithNoTransition, 0, numAcceptStatesWithNoTransition);
         // Now copy states, preserving accept states.
-        Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
+        Automaton result = new Automaton();
         for (int s = 0; s < numStates; s++)
         {
             int remappedS = Remap(s, acceptStatesWithNoTransition);
@@ -1258,7 +1258,7 @@ public sealed class Operations
     /// <exception cref = "IllegalArgumentException">if the automaton has dead states reachable from the initial
     ///     state.</exception>
     /// <returns>common prefix, which can be an empty (length 0) String (never null)</returns>
-    public static string GetCommonPrefix(Lucene.Util.Automaton.Automaton a)
+    public static string GetCommonPrefix(Automaton a)
     {
         if (HasDeadStatesFromInitial(a))
         {
@@ -1330,7 +1330,7 @@ public sealed class Operations
     /// </summary>
     /// <returns>common prefix, which can be an empty (length 0) BytesRef (never null), and might
     ///     possibly include a UTF-8 fragment of a full Unicode character</returns>
-    public static BytesRef GetCommonPrefixBytesRef(Lucene.Util.Automaton.Automaton a)
+    public static BytesRef GetCommonPrefixBytesRef(Automaton a)
     {
         string prefix = GetCommonPrefix(a);
         BytesRefBuilder builder = new BytesRefBuilder();
@@ -1352,7 +1352,7 @@ public sealed class Operations
     /// If this automaton accepts a single input, return it. Else, return null. The automaton must be
     /// deterministic.
     /// </summary>
-    public static IntsRef GetSingleton(Lucene.Util.Automaton.Automaton a)
+    public static IntsRef GetSingleton(Automaton a)
     {
         if (a.IsDeterministic() == false)
         {
@@ -1394,10 +1394,10 @@ public sealed class Operations
     /// quadratic with number of states+transitions.
     /// </summary>
     /// <returns>common suffix, which can be an empty (length 0) BytesRef (never null)</returns>
-    public static BytesRef GetCommonSuffixBytesRef(Lucene.Util.Automaton.Automaton a)
+    public static BytesRef GetCommonSuffixBytesRef(Automaton a)
     {
         // reverse the language of the automaton, then reverse its common prefix.
-        Lucene.Util.Automaton.Automaton r = Reverse(a);
+        Automaton r = Reverse(a);
         BytesRef @ref = GetCommonPrefixBytesRef(r);
         ReverseBytes(@ref);
         return @ref;
@@ -1419,11 +1419,11 @@ public sealed class Operations
     /// <summary>
     /// Returns an automaton accepting the reverse language.
     /// </summary>
-    public static Lucene.Util.Automaton.Automaton Reverse(Lucene.Util.Automaton.Automaton a)
+    public static Automaton Reverse(Automaton a)
     {
         if (Operations.IsEmpty(a))
         {
-            return new Lucene.Util.Automaton.Automaton();
+            return new Automaton();
         }
 
         int numStates = a.GetNumStates();
@@ -1450,7 +1450,7 @@ public sealed class Operations
             }
         }
 
-        Lucene.Util.Automaton.Automaton result = builder.Finish();
+        Automaton result = builder.Finish();
         int s = 0;
         JavaBitSet acceptStates = a.GetAcceptStates();
         while (s < numStates && (s = acceptStates.NextSetBit(s)) != -1)
@@ -1467,9 +1467,9 @@ public sealed class Operations
     /// Returns a new automaton accepting the same language with added transitions to a dead state so
     /// that from every state and every label there is a transition.
     /// </summary>
-    internal static Lucene.Util.Automaton.Automaton Totalize(Lucene.Util.Automaton.Automaton a)
+    internal static Automaton Totalize(Automaton a)
     {
-        Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
+        Automaton result = new Automaton();
         int numStates = a.GetNumStates();
         for (int i = 0; i < numStates; i++)
         {
@@ -1526,7 +1526,7 @@ public sealed class Operations
     /// </summary>
     /// <param name = "a">the Automaton to be sorted</param>
     /// <returns>the topologically sorted array of state ids</returns>
-    public static int[] TopoSortStates(Lucene.Util.Automaton.Automaton a)
+    public static int[] TopoSortStates(Automaton a)
     {
         if (a.GetNumStates() == 0)
         {
@@ -1560,7 +1560,7 @@ public sealed class Operations
     /// <param name = "states">An int array which stores the states.</param>
     /// <returns>the number of states in the final sorted list.</returns>
     /// <exception cref = "IllegalArgumentException">if the input automaton has a cycle.</exception>
-    private static int TopoSortStates(Lucene.Util.Automaton.Automaton a, int[] states)
+    private static int TopoSortStates(Automaton a, int[] states)
     {
         JavaBitSet onStack = new JavaBitSet(a.GetNumStates());
         JavaBitSet visited = new JavaBitSet(a.GetNumStates());

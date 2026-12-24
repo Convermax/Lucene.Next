@@ -9,10 +9,10 @@ namespace Lucene.Index;
 
 public class TestDuelingCodecs : LuceneTestCase
 {
-    internal Lucene.Store.Directory leftDir;
+    internal Directory leftDir;
     internal IndexReader leftReader;
     internal Codec leftCodec;
-    internal Lucene.Store.Directory rightDir;
+    internal Directory rightDir;
     internal IndexReader rightReader;
     internal Codec rightCodec;
     internal RandomIndexWriter leftWriter;
@@ -36,11 +36,11 @@ public class TestDuelingCodecs : LuceneTestCase
         rightAnalyzer.SetMaxTokenLength(maxTermLength);
         // but these can be different
         // TODO: this turns this into a really big test of Multi*, is that what we want?
-        Lucene.Index.IndexWriterConfig leftConfig = NewIndexWriterConfig(leftAnalyzer);
+        IndexWriterConfig leftConfig = NewIndexWriterConfig(leftAnalyzer);
         leftConfig.SetCodec(leftCodec);
         // preserve docids
         leftConfig.SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriterConfig rightConfig = NewIndexWriterConfig(rightAnalyzer);
+        IndexWriterConfig rightConfig = NewIndexWriterConfig(rightAnalyzer);
         rightConfig.SetCodec(rightCodec);
         // preserve docids
         rightConfig.SetMergePolicy(NewLogMergePolicy());
@@ -69,7 +69,7 @@ public class TestDuelingCodecs : LuceneTestCase
         // because linefiledocs doesn't cover all the possibilities.
         for (int i = 0; i < numdocs; i++)
         {
-            Lucene.Documents.Document document = lineFileDocs.NextDoc();
+            Document document = lineFileDocs.NextDoc();
             // grab the title and add some SortedSet instances for fun
             string title = document["titleTokenized"];
             string[] split = title.SplitRegex("\\s+");

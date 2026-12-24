@@ -1,6 +1,6 @@
 namespace Lucene.Util;
 
-public abstract class TimSorter : Lucene.Util.Sorter
+public abstract class TimSorter : Sorter
 {
     internal static readonly int MINRUN = 32;
     internal static readonly int THRESHOLD = 64;

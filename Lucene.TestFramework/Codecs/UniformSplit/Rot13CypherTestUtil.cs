@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Codecs.UniformSplit;
 using Lucene.Util;
 
@@ -7,7 +8,7 @@ public class Rot13CypherTestUtil
 {
     private static readonly int ENCODING_OFFSET = 7;
     private static readonly int ENCODING_ROTATION = 13;
-    public static byte[] Encode(Lucene.Store.DataInput bytesInput, int length)
+    public static byte[] Encode(DataInput bytesInput, int length)
     {
         byte[] encodedBytes = new byte[length + ENCODING_OFFSET];
         for (int i = 0; i < length; i++)
@@ -18,7 +19,7 @@ public class Rot13CypherTestUtil
         return encodedBytes;
     }
 
-    public static byte[] Decode(Lucene.Store.DataInput bytesInput, long length)
+    public static byte[] Decode(DataInput bytesInput, long length)
     {
         length -= ENCODING_OFFSET;
         bytesInput.SkipBytes(ENCODING_OFFSET);
@@ -47,7 +48,7 @@ public class Rot13CypherTestUtil
             return encodedBytes.Length;
         }
 
-        public void WriteTo(Lucene.Store.DataOutput dataOutput)
+        public void WriteTo(DataOutput dataOutput)
         {
             dataOutput.WriteBytes(encodedBytes, 0, encodedBytes.Length);
         }

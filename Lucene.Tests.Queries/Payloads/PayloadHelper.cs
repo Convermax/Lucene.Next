@@ -105,14 +105,14 @@ public class PayloadHelper
      // TODO: randomize
     public virtual IndexSearcher SetUp(Random random, Similarity similarity, int numDocs)
     {
-        Lucene.Store.Directory directory = new MockDirectoryWrapper(random, new ByteBuffersDirectory());
+        Directory directory = new MockDirectoryWrapper(random, new ByteBuffersDirectory());
         PayloadAnalyzer analyzer = new PayloadAnalyzer(this);
         // TODO randomize this
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, new Lucene.Index.IndexWriterConfig(analyzer).SetSimilarity(similarity));
+        IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig(analyzer).SetSimilarity(similarity));
         // writer.infoStream = System.out;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new TextField(FIELD, English.IntToEnglish(i), Field.Store.YES));
             doc.Add(new TextField(MULTI_FIELD, English.IntToEnglish(i) + "  " + English.IntToEnglish(i), Field.Store.YES));
             doc.Add(new TextField(NO_PAYLOAD_FIELD, English.IntToEnglish(i), Field.Store.YES));

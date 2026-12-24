@@ -11,7 +11,7 @@ public class AutomatonQuery : MultiTermQuery, Accountable
     /// <summary>
     /// the automaton to match index terms against
     /// </summary>
-    protected readonly Lucene.Util.Automaton.Automaton automaton;
+    protected readonly Automaton automaton;
     protected readonly CompiledAutomaton compiled;
     /// <summary>
     /// term containing the field, and possibly some pattern structure
@@ -26,7 +26,7 @@ public class AutomatonQuery : MultiTermQuery, Accountable
     /// <param name = "term">Term containing field and possibly some pattern structure. The term text is
     ///     ignored.</param>
     /// <param name = "automaton">Automaton to run, terms that are accepted are considered a match.</param>
-    public AutomatonQuery(Term term, Lucene.Util.Automaton.Automaton automaton) : this(term, automaton, false)
+    public AutomatonQuery(Term term, Automaton automaton) : this(term, automaton, false)
     {
     }
 
@@ -38,7 +38,7 @@ public class AutomatonQuery : MultiTermQuery, Accountable
     /// <param name = "automaton">Automaton to run, terms that are accepted are considered a match.</param>
     /// <param name = "isBinary">if true, this automaton is already binary and will not go through the
     ///     UTF32ToUTF8 conversion</param>
-    public AutomatonQuery(Term term, Lucene.Util.Automaton.Automaton automaton, bool isBinary) : this(term, automaton, isBinary, CONSTANT_SCORE_BLENDED_REWRITE)
+    public AutomatonQuery(Term term, Automaton automaton, bool isBinary) : this(term, automaton, isBinary, CONSTANT_SCORE_BLENDED_REWRITE)
     {
     }
 
@@ -51,7 +51,7 @@ public class AutomatonQuery : MultiTermQuery, Accountable
     /// <param name = "isBinary">if true, this automaton is already binary and will not go through the
     ///     UTF32ToUTF8 conversion</param>
     /// <param name = "rewriteMethod">the rewriteMethod to use to build the final query from the automaton</param>
-    public AutomatonQuery(Term term, Lucene.Util.Automaton.Automaton automaton, bool isBinary, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : base(term.Field(), rewriteMethod)
+    public AutomatonQuery(Term term, Automaton automaton, bool isBinary, MultiTermQuery.RewriteMethod rewriteMethod) : base(term.Field(), rewriteMethod)
     {
         this.term = term;
         this.automaton = automaton;
@@ -63,7 +63,7 @@ public class AutomatonQuery : MultiTermQuery, Accountable
         this.ramBytesUsed = BASE_RAM_BYTES + term.RamBytesUsed() + automatonBytes + compiled.RamBytesUsed();
     }
 
-    protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+    protected override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
     {
         return compiled.GetTermsEnum(terms);
     }
@@ -126,7 +126,7 @@ public class AutomatonQuery : MultiTermQuery, Accountable
     /// <summary>
     /// Returns the automaton used to create this query
     /// </summary>
-    public virtual Lucene.Util.Automaton.Automaton GetAutomaton()
+    public virtual Automaton GetAutomaton()
     {
         return automaton;
     }

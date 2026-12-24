@@ -11,7 +11,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// to allocate, so they're cleared and reused across calls.
     /// </summary>
     protected readonly NeighborQueue candidates;
-    protected Lucene.Util.BitSet visited;
+    protected BitSet visited;
     protected int[] bulkNodes = null;
     protected float[] bulkScores = null;
     /// <summary>
@@ -33,7 +33,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// <param name = "k">neighbors to find</param>
     /// <param name = "graphSize">size of the graph</param>
     /// <returns>a bit set appropriate for the expected number of visited nodes</returns>
-    internal static Lucene.Util.BitSet CreateBitSet(int k, int graphSize)
+    internal static BitSet CreateBitSet(int k, int graphSize)
     {
         return ExpectedVisitedNodes(k, graphSize) < (graphSize >>> 7) ? new SparseFixedBitSet(graphSize) : new FixedBitSet(graphSize);
     }
@@ -43,7 +43,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// </summary>
     /// <param name = "candidates">max heap that will track the candidate nodes to explore</param>
     /// <param name = "visited">bit set that will track nodes that have already been visited</param>
-    public HnswGraphSearcher(NeighborQueue candidates, Lucene.Util.BitSet visited)
+    public HnswGraphSearcher(NeighborQueue candidates, BitSet visited)
     {
         this.candidates = candidates;
         this.visited = visited;
@@ -61,7 +61,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     public static void Search(RandomVectorScorer scorer, KnnCollector knnCollector, HnswGraph graph, Bits acceptOrds)
     {
         int filteredDocCount = 0;
-        if (acceptOrds is Lucene.Util.BitSet bitSet)
+        if (acceptOrds is BitSet bitSet)
         {
             // Use approximate cardinality as this is good enough, but ensure we don't exceed the graph
             // size as that is illogical
@@ -415,7 +415,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     {
         private NeighborArray cur;
         private int upto;
-        internal OnHeapHnswGraphSearcher(NeighborQueue candidates, Lucene.Util.BitSet visited) : base(candidates, visited)
+        internal OnHeapHnswGraphSearcher(NeighborQueue candidates, BitSet visited) : base(candidates, visited)
         {
         }
 

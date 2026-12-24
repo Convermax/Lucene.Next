@@ -1,3 +1,4 @@
+using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Geo.Component2D;
 using static Lucene.Index.PointValues;
@@ -37,7 +38,7 @@ internal class Circle2D : Component2D
         return calculator.Contains(x, y);
     }
 
-    public virtual Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
+    public virtual PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
     {
         if (calculator.Disjoint(minX, maxX, minY, maxY))
         {
@@ -202,7 +203,7 @@ internal class Circle2D : Component2D
         /// <summary>
         /// Relates this calculator to the provided bounding box
         /// </summary>
-        Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY);
+        PointValues.Relation Relate(double minX, double maxX, double minY, double maxY);
         /// <summary>
         /// check if the bounding box is disjoint with this calculator bounding box
         /// </summary>
@@ -252,7 +253,7 @@ internal class Circle2D : Component2D
             this.radiusSquared = (double)(radius) * radius;
         }
 
-        public virtual Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
+        public virtual PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
         {
             if (Component2D.ContainsPoint(centerX, centerY, minX, maxX, minY, maxY))
             {
@@ -374,7 +375,7 @@ internal class Circle2D : Component2D
             this.crossesDateline = rectangle.minLon > rectangle.maxLon;
         }
 
-        public virtual Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
+        public virtual PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
         {
             return GeoUtils.Relate(minY, maxY, minX, maxX, centerLat, centerLon, sortKey, axisLat);
         }
@@ -501,17 +502,17 @@ internal class Circle2D : Component2D
         return new Circle2D(calculator);
     }
 
-    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinPoint(double x, double y)
+    Component2D.WithinRelation Component2D.WithinPoint(double x, double y)
     {
         return WithinPoint(x, y);
     }
 
-    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
+    Component2D.WithinRelation Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         return WithinLine(minX, maxX, minY, maxY, aX, aY, ab, bX, bY);
     }
 
-    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
+    Component2D.WithinRelation Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
         return WithinTriangle(minX, maxX, minY, maxY, aX, aY, ab, bX, bY, bc, cX, cY, ca);
     }

@@ -1,3 +1,5 @@
+using Lucene.Index;
+
 namespace Lucene.Search;
 
 public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
@@ -6,7 +8,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     private readonly ReferenceManager<T> manager;
     private readonly long targetMaxStaleNS;
     private readonly long targetMinStaleNS;
-    private readonly Lucene.Index.IndexWriter writer;
+    private readonly IndexWriter writer;
     private volatile bool finish;
     private readonly AtomicInt64 waitingGen = new AtomicInt64(0);
     private /*volatile*/ long searchingGen;
@@ -27,7 +29,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     /// <param name = "targetMinStale">Minimum time until a new reader can be opened; if a refresh occurred
     ///     recently, it will wait at least this time until another refresh, even if a thread is
     ///     waiting for it.</param>
-    public ControlledRealTimeReopenThread(Lucene.Index.IndexWriter writer, ReferenceManager<T> manager, Duration targetMaxStale, Duration targetMinStale)
+    public ControlledRealTimeReopenThread(IndexWriter writer, ReferenceManager<T> manager, Duration targetMaxStale, Duration targetMinStale)
     {
         this.writer = writer;
         this.manager = manager;
@@ -187,7 +189,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
                 {
                     manager.MaybeRefreshBlocking();
                 }
-                catch (System.IO.IOException ioe)
+                catch (IOException ioe)
                 {
                     throw new Exception(nameof(IOException), ioe);
                 }

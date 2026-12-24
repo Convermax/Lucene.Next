@@ -16,7 +16,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
     /// Restore values between i-th and j-th(excluding) in temporary storage into original storage.
     /// </summary>
     protected abstract void Restore(int i, int j);
-    protected override Lucene.Util.Sorter GetFallbackSorter(int k)
+    protected override Sorter GetFallbackSorter(int k)
     {
         return new AnonymousMergeSorter(this, k);
     }
@@ -91,7 +91,7 @@ public abstract class StableMSBRadixSorter : MSBRadixSorter
     /// <summary>
     /// A MergeSorter taking advantage of temporary storage.
     /// </summary>
-    internal abstract class MergeSorter : Lucene.Util.Sorter
+    internal abstract class MergeSorter : Sorter
     {
         public override void Sort(int from, int to)
         {

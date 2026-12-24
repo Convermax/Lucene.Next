@@ -23,7 +23,7 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
             {
                 return postings.NextDoc();
             }
-            catch (System.IO.IOException ioe)
+            catch (IOException ioe)
             {
                 throw new Exception(nameof(IOException), ioe);
             }
@@ -102,11 +102,11 @@ internal sealed class MappingMultiPostingsEnum : PostingsEnum
         int pos = current.postings.NextPosition();
         if (pos < 0)
         {
-            throw new Lucene.Index.CorruptIndexException("position=" + pos + " is negative, field=\"" + field + " doc=" + current.mappedDocID, current.postings.ToString());
+            throw new CorruptIndexException("position=" + pos + " is negative, field=\"" + field + " doc=" + current.mappedDocID, current.postings.ToString());
         }
         else if (pos > IndexWriter.MAX_POSITION)
         {
-            throw new Lucene.Index.CorruptIndexException("position=" + pos + " is too large (> IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION + "), field=\"" + field + "\" doc=" + current.mappedDocID, current.postings.ToString());
+            throw new CorruptIndexException("position=" + pos + " is too large (> IndexWriter.MAX_POSITION=" + IndexWriter.MAX_POSITION + "), field=\"" + field + "\" doc=" + current.mappedDocID, current.postings.ToString());
         }
 
         return pos;

@@ -151,9 +151,9 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
     public virtual void TestTruncateNegativeScores()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", -2));
         w.AddDocument(doc);
         IndexReader reader = DirectoryReader.Open(w);
@@ -170,9 +170,9 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
     public virtual void TestNaN()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", BitConverter.DoubleToInt64Bits(double.NaN)));
         w.AddDocument(doc);
         IndexReader reader = DirectoryReader.Open(w);
@@ -232,9 +232,9 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             return base.CreateWeight(searcher, scoreMode, boost);
         }
 
-        private readonly Lucene.Index.Term t;
+        private readonly Term t;
         private readonly ScoreMode[] scoreModeInWeight;
-        public AnonymousTermQuery(Lucene.Index.Term t, ScoreMode[] scoreModeInWeight) : base(t)
+        public AnonymousTermQuery(Term t, ScoreMode[] scoreModeInWeight) : base(t)
         {
             this.scoreModeInWeight = scoreModeInWeight;
         }
@@ -245,17 +245,17 @@ public class TestFunctionScoreQuery : FunctionTestSetup
     /// </summary>
     public virtual void TestScoreCalledTwice()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
-            Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf);
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            IndexWriterConfig conf = NewIndexWriterConfig();
+            IndexWriter indexWriter = new IndexWriter(dir, conf);
+            Document doc = new Document();
             doc.Add(new TextField("ExampleText", "periodic function", Field.Store.NO));
             doc.Add(new TextField("ExampleText", "plot of the original function", Field.Store.NO));
             indexWriter.AddDocument(doc);
             indexWriter.Commit();
             indexWriter.Dispose();
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 Query q = new TermQuery(new Term("ExampleText", "function"));
                 q = FunctionScoreQuery.BoostByQuery(q, new PhraseQuery(1, "ExampleText", "function", "plot"), 2);
@@ -283,14 +283,14 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
     public virtual void TestMaxScoreDelegationWithDocValuesSkipper()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
-            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            IndexWriterConfig conf = NewIndexWriterConfig();
+            using (IndexWriter indexWriter = new IndexWriter(dir, conf))
             {
                 for (int i = 1; i <= 500; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new TextField(TEXT_FIELD, "test doc", Field.Store.NO));
                     doc.Add(new NumericDocValuesField("val", i * 10));
                     indexWriter.AddDocument(doc);
@@ -303,7 +303,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
                 DoubleValuesSource valueSource = DoubleValuesSource.FromLongField("val");
-                Query q = new FunctionScoreQuery(new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "test")), valueSource);
+                Query q = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "test")), valueSource);
 
                 Weight weight = searcher.CreateWeight(q, ScoreMode.TOP_SCORES, 1F);
                 LeafReaderContext ctx = reader.Leaves()[0];
@@ -332,14 +332,14 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
     public virtual void TestMaxScorePruningTopDocs()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
-            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            IndexWriterConfig conf = NewIndexWriterConfig();
+            using (IndexWriter indexWriter = new IndexWriter(dir, conf))
             {
                 for (int i = 1; i <= 200; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new TextField(TEXT_FIELD, "prune search", Field.Store.NO));
                     doc.Add(new NumericDocValuesField("score_val", i));
                     indexWriter.AddDocument(doc);
@@ -351,7 +351,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query baseQuery = new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "prune"));
+                Query baseQuery = new TermQuery(new Term(TEXT_FIELD, "prune"));
                 DoubleValuesSource valSource = DoubleValuesSource.FromLongField("score_val");
                 Query scriptQuery = new FunctionScoreQuery(baseQuery, valSource);
 
@@ -365,16 +365,16 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
     public virtual void TestMaxScoreIsUpperBoundWithDocValuesSkipper()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            IndexWriterConfig conf = NewIndexWriterConfig();
             conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
             conf.SetMergePolicy(NewLogMergePolicy());
-            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            using (IndexWriter indexWriter = new IndexWriter(dir, conf))
             {
                 for (int i = 0; i < 512; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new TextField(TEXT_FIELD, "skipper", Field.Store.NO));
                     doc.Add(NumericDocValuesField.IndexedField("val", i - 256)); // -256..255
                     indexWriter.AddDocument(doc);
@@ -386,7 +386,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query q = new FunctionScoreQuery(new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "skipper")), DoubleValuesSource.FromLongField("val"));
+                Query q = new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "skipper")), DoubleValuesSource.FromLongField("val"));
                 Weight weight = searcher.CreateWeight(searcher.Rewrite(q), ScoreMode.TOP_SCORES, 2F);
                 LeafReaderContext ctx = reader.Leaves()[0];
                 AssertNotNull(ctx.Reader().GetDocValuesSkipper("val"));
@@ -405,21 +405,21 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
     public virtual void TestMaxScorePruningWithDocValuesSkipper()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            IndexWriterConfig conf = NewIndexWriterConfig();
             conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
             conf.SetMergePolicy(NewLogMergePolicy());
-            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            using (IndexWriter indexWriter = new IndexWriter(dir, conf))
             {
                 for (int i = 0; i < 2000; i++)
                 {
-                    Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
+                    Document doc1 = new Document();
                     doc1.Add(new TextField(TEXT_FIELD, "common", Field.Store.NO));
                     indexWriter.AddDocument(doc1);
                 }
                 // the best hit comes last
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new TextField(TEXT_FIELD, "rare", Field.Store.NO));
                 doc.Add(NumericDocValuesField.IndexedField("val", 1_000_000));
                 indexWriter.AddDocument(doc);
@@ -429,7 +429,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query q = new BooleanQuery.Builder().Add(new FunctionScoreQuery(new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "rare")), DoubleValuesSource.FromLongField("val")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "common")), BooleanClause.Occur.SHOULD).Build();
+                Query q = new BooleanQuery.Builder().Add(new FunctionScoreQuery(new TermQuery(new Term(TEXT_FIELD, "rare")), DoubleValuesSource.FromLongField("val")), BooleanClause.Occur.SHOULD).Add(new TermQuery(new Term(TEXT_FIELD, "common")), BooleanClause.Occur.SHOULD).Build();
 
                 // more hits than the total hits threshold, so that non-competitive hits get skipped
                 TopDocs topDocs = searcher.Search(q, 10);
@@ -443,14 +443,14 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
     public virtual void TestMaxScoreMonotonicDecreasingFunction()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
-            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            IndexWriterConfig conf = NewIndexWriterConfig();
+            using (IndexWriter indexWriter = new IndexWriter(dir, conf))
             {
                 for (int i = 1; i <= 100; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new TextField(TEXT_FIELD, "decreasing", Field.Store.NO));
                     doc.Add(new NumericDocValuesField("val", i * 10)); // 10..1000
                     indexWriter.AddDocument(doc);
@@ -462,7 +462,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query baseQuery = new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "decreasing"));
+                Query baseQuery = new TermQuery(new Term(TEXT_FIELD, "decreasing"));
                 // Monotonically decreasing function: f(x) = 10000.0 / x (Monotonicity.DECREASING)
                 DoubleValuesSource valSource = DoubleValuesSource.FromField("val", (v) => 10000.0 / v, DoubleValuesSource.Monotonicity.DECREASING);
                 Query scriptQuery = new FunctionScoreQuery(baseQuery, valSource);
@@ -489,14 +489,14 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
     public virtual void TestCustomHomemadeIncreasingAndDecreasingFunction()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
-            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            IndexWriterConfig conf = NewIndexWriterConfig();
+            using (IndexWriter indexWriter = new IndexWriter(dir, conf))
             {
                 for (int i = 1; i <= 100; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new TextField(TEXT_FIELD, "custom test", Field.Store.NO));
                     doc.Add(new NumericDocValuesField("val", i * 5)); // 5..500
                     indexWriter.AddDocument(doc);
@@ -508,7 +508,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query baseQuery = new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "custom"));
+                Query baseQuery = new TermQuery(new Term(TEXT_FIELD, "custom"));
 
                 // Homemade custom DoubleValuesSource class: f(x) = sqrt(x) [Increasing]
                 DoubleValuesSource customIncreasing = new AnonymousDoubleValuesSource();
@@ -597,14 +597,14 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
     public virtual void TestMaxScoreNonMonotonicFunction()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
-            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            IndexWriterConfig conf = NewIndexWriterConfig();
+            using (IndexWriter indexWriter = new IndexWriter(dir, conf))
             {
                 for (int i = 1; i <= 100; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new TextField(TEXT_FIELD, "nonmonotonic", Field.Store.NO));
                     doc.Add(new NumericDocValuesField("val", i * 10));
                     indexWriter.AddDocument(doc);
@@ -616,7 +616,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query baseQuery = new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "nonmonotonic"));
+                Query baseQuery = new TermQuery(new Term(TEXT_FIELD, "nonmonotonic"));
 
                 // A non-monotonic function (neither increasing nor decreasing)
                 // specifying Monotonicity.NONE
@@ -644,14 +644,14 @@ public class TestFunctionScoreQuery : FunctionTestSetup
 
     public virtual void TestConstantLambdaMonotonicity()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
-            using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf))
+            IndexWriterConfig conf = NewIndexWriterConfig();
+            using (IndexWriter indexWriter = new IndexWriter(dir, conf))
             {
                 for (int i = 1; i <= 100; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new TextField(TEXT_FIELD, "constant test", Field.Store.NO));
                     doc.Add(new NumericDocValuesField("val", i * 10));
                     indexWriter.AddDocument(doc);
@@ -663,7 +663,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
-                Query baseQuery = new TermQuery(new Lucene.Index.Term(TEXT_FIELD, "constant"));
+                Query baseQuery = new TermQuery(new Term(TEXT_FIELD, "constant"));
 
                 // Create the three value sources with different monotonicity settings,
                 // all using the same constant lambda function: f(v) = 5.0

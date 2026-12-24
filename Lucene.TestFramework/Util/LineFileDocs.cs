@@ -29,7 +29,7 @@ public class LineFileDocs : IDisposable
         }
     }
 
-    private System.IO.StreamReader reader;
+    private StreamReader reader;
     // 64K
     private static readonly int BUFFER_SIZE = 1 << 16;
     private readonly AtomicInt32 id = new AtomicInt32();
@@ -74,14 +74,14 @@ public class LineFileDocs : IDisposable
     {
         lock (this)
         {
-            System.IO.Stream @is = GetType().GetResourceAsStream(path);
+            Stream @is = GetType().GetResourceAsStream(path);
             // true if the InputStream is not already randomly seek'd after the if/else block below:
             bool needSkip;
             long size = 0L, seekTo = 0L;
             if (@is == null)
             {
                 // if it's not in classpath, we load it as absolute filesystem path (e.g. Jenkins' home dir)
-                System.IO.FileSystemInfo file = new DirectoryInfo(path);
+                FileSystemInfo file = new DirectoryInfo(path);
                 size = Files.Size(file);
                 if (path.EndsWith(".gz", StringComparison.Ordinal))
                 {
@@ -138,13 +138,13 @@ public class LineFileDocs : IDisposable
 
                 // e.g. foo.txt --> foo.seek, foo.txt.gz --> foo.txt.seek
                 string seekFilePath = path.SubstringFromTo(0, index) + ".seek";
-                System.IO.Stream seekIS = GetType().GetResourceAsStream(seekFilePath);
+                Stream seekIS = GetType().GetResourceAsStream(seekFilePath);
                 if (seekIS == null)
                 {
                     seekIS = Files.NewInputStream(new DirectoryInfo(seekFilePath));
                 }
 
-                using (System.IO.StreamReader reader = new System.IO.StreamReader(seekIS, Encoding.UTF8))
+                using (StreamReader reader = new StreamReader(seekIS, Encoding.UTF8))
                 {
                     IList<long> skipPoints = new List<long>();
                     // explicitly insert implicit 0 as the first skip point:
@@ -173,7 +173,7 @@ public class LineFileDocs : IDisposable
             }
             var decoder = Encoding.GetEncoding(Encoding.UTF8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
             //CharsetDecoder decoder = StandardCharsets.UTF_8.NewDecoder().OnMalformedInput(CodingErrorAction.REPORT).OnUnmappableCharacter(CodingErrorAction.REPORT);
-            reader = new System.IO.StreamReader(@is, decoder, bufferSize: BUFFER_SIZE);
+            reader = new StreamReader(@is, decoder, bufferSize: BUFFER_SIZE);
         }
     }
 
@@ -191,17 +191,17 @@ public class LineFileDocs : IDisposable
     private static readonly char SEP = '\t';
     private sealed class DocState
     {
-        internal readonly Lucene.Documents.Document doc;
-        internal readonly Lucene.Documents.Field titleTokenized;
-        internal readonly Lucene.Documents.Field title;
-        internal readonly Lucene.Documents.Field body;
-        internal readonly Lucene.Documents.Field id;
-        internal readonly Lucene.Documents.Field idNum;
-        internal readonly Lucene.Documents.Field date;
-        internal readonly Lucene.Documents.Field pageViews;
+        internal readonly Document doc;
+        internal readonly Field titleTokenized;
+        internal readonly Field title;
+        internal readonly Field body;
+        internal readonly Field id;
+        internal readonly Field idNum;
+        internal readonly Field date;
+        internal readonly Field pageViews;
         public DocState()
         {
-            doc = new Lucene.Documents.Document();
+            doc = new Document();
             title = new KeywordField("title", "", Field.Store.NO);
             doc.Add(title);
             FieldType ft = new FieldType(TextField.TYPE_STORED);
@@ -209,9 +209,9 @@ public class LineFileDocs : IDisposable
             ft.SetStoreTermVectors(true);
             ft.SetStoreTermVectorOffsets(true);
             ft.SetStoreTermVectorPositions(true);
-            titleTokenized = new Lucene.Documents.Field("titleTokenized", "", ft);
+            titleTokenized = new Field("titleTokenized", "", ft);
             doc.Add(titleTokenized);
-            body = new Lucene.Documents.Field("body", "", ft);
+            body = new Field("body", "", ft);
             doc.Add(body);
             id = new StringField("docid", "", Field.Store.YES);
             doc.Add(id);
@@ -229,7 +229,7 @@ public class LineFileDocs : IDisposable
     /// <summary>
     /// Note: Document instance is re-used per-thread
     /// </summary>
-    public virtual Lucene.Documents.Document NextDoc()
+    public virtual Document NextDoc()
     {
         string line;
         lock (this)
@@ -281,7 +281,7 @@ public class LineFileDocs : IDisposable
         if (random.NextInt(5) == 4)
         {
             // Make some sparse fields
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             foreach (IndexableField field in docState.doc)
             {
                 doc.Add(field);

@@ -7,12 +7,12 @@ namespace Lucene.Index;
 internal class VectorValuesConsumer
 {
     private readonly Codec codec;
-    private readonly Lucene.Store.Directory directory;
-    private readonly Lucene.Index.SegmentInfo segmentInfo;
+    private readonly Directory directory;
+    private readonly SegmentInfo segmentInfo;
     private readonly InfoStream infoStream;
     private Accountable accountable = Accountable.NULL_ACCOUNTABLE;
     private KnnVectorsWriter writer;
-    internal VectorValuesConsumer(Codec codec, Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, InfoStream infoStream)
+    internal VectorValuesConsumer(Codec codec, Directory directory, SegmentInfo segmentInfo, InfoStream infoStream)
     {
         this.codec = codec;
         this.directory = directory;
@@ -42,7 +42,7 @@ internal class VectorValuesConsumer
         return writer.AddField(fieldInfo);
     }
 
-    internal virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap)
+    internal virtual void Flush(SegmentWriteState state, Sorter.DocMap sortMap)
     {
         if (writer == null)
             return;

@@ -14,13 +14,13 @@ namespace Lucene.Index;
 
 public class TestTermsEnum2 : LuceneTestCase
 {
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     private IndexReader reader;
     private IndexSearcher searcher;
     // the terms we put in the index
     private SortedSet<BytesRef> terms;
     // automata of the same
-    private Lucene.Util.Automaton.Automaton termsAutomaton;
+    private Automaton termsAutomaton;
     internal int numIterations;
     public override void SetUp()
     {
@@ -28,8 +28,8 @@ public class TestTermsEnum2 : LuceneTestCase
         numIterations = AtLeast(50);
         dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field field = NewStringField("field", "", Field.Store.YES);
+        Document doc = new Document();
+        Field field = NewStringField("field", "", Field.Store.YES);
         doc.Add(field);
         terms = new TreeSet<BytesRef>();
         int num = AtLeast(200);
@@ -62,7 +62,7 @@ public class TestTermsEnum2 : LuceneTestCase
         for (int i = 0; i < numIterations; i++)
         {
             string reg = AutomatonTestUtil.RandomRegexp(Random());
-            Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(new RegExp(reg, RegExp.NONE).ToAutomaton(), DEFAULT_DETERMINIZE_WORK_LIMIT);
+            Automaton automaton = Operations.Determinize(new RegExp(reg, RegExp.NONE).ToAutomaton(), DEFAULT_DETERMINIZE_WORK_LIMIT);
             IList<BytesRef> matchedTerms = new List<BytesRef>();
             foreach (BytesRef t in terms)
             {
@@ -72,7 +72,7 @@ public class TestTermsEnum2 : LuceneTestCase
                 }
             }
 
-            Lucene.Util.Automaton.Automaton alternate = Automata.MakeStringUnion(matchedTerms);
+            Automaton alternate = Automata.MakeStringUnion(matchedTerms);
             // System.out.println("match " + matchedTerms.size() + " " + alternate.getNumberOfStates() + "
             // states, sigma=" + alternate.getStartPoints().length);
             // AutomatonTestUtil.minimizeSimple(alternate);
@@ -93,8 +93,8 @@ public class TestTermsEnum2 : LuceneTestCase
         for (int i = 0; i < numIterations; i++)
         {
             string reg = AutomatonTestUtil.RandomRegexp(Random());
-            Lucene.Util.Automaton.Automaton automaton = Operations.Determinize(new RegExp(reg, RegExp.NONE).ToAutomaton(), DEFAULT_DETERMINIZE_WORK_LIMIT);
-            Lucene.Index.TermsEnum te = MultiTerms.GetTerms(reader, "field").GetEnumerator();
+            Automaton automaton = Operations.Determinize(new RegExp(reg, RegExp.NONE).ToAutomaton(), DEFAULT_DETERMINIZE_WORK_LIMIT);
+            TermsEnum te = MultiTerms.GetTerms(reader, "field").GetEnumerator();
             List<BytesRef> unsortedTerms = new List<BytesRef>(terms);
             Collections.Shuffle(unsortedTerms, Random());
             foreach (BytesRef term in unsortedTerms)
@@ -125,7 +125,7 @@ public class TestTermsEnum2 : LuceneTestCase
     {
         for (int i = 0; i < numIterations; i++)
         {
-            Lucene.Index.TermsEnum te = MultiTerms.GetTerms(reader, "field").GetEnumerator();
+            TermsEnum te = MultiTerms.GetTerms(reader, "field").GetEnumerator();
             foreach (BytesRef term in terms)
             {
                 int c = Random().NextInt(3);
@@ -154,18 +154,18 @@ public class TestTermsEnum2 : LuceneTestCase
         for (int i = 0; i < numIterations; i++)
         {
             string reg = AutomatonTestUtil.RandomRegexp(Random());
-            Lucene.Util.Automaton.Automaton automaton = new RegExp(reg, RegExp.NONE).ToAutomaton();
+            Automaton automaton = new RegExp(reg, RegExp.NONE).ToAutomaton();
             automaton = Operations.Determinize(automaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
             CompiledAutomaton ca = new CompiledAutomaton(automaton, false, false);
-            Lucene.Index.TermsEnum te = MultiTerms.GetTerms(reader, "field").Intersect(ca, null);
-            Lucene.Util.Automaton.Automaton expected = Operations.Determinize(Operations.Intersection(termsAutomaton, automaton), DEFAULT_DETERMINIZE_WORK_LIMIT);
+            TermsEnum te = MultiTerms.GetTerms(reader, "field").Intersect(ca, null);
+            Automaton expected = Operations.Determinize(Operations.Intersection(termsAutomaton, automaton), DEFAULT_DETERMINIZE_WORK_LIMIT);
             TreeSet<BytesRef> found = new TreeSet<BytesRef>();
             while (te.Next() != null)
             {
                 found.Add(BytesRef.DeepCopyOf(te.Term()));
             }
 
-            Lucene.Util.Automaton.Automaton actual = Operations.Determinize(Automata.MakeStringUnion(found), DEFAULT_DETERMINIZE_WORK_LIMIT);
+            Automaton actual = Operations.Determinize(Automata.MakeStringUnion(found), DEFAULT_DETERMINIZE_WORK_LIMIT);
             AssertTrue(AutomatonTestUtil.SameLanguage(expected, actual));
         }
     }

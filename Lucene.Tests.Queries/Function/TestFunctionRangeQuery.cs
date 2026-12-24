@@ -78,7 +78,7 @@ public class TestFunctionRangeQuery : FunctionTestSetup
     {
         // We delete doc with #3. Note we don't commit it to disk; we search using a near real-time
         // reader.
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(null));
         try
         {
             writer.DeleteDocuments(new FunctionRangeQuery(valueSource, 3, 3, true, true)); // delete the one with #3

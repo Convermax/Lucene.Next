@@ -1,3 +1,4 @@
+using Lucene.Store;
 using System.Globalization;
 using Lucene.Index;
 using Lucene.Util;
@@ -10,14 +11,14 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
     internal static readonly BytesRef SIZE = new BytesRef("size ");
     internal static readonly BytesRef DOC = new BytesRef("  doc ");
     internal static readonly BytesRef END = new BytesRef("END");
-    public override Bits ReadLiveDocs(Lucene.Store.Directory dir, SegmentCommitInfo info, Lucene.Store.IOContext context)
+    public override Bits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
     {
         if (Asserts.Enabled && !(info.HasDeletions()))
             throw new InvalidOperationException("info.HasDeletions()");
         BytesRefBuilder scratch = new BytesRefBuilder();
         CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
         string fileName = IndexFileNames.FileNameFromGeneration(info.info.name, LIVEDOCS_EXTENSION, info.GetDelGen());
-        using (Lucene.Store.ChecksumIndexInput @in = dir.OpenChecksumInput(fileName))
+        using (ChecksumIndexInput @in = dir.OpenChecksumInput(fileName))
         {
             SimpleTextUtil.ReadLine(@in, scratch);
             if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), SIZE)))
@@ -45,12 +46,12 @@ public class SimpleTextLiveDocsFormat : LiveDocsFormat
         return ArrayUtil.ParseInt(scratch.Chars(), 0, scratch.Length());
     }
 
-    public override void WriteLiveDocs(Bits bits, Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Lucene.Store.IOContext context)
+    public override void WriteLiveDocs(Bits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
     {
         int size = bits.Length();
         BytesRefBuilder scratch = new BytesRefBuilder();
         string fileName = IndexFileNames.FileNameFromGeneration(info.info.name, LIVEDOCS_EXTENSION, info.GetNextDelGen());
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, context))
+        using (IndexOutput @out = dir.CreateOutput(fileName, context))
         {
             SimpleTextUtil.Write(@out, SIZE);
             SimpleTextUtil.Write(@out, Convert.ToString(size, CultureInfo.InvariantCulture), scratch);

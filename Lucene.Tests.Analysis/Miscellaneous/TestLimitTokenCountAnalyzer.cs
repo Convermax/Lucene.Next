@@ -45,15 +45,15 @@ public class TestLimitTokenCountAnalyzer : BaseTokenStreamTestCase
 
         )
         {
-            Lucene.Store.Directory dir = NewDirectory();
+            Directory dir = NewDirectory();
             int limit = TestUtil.NextInt(Random(), 50, 101000);
             MockAnalyzer mock = new MockAnalyzer(Random());
             // if we are consuming all tokens, we can use the checks,
             // otherwise we can't
             mock.SetEnableChecks(consumeAll);
             Analyzer a = new LimitTokenCountAnalyzer(mock, limit, consumeAll);
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(a));
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(a));
+            Document doc = new Document();
             StringBuilder b = new StringBuilder();
             for (int i = 1; i < limit; i++)
                 b.Append(" a");

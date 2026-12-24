@@ -1,3 +1,5 @@
+using Lucene.Store;
+
 namespace Lucene.Util.Compress;
 
 public sealed class LowercaseAsciiCompression
@@ -16,7 +18,7 @@ public sealed class LowercaseAsciiCompression
     /// Compress {@code in[0:len]} into {@code out}. This returns {@code false} if the content cannot
     /// be compressed. The number of bytes written is guaranteed to be less than {@code len} otherwise.
     /// </summary>
-    public static bool Compress(byte[] @in, int len, byte[] tmp, Lucene.Store.DataOutput @out)
+    public static bool Compress(byte[] @in, int len, byte[] tmp, DataOutput @out)
     {
         if (len < 8)
         {
@@ -126,7 +128,7 @@ public sealed class LowercaseAsciiCompression
     /// Decompress data that has been compressed with {@link #compress(byte[], int, byte[],
     /// DataOutput)}. {@code len} must be the original length, not the compressed length.
     /// </summary>
-    public static void Decompress(Lucene.Store.DataInput @in, byte[] @out, int len)
+    public static void Decompress(DataInput @in, byte[] @out, int len)
     {
         int saved = len >>> 2;
         int compressedLen = len - saved;

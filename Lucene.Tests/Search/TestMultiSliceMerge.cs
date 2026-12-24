@@ -9,8 +9,8 @@ namespace Lucene.Search;
 
 public class TestMultiSliceMerge : LuceneTestCase
 {
-    internal Lucene.Store.Directory dir1;
-    internal Lucene.Store.Directory dir2;
+    internal Directory dir1;
+    internal Directory dir2;
     internal IndexReader reader1;
     internal IndexReader reader2;
     public override void SetUp()
@@ -22,7 +22,7 @@ public class TestMultiSliceMerge : LuceneTestCase
         RandomIndexWriter iw1 = new RandomIndexWriter(Random(), dir1, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < 100; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.NO));
             doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.NO));
             doc.Add(new SortedDocValuesField("field2", new BytesRef(Convert.ToString(i % 2 == 0))));
@@ -38,7 +38,7 @@ public class TestMultiSliceMerge : LuceneTestCase
         RandomIndexWriter iw2 = new RandomIndexWriter(Random(), dir2, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < 100; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.NO));
             doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.NO));
             doc.Add(new SortedDocValuesField("field2", new BytesRef(Convert.ToString(i % 2 == 0))));

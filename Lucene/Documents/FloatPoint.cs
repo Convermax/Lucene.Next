@@ -5,7 +5,7 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
-public sealed class FloatPoint : Lucene.Documents.Field
+public sealed class FloatPoint : Field
 {
     /// <summary>
     /// Return the least float that compares greater than {@code f} consistently with {@link

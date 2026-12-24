@@ -244,7 +244,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
                 return this.pclass.suiteFailureTracker;
             }
 
-            public Lucene.Documents.Field NewField(Random random, string name, object value, FieldType type)
+            public Field NewField(Random random, string name, object value, FieldType type)
             {
                 return this.pclass.fieldToType.NewField(random, name, value, type);
             }
@@ -338,7 +338,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         public static readonly string TEST_REPRO_LEAD = TestEnvInfo.TEST_REPRO_LEAD;
         public static readonly string TEST_ENV_LEAD = TestEnvInfo.TEST_ENV_LEAD;
         // Used for tests only to replace syserrs.
-        public static System.IO.Stream debugStream;
+        public static Stream debugStream;
         internal TestEnvInfo testEnvInfo;
         private string rootSeed;
         private bool somethingFailed;

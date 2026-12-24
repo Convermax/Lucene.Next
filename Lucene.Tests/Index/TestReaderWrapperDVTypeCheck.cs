@@ -10,8 +10,8 @@ public class TestReaderWrapperDVTypeCheck : LuceneTestCase
 {
     public virtual void TestNoDVFieldOnSegment()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig cfg = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig cfg = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysDocValuesFormat(TestUtil.GetDefaultDocValuesFormat()));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, cfg);
         bool sdvExist = false;
         bool ssdvExist = false;
@@ -22,7 +22,7 @@ public class TestReaderWrapperDVTypeCheck : LuceneTestCase
             docs = TestUtil.NextInt(indexRandom, 1, 4);
             for (int i = 0; i < docs; i++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(NewStringField("id", "" + i, Field.Store.NO));
                 if (Rarely(indexRandom))
                 {
@@ -48,7 +48,7 @@ public class TestReaderWrapperDVTypeCheck : LuceneTestCase
         }
 
         iw.ForceMerge(1);
-        Lucene.Index.DirectoryReader reader = iw.GetReader();
+        DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReader wrapper = GetOnlyLeafReader(reader);
         {

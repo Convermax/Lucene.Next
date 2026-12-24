@@ -234,7 +234,7 @@ public class MultiPhraseQuery : Query
             }
         }
 
-        protected override PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Lucene.Search.Similarities.Similarity.SimScorer scorer, bool exposeOffsets)
+        protected override PhraseMatcher GetPhraseMatcher(LeafReaderContext context, Similarity.SimScorer scorer, bool exposeOffsets)
         {
             if (Asserts.Enabled && !(this.pclass.termArrays.Length != 0))
                 throw new InvalidOperationException("termArrays.length!=0");
@@ -253,7 +253,7 @@ public class MultiPhraseQuery : Query
             }
 
             // Reuse single TermsEnum below:
-            Lucene.Index.TermsEnum termsEnum = fieldTerms.GetEnumerator();
+            TermsEnum termsEnum = fieldTerms.GetEnumerator();
             float totalMatchCost = 0;
             for (int pos = 0; pos < postingsFreqs.Length; pos++)
             {
@@ -301,14 +301,14 @@ public class MultiPhraseQuery : Query
             }
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly string field;
-        private readonly Lucene.Search.IndexSearcher searcher;
-        private readonly Lucene.Search.ScoreMode scoreMode;
+        private readonly IndexSearcher searcher;
+        private readonly ScoreMode scoreMode;
         private readonly MultiPhraseQuery pclass;
         private readonly Dictionary<Term, TermStates> termStates;
         private readonly float boost;
-        public AnonymousPhraseWeight(Lucene.Search.Query query, string field, Lucene.Search.IndexSearcher searcher, Lucene.Search.ScoreMode scoreMode, MultiPhraseQuery pclass, Dictionary<Term, TermStates> termStates, float boost) : base(query, field, searcher, scoreMode)
+        public AnonymousPhraseWeight(Query query, string field, IndexSearcher searcher, ScoreMode scoreMode, MultiPhraseQuery pclass, Dictionary<Term, TermStates> termStates, float boost) : base(query, field, searcher, scoreMode)
         {
             this.field = field;
             this.searcher = searcher;

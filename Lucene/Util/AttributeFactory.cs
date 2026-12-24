@@ -48,7 +48,7 @@ public abstract class AttributeFactory
             private ConcurrentDictionary<Type, ConstructorInfo> CtorMap = new ConcurrentDictionary<Type, ConstructorInfo>();
             private ConstructorInfo ComputeValue(Type attClass)
             {
-                return FindAttributeImplCtor(this.pclass.FindImplClass(attClass.AsSubclass(typeof(Lucene.Util.Attribute))));
+                return FindAttributeImplCtor(this.pclass.FindImplClass(attClass.AsSubclass(typeof(Attribute))));
             }
 
             public ConstructorInfo this[Type type]

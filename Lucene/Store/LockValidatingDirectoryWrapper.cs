@@ -2,8 +2,8 @@ namespace Lucene.Store;
 
 public sealed class LockValidatingDirectoryWrapper : FilterDirectory
 {
-    private readonly Lucene.Store.Lock writeLock;
-    public LockValidatingDirectoryWrapper(Lucene.Store.Directory @in, Lucene.Store.Lock writeLock) : base(@in)
+    private readonly Lock writeLock;
+    public LockValidatingDirectoryWrapper(Directory @in, Lock writeLock) : base(@in)
     {
         this.writeLock = writeLock;
     }
@@ -14,13 +14,13 @@ public sealed class LockValidatingDirectoryWrapper : FilterDirectory
         @in.DeleteFile(name);
     }
 
-    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
+    public override IndexOutput CreateOutput(string name, IOContext context)
     {
         writeLock.EnsureValid();
         return @in.CreateOutput(name, context);
     }
 
-    public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
+    public override void CopyFrom(Directory from, string src, string dest, IOContext context)
     {
         writeLock.EnsureValid();
         @in.CopyFrom(from, src, dest, context);

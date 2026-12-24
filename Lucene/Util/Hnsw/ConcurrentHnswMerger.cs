@@ -32,7 +32,7 @@ public class ConcurrentHnswMerger : IncrementalHnswGraphMerger
             return new HnswConcurrentMergeBuilder(taskExecutor, numWorker, scorerSupplier, beamWidth, new OnHeapHnswGraph(M, maxOrd), null);
         }
         HnswGraph[] graphs = OrderGraphReaders();
-        Lucene.Util.BitSet initializedNodes = new FixedBitSet(maxOrd);
+        BitSet initializedNodes = new FixedBitSet(maxOrd);
         int[][] ordMaps = GetNewOrdMapping(mergedVectorValues, initializedNodes);
         // only prune the base graph here: if it had deletes, the builder repairs it with all workers
         InitializedHnswGraphBuilder.PrunedGraph prunedGraph = InitializedHnswGraphBuilder.PruneGraph(scorerSupplier, beamWidth, graphs[0], ordMaps[0], maxOrd, abortCheck);

@@ -19,11 +19,11 @@ public class TestSearch : LuceneTestCase
     /// </summary>
     public virtual void DoTestSearch()
     {
-        System.IO.StringWriter sw = new System.IO.StringWriter();
+        StringWriter sw = new StringWriter();
         DoTestSearch(Random(), sw, false);
         sw.Dispose();
         string multiFileOutput = sw.ToString();
-        sw = new System.IO.StringWriter();
+        sw = new StringWriter();
         DoTestSearch(Random(), sw, true);
         sw.Dispose();
         string singleFileOutput = sw.ToString();
@@ -32,11 +32,11 @@ public class TestSearch : LuceneTestCase
 
     private void DoTestSearch(Random random, TextWriter @out, bool useCompoundFile)
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(random);
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(useCompoundFile);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, conf);
+        IndexWriter writer = new IndexWriter(directory, conf);
         string[] docs = new[]
         {
             "a b c d e",
@@ -49,7 +49,7 @@ public class TestSearch : LuceneTestCase
         };
         for (int j = 0; j < docs.Length; j++)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             d.Add(NewTextField("contents", docs[j], Field.Store.YES));
             d.Add(new NumericDocValuesField("id", j));
             writer.AddDocument(d);
@@ -73,7 +73,7 @@ public class TestSearch : LuceneTestCase
             StoredFields storedFields = searcher.StoredFields();
             for (int i = 0; i < hits.Length && i < 10; i++)
             {
-                Lucene.Documents.Document d = storedFields.Document(hits[i].doc);
+                Document d = storedFields.Document(hits[i].doc);
                 @out.Println(i + " " + hits[i].score + " " + d["contents"]);
             }
         }

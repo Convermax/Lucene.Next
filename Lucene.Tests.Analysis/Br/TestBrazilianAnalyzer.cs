@@ -153,7 +153,7 @@ public class TestBrazilianAnalyzer : BaseTokenStreamTestCase
         CharArraySet set = new CharArraySet(1, true);
         set.Add("Brasília");
         Tokenizer tokenizer = new LetterTokenizer();
-        tokenizer.SetReader(new System.IO.StringReader("Brasília Brasilia"));
+        tokenizer.SetReader(new StringReader("Brasília Brasilia"));
         BrazilianStemFilter filter = new BrazilianStemFilter(new SetKeywordMarkerFilter(new LowerCaseFilter(tokenizer), set));
         AssertTokenStreamContents(filter, new string[] { "brasília", "brasil" });
     }

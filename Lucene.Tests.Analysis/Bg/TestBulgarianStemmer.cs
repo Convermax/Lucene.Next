@@ -184,7 +184,7 @@ public class TestBulgarianStemmer : BaseTokenStreamTestCase
         CharArraySet set = new CharArraySet(1, true);
         set.Add("строеве");
         MockTokenizer tokenStream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        tokenStream.SetReader(new System.IO.StringReader("строевете строеве"));
+        tokenStream.SetReader(new StringReader("строевете строеве"));
         BulgarianStemFilter filter = new BulgarianStemFilter(new SetKeywordMarkerFilter(tokenStream, set));
         AssertTokenStreamContents(filter, new string[] { "строй", "строеве" });
     }

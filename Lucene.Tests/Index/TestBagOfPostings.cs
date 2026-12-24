@@ -19,7 +19,7 @@ public class TestBagOfPostings : LuceneTestCase
         int numTerms = AtLeast(300);
         int maxTermsPerDoc = TestUtil.NextInt(Random(), 10, 20);
         bool isSimpleText = "SimpleText".Equals(TestUtil.GetPostingsFormat("field"));
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(Random(), new MockAnalyzer(Random()));
         if ((isSimpleText || iwc.GetMergePolicy() is MockRandomMergePolicy) && (TEST_NIGHTLY || RANDOM_MULTIPLIER > 1))
         {
             // Otherwise test can take way too long (> 2 hours)
@@ -43,7 +43,7 @@ public class TestBagOfPostings : LuceneTestCase
 
         Collections.Shuffle(postingsList, Random());
         ConcurrentQueue<string> postings = new ConcurrentQueue<string>(postingsList);
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("bagofpostings"));
+        Directory dir = NewFSDirectory(CreateTempDir("bagofpostings"));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         int threadCount = TestUtil.NextInt(Random(), 1, 5);
         if (VERBOSE)
@@ -67,13 +67,13 @@ public class TestBagOfPostings : LuceneTestCase
         }
 
         iw.ForceMerge(1);
-        Lucene.Index.DirectoryReader ir = iw.GetReader();
+        DirectoryReader ir = iw.GetReader();
         AssertEquals(1, ir.Leaves().Count);
         LeafReader air = ir.Leaves()[0].Reader();
         Terms terms = air.Terms("field");
         // numTerms-1 because there cannot be a term 0 with 0 postings:
         AssertEquals(numTerms - 1, terms.Size());
-        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetEnumerator();
         BytesRef term;
         while ((term = termsEnum.Next()) != null)
         {
@@ -94,8 +94,8 @@ public class TestBagOfPostings : LuceneTestCase
         {
             try
             {
-                Lucene.Documents.Document document = new Lucene.Documents.Document();
-                Lucene.Documents.Field field = NewTextField("field", "", Field.Store.NO);
+                Document document = new Document();
+                Field field = NewTextField("field", "", Field.Store.NO);
                 document.Add(field);
                 startingGun.Await();
                 while (!postings.IsEmpty())

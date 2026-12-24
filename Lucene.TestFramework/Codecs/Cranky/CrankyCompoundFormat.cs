@@ -1,4 +1,6 @@
 using Lucene.Codecs;
+using Lucene.Index;
+using Lucene.Store;
 
 namespace Lucene.Tests.Codecs.Cranky;
 
@@ -12,16 +14,16 @@ internal class CrankyCompoundFormat : CompoundFormat
         this.random = random;
     }
 
-    public override CompoundDirectory GetCompoundReader(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si)
+    public override CompoundDirectory GetCompoundReader(Directory dir, SegmentInfo si)
     {
         return @delegate.GetCompoundReader(dir, si);
     }
 
-    public override void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
+    public override void Write(Directory dir, SegmentInfo si, IOContext context)
     {
         if (random.NextInt(100) == 0)
         {
-            throw new System.IO.IOException("Fake IOException from CompoundFormat.write()");
+            throw new IOException("Fake IOException from CompoundFormat.write()");
         }
 
         @delegate.Write(dir, si, context);

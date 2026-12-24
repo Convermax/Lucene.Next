@@ -74,7 +74,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
 
         )
         {
-            JavaBitSet scopedset = BaseBitSetTestCase<Lucene.Util.BitSet>.RandomSet(numBits, percentSet);
+            JavaBitSet scopedset = BaseBitSetTestCase<BitSet>.RandomSet(numBits, percentSet);
             T scopedcopy = CopyOf(scopedset, numBits);
             AssertEquals(numBits, scopedset, scopedcopy);
         }
@@ -125,7 +125,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
             int pow = random.NextInt(20);
             int maxDoc = TestUtil.NextInt(random, 1, 1 << pow);
             int numDocs = TestUtil.NextInt(random, 0, Math.Min(maxDoc, 1 << TestUtil.NextInt(random, 0, pow)));
-            JavaBitSet set = BaseBitSetTestCase<Lucene.Util.BitSet>.RandomSet(maxDoc, numDocs);
+            JavaBitSet set = BaseBitSetTestCase<BitSet>.RandomSet(maxDoc, numDocs);
             AssertRamBytesUsed(set, maxDoc);
         }
     }
@@ -242,7 +242,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
 
         )
         {
-            JavaBitSet set = BaseBitSetTestCase<Lucene.Util.BitSet>.RandomSet(numBits, percentSet);
+            JavaBitSet set = BaseBitSetTestCase<BitSet>.RandomSet(numBits, percentSet);
             T copy = CopyOf(set, numBits);
             int from = TestUtil.NextInt(Random(), 0, numBits - 1);
             int to = TestUtil.NextInt(Random(), from, numBits + 5);

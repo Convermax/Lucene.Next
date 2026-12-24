@@ -6,7 +6,7 @@ public class TestPatternTokenizerFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestFactory()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("Günther Günther is here");
+        TextReader reader = new StringReader("Günther Günther is here");
         // create PatternTokenizer
         Tokenizer stream = TokenizerFactory("Pattern", "pattern", "[,;/\\s]+").Create(NewAttributeFactory());
         stream.SetReader(reader);

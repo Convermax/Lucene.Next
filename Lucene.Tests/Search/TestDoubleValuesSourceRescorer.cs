@@ -44,12 +44,12 @@ public class TestDoubleValuesSourceRescorer : LuceneTestCase
         return sentence.ToString();
     }
 
-    private void PublishDocs(int numDocs, string fieldName, bool indexDocValues, Lucene.Store.Directory dir)
+    private void PublishDocs(int numDocs, string fieldName, bool indexDocValues, Directory dir)
     {
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             d.Add(NewStringField(ID_FIELD, Convert.ToString(i), Field.Store.YES));
             d.Add(NewTextField(fieldName, RandomSentence(), Field.Store.NO));
             if (indexDocValues)
@@ -67,7 +67,7 @@ public class TestDoubleValuesSourceRescorer : LuceneTestCase
 
     public virtual void TestBasic()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             PublishDocs(Random().NextInt(50, 100), "title", true, dir);
             using (IndexReader r = DirectoryReader.Open(dir))
@@ -101,7 +101,7 @@ public class TestDoubleValuesSourceRescorer : LuceneTestCase
 
     public virtual void TestSubsetAndIdempotency()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             PublishDocs(Random().NextInt(60, 200), "title", true, dir);
             using (IndexReader r = DirectoryReader.Open(dir))
@@ -125,7 +125,7 @@ public class TestDoubleValuesSourceRescorer : LuceneTestCase
 
     public virtual void TestMissingValues()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             PublishDocs(Random().NextInt(60, 200), "title", false, dir);
             using (IndexReader r = DirectoryReader.Open(dir))

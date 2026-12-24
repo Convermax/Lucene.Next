@@ -1,3 +1,5 @@
+using Lucene.Store;
+
 namespace Lucene.Util.Fst;
 
 public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
@@ -142,7 +144,7 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
         return NewPair(outputs1.Add(prefix.output1, output.output1), outputs2.Add(prefix.output2, output.output2));
     }
 
-    public override void Write(Pair<A, B> output, Lucene.Store.DataOutput writer)
+    public override void Write(Pair<A, B> output, DataOutput writer)
     {
         if (Asserts.Enabled && !(Valid(output)))
             throw new InvalidOperationException("Valid(output)");
@@ -150,14 +152,14 @@ public class PairOutputs<A, B> : Outputs<PairOutputs<A, B>.Pair<A, B>>
         outputs2.Write(output.output2, writer);
     }
 
-    public override Pair<A, B> Read(Lucene.Store.DataInput @in)
+    public override Pair<A, B> Read(DataInput @in)
     {
         A output1 = outputs1.Read(@in);
         B output2 = outputs2.Read(@in);
         return NewPair(output1, output2);
     }
 
-    public override void SkipOutput(Lucene.Store.DataInput @in)
+    public override void SkipOutput(DataInput @in)
     {
         outputs1.SkipOutput(@in);
         outputs2.SkipOutput(@in);

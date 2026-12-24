@@ -2,7 +2,7 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
-public class OutputStreamIndexOutput : Lucene.Store.IndexOutput
+public class OutputStreamIndexOutput : IndexOutput
 {
     private readonly CRC32 crc = new CRC32();
     private readonly XBufferedOutputStream os;
@@ -14,7 +14,7 @@ public class OutputStreamIndexOutput : Lucene.Store.IndexOutput
     /// <param name = "bufferSize">the buffer size in bytes used to buffer writes internally.</param>
     /// <exception cref = "IllegalArgumentException">if the given buffer size is less than <code>
     ///     {@value Long#BYTES}</code></exception>
-    public OutputStreamIndexOutput(string resourceDescription, string name, System.IO.Stream @out, int bufferSize) : base(resourceDescription, name)
+    public OutputStreamIndexOutput(string resourceDescription, string name, Stream @out, int bufferSize) : base(resourceDescription, name)
     {
         if (bufferSize < sizeof(long))
         {
@@ -56,7 +56,7 @@ public class OutputStreamIndexOutput : Lucene.Store.IndexOutput
 
     public override void Dispose()
     {
-        using (System.IO.Stream o = os)
+        using (Stream o = os)
         {
             // We want to make sure that os.flush() was running before close:
             // BufferedOutputStream may ignore IOExceptions while flushing on close().
@@ -89,7 +89,7 @@ public class OutputStreamIndexOutput : Lucene.Store.IndexOutput
     /// </summary>
     private sealed class XBufferedOutputStream : JavaBufferedStream
     {
-        internal XBufferedOutputStream(System.IO.Stream @out, int size) : base(@out, size)
+        internal XBufferedOutputStream(Stream @out, int size) : base(@out, size)
         {
         }
 

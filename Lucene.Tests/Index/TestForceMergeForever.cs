@@ -6,11 +6,11 @@ namespace Lucene.Index;
 public class TestForceMergeForever : LuceneTestCase
 {
     // Just counts how many merges are done
-    private class MyIndexWriter : Lucene.Index.IndexWriter
+    private class MyIndexWriter : IndexWriter
     {
         internal AtomicInt32 mergeCount = new AtomicInt32();
         private bool first;
-        public MyIndexWriter(Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig conf) : base(dir, conf)
+        public MyIndexWriter(Directory dir, IndexWriterConfig conf) : base(dir, conf)
         {
         }
 
@@ -33,10 +33,10 @@ public class TestForceMergeForever : LuceneTestCase
 
     public virtual void Test()
     {
-        Lucene.Store.Directory d = NewDirectory();
+        Directory d = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         // SMS can cause this test to run indefinitely long:
         iwc.SetMergeScheduler(new ConcurrentMergeScheduler());
         MyIndexWriter w = new MyIndexWriter(d, iwc);

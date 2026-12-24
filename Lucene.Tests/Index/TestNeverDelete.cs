@@ -12,7 +12,7 @@ public class TestNeverDelete : LuceneTestCase
     [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestIndexing()
     {
-        System.IO.FileSystemInfo tmpDir = CreateTempDir("TestNeverDelete");
+        FileSystemInfo tmpDir = CreateTempDir("TestNeverDelete");
         BaseDirectoryWrapper d = NewFSDirectory(tmpDir);
         RandomIndexWriter w = new RandomIndexWriter(Random(), d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE));
         w.w.GetConfig().SetMaxBufferedDocs(TestUtil.NextInt(Random(), 5, 30));
@@ -27,7 +27,7 @@ public class TestNeverDelete : LuceneTestCase
         }
 
         HashSet<string> allFiles = new HashSet<string>();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(d);
+        DirectoryReader r = DirectoryReader.Open(d);
         int iterations = 0;
         while (++iterations < stopIterations)
         {
@@ -44,7 +44,7 @@ public class TestNeverDelete : LuceneTestCase
                 AssertTrue("file " + fileName + " does not exist", SlowFileExists(d, fileName));
             }
 
-            Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
+            DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
             if (r2 != null)
             {
                 r.Dispose();
@@ -73,7 +73,7 @@ public class TestNeverDelete : LuceneTestCase
                 int docCount = 0;
                 while (docCount < stopIterations)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(NewStringField("dc", "" + docCount, Field.Store.YES));
                     doc.Add(NewTextField("field", "here is some text", Field.Store.YES));
                     w.AddDocument(doc);

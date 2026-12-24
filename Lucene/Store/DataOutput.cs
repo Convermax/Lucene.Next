@@ -261,7 +261,7 @@ public abstract class DataOutput
     /// <summary>
     /// Copy numBytes bytes from input to ourself.
     /// </summary>
-    public virtual void CopyBytes(Lucene.Store.DataInput input, long numBytes)
+    public virtual void CopyBytes(DataInput input, long numBytes)
     {
         if (Asserts.Enabled && !(numBytes >= 0))
             throw new InvalidOperationException("numBytes=" + numBytes);

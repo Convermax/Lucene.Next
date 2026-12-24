@@ -5,7 +5,7 @@ namespace Lucene.Store;
 
 public class TestMultiMMap : BaseChunkedDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path, int maxChunkSize)
+    protected override Directory GetDirectory(FileSystemInfo path, int maxChunkSize)
     {
         return new MMapDirectory(path, maxChunkSize);
     }
@@ -13,10 +13,10 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
     public virtual void TestSeekingExceptions()
     {
         int sliceSize = 128;
-        using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir(), sliceSize))
+        using (Directory dir = GetDirectory(CreateTempDir(), sliceSize))
         {
             int size = 128 + 63;
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("a", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("a", IOContext.DEFAULT))
             {
                 for (int i = 0; i < size; ++i)
                 {
@@ -30,14 +30,14 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
                 var e = ExpectThrowsAnyOf<Exception>(ListUtils.Of(typeof(ArgumentException), typeof(InvalidOperationException)), (() => @in.Seek(negativePos)));
                 AssertTrue("does not mention negative position", e.GetMessage().Contains("negative position"));
                 long posAfterEOF = size + 123;
-                var eof = ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() => @in.Seek(posAfterEOF)));
+                var eof = ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() => @in.Seek(posAfterEOF)));
                 AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.ROOT, "(pos={0})", posAfterEOF)));
                 // this test verifies that the invalid position is transformed back to original one for
                 // exception by slicing:
                 IndexInput slice = @in.Slice("slice", 33, sliceSize + 15);
                 // ensure that the slice uses multi-mmap:
                 AssertCorrectImpl(false, slice);
-                eof = ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() => slice.Seek(posAfterEOF)));
+                eof = ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() => slice.Seek(posAfterEOF)));
                 AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.ROOT, "(pos={0})", posAfterEOF)));
             }
         }
@@ -45,8 +45,8 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
 
     public virtual void TestCloneSafety()
     {
-        Lucene.Store.Directory mmapDir = GetDirectory(CreateTempDir("testCloneSafety"));
-        Lucene.Store.IndexOutput io = mmapDir.CreateOutput("bytes", NewIOContext(Random()));
+        Directory mmapDir = GetDirectory(CreateTempDir("testCloneSafety"));
+        IndexOutput io = mmapDir.CreateOutput("bytes", NewIOContext(Random()));
         io.WriteVInt(5);
         io.Dispose();
         IndexInput one = mmapDir.OpenInput("bytes", IOContext.DEFAULT);
@@ -75,8 +75,8 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
 
     public virtual void TestCloneSliceSafety()
     {
-        Lucene.Store.Directory mmapDir = GetDirectory(CreateTempDir("testCloneSliceSafety"));
-        Lucene.Store.IndexOutput io = mmapDir.CreateOutput("bytes", NewIOContext(Random()));
+        Directory mmapDir = GetDirectory(CreateTempDir("testCloneSliceSafety"));
+        IndexOutput io = mmapDir.CreateOutput("bytes", NewIOContext(Random()));
         io.WriteInt(1);
         io.WriteInt(2);
         io.Dispose();
@@ -119,8 +119,8 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
         for (int i = 2; i < 12; i++)
         {
             int chunkSize = 1 << i;
-            Lucene.Store.Directory mmapDir = GetDirectory(CreateTempDir("testImplementations"), chunkSize);
-            Lucene.Store.IndexOutput io = mmapDir.CreateOutput("bytes", NewIOContext(Random()));
+            Directory mmapDir = GetDirectory(CreateTempDir("testImplementations"), chunkSize);
+            IndexOutput io = mmapDir.CreateOutput("bytes", NewIOContext(Random()));
             // add some buffer of 3 for slice tests
             int size = Random().NextInt(chunkSize * 2) + 3;
             byte[] bytes = new byte[size];

@@ -11,8 +11,8 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
 {
     public virtual void Test()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(TestUtil.GetDefaultCodec());
         // Disable CFS 80% of the time so we can truncate individual files, but the other 20% of the
         // time we test truncation of .cfs/.cfe too:
@@ -55,7 +55,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
         dir.Dispose();
     }
 
-    private void CheckIndexHeader(Lucene.Store.Directory dir)
+    private void CheckIndexHeader(Directory dir)
     {
         foreach (string name in dir.ListAll())
         {
@@ -66,7 +66,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
         }
     }
 
-    private void CheckOneFile(Lucene.Store.Directory dir, string victim)
+    private void CheckOneFile(Directory dir, string victim)
     {
         // use ramdir explicitly, as we do evil things like trying to generate broken files, deletes
         // must work.
@@ -95,7 +95,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
                     // time this will only require one iteration!
                     while (true)
                     {
-                        using (Lucene.Store.IndexOutput @out = dirCopy.CreateOutput(name, IOContext.DEFAULT))
+                        using (IndexOutput @out = dirCopy.CreateOutput(name, IOContext.DEFAULT))
                         using (IndexInput @in = dir.OpenInput(name, IOContext.READONCE))
                         {
                             // keeps same file length, but replaces the first wrongBytes with random bytes:
@@ -122,9 +122,9 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
 
             // NOTE: we .close so that if the test fails (truncation not detected) we don't also get all
             // these confusing errors about open files:
-            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
+            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
             // CheckIndex should also fail:
-            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(Lucene.Index.CorruptIndexException), typeof(System.IO.EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
+            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
         }
     }
 }

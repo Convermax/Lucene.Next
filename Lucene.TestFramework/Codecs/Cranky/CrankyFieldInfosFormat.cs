@@ -1,5 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Index;
+using Lucene.Store;
 
 namespace Lucene.Tests.Codecs.Cranky;
 
@@ -13,16 +14,16 @@ internal class CrankyFieldInfosFormat : FieldInfosFormat
         this.random = random;
     }
 
-    public override FieldInfos Read(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, Lucene.Store.IOContext iocontext)
+    public override FieldInfos Read(Directory directory, SegmentInfo segmentInfo, string segmentSuffix, IOContext iocontext)
     {
         return @delegate.Read(directory, segmentInfo, segmentSuffix, iocontext);
     }
 
-    public override void Write(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, Lucene.Store.IOContext context)
+    public override void Write(Directory directory, SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, IOContext context)
     {
         if (random.NextInt(100) == 0)
         {
-            throw new System.IO.IOException("Fake IOException from FieldInfosFormat.getFieldInfosWriter()");
+            throw new IOException("Fake IOException from FieldInfosFormat.getFieldInfosWriter()");
         }
 
         @delegate.Write(directory, segmentInfo, segmentSuffix, infos, context);

@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace Lucene.Geo;
@@ -382,7 +383,7 @@ internal class SimpleGeoJSONPolygonParser
         // we only handle doubles
         try
         {
-            return double.Parse(b.ToString(), System.Globalization.CultureInfo.InvariantCulture);
+            return double.Parse(b.ToString(), CultureInfo.InvariantCulture);
         }
         catch (Exception e) when (e is FormatException or OverflowException)
         {

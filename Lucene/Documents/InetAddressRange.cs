@@ -5,7 +5,7 @@ using static Lucene.Documents.RangeFieldQuery;
 
 namespace Lucene.Documents;
 
-public class InetAddressRange : Lucene.Documents.Field
+public class InetAddressRange : Field
 {
     /// <summary>
     /// The number of bytes per dimension : sync w/ {@code InetAddressPoint}
@@ -138,7 +138,7 @@ public class InetAddressRange : Lucene.Documents.Field
     /// <summary>
     /// helper method for creating the desired relational query
     /// </summary>
-    private static Query NewRelationQuery(string field, IPAddress min, IPAddress max, Lucene.Documents.RangeFieldQuery.QueryType relation)
+    private static Query NewRelationQuery(string field, IPAddress min, IPAddress max, RangeFieldQuery.QueryType relation)
     {
         return new AnonymousRangeFieldQuery(field, Encode(min, max), 1, relation);
     }

@@ -73,7 +73,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestIndexExtremeValues()
     {
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPointToDoc("foo", document, 90.0, 180.0);
         AddPointToDoc("foo", document, 90.0, -180.0);
         AddPointToDoc("foo", document, -90.0, 180.0);
@@ -85,7 +85,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestIndexOutOfRangeValues()
     {
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         ArgumentException expected;
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -114,7 +114,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestIndexNaNValues()
     {
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         ArgumentException expected;
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -133,7 +133,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestIndexInfValues()
     {
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         ArgumentException expected;
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -163,10 +163,10 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
      // NOTE: we don't currently supply an exact search, only ranges, because of the lossiness...
     public virtual void TestBoxBasics()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPointToDoc("field", document, 18.313694, -65.227444);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -204,10 +204,10 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceBasics()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a location
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPointToDoc("field", document, 18.313694, -65.227444);
         writer.AddDocument(document);
         // search within 50km and verify we found our doc
@@ -293,10 +293,10 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonBasics()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPointToDoc("field", document, 18.313694, -65.227444);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -313,10 +313,10 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonHole()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPointToDoc("field", document, 18.313694, -65.227444);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -335,10 +335,10 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonHoleExcludes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPointToDoc("field", document, 18.313694, -65.227444);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -357,10 +357,10 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestMultiPolygonBasics()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         AddPointToDoc("field", document, 18.313694, -65.227444);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -545,8 +545,8 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         // Every doc has 2 points:
         double[] lats = new double[2 * numPoints];
         double[] lons = new double[2 * numPoints];
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         // We rely on docID order:
         iwc.SetMergePolicy(NewLogMergePolicy());
         // and on seeds being able to reproduce:
@@ -554,7 +554,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         for (int id = 0; id < numPoints; id++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             lats[2 * id] = QuantizeLat(NextLatitude());
             lons[2 * id] = QuantizeLon(NextLongitude());
             doc.Add(new StringField("id", "" + id, Field.Store.YES));
@@ -754,7 +754,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         return lon;
     }
 
-    protected abstract void AddPointToDoc(string field, Lucene.Documents.Document doc, double lat, double lon);
+    protected abstract void AddPointToDoc(string field, Document doc, double lat, double lon);
     protected abstract Query NewRectQuery(string field, double minLat, double maxLat, double minLon, double maxLon);
     protected abstract Query NewDistanceQuery(string field, double centerLat, double centerLon, double radiusMeters);
     protected abstract Query NewPolygonQuery(string field, params Polygon[] polygon);
@@ -807,7 +807,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
     protected virtual void VerifyRandomRectangles(double[] lats, double[] lons)
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         // Else we can get O(N^2) merging:
@@ -817,7 +817,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             iwc.SetMaxBufferedDocs(lats.Length / 100);
         }
 
-        Lucene.Store.Directory dir;
+        Directory dir;
         if (lats.Length > 100000)
         {
             // Avoid slow codecs like SimpleText
@@ -831,7 +831,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
         HashSet<int> deleted = new HashSet<int>();
         // RandomIndexWriter is too slow here:
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         IndexPoints(lats, lons, deleted, w);
         IndexReader r = DirectoryReader.Open(w);
         w.Dispose();
@@ -893,7 +893,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
     protected virtual void VerifyRandomDistances(double[] lats, double[] lons)
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         // Else we can get O(N^2) merging:
@@ -903,7 +903,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             iwc.SetMaxBufferedDocs(lats.Length / 100);
         }
 
-        Lucene.Store.Directory dir;
+        Directory dir;
         if (lats.Length > 100000)
         {
             // Avoid slow codecs like SimpleText
@@ -917,7 +917,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
         HashSet<int> deleted = new HashSet<int>();
         // RandomIndexWriter is too slow here:
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         IndexPoints(lats, lons, deleted, w);
         IndexReader r = DirectoryReader.Open(w);
         w.Dispose();
@@ -997,7 +997,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
     protected virtual void VerifyRandomPolygons(double[] lats, double[] lons)
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         // Else we can get O(N^2) merging:
@@ -1007,7 +1007,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             iwc.SetMaxBufferedDocs(lats.Length / 100);
         }
 
-        Lucene.Store.Directory dir;
+        Directory dir;
         if (lats.Length > 100000)
         {
             // Avoid slow codecs like SimpleText
@@ -1021,7 +1021,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
         HashSet<int> deleted = new HashSet<int>();
         // RandomIndexWriter is too slow here:
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         IndexPoints(lats, lons, deleted, w);
         IndexReader r = DirectoryReader.Open(w);
         w.Dispose();
@@ -1085,7 +1085,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
     protected virtual void VerifyRandomGeometries(double[] lats, double[] lons)
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         // Else we can get O(N^2) merging:
@@ -1095,7 +1095,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             iwc.SetMaxBufferedDocs(lats.Length / 100);
         }
 
-        Lucene.Store.Directory dir;
+        Directory dir;
         if (lats.Length > 100000)
         {
             // Avoid slow codecs like SimpleText
@@ -1109,7 +1109,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
         HashSet<int> deleted = new HashSet<int>();
         // RandomIndexWriter is too slow here:
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         IndexPoints(lats, lons, deleted, w);
         IndexReader r = DirectoryReader.Open(w);
         w.Dispose();
@@ -1172,11 +1172,11 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         IOUtils.Dispose(r, dir);
     }
 
-    private void IndexPoints(double[] lats, double[] lons, HashSet<int> deleted, Lucene.Index.IndexWriter w)
+    private void IndexPoints(double[] lats, double[] lons, HashSet<int> deleted, IndexWriter w)
     {
         for (int id = 0; id < lats.Length; id++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", "" + id, Field.Store.NO));
             doc.Add(new NumericDocValuesField("id", id));
             if (double.IsNaN(lats[id]) == false)
@@ -1250,8 +1250,8 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         // this test works in quantized space: for testing inclusiveness of exact edges it must be aware
         // of index-time quantization!
         rect = new Rectangle(QuantizeLat(rect.minLat), QuantizeLat(rect.maxLat), QuantizeLon(rect.minLon), QuantizeLon(rect.maxLon));
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
@@ -1292,7 +1292,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                     lon = rect.maxLon;
                 }
 
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 AddPointToDoc(FIELD_NAME, doc, lat, lon);
                 w.AddDocument(doc);
             }
@@ -1364,8 +1364,8 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
     private void DoRandomDistanceTest(int numDocs, int numQueries)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         // Else seeds may not reproduce:
         iwc.SetMergeScheduler(new SerialMergeScheduler());
         int pointsInLeaf = 2 + Random().NextInt(4);
@@ -1380,7 +1380,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             // comparisons
             double lat = QuantizeLat(latRaw);
             double lon = QuantizeLon(lonRaw);
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             AddPointToDoc("field", doc, lat, lon);
             doc.Add(new StoredField("lat", lat));
             doc.Add(new StoredField("lon", lon));
@@ -1601,9 +1601,9 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 -179.5
             }
         };
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         // TODO: must these simple tests really rely on docid order?
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 100, 1000));
         iwc.SetMergePolicy(NewLogMergePolicy());
         // Else seeds may not reproduce:
@@ -1611,7 +1611,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         foreach (double[] p in pts)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             AddPointToDoc("point", doc, p[0], p[1]);
             writer.AddDocument(doc);
         }
@@ -1619,7 +1619,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         // add explicit multi-valued docs
         for (int i = 0; i < pts.Length; i += 2)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             AddPointToDoc("point", doc, pts[i][0], pts[i][1]);
             AddPointToDoc("point", doc, pts[i + 1][0], pts[i + 1][1]);
             writer.AddDocument(doc);
@@ -1628,7 +1628,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         // index random string documents
         for (int i = 0; i < Random().NextInt(10); ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("string", Convert.ToString(i), Field.Store.NO));
             writer.AddDocument(doc);
         }
@@ -1717,12 +1717,12 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
     public virtual void TestNarrowPolygonCloseToNorthPole()
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergeScheduler(new SerialMergeScheduler());
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, iwc);
         // index point closes to Lat 90
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         int @base = int.MaxValue;
         AddPointToDoc(FIELD_NAME, doc, GeoEncodingUtils.DecodeLatitude(@base - 2), GeoEncodingUtils.DecodeLongitude(@base - 2));
         w.AddDocument(doc);

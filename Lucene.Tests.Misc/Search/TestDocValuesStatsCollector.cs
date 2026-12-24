@@ -18,16 +18,16 @@ public class TestDocValuesStatsCollector : LuceneTestCase
 {
     public virtual void TestNoDocsWithField()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
         {
             int numDocs = TestUtil.NextInt(Random(), 1, 100);
             for (int i = 0; i < numDocs; i++)
             {
-                indexWriter.AddDocument(new Lucene.Documents.Document());
+                indexWriter.AddDocument(new Document());
             }
 
-            using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
+            using (DirectoryReader reader = indexWriter.GetReader())
             {
                 IndexSearcher searcher = NewSearcher(reader);
                 LongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<long, LongDocValuesStats>((() => new LongDocValuesStats("foo"))));
@@ -39,15 +39,15 @@ public class TestDocValuesStatsCollector : LuceneTestCase
 
     public virtual void TestOneDoc()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
         {
             string field = "numeric";
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new NumericDocValuesField(field, 1));
             doc.Add(new StringField("id", "doc1", Field.Store.NO));
             indexWriter.AddDocument(doc);
-            using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
+            using (DirectoryReader reader = indexWriter.GetReader())
             {
                 IndexSearcher searcher = NewSearcher(reader);
                 LongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<long, LongDocValuesStats>((() => new LongDocValuesStats(field))));
@@ -65,7 +65,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
 
     public virtual void TestDocsWithLongValues()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
             {
@@ -75,7 +75,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 int nextVal = 1;
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (Random().NextBoolean())
                     {
                         doc.Add(new NumericDocValuesField(field, nextVal));
@@ -100,7 +100,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                     }
                 }
 
-                using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
+                using (DirectoryReader reader = indexWriter.GetReader())
                 {
                     IndexSearcher searcher = NewSearcher(reader);
                     LongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<long, LongDocValuesStats>((() => new LongDocValuesStats(field))));
@@ -126,7 +126,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
 
     public virtual void TestDocsWithDoubleValues()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
             {
@@ -136,7 +136,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 double nextVal = 1.0;
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (Random().NextBoolean())
                     {
                         doc.Add(new DoubleDocValuesField(field, nextVal));
@@ -161,7 +161,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                     }
                 }
 
-                using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
+                using (DirectoryReader reader = indexWriter.GetReader())
                 {
                     IndexSearcher searcher = NewSearcher(reader);
                     DoubleDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<double, DoubleDocValuesStats>((() => new DoubleDocValuesStats(field))));
@@ -191,16 +191,16 @@ public class TestDocValuesStatsCollector : LuceneTestCase
         {
             foreach (double[] values in new double[][] { new double[] { -5, -3, -4 }, new double[] { 0.0 }, new double[] { double.NegativeInfinity }, new double[] { double.PositiveInfinity } })
             {
-                using (Lucene.Store.Directory dir = NewDirectory())
+                using (Directory dir = NewDirectory())
                 using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir))
                 {
                     foreach (double value in values)
                     {
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         doc.Add(sorted ? new SortedNumericDocValuesField("double", BitConverter.DoubleToInt64Bits(value)) : new DoubleDocValuesField("double", value));
                         writer.AddDocument(doc);
                     }
-                    using (Lucene.Index.DirectoryReader reader = writer.GetReader())
+                    using (DirectoryReader reader = writer.GetReader())
                     {
                         DocValuesStatsCollectorManager<double, DocValuesStats<double>> manager = new DocValuesStatsCollectorManager<double, DocValuesStats<double>>(() => sorted ? (DocValuesStats<double>)new SortedDoubleDocValuesStats("double") : new DoubleDocValuesStats("double"));
                         DocValuesStats<double> stats = NewSearcher(reader).Search(MatchAllDocsQuery.INSTANCE, manager);
@@ -216,7 +216,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
 
     public virtual void TestDocsWithMultipleLongValues()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
             {
@@ -226,7 +226,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 long nextVal = 1;
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (Random().NextBoolean())
                     {
                         int numValues = TestUtil.NextInt(Random(), 1, 5);
@@ -257,7 +257,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                     }
                 }
 
-                using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
+                using (DirectoryReader reader = indexWriter.GetReader())
                 {
                     IndexSearcher searcher = NewSearcher(reader);
                     SortedLongDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<long, SortedLongDocValuesStats>((() => new SortedLongDocValuesStats(field))));
@@ -283,7 +283,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
 
     public virtual void TestDocsWithMultipleDoubleValues()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
             {
@@ -293,7 +293,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 double nextVal = 1;
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (Random().NextBoolean())
                     {
                         int numValues = TestUtil.NextInt(Random(), 1, 5);
@@ -324,7 +324,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                     }
                 }
 
-                using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
+                using (DirectoryReader reader = indexWriter.GetReader())
                 {
                     IndexSearcher searcher = NewSearcher(reader);
                     SortedDoubleDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<double, SortedDoubleDocValuesStats>((() => new SortedDoubleDocValuesStats(field))));
@@ -350,7 +350,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
 
     public virtual void TestDocsWithSortedValues()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
         {
             string field = "sorted";
@@ -358,7 +358,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
             BytesRef[] docValues = new BytesRef[numDocs];
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 if (Random().NextBoolean())
                 {
                     // not all documents have a value
@@ -384,7 +384,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
+            using (DirectoryReader reader = indexWriter.GetReader())
             {
                 IndexSearcher searcher = NewSearcher(reader);
                 SortedDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<BytesRef, SortedDocValuesStats>((() => new SortedDocValuesStats(field))));
@@ -403,7 +403,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
 
     public virtual void TestDocsWithSortedSetValues()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
         {
             string field = "sorted";
@@ -411,7 +411,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
             BytesRef[][] docValues = new BytesRef[numDocs][];
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 if (Random().NextBoolean())
                 {
                     // not all documents have a value
@@ -443,7 +443,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
+            using (DirectoryReader reader = indexWriter.GetReader())
             {
                 IndexSearcher searcher = NewSearcher(reader);
                 SortedSetDocValuesStats stats = searcher.Search(MatchAllDocsQuery.INSTANCE, new DocValuesStatsCollectorManager<BytesRef, SortedSetDocValuesStats>((() => new SortedSetDocValuesStats(field))));

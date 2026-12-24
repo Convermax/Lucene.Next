@@ -79,7 +79,7 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
             CharsRefBuilder spare = new CharsRefBuilder();
             if (terms != null)
             {
-                Lucene.Index.TermsEnum te = terms.GetEnumerator();
+                TermsEnum te = terms.GetEnumerator();
                 BytesRef text;
                 while ((text = te.Next()) != null)
                 {

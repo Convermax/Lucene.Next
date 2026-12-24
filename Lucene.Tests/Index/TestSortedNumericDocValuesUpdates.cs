@@ -15,9 +15,9 @@ namespace Lucene.Index;
 /// </summary>
 public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 {
-    private Lucene.Documents.Document Doc(int id, params long[] values)
+    private Document Doc(int id, params long[] values)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "doc-" + id, Field.Store.NO));
         foreach (long v in values)
         {
@@ -27,9 +27,9 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         return doc;
     }
 
-    private Lucene.Index.IndexWriterConfig Conf()
+    private IndexWriterConfig Conf()
     {
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // exercise both the classic dense rewrite and the sparse-delta overlay
         conf.SetMaxDocValuesOverlays(Random().NextBoolean() ? 0 : 1 + Random().NextInt(4));
         return conf;
@@ -37,8 +37,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestSimpleReplace()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, Conf());
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, Conf());
         writer.AddDocument(Doc(0, 3));
         writer.AddDocument(Doc(1, 5));
         writer.Commit();
@@ -56,8 +56,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateViaFieldsApi()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, Conf());
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, Conf());
         writer.AddDocument(Doc(0, 1));
         writer.Commit();
 
@@ -72,8 +72,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestMultipleFieldsSameNameLastWins()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, Conf());
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, Conf());
         writer.AddDocument(Doc(0, 1));
         writer.Commit();
         // two same-named single-valued sorted-numeric fields in one update behave like numeric updates:
@@ -89,8 +89,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateOverMultiValuedBase()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, Conf());
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, Conf());
         writer.AddDocument(Doc(0, 1, 2, 3)); // genuinely multi-valued base
         writer.AddDocument(Doc(1, 7, 8));
         writer.Commit();
@@ -110,10 +110,10 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateKeepsOtherDocsMultiValuedAcrossMerge()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = Conf();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = Conf();
         conf.SetMaxBufferedDocs(2);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter writer = new IndexWriter(dir, conf);
         for (int i = 0; i < 6; i++)
         {
             writer.AddDocument(Doc(i, i * 10L, i * 10L + 1, i * 10L + 2)); // 3 values each
@@ -155,8 +155,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         // multi-valued base the rewrite merges the base column with the single-valued update per doc
         // (the update winning): the matched doc collapses to the single update value while every other
         // doc keeps its whole (sorted) value set read from the base column.
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(0)))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(0)))
         {
             w.AddDocument(Doc(0, 5, 1, 3)); // multi-valued, unsorted input
             w.AddDocument(Doc(1, 9, 8));
@@ -188,8 +188,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         // updated
         // must keep their full value sets.
         int numDocs = 10;
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
             for (int i = 0; i < numDocs; i++)
             {
@@ -239,8 +239,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateThenDelete()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, Conf());
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, Conf());
         writer.AddDocument(Doc(0, 1));
         writer.AddDocument(Doc(1, 3));
         writer.Commit();
@@ -259,8 +259,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestNRTReopenSeesUpdates()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, Conf());
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, Conf());
         writer.AddDocument(Doc(0, 1));
         using (DirectoryReader r1 = DirectoryReader.Open(writer))
         {
@@ -278,10 +278,10 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestStackedUpdatesNewestWins()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = Conf();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = Conf();
         conf.SetMaxDocValuesOverlays(4); // force the overlay path with several stacked deltas
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter writer = new IndexWriter(dir, conf);
         writer.AddDocument(Doc(0, 1));
         writer.AddDocument(Doc(1, 2));
         writer.Commit();
@@ -302,10 +302,10 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestAcrossSegmentsAndMerge()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = Conf();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = Conf();
         conf.SetMaxBufferedDocs(2);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter writer = new IndexWriter(dir, conf);
         for (int i = 0; i < 10; i++)
         {
             writer.AddDocument(Doc(i, i));
@@ -335,8 +335,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestRejectWrongType()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, Conf());
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, Conf());
         writer.AddDocument(Doc(0, 1));
         writer.Commit();
         // "val" is SORTED_NUMERIC; trying to update it as NUMERIC must fail
@@ -346,10 +346,10 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestRejectIndexSortField()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = Conf();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = Conf();
         conf.SetIndexSort(new Sort(new SortedNumericSortField("val", SortField.Type.LONG)));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter writer = new IndexWriter(dir, conf);
         writer.AddDocument(Doc(0, 1));
         writer.Commit();
         ExpectThrows<ArgumentException>(typeof(ArgumentException), () => writer.UpdateSortedNumericDocValue(new Term("id", "doc-0"), "val", 5L));
@@ -362,8 +362,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         // single-valued sorted-numeric column, which reuses the numeric overlay/fold machinery: once
         // the
         // stacked deltas cover the whole corpus the field folds back to a single dense column.
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(2)))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(2)))
         {
             int numDocs = 40;
             for (int i = 0; i < numDocs; i++)
@@ -404,8 +404,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         // sparse overlay over that dense base rather than clearing it. The singleton wrap/unwrap of the
         // sorted-numeric fold must preserve this.
         int numDocs = 10;
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
             for (int i = 0; i < numDocs; i++)
             {
@@ -455,8 +455,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, Conf());
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, Conf());
         int numDocs = AtLeast(50);
         Dictionary<string, long[]> expected = new Dictionary<string, long[]>();
         for (int i = 0; i < numDocs; i++)
@@ -503,12 +503,12 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestRandomMultiValued()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // Low overlay budget (0..2) so stacked deltas frequently fold to a dense rewrite over the
         // multi-valued base, exercising the base+update dense merge against the model.
         conf.SetMaxDocValuesOverlays(Random().NextInt(3));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = AtLeast(50);
         Dictionary<string, long[]> expected = new Dictionary<string, long[]>();
         for (int i = 0; i < numDocs; i++)
@@ -564,8 +564,8 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestMixedSingleAndMultiValuedSegments()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, Conf());
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, Conf());
 
         // Alternate segments: even segments hold only single-valued "val" docs (a singleton column on
         // disk), odd segments hold multi-valued "val" docs (a true sorted-numeric column). Every doc
@@ -581,7 +581,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
             bool multiValued = (s % 2 == 1);
             for (int d = 0; d < docsPerSegment; d++, id++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new StringField("id", "doc-" + id, Field.Store.NO));
                 long sv = id * 7L;
                 doc.Add(new SortedNumericDocValuesField("sv", sv));
@@ -643,11 +643,11 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateAllToSingleValueBecomesSingletonAfterMerge()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Overlays on, so the single-valued updates are written as sparse deltas over the multi-valued
         // base rather than as a dense rewrite.
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1 + Random().NextInt(4));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1 + Random().NextInt(4));
+        IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = 20;
         for (int i = 0; i < numDocs; i++)
         {
@@ -699,11 +699,11 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestAdvanceExactSameDocOverMultiValuedBase()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMaxDocValuesOverlays(1 + Random().NextInt(4)); // write the update as a delta overlay
         conf.SetMergePolicy(NoMergePolicy.INSTANCE); // a merge would fold the overlay away
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter writer = new IndexWriter(dir, conf);
         Dictionary<string, long[]> expected = new Dictionary<string, long[]>();
         for (int i = 0; i < 10; i++)
         {
@@ -736,10 +736,10 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestSortOnMultiValuedFieldAfterUpdate()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMaxDocValuesOverlays(1 + Random().NextInt(4)); // write the updates as delta overlays
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = AtLeast(20);
         Dictionary<string, long[]> expected = new Dictionary<string, long[]>();
         for (int i = 0; i < numDocs; i++)
@@ -798,10 +798,10 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestRandomAdvanceExactSameDocMultiValued()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMaxDocValuesOverlays(1 + Random().NextInt(4)); // write the updates as delta overlays
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = AtLeast(50);
         Dictionary<string, long[]> expected = new Dictionary<string, long[]>();
         for (int i = 0; i < numDocs; i++)
@@ -910,7 +910,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
         }
 
         TermsEnum te = idTerms.GetEnumerator();
-        Lucene.Util.BytesRef term;
+        BytesRef term;
         while ((term = te.Next()) != null)
         {
             PostingsEnum pe = te.Postings(null, PostingsEnum.NONE);

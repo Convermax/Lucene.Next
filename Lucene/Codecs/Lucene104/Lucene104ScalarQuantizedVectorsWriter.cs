@@ -24,7 +24,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     private static readonly long SHALLOW_RAM_BYTES_USED = ShallowSizeOfInstance(typeof(Lucene104ScalarQuantizedVectorsWriter));
     private readonly SegmentWriteState segmentWriteState;
     private readonly IList<FieldWriter> fields = new List<FieldWriter>();
-    private readonly Lucene.Store.IndexOutput meta, vectorData;
+    private readonly IndexOutput meta, vectorData;
     private readonly ScalarEncoding encoding;
     private readonly FlatVectorsWriter rawVectorDelegate;
     private readonly Lucene104ScalarQuantizedVectorScorer vectorScorer;
@@ -290,7 +290,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         bool indexIsSorted = mergeState.needsIndexSort;
         int blockSize = Math.Clamp(vectorCount, 1, QUANTIZE_BLOCK_SIZE);
         MergedRecordWriter records = new MergedRecordWriter(executor, numTasks, sources, indexIsSorted, quantizer, encoding, centroid, blockSize);
-        Lucene.Store.IndexOutput queryOut = null;
+        IndexOutput queryOut = null;
         if (withQueries)
         {
             queryOut = segmentWriteState.directory.CreateTempOutput(segmentWriteState.segmentInfo.name, "queries", QueryDataContext());
@@ -298,7 +298,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
         try
         {
-            using (Lucene.Store.IndexOutput queryData = queryOut)
+            using (IndexOutput queryData = queryOut)
             {
                 records.Write(vectorData, queryData, docsWithField);
                 if (queryData != null)
@@ -330,14 +330,14 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
     /// </summary>
     private sealed class PreparedQueryData : MergeScorerData
     {
-        private readonly Lucene.Store.Directory directory;
+        private readonly Directory directory;
         private readonly IOContext context;
         private readonly FieldInfo fieldInfo;
         private readonly Lucene104ScalarQuantizedVectorScorer vectorScorer;
         private readonly string fileName;
         private bool spent;
 
-        internal PreparedQueryData(Lucene.Store.Directory directory, IOContext context, FieldInfo fieldInfo, Lucene104ScalarQuantizedVectorScorer vectorScorer, string fileName)
+        internal PreparedQueryData(Directory directory, IOContext context, FieldInfo fieldInfo, Lucene104ScalarQuantizedVectorScorer vectorScorer, string fileName)
         {
             this.directory = directory;
             this.context = context;
@@ -559,7 +559,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
         /// Writes the index-side records to {@code vectorData} and, if {@code queryData} is not null,
         /// the query-side records to it, and adds the merged documents to {@code docsWithField}.
         /// </summary>
-        internal void Write(Lucene.Store.IndexOutput vectorData, Lucene.Store.IndexOutput queryData, DocsWithFieldSet docsWithField)
+        internal void Write(IndexOutput vectorData, IndexOutput queryData, DocsWithFieldSet docsWithField)
         {
             int indexLength = indexPackedLength + CORRECTIONS_LENGTH;
             int queryLength = 0;
@@ -651,7 +651,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             block.count = count;
         }
 
-        private void WriteBlock(Block block, Lucene.Store.IndexOutput vectorData, Lucene.Store.IndexOutput queryData, DocsWithFieldSet docsWithField)
+        private void WriteBlock(Block block, IndexOutput vectorData, IndexOutput queryData, DocsWithFieldSet docsWithField)
         {
             vectorData.WriteBytes(block.indexRecords, block.count * block.indexLength);
             if (queryData != null)

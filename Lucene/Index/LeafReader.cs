@@ -37,7 +37,7 @@ public abstract class LeafReader : IndexReader
     public override int DocFreq(Term term)
     {
         Terms terms = Index.Terms.GetTerms(this, term.Field());
-        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(term.Bytes()))
         {
             return termsEnum.DocFreq();
@@ -56,7 +56,7 @@ public abstract class LeafReader : IndexReader
     public override long TotalTermFreq(Term term)
     {
         Terms terms = Index.Terms.GetTerms(this, term.Field());
-        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(term.Bytes()))
         {
             return termsEnum.TotalTermFreq();
@@ -118,7 +118,7 @@ public abstract class LeafReader : IndexReader
         if (Asserts.Enabled && !(term.Bytes() != null))
             throw new InvalidOperationException("term.Bytes()!=null");
         Terms terms = Index.Terms.GetTerms(this, term.Field());
-        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(term.Bytes()))
         {
             return termsEnum.Postings(null, flags);

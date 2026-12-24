@@ -1,3 +1,5 @@
+using System.Text;
+
 namespace Lucene.Util;
 
 public class CharsRefBuilder : IAppendable
@@ -192,7 +194,7 @@ public class CharsRefBuilder : IAppendable
         return this.Append(CharBuffer.Wrap(value), startIndex, end);
     }
 
-    public IAppendable Append(System.Text.StringBuilder? value)
+    public IAppendable Append(StringBuilder? value)
     {
         if (value == null)
             return Append(NULL_STRING);
@@ -203,7 +205,7 @@ public class CharsRefBuilder : IAppendable
         return this;
     }
 
-    public IAppendable Append(System.Text.StringBuilder? value, int start, int end)
+    public IAppendable Append(StringBuilder? value, int start, int end)
     {
         if (value == null)
             return Append(NULL_STRING);

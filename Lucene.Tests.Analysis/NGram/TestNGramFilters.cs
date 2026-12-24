@@ -12,7 +12,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestNGramTokenizer()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("test");
+        TextReader reader = new StringReader("test");
         TokenStream stream = TokenizerFactory("NGram").Create();
         ((Tokenizer)(stream)).SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "t", "te", "e", "es", "s", "st", "t" });
@@ -23,7 +23,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestNGramTokenizer2()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("test");
+        TextReader reader = new StringReader("test");
         TokenStream stream = TokenizerFactory("NGram", "minGramSize", "2", "maxGramSize", "3").Create();
         ((Tokenizer)(stream)).SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "te", "tes", "es", "est", "st" });
@@ -34,7 +34,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestNGramFilter()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("test");
+        TextReader reader = new StringReader("test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("NGram", "minGramSize", "1", "maxGramSize", "2").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "t", "te", "e", "es", "s", "st", "t" });
@@ -45,7 +45,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestNGramFilter2()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("test");
+        TextReader reader = new StringReader("test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("NGram", "minGramSize", "2", "maxGramSize", "3").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "te", "tes", "es", "est", "st" });
@@ -56,7 +56,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestNGramFilter3()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("test");
+        TextReader reader = new StringReader("test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("NGram", "minGramSize", "2", "maxGramSize", "3", "preserveOriginal", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "te", "tes", "es", "est", "st", "test" });
@@ -67,7 +67,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestNGramFilterPayload()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("test|0.1");
+        TextReader reader = new StringReader("test|0.1");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("DelimitedPayload", "encoder", "float").Create(stream);
         stream = TokenFilterFactory("NGram", "minGramSize", "1", "maxGramSize", "2").Create(stream);
@@ -91,7 +91,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestEdgeNGramTokenizer()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("test");
+        TextReader reader = new StringReader("test");
         TokenStream stream = TokenizerFactory("EdgeNGram").Create();
         ((Tokenizer)(stream)).SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "t" });
@@ -102,7 +102,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestEdgeNGramTokenizer2()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("test");
+        TextReader reader = new StringReader("test");
         TokenStream stream = TokenizerFactory("EdgeNGram", "minGramSize", "1", "maxGramSize", "2").Create();
         ((Tokenizer)(stream)).SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "t", "te" });
@@ -113,7 +113,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestEdgeNGramFilter()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("test");
+        TextReader reader = new StringReader("test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("EdgeNGram", "minGramSize", "1", "maxGramSize", "1").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "t" });
@@ -124,7 +124,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestEdgeNGramFilter2()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("test");
+        TextReader reader = new StringReader("test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("EdgeNGram", "minGramSize", "1", "maxGramSize", "2").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "t", "te" });
@@ -135,7 +135,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestEdgeNGramFilter3()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("test");
+        TextReader reader = new StringReader("test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("EdgeNGram", "minGramSize", "1", "maxGramSize", "2", "preserveOriginal", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "t", "te", "test" });
@@ -146,7 +146,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestEdgeNGramFilterPayload()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("test|0.1");
+        TextReader reader = new StringReader("test|0.1");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("DelimitedPayload", "encoder", "float").Create(stream);
         stream = TokenFilterFactory("EdgeNGram", "minGramSize", "1", "maxGramSize", "2").Create(stream);

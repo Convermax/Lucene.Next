@@ -217,7 +217,7 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
         return true;
     }
 
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }

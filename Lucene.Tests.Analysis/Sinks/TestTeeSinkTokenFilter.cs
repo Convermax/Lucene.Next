@@ -60,10 +60,10 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
     // with BaseTokenStreamTestCase now...
     public virtual void TestEndOffsetPositionWithTeeSinkTokenFilter()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(analyzer));
+        Document doc = new Document();
         TokenStream tokenStream = analyzer.TokenStream("field", "abcd   ");
         TeeSinkTokenFilter tee = new TeeSinkTokenFilter(tokenStream);
         TokenStream sink = tee.NewSinkTokenStream();
@@ -71,8 +71,8 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorOffsets(true);
         ft.SetStoreTermVectorPositions(true);
-        Lucene.Documents.Field f1 = new Lucene.Documents.Field("field", tee, ft);
-        Lucene.Documents.Field f2 = new Lucene.Documents.Field("field", sink, ft);
+        Field f1 = new Field("field", tee, ft);
+        Field f2 = new Field("field", sink, ft);
         doc.Add(f1);
         doc.Add(f2);
         w.AddDocument(doc);
@@ -80,7 +80,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         IndexReader r = DirectoryReader.Open(dir);
         Terms vector = r.TermVectors()[0].Terms("field");
         AssertEquals(1, vector.Size());
-        Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
+        TermsEnum termsEnum = vector.GetEnumerator();
         termsEnum.Next();
         AssertEquals(2, termsEnum.TotalTermFreq());
         PostingsEnum positions = termsEnum.Postings(null, PostingsEnum.ALL);
@@ -114,7 +114,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         TokenStream source1 = new CachingTokenFilter(tee1);
         tee1.AddAttribute<CheckClearAttributesAttribute>(typeof(CheckClearAttributesAttribute));
         MockTokenizer tokenizer = new MockTokenizer(tee1.GetAttributeFactory(), MockTokenizer.WHITESPACE, false);
-        tokenizer.SetReader(new System.IO.StringReader(buffer2.ToString()));
+        tokenizer.SetReader(new StringReader(buffer2.ToString()));
         TeeSinkTokenFilter tee2 = new TeeSinkTokenFilter(tokenizer);
         TokenStream source2 = tee2;
         AssertTokenStreamContents(source1, tokens1);
@@ -129,7 +129,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
     private StandardTokenizer StandardTokenizer(StringBuilder builder)
     {
         StandardTokenizer tokenizer = new StandardTokenizer();
-        tokenizer.SetReader(new System.IO.StringReader(builder.ToString()));
+        tokenizer.SetReader(new StringReader(builder.ToString()));
         return tokenizer;
     }
 

@@ -12,14 +12,14 @@ public class TestRegexpQuery : LuceneTestCase
 {
     private IndexSearcher searcher;
     private IndexReader reader;
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     private static readonly string FN = "field";
     public TestRegexpQuery()
     {
         base.SetUp();
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField(FN, "the quick brown fox jumps over the lazy ??? dog 493432 49344 [foo] 12.3 \\ ς", Field.Store.NO));
         writer.AddDocument(doc);
         reader = writer.GetReader();
@@ -69,16 +69,16 @@ public class TestRegexpQuery : LuceneTestCase
     // Match-all-suffix optimization does not support RegexpQuery yet; only check the correctness.
     public virtual void TestSubBlock()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate subBlock.
         PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
         string[] categories = new string[] { "regular", "request", "rest", "teacher", "team" };
 
         foreach (string category in categories)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -103,16 +103,16 @@ public class TestRegexpQuery : LuceneTestCase
     // Match-all-suffix optimization does not support RegexpQuery yet; only check the correctness.
     public virtual void TestDeepSubBlock()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate deep subBlock.
         PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
         string[] categories = new string[] { "regular", "request1", "request2", "request3", "request4", "rest", "teacher", "team" };
 
         foreach (string category in categories)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -197,8 +197,8 @@ public class TestRegexpQuery : LuceneTestCase
     private sealed class AnonymousAutomatonProvider/* : AutomatonProvider*/
     {
         // automaton that matches quick or brown
-        private Lucene.Util.Automaton.Automaton quickBrownAutomaton = Operations.Union(Arrays.AsList(Automata.MakeString("quick"), Automata.MakeString("brown"), Automata.MakeString("bob")));
-        public Lucene.Util.Automaton.Automaton GetAutomaton(string name)
+        private Automaton quickBrownAutomaton = Operations.Union(Arrays.AsList(Automata.MakeString("quick"), Automata.MakeString("brown"), Automata.MakeString("bob")));
+        public Automaton GetAutomaton(string name)
         {
             if (name.Equals("quickBrown"))
                 return quickBrownAutomaton;

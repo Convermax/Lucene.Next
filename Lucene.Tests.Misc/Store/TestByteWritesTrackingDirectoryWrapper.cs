@@ -17,7 +17,7 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         ByteWritesTrackingDirectoryWrapper dir = new ByteWritesTrackingDirectoryWrapper(new ByteBuffersDirectory());
         int expectedFlushBytes = Random().NextInt(100);
         int expectedMergeBytes = Random().NextInt(100);
-        Lucene.Store.IndexOutput output = dir.CreateOutput("write", IOContext.Flush(new FlushInfo(10, expectedFlushBytes)));
+        IndexOutput output = dir.CreateOutput("write", IOContext.Flush(new FlushInfo(10, expectedFlushBytes)));
         byte[] flushBytesArr = new byte[expectedFlushBytes];
         for (int i = 0; i < expectedFlushBytes; i++)
         {
@@ -49,7 +49,7 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         ByteWritesTrackingDirectoryWrapper dir = new ByteWritesTrackingDirectoryWrapper(new ByteBuffersDirectory(), true);
         int expectedFlushBytes = Random().NextInt(100);
         int expectedMergeBytes = Random().NextInt(100);
-        Lucene.Store.IndexOutput output = dir.CreateTempOutput("temp", "write", IOContext.Flush(new FlushInfo(10, expectedFlushBytes)));
+        IndexOutput output = dir.CreateTempOutput("temp", "write", IOContext.Flush(new FlushInfo(10, expectedFlushBytes)));
         byte[] flushBytesArr = new byte[expectedFlushBytes];
         for (int i = 0; i < expectedFlushBytes; i++)
         {
@@ -80,9 +80,9 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
     {
         ByteWritesTrackingDirectoryWrapper dir = new ByteWritesTrackingDirectoryWrapper(new ByteBuffersDirectory());
         int expectedMergeBytes = 1 + Random().NextInt(100);
-        using (Lucene.Store.Directory srcDir = new ByteBuffersDirectory())
+        using (Directory srcDir = new ByteBuffersDirectory())
         {
-            using (Lucene.Store.IndexOutput @out = srcDir.CreateOutput("src", IOContext.DEFAULT))
+            using (IndexOutput @out = srcDir.CreateOutput("src", IOContext.DEFAULT))
             {
                 @out.WriteBytes(new byte[expectedMergeBytes], expectedMergeBytes);
             }
@@ -92,7 +92,7 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         }
     }
 
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
+    protected override Directory GetDirectory(FileSystemInfo path)
     {
         return new ByteWritesTrackingDirectoryWrapper(new ByteBuffersDirectory());
     }

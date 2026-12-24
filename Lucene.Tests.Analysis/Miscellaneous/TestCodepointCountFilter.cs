@@ -46,7 +46,7 @@ public class TestCodepointCountFilter : BaseTokenStreamTestCase
 
             bool expected = count >= min && count <= max;
             TokenStream stream = new KeywordTokenizer();
-            ((Tokenizer)(stream)).SetReader(new System.IO.StringReader(text));
+            ((Tokenizer)(stream)).SetReader(new StringReader(text));
             stream = new CodepointCountFilter(stream, min, max);
             stream.Reset();
             AssertEquals(expected, stream.IncrementToken());

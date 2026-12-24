@@ -34,7 +34,7 @@ public sealed class SegmentReader : CodecReader
     /// </summary>
     /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    internal SegmentReader(SegmentCommitInfo si, int createdVersionMajor, Lucene.Store.IOContext context)
+    internal SegmentReader(SegmentCommitInfo si, int createdVersionMajor, IOContext context)
     {
         this.si = si.Clone();
         this.originalSi = si;
@@ -151,7 +151,7 @@ public sealed class SegmentReader : CodecReader
         }
         else
         {
-            Lucene.Store.Directory dir;
+            Directory dir;
             if (core.cfsReader != null)
             {
                 dir = core.cfsReader;
@@ -309,7 +309,7 @@ public sealed class SegmentReader : CodecReader
     /// <summary>
     /// Returns the directory this index resides in.
     /// </summary>
-    public Lucene.Store.Directory Directory()
+    public Directory Directory()
     {
         // Don't ensureOpen here -- in certain cases, when a
         // cloned/reopened reader needs to commit, it may call
@@ -317,7 +317,7 @@ public sealed class SegmentReader : CodecReader
         return si.info.dir;
     }
 
-    private readonly CopyOnWriteArraySet<Lucene.Index.IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<Lucene.Index.IndexReader.ClosedListener>();
+    private readonly CopyOnWriteArraySet<IndexReader.ClosedListener> readerClosedListeners = new CopyOnWriteArraySet<IndexReader.ClosedListener>();
     protected override void NotifyReaderClosedListeners()
     {
         lock (readerClosedListeners)
@@ -330,12 +330,12 @@ public sealed class SegmentReader : CodecReader
     private sealed class AnonymousCacheHelper : IndexReader.CacheHelper
     {
         private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();
-        public Lucene.Index.IndexReader.CacheKey GetKey()
+        public IndexReader.CacheKey GetKey()
         {
             return cacheKey;
         }
 
-        public void AddClosedListener(Lucene.Index.IndexReader.ClosedListener listener)
+        public void AddClosedListener(IndexReader.ClosedListener listener)
         {
             this.pclass.EnsureOpen();
             this.pclass.readerClosedListeners.Add(listener);
@@ -360,12 +360,12 @@ public sealed class SegmentReader : CodecReader
     private IndexReader.CacheHelper coreCacheHelper;
     private sealed class AnonymousCacheHelper1 : IndexReader.CacheHelper
     {
-        public Lucene.Index.IndexReader.CacheKey GetKey()
+        public IndexReader.CacheKey GetKey()
         {
             return this.pclass.core.GetCacheHelper().GetKey();
         }
 
-        public void AddClosedListener(Lucene.Index.IndexReader.ClosedListener listener)
+        public void AddClosedListener(IndexReader.ClosedListener listener)
         {
             this.pclass.EnsureOpen();
             this.pclass.core.GetCacheHelper().AddClosedListener(listener);

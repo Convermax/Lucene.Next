@@ -25,21 +25,21 @@ public class TestTermQuery : LuceneTestCase
 
     public virtual void TestCreateWeightDoesNotSeekIfScoresAreNotNeeded()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         // segment that contains the term
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the term
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the field
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Index.DirectoryReader reader = w.GetReader();
+        w.AddDocument(new Document());
+        DirectoryReader reader = w.GetReader();
         FilterDirectoryReader noSeekReader = new NoSeekDirectoryReader(reader);
         IndexSearcher noSeekSearcher = new IndexSearcher(noSeekReader);
         Query query = new TermQuery(new Term("foo", "bar"));
@@ -60,13 +60,13 @@ public class TestTermQuery : LuceneTestCase
     // LUCENE-9620 Add Weight#count(LeafReaderContext)
     public virtual void TestQueryMatchesCount()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int randomNumDocs = TestUtil.NextInt(Random(), 10, 100);
         int numMatchingDocs = 0;
         for (int i = 0; i < randomNumDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             if (Random().NextBoolean())
             {
                 doc.Add(new StringField("foo", "bar", Field.Store.NO));
@@ -77,7 +77,7 @@ public class TestTermQuery : LuceneTestCase
         }
 
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader reader = w.GetReader();
+        DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         Query testQuery = new TermQuery(new Term("foo", "bar"));
         AssertEquals(searcher.Count(testQuery), numMatchingDocs);
@@ -90,21 +90,21 @@ public class TestTermQuery : LuceneTestCase
     {
         // no term states:
         AssertNull(new TermQuery(new Term("foo", "bar")).GetTermStates());
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         // segment that contains the term
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the term
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the field
-        w.AddDocument(new Lucene.Documents.Document());
-        Lucene.Index.DirectoryReader reader = w.GetReader();
+        w.AddDocument(new Document());
+        DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         TermQuery queryWithContext = new TermQuery(new Term("foo", "bar"), TermStates.Build(searcher, new Term("foo", "bar"), true));
         AssertNotNull(queryWithContext.GetTermStates());
@@ -113,14 +113,14 @@ public class TestTermQuery : LuceneTestCase
 
     public virtual void TestWithWithDifferentScoreModes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         // segment that contains the term
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();
-        Lucene.Index.DirectoryReader reader = w.GetReader();
+        DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         Similarity existingSimilarity = searcher.GetSimilarity();
         foreach (ScoreMode scoreMode in Enum.GetValues<ScoreMode>())
@@ -153,7 +153,7 @@ public class TestTermQuery : LuceneTestCase
             return existingSimilarity.ComputeNorm(state);
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             scorerCalled.Set(true);
             return existingSimilarity.Scorer(boost, fieldStats, termStats);
@@ -168,9 +168,9 @@ public class TestTermQuery : LuceneTestCase
             return base.CreateWeight(searcher, scoreMode, boost);
         }
 
-        private readonly Lucene.Index.Term t;
+        private readonly Term t;
         private readonly AtomicInt32 scoreModeInWeight;
-        public AnonymousTermQuery(Lucene.Index.Term t, AtomicInt32 scoreModeInWeight) : base(t)
+        public AnonymousTermQuery(Term t, AtomicInt32 scoreModeInWeight) : base(t)
         {
             this.scoreModeInWeight = scoreModeInWeight;
         }
@@ -178,11 +178,11 @@ public class TestTermQuery : LuceneTestCase
 
     private class NoSeekDirectoryReader : FilterDirectoryReader
     {
-        public NoSeekDirectoryReader(Lucene.Index.DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+        public NoSeekDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
         {
         }
 
-        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
         {
             public override LeafReader Wrap(LeafReader reader)
             {
@@ -190,7 +190,7 @@ public class TestTermQuery : LuceneTestCase
             }
         }
 
-        protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
+        protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
         {
             return new NoSeekDirectoryReader(@in);
         }
@@ -213,13 +213,13 @@ public class TestTermQuery : LuceneTestCase
             return terms == null ? null : new AnonymousLuceneIndexFilterLeafReaderFilterTerms(terms);
         }
 
-        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : Lucene.Index.FilterLeafReader.FilterTermsEnum
+        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : FilterLeafReader.FilterTermsEnum
         {
             public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(TermsEnum @in) : base(@in)
             {
             }
 
-            public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+            public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
             {
                 throw new InvalidOperationException("no seek");
             }
@@ -245,13 +245,13 @@ public class TestTermQuery : LuceneTestCase
             }
         }
 
-        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : Lucene.Index.FilterLeafReader.FilterTerms
+        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : FilterLeafReader.FilterTerms
         {
             public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms @in) : base(@in)
             {
             }
 
-            public override Lucene.Index.TermsEnum GetEnumerator()
+            public override TermsEnum GetEnumerator()
             {
                 return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(base.GetEnumerator());
             }

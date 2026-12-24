@@ -56,11 +56,11 @@ public class TestWANDScorer : LuceneTestCase
 
     public virtual void TestBasics()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             foreach (string value in values)
             {
                 doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -149,13 +149,13 @@ public class TestWANDScorer : LuceneTestCase
 
     public virtual void TestBasicsWithDisjunctionAndMinShouldMatch()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
                 foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -204,13 +204,13 @@ public class TestWANDScorer : LuceneTestCase
 
     public virtual void TestBasicsWithDisjunctionAndMinShouldMatchAndTailSizeCondition()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
                 foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B", "B" }, new string[] { "B", "C" }))
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -239,13 +239,13 @@ public class TestWANDScorer : LuceneTestCase
 
     public virtual void TestBasicsWithDisjunctionAndMinShouldMatchAndNonScoringMode()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
                 foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -272,13 +272,13 @@ public class TestWANDScorer : LuceneTestCase
 
     public virtual void TestBasicsWithFilteredDisjunctionAndMinShouldMatch()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
                 foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B" }, new string[] { "C", "D" }))
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -316,13 +316,13 @@ public class TestWANDScorer : LuceneTestCase
 
     public virtual void TestBasicsWithFilteredDisjunctionAndMinShouldMatchAndNonScoringMode()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
                 foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B" }, new string[] { "C", "D" }))
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -348,13 +348,13 @@ public class TestWANDScorer : LuceneTestCase
 
     public virtual void TestBasicsWithFilteredDisjunctionAndMustNotAndMinShouldMatch()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
                 foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B", "D" }, new string[] { "C", "D" }))
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -390,13 +390,13 @@ public class TestWANDScorer : LuceneTestCase
 
     public virtual void TestBasicsWithFilteredDisjunctionAndMustNotAndMinShouldMatchAndNonScoringMode()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
                 foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B", "D" }, new string[] { "C", "D" }))
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -422,12 +422,12 @@ public class TestWANDScorer : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             int numValues = Random().NextInt(1 << Random().NextInt(5));
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)
@@ -470,12 +470,12 @@ public class TestWANDScorer : LuceneTestCase
     /// </summary>
     public virtual void TestRandomWithZeroScores()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             int numValues = Random().NextInt(1 << Random().NextInt(5));
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)
@@ -537,12 +537,12 @@ public class TestWANDScorer : LuceneTestCase
 
     private void DoTestRandomSpecialMaxScore(float maxScore)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             int numValues = Random().NextInt(1 << Random().NextInt(5));
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)
@@ -591,12 +591,12 @@ public class TestWANDScorer : LuceneTestCase
     /// </summary>
     public virtual void TestRandomNestedWAND()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             int numValues = Random().NextInt(1 << Random().NextInt(5));
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)
@@ -763,9 +763,9 @@ public class TestWANDScorer : LuceneTestCase
                 return new AnonymousScorerSupplier(pclass, supplier);
             }
 
-            private readonly Lucene.Search.Weight weight;
+            private readonly Weight weight;
             private readonly MaxScoreWrapperQuery pclass;
-            public AnonymousFilterWeight(MaxScoreWrapperQuery pclass, Lucene.Search.Weight weight) : base(weight)
+            public AnonymousFilterWeight(MaxScoreWrapperQuery pclass, Weight weight) : base(weight)
             {
                 this.pclass = pclass;
                 this.weight = weight;
@@ -807,7 +807,7 @@ public class TestWANDScorer : LuceneTestCase
                     {
                         return w.ScorerSupplier(context);
                     }
-                    catch (System.IO.IOException e)
+                    catch (IOException e)
                     {
                         throw new InvalidOperationException(nameof(IOException), e);
                     }
@@ -817,7 +817,7 @@ public class TestWANDScorer : LuceneTestCase
                     {
                         return ss[long.MaxValue];
                     }
-                    catch (System.IO.IOException e)
+                    catch (IOException e)
                     {
                         throw new InvalidOperationException(nameof(IOException), e);
                     }
@@ -842,12 +842,12 @@ public class TestWANDScorer : LuceneTestCase
                 return false;
             }
 
-            private readonly Lucene.Search.Query query;
+            private readonly Query query;
             private readonly WANDScorerQuery pclass;
             private readonly IndexSearcher searcher;
             private readonly ScoreMode scoreMode;
             private readonly float boost;
-            public AnonymousWeight(Lucene.Search.Query query, WANDScorerQuery pclass, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
+            public AnonymousWeight(Query query, WANDScorerQuery pclass, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
             {
                 this.query = query;
                 this.pclass = pclass;

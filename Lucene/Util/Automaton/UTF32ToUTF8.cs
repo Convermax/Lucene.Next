@@ -335,7 +335,7 @@ public sealed class UTF32ToUTF8
     /// be deterministic. Note that the returned automaton will not in general be deterministic, so you
     /// must determinize it if that's needed.
     /// </summary>
-    public Lucene.Util.Automaton.Automaton Convert(Lucene.Util.Automaton.Automaton utf32)
+    public Automaton Convert(Automaton utf32)
     {
         if (utf32.GetNumStates() == 0)
         {

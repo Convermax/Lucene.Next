@@ -63,12 +63,12 @@ public class TestConstantScoreQuery : LuceneTestCase
 
     public virtual void TestConstantScoreQueryAndFilter()
     {
-        Lucene.Store.Directory d = NewDirectory();
+        Directory d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("field", "a", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewStringField("field", "b", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -90,14 +90,14 @@ public class TestConstantScoreQuery : LuceneTestCase
 
     public virtual void TestPropagatesApproximations()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field f = NewTextField("field", "a b", Field.Store.NO);
+        Document doc = new Document();
+        Field f = NewTextField("field", "a b", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
-        Lucene.Index.DirectoryReader reader = w.GetReader();
+        DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         // to still have approximations
         searcher.SetQueryCache(null);

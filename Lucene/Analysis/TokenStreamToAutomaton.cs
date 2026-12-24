@@ -84,7 +84,7 @@ public class TokenStreamToAutomaton
     /// TokenStream}, and creates the corresponding automaton where arcs are bytes (or Unicode code
     /// points if unicodeArcs = true) from each term.
     /// </summary>
-    public virtual Lucene.Util.Automaton.Automaton ToAutomaton(TokenStream @in)
+    public virtual Automaton ToAutomaton(TokenStream @in)
     {
         Automaton.Builder builder = new Automaton.Builder();
         builder.CreateState();

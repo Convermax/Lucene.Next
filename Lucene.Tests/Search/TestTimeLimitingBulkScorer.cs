@@ -10,12 +10,12 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
 {
     public virtual void DoTestTimeLimitingBulkScorer()
     {
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory directory = NewDirectory();
+        IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
         int n = 10000;
         for (int i = 0; i < n; i++)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             d.Add(NewTextField("default", "ones ", Field.Store.YES));
             writer.AddDocument(d);
         }
@@ -23,7 +23,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
         writer.ForceMerge(1);
         writer.Commit();
         writer.Dispose();
-        Lucene.Index.DirectoryReader directoryReader;
+        DirectoryReader directoryReader;
         IndexSearcher searcher;
         TopDocs top;
         ScoreDoc[] hits = null;

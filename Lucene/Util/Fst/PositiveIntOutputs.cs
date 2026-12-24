@@ -1,3 +1,5 @@
+using Lucene.Store;
+
 namespace Lucene.Util.Fst;
 
 public sealed class PositiveIntOutputs : Outputs<Long>
@@ -75,14 +77,14 @@ public sealed class PositiveIntOutputs : Outputs<Long>
         }
     }
 
-    public override void Write(Long output, Lucene.Store.DataOutput @out)
+    public override void Write(Long output, DataOutput @out)
     {
         if (Asserts.Enabled && !(Valid(output)))
             throw new InvalidOperationException("Valid(output)");
         @out.WriteVLong(output);
     }
 
-    public override Long Read(Lucene.Store.DataInput @in)
+    public override Long Read(DataInput @in)
     {
         long v = @in.ReadVLong();
         if (v == 0)

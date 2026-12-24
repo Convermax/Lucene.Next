@@ -76,7 +76,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     /// <exception cref = "ParseException">if the parsing fails</exception>
     public virtual Query Parse(string query)
     {
-        ReInit(new FastCharStream(new System.IO.StringReader(query)));
+        ReInit(new FastCharStream(new StringReader(query)));
         try
         {
             // TopLevelQuery is a Query followed by the end-of-input (EOF)
@@ -426,7 +426,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     {
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
         builder.SetSlop(slop);
-        Lucene.Index.Term[] terms = query.GetTerms();
+        Term[] terms = query.GetTerms();
         int[] positions = query.GetPositions();
         for (int i = 0; i < terms.Length; ++i)
         {

@@ -34,7 +34,7 @@ public sealed class ClassicAnalyzer : StopwordAnalyzerBase
     /// </summary>
     /// <param name = "stopwords">Reader to read stop words from</param>
     /// <remarks>@seeWordlistLoader#getWordSet(Reader)</remarks>
-    public ClassicAnalyzer(System.IO.TextReader stopwords) : this(LoadStopwordSet(stopwords))
+    public ClassicAnalyzer(TextReader stopwords) : this(LoadStopwordSet(stopwords))
     {
     }
 

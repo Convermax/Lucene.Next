@@ -12,7 +12,7 @@ namespace Lucene.Queries.Spans;
 public class TestNearSpansOrdered : LuceneTestCase
 {
     protected IndexSearcher searcher;
-    protected Lucene.Store.Directory directory;
+    protected Directory directory;
     protected IndexReader reader;
     public static readonly string FIELD = "field";
 
@@ -30,7 +30,7 @@ public class TestNearSpansOrdered : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < docFields.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField(FIELD, docFields[i], Field.Store.NO));
             writer.AddDocument(doc);
         }

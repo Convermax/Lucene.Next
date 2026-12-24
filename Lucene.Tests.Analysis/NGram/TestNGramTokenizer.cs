@@ -7,11 +7,11 @@ namespace Lucene.Analysis.NGram;
 
 public class TestNGramTokenizer : BaseTokenStreamTestCase
 {
-    private System.IO.StringReader input;
+    private StringReader input;
     public override void SetUp()
     {
         base.SetUp();
-        input = new System.IO.StringReader("abcde");
+        input = new StringReader("abcde");
     }
 
     public virtual void TestInvalidInput()
@@ -64,7 +64,7 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
         NGramTokenizer tokenizer = new NGramTokenizer(1, 1);
         tokenizer.SetReader(input);
         AssertTokenStreamContents(tokenizer, new string[] { "a", "b", "c", "d", "e" }, new int[] { 0, 1, 2, 3, 4 }, new int[] { 1, 2, 3, 4, 5 }, 5);
-        tokenizer.SetReader(new System.IO.StringReader("abcde"));
+        tokenizer.SetReader(new StringReader("abcde"));
         AssertTokenStreamContents(tokenizer, new string[] { "a", "b", "c", "d", "e" }, new int[] { 0, 1, 2, 3, 4 }, new int[] { 1, 2, 3, 4, 5 }, 5);
     }
 
@@ -152,7 +152,7 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
         }
 
         Tokenizer grams = new AnonymousNGramTokenizer(minGram, maxGram, edgesOnly, nonTokenChars);
-        grams.SetReader(new System.IO.StringReader(s));
+        grams.SetReader(new StringReader(s));
         CharTermAttribute termAtt = grams.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         PositionIncrementAttribute posIncAtt = grams.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         PositionLengthAttribute posLenAtt = grams.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));

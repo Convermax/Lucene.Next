@@ -16,7 +16,7 @@ public class TestCodecHoldsOpenFiles : LuceneTestCase
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewField("foo", "bar", TextField.TYPE_NOT_STORED));
             doc.Add(new IntPoint("doc", i));
             doc.Add(new IntPoint("doc2d", i, i));

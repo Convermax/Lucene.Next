@@ -81,10 +81,10 @@ public abstract class MultiFloatFunction : ValueSource
             return MultiFunction.ToString(this.pclass.Name(), valsArr, doc);
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly MultiFloatFunction pclass;
         private readonly FunctionValues[] valsArr;
-        public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, MultiFloatFunction pclass, FunctionValues[] valsArr) : base(vs)
+        public AnonymousFloatDocValues(ValueSource vs, MultiFloatFunction pclass, FunctionValues[] valsArr) : base(vs)
         {
             this.pclass = pclass;
             this.valsArr = valsArr;

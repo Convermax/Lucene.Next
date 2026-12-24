@@ -50,7 +50,7 @@ public class HyphenationCompoundWordTokenFilterFactory : TokenFilterFactory, Res
 
     public virtual void Inform(ResourceLoader loader)
     {
-        System.IO.Stream stream = null;
+        Stream stream = null;
         try
         {
             if (dictFile != null)

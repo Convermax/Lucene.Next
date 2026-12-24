@@ -162,10 +162,10 @@ internal class ReqExclScorer : Scorer
             return matchCost;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator reqApproximation;
+        private readonly DocIdSetIterator reqApproximation;
         private readonly ReqExclScorer pclass;
         private readonly float matchCost;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator reqApproximation, ReqExclScorer pclass, float matchCost) : base(reqApproximation)
+        public AnonymousTwoPhaseIterator(DocIdSetIterator reqApproximation, ReqExclScorer pclass, float matchCost) : base(reqApproximation)
         {
             this.reqApproximation = reqApproximation;
             this.pclass = pclass;
@@ -198,10 +198,10 @@ internal class ReqExclScorer : Scorer
             return matchCost;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator reqApproximation;
+        private readonly DocIdSetIterator reqApproximation;
         private readonly ReqExclScorer pclass;
         private readonly float matchCost;
-        public AnonymousTwoPhaseIterator1(Lucene.Search.DocIdSetIterator reqApproximation, ReqExclScorer pclass, float matchCost) : base(reqApproximation)
+        public AnonymousTwoPhaseIterator1(DocIdSetIterator reqApproximation, ReqExclScorer pclass, float matchCost) : base(reqApproximation)
         {
             this.reqApproximation = reqApproximation;
             this.pclass = pclass;

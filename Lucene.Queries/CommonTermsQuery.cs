@@ -14,8 +14,8 @@ public class CommonTermsQuery : Query
      */
     protected readonly IList<Term> terms = new List<Term>();
     protected readonly float maxTermFrequency;
-    protected readonly Lucene.Search.BooleanClause.Occur lowFreqOccur;
-    protected readonly Lucene.Search.BooleanClause.Occur highFreqOccur;
+    protected readonly BooleanClause.Occur lowFreqOccur;
+    protected readonly BooleanClause.Occur highFreqOccur;
     protected float lowFreqBoost = 1.0F;
     protected float highFreqBoost = 1.0F;
     protected float lowFreqMinNrShouldMatch = 0;
@@ -29,7 +29,7 @@ public class CommonTermsQuery : Query
     ///     threshold of a terms document frequency to be considered a low frequency term.</param>
     /// <exception cref = "IllegalArgumentException">if {@link Occur#MUST_NOT} is pass as lowFreqOccur or
     ///     highFreqOccur</exception>
-    public CommonTermsQuery(Lucene.Search.BooleanClause.Occur highFreqOccur, Lucene.Search.BooleanClause.Occur lowFreqOccur, float maxTermFrequency)
+    public CommonTermsQuery(BooleanClause.Occur highFreqOccur, BooleanClause.Occur lowFreqOccur, float maxTermFrequency)
     {
         if (highFreqOccur == Occur.MUST_NOT)
         {
@@ -136,8 +136,8 @@ public class CommonTermsQuery : Query
 
         int numLowFreqClauses = lowFreqQueries.Count;
         int numHighFreqClauses = highFreqQueries.Count;
-        Lucene.Search.BooleanClause.Occur lowFreqOccur = this.lowFreqOccur;
-        Lucene.Search.BooleanClause.Occur highFreqOccur = this.highFreqOccur;
+        BooleanClause.Occur lowFreqOccur = this.lowFreqOccur;
+        BooleanClause.Occur highFreqOccur = this.highFreqOccur;
         int lowFreqMinShouldMatch = 0;
         int highFreqMinShouldMatch = 0;
         if (lowFreqOccur == Occur.SHOULD && numLowFreqClauses > 0)
@@ -194,7 +194,7 @@ public class CommonTermsQuery : Query
 
     public virtual void CollectTermStates(IndexReader reader, IList<LeafReaderContext> leaves, TermStates[] contextArray, Term[] queryTerms)
     {
-        Lucene.Index.TermsEnum termsEnum = null;
+        TermsEnum termsEnum = null;
         foreach (LeafReaderContext context in leaves)
         {
             for (int i = 0; i < queryTerms.Length; i++)
@@ -293,7 +293,7 @@ public class CommonTermsQuery : Query
     /// <summary>
     /// Gets the {@link Occur} used for low frequency terms.
     /// </summary>
-    public virtual Lucene.Search.BooleanClause.Occur GetLowFreqOccur()
+    public virtual BooleanClause.Occur GetLowFreqOccur()
     {
         return lowFreqOccur;
     }
@@ -301,7 +301,7 @@ public class CommonTermsQuery : Query
     /// <summary>
     /// Gets the {@link Occur} used for high frequency terms.
     /// </summary>
-    public virtual Lucene.Search.BooleanClause.Occur GetHighFreqOccur()
+    public virtual BooleanClause.Occur GetHighFreqOccur()
     {
         return highFreqOccur;
     }

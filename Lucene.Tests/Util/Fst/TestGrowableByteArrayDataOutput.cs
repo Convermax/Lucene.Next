@@ -91,8 +91,8 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
                     JavaSystem.@out.Println("TEST: save/load final bytes");
                 }
 
-                Lucene.Store.Directory dir = NewDirectory();
-                Lucene.Store.IndexOutput @out = dir.CreateOutput("bytes", IOContext.DEFAULT);
+                Directory dir = NewDirectory();
+                IndexOutput @out = dir.CreateOutput("bytes", IOContext.DEFAULT);
                 bytes.WriteTo(@out);
                 @out.Dispose();
                 IndexInput @in = dir.OpenInput("bytes", IOContext.DEFAULT);
@@ -138,7 +138,7 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
         }
 
         // First verify whole thing in one blast:
-        System.IO.MemoryStream baos = new System.IO.MemoryStream();
+        MemoryStream baos = new MemoryStream();
         bytes.WriteTo(new OutputStreamDataOutput(baos));
         byte[] actual = baos.ToArray();
         AssertEquals(totalLength, actual.Length);

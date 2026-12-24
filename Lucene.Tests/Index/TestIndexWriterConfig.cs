@@ -19,7 +19,7 @@ public class TestIndexWriterConfig : LuceneTestCase
 
     public virtual void TestDefaults()
     {
-        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random()));
         AssertEquals(typeof(MockAnalyzer), conf.GetAnalyzer().GetType());
         AssertNull(conf.GetIndexCommit());
         AssertEquals(typeof(KeepOnlyLastCommitDeletionPolicy), conf.GetIndexDeletionPolicy().GetType());
@@ -64,9 +64,9 @@ public class TestIndexWriterConfig : LuceneTestCase
         getters.Add("getUseCompoundFile");
         getters.Add("isCheckPendingFlushOnUpdate");
         getters.Add("getSoftDeletesField");
-        foreach (MethodInfo m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Static))
+        foreach (MethodInfo m in typeof(IndexWriterConfig).GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Instance | BindingFlags.Static))
         {
-            if (m.DeclaringType == typeof(Lucene.Index.IndexWriterConfig) && m.Name.StartsWith("get"))
+            if (m.DeclaringType == typeof(IndexWriterConfig) && m.Name.StartsWith("get"))
             {
                 AssertTrue("method " + m.Name + " is not tested for defaults", getters.Contains(m.Name));
             }
@@ -78,7 +78,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         // Ensures that every setter returns IndexWriterConfig to allow chaining.
         HashSet<string> liveSetters = new HashSet<string>();
         HashSet<string> allSetters = new HashSet<string>();
-        foreach (MethodInfo m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
+        foreach (MethodInfo m in typeof(IndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance))
         {
             if (m.Name.StartsWith("set") && !m.IsStatic)
             {
@@ -93,7 +93,7 @@ public class TestIndexWriterConfig : LuceneTestCase
                 }
                 else
                 {
-                    AssertEquals("method " + m.Name + " does not return IndexWriterConfig", typeof(Lucene.Index.IndexWriterConfig), m.ReturnType);
+                    AssertEquals("method " + m.Name + " does not return IndexWriterConfig", typeof(IndexWriterConfig), m.ReturnType);
                 }
             }
         }
@@ -106,9 +106,9 @@ public class TestIndexWriterConfig : LuceneTestCase
 
     public virtual void TestReuse()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // test that IWC cannot be reused across two IWs
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+        IndexWriterConfig conf = NewIndexWriterConfig();
         new RandomIndexWriter(Random(), dir, conf).Dispose();
         // this should fail
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
@@ -132,11 +132,11 @@ public class TestIndexWriterConfig : LuceneTestCase
             }
         }
 
-        foreach (MethodInfo m in typeof(Lucene.Index.IndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
+        foreach (MethodInfo m in typeof(IndexWriterConfig).GetMethods(BindingFlags.NonPublic | BindingFlags.Public | BindingFlags.Static | BindingFlags.Instance | BindingFlags.DeclaredOnly))
         {
             if (m.Name.StartsWith("Get") && !m.IsStatic)
             {
-                AssertEquals("method " + m.Name + " not overridden by IndexWriterConfig", typeof(Lucene.Index.IndexWriterConfig), m.DeclaringType);
+                AssertEquals("method " + m.Name + " not overridden by IndexWriterConfig", typeof(IndexWriterConfig), m.DeclaringType);
                 AssertTrue("method " + m.Name + " not declared on LiveIndexWriterConfig", liveGetters.Contains(m.Name));
             }
         }
@@ -155,8 +155,8 @@ public class TestIndexWriterConfig : LuceneTestCase
 
     public virtual void TestToString()
     {
-        string str = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).ToString();
-        foreach (System.Reflection.FieldInfo f in typeof(Lucene.Index.IndexWriterConfig).GetDeclaredFields())
+        string str = new IndexWriterConfig(new MockAnalyzer(Random())).ToString();
+        foreach (System.Reflection.FieldInfo f in typeof(IndexWriterConfig).GetDeclaredFields())
         {
             if (f.IsStatic)
             {
@@ -181,7 +181,7 @@ public class TestIndexWriterConfig : LuceneTestCase
 
     public virtual void TestInvalidValues()
     {
-        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random()));
         // Test IndexDeletionPolicy
         AssertEquals(typeof(KeepOnlyLastCommitDeletionPolicy), conf.GetIndexDeletionPolicy().GetType());
         conf.SetIndexDeletionPolicy(new SnapshotDeletionPolicy(null));
@@ -244,16 +244,16 @@ public class TestIndexWriterConfig : LuceneTestCase
 
     public virtual void TestLiveChangeToCFS()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMergePolicy(NewLogMergePolicy());
         // Start false:
         iwc.SetUseCompoundFile(false);
         iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         // Change to true:
         w.GetConfig().SetUseCompoundFile(true);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("field", "foo", Field.Store.NO));
         w.AddDocument(doc);
         w.Commit();

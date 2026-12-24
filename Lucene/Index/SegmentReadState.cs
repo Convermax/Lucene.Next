@@ -1,3 +1,5 @@
+using Lucene.Store;
+
 namespace Lucene.Index;
 
 public class SegmentReadState
@@ -5,11 +7,11 @@ public class SegmentReadState
     /// <summary>
     /// {@link Directory} where this segment is read from.
     /// </summary>
-    public readonly Lucene.Store.Directory directory;
+    public readonly Directory directory;
     /// <summary>
     /// {@link SegmentInfo} describing this segment.
     /// </summary>
-    public readonly Lucene.Index.SegmentInfo segmentInfo;
+    public readonly SegmentInfo segmentInfo;
     /// <summary>
     /// {@link FieldInfos} describing all fields in this segment.
     /// </summary>
@@ -17,7 +19,7 @@ public class SegmentReadState
     /// <summary>
     /// {@link IOContext} to pass to {@link Directory#openInput(String,IOContext)}.
     /// </summary>
-    public readonly Lucene.Store.IOContext context;
+    public readonly IOContext context;
     /// <summary>
     /// Unique suffix for any postings files read for this segment. {@link PerFieldPostingsFormat} sets
     /// this for each of the postings formats it wraps. If you create a new {@link PostingsFormat} then
@@ -28,14 +30,14 @@ public class SegmentReadState
     /// <summary>
     /// Create a {@code SegmentReadState}.
     /// </summary>
-    public SegmentReadState(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo info, FieldInfos fieldInfos, Lucene.Store.IOContext context) : this(dir, info, fieldInfos, context, "")
+    public SegmentReadState(Directory dir, SegmentInfo info, FieldInfos fieldInfos, IOContext context) : this(dir, info, fieldInfos, context, "")
     {
     }
 
     /// <summary>
     /// Create a {@code SegmentReadState}.
     /// </summary>
-    public SegmentReadState(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo info, FieldInfos fieldInfos, Lucene.Store.IOContext context, string segmentSuffix)
+    public SegmentReadState(Directory dir, SegmentInfo info, FieldInfos fieldInfos, IOContext context, string segmentSuffix)
     {
         this.directory = dir;
         this.segmentInfo = info;
@@ -47,7 +49,7 @@ public class SegmentReadState
     /// <summary>
     /// Create a {@code SegmentReadState} with a new {@link IOContext}.
     /// </summary>
-    public SegmentReadState(SegmentReadState other, Lucene.Store.IOContext context)
+    public SegmentReadState(SegmentReadState other, IOContext context)
     {
         this.directory = other.directory;
         this.segmentInfo = other.segmentInfo;

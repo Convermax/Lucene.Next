@@ -14,7 +14,7 @@ namespace Lucene.Documents;
 /// for nearest-neighbor search among vectors of that field.
 /// </summary>
 /// <remarks>@lucene.experimental</remarks>
-public class KnnFloat16VectorField : Lucene.Documents.Field
+public class KnnFloat16VectorField : Field
 {
     private static FieldType CreateType(short[] v, VectorSimilarityFunction similarityFunction)
     {

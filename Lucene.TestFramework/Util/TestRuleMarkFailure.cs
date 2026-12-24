@@ -1,3 +1,5 @@
+using Xunit.Sdk;
+
 namespace Lucene.Tests.Util;
 
 public sealed class TestRuleMarkFailure : TestRule, BeforeAfterCallback, SuiteFailureState
@@ -55,7 +57,7 @@ public sealed class TestRuleMarkFailure : TestRule, BeforeAfterCallback, SuiteFa
     {
         foreach (Exception t2 in ExpandFromMultiple(t))
         {
-            if (!(t2 is AssumptionViolatedException || t2 is Xunit.Sdk.SkipException))
+            if (!(t2 is AssumptionViolatedException || t2 is SkipException))
             {
                 return false;
             }

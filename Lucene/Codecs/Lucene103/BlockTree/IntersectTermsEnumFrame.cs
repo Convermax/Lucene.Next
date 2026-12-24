@@ -167,7 +167,7 @@ internal sealed class IntersectTermsEnumFrame
         }
         catch (ArgumentException e)
         {
-            throw new Lucene.Index.CorruptIndexException(e.GetMessage(), ite.@in, e);
+            throw new CorruptIndexException(e.GetMessage(), ite.@in, e);
         }
 
         compressionAlg.Read(ite.@in, suffixBytes, numSuffixBytes);

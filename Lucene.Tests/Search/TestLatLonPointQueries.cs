@@ -8,7 +8,7 @@ namespace Lucene.Search;
 
 public class TestLatLonPointQueries : BaseGeoPointTestCase
 {
-    protected override void AddPointToDoc(string field, Lucene.Documents.Document doc, double lat, double lon)
+    protected override void AddPointToDoc(string field, Document doc, double lat, double lon)
     {
         doc.Add(new LatLonPoint(field, lat, lon));
     }
@@ -46,13 +46,13 @@ public class TestLatLonPointQueries : BaseGeoPointTestCase
     public virtual void TestDistanceQueryWithInvertedIntersection()
     {
         int numMatchingDocs = AtLeast(10 * BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 for (int i = 0; i < numMatchingDocs; ++i)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     AddPointToDoc("field", doc, 18.313694, -65.227444);
                     w.AddDocument(doc);
                 }
@@ -60,7 +60,7 @@ public class TestLatLonPointQueries : BaseGeoPointTestCase
                 // Add a handful of docs that don't match
                 for (int i = 0; i < 11; ++i)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     AddPointToDoc("field", doc, 10, -65.227444);
                     w.AddDocument(doc);
                 }

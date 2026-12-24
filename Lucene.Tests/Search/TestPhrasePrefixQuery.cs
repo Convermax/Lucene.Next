@@ -12,13 +12,13 @@ public class TestPhrasePrefixQuery : LuceneTestCase
     /// </summary>
     public virtual void TestPhrasePrefix()
     {
-        Lucene.Store.Directory indexStore = NewDirectory();
+        Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
-        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
-        Lucene.Documents.Document doc3 = new Lucene.Documents.Document();
-        Lucene.Documents.Document doc4 = new Lucene.Documents.Document();
-        Lucene.Documents.Document doc5 = new Lucene.Documents.Document();
+        Document doc1 = new Document();
+        Document doc2 = new Document();
+        Document doc3 = new Document();
+        Document doc4 = new Document();
+        Document doc5 = new Document();
         doc1.Add(NewTextField("body", "blueberry pie", Field.Store.YES));
         doc2.Add(NewTextField("body", "blueberry strudel", Field.Store.YES));
         doc3.Add(NewTextField("body", "blueberry pizza", Field.Store.YES));
@@ -41,7 +41,7 @@ public class TestPhrasePrefixQuery : LuceneTestCase
         IList<Term> termsWithPrefix = new List<Term>();
         // this TermEnum gives "piccadilly", "pie" and "pizza".
         string prefix = "pi";
-        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(reader, "body").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(reader, "body").GetEnumerator();
         te.SeekCeil(new BytesRef(prefix));
         do
         {

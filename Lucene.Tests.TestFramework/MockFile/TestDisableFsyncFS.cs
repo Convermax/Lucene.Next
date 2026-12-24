@@ -4,7 +4,7 @@ namespace Lucene.Tests.MockFile;
 
 public class TestDisableFsyncFS : MockFileSystemTestCase
 {
-    protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)
+    protected override FileSystemInfo Wrap(FileSystemInfo path)
     {
         DisableFsyncFS provider = new DisableFsyncFS(path.GetFileSystem());
         return provider.WrapPath(path);
@@ -15,7 +15,7 @@ public class TestDisableFsyncFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestFsyncWorks()
     {
-        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
+        FileSystemInfo dir = Wrap(CreateTempDir());
         FileChannel file = FileChannel.Open(dir.Resolve("file"), StandardOpenOption.CREATE_NEW, StandardOpenOption.READ, StandardOpenOption.WRITE);
         byte[] bytes = new byte[128];
         Random().NextBytes(bytes);

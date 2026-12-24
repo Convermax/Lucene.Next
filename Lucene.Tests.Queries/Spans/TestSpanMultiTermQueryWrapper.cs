@@ -10,7 +10,7 @@ namespace Lucene.Queries.Spans;
 
 public class TestSpanMultiTermQueryWrapper : LuceneTestCase
 {
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     private IndexReader reader;
     private IndexSearcher searcher;
     public override void SetUp()
@@ -18,8 +18,8 @@ public class TestSpanMultiTermQueryWrapper : LuceneTestCase
         base.SetUp();
         directory = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field field = NewTextField("field", "", Field.Store.NO);
+        Document doc = new Document();
+        Field field = NewTextField("field", "", Field.Store.NO);
         doc.Add(field);
         field.SetStringValue("quick brown fox");
         iw.AddDocument(doc);
@@ -205,14 +205,14 @@ public class TestSpanMultiTermQueryWrapper : LuceneTestCase
 
     public virtual void TestFrequentTermsRewrite()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, new MockAnalyzer(Random()));
         // term8 and term54 occur in every document; termN (odd) accumulates so that lower odd N are
         // more frequent than higher odd N; termN (even) occurs in a single document only.
         StringBuilder terms = new StringBuilder(" term1");
         for (int i = 0; i < 300; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             string value = "term8 term54";
             if (i % 2 == 0)
             {

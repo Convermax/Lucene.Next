@@ -26,12 +26,12 @@ public sealed class ClasspathResourceLoader : ResourceLoader
         this.loader = loader;
     }
 
-    public System.IO.Stream OpenResource(string resource)
+    public Stream OpenResource(string resource)
     {
         Stream stream = (clazz != null) ? clazz.GetResourceAsStream(resource) : loader.GetResourceAsStream(resource);
         if (stream == null)
         {
-            throw new System.IO.IOException("Resource not found (if you use Java Module System, make sure to open " + "module and package containing resources to 'lucene.core' module): " + resource);
+            throw new IOException("Resource not found (if you use Java Module System, make sure to open " + "module and package containing resources to 'lucene.core' module): " + resource);
         }
 
         return stream;

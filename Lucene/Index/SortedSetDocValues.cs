@@ -77,7 +77,7 @@ public abstract class SortedSetDocValues : DocValuesIterator
     /// Returns a {@link TermsEnum} over the values. The enum supports {@link TermsEnum#ord()} and
     /// {@link TermsEnum#seekExact(long)}.
     /// </summary>
-    public virtual Lucene.Index.TermsEnum TermsEnum()
+    public virtual TermsEnum TermsEnum()
     {
         return new SortedSetDocValuesTermsEnum(this);
     }
@@ -86,9 +86,9 @@ public abstract class SortedSetDocValues : DocValuesIterator
     /// Returns a {@link TermsEnum} over the values, filtered by a {@link CompiledAutomaton} The enum
     /// supports {@link TermsEnum#ord()}.
     /// </summary>
-    public virtual Lucene.Index.TermsEnum Intersect(CompiledAutomaton automaton)
+    public virtual TermsEnum Intersect(CompiledAutomaton automaton)
     {
-        Lucene.Index.TermsEnum @in = TermsEnum();
+        TermsEnum @in = TermsEnum();
         switch (automaton.type)
         {
             case CompiledAutomaton.AUTOMATON_TYPE.NONE:

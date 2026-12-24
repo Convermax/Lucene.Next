@@ -13,7 +13,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
     /// </summary>
     public static readonly float SCORE_COMP_THRESH = 1E-6F;
     public static readonly HashSet<MultiTermQuery.RewriteMethod> CONSTANT_SCORE_REWRITES = Set.Of(MultiTermQuery.CONSTANT_SCORE_REWRITE, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
-    internal static Lucene.Store.Directory small;
+    internal static Directory small;
     internal static IndexReader reader;
     public static void AssertEquals(string m, int e, int a)
     {
@@ -39,7 +39,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         customType.SetTokenized(false);
         for (int i = 0; i < data.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewField("id", Convert.ToString(i), customType)); // Field.Keyword("id",String.valueOf(i)));
             // Field.Keyword("all","all"));
             doc.Add(NewField("all", "all", customType));

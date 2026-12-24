@@ -3,7 +3,7 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
-public sealed class ByteArrayDataInput : Lucene.Store.DataInput
+public sealed class ByteArrayDataInput : DataInput
 {
     private byte[] bytes;
     private int pos;

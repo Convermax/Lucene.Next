@@ -32,13 +32,13 @@ public abstract class StemmerTestBase : LuceneTestCase
 
         var ns = GetType().Namespace.Replace("Lucene.", "Lucene.Tests.") + ".";
 
-        System.IO.Stream affixStream = typeof(StemmerTestBase).GetResourceAsStream(ns + affix);
+        Stream affixStream = typeof(StemmerTestBase).GetResourceAsStream(ns + affix);
         if (affixStream == null)
         {
             throw new FileNotFoundException("file not found: " + affix);
         }
 
-        System.IO.Stream[] dictStreams = new System.IO.Stream[dictionaries.Length];
+        Stream[] dictStreams = new Stream[dictionaries.Length];
         for (int i = 0; i < dictionaries.Length; i++)
         {
             dictStreams[i] = typeof(StemmerTestBase).GetResourceAsStream(ns + dictionaries[i]);
@@ -51,7 +51,7 @@ public abstract class StemmerTestBase : LuceneTestCase
         return LoadDictionary(ignoreCase, affixStream, dictStreams);
     }
 
-    public Dictionary LoadDictionary(bool ignoreCase, System.IO.Stream affixStream, params System.IO.Stream[] dictStreams)
+    public Dictionary LoadDictionary(bool ignoreCase, Stream affixStream, params Stream[] dictStreams)
     {
         try
         {

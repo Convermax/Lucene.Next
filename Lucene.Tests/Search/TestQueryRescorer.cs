@@ -22,7 +22,7 @@ public class TestQueryRescorer : LuceneTestCase
         return searcher;
     }
 
-    public static Lucene.Index.IndexWriterConfig NewIndexWriterConfig()
+    public static IndexWriterConfig NewIndexWriterConfig()
     {
         // We rely on more tokens = lower score:
         return LuceneTestCase.NewIndexWriterConfig().SetSimilarity(new ClassicSimilarity());
@@ -41,12 +41,12 @@ public class TestQueryRescorer : LuceneTestCase
         return sentence.ToString();
     }
 
-    private IndexReader PublishDocs(int numDocs, string fieldName, Lucene.Store.Directory dir)
+    private IndexReader PublishDocs(int numDocs, string fieldName, Directory dir)
     {
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             d.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
             d.Add(NewTextField(fieldName, RandomSentence(), Field.Store.NO));
             w.AddDocument(d);
@@ -59,7 +59,7 @@ public class TestQueryRescorer : LuceneTestCase
 
     public virtual void TestRescoreOfASubsetOfHits()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int numDocs = 100;
         string fieldName = "field";
         IndexReader reader = PublishDocs(numDocs, fieldName, dir);
@@ -88,7 +88,7 @@ public class TestQueryRescorer : LuceneTestCase
 
     public virtual void TestRescoreIsIdempotent()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int numDocs = 100;
         string fieldName = "field";
         IndexReader reader = PublishDocs(numDocs, fieldName, dir);
@@ -117,13 +117,13 @@ public class TestQueryRescorer : LuceneTestCase
 
     public virtual void TestBasic()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("id", "0", Field.Store.YES));
         doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         // 1 extra token, but wizard and oz are close;
         doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
@@ -154,13 +154,13 @@ public class TestQueryRescorer : LuceneTestCase
     // Test LUCENE-5682
     public virtual void TestNullScorerTermQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("id", "0", Field.Store.YES));
         doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         // 1 extra token, but wizard and oz are close;
         doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
@@ -188,13 +188,13 @@ public class TestQueryRescorer : LuceneTestCase
 
     public virtual void TestCustomCombine()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("id", "0", Field.Store.YES));
         doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         // 1 extra token, but wizard and oz are close;
         doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
@@ -242,13 +242,13 @@ public class TestQueryRescorer : LuceneTestCase
 
     public virtual void TestExplain()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("id", "0", Field.Store.YES));
         doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         // 1 extra token, but wizard and oz are close;
         doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
@@ -313,13 +313,13 @@ public class TestQueryRescorer : LuceneTestCase
 
     public virtual void TestMissingSecondPassScore()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("id", "0", Field.Store.YES));
         doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         // 1 extra token, but wizard and oz are close;
         doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
@@ -348,14 +348,14 @@ public class TestQueryRescorer : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int numDocs = AtLeast(1000);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         int[] idToNum = new int[numDocs];
         int maxValue = TestUtil.NextInt(Random(), 10, 1000000);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.YES));
             int numTokens = TestUtil.NextInt(Random(), 1, 10);
             StringBuilder b = new StringBuilder();
@@ -448,7 +448,7 @@ public class TestQueryRescorer : LuceneTestCase
                     return a - b;
                 }
             }
-            catch (System.IO.IOException ioe)
+            catch (IOException ioe)
             {
                 throw new Exception(nameof(IOException), ioe);
             }

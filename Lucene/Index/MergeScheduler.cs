@@ -22,7 +22,7 @@ public abstract class MergeScheduler : IDisposable
     /// Wraps the incoming {@link Directory} so that we can merge-throttle it using {@link
     /// RateLimitedIndexOutput}.
     /// </summary>
-    public virtual Lucene.Store.Directory WrapForMerge(Lucene.Index.MergePolicy.OneMerge merge, Lucene.Store.Directory @in)
+    public virtual Directory WrapForMerge(MergePolicy.OneMerge merge, Directory @in)
     {
         // A no-op by default.
         return @in;
@@ -33,7 +33,7 @@ public abstract class MergeScheduler : IDisposable
     /// returns a {@link SameThreadExecutorService} where all intra-merge actions occur in their
     /// calling thread.
     /// </summary>
-    public virtual Executor GetIntraMergeExecutor(Lucene.Index.MergePolicy.OneMerge merge)
+    public virtual Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
     {
         return executor;
     }
@@ -53,7 +53,7 @@ public abstract class MergeScheduler : IDisposable
     /// <summary>
     /// IndexWriter calls this on init.
     /// </summary>
-    internal virtual void Initialize(InfoStream infoStream, Lucene.Store.Directory directory)
+    internal virtual void Initialize(InfoStream infoStream, Directory directory)
     {
         this.infoStream = infoStream;
     }

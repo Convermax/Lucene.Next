@@ -10,8 +10,8 @@ namespace Lucene.Search;
 
 public class TestMinShouldMatch2 : LuceneTestCase
 {
-    internal static Lucene.Store.Directory dir;
-    internal static Lucene.Index.DirectoryReader r;
+    internal static Directory dir;
+    internal static DirectoryReader r;
     internal static LeafReader reader;
     internal static IndexSearcher searcher;
     internal static readonly string[] alwaysTerms = new[]
@@ -66,7 +66,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         int numDocs = AtLeast(300);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             AddSome(doc, alwaysTerms);
             if (Random().NextInt(100) < 90)
             {
@@ -105,7 +105,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         dir = null;
     }
 
-    private static void AddSome(Lucene.Documents.Document doc, string[] values)
+    private static void AddSome(Document doc, string[] values)
     {
         IList<string> list = Arrays.AsList(values);
         Collections.Shuffle(list, Random());
@@ -358,7 +358,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         internal readonly SortedSetDocValues dv;
         internal readonly int maxDoc;
         internal readonly HashSet<long> ords = new HashSet<long>();
-        internal readonly Lucene.Search.Similarities.Similarity.SimScorer[] sims;
+        internal readonly Similarity.SimScorer[] sims;
         internal readonly NumericDocValues norms;
         internal readonly int minNrShouldMatch;
         internal double score = float.NaN;
@@ -368,7 +368,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
             this.maxDoc = reader.MaxDoc();
             BooleanQuery bq = (BooleanQuery)(weight.GetQuery());
             this.minNrShouldMatch = bq.GetMinimumNumberShouldMatch();
-            this.sims = new Lucene.Search.Similarities.Similarity.SimScorer[(int)(dv.GetValueCount())];
+            this.sims = new Similarity.SimScorer[(int)(dv.GetValueCount())];
             foreach (BooleanClause clause in bq.Clauses())
             {
                 if (Asserts.Enabled && !(!clause.IsProhibited()))

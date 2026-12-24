@@ -64,8 +64,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     [Test]
     public virtual void TestDuelPointNumericSortedWithSkipperRangeQuery(Random random)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec(random));
         config.SetIndexSort(new Sort(new SortField("dv", SortField.Type.LONG, random.NextBoolean())));
         RandomIndexWriter iw = new RandomIndexWriter(random, dir, config);
         int numDocs = AtLeast(1000);
@@ -74,7 +74,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         int[] valueCounts = new int[numDocs];
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             long value = inputValues[i] = values.NextValue();
             valueCounts[i] = 1;
             doc.Add(new NumericDocValuesField("id", i));
@@ -106,7 +106,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         int iters = AtLeast(10);
         for (int iter = 0; iter < iters; ++iter)
         {
-            Lucene.Store.Directory dir = NewDirectory();
+            Directory dir = NewDirectory();
             RandomIndexWriter iw;
             if (sortedNumeric || random.NextBoolean())
             {
@@ -114,7 +114,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             }
             else
             {
-                Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+                IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec(random));
                 config.SetIndexSort(new Sort(new SortField("dv", SortField.Type.LONG, random.NextBoolean())));
                 iw = new RandomIndexWriter(random, dir, config);
             }
@@ -126,7 +126,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             int[] valueCounts = new int[numDocs];
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 int numValues = TestUtil.NextInt(random, minValuesPerDoc, maxValuesPerDoc);
                 valueCounts[i] = numValues;
                 doc.Add(new NumericDocValuesField("id", i));
@@ -202,7 +202,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         int iters = AtLeast(10);
         for (int iter = 0; iter < iters; ++iter)
         {
-            Lucene.Store.Directory dir = NewDirectory();
+            Directory dir = NewDirectory();
             RandomIndexWriter iw;
             if (sortedSet || random.NextBoolean())
             {
@@ -210,7 +210,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             }
             else
             {
-                Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+                IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec(random));
                 config.SetIndexSort(new Sort(new SortField("dv", SortField.Type.STRING, random.NextBoolean())));
                 iw = new RandomIndexWriter(random, dir, config);
             }
@@ -221,7 +221,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             int[] valueCounts = new int[numDocs];
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 int numValues = TestUtil.NextInt(random, 0, maxValuesPerDoc);
                 valueCounts[i] = numValues;
                 doc.Add(new NumericDocValuesField("id", i));
@@ -345,14 +345,14 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
 
     private void AssertSortedSetRangeQueryUsesTwoPhaseRangeIteratorWithSkipper(bool multiValued)
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(8));
-            using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config))
+            IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec(8));
+            using (IndexWriter iw = new IndexWriter(dir, config))
             {
                 for (int i = 0; i < 512; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     AddSortedSetValue(doc, i % 100);
                     if (multiValued)
                     {
@@ -391,7 +391,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         }
     }
 
-    private void AddSortedSetValue(Lucene.Documents.Document doc, long value)
+    private void AddSortedSetValue(Document doc, long value)
     {
         byte[] encoded = new byte[sizeof(long)];
         LongPoint.EncodeDimension(value, encoded, 0);
@@ -413,8 +413,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     [Test]
     public virtual void TestDuelPointSortedSetSortedWithSkipperRangeQuery(Random random)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec(random));
         config.SetIndexSort(new Sort(new SortField("dv", SortField.Type.STRING, random.NextBoolean())));
         RandomIndexWriter iw = new RandomIndexWriter(random, dir, config);
         int numDocs = AtLeast(1000);
@@ -423,7 +423,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         int[] valueCounts = new int[numDocs];
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             long value = inputValues[i] = values.NextValue();
             valueCounts[i] = 1;
             doc.Add(new NumericDocValuesField("id", i));
@@ -632,9 +632,9 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     [Test]
     public virtual void TestMissingField(Random random)
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(random, dir);
-        iw.AddDocument(new Lucene.Documents.Document());
+        iw.AddDocument(new Document());
         IndexReader reader = iw.GetReader();
         iw.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -651,7 +651,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     [Test]
     public virtual void TestSlowRangeQueryRewrite(Random random)
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(random, dir);
         IndexReader reader = iw.GetReader();
         iw.Dispose();
@@ -665,7 +665,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     [Test]
     public virtual void TestSortedNumericNPE(Random random)
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(random, dir);
         double[] nums = new[]
         {
@@ -680,7 +680,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         };
         for (int i = 0; i < nums.Length; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new SortedNumericDocValuesField("dv", NumericUtils.DoubleToSortableLong(nums[i])));
             iw.AddDocument(doc);
         }
@@ -724,12 +724,12 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
                 allNumbers.Add(random.NextLong());
             }
 
-            Lucene.Store.Directory dir = NewDirectory();
+            Directory dir = NewDirectory();
             RandomIndexWriter iw = new RandomIndexWriter(random, dir);
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 long number = allNumbers[random.NextInt(allNumbers.Count)];
                 doc.Add(new StringField("text", number.ToString(), Field.Store.NO));
                 doc.Add(new NumericDocValuesField("long", number));
@@ -792,12 +792,12 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     [Test]
     public virtual void TestSortedNumericDocValuesRangeQueryCount(Random random)
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (RandomIndexWriter iw = new RandomIndexWriter(random, dir))
         {
             for (int i = 0; i < 100; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(SortedNumericDocValuesField.IndexedField("with_index", 100 + i));
                 doc.Add(new SortedNumericDocValuesField("without_index", 100 + i));
                 if (i != 55)
@@ -849,13 +849,13 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     [Test]
     public virtual void TestSortedSetDocValuesRangeQueryCount()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
         {
             for (int i = 0; i < 100; i++)
             {
                 string val = String.Format(Locale.ROOT, "{0:D3}", i);
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(SortedSetDocValuesField.IndexedField("with_index", NewBytesRef(val)));
                 doc.Add(new SortedSetDocValuesField("without_index", NewBytesRef(val)));
                 if (i != 55)
@@ -924,12 +924,12 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     [Test]
     public virtual void TestSortedNumericDocValuesRangeQueryRewrites(Random random)
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (RandomIndexWriter iw = new RandomIndexWriter(random, dir))
         {
             for (int i = 0; i < 100; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(SortedNumericDocValuesField.IndexedField("with_index", 100 + i));
                 doc.Add(new SortedNumericDocValuesField("without_index", 100 + i));
                 if (i % 17 == 0)
@@ -984,17 +984,17 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         string solrField = "solr_p_d_dv";
         string luceneField = "lucene_p_d_dv";
         IList<double> values = ListUtils.Of(double.Epsilon, double.MaxValue, double.NegativeInfinity, double.PositiveInfinity, -1D * double.Epsilon, -1D * double.MaxValue);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (RandomIndexWriter iw = new RandomIndexWriter(random, dir))
         {
             foreach (double val in values)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new DoublePoint(solrField, val));
                 doc.Add(new NumericDocValuesField(solrField, DoubleUtils.DoubleToInt64Bits(val)));
                 iw.AddDocument(doc);
 
-                doc = new Lucene.Documents.Document();
+                doc = new Document();
                 doc.Add(new DoublePoint(luceneField, val));
                 doc.Add(new DoubleDocValuesField(luceneField, val));
                 iw.AddDocument(doc);
@@ -1041,9 +1041,9 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     public virtual void DoTestPrimarySortDenseExactMatch(Random random, SortField.Type type, IntFunction<IndexableField> fields, IntFunction<Query> queries)
     {
         bool deletes = random.NextBoolean();
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int skipIntervalSize = random.NextInt(4, 4096);
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(skipIntervalSize));
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec(skipIntervalSize));
         config.SetIndexSort(new Sort(new SortField("dv", type, random.NextBoolean())));
         int numBlocks = random.NextInt(4, 16);
         int[] sizes = new int[numBlocks];
@@ -1059,13 +1059,13 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             totalSizes[i] = sizes[i];
             for (int j = 0; j < sizes[i]; j++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 IndexableField dv = fields(i);
                 doc.Add(dv);
                 iw.AddDocument(doc);
                 if (deletes && random.NextInt(10) == 0)
                 {
-                    doc = new Lucene.Documents.Document();
+                    doc = new Document();
                     doc.Add(dv);
                     doc.Add(new StringField("id", "to_delete", Field.Store.NO));
                     iw.AddDocument(doc);
@@ -1109,13 +1109,13 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     /// </summary>
     public virtual void TestSortedNumericRangeQueryOptimizesWithConstantPrimary(Random random)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec(random));
         config.SetIndexSort(new Sort(new SortField("primary", SortField.Type.LONG), /* constant → no-op */ new SortField("secondary", SortField.Type.LONG))); // varying → effective primary
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter iw = new IndexWriter(dir, config);
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NumericDocValuesField.IndexedField("primary", 42)); // constant, skip index present
             doc.Add(NumericDocValuesField.IndexedField("secondary", i)); // varying
             iw.AddDocument(doc);
@@ -1145,13 +1145,13 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     /// </summary>
     public virtual void TestSortedNumericRangeQueryOptimizesWithEmptyPrimary(Random random)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec(random));
         config.SetIndexSort(new Sort(new SortField("primary", SortField.Type.LONG), /* empty → no-op */ new SortField("secondary", SortField.Type.LONG))); // varying → effective primary
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter iw = new IndexWriter(dir, config);
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             // nothing added for the primary sort field
             doc.Add(NumericDocValuesField.IndexedField("secondary", i)); // varying
             iw.AddDocument(doc);
@@ -1181,13 +1181,13 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     /// </summary>
     public virtual void TestSortedNumericRangeQueryDoesNotOptimizeWithActivePrimary(Random random)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec(random));
         config.SetIndexSort(new Sort(new SortField("primary", SortField.Type.LONG), /* multiple values → effective primary */ new SortField("secondary", SortField.Type.LONG)));
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter iw = new IndexWriter(dir, config);
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NumericDocValuesField.IndexedField("primary", i)); // varying
             doc.Add(NumericDocValuesField.IndexedField("secondary", i)); // varying
             iw.AddDocument(doc);
@@ -1216,13 +1216,13 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     /// </summary>
     public virtual void TestSortedSetRangeQueryOptimizesWithConstantPrimary(Random random)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec(random));
         config.SetIndexSort(new Sort(new SortField("primary", SortField.Type.STRING), /* constant → no-op */ new SortField("secondary", SortField.Type.STRING))); // varying → effective primary
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter iw = new IndexWriter(dir, config);
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(SortedDocValuesField.IndexedField("primary", NewBytesRef("constant")));
             doc.Add(SortedDocValuesField.IndexedField("secondary", NewBytesRef(String.Format(Locale.ROOT, "{0:D3}", i))));
             iw.AddDocument(doc);
@@ -1252,13 +1252,13 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     /// </summary>
     public virtual void TestSortedSetRangeQueryOptimizesWithEmptyPrimary(Random random)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec(random));
         config.SetIndexSort(new Sort(new SortField("primary", SortField.Type.STRING), /* constant → no-op */ new SortField("secondary", SortField.Type.STRING))); // varying → effective primary
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter iw = new IndexWriter(dir, config);
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             // no values added for primary field
             doc.Add(SortedDocValuesField.IndexedField("secondary", NewBytesRef(String.Format(Locale.ROOT, "{0:D3}", i))));
             iw.AddDocument(doc);
@@ -1288,14 +1288,14 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     /// </summary>
     public virtual void TestSortedSetRangeQueryDoesNotOptimizeWithActivePrimary(Random random)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec(random));
         config.SetIndexSort(new Sort(new SortField("primary", SortField.Type.STRING), /* multiple values → effective primary */ new SortField("secondary", SortField.Type.STRING)));
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter iw = new IndexWriter(dir, config);
         for (int i = 0; i < 10; i++)
         {
             string val = String.Format(Locale.ROOT, "{0:D3}", i);
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(SortedDocValuesField.IndexedField("primary", NewBytesRef(val))); // varying
             doc.Add(SortedDocValuesField.IndexedField("secondary", NewBytesRef(val))); // varying
             iw.AddDocument(doc);
@@ -1365,8 +1365,8 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     /// </summary>
     private void DoTestRangeQueryWithBlocks(Random random, SortField sortField, Func<long, IndexableField> fieldFactory, RangeQueryFactory queryFactory)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(GetCodec(random));
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = new IndexWriterConfig().SetCodec(GetCodec(random));
         config.SetParentField("parent");
         config.SetIndexSort(new Sort(sortField));
         RandomIndexWriter iw = new RandomIndexWriter(random, dir, config);
@@ -1375,10 +1375,10 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
         long[][] blocks = new long[][] { new long[] { 0, 2, 1, 1 }, new long[] { 2, 0, 3, 0 } };
         foreach (long[] b in blocks)
         {
-            Lucene.Documents.Document child = new Lucene.Documents.Document();
+            Document child = new Document();
             child.Add(new StoredField("id", (int)b[0]));
             child.Add(fieldFactory(b[1]));
-            Lucene.Documents.Document parent = new Lucene.Documents.Document();
+            Document parent = new Document();
             parent.Add(new StoredField("id", (int)b[2]));
             parent.Add(fieldFactory(b[3]));
             iw.AddDocuments(ListUtils.Of(child, parent));

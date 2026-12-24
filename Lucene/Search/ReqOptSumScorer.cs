@@ -185,9 +185,9 @@ internal class ReqOptSumScorer : Scorer
             }
         }
 
-        private readonly Lucene.Search.DocIdSetIterator reqApproximation;
+        private readonly DocIdSetIterator reqApproximation;
         private readonly ReqOptSumScorer pclass;
-        public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator reqApproximation, ReqOptSumScorer pclass) : base(reqApproximation)
+        public AnonymousFilterDocIdSetIterator(DocIdSetIterator reqApproximation, ReqOptSumScorer pclass) : base(reqApproximation)
         {
             this.reqApproximation = reqApproximation;
             this.pclass = pclass;
@@ -256,10 +256,10 @@ internal class ReqOptSumScorer : Scorer
             return matchCost;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator approximation;
+        private readonly DocIdSetIterator approximation;
         private readonly ReqOptSumScorer pclass;
         private readonly TwoPhaseIterator reqTwoPhase;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, ReqOptSumScorer pclass, TwoPhaseIterator reqTwoPhase) : base(approximation)
+        public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, ReqOptSumScorer pclass, TwoPhaseIterator reqTwoPhase) : base(approximation)
         {
             this.approximation = approximation;
             this.pclass = pclass;

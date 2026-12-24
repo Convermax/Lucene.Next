@@ -17,8 +17,8 @@ public class TestMatchAllDocsQuery : LuceneTestCase
 
     public virtual void TestQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
         AddDoc("one", iw);
         AddDoc("two", iw);
         AddDoc("three four", iw);
@@ -58,18 +58,18 @@ public class TestMatchAllDocsQuery : LuceneTestCase
         AssertTrue(q1.Equals(q2));
     }
 
-    private void AddDoc(string text, Lucene.Index.IndexWriter iw)
+    private void AddDoc(string text, IndexWriter iw)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field f = NewTextField("key", text, Field.Store.YES);
+        Document doc = new Document();
+        Field f = NewTextField("key", text, Field.Store.YES);
         doc.Add(f);
         iw.AddDocument(doc);
     }
 
     public virtual void TestEarlyTermination()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
         int numDocs = 500;
         for (int i = 0; i < numDocs; i++)
         {

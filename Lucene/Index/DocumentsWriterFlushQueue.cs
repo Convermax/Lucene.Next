@@ -8,7 +8,7 @@ internal sealed class DocumentsWriterFlushQueue
     // we track tickets separately since count must be present even before the ticket is
     // constructed ie. queue.size would not reflect it.
     private readonly AtomicInt32 ticketCount = new AtomicInt32();
-    private readonly System.Threading.Lock purgeLock = new System.Threading.Lock();
+    private readonly Lock purgeLock = new Lock();
     internal FlushTicket AddTicket(Func<FlushTicket> ticketSupplier)
     {
         lock (this)
@@ -48,7 +48,7 @@ internal sealed class DocumentsWriterFlushQueue
             throw new InvalidOperationException("numTickets>=0");
     }
 
-    internal void AddSegment(FlushTicket ticket, Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment)
+    internal void AddSegment(FlushTicket ticket, DocumentsWriterPerThread.FlushedSegment segment)
     {
         lock (this)
         {
@@ -166,7 +166,7 @@ internal sealed class DocumentsWriterFlushQueue
     {
         private readonly FrozenBufferedUpdates frozenUpdates;
         internal readonly bool hasSegment;
-        private Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment;
+        private DocumentsWriterPerThread.FlushedSegment segment;
         private bool failed = false;
         private bool published = false;
         internal FlushTicket(FrozenBufferedUpdates frozenUpdates, bool hasSegment)
@@ -190,7 +190,7 @@ internal sealed class DocumentsWriterFlushQueue
             }
         }
 
-        internal void SetSegment(Lucene.Index.DocumentsWriterPerThread.FlushedSegment segment)
+        internal void SetSegment(DocumentsWriterPerThread.FlushedSegment segment)
         {
             if (Asserts.Enabled && !(!failed))
                 throw new InvalidOperationException("!failed");
@@ -208,7 +208,7 @@ internal sealed class DocumentsWriterFlushQueue
         /// Returns the flushed segment or <code>null</code> if this flush ticket doesn't have a segment.
         /// This can be the case if this ticket represents a flushed global frozen updates package.
         /// </summary>
-        internal Lucene.Index.DocumentsWriterPerThread.FlushedSegment GetFlushedSegment()
+        internal DocumentsWriterPerThread.FlushedSegment GetFlushedSegment()
         {
             return segment;
         }

@@ -41,14 +41,14 @@ public class TestCapitalizationFilter : BaseTokenStreamTestCase
     internal static void AssertCapitalizesTo(string input, string[] expected, bool onlyFirstWord, CharArraySet keep, bool forceFirstLetter, ICollection<char[]> okPrefix, int minWordLength, int maxWordCount, int maxTokenLength)
     {
         MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        tokenizer.SetReader(new System.IO.StringReader(input));
+        tokenizer.SetReader(new StringReader(input));
         AssertCapitalizesTo(tokenizer, expected, onlyFirstWord, keep, forceFirstLetter, okPrefix, minWordLength, maxWordCount, maxTokenLength);
     }
 
     internal static void AssertCapitalizesToKeyword(string input, string expected, bool onlyFirstWord, CharArraySet keep, bool forceFirstLetter, ICollection<char[]> okPrefix, int minWordLength, int maxWordCount, int maxTokenLength)
     {
         MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.KEYWORD, false);
-        tokenizer.SetReader(new System.IO.StringReader(input));
+        tokenizer.SetReader(new StringReader(input));
         AssertCapitalizesTo(tokenizer, new string[] { expected }, onlyFirstWord, keep, forceFirstLetter, okPrefix, minWordLength, maxWordCount, maxTokenLength);
     }
 

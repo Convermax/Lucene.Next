@@ -10,7 +10,7 @@ namespace Lucene.Index;
 
 public class TestUniqueTermCount : LuceneTestCase
 {
-    internal Lucene.Store.Directory dir;
+    internal Directory dir;
     internal IndexReader reader;
     /* expected uniqueTermCount values for our documents */
     internal List<int> expected = new List<int>();
@@ -19,12 +19,12 @@ public class TestUniqueTermCount : LuceneTestCase
         base.SetUp();
         dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true);
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig config = NewIndexWriterConfig(analyzer);
         config.SetMergePolicy(NewLogMergePolicy());
         config.SetSimilarity(new TestSimilarity());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field foo = NewTextField("foo", "", Field.Store.NO);
+        Document doc = new Document();
+        Field foo = NewTextField("foo", "", Field.Store.NO);
         doc.Add(foo);
         for (int i = 0; i < 100; i++)
         {
@@ -85,7 +85,7 @@ public class TestUniqueTermCount : LuceneTestCase
             return state.GetUniqueTermCount();
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }

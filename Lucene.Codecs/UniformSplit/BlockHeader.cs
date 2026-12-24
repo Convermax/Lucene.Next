@@ -1,3 +1,5 @@
+using Lucene.Index;
+using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit;
@@ -114,7 +116,7 @@ public class BlockHeader : Accountable
     /// </summary>
     public class Serializer
     {
-        public virtual void Write(Lucene.Store.DataOutput output, BlockHeader blockHeader)
+        public virtual void Write(DataOutput output, BlockHeader blockHeader)
         {
             if (Asserts.Enabled && !(blockHeader.linesCount > 0))
                 throw new InvalidOperationException("Block header is not initialized");
@@ -126,12 +128,12 @@ public class BlockHeader : Accountable
             output.WriteVInt(blockHeader.middleLineOffset);
         }
 
-        public virtual BlockHeader Read(Lucene.Store.DataInput input, BlockHeader reuse)
+        public virtual BlockHeader Read(DataInput input, BlockHeader reuse)
         {
             int linesCount = input.ReadVInt();
             if (linesCount <= 0 || linesCount > UniformSplitTermsWriter.MAX_NUM_BLOCK_LINES)
             {
-                throw new Lucene.Index.CorruptIndexException("Illegal number of lines in block: " + linesCount, input);
+                throw new CorruptIndexException("Illegal number of lines in block: " + linesCount, input);
             }
 
             long baseDocsFP = input.ReadVLong();
@@ -140,13 +142,13 @@ public class BlockHeader : Accountable
             int termStatesBaseOffset = input.ReadVInt();
             if (termStatesBaseOffset < 0)
             {
-                throw new Lucene.Index.CorruptIndexException("Illegal termStatesBaseOffset= " + termStatesBaseOffset, input);
+                throw new CorruptIndexException("Illegal termStatesBaseOffset= " + termStatesBaseOffset, input);
             }
 
             int middleTermOffset = input.ReadVInt();
             if (middleTermOffset < 0)
             {
-                throw new Lucene.Index.CorruptIndexException("Illegal middleTermOffset= " + middleTermOffset, input);
+                throw new CorruptIndexException("Illegal middleTermOffset= " + middleTermOffset, input);
             }
 
             BlockHeader blockHeader = reuse == null ? new BlockHeader() : reuse;

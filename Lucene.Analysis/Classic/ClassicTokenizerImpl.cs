@@ -231,7 +231,7 @@ internal class ClassicTokenizerImpl
     /// <summary>
     /// Input device.
     /// </summary>
-    private System.IO.TextReader zzReader;
+    private TextReader zzReader;
     /// <summary>
     /// Current state of the DFA.
     /// </summary>
@@ -327,7 +327,7 @@ internal class ClassicTokenizerImpl
     /// Creates a new scanner
     /// </summary>
     /// <param name = "in">the java.io.Reader to read input from.</param>
-    internal ClassicTokenizerImpl(System.IO.TextReader @in)
+    internal ClassicTokenizerImpl(TextReader @in)
     {
         this.zzReader = @in;
     }
@@ -449,7 +449,7 @@ internal class ClassicTokenizerImpl
     /// <p>Internal scan buffer is resized down to its initial length, if it has grown.
     /// </summary>
     /// <param name = "reader">The new input stream.</param>
-    public void Yyreset(System.IO.TextReader reader)
+    public void Yyreset(TextReader reader)
     {
         zzReader = reader;
         zzEOFDone = false;

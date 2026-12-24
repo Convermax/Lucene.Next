@@ -160,7 +160,7 @@ public class TestAttributeSource : LuceneTestCase
         AssertFalse(defaultFactoryAttributeSource.HasAttributes());
         foreach (Type attrClass in attrClasses)
         {
-            defaultFactoryAttributeSource.AddAttribute<Util.Attribute>(attrClass);
+            defaultFactoryAttributeSource.AddAttribute<Attribute>(attrClass);
             AssertTrue("Missing added attribute " + attrClass.GetSimpleName(), defaultFactoryAttributeSource.HasAttribute(attrClass));
         }
 
@@ -176,7 +176,7 @@ public class TestAttributeSource : LuceneTestCase
         AssertFalse(packedImplsAttributeSource.HasAttributes());
         foreach (Type attrClass in attrClasses)
         {
-            packedImplsAttributeSource.AddAttribute<Util.Attribute>(attrClass);
+            packedImplsAttributeSource.AddAttribute<Attribute>(attrClass);
             AssertTrue("Missing added attribute " + attrClass.GetSimpleName(), packedImplsAttributeSource.HasAttribute(attrClass));
         }
 

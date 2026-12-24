@@ -15,7 +15,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
     private BytesRefBuilder scratch = new BytesRefBuilder();
     private CharsRefBuilder scratchUTF16 = new CharsRefBuilder();
     private readonly FieldInfos fieldInfos;
-    public SimpleTextStoredFieldsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, FieldInfos fn, Lucene.Store.IOContext context)
+    public SimpleTextStoredFieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context)
     {
         this.fieldInfos = fn;
         try
@@ -44,7 +44,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
     // so we can seek to the documents later.
     private void ReadIndex(int size)
     {
-        Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
+        ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
         offsets = new long[size];
         int upto = 0;
         while (!scratch.Get().Equals(END))
@@ -157,12 +157,12 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
         else if (type == TYPE_FLOAT)
         {
             scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), VALUE.length, scratch.Length() - VALUE.length);
-            visitor.FloatField(fieldInfo, float.Parse(scratchUTF16.ToString(), System.Globalization.CultureInfo.InvariantCulture));
+            visitor.FloatField(fieldInfo, float.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture));
         }
         else if (type == TYPE_DOUBLE)
         {
             scratchUTF16.CopyUTF8Bytes(scratch.Bytes(), VALUE.length, scratch.Length() - VALUE.length);
-            visitor.DoubleField(fieldInfo, double.Parse(scratchUTF16.ToString(), System.Globalization.CultureInfo.InvariantCulture));
+            visitor.DoubleField(fieldInfo, double.Parse(scratchUTF16.ToString(), CultureInfo.InvariantCulture));
         }
     }
 

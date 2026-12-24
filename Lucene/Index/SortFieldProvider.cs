@@ -1,4 +1,5 @@
 using Lucene.Search;
+using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
@@ -54,9 +55,9 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.Name
     /// <summary>
     /// Writes a SortField to a DataOutput
     /// </summary>
-    public static void Write(SortField sf, Lucene.Store.DataOutput output)
+    public static void Write(SortField sf, DataOutput output)
     {
-        Lucene.Index.IndexSorter sorter = sf.GetIndexSorter();
+        IndexSorter sorter = sf.GetIndexSorter();
         if (sorter == null)
         {
             throw new ArgumentException("Cannot serialize sort field " + sf);
@@ -91,11 +92,11 @@ public abstract class SortFieldProvider : NamedSPILoader<SortFieldProvider>.Name
     /// <summary>
     /// Reads a SortField from serialized bytes
     /// </summary>
-    public abstract SortField ReadSortField(Lucene.Store.DataInput @in);
+    public abstract SortField ReadSortField(DataInput @in);
     /// <summary>
     /// Writes a SortField to a DataOutput
     ///
     /// <p>This is used to record index sort information in segment headers
     /// </summary>
-    public abstract void WriteSortField(SortField sf, Lucene.Store.DataOutput @out);
+    public abstract void WriteSortField(SortField sf, DataOutput @out);
 }

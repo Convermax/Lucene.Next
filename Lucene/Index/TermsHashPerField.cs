@@ -279,7 +279,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         return fieldName;
     }
 
-    private sealed class PostingsBytesStartArray : Lucene.Util.BytesRefHash.BytesStartArray
+    private sealed class PostingsBytesStartArray : BytesRefHash.BytesStartArray
     {
         private readonly TermsHashPerField perField;
         private readonly Counter bytesUsed;

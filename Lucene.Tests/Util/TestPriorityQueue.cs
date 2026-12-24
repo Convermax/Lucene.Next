@@ -284,7 +284,7 @@ public class TestPriorityQueue : LuceneTestCase
     {
         int maxElement = RandomNumbers.RandomIntBetween(Random(), 1, 500);
         int size = maxElement / 2 + 1;
-        var reference = new System.Collections.Generic.PriorityQueue<int, int>();
+        var reference = new PriorityQueue<int, int>();
         var pq = new IntegerQueue(size);
         Random localRandom = NonAssertingRandom(Random());
         // Lucene's PriorityQueue.remove uses reference equality, not .equals to determine which

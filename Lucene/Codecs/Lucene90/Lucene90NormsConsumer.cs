@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;
@@ -7,7 +8,7 @@ namespace Lucene.Codecs.Lucene90;
 
 internal sealed class Lucene90NormsConsumer : NormsConsumer
 {
-    internal Lucene.Store.IndexOutput data, meta;
+    internal IndexOutput data, meta;
     internal readonly int maxDoc;
     internal Lucene90NormsConsumer(SegmentWriteState state, string dataCodec, string dataExtension, string metaCodec, string metaExtension)
     {
@@ -154,7 +155,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
         }
     }
 
-    private void WriteValues(NumericDocValues values, int numBytesPerValue, Lucene.Store.IndexOutput @out)
+    private void WriteValues(NumericDocValues values, int numBytesPerValue, IndexOutput @out)
     {
         for (int doc = values.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = values.NextDoc())
         {

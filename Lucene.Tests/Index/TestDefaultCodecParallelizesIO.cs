@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
@@ -13,15 +14,15 @@ public class TestDefaultCodecParallelizesIO : LuceneTestCase, IDisposable
     private static IndexReader reader;
     public TestDefaultCodecParallelizesIO()
     {
-        Lucene.Store.Directory bbDir = new ByteBuffersDirectory();
+        Directory bbDir = new ByteBuffersDirectory();
         using (LineFileDocs docs = new LineFileDocs(Random()))
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(bbDir, new Lucene.Index.IndexWriterConfig().SetUseCompoundFile(false).SetMergePolicy(NewLogMergePolicy()).SetCodec(TestUtil.GetDefaultCodec())))
+        using (IndexWriter w = new IndexWriter(bbDir, new IndexWriterConfig().SetUseCompoundFile(false).SetMergePolicy(NewLogMergePolicy()).SetCodec(TestUtil.GetDefaultCodec())))
         {
             w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
             int numDocs = AtLeast(10000);
             for (int d = 0; d < numDocs; ++d)
             {
-                Lucene.Documents.Document doc = docs.NextDoc();
+                Document doc = docs.NextDoc();
                 w.AddDocument(doc);
             }
 
@@ -56,7 +57,7 @@ public class TestDefaultCodecParallelizesIO : LuceneTestCase, IDisposable
         IOBooleanSupplier[] suppliers = new IOBooleanSupplier[termValues.Length];
         for (int i = 0; i < termValues.Length; ++i)
         {
-            Lucene.Index.TermsEnum te = terms.GetEnumerator();
+            TermsEnum te = terms.GetEnumerator();
             suppliers[i] = te.PrepareSeekExact(new BytesRef(termValues[i]));
         }
 

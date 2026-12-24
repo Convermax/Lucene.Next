@@ -9,13 +9,13 @@ namespace Lucene.Search;
 
 public class TestMaxScoreBulkScorer : LuceneTestCase
 {
-    private void WriteDocuments(Lucene.Store.Directory dir)
+    private void WriteDocuments(Directory dir)
     {
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
         {
             foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 foreach (string value in values)
                 {
                     doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -24,7 +24,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 w.AddDocument(doc);
                 for (int i = 1; i < MaxScoreBulkScorer.INNER_WINDOW_SIZE; ++i)
                 {
-                    w.AddDocument(new Lucene.Documents.Document());
+                    w.AddDocument(new Document());
                 }
             }
 
@@ -34,7 +34,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
     public virtual void TestBasicsWithTwoDisjunctionClauses()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             WriteDocuments(dir);
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -93,7 +93,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
     public virtual void TestFilteredDisjunction()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             WriteDocuments(dir);
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -152,7 +152,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
     public virtual void TestFilteredDisjunctionWithSkipping()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             WriteDocuments(dir);
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -210,7 +210,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
     public virtual void TestBasicsWithTwoDisjunctionClausesAndSkipping()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             WriteDocuments(dir);
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -264,7 +264,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
     public virtual void TestBasicsWithThreeDisjunctionClauses()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             WriteDocuments(dir);
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -325,7 +325,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
     public virtual void TestBasicsWithThreeDisjunctionClausesAndSkipping()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             WriteDocuments(dir);
             using (IndexReader reader = DirectoryReader.Open(dir))
@@ -430,15 +430,15 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
     public virtual void TestDeletes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc1 = new Document();
         doc1.Add(new StringField("field", "foo", Field.Store.NO));
         doc1.Add(new StringField("field", "bar", Field.Store.NO));
         doc1.Add(new StringField("field", "quux", Field.Store.NO));
-        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
-        Lucene.Documents.Document doc3 = new Lucene.Documents.Document();
+        Document doc2 = new Document();
+        Document doc3 = new Document();
         foreach (IndexableField field in doc1)
         {
             doc2.Add(field);
@@ -526,17 +526,17 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
     /// </summary>
     public virtual void TestFilteredDisjunctionWithDenseFilter()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             // We need maxDoc >= INNER_WINDOW_SIZE (4096) and filter.cost >= maxDoc/32.
             // Create INNER_WINDOW_SIZE + 1 docs. Add the filter term "F" to all of them,
             // and scoring terms "A" and "C" to specific docs.
             int numDocs = MaxScoreBulkScorer.INNER_WINDOW_SIZE + 1;
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     // Dense filter: every doc matches
                     doc.Add(new StringField("foo", "F", Field.Store.NO));
                     if (i == 0 || i == 1)
@@ -615,14 +615,14 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
     /// </summary>
     public virtual void TestFilteredDisjunctionWithDenseFilterAndAcceptDocs()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int numDocs = MaxScoreBulkScorer.INNER_WINDOW_SIZE + 1;
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new StringField("foo", "F", Field.Store.NO));
                     if (i == 0 || i == 1 || i == 2)
                     {
@@ -866,16 +866,16 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
     /// </summary>
     public virtual void TestFilteredDisjunctionWithFilterGapCausingNegativeWindowSize()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             // Need 2 * INNER_WINDOW_SIZE docs so there's room for a second inner window.
             // Filter only matches first INNER_WINDOW_SIZE docs, creating a gap.
             int numDocs = 2 * MaxScoreBulkScorer.INNER_WINDOW_SIZE;
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy())))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (i < MaxScoreBulkScorer.INNER_WINDOW_SIZE)
                     {
                         // Dense filter: matches only in the first window
@@ -943,11 +943,11 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
     /// </summary>
     public virtual void TestSparseFilterUsesLeapFrog()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig());
         for (int i = 0; i < 10000; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new TextField("body", "high", Field.Store.NO));
             if (i % 50 == 0)
             {
@@ -963,7 +963,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         }
 
         w.Dispose();
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        DirectoryReader reader = DirectoryReader.Open(dir);
         IndexSearcher searcher = new IndexSearcher(reader);
         searcher.SetQueryCache(null);
         // minScorerCost = min(10000, 200) = 200 < filter.cost(500) → leap-frog
@@ -1015,11 +1015,11 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
     /// </summary>
     public virtual void TestDenseScorersUseBitSet()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig());
         for (int i = 0; i < 10000; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             if (i % 2 == 0)
             {
@@ -1163,9 +1163,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 return @in.DocID();
             }
 
-            private readonly Lucene.Search.DocIdSetIterator innerIter;
+            private readonly DocIdSetIterator innerIter;
             private readonly AnonymousScorerSupplier pclass;
-            public AnonymousFilterDocIdSetIterator(Lucene.Search.DocIdSetIterator innerIter, AnonymousScorerSupplier pclass) : base(innerIter)
+            public AnonymousFilterDocIdSetIterator(DocIdSetIterator innerIter, AnonymousScorerSupplier pclass) : base(innerIter)
             {
                 this.innerIter = innerIter;
                 this.pclass = pclass;
@@ -1247,9 +1247,9 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             }
 
             private readonly CountingFilterQuery query;
-            private readonly Lucene.Search.Weight inner;
+            private readonly Weight inner;
             private readonly ScoreMode scoreMode;
-            public AnonymousFilterWeight(CountingFilterQuery query, Lucene.Search.Weight inner, ScoreMode scoreMode) : base(query, inner)
+            public AnonymousFilterWeight(CountingFilterQuery query, Weight inner, ScoreMode scoreMode) : base(query, inner)
             {
                 this.query = query;
                 this.inner = inner;
@@ -1288,13 +1288,13 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
     /// </summary>
     public virtual void TestFilterGapSkipsBoundsComputationForEmptyPrefix()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig());
         int numDocs = 1000;
         int filterStart = numDocs - 100; // filter only matches the last 100 docs
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new TextField("body", "dense1", Field.Store.NO));
             doc.Add(new TextField("body", "dense2", Field.Store.NO));
             if (i >= filterStart)
@@ -1359,11 +1359,11 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
 
     public virtual void TestTwoPhaseFilterUsesBitSet()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig());
         for (int i = 0; i < 10000; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new TextField("body", "dense1", Field.Store.NO));
             doc.Add(new TextField("body", "dense2", Field.Store.NO));
             doc.Add(SortedNumericDocValuesField.IndexedField("filter", i % 20));

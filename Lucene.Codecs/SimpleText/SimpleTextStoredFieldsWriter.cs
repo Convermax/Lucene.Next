@@ -1,3 +1,4 @@
+using Lucene.Store;
 using System.Globalization;
 using Lucene.Index;
 using Lucene.Util;
@@ -7,7 +8,7 @@ namespace Lucene.Codecs.SimpleText;
 public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
 {
     private int numDocsWritten = 0;
-    private Lucene.Store.IndexOutput @out;
+    private IndexOutput @out;
     internal static readonly string FIELDS_EXTENSION = "fld";
     internal static readonly BytesRef TYPE_STRING = new BytesRef("string");
     internal static readonly BytesRef TYPE_BINARY = new BytesRef("binary");
@@ -22,7 +23,7 @@ public class SimpleTextStoredFieldsWriter : StoredFieldsWriter
     internal static readonly BytesRef TYPE = new BytesRef("    type ");
     internal static readonly BytesRef VALUE = new BytesRef("    value ");
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
-    public SimpleTextStoredFieldsWriter(Lucene.Store.Directory directory, string segment, Lucene.Store.IOContext context)
+    public SimpleTextStoredFieldsWriter(Directory directory, string segment, IOContext context)
     {
         try
         {

@@ -3,7 +3,7 @@ using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;
 
-public class PackedLongValues : Lucene.Util.LongValues, Accountable
+public class PackedLongValues : LongValues, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(PackedLongValues));
     public static readonly int DEFAULT_PAGE_SIZE = 256;

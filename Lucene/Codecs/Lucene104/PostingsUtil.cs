@@ -36,7 +36,7 @@ internal sealed class PostingsUtil
     /// <summary>
     /// Write freq buffer with variable-length encoding and doc buffer with group-varint encoding.
     /// </summary>
-    internal static void WriteVIntBlock(Lucene.Store.DataOutput docOut, int[] docBuffer, int[] freqBuffer, int num, bool writeFreqs)
+    internal static void WriteVIntBlock(DataOutput docOut, int[] docBuffer, int[] freqBuffer, int num, bool writeFreqs)
     {
         if (writeFreqs)
         {

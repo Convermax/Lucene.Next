@@ -15,8 +15,8 @@ public class TestIndexWriterForceMerge : LuceneTestCase
 {
     public virtual void TestPartialMerge()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        Document doc = new Document();
         doc.Add(NewStringField("content", "aaa", Field.Store.NO));
         int incrMin = TEST_NIGHTLY ? 15 : 40;
         for (int numDocs = 10; numDocs < 500; numDocs += TestUtil.NextInt(Random(), incrMin, 5 * incrMin))
@@ -24,7 +24,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             LogDocMergePolicy ldmp = new LogDocMergePolicy();
             ldmp.SetMinMergeDocs(1);
             ldmp.SetMergeFactor(5);
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(ldmp));
+            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(ldmp));
             for (int j = 0; j < numDocs; j++)
                 writer.AddDocument(doc);
             writer.Dispose();
@@ -32,7 +32,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             int segCount = sis.Count();
             ldmp = new LogDocMergePolicy();
             ldmp.SetMergeFactor(5);
-            writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(ldmp));
+            writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(ldmp));
             writer.ForceMerge(3);
             writer.Dispose();
             sis = SegmentInfos.ReadLatestCommit(dir);
@@ -48,13 +48,13 @@ public class TestIndexWriterForceMerge : LuceneTestCase
 
     public virtual void TestMaxNumSegments2()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        Document doc = new Document();
         doc.Add(NewStringField("content", "aaa", Field.Store.NO));
         LogDocMergePolicy ldmp = new LogDocMergePolicy();
         ldmp.SetMinMergeDocs(1);
         ldmp.SetMergeFactor(4);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(ldmp).SetMergeScheduler(new ConcurrentMergeScheduler()));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(ldmp).SetMergeScheduler(new ConcurrentMergeScheduler()));
         for (int iter = 0; iter < 10; iter++)
         {
             for (int i = 0; i < 19; i++)
@@ -90,7 +90,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         // since things are optimized for fixed length case. this is a problem for MemoryPF's encoding.
         // (it might have other problems too)
         Analyzer analyzer = new AnonymousAnalyzer();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy()));
         if (VERBOSE)
         {
             JavaSystem.@out.Println("TEST: config1=" + writer.GetConfig());
@@ -124,7 +124,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         string startListing = ListFiles(dir);
         dir.ResetMaxUsedSizeInBytes();
         dir.SetTrackDiskUsage(true);
-        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
         if (VERBOSE)
         {
             JavaSystem.@out.Println("TEST: config2=" + writer.GetConfig());
@@ -166,7 +166,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
     }
 
     // print out listing of files and sizes, but recurse into CFS to debug nested files there.
-    private string ListFiles(Lucene.Store.Directory dir)
+    private string ListFiles(Directory dir)
     {
         SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
         StringBuilder sb = new StringBuilder();
@@ -180,7 +180,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
 
             if (info.info.GetUseCompoundFile())
             {
-                using (Lucene.Store.Directory cfs = info.info.GetCodec().CompoundFormat().GetCompoundReader(dir, info.info))
+                using (Directory cfs = info.info.GetCodec().CompoundFormat().GetCompoundReader(dir, info.info))
                 {
                     foreach (string file in cfs.ListAll())
                     {
@@ -199,11 +199,11 @@ public class TestIndexWriterForceMerge : LuceneTestCase
     // writer.close()) does wait
     public virtual void TestBackgroundForceMerge()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         for (int pass = 0; pass < 2; pass++)
         {
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(51)));
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(51)));
+            Document doc = new Document();
             doc.Add(NewStringField("field", "aaa", Field.Store.NO));
             for (int i = 0; i < 100; i++)
             {
@@ -214,7 +214,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             if (0 == pass)
             {
                 writer.Dispose();
-                Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+                DirectoryReader reader = DirectoryReader.Open(dir);
                 AssertEquals(1, reader.Leaves().Count);
                 reader.Dispose();
             }
@@ -225,7 +225,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
                 writer.AddDocument(doc);
                 writer.AddDocument(doc);
                 writer.Dispose();
-                Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+                DirectoryReader reader = DirectoryReader.Open(dir);
                 AssertTrue(reader.Leaves().Count > 1);
                 reader.Dispose();
                 SegmentInfos infos = SegmentInfos.ReadLatestCommit(dir);
@@ -239,21 +239,21 @@ public class TestIndexWriterForceMerge : LuceneTestCase
     [AwaitsFix(bugUrl: "https://github.com/apache/lucene/issues/13478")]
     public virtual void TestMergePerField()
     {
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig config = new IndexWriterConfig();
         ConcurrentMergeScheduler mergeScheduler = new AnonymousConcurrentMergeScheduler();
         mergeScheduler.SetMaxMergesAndThreads(4, 4);
         config.SetMergeScheduler(mergeScheduler);
         Codec codec = TestUtil.GetDefaultCodec();
         CyclicBarrier barrier = new CyclicBarrier(2);
         config.SetCodec(new AnonymousFilterCodec(codec.GetName(), codec, barrier));
-        using (Lucene.Store.Directory directory = NewDirectory())
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config))
+        using (Directory directory = NewDirectory())
+        using (IndexWriter writer = new IndexWriter(directory, config))
         {
             int numDocs = 50 + Random().NextInt(100);
             int numFields = 5 + Random().NextInt(5);
             for (int d = 0; d < numDocs; d++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 for (int f = 0; f < numFields * 2; f++)
                 {
                     string field = "f" + f;
@@ -278,7 +278,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             }
 
             writer.ForceMerge(1);
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            using (DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 AssertEquals(numDocs, reader.NumDocs());
             }
@@ -387,8 +387,8 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             }
 
             private readonly BlockingOnMergePostingsFormat pclass;
-            private readonly Codecs.FieldsConsumer @in;
-            public AnonymousFieldsConsumer(BlockingOnMergePostingsFormat pclass, Codecs.FieldsConsumer @in)
+            private readonly FieldsConsumer @in;
+            public AnonymousFieldsConsumer(BlockingOnMergePostingsFormat pclass, FieldsConsumer @in)
             {
                 this.pclass = pclass;
                 this.@in = @in;

@@ -9,9 +9,9 @@ namespace Lucene.Index;
 public class TestSnapshotDeletionPolicy : LuceneTestCase
 {
     public static readonly string INDEX_PATH = "test.snapshots";
-    protected virtual Lucene.Index.IndexWriterConfig GetConfig(Random random, IndexDeletionPolicy dp)
+    protected virtual IndexWriterConfig GetConfig(Random random, IndexDeletionPolicy dp)
     {
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
         if (dp != null)
         {
             conf.SetIndexDeletionPolicy(dp);
@@ -20,7 +20,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         return conf;
     }
 
-    protected virtual void CheckSnapshotExists(Lucene.Store.Directory dir, IndexCommit c)
+    protected virtual void CheckSnapshotExists(Directory dir, IndexCommit c)
     {
         string segFileName = c.GetSegmentsFileName();
         AssertTrue("segments file not found in directory: " + segFileName, SlowFileExists(dir, segFileName));
@@ -40,12 +40,12 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     }
 
     protected IList<IndexCommit> snapshots = new List<IndexCommit>();
-    protected virtual void PrepareIndexAndSnapshots(SnapshotDeletionPolicy sdp, Lucene.Index.IndexWriter writer, int numSnapshots)
+    protected virtual void PrepareIndexAndSnapshots(SnapshotDeletionPolicy sdp, IndexWriter writer, int numSnapshots)
     {
         for (int i = 0; i < numSnapshots; i++)
         {
             // create dummy document to trigger commit.
-            writer.AddDocument(new Lucene.Documents.Document());
+            writer.AddDocument(new Document());
             writer.Commit();
             snapshots.Add(sdp.Snapshot());
         }
@@ -56,7 +56,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         return new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
     }
 
-    protected virtual void AssertSnapshotExists(Lucene.Store.Directory dir, SnapshotDeletionPolicy sdp, int numSnapshots, bool checkIndexCommitSame)
+    protected virtual void AssertSnapshotExists(Directory dir, SnapshotDeletionPolicy sdp, int numSnapshots, bool checkIndexCommitSame)
     {
         for (int i = 0; i < numSnapshots; i++)
         {
@@ -76,17 +76,17 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
 
     public virtual void DoTestSnapshotDeletionPolicy()
     {
-        Lucene.Store.Directory fsDir = NewDirectory();
+        Directory fsDir = NewDirectory();
         RunTest(Random(), fsDir);
         fsDir.Dispose();
     }
 
     [SuppressForbidden(reason: "Thread sleep")]
-    private void RunTest(Random random, Lucene.Store.Directory dir)
+    private void RunTest(Random random, Directory dir)
     {
         int maxIterations = TEST_NIGHTLY ? 100 : 10;
         SnapshotDeletionPolicy dp = GetDeletionPolicy();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetIndexDeletionPolicy(dp).SetMaxBufferedDocs(2));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetIndexDeletionPolicy(dp).SetMaxBufferedDocs(2));
         // Verify we catch misuse:
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
         {
@@ -107,7 +107,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         // Add one more document to force writer to commit a
         // final segment, so deletion policy has a chance to
         // delete again:
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -126,7 +126,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         public override void Run()
         {
             int iterations = 0;
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             FieldType customType = new FieldType(TextField.TYPE_STORED);
             customType.SetStoreTermVectors(true);
             customType.SetStoreTermVectorPositions(true);
@@ -172,8 +172,8 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         }
 
         private readonly int maxIterations;
-        private readonly Lucene.Index.IndexWriter writer;
-        public AnonymousThreadWrapper(int maxIterations, Lucene.Index.IndexWriter writer)
+        private readonly IndexWriter writer;
+        public AnonymousThreadWrapper(int maxIterations, IndexWriter writer)
         {
             this.maxIterations = maxIterations;
             this.writer = writer;
@@ -185,7 +185,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     /// really do a backup; instead, it reads every byte of every file just to test that the files
     /// indeed exist and are readable even while the index is changing.
     /// </summary>
-    public virtual void BackupIndex(Lucene.Store.Directory dir, SnapshotDeletionPolicy dp)
+    public virtual void BackupIndex(Directory dir, SnapshotDeletionPolicy dp)
     {
         // To backup an index we first take a snapshot:
         IndexCommit snapshot = dp.Snapshot();
@@ -202,7 +202,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         }
     }
 
-    private void CopyFiles(Lucene.Store.Directory dir, IndexCommit cp)
+    private void CopyFiles(Directory dir, IndexCommit cp)
     {
         // While we hold the snapshot, and nomatter how long
         // we take to do the backup, the IndexWriter will
@@ -222,7 +222,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
 
     internal byte[] buffer = new byte[4096];
     [SuppressForbidden(reason: "Thread sleep")]
-    private void ReadFile(Lucene.Store.Directory dir, string name)
+    private void ReadFile(Directory dir, string name)
     {
         IndexInput input = dir.OpenInput(name, IOContext.READONCE);
         try
@@ -257,8 +257,8 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     {
         int numSnapshots = 3;
         // Create 3 snapshots: snapshot0, snapshot1, snapshot2
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
         SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         PrepareIndexAndSnapshots(sdp, writer, numSnapshots);
         writer.Dispose();
@@ -269,7 +269,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         DirectoryReader.Open(snapshots[0]).Dispose();
         // open a new IndexWriter w/ no snapshots to keep and assert that all snapshots are gone.
         sdp = GetDeletionPolicy();
-        writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), sdp));
+        writer = new IndexWriter(dir, GetConfig(Random(), sdp));
         writer.DeleteUnusedFiles();
         writer.Dispose();
         AssertEquals("no snapshots should exist", 1, DirectoryReader.ListCommits(dir).Count);
@@ -278,8 +278,8 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
 
     public virtual void TestMultiThreadedSnapshotting()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
         SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         ThreadWrapper[] threads = new ThreadWrapper[10];
         IndexCommit[] snapshots = new IndexCommit[threads.Length];
@@ -303,7 +303,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         }
 
         // Do one last commit, so that after we release all snapshots, we stay w/ one commit
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Commit();
         for (int i = 0; i < threads.Length; i++)
         {
@@ -323,7 +323,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
             try
             {
                 startingGun.Await();
-                writer.AddDocument(new Lucene.Documents.Document());
+                writer.AddDocument(new Document());
                 writer.Commit();
                 snapshots[finalI] = sdp.Snapshot();
             }
@@ -336,10 +336,10 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         private readonly TestSnapshotDeletionPolicy pclass;
         private readonly IndexCommit[] snapshots;
         private readonly CountDownLatch startingGun;
-        private readonly Lucene.Index.IndexWriter writer;
+        private readonly IndexWriter writer;
         private readonly int finalI;
         private readonly SnapshotDeletionPolicy sdp;
-        public AnonymousThreadWrapper1(TestSnapshotDeletionPolicy pclass, IndexCommit[] snapshots, CountDownLatch startingGun, Lucene.Index.IndexWriter writer, int finalI, SnapshotDeletionPolicy sdp)
+        public AnonymousThreadWrapper1(TestSnapshotDeletionPolicy pclass, IndexCommit[] snapshots, CountDownLatch startingGun, IndexWriter writer, int finalI, SnapshotDeletionPolicy sdp)
         {
             this.pclass = pclass;
             this.snapshots = snapshots;
@@ -353,13 +353,13 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     public virtual void TestRollbackToOldSnapshot()
     {
         int numSnapshots = 2;
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         SnapshotDeletionPolicy sdp = GetDeletionPolicy();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), sdp));
+        IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), sdp));
         PrepareIndexAndSnapshots(sdp, writer, numSnapshots);
         writer.Dispose();
         // now open the writer on "snapshot0" - make sure it succeeds
-        writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), sdp).SetIndexCommit(snapshots[0]));
+        writer = new IndexWriter(dir, GetConfig(Random(), sdp).SetIndexCommit(snapshots[0]));
         // this does the actual rollback
         writer.Commit();
         writer.DeleteUnusedFiles();
@@ -373,13 +373,13 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
 
     public virtual void TestReleaseSnapshot()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
         SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         PrepareIndexAndSnapshots(sdp, writer, 1);
         // Create another commit - we must do that, because otherwise the "snapshot"
         // files will still remain in the index, since it's the last commit.
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Commit();
         // Release
         string segFileName = snapshots[0].GetSegmentsFileName();
@@ -392,17 +392,17 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
 
     public virtual void TestSnapshotLastCommitTwice()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
         SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Commit();
         IndexCommit s1 = sdp.Snapshot();
         IndexCommit s2 = sdp.Snapshot();
         // should be the same instance
         AssertSame(s1, s2);
         // create another commit
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Commit();
         // release "s1" should not delete "s2"
         sdp.Release(s1);
@@ -416,18 +416,18 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     {
         // Tests the behavior of SDP when commits that are given at ctor are missing
         // on onInit().
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
         SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Commit();
         IndexCommit s1 = sdp.Snapshot();
         // create another commit, not snapshotted.
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Dispose();
         // open a new writer w/ KeepOnlyLastCommit policy, so it will delete "s1"
         // commit.
-        new Lucene.Index.IndexWriter(dir, GetConfig(Random(), null)).Dispose();
+        new IndexWriter(dir, GetConfig(Random(), null)).Dispose();
         AssertFalse("snapshotted commit should not exist", SlowFileExists(dir, s1.GetSegmentsFileName()));
         dir.Dispose();
     }

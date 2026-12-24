@@ -7,11 +7,11 @@ public class TestVersion : LuceneTestCase
 {
     public virtual void TestOnOrAfter()
     {
-        foreach (FieldInfo field in typeof(Lucene.Util.Version).GetDeclaredFields())
+        foreach (FieldInfo field in typeof(Version).GetDeclaredFields())
         {
-            if (field.IsStatic && field.FieldType == typeof(Lucene.Util.Version))
+            if (field.IsStatic && field.FieldType == typeof(Version))
             {
-                Lucene.Util.Version v = (Lucene.Util.Version)(field.GetValue(null));
+                Version v = (Version)(field.GetValue(null));
                 AssertTrue("LATEST must be always onOrAfter(" + v + ")", Version.LATEST.OnOrAfter(v));
             }
         }
@@ -72,12 +72,12 @@ public class TestVersion : LuceneTestCase
     public virtual void TestParseLenientlyOnAllConstants()
     {
         bool atLeastOne = false;
-        foreach (FieldInfo field in typeof(Lucene.Util.Version).GetDeclaredFields())
+        foreach (FieldInfo field in typeof(Version).GetDeclaredFields())
         {
-            if (field.IsStatic && field.FieldType == typeof(Lucene.Util.Version))
+            if (field.IsStatic && field.FieldType == typeof(Version))
             {
                 atLeastOne = true;
-                Lucene.Util.Version v = (Lucene.Util.Version)(field.GetValue(null));
+                Version v = (Version)(field.GetValue(null));
                 AssertEquals(v, Version.ParseLeniently(v.ToString()));
                 AssertEquals(v, Version.ParseLeniently(field.GetName()));
                 AssertEquals(v, Version.ParseLeniently(field.GetName().ToLowerCase(Locale.ROOT)));
@@ -171,12 +171,12 @@ public class TestVersion : LuceneTestCase
     {
         // all but the latest version should be deprecated
         bool atLeastOne = false;
-        foreach (FieldInfo field in typeof(Lucene.Util.Version).GetDeclaredFields())
+        foreach (FieldInfo field in typeof(Version).GetDeclaredFields())
         {
-            if (field.IsStatic && field.FieldType == typeof(Lucene.Util.Version))
+            if (field.IsStatic && field.FieldType == typeof(Version))
             {
                 atLeastOne = true;
-                Lucene.Util.Version v = (Lucene.Util.Version)(field.GetValue(null));
+                Version v = (Version)(field.GetValue(null));
                 bool dep = field.IsAnnotationPresent(typeof(ObsoleteAttribute));
                 if (v.Equals(Version.LATEST) && field.GetName().Equals("LUCENE_CURRENT") == false)
                 {
@@ -194,12 +194,12 @@ public class TestVersion : LuceneTestCase
 
     public virtual void TestNonFloatingPointCompliantVersionNumbers()
     {
-        Lucene.Util.Version version800 = Version.Parse("8.0.0");
+        Version version800 = Version.Parse("8.0.0");
         AssertTrue(Version.Parse("8.10.0").OnOrAfter(version800));
         AssertTrue(Version.Parse("8.10.0").OnOrAfter(Version.Parse("8.9.255")));
         AssertTrue(Version.Parse("8.128.0").OnOrAfter(version800));
         AssertTrue(Version.Parse("8.255.0").OnOrAfter(version800));
-        Lucene.Util.Version version400 = Version.Parse("4.0.0");
+        Version version400 = Version.Parse("4.0.0");
         AssertTrue(version800.OnOrAfter(version400));
         AssertTrue(Version.Parse("8.128.0").OnOrAfter(version400));
         AssertFalse(version400.OnOrAfter(version800));
@@ -217,8 +217,8 @@ public class TestVersion : LuceneTestCase
     {
         Random random = Random();
         string version = "" + (4 + random.NextInt(1)) + "." + random.NextInt(10) + "." + random.NextInt(10);
-        Lucene.Util.Version v1 = Version.ParseLeniently(version);
-        Lucene.Util.Version v2 = Version.ParseLeniently(version);
+        Version v1 = Version.ParseLeniently(version);
+        Version v2 = Version.ParseLeniently(version);
         AssertEquals(v1.GetHashCode(), v2.GetHashCode());
         AssertEquals(v1, v2);
         int iters = 10 + random.NextInt(20);

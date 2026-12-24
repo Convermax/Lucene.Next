@@ -12,7 +12,7 @@ public class FSTDictionary : IndexDictionary
         this.fst = fst;
     }
 
-    public virtual void Write(Lucene.Store.DataOutput output, BlockEncoder blockEncoder)
+    public virtual void Write(DataOutput output, BlockEncoder blockEncoder)
     {
         if (blockEncoder == null)
         {
@@ -32,9 +32,9 @@ public class FSTDictionary : IndexDictionary
     /// Reads a {@link FSTDictionary} from the provided input.
     /// </summary>
     /// <param name = "blockDecoder">The {@link BlockDecoder} to use for specific decoding; or null if none.</param>
-    internal static FSTDictionary Read(Lucene.Store.DataInput input, BlockDecoder blockDecoder, bool isFSTOnHeap)
+    internal static FSTDictionary Read(DataInput input, BlockDecoder blockDecoder, bool isFSTOnHeap)
     {
-        Lucene.Store.DataInput fstDataInput;
+        DataInput fstDataInput;
         if (blockDecoder == null)
         {
             fstDataInput = input;
@@ -158,13 +158,13 @@ public class FSTDictionary : IndexDictionary
             return new FSTDictionary(FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader()));
         }
 
-        Lucene.Codecs.UniformSplit.IndexDictionary Lucene.Codecs.UniformSplit.IndexDictionary.Builder.Build()
+        IndexDictionary IndexDictionary.Builder.Build()
         {
             return Build();
         }
     }
 
-    Lucene.Codecs.UniformSplit.IndexDictionary.BrowserInterface Lucene.Codecs.UniformSplit.IndexDictionary.Browser()
+    IndexDictionary.BrowserInterface IndexDictionary.Browser()
     {
         return Browser();
     }

@@ -194,7 +194,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return this;
     }
 
-    public IAppendable Append(System.Text.StringBuilder? value)
+    public IAppendable Append(StringBuilder? value)
     {
         if (value == null)
         {
@@ -204,7 +204,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
         return Append(value, 0, value.Length);
     }
 
-    public IAppendable Append(System.Text.StringBuilder? value, int startIndex, int count)
+    public IAppendable Append(StringBuilder? value, int startIndex, int count)
     {
         if (value == null)
             return Append((string?)null, startIndex, count);

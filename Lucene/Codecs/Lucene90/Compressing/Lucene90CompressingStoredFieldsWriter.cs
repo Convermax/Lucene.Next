@@ -39,7 +39,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     internal static readonly int META_VERSION_START = 0;
     private readonly string segment;
     private FieldsIndexWriter indexWriter;
-    private Lucene.Store.IndexOutput metaStream, fieldsStream;
+    private IndexOutput metaStream, fieldsStream;
     private Compressor compressor;
     private readonly CompressionMode compressionMode;
     private readonly int chunkSize;
@@ -61,7 +61,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     /// <summary>
     /// Sole constructor.
     /// </summary>
-    internal Lucene90CompressingStoredFieldsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, string segmentSuffix, Lucene.Store.IOContext context, string formatName, CompressionMode compressionMode, int chunkSize, int maxDocsPerChunk, int blockShift)
+    internal Lucene90CompressingStoredFieldsWriter(Directory directory, SegmentInfo si, string segmentSuffix, IOContext context, string formatName, CompressionMode compressionMode, int chunkSize, int maxDocsPerChunk, int blockShift)
     {
         if (Asserts.Enabled && !(directory != null))
             throw new InvalidOperationException("directory!=null");
@@ -134,7 +134,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         }
     }
 
-    private static void SaveInts(int[] values, int length, Lucene.Store.DataOutput @out)
+    private static void SaveInts(int[] values, int length, DataOutput @out)
     {
         if (length == 1)
         {
@@ -297,7 +297,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     ///   <li>Bytes --&gt; Potential additional bytes to read depending on the header.
     /// </ul>
     /// </summary>
-    internal static void WriteZFloat(Lucene.Store.DataOutput @out, float f)
+    internal static void WriteZFloat(DataOutput @out, float f)
     {
         int intVal = (int)(f);
         int floatBits = FloatUtils.FloatToIntBits(f);
@@ -337,7 +337,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     ///   <li>Bytes --&gt; Potential additional bytes to read depending on the header.
     /// </ul>
     /// </summary>
-    internal static void WriteZDouble(Lucene.Store.DataOutput @out, double d)
+    internal static void WriteZDouble(DataOutput @out, double d)
     {
         int intVal = (int)(d);
         long doubleBits = DoubleUtils.DoubleToInt64Bits(d);
@@ -394,7 +394,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     /// </ul>
     /// </summary>
      // T for "timestamp"
-    internal static void WriteTLong(Lucene.Store.DataOutput @out, long l)
+    internal static void WriteTLong(DataOutput @out, long l)
     {
         int header;
         if (l % SECOND != 0)
@@ -538,7 +538,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
                 int bufferedDocs = code >>> 2;
                 if (@base != docID)
                 {
-                    throw new Lucene.Index.CorruptIndexException("invalid state: base=" + @base + ", docID=" + docID, rawDocs);
+                    throw new CorruptIndexException("invalid state: base=" + @base + ", docID=" + docID, rawDocs);
                 }
 
                 // write a new index entry and new header for this chunk.
@@ -550,7 +550,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
                 docBase += bufferedDocs;
                 if (docID > toDocID)
                 {
-                    throw new Lucene.Index.CorruptIndexException("invalid state: base=" + @base + ", count=" + bufferedDocs + ", toDocID=" + toDocID, rawDocs);
+                    throw new CorruptIndexException("invalid state: base=" + @base + ", count=" + bufferedDocs + ", toDocID=" + toDocID, rawDocs);
                 }
 
                 // copy bytes until the next chunk boundary (or end of chunk data).

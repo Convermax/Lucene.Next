@@ -1,3 +1,4 @@
+using Lucene.Store;
 using System.Text;
 using Lucene.Index;
 using Lucene.Search.Comparators;
@@ -87,7 +88,7 @@ public class SortedNumericSortField : SortField
         {
         }
 
-        public override SortField ReadSortField(Lucene.Store.DataInput @in)
+        public override SortField ReadSortField(DataInput @in)
         {
             string field = @in.ReadString();
             Type type = ReadType(@in);
@@ -108,7 +109,7 @@ public class SortedNumericSortField : SortField
             return new SortedNumericSortField(field, type, reverse, selectorType, null);
         }
 
-        public override void WriteSortField(SortField sf, Lucene.Store.DataOutput @out)
+        public override void WriteSortField(SortField sf, DataOutput @out)
         {
             if (Asserts.Enabled && !(sf is SortedNumericSortField))
                 throw new InvalidOperationException("sfisSortedNumericSortField");
@@ -116,7 +117,7 @@ public class SortedNumericSortField : SortField
         }
     }
 
-    private static SortedNumericSelector.Type ReadSelectorType(Lucene.Store.DataInput @in)
+    private static SortedNumericSelector.Type ReadSelectorType(DataInput @in)
     {
         int selectorType = @in.ReadInt();
         if (selectorType >= Enum.GetValues<SortedNumericSelector.Type>().Length)
@@ -127,7 +128,7 @@ public class SortedNumericSortField : SortField
         return Enum.GetValues<SortedNumericSelector.Type>()[selectorType];
     }
 
-    private void Serialize(Lucene.Store.DataOutput @out)
+    private void Serialize(DataOutput @out)
     {
         @out.WriteString(GetField());
         @out.WriteString(type.ToString());
@@ -395,7 +396,7 @@ public class SortedNumericSortField : SortField
         return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(reader, GetField()), selector, type);
     }
 
-    public override Lucene.Index.IndexSorter GetIndexSorter()
+    public override IndexSorter GetIndexSorter()
     {
         switch (type)
         {

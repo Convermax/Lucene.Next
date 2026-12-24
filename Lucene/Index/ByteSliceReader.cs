@@ -1,8 +1,9 @@
+using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
 
-public sealed class ByteSliceReader : Lucene.Store.DataInput
+public sealed class ByteSliceReader : DataInput
 {
     internal ByteBlockPool pool;
     internal int bufferUpto;
@@ -56,7 +57,7 @@ public sealed class ByteSliceReader : Lucene.Store.DataInput
         return buffer[upto++];
     }
 
-    public long WriteTo(Lucene.Store.DataOutput @out)
+    public long WriteTo(DataOutput @out)
     {
         long size = 0;
         while (true)

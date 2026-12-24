@@ -60,7 +60,7 @@ public class MultiReader : BaseCompositeReader<IndexReader>
     {
         lock (this)
         {
-            System.IO.IOException ioe = null;
+            IOException ioe = null;
             foreach (IndexReader r in GetSequentialSubReaders())
             {
                 try
@@ -74,7 +74,7 @@ public class MultiReader : BaseCompositeReader<IndexReader>
                         r.DecRef();
                     }
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     if (ioe == null)
                         ioe = e;

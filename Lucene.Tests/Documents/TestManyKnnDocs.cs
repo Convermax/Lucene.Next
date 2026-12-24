@@ -13,15 +13,15 @@ public class TestManyKnnDocs : LuceneTestCase
 {
     public virtual void TestSameVectorIndexedMultipleTimes()
     {
-        using (Lucene.Store.Directory d = NewDirectory())
+        using (Directory d = NewDirectory())
         {
             float[] vector = new float[16];
             Arrays.Fill(vector, 0.5F);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(d, new IndexWriterConfig()))
             {
                 for (int j = 1; j <= 100000; j++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new KnnFloatVectorField("field", vector, DOT_PRODUCT));
                     w.AddDocument(doc);
                     if (j % 1000 == 0)
@@ -37,7 +37,7 @@ public class TestManyKnnDocs : LuceneTestCase
 
     public virtual void TestLargeSegment()
     {
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig iwc = new IndexWriterConfig();
         iwc.SetCodec(new ConfigurableMCodec(128)); // Make sure to use the ConfigurableMCodec instead of a random one
         // Use a 64MB buffer to create larger initial segments
         iwc.SetRAMBufferSizeMB(64);
@@ -47,12 +47,12 @@ public class TestManyKnnDocs : LuceneTestCase
         iwc.SetMergePolicy(mp);
         string fieldName = "field";
         VectorSimilarityFunction similarityFunction = DOT_PRODUCT;
-        using (Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("ManyKnnVectorDocs")))
-        using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
+        using (Directory dir = FSDirectory.Open(CreateTempDir("ManyKnnVectorDocs")))
+        using (IndexWriter iw = new IndexWriter(dir, iwc))
         {
             int numVectors = 2088992;
             float[] vector = new float[1];
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new KnnFloatVectorField(fieldName, vector, similarityFunction));
             for (int i = 0; i < numVectors; i++)
             {

@@ -19,7 +19,7 @@ internal sealed class FrozenBufferedUpdates
     /// Counts down once all deletes/updates have been applied
     /// </summary>
     public readonly CountDownLatch applied = new CountDownLatch(1);
-    private readonly System.Threading.Lock applyLock = new System.Threading.Lock();
+    private readonly Lock applyLock = new Lock();
     private readonly IDictionary<string, FieldUpdatesBuffer> fieldUpdates;
     /// <summary>
     /// How many total documents were deleted/updated.
@@ -533,7 +533,7 @@ internal sealed class FrozenBufferedUpdates
     {
         private readonly IOFunction<string, Terms> provider;
         private string field;
-        private Lucene.Index.TermsEnum termsEnum;
+        private TermsEnum termsEnum;
         private PostingsEnum postingsEnum;
         private readonly bool sortedTerms;
         private BytesRef readerTerm;

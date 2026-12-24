@@ -1,3 +1,4 @@
+using Lucene.Index;
 using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -7,7 +8,7 @@ namespace Lucene.QueryParsers.Surround.Query;
 
 public class SingleFieldTestDb
 {
-    private Lucene.Store.Directory db;
+    private Directory db;
     private string[] docs;
     private string fieldName;
     public SingleFieldTestDb(Random random, string[] documents, string fName)
@@ -17,10 +18,10 @@ public class SingleFieldTestDb
             db = new MockDirectoryWrapper(random, new ByteBuffersDirectory());
             docs = documents;
             fieldName = fName;
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(db, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(random)));
+            IndexWriter writer = new IndexWriter(db, new IndexWriterConfig(new MockAnalyzer(random)));
             for (int j = 0; j < docs.Length; j++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(new TextField(fieldName, docs[j], Field.Store.NO));
                 writer.AddDocument(d);
             }
@@ -33,7 +34,7 @@ public class SingleFieldTestDb
         }
     }
 
-    internal virtual Lucene.Store.Directory GetDb()
+    internal virtual Directory GetDb()
     {
         return db;
     }

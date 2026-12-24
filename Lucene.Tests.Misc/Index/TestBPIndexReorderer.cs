@@ -33,10 +33,10 @@ public class TestBPIndexReorderer : LuceneTestCase
 
     public virtual void DoTestSingleTerm(ForkJoinPool pool)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         StoredField idField = new StoredField("id", "");
         doc.Add(idField);
         StringField bodyField = new StringField("body", "", Field.Store.NO);
@@ -66,7 +66,7 @@ public class TestBPIndexReorderer : LuceneTestCase
         bodyField.SetStringValue("search");
         w.AddDocument(doc);
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
+        DirectoryReader reader = DirectoryReader.Open(w);
         LeafReader leafRealer = GetOnlyLeafReader(reader);
         CodecReader codecReader = SlowCodecReaderWrapper.Wrap(leafRealer);
         BPIndexReorderer reorderer = new BPIndexReorderer();
@@ -110,8 +110,8 @@ public class TestBPIndexReorderer : LuceneTestCase
 
     private void DoTestSingleTermWithBlocks(ForkJoinPool pool)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetParentField("parent").SetMergePolicy(NewLogMergePolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetParentField("parent").SetMergePolicy(NewLogMergePolicy()));
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
         // 0-2
         w.AddDocuments(CreateBlock("1", "lucene", "search", "lucene"));
@@ -130,7 +130,7 @@ public class TestBPIndexReorderer : LuceneTestCase
         // 20-21
         w.AddDocuments(CreateBlock("8", "search", "search"));
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
+        DirectoryReader reader = DirectoryReader.Open(w);
         LeafReader leafRealer = GetOnlyLeafReader(reader);
         CodecReader codecReader = SlowCodecReaderWrapper.Wrap(leafRealer);
         BPIndexReorderer reorderer = new BPIndexReorderer();
@@ -180,19 +180,19 @@ public class TestBPIndexReorderer : LuceneTestCase
         dir.Dispose();
     }
 
-    private IList<Lucene.Documents.Document> CreateBlock(string parentID, params string[] values)
+    private IList<Document> CreateBlock(string parentID, params string[] values)
     {
-        IList<Lucene.Documents.Document> docs = new List<Lucene.Documents.Document>();
+        IList<Document> docs = new List<Document>();
         for (int i = 0; i < values.Length - 1; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StoredField("parent_id", parentID));
             doc.Add(new StoredField("child_id", Convert.ToString(i)));
             doc.Add(new StringField("body", values[i], Field.Store.NO));
             docs.Add(doc);
         }
 
-        Lucene.Documents.Document parentDoc = new Lucene.Documents.Document();
+        Document parentDoc = new Document();
         parentDoc.Add(new StoredField("id", parentID));
         parentDoc.Add(new StringField("body", values[values.Length - 1], Field.Store.NO));
         docs.Add(parentDoc);
@@ -201,10 +201,10 @@ public class TestBPIndexReorderer : LuceneTestCase
 
     public virtual void TestMultiTerm()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         StoredField idField = new StoredField("id", "");
         doc.Add(idField);
         TextField bodyField = new TextField("body", "", Field.Store.NO);
@@ -234,7 +234,7 @@ public class TestBPIndexReorderer : LuceneTestCase
         bodyField.SetStringValue("apache tomcat");
         w.AddDocument(doc);
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
+        DirectoryReader reader = DirectoryReader.Open(w);
         LeafReader leafRealer = GetOnlyLeafReader(reader);
         CodecReader codecReader = SlowCodecReaderWrapper.Wrap(leafRealer);
         BPIndexReorderer reorderer = new BPIndexReorderer();
@@ -320,7 +320,7 @@ public class TestBPIndexReorderer : LuceneTestCase
 
     public virtual void TestForwardIndexSorter()
     {
-        using (Lucene.Store.Directory directory = NewDirectory())
+        using (Directory directory = NewDirectory())
         {
             for (int bits = 2; bits < 32; bits++)
             {
@@ -328,7 +328,7 @@ public class TestBPIndexReorderer : LuceneTestCase
                 int termNum = AtLeast(100);
                 IList<Entry> entryList = new List<Entry>();
                 string fileName;
-                using (Lucene.Store.IndexOutput @out = directory.CreateTempOutput("testForwardIndexSorter", "sort", IOContext.DEFAULT))
+                using (IndexOutput @out = directory.CreateTempOutput("testForwardIndexSorter", "sort", IOContext.DEFAULT))
                 {
                     for (int termId = 0; termId < termNum; termId++)
                     {

@@ -28,7 +28,7 @@ public sealed class SimplePatternTokenizer : Tokenizer
     /// <summary>
     /// Runs a pre-built automaton.
     /// </summary>
-    public SimplePatternTokenizer(Lucene.Util.Automaton.Automaton automaton) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, automaton)
+    public SimplePatternTokenizer(Automaton automaton) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, automaton)
     {
     }
 
@@ -37,7 +37,7 @@ public sealed class SimplePatternTokenizer : Tokenizer
     /// determinized lazily, as needed, while matching. To force up-front DFA execution, pass the
     /// result of <see cref="Operations.Determinize"/>.
     /// </summary>
-    public SimplePatternTokenizer(AttributeFactory factory, Lucene.Util.Automaton.Automaton automaton) : base(factory)
+    public SimplePatternTokenizer(AttributeFactory factory, Automaton automaton) : base(factory)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));

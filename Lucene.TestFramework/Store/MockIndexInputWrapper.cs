@@ -123,7 +123,7 @@ public class MockIndexInputWrapper : FilterIndexInput
         return clone;
     }
 
-    public override IndexInput Slice(string sliceDescription, long offset, long length, Lucene.Store.IOContext context)
+    public override IndexInput Slice(string sliceDescription, long offset, long length, IOContext context)
     {
         EnsureOpen();
         if (dir.verboseClone)
@@ -165,14 +165,14 @@ public class MockIndexInputWrapper : FilterIndexInput
         return @in.IsLoaded();
     }
 
-    public override void UpdateIOContext(Lucene.Store.IOContext context)
+    public override void UpdateIOContext(IOContext context)
     {
         EnsureOpen();
         EnsureAccessible();
         @in.UpdateIOContext(context);
     }
 
-    public override bool IsEfficientFor(Lucene.Store.IOContext context)
+    public override bool IsEfficientFor(IOContext context)
     {
         EnsureOpen();
         EnsureAccessible();

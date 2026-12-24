@@ -8,7 +8,7 @@ public class TestUnicodeWhitespaceTokenizer : BaseTokenStreamTestCase
     // clone of test from WhitespaceTokenizer
     public virtual void TestSimple()
     {
-        System.IO.StringReader reader = new System.IO.StringReader("Tokenizer 𐐜test");
+        StringReader reader = new StringReader("Tokenizer 𐐜test");
         UnicodeWhitespaceTokenizer tokenizer = new UnicodeWhitespaceTokenizer();
         tokenizer.SetReader(reader);
         AssertTokenStreamContents(tokenizer, new string[] { "Tokenizer", "𐐜test" });
@@ -16,7 +16,7 @@ public class TestUnicodeWhitespaceTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestNBSP()
     {
-        System.IO.StringReader reader = new System.IO.StringReader("Tokenizer test");
+        StringReader reader = new StringReader("Tokenizer test");
         UnicodeWhitespaceTokenizer tokenizer = new UnicodeWhitespaceTokenizer();
         tokenizer.SetReader(reader);
         AssertTokenStreamContents(tokenizer, new string[] { "Tokenizer", "test" });
@@ -58,14 +58,14 @@ public class TestUnicodeWhitespaceTokenizer : BaseTokenStreamTestCase
         WhitespaceTokenizerFactory factory = new WhitespaceTokenizerFactory(MakeArgs("rule", "unicode", "maxTokenLen", "5"));
         AttributeFactory attributeFactory = NewAttributeFactory();
         Tokenizer tokenizer = factory.Create(attributeFactory);
-        System.IO.StringReader reader = new System.IO.StringReader("Tokenizer 𐐜test");
+        StringReader reader = new StringReader("Tokenizer 𐐜test");
         tokenizer.SetReader(reader);
         AssertTokenStreamContents(tokenizer, new string[] { "Token", "izer", "𐐜tes", "t" });
         // tokeniser will split at 2, To | ke | ni | ze | r, no matter what happens
         factory = new WhitespaceTokenizerFactory(MakeArgs("rule", "unicode", "maxTokenLen", "2"));
         attributeFactory = NewAttributeFactory();
         tokenizer = factory.Create(attributeFactory);
-        reader = new System.IO.StringReader("Tokenizer test");
+        reader = new StringReader("Tokenizer test");
         tokenizer.SetReader(reader);
         AssertTokenStreamContents(tokenizer, new string[] { "To", "ke", "ni", "ze", "r", "te", "st" });
         // tokeniser will split at 10, no matter what happens,
@@ -73,7 +73,7 @@ public class TestUnicodeWhitespaceTokenizer : BaseTokenStreamTestCase
         factory = new WhitespaceTokenizerFactory(MakeArgs("rule", "unicode", "maxTokenLen", "10"));
         attributeFactory = NewAttributeFactory();
         tokenizer = factory.Create(attributeFactory);
-        reader = new System.IO.StringReader("Tokenizer test");
+        reader = new StringReader("Tokenizer test");
         tokenizer.SetReader(reader);
         AssertTokenStreamContents(tokenizer, new string[] { "Tokenizer", "test" });
     }

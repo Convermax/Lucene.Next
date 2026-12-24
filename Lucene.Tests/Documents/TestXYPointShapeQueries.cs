@@ -47,7 +47,7 @@ public class TestXYPointShapeQueries : BaseXYShapeTestCase
         return NextLine();
     }
 
-    protected override Lucene.Documents.Field[] CreateIndexableFields(string field, object point)
+    protected override Field[] CreateIndexableFields(string field, object point)
     {
         XYPoint p = (XYPoint)(point);
         return XYShape.CreateIndexableFields(field, p.GetX(), p.GetY());

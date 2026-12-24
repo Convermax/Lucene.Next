@@ -35,7 +35,7 @@ public sealed class UAX29URLEmailAnalyzer : StopwordAnalyzerBase
     /// </summary>
     /// <param name = "stopwords">Reader to read stop words from</param>
     /// <remarks>@seeorg.apache.lucene.analysis.WordlistLoader#getWordSet(java.io.Reader)</remarks>
-    public UAX29URLEmailAnalyzer(System.IO.TextReader stopwords) : this(LoadStopwordSet(stopwords))
+    public UAX29URLEmailAnalyzer(TextReader stopwords) : this(LoadStopwordSet(stopwords))
     {
     }
 

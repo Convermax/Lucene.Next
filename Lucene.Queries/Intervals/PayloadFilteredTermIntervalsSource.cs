@@ -32,7 +32,7 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
             throw new ArgumentException("Cannot create a payload-filtered iterator over field " + field + " because it has no indexed payloads");
         }
 
-        Lucene.Index.TermsEnum te = terms.GetEnumerator();
+        TermsEnum te = terms.GetEnumerator();
         if (te.SeekExact(term) == false)
         {
             return null;
@@ -41,7 +41,7 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
         return Intervals(te);
     }
 
-    private IntervalIterator Intervals(Lucene.Index.TermsEnum te)
+    private IntervalIterator Intervals(TermsEnum te)
     {
         PostingsEnum pe = te.Postings(null, PostingsEnum.PAYLOADS);
         float cost = TermIntervalsSource.TermPositionsCost(te);
@@ -159,7 +159,7 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
             throw new ArgumentException("Cannot create a payload-filtered iterator over field " + field + " because it has no indexed payloads");
         }
 
-        Lucene.Index.TermsEnum te = terms.GetEnumerator();
+        TermsEnum te = terms.GetEnumerator();
         if (te.SeekExact(term) == false)
         {
             return null;
@@ -173,7 +173,7 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
         visitor.ConsumeTerms(new IntervalQuery(field, this), new Term(field, term));
     }
 
-    private IntervalMatchesIterator Matches(Lucene.Index.TermsEnum te, int doc)
+    private IntervalMatchesIterator Matches(TermsEnum te, int doc)
     {
         PostingsEnum pe = te.Postings(null, PostingsEnum.ALL);
         if (pe.Advance(doc) != doc)

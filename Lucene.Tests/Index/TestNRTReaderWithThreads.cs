@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Store;
@@ -10,13 +11,13 @@ public class TestNRTReaderWithThreads : LuceneTestCase
     internal AtomicInt32 seq = new AtomicInt32(1);
     public virtual void TestIndexing()
     {
-        Lucene.Store.Directory mainDir = NewDirectory();
+        Directory mainDir = NewDirectory();
         if (mainDir is MockDirectoryWrapper)
         {
             ((MockDirectoryWrapper)(mainDir)).SetAssertNoDeleteOpenFile(true);
         }
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mainDir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2))));
+        IndexWriter writer = new IndexWriter(mainDir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2))));
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         // start pooling readers
         IndexReader reader = DirectoryReader.Open(writer);
@@ -50,13 +51,13 @@ public class TestNRTReaderWithThreads : LuceneTestCase
     public class RunThread : ThreadWrapper
     {
         internal int type;
-        internal Lucene.Index.IndexWriter writer;
+        internal IndexWriter writer;
         internal int numIterations;
         internal volatile Exception failure;
         internal int delCount = 0;
         internal int addCount = 0;
         internal readonly Random r = new Random(Random().NextInt());
-        public RunThread(TestNRTReaderWithThreads pclass, int type, Lucene.Index.IndexWriter writer, int numIterations)
+        public RunThread(TestNRTReaderWithThreads pclass, int type, IndexWriter writer, int numIterations)
         {
             this.pclass = pclass;
             this.type = type;
@@ -74,7 +75,7 @@ public class TestNRTReaderWithThreads : LuceneTestCase
                     if (type == 0)
                     {
                         int i = this.pclass.seq.AddAndGet(1);
-                        Lucene.Documents.Document doc = DocHelper.CreateDocument(i, "index1", 10);
+                        Document doc = DocHelper.CreateDocument(i, "index1", 10);
                         writer.AddDocument(doc);
                         addCount++;
                     }

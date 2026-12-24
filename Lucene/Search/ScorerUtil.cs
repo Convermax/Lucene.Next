@@ -73,7 +73,7 @@ internal class ScorerUtil
         {
             return acceptDocs;
         }
-        else if (acceptDocs is Lucene.Util.SparseLiveDocs || acceptDocs is Lucene.Util.DenseLiveDocs)
+        else if (acceptDocs is SparseLiveDocs || acceptDocs is DenseLiveDocs)
         {
             return acceptDocs;
         }

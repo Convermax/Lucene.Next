@@ -12,8 +12,8 @@ public class TestFunctionQuerySort : LuceneTestCase
     public virtual void TestOptimizedFieldSourceFunctionSorting()
     {
         // index contents don't matter for this test.
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         IndexReader reader = writer.GetReader();
         writer.Dispose();
@@ -22,28 +22,28 @@ public class TestFunctionQuerySort : LuceneTestCase
         ValueSource vs;
         SortField sf, vssf;
         vs = new IntFieldSource("int_field");
-        sf = new SortField("int_field", Lucene.Search.SortField.Type.INT, reverse);
+        sf = new SortField("int_field", SortField.Type.INT, reverse);
         vssf = vs.GetSortField(reverse);
         AssertEquals(sf, vssf);
         sf = sf.Rewrite(searcher);
         vssf = vssf.Rewrite(searcher);
         AssertEquals(sf, vssf);
         vs = new FloatFieldSource("float_field");
-        sf = new SortField("float_field", Lucene.Search.SortField.Type.FLOAT, reverse);
+        sf = new SortField("float_field", SortField.Type.FLOAT, reverse);
         vssf = vs.GetSortField(reverse);
         AssertEquals(sf, vssf);
         sf = sf.Rewrite(searcher);
         vssf = vssf.Rewrite(searcher);
         AssertEquals(sf, vssf);
         vs = new DoubleFieldSource("double_field");
-        sf = new SortField("double_field", Lucene.Search.SortField.Type.DOUBLE, reverse);
+        sf = new SortField("double_field", SortField.Type.DOUBLE, reverse);
         vssf = vs.GetSortField(reverse);
         AssertEquals(sf, vssf);
         sf = sf.Rewrite(searcher);
         vssf = vssf.Rewrite(searcher);
         AssertEquals(sf, vssf);
         vs = new LongFieldSource("long_field");
-        sf = new SortField("long_field", Lucene.Search.SortField.Type.LONG, reverse);
+        sf = new SortField("long_field", SortField.Type.LONG, reverse);
         vssf = vs.GetSortField(reverse);
         AssertEquals(sf, vssf);
         sf = sf.Rewrite(searcher);
@@ -55,14 +55,14 @@ public class TestFunctionQuerySort : LuceneTestCase
 
     public virtual void TestSearchAfterWhenSortingByFunctionValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         // depends on docid order
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field field = new StoredField("value", 0);
-        Lucene.Documents.Field dvField = new NumericDocValuesField("value", 0);
+        Document doc = new Document();
+        Field field = new StoredField("value", 0);
+        Field dvField = new NumericDocValuesField("value", 0);
         doc.Add(field);
         doc.Add(dvField);
         // Save docs unsorted (decreasing value n, n-1, ...)

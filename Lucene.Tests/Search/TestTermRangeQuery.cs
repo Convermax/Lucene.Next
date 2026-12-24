@@ -13,7 +13,7 @@ namespace Lucene.Search;
 public class TestTermRangeQuery : LuceneTestCase
 {
     private int docCount = 0;
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     public override void SetUp()
     {
         base.SetUp();
@@ -51,16 +51,16 @@ public class TestTermRangeQuery : LuceneTestCase
 
     public virtual void TestSubBlock()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate subBlock.
         PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
         string[] categories = new string[] { "regular", "request", "rest", "teacher", "team" };
 
         foreach (string category in categories)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -84,16 +84,16 @@ public class TestTermRangeQuery : LuceneTestCase
 
     public virtual void TestDeepSubBlock()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate deep subBlock.
         PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
         string[] categories = new string[] { "regular", "request1", "request2", "request3", "request4", "rest", "teacher", "team" };
 
         foreach (string category in categories)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -278,7 +278,7 @@ public class TestTermRangeQuery : LuceneTestCase
 
     private void InitializeIndex(string[] values, Analyzer analyzer)
     {
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE));
         for (int i = 0; i < values.Length; i++)
         {
             InsertDoc(writer, values[i]);
@@ -290,14 +290,14 @@ public class TestTermRangeQuery : LuceneTestCase
     // shouldnt create an analyzer for every doc?
     private void AddDoc(string content)
     {
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetOpenMode(OpenMode.APPEND));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetOpenMode(OpenMode.APPEND));
         InsertDoc(writer, content);
         writer.Dispose();
     }
 
-    private void InsertDoc(Lucene.Index.IndexWriter writer, string content)
+    private void InsertDoc(IndexWriter writer, string content)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("id", "id" + docCount, Field.Store.YES));
         doc.Add(NewTextField("content", content, Field.Store.NO));
         writer.AddDocument(doc);

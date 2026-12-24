@@ -10,11 +10,11 @@ public class TestReaderPool : LuceneTestCase
 {
     public virtual void TestDrop()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
         StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
-        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), null, null, null, new Lucene.Index.IndexWriterConfig());
+        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), null, null, null, new IndexWriterConfig());
         SegmentCommitInfo commitInfo = RandomPicks.RandomFrom(Random(), segmentInfos.AsList());
         ReadersAndUpdates readersAndUpdates = pool.Get(commitInfo, true);
         AssertSame(readersAndUpdates, pool.Get(commitInfo, false));
@@ -31,11 +31,11 @@ public class TestReaderPool : LuceneTestCase
 
     public virtual void TestPoolReaders()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
         StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
-        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), null, null, null, new Lucene.Index.IndexWriterConfig());
+        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), null, null, null, new IndexWriterConfig());
         SegmentCommitInfo commitInfo = RandomPicks.RandomFrom(Random(), segmentInfos.AsList());
         AssertFalse(pool.IsReaderPoolingEnabled());
         pool.Release(pool.Get(commitInfo, true), Random().NextBoolean());
@@ -70,11 +70,11 @@ public class TestReaderPool : LuceneTestCase
 
     public virtual void TestUpdate()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
         StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
-        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), new NullInfoStream(), null, null, new Lucene.Index.IndexWriterConfig());
+        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), new NullInfoStream(), null, null, new IndexWriterConfig());
         int id = Random().NextInt(10);
         if (Random().NextBoolean())
         {
@@ -155,11 +155,11 @@ public class TestReaderPool : LuceneTestCase
 
     public virtual void TestDeletes()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
         StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
-        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), new NullInfoStream(), null, null, new Lucene.Index.IndexWriterConfig());
+        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), new NullInfoStream(), null, null, new IndexWriterConfig());
         int id = Random().NextInt(10);
         if (Random().NextBoolean())
         {
@@ -212,11 +212,11 @@ public class TestReaderPool : LuceneTestCase
 
     public virtual void TestPassReaderToMergePolicyConcurrently()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
         StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
-        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), new NullInfoStream(), null, null, new Lucene.Index.IndexWriterConfig());
+        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), new NullInfoStream(), null, null, new IndexWriterConfig());
         if (Random().NextBoolean())
         {
             pool.EnableReaderPooling();
@@ -291,12 +291,12 @@ public class TestReaderPool : LuceneTestCase
         }
     }
 
-    private FieldInfos.FieldNumbers BuildIndex(Lucene.Store.Directory directory)
+    private FieldInfos.FieldNumbers BuildIndex(Directory directory)
     {
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig());
+        IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig());
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document document = new Lucene.Documents.Document();
+            Document document = new Document();
             document.Add(new StringField("id", "" + i, Field.Store.YES));
             document.Add(new NumericDocValuesField("number", i));
             writer.AddDocument(document);
@@ -313,11 +313,11 @@ public class TestReaderPool : LuceneTestCase
 
     public virtual void TestGetReaderByRam()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
         StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
-        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), new NullInfoStream(), null, null, new Lucene.Index.IndexWriterConfig());
+        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), new NullInfoStream(), null, null, new IndexWriterConfig());
         AssertEquals(0, pool.GetReadersByRam().Count);
         int ord = 0;
         foreach (SegmentCommitInfo commitInfo in segmentInfos)

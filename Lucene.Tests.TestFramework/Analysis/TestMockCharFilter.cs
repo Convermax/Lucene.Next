@@ -20,7 +20,7 @@ public class TestMockCharFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new MockCharFilter(reader, 7);
         }

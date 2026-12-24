@@ -121,9 +121,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             {
                 executor.InvokeAll(Arrays.AsList(actions.Select(a => (Callable<JavaVoid>)(() => { a.Call(); return default; })).ToArray()));
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
-                throw new System.IO.IOException(nameof(IOException), e);
+                throw new IOException(nameof(IOException), e);
             }
         }
     }
@@ -133,8 +133,8 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         private readonly IntsRef docIDs;
         private readonly float[] biases;
         private readonly CloseableThreadLocal<PerThreadState> threadLocal;
-        private readonly Lucene.Util.BitSet parents;
-        internal IndexReorderingTask(BPIndexReorderer pclass, IntsRef docIDs, float[] biases, CloseableThreadLocal<PerThreadState> threadLocal, Lucene.Util.BitSet parents, TaskExecutor executor, int depth) : base(executor, depth)
+        private readonly BitSet parents;
+        internal IndexReorderingTask(BPIndexReorderer pclass, IntsRef docIDs, float[] biases, CloseableThreadLocal<PerThreadState> threadLocal, BitSet parents, TaskExecutor executor, int depth) : base(executor, depth)
         {
             this.pclass = pclass;
             this.docIDs = docIDs;
@@ -162,9 +162,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                     }
                 }
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
-                throw new System.IO.IOException(nameof(IOException), e);
+                throw new IOException(nameof(IOException), e);
             }
         }
 
@@ -203,9 +203,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 {
                     moved = Shuffle(forwardIndex, docIDs, right.offset, leftDocFreqs, rightDocFreqs, biases, parents, iter);
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
-                    throw new System.IO.IOException(nameof(IOException), e);
+                    throw new IOException(nameof(IOException), e);
                 }
 
                 if (moved == false)
@@ -289,7 +289,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         /// Shuffle doc IDs across both partitions so that each partition has lower gaps between
         /// consecutive postings.
         /// </summary>
-        private bool Shuffle(ForwardIndex forwardIndex, IntsRef docIDs, int midPoint, int[] leftDocFreqs, int[] rightDocFreqs, float[] biases, Lucene.Util.BitSet parents, int iter)
+        private bool Shuffle(ForwardIndex forwardIndex, IntsRef docIDs, int midPoint, int[] leftDocFreqs, int[] rightDocFreqs, float[] biases, BitSet parents, int iter)
         {
             // Computing biases is typically a bottleneck, because each iteration needs to iterate over
             // all postings to recompute biases, and the total number of postings is usually one order of
@@ -413,9 +413,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                     {
                         SwapDocsAndFreqs(this.pclass.docIDs.ints, left, right, forwardIndex, leftDocFreqs, rightDocFreqs);
                     }
-                    catch (System.IO.IOException e)
+                    catch (IOException e)
                     {
-                        throw new System.IO.IOException(nameof(IOException), e);
+                        throw new IOException(nameof(IOException), e);
                     }
                 }
             }
@@ -520,9 +520,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                         biases[i] = ComputeBias(docs[i], forwardIndex, fromDocFreqs, toDocFreqs);
                     }
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
-                    throw new System.IO.IOException(nameof(IOException), e);
+                    throw new IOException(nameof(IOException), e);
                 }
             }
 
@@ -576,9 +576,9 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             {
                 this.startOffsets = startOffsetsInput.RandomAccessSlice(0, startOffsetsInput.Length() - CodecUtil.FooterLength());
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
-                throw new System.IO.IOException(nameof(IOException), e);
+                throw new IOException(nameof(IOException), e);
             }
 
             this.terms = terms;
@@ -618,13 +618,13 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             IOUtils.Dispose(startOffsetsInput, terms);
         }
 
-        object System.ICloneable.Clone()
+        object ICloneable.Clone()
         {
             return Clone();
         }
     }
 
-    private int WritePostings(CodecReader reader, ISet<string> fields, Lucene.Store.Directory tempDir, Lucene.Store.DataOutput postingsOut, int parallelism)
+    private int WritePostings(CodecReader reader, ISet<string> fields, Directory tempDir, DataOutput postingsOut, int parallelism)
     {
         int maxNumTerms = (int)(((ramBudgetMB * 1024 * 1024 - DocRAMRequirements(reader.MaxDoc())) / parallelism / TermRAMRequirementsPerThreadPerTerm()));
         int maxDocFreq = (int)(((double)(this.maxDocFreq) * reader.MaxDoc()));
@@ -647,7 +647,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 }
             }
 
-            Lucene.Index.TermsEnum iterator = terms.GetEnumerator();
+            TermsEnum iterator = terms.GetEnumerator();
             PostingsEnum postings = null;
             for (BytesRef term = iterator.Next(); term != null; term = iterator.Next())
             {
@@ -678,12 +678,12 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         return numTerms;
     }
 
-    private ForwardIndex BuildForwardIndex(Lucene.Store.Directory tempDir, string postingsFileName, int maxDoc, int maxTerm)
+    private ForwardIndex BuildForwardIndex(Directory tempDir, string postingsFileName, int maxDoc, int maxTerm)
     {
         string termIDsFileName;
         string startOffsetsFileName;
-        using (Lucene.Store.IndexOutput termIDs = tempDir.CreateTempOutput("term-ids", "", IOContext.DEFAULT))
-        using (Lucene.Store.IndexOutput innerstartOffsets = tempDir.CreateTempOutput("start-offsets", "", IOContext.DEFAULT))
+        using (IndexOutput termIDs = tempDir.CreateTempOutput("term-ids", "", IOContext.DEFAULT))
+        using (IndexOutput innerstartOffsets = tempDir.CreateTempOutput("start-offsets", "", IOContext.DEFAULT))
         {
             termIDsFileName = termIDs.GetName();
             startOffsetsFileName = innerstartOffsets.GetName();
@@ -770,7 +770,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// enable integration into {@link BPReorderingMergePolicy}, {@link #reorder(CodecReader,
     /// Directory, Executor)} should be preferred in general.
     /// </summary>
-    public override Lucene.Index.Sorter.DocMap ComputeDocMap(CodecReader reader, Lucene.Store.Directory tempDir, Executor executor)
+    public override Lucene.Index.Sorter.DocMap ComputeDocMap(CodecReader reader, Directory tempDir, Executor executor)
     {
         if (DocRAMRequirements(reader.MaxDoc()) >= ramBudgetMB * 1024 * 1024)
         {
@@ -839,7 +839,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// <p><b>NOTE</b>: The provided {@link Executor} must not reject tasks.
     /// </summary>
     /// <exception cref = "NotEnoughRAMException">if not enough RAM is provided</exception>
-    public CodecReader Reorder(CodecReader reader, Lucene.Store.Directory tempDir, Executor executor)
+    public CodecReader Reorder(CodecReader reader, Directory tempDir, Executor executor)
     {
         Lucene.Index.Sorter.DocMap docMap = ComputeDocMap(reader, tempDir, executor);
         return SortingCodecReader.Wrap(reader, docMap, null);
@@ -848,7 +848,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// <summary>
     /// Compute a permutation of the doc ID space that reduces log gaps between consecutive postings.
     /// </summary>
-    private int[] ComputePermutation(CodecReader reader, ISet<string> fields, Lucene.Store.Directory dir, TaskExecutor executor)
+    private int[] ComputePermutation(CodecReader reader, ISet<string> fields, Directory dir, TaskExecutor executor)
     {
         TrackingDirectoryWrapper trackingDir = new TrackingDirectoryWrapper(dir);
         int parallelism;
@@ -867,7 +867,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         {
             int numTerms;
             string postingsName;
-            using (Lucene.Store.IndexOutput postingsOutput = trackingDir.CreateTempOutput("postings", "", IOContext.DEFAULT))
+            using (IndexOutput postingsOutput = trackingDir.CreateTempOutput("postings", "", IOContext.DEFAULT))
             {
                 numTerms = WritePostings(reader, fields, trackingDir, postingsOutput, parallelism);
                 CodecUtil.WriteFooter(postingsOutput);
@@ -883,11 +883,11 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                     sortedDocs[i] = i;
                 }
 
-                Lucene.Util.BitSet parents = null;
+                BitSet parents = null;
                 string parentField = reader.GetFieldInfos().GetParentField();
                 if (parentField != null)
                 {
-                    parents = Lucene.Util.BitSet.Of(DocValues.GetNumeric(reader, parentField), maxDoc);
+                    parents = BitSet.Of(DocValues.GetNumeric(reader, parentField), maxDoc);
                 }
 
                 using (CloseableThreadLocal<PerThreadState> threadLocal = new AnonymousCloseableThreadLocal(numTerms, forwardIndex))
@@ -992,7 +992,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// Simple bit packing that focuses on the common / efficient case when term IDs can be encoded on
     /// 16 bits.
     /// </summary>
-    internal static void WriteMonotonicInts(int[] ints, int len, Lucene.Store.DataOutput @out)
+    internal static void WriteMonotonicInts(int[] ints, int len, DataOutput @out)
     {
         if (Asserts.Enabled && !(len > 0))
             throw new InvalidOperationException("len>0");
@@ -1032,7 +1032,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
     /// Decoding logic for {@link #writeMonotonicInts(int[], int, DataOutput)}. It should get
     /// auto-vectorized.
     /// </summary>
-    internal static int ReadMonotonicInts(Lucene.Store.DataInput @in, int[] ints)
+    internal static int ReadMonotonicInts(DataInput @in, int[] ints)
     {
         int token = @in.ReadByte() & 0xFF;
         int len = token >>> 1;
@@ -1073,13 +1073,13 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         private static readonly int HISTOGRAM_SIZE = 256;
         private static readonly int BUFFER_SIZE = 8192;
         private static readonly int BUFFER_BYTES = BUFFER_SIZE * sizeof(long);
-        private readonly Lucene.Store.Directory directory;
+        private readonly Directory directory;
         private readonly Bucket[] buckets = new Bucket[HISTOGRAM_SIZE];
         private class Bucket
         {
             internal readonly ByteBuffersDataOutput fps = new ByteBuffersDataOutput();
             private readonly long[] buffer = new long[BUFFER_SIZE];
-            private Lucene.Store.IndexOutput output;
+            private IndexOutput output;
             private int bufferUsed;
             internal int blockNum;
             private long lastFp;
@@ -1113,7 +1113,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 bufferUsed = 0;
             }
 
-            public void Reset(Lucene.Store.IndexOutput resetOutput)
+            public void Reset(IndexOutput resetOutput)
             {
                 output = resetOutput;
                 finalBlockSize = 0;
@@ -1150,7 +1150,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             }
         }
 
-        internal ForwardIndexSorter(Lucene.Store.Directory directory)
+        internal ForwardIndexSorter(Directory directory)
         {
             this.directory = directory;
             for (int i = 0; i < HISTOGRAM_SIZE; i++)
@@ -1244,7 +1244,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             long indexFP = -1;
             for (int shift = 0; shift < bitsRequired; shift += 8)
             {
-                using (Lucene.Store.IndexOutput output = directory.CreateTempOutput(fileName, "sort", IOContext.DEFAULT))
+                using (IndexOutput output = directory.CreateTempOutput(fileName, "sort", IOContext.DEFAULT))
                 {
                     Arrays.Stream(buckets).ForEach(((b) => b.Reset(output)));
                     if (shift == 0)

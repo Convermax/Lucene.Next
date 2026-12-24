@@ -306,7 +306,7 @@ public class RegExp
     /// Constructs new <code>Automaton</code> from this <code>RegExp</code>. Same as <code>
     /// toAutomaton(null)</code> (empty automaton map).
     /// </summary>
-    public virtual Lucene.Util.Automaton.Automaton ToAutomaton()
+    public virtual Automaton ToAutomaton()
     {
         return ToAutomaton(null, null);
     }
@@ -317,7 +317,7 @@ public class RegExp
     /// <param name = "automaton_provider">provider of automata for named identifiers</param>
     /// <exception cref = "IllegalArgumentException">if this regular expression uses a named identifier that is
     ///     not available from the automaton provider</exception>
-    public virtual Lucene.Util.Automaton.Automaton ToAutomaton(AutomatonProvider automaton_provider)
+    public virtual Automaton ToAutomaton(AutomatonProvider automaton_provider)
     {
         return ToAutomaton(null, automaton_provider);
     }
@@ -328,25 +328,25 @@ public class RegExp
     /// <param name = "automata">a map from automaton identifiers to automata (of type <code>Automaton</code>).</param>
     /// <exception cref = "IllegalArgumentException">if this regular expression uses a named identifier that
     ///     does not occur in the automaton map</exception>
-    public virtual Lucene.Util.Automaton.Automaton ToAutomaton(Dictionary<string, Lucene.Util.Automaton.Automaton> automata)
+    public virtual Automaton ToAutomaton(Dictionary<string, Automaton> automata)
     {
         return ToAutomaton(automata, null);
     }
 
-    private Lucene.Util.Automaton.Automaton ToAutomaton(Dictionary<string, Lucene.Util.Automaton.Automaton> automata, AutomatonProvider automaton_provider)
+    private Automaton ToAutomaton(Dictionary<string, Automaton> automata, AutomatonProvider automaton_provider)
     {
-        IList<Lucene.Util.Automaton.Automaton> list;
-        Lucene.Util.Automaton.Automaton a = null;
+        IList<Automaton> list;
+        Automaton a = null;
         switch (kind)
         {
             case Kind.REGEXP_UNION:
-                list = new List<Lucene.Util.Automaton.Automaton>();
+                list = new List<Automaton>();
                 FindLeaves(exp1, Kind.REGEXP_UNION, list, automata, automaton_provider);
                 FindLeaves(exp2, Kind.REGEXP_UNION, list, automata, automaton_provider);
                 a = Operations.Union(list);
                 break;
             case Kind.REGEXP_CONCATENATION:
-                list = new List<Lucene.Util.Automaton.Automaton>();
+                list = new List<Automaton>();
                 FindLeaves(exp1, Kind.REGEXP_CONCATENATION, list, automata, automaton_provider);
                 FindLeaves(exp2, Kind.REGEXP_CONCATENATION, list, automata, automaton_provider);
                 a = Operations.Concatenate(list);
@@ -412,7 +412,7 @@ public class RegExp
                 a = Automata.MakeAnyString();
                 break;
             case Kind.REGEXP_AUTOMATON:
-                Lucene.Util.Automaton.Automaton? aa = null;
+                Automaton? aa = null;
                 if (automata != null)
                 {
                     aa = automata.GetValueOrDefault(s);
@@ -424,7 +424,7 @@ public class RegExp
                     {
                         aa = automaton_provider(s);
                     }
-                    catch (System.IO.IOException e)
+                    catch (IOException e)
                     {
                         throw new ArgumentException(nameof(IOException), e);
                     }
@@ -475,7 +475,7 @@ public class RegExp
         if (start > end)
             throw new ArgumentException("invalid range: from (" + start + ") cannot be > to (" + end + ")");
         // contain the explosion of transitions by using a throwaway state
-        Lucene.Util.Automaton.Automaton scratch = new Lucene.Util.Automaton.Automaton();
+        Automaton scratch = new Automaton();
         int state = scratch.CreateState();
         // iterate over range, adding codepoint and any alternatives as transitions
         for (int i = start; i <= end; i++)
@@ -499,7 +499,7 @@ public class RegExp
         }
     }
 
-    private void FindLeaves(RegExp exp, Kind kind, IList<Lucene.Util.Automaton.Automaton> list, Dictionary<string, Lucene.Util.Automaton.Automaton> automata, AutomatonProvider automaton_provider)
+    private void FindLeaves(RegExp exp, Kind kind, IList<Automaton> list, Dictionary<string, Automaton> automata, AutomatonProvider automaton_provider)
     {
         if (exp.kind == kind)
         {

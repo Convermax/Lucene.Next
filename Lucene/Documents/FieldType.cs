@@ -12,7 +12,7 @@ public class FieldType : IndexableFieldType
     private bool storeTermVectorPositions;
     private bool storeTermVectorPayloads;
     private bool omitNorms;
-    private IndexOptions indexOptions = Index.IndexOptions.NONE;
+    private IndexOptions indexOptions = IndexOptions.NONE;
     private bool frozen;
     private DocValuesType docValuesType = Index.DocValuesType.NONE;
     private DocValuesSkipIndexType docValuesSkipIndex = Index.DocValuesSkipIndexType.NONE;
@@ -478,7 +478,7 @@ public class FieldType : IndexableFieldType
             result.Append("stored");
         }
 
-        if (indexOptions != Index.IndexOptions.NONE)
+        if (indexOptions != IndexOptions.NONE)
         {
             if (result.Length > 0)
                 result.Append(",");
@@ -513,7 +513,7 @@ public class FieldType : IndexableFieldType
                 result.Append(",omitNorms");
             }
 
-            if (indexOptions != Index.IndexOptions.DOCS_AND_FREQS_AND_POSITIONS)
+            if (indexOptions != IndexOptions.DOCS_AND_FREQS_AND_POSITIONS)
             {
                 result.Append(",indexOptions=");
                 result.Append(indexOptions);

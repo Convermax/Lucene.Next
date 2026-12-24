@@ -23,7 +23,7 @@ public sealed class CustomAnalyzer : Analyzer
     /// directory. Place, e.g., stop word files there. Files that are not in the given directory are
     /// loaded from Lucene's classloader.
     /// </summary>
-    public static BuilderClass Builder(System.IO.DirectoryInfo configDir)
+    public static BuilderClass Builder(DirectoryInfo configDir)
     {
         return Builder(new FilesystemResourceLoader(configDir, typeof(CustomAnalyzer).GetClassLoader()));
     }
@@ -50,7 +50,7 @@ public sealed class CustomAnalyzer : Analyzer
         this.offsetGap = offsetGap;
     }
 
-    public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+    public override TextReader InitReader(string fieldName, TextReader reader)
     {
         foreach (CharFilterFactory charFilter in charFilters)
         {
@@ -60,7 +60,7 @@ public sealed class CustomAnalyzer : Analyzer
         return reader;
     }
 
-    public override System.IO.TextReader InitReaderForNormalization(string fieldName, System.IO.TextReader reader)
+    public override TextReader InitReaderForNormalization(string fieldName, TextReader reader)
     {
         foreach (CharFilterFactory charFilter in charFilters)
         {
@@ -157,7 +157,7 @@ public sealed class CustomAnalyzer : Analyzer
     public sealed class BuilderClass
     {
         private readonly ResourceLoader loader;
-        private readonly SetOnce<Lucene.Util.Version> defaultMatchVersion = new SetOnce<Lucene.Util.Version>();
+        private readonly SetOnce<Version> defaultMatchVersion = new SetOnce<Version>();
         private readonly IList<CharFilterFactory> charFilters = new List<CharFilterFactory>();
         private readonly SetOnce<TokenizerFactory> tokenizer = new SetOnce<TokenizerFactory>();
         private readonly IList<TokenFilterFactory> tokenFilters = new List<TokenFilterFactory>();
@@ -174,7 +174,7 @@ public sealed class CustomAnalyzer : Analyzer
         /// pass the parameter {code luceneMatchVersion} explicitly. It defaults to undefined, so the
         /// underlying factory will (in most cases) use {@link Version#LATEST}.
         /// </summary>
-        public BuilderClass WithDefaultMatchVersion(Lucene.Util.Version version)
+        public BuilderClass WithDefaultMatchVersion(Version version)
         {
             Objects.RequireNonNull(version, "version may not be null");
             if (componentsAdded)
@@ -585,7 +585,7 @@ public sealed class CustomAnalyzer : Analyzer
 
         internal Dictionary<string, string> ApplyDefaultParams(Dictionary<string, string> map)
         {
-            Lucene.Util.Version v = defaultMatchVersion.TryGet(out Lucene.Util.Version dummy);
+            Version v = defaultMatchVersion.TryGet(out Version dummy);
             if (v != null)
             {
                 map.PutIfAbsent(AbstractAnalysisFactory.LUCENE_MATCH_VERSION_PARAM, v.ToString());

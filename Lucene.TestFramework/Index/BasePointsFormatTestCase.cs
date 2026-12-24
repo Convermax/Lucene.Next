@@ -16,7 +16,7 @@ namespace Lucene.Tests.Index;
 public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 {
     private static readonly ConcurrentMergeSchedulerAccess CONCURRENT_MERGE_SCHEDULER_ACCESS = TestSecrets.GetConcurrentMergeSchedulerAccess();
-    protected override void AddRandomFields(Lucene.Documents.Document doc)
+    protected override void AddRandomFields(Document doc)
     {
         int numValues = Random().NextInt(3);
         for (int i = 0; i < numValues; i++)
@@ -27,14 +27,14 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestBasic()
     {
-        Lucene.Store.Directory dir = GetDirectory(20);
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = GetDirectory(20);
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         byte[] point = new byte[4];
         for (int i = 0; i < 20; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             NumericUtils.IntToSortableBytes(i, point, 0);
             doc.Add(new BinaryPoint("dim", point));
             w.AddDocument(doc);
@@ -42,7 +42,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         w.ForceMerge(1);
         w.Dispose();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        DirectoryReader r = DirectoryReader.Open(dir);
         LeafReader sub = GetOnlyLeafReader(r);
         PointValues values = sub.GetPointValues("dim");
         // Simple test: make sure intersect can visit every doc:
@@ -52,7 +52,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         IOUtils.Dispose(r, dir);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         private JavaBitSet seen;
 
@@ -61,7 +61,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             this.seen = seen;
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -80,14 +80,14 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestMerge()
     {
-        Lucene.Store.Directory dir = GetDirectory(20);
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = GetDirectory(20);
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         byte[] point = new byte[4];
         for (int i = 0; i < 20; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             NumericUtils.IntToSortableBytes(i, point, 0);
             doc.Add(new BinaryPoint("dim", point));
             w.AddDocument(doc);
@@ -99,7 +99,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         w.ForceMerge(1);
         w.Dispose();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        DirectoryReader r = DirectoryReader.Open(dir);
         LeafReader sub = GetOnlyLeafReader(r);
         PointValues values = sub.GetPointValues("dim");
         // Simple test: make sure intersect can visit every doc:
@@ -109,7 +109,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         IOUtils.Dispose(r, dir);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : PointValues.IntersectVisitor
     {
         private JavaBitSet seen;
 
@@ -118,7 +118,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             this.seen = seen;
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -137,13 +137,13 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestAllPointDocsDeletedInSegment()
     {
-        Lucene.Store.Directory dir = GetDirectory(20);
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        Directory dir = GetDirectory(20);
+        IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriter w = new IndexWriter(dir, iwc);
         byte[] point = new byte[4];
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             NumericUtils.IntToSortableBytes(i, point, 0);
             doc.Add(new BinaryPoint("dim", point));
             doc.Add(new NumericDocValuesField("id", i));
@@ -151,7 +151,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             w.AddDocument(doc);
         }
 
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
         w.DeleteDocuments(new Term("x", "x"));
         if (Random().NextBoolean())
         {
@@ -159,7 +159,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         w.Dispose();
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+        DirectoryReader r = DirectoryReader.Open(dir);
         AssertEquals(1, r.NumDocs());
         Bits liveDocs = MultiBits.GetLiveDocs(r);
         foreach (LeafReaderContext ctx in r.Leaves())
@@ -193,7 +193,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         IOUtils.Dispose(r, dir);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : PointValues.IntersectVisitor
     {
         private int[] docIDToID;
         private JavaBitSet seen;
@@ -206,7 +206,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             this.liveDocs = liveDocs;
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -283,7 +283,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     // more heap
                     AssertTrue(iae.GetMessage().Contains("either increase maxMBSortInHeap or decrease maxPointsInLeafNode"));
                 }
-                catch (System.IO.IOException ioe)
+                catch (IOException ioe)
                 {
                     done = HandlePossiblyFakeException(ioe);
                 }
@@ -438,11 +438,11 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestBigIntNDims()
     {
         int numDocs = AtLeast(200);
-        using (Lucene.Store.Directory dir = GetDirectory(numDocs))
+        using (Directory dir = GetDirectory(numDocs))
         {
             int numBytesPerDim = TestUtil.NextInt(Random(), 2, PointValues.MAX_NUM_BYTES);
             int numDims = TestUtil.NextInt(Random(), 1, PointValues.MAX_INDEX_DIMENSIONS);
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             // We rely on docIDs not changing:
             iwc.SetMergePolicy(NewLogMergePolicy());
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
@@ -468,12 +468,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 }
 
                 docs[docID] = values;
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new BinaryPoint("field", bytes));
                 w.AddDocument(doc);
             }
 
-            Lucene.Index.DirectoryReader r = w.GetReader();
+            DirectoryReader r = w.GetReader();
             w.Dispose();
             int iters = AtLeast(100);
             for (int iter = 0; iter < iters; iter++)
@@ -539,7 +539,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor3 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor3 : PointValues.IntersectVisitor
     {
         private BigInteger[] queryMin;
         private BigInteger[] queryMax;
@@ -580,7 +580,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             hits.Set(docBase + docID);
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             bool crosses = false;
             for (int dim = 0; dim < numDims; dim++)
@@ -662,7 +662,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     private void Verify(byte[][][] docValues, int[] docIDs, int numDataDims, int numIndexDims, int numBytesPerDim)
     {
-        using (Lucene.Store.Directory dir = GetDirectory(docValues.Length))
+        using (Directory dir = GetDirectory(docValues.Length))
         {
             while (true)
             {
@@ -695,7 +695,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     /// <summary>
     /// test selective indexing
     /// </summary>
-    private void Verify(Lucene.Store.Directory dir, byte[][][] docValues, int[] ids, int numDims, int numIndexDims, int numBytesPerDim, bool expectExceptions)
+    private void Verify(Directory dir, byte[][][] docValues, int[] ids, int numDims, int numIndexDims, int numBytesPerDim, bool expectExceptions)
     {
         int numValues = docValues.Length;
         if (VERBOSE)
@@ -705,10 +705,10 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         // RandomIndexWriter is too slow:
         bool useRealWriter = docValues.Length > 10000;
-        Lucene.Index.IndexWriterConfig iwc;
+        IndexWriterConfig iwc;
         if (useRealWriter)
         {
-            iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+            iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         }
         else
         {
@@ -725,7 +725,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
 
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Index.DirectoryReader r = null;
+        DirectoryReader r = null;
         // Compute actual min/max values:
         byte[][] expectedMinValues = new byte[numDims][];
         byte[][] expectedMaxValues = new byte[numDims][];
@@ -758,7 +758,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         // 20% of the time we add into a separate directory, then at some point use
         // addIndexes to bring the indexed point values to the main directory:
-        Lucene.Store.Directory saveDir;
+        Directory saveDir;
         RandomIndexWriter saveW;
         int addIndexesAt;
         if (Random().NextInt(5) == 1)
@@ -768,7 +768,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             dir = GetDirectory(numValues);
             if (useRealWriter)
             {
-                iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+                iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
             }
             else
             {
@@ -799,7 +799,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             FieldType fieldType = new FieldType();
             fieldType.SetDimensions(numDims, numIndexDims, numBytesPerDim);
             fieldType.Freeze();
-            Lucene.Documents.Document doc = null;
+            Document doc = null;
             int lastID = -1;
             for (int ord = 0; ord < numValues; ord++)
             {
@@ -827,7 +827,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                         }
                     }
 
-                    doc = new Lucene.Documents.Document();
+                    doc = new Document();
                     doc.Add(new NumericDocValuesField("id", id));
                 }
 
@@ -840,11 +840,11 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     // randomly index some documents without this field
                     if (useRealWriter)
                     {
-                        w.w.AddDocument(new Lucene.Documents.Document());
+                        w.w.AddDocument(new Document());
                     }
                     else
                     {
-                        w.AddDocument(new Lucene.Documents.Document());
+                        w.AddDocument(new Document());
                     }
 
                     if (VERBOSE)
@@ -856,7 +856,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 if (Random().NextInt(30) == 17)
                 {
                     // randomly index some documents with this field, but we will delete them:
-                    Lucene.Documents.Document xdoc = new Lucene.Documents.Document();
+                    Document xdoc = new Document();
                     val = FlattenBinaryPoint(docValues[ord], numDims, numBytesPerDim);
                     xdoc.Add(new BinaryPoint("field", val, fieldType));
                     xdoc.Add(new StringField("nukeme", "yes", Field.Store.NO));
@@ -1140,7 +1140,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             hits.Set(docIDToID[docBase + docID]);
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             bool crosses = false;
             // System.out.println("compare");
@@ -1184,7 +1184,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         {
             0
         };
-        Lucene.Index.PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor5(visitDocIDSize, visitDocValuesSize);
+        PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor5(visitDocIDSize, visitDocValuesSize);
         if (Random().NextBoolean())
         {
             tree.VisitDocIDs(visitor);
@@ -1210,7 +1210,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -1222,7 +1222,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             visitDocValuesSize[0]++;
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -1260,30 +1260,30 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestAddIndexes()
     {
-        Lucene.Store.Directory dir1 = NewDirectory();
+        Directory dir1 = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir1);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new IntPoint("int1", 17));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new IntPoint("int2", 42));
         w.AddDocument(doc);
         w.Dispose();
         // Different field number assignments:
-        Lucene.Store.Directory dir2 = NewDirectory();
+        Directory dir2 = NewDirectory();
         w = new RandomIndexWriter(Random(), dir2);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new IntPoint("int2", 42));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new IntPoint("int1", 17));
         w.AddDocument(doc);
         w.Dispose();
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         w = new RandomIndexWriter(Random(), dir);
-        w.AddIndexes(new Lucene.Store.Directory[] { dir1, dir2 });
+        w.AddIndexes(new Directory[] { dir1, dir2 });
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = w.GetReader();
+        DirectoryReader r = w.GetReader();
         IndexSearcher s = NewSearcher(r, false);
         AssertEquals(2, s.Count(IntPoint.NewExactQuery("int1", 17)));
         AssertEquals(2, s.Count(IntPoint.NewExactQuery("int2", 42)));
@@ -1294,12 +1294,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         dir2.Dispose();
     }
 
-    private void SwitchIndex(RandomIndexWriter w, Lucene.Store.Directory dir, RandomIndexWriter saveW)
+    private void SwitchIndex(RandomIndexWriter w, Directory dir, RandomIndexWriter saveW)
     {
         if (Random().NextBoolean())
         {
             // Add via readers:
-            using (Lucene.Index.DirectoryReader r = w.GetReader())
+            using (DirectoryReader r = w.GetReader())
             {
                 if (Random().NextBoolean())
                 {
@@ -1337,7 +1337,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             w.Dispose();
-            saveW.AddIndexes(new Lucene.Store.Directory[] { dir });
+            saveW.AddIndexes(new Directory[] { dir });
         }
 
         w.Dispose();
@@ -1355,9 +1355,9 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         return x;
     }
 
-    private Lucene.Store.Directory GetDirectory(int numPoints)
+    private Directory GetDirectory(int numPoints)
     {
-        Lucene.Store.Directory dir;
+        Directory dir;
         if (numPoints > 100000)
         {
             dir = NewFSDirectory(CreateTempDir("TestBKDTree"));
@@ -1382,18 +1382,18 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     // LUCENE-7491
     public virtual void TestMergeMissing()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         iwc.SetMaxBufferedDocs(2);
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
+            Document subdoc = new Document();
             subdoc.Add(new IntPoint("int", i));
             w.AddDocument(subdoc);
         }
 
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new IntPoint("id", 0));
         w.AddDocument(doc);
         // now we write another segment where the id field does have points:
@@ -1403,7 +1403,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestDocCountEdgeCases()
     {
-        Lucene.Index.PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor6();
+        PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor6();
         PointValues values = GetPointValues(long.MaxValue, 1, long.MaxValue);
         long docs = values.EstimateDocCount(visitor);
         AssertEquals(1, docs);
@@ -1421,7 +1421,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         AssertEquals(1, docs);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor6 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor6 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -1431,7 +1431,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         {
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_INSIDE_QUERY;
         }
@@ -1453,7 +1453,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor7 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor7 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -1463,7 +1463,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         {
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_INSIDE_QUERY;
         }
@@ -1474,7 +1474,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         return new AnonymousPointValues(size, docCount, estimatedPointCount);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesPointTree : Lucene.Index.PointValues.PointTree
+    private sealed class AnonymousLuceneIndexPointValuesPointTree : PointValues.PointTree
     {
         private long estimatedPointCount;
 
@@ -1483,7 +1483,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             this.estimatedPointCount = estimatedPointCount;
         }
 
-        public Lucene.Index.PointValues.PointTree Clone()
+        public PointValues.PointTree Clone()
         {
             throw new NotSupportedException();
         }
@@ -1518,17 +1518,17 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             return estimatedPointCount;
         }
 
-        public void VisitDocIDs(Lucene.Index.PointValues.IntersectVisitor visitor)
+        public void VisitDocIDs(PointValues.IntersectVisitor visitor)
         {
             throw new NotSupportedException();
         }
 
-        public void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor visitor)
+        public void VisitDocValues(PointValues.IntersectVisitor visitor)
         {
             throw new NotSupportedException();
         }
 
-        object System.ICloneable.Clone()
+        object ICloneable.Clone()
         {
             return Clone();
         }
@@ -1536,7 +1536,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     private sealed class AnonymousPointValues : PointValues
     {
-        public override Lucene.Index.PointValues.PointTree GetPointTree()
+        public override PointValues.PointTree GetPointTree()
         {
             return new AnonymousLuceneIndexPointValuesPointTree(estimatedPointCount);
         }
@@ -1590,17 +1590,17 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestMismatchedFields()
     {
-        Lucene.Store.Directory dir1 = NewDirectory();
-        Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir1 = NewDirectory();
+        IndexWriter w1 = new IndexWriter(dir1, NewIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new LongPoint("f", 1L));
         doc.Add(new LongPoint("g", 42L, 43L));
         w1.AddDocument(doc);
-        Lucene.Store.Directory dir2 = NewDirectory();
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
+        Directory dir2 = NewDirectory();
+        IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
         w2.AddDocument(doc);
         w2.Commit();
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w1);
+        DirectoryReader reader = DirectoryReader.Open(w1);
         w1.Dispose();
         w2.AddIndexes(new MismatchedCodecReader((CodecReader)(GetOnlyLeafReader(reader)), Random()));
         reader.Dispose();
@@ -1618,7 +1618,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         IOUtils.Dispose(reader, w2, dir1, dir2);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor8 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor8 : PointValues.IntersectVisitor
     {
         internal int expectedDoc = 0;
         public override void Visit(int docID, byte[] packedValue)
@@ -1632,13 +1632,13 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             throw new NotSupportedException();
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor9 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor9 : PointValues.IntersectVisitor
     {
         internal int expectedDoc = 0;
         public override void Visit(int docID, byte[] packedValue)
@@ -1652,7 +1652,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             throw new NotSupportedException();
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }

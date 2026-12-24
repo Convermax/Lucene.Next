@@ -344,5 +344,5 @@ public abstract class Weight /*: SegmentCacheable*/
         }
     }
 
-    public abstract bool IsCacheable(Lucene.Index.LeafReaderContext ctx);
+    public abstract bool IsCacheable(LeafReaderContext ctx);
 }

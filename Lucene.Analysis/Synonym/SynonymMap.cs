@@ -334,7 +334,7 @@ public class SynonymMap
         /// Parse the given input, adding synonyms to the inherited {@link Builder}.
         /// </summary>
         /// <param name = "in">The input to parse</param>
-        public abstract void Parse(System.IO.TextReader @in);
+        public abstract void Parse(TextReader @in);
         /// <summary>
         /// Sugar: analyzes the text with the analyzer and separates by {@link
         /// SynonymMap#WORD_SEPARATOR}. reuse and its chars must not be null.

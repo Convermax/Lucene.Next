@@ -70,10 +70,10 @@ public abstract class Analyzer : IDisposable
     /// <returns>TokenStream for iterating the analyzed content of <code>reader</code></returns>
     /// <exception cref = "AlreadyClosedException">if the Analyzer is closed.</exception>
     /// <remarks>@see#tokenStream(String, String)</remarks>
-    public TokenStream TokenStream(string fieldName, System.IO.TextReader reader)
+    public TokenStream TokenStream(string fieldName, TextReader reader)
     {
         TokenStreamComponents components = reuseStrategy.GetReusableComponents(this, fieldName);
-        System.IO.TextReader r = InitReader(fieldName, reader);
+        TextReader r = InitReader(fieldName, reader);
         if (components == null)
         {
             components = CreateComponents(fieldName);
@@ -107,7 +107,7 @@ public abstract class Analyzer : IDisposable
         TokenStreamComponents components = reuseStrategy.GetReusableComponents(this, fieldName);
         ReusableStringReader strReader = (components == null || components.reusableStringReader == null) ? new ReusableStringReader() : components.reusableStringReader;
         strReader.SetValue(text);
-        System.IO.TextReader r = InitReader(fieldName, strReader);
+        TextReader r = InitReader(fieldName, strReader);
         if (components == null)
         {
             components = CreateComponents(fieldName);
@@ -138,9 +138,9 @@ public abstract class Analyzer : IDisposable
             string filteredText;
             try
             {
-                using (System.IO.TextReader reader = new System.IO.StringReader(text))
+                using (TextReader reader = new StringReader(text))
                 {
-                    System.IO.TextReader filterReader = InitReaderForNormalization(fieldName, reader);
+                    TextReader filterReader = InitReaderForNormalization(fieldName, reader);
                     char[] buffer = new char[64];
                     StringBuilder builder = new StringBuilder();
                     for (; ; )
@@ -157,7 +157,7 @@ public abstract class Analyzer : IDisposable
                     filteredText = builder.ToString();
                 }
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new InvalidOperationException("Normalization threw an unexpected exception", e);
             }
@@ -191,7 +191,7 @@ public abstract class Analyzer : IDisposable
             ts.Dispose();
             return term;
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             throw new InvalidOperationException("Normalization threw an unexpected exception", e);
         }
@@ -205,7 +205,7 @@ public abstract class Analyzer : IDisposable
     /// <param name = "fieldName">IndexableField name being indexed</param>
     /// <param name = "reader">original Reader</param>
     /// <returns>reader, optionally decorated with CharFilter(s)</returns>
-    public virtual System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+    public virtual TextReader InitReader(string fieldName, TextReader reader)
     {
         return reader;
     }
@@ -215,7 +215,7 @@ public abstract class Analyzer : IDisposable
     /// is typically a subset of the {@link CharFilter}s that are applied in {@link #initReader(String,
     /// Reader)}. This is used by {@link #normalize(String, String)}.
     /// </summary>
-    public virtual System.IO.TextReader InitReaderForNormalization(string fieldName, System.IO.TextReader reader)
+    public virtual TextReader InitReaderForNormalization(string fieldName, TextReader reader)
     {
         return reader;
     }
@@ -289,7 +289,7 @@ public abstract class Analyzer : IDisposable
         /// <summary>
         /// Original source of the tokens.
         /// </summary>
-        protected readonly Action<System.IO.TextReader> source;
+        protected readonly Action<TextReader> source;
         /// <summary>
         /// Sink tokenstream, such as the outer tokenfilter decorating the chain. This can be the source
         /// if there are no filters.
@@ -304,7 +304,7 @@ public abstract class Analyzer : IDisposable
         /// </summary>
         /// <param name = "source">the source to set the reader on</param>
         /// <param name = "result">the analyzer's resulting token stream</param>
-        public TokenStreamComponents(Action<System.IO.TextReader> source, TokenStream result)
+        public TokenStreamComponents(Action<TextReader> source, TokenStream result)
         {
             this.source = source;
             this.sink = result;
@@ -331,7 +331,7 @@ public abstract class Analyzer : IDisposable
         /// an Exception should be thrown.
         /// </summary>
         /// <param name = "reader">a reader to reset the source component</param>
-        internal void SetReader(System.IO.TextReader reader)
+        internal void SetReader(TextReader reader)
         {
             source.Accept(reader);
         }
@@ -348,7 +348,7 @@ public abstract class Analyzer : IDisposable
         /// <summary>
         /// Returns the component's source
         /// </summary>
-        public Action<System.IO.TextReader> GetSource()
+        public Action<TextReader> GetSource()
         {
             return source;
         }

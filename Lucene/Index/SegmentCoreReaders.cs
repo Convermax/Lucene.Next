@@ -1,4 +1,5 @@
 using Lucene.Codecs;
+using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Index;
@@ -26,11 +27,11 @@ internal sealed class SegmentCoreReaders
     /// </summary>
     internal readonly FieldInfos coreFieldInfos;
     private readonly ISet<IndexReader.ClosedListener> coreClosedListeners = Collections.SynchronizedSet(new LinkedHashSet<IndexReader.ClosedListener>());
-    internal SegmentCoreReaders(Lucene.Store.Directory dir, SegmentCommitInfo si, Lucene.Store.IOContext context)
+    internal SegmentCoreReaders(Directory dir, SegmentCommitInfo si, IOContext context)
     {
         Codec codec = si.info.GetCodec();
         // confusing name: if (cfs) it's the cfsdir, otherwise it's the segment's directory:
-        Lucene.Store.Directory cfsDir;
+        Directory cfsDir;
         try
         {
             try
@@ -101,13 +102,13 @@ internal sealed class SegmentCoreReaders
                     knnVectorsReader = null;
                 }
             }
-            catch (System.IO.EndOfStreamException e)
+            catch (EndOfStreamException e)
             {
-                throw new Lucene.Index.CorruptIndexException("Problem reading index from " + dir, dir.ToString(), e);
+                throw new CorruptIndexException("Problem reading index from " + dir, dir.ToString(), e);
             }
             catch (FileNotFoundException e)
             {
-                throw new Lucene.Index.CorruptIndexException("Problem reading index from " + dir, dir.ToString(), e);
+                throw new CorruptIndexException("Problem reading index from " + dir, dir.ToString(), e);
             }
         }
         catch (Exception t)
@@ -152,12 +153,12 @@ internal sealed class SegmentCoreReaders
     private sealed class AnonymousCacheHelper : IndexReader.CacheHelper
     {
         private readonly IndexReader.CacheKey cacheKey = new IndexReader.CacheKey();
-        public Lucene.Index.IndexReader.CacheKey GetKey()
+        public IndexReader.CacheKey GetKey()
         {
             return cacheKey;
         }
 
-        public void AddClosedListener(Lucene.Index.IndexReader.ClosedListener listener)
+        public void AddClosedListener(IndexReader.ClosedListener listener)
         {
             this.pclass.coreClosedListeners.Add(listener);
         }

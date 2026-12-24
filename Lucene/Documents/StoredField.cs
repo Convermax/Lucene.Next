@@ -4,7 +4,7 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
-public class StoredField : Lucene.Documents.Field
+public class StoredField : Field
 {
     /// <summary>
     /// Type for a stored-only field.

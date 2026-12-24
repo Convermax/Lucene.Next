@@ -1,3 +1,4 @@
+using Lucene.Index;
 using static Lucene.Geo.Component2D;
 using static Lucene.Index.PointValues;
 
@@ -83,7 +84,7 @@ internal sealed class Polygon2D : Component2D
         return false;
     }
 
-    public Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
+    public PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
     {
         if (Component2D.Disjoint(this.minX, this.maxX, this.minY, this.maxY, minX, maxX, minY, maxY))
         {
@@ -98,7 +99,7 @@ internal sealed class Polygon2D : Component2D
         // check any holes
         if (holes != null)
         {
-            Lucene.Index.PointValues.Relation holeRelation = holes.Relate(minX, maxX, minY, maxY);
+            PointValues.Relation holeRelation = holes.Relate(minX, maxX, minY, maxY);
             if (holeRelation == Relation.CELL_CROSSES_QUERY)
             {
                 return Relation.CELL_CROSSES_QUERY;
@@ -360,17 +361,17 @@ internal sealed class Polygon2D : Component2D
         return new Polygon2D(polygon, holes);
     }
 
-    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinPoint(double x, double y)
+    Component2D.WithinRelation Component2D.WithinPoint(double x, double y)
     {
         return WithinPoint(x, y);
     }
 
-    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
+    Component2D.WithinRelation Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         return WithinLine(minX, maxX, minY, maxY, aX, aY, ab, bX, bY);
     }
 
-    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
+    Component2D.WithinRelation Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
         return WithinTriangle(minX, maxX, minY, maxY, aX, aY, ab, bX, bY, bc, cX, cY, ca);
     }

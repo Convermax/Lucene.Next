@@ -40,12 +40,12 @@ public class TestBlendedTermQuery : LuceneTestCase
 
     public virtual void TestBlendedScores()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("f", "a", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("f", "b", Field.Store.NO));
         for (int i = 0; i < 10; ++i)
         {

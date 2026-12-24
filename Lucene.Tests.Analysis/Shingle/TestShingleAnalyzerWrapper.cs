@@ -11,7 +11,7 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
     private Analyzer analyzer;
     private IndexSearcher searcher;
     private IndexReader reader;
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     /// <summary>
     /// Set up a new index in RAM with three test phrases and the supplied Analyzer.
     /// </summary>
@@ -21,15 +21,15 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
         base.SetUp();
         analyzer = new ShingleAnalyzerWrapper(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false), 2);
         directory = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, new Lucene.Index.IndexWriterConfig(analyzer));
-        Lucene.Documents.Document doc;
-        doc = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig(analyzer));
+        Document doc;
+        doc = new Document();
         doc.Add(new TextField("content", "please divide this sentence into shingles", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new TextField("content", "just another test sentence", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new TextField("content", "a sentence which contains no test", Field.Store.YES));
         writer.AddDocument(doc);
         writer.Dispose();

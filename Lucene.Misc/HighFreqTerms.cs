@@ -20,7 +20,7 @@ public class HighFreqTerms
             JavaSystem.Exit(1);
         }
 
-        Lucene.Store.Directory dir = FSDirectory.Open(new DirectoryInfo(args[0]));
+        Directory dir = FSDirectory.Open(new DirectoryInfo(args[0]));
         IComparer<TermStats> comparator = new DocFreqComparator();
         for (int i = 1; i < args.Length; i++)
         {
@@ -71,7 +71,7 @@ public class HighFreqTerms
                 throw new Exception("field " + field + " not found");
             }
 
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             tiq = PriorityQueue.UsingComparator(numTerms, comparator);
             Fill(tiq, field, termsEnum);
         }
@@ -139,7 +139,7 @@ public class HighFreqTerms
         }
     }
 
-    private static void Fill(PriorityQueue<TermStats> queue, string field, Lucene.Index.TermsEnum termsEnum)
+    private static void Fill(PriorityQueue<TermStats> queue, string field, TermsEnum termsEnum)
     {
         BytesRef term = null;
         while ((term = termsEnum.Next()) != null)

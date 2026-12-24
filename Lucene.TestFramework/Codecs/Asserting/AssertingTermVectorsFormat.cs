@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -18,12 +19,12 @@ public class AssertingTermVectorsFormat : TermVectorsFormat
         this.@delegate = @delegate;
     }
 
-    public override TermVectorsReader VectorsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, FieldInfos fieldInfos, Lucene.Store.IOContext context)
+    public override TermVectorsReader VectorsReader(Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, IOContext context)
     {
         return new AssertingTermVectorsReader(@delegate.VectorsReader(directory, segmentInfo, fieldInfos, context), segmentInfo.MaxDoc());
     }
 
-    public override TermVectorsWriter VectorsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, Lucene.Store.IOContext context)
+    public override TermVectorsWriter VectorsWriter(Directory directory, SegmentInfo segmentInfo, IOContext context)
     {
         return new AssertingTermVectorsWriter(@delegate.VectorsWriter(directory, segmentInfo, context));
     }

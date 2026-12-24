@@ -6,7 +6,7 @@ public class TestFrenchLightStemFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("administrativement");
+        TextReader reader = new StringReader("administrativement");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("FrenchLightStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "administratif" });

@@ -11,7 +11,7 @@ namespace Lucene.Analysis.Core;
 
 public class TestKeywordAnalyzer : BaseTokenStreamTestCase
 {
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     private IndexReader reader;
     private Analyzer analyzer;
     public override void SetUp()
@@ -19,8 +19,8 @@ public class TestKeywordAnalyzer : BaseTokenStreamTestCase
         base.SetUp();
         directory = NewDirectory();
         analyzer = new SimpleAnalyzer();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, new Lucene.Index.IndexWriterConfig(analyzer));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig(analyzer));
+        Document doc = new Document();
         doc.Add(new StringField("partnum", "Q36", Field.Store.YES));
         doc.Add(new TextField("description", "Illidium Space Modulator", Field.Store.YES));
         writer.AddDocument(doc);
@@ -36,13 +36,13 @@ public class TestKeywordAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestMultipleDocument()
     {
-        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Directory dir = new ByteBuffersDirectory();
         Analyzer analyzer = new KeywordAnalyzer();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(analyzer));
+        Document doc = new Document();
         doc.Add(new TextField("partnum", "Q36", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new TextField("partnum", "Q37", Field.Store.YES));
         writer.AddDocument(doc);
         writer.Dispose();
@@ -58,7 +58,7 @@ public class TestKeywordAnalyzer : BaseTokenStreamTestCase
     public virtual void TestOffsets()
     {
         using (Analyzer analyzer = new KeywordAnalyzer())
-        using (TokenStream stream = analyzer.TokenStream("field", new System.IO.StringReader("abcd")))
+        using (TokenStream stream = analyzer.TokenStream("field", new StringReader("abcd")))
         {
             OffsetAttribute offsetAtt = stream.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
             stream.Reset();

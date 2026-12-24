@@ -1,3 +1,5 @@
+using System.Runtime.CompilerServices;
+
 namespace Lucene.Index;
 
 public abstract class IndexReader : IDisposable
@@ -56,12 +58,12 @@ public abstract class IndexReader : IDisposable
         /// ie. {@link Object#equals} is implemented as {@code ==} and {@link Object#hashCode} is
         /// implemented as {@link System#identityHashCode}.
         /// </summary>
-        Lucene.Index.IndexReader.CacheKey GetKey();
+        IndexReader.CacheKey GetKey();
         /// <summary>
         /// Add a {@link ClosedListener} which will be called when the resource guarded by {@link
         /// #getKey()} is closed.
         /// </summary>
-        void AddClosedListener(Lucene.Index.IndexReader.ClosedListener listener);
+        void AddClosedListener(IndexReader.ClosedListener listener);
     }
 
     /// <summary>
@@ -85,7 +87,7 @@ public abstract class IndexReader : IDisposable
     /// <summary>
     /// Invoked when the resource (segment core, or index reader) that is being cached on is closed.
     /// </summary>
-    public delegate void ClosedListener(Lucene.Index.IndexReader.CacheKey key);
+    public delegate void ClosedListener(IndexReader.CacheKey key);
 
     /// <summary>
     /// For test framework use only.
@@ -224,7 +226,7 @@ public abstract class IndexReader : IDisposable
     /// </summary>
     public override int GetHashCode()
     {
-        return global::System.Runtime.CompilerServices.RuntimeHelpers.GetHashCode(this);
+        return RuntimeHelpers.GetHashCode(this);
     }
 
     /// <summary>

@@ -64,9 +64,9 @@ public class IntFieldSource : FieldCacheSource
             return doc == curDocID;
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly NumericDocValues arr;
-        public AnonymousIntDocValues(Lucene.Queries.Function.ValueSource vs, NumericDocValues arr) : base(vs)
+        public AnonymousIntDocValues(ValueSource vs, NumericDocValues arr) : base(vs)
         {
             this.arr = arr;
         }

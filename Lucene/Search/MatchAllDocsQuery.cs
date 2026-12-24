@@ -39,10 +39,10 @@ public sealed class MatchAllDocsQuery : Query
             return context.Reader().NumDocs();
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly float boost;
         private readonly ScoreMode scoreMode;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Query query, float boost, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.scoreMode = scoreMode;

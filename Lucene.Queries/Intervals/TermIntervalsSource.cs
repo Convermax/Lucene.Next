@@ -25,7 +25,7 @@ internal class TermIntervalsSource : IntervalsSource
             throw new ArgumentException("Cannot create an IntervalIterator over field " + field + " because it has no indexed positions");
         }
 
-        Lucene.Index.TermsEnum te = terms.GetEnumerator();
+        TermsEnum te = terms.GetEnumerator();
         if (te.SeekExact(term) == false)
         {
             return null;
@@ -34,7 +34,7 @@ internal class TermIntervalsSource : IntervalsSource
         return Intervals(term, te);
     }
 
-    internal static IntervalIterator Intervals(BytesRef term, Lucene.Index.TermsEnum te)
+    internal static IntervalIterator Intervals(BytesRef term, TermsEnum te)
     {
         PostingsEnum pe = te.Postings(null, PostingsEnum.POSITIONS);
         float cost = TermPositionsCost(te);
@@ -142,7 +142,7 @@ internal class TermIntervalsSource : IntervalsSource
             throw new ArgumentException("Cannot create an IntervalIterator over field " + field + " because it has no indexed positions");
         }
 
-        Lucene.Index.TermsEnum te = terms.GetEnumerator();
+        TermsEnum te = terms.GetEnumerator();
         if (te.SeekExact(term) == false)
         {
             return null;
@@ -151,7 +151,7 @@ internal class TermIntervalsSource : IntervalsSource
         return Matches(te, doc, field);
     }
 
-    internal static IntervalMatchesIterator Matches(Lucene.Index.TermsEnum te, int doc, string field)
+    internal static IntervalMatchesIterator Matches(TermsEnum te, int doc, string field)
     {
         TermQuery query = new TermQuery(new Term(field, te.Term()));
         PostingsEnum pe = te.Postings(null, PostingsEnum.OFFSETS);
@@ -293,7 +293,7 @@ internal class TermIntervalsSource : IntervalsSource
     /// implementations.
     /// </summary>
     /// <param name = "termsEnum">The term is the term at which this TermsEnum is positioned.</param>
-    internal static float TermPositionsCost(Lucene.Index.TermsEnum termsEnum)
+    internal static float TermPositionsCost(TermsEnum termsEnum)
     {
         // TODO: When intervals move to core, refactor to use the copy of this in PhraseQuery
         int docFreq = termsEnum.DocFreq();

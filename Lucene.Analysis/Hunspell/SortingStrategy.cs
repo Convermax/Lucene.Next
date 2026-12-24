@@ -29,7 +29,7 @@ public abstract class SortingStrategy
     /// sorting with {@link OfflineSorter}. It's slower than {@link #inMemory()}, but doesn't need to
     /// load the entire dictionary into memory.
     /// </summary>
-    public static SortingStrategy Offline(Lucene.Store.Directory tempDir, string tempFileNamePrefix)
+    public static SortingStrategy Offline(Directory tempDir, string tempFileNamePrefix)
     {
         return new AnonymousSortingStrategy(tempDir, tempFileNamePrefix);
     }
@@ -59,11 +59,11 @@ public abstract class SortingStrategy
         }
 
         private readonly AnonymousEntryAccumulator aclass;
-        private readonly Lucene.Util.OfflineSorter.ByteSequencesReader reader;
+        private readonly OfflineSorter.ByteSequencesReader reader;
         private readonly string sortedFile;
-        private readonly Store.Directory tempDir;
+        private readonly Directory tempDir;
 
-        public AnonymousEntrySupplier(AnonymousEntryAccumulator aclass, Lucene.Util.OfflineSorter.ByteSequencesReader reader, string sortedFile, Store.Directory tempDir)
+        public AnonymousEntrySupplier(AnonymousEntryAccumulator aclass, OfflineSorter.ByteSequencesReader reader, string sortedFile, Directory tempDir)
         {
             this.aclass = aclass;
             this.reader = reader;
@@ -86,7 +86,7 @@ public abstract class SortingStrategy
             CodecUtil.WriteFooter(output);
             writer.Dispose();
             string sortedFile = SortWordsOffline();
-            Lucene.Util.OfflineSorter.ByteSequencesReader reader = new Lucene.Util.OfflineSorter.ByteSequencesReader(tempDir.OpenChecksumInput(sortedFile), sortedFile);
+            OfflineSorter.ByteSequencesReader reader = new OfflineSorter.ByteSequencesReader(tempDir.OpenChecksumInput(sortedFile), sortedFile);
             return new AnonymousEntrySupplier(this, reader, sortedFile, tempDir);
         }
 
@@ -109,11 +109,11 @@ public abstract class SortingStrategy
         }
 
         private readonly ByteSequencesWriter writer;
-        private readonly Lucene.Store.IndexOutput output;
-        private readonly Store.Directory tempDir;
+        private readonly IndexOutput output;
+        private readonly Directory tempDir;
         private readonly string tempFileNamePrefix;
 
-        public AnonymousEntryAccumulator(ByteSequencesWriter writer, Lucene.Store.IndexOutput output, Store.Directory tempDir, string tempFileNamePrefix)
+        public AnonymousEntryAccumulator(ByteSequencesWriter writer, IndexOutput output, Directory tempDir, string tempFileNamePrefix)
         {
             this.writer = writer;
             this.output = output;
@@ -126,14 +126,14 @@ public abstract class SortingStrategy
     {
         internal override EntryAccumulator Start()
         {
-            Lucene.Store.IndexOutput output = tempDir.CreateTempOutput(tempFileNamePrefix, "dat", IOContext.DEFAULT);
+            IndexOutput output = tempDir.CreateTempOutput(tempFileNamePrefix, "dat", IOContext.DEFAULT);
             ByteSequencesWriter writer = new ByteSequencesWriter(output);
             return new AnonymousEntryAccumulator(writer, output, tempDir, tempFileNamePrefix);
         }
 
-        private readonly Lucene.Store.Directory tempDir;
+        private readonly Directory tempDir;
         private readonly string tempFileNamePrefix;
-        public AnonymousSortingStrategy(Lucene.Store.Directory tempDir, string tempFileNamePrefix)
+        public AnonymousSortingStrategy(Directory tempDir, string tempFileNamePrefix)
         {
             this.tempDir = tempDir;
             this.tempFileNamePrefix = tempFileNamePrefix;

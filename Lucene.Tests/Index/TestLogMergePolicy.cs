@@ -1,7 +1,6 @@
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using static Lucene.Index.MergePolicy;
-using Version = Lucene.Util.Version;
 
 namespace Lucene.Index;
 
@@ -28,11 +27,11 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         } // TODO: what else can we check?
     }
 
-    protected override void AssertMerge(MergePolicy policy, Lucene.Index.MergePolicy.MergeSpecification merge)
+    protected override void AssertMerge(MergePolicy policy, MergePolicy.MergeSpecification merge)
     {
         LogMergePolicy lmp = (LogMergePolicy)(policy);
         MergeContext mockMergeContext = new MockMergeContext(v => v.GetDelCount());
-        foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in merge.merges)
+        foreach (MergePolicy.OneMerge oneMerge in merge.merges)
         {
             long mergeSize = 0;
             foreach (SegmentCommitInfo info in oneMerge.segments)
@@ -57,9 +56,9 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
             segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), (i + 1) * 1000, 0, 0, IndexWriter.SOURCE_MERGE));
         }
 
-        Lucene.Index.MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
         AssertNotNull(spec);
-        foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in spec.merges)
+        foreach (MergePolicy.OneMerge oneMerge in spec.merges)
         {
             segmentInfos = ApplyMerge(segmentInfos, oneMerge, "_" + segNameGenerator.GetAndIncrement(), stats);
         }
@@ -91,9 +90,9 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         }
 
         // Ensure that having a small segment in the middle doesn't prevent merging
-        Lucene.Index.MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
         AssertNotNull(spec);
-        foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in spec.merges)
+        foreach (MergePolicy.OneMerge oneMerge in spec.merges)
         {
             segmentInfos = ApplyMerge(segmentInfos, oneMerge, "_" + segNameGenerator.GetAndIncrement(), stats);
         }
@@ -121,9 +120,9 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         // 1 big segment again
         segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 10000, 0, 0, IndexWriter.SOURCE_MERGE));
         // Ensure that having small segments in the middle doesn't prevent merging
-        Lucene.Index.MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
         AssertNotNull(spec);
-        foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in spec.merges)
+        foreach (MergePolicy.OneMerge oneMerge in spec.merges)
         {
             segmentInfos = ApplyMerge(segmentInfos, oneMerge, "_" + segNameGenerator.GetAndIncrement(), stats);
         }
@@ -150,13 +149,13 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         }
 
         // Ensure though we're below the floor size, the merge would be too unbalanced
-        Lucene.Index.MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
         AssertNull(spec);
         // another 1-doc segment, now we can merge 10 1-doc segments
         segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, 0, IndexWriter.SOURCE_FLUSH));
         spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
         AssertNotNull(spec);
-        foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in spec.merges)
+        foreach (MergePolicy.OneMerge oneMerge in spec.merges)
         {
             segmentInfos = ApplyMerge(segmentInfos, oneMerge, "_" + segNameGenerator.GetAndIncrement(), stats);
         }
@@ -180,9 +179,9 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
             segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 3000, 0, 0, IndexWriter.SOURCE_MERGE));
         }
 
-        Lucene.Index.MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
         AssertNotNull(spec);
-        foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in spec.merges)
+        foreach (MergePolicy.OneMerge oneMerge in spec.merges)
         {
             segmentInfos = ApplyMerge(segmentInfos, oneMerge, "_" + segNameGenerator.GetAndIncrement(), stats);
         }
@@ -209,9 +208,9 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
 
         // LogMergePolicy used to have a bug that would make it exclude the first mergeFactor segments
         // from merging if any of them was above the maximum merged size
-        Lucene.Index.MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mergePolicy.FindMerges(MergeTrigger.EXPLICIT, segmentInfos, mergeContext);
         AssertNotNull(spec);
-        foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in spec.merges)
+        foreach (MergePolicy.OneMerge oneMerge in spec.merges)
         {
             segmentInfos = ApplyMerge(segmentInfos, oneMerge, "_" + segNameGenerator.GetAndIncrement(), stats);
         }
@@ -234,9 +233,9 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
             segmentInfos.Add(MakeSegmentCommitInfo("_" + segNameGenerator.GetAndIncrement(), 1, 0, double.Epsilon, IndexWriter.SOURCE_FLUSH));
         }
 
-        Lucene.Index.MergePolicy.MergeSpecification spec = mp.FindFullFlushMerges(MergeTrigger.FULL_FLUSH, segmentInfos, mergeContext);
+        MergePolicy.MergeSpecification spec = mp.FindFullFlushMerges(MergeTrigger.FULL_FLUSH, segmentInfos, mergeContext);
         AssertNotNull(spec);
-        foreach (Lucene.Index.MergePolicy.OneMerge merge in spec.merges)
+        foreach (MergePolicy.OneMerge merge in spec.merges)
         {
             segmentInfos = ApplyMerge(segmentInfos, merge, "_" + segNameGenerator.GetAndIncrement(), stats);
         }
@@ -244,11 +243,11 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
         AssertTrue(segmentInfos.Count() < numSegmentsForMerging);
     }
 
-    private static void AssertMergeNames(Lucene.Index.MergePolicy.MergeSpecification spec, List<List<string>> expected)
+    private static void AssertMergeNames(MergePolicy.MergeSpecification spec, List<List<string>> expected)
     {
         AssertNotNull(spec);
         List<List<string>> actual = new List<List<string>>(spec.merges.Count);
-        foreach (Lucene.Index.MergePolicy.OneMerge merge in spec.merges)
+        foreach (MergePolicy.OneMerge merge in spec.merges)
         {
             List<string> names = new List<string>(merge.segments.Count);
             foreach (SegmentCommitInfo info in merge.segments)
@@ -445,11 +444,11 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
                 indexByName.Put(name, i);
             }
 
-            Lucene.Index.MergePolicy.MergeSpecification spec = mp.FindForcedDeletesMerges(segmentInfos, mergeContext);
+            MergePolicy.MergeSpecification spec = mp.FindForcedDeletesMerges(segmentInfos, mergeContext);
             AssertNotNull(spec);
 
             int[] seenCounts = new int[numSegments];
-            foreach (Lucene.Index.MergePolicy.OneMerge merge in spec.merges)
+            foreach (MergePolicy.OneMerge merge in spec.merges)
             {
                 AssertTrue(merge.segments.IsEmpty() == false);
                 int startIdx = indexByName[merge.segments[0].info.name];

@@ -36,9 +36,9 @@ public class TestBoolValOfNumericDVs : LuceneTestCase
             return expected ? float.Epsilon : 0.0F;
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly bool expected;
-        public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, bool expected) : base(vs)
+        public AnonymousFloatDocValues(ValueSource vs, bool expected) : base(vs)
         {
             this.expected = expected;
         }
@@ -51,9 +51,9 @@ public class TestBoolValOfNumericDVs : LuceneTestCase
             return expected ? double.Epsilon : 0.0D;
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly bool expected;
-        public AnonymousDoubleDocValues(Lucene.Queries.Function.ValueSource vs, bool expected) : base(vs)
+        public AnonymousDoubleDocValues(ValueSource vs, bool expected) : base(vs)
         {
             this.expected = expected;
         }
@@ -66,9 +66,9 @@ public class TestBoolValOfNumericDVs : LuceneTestCase
             return expected ? 1 : 0;
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly bool expected;
-        public AnonymousIntDocValues(Lucene.Queries.Function.ValueSource vs, bool expected) : base(vs)
+        public AnonymousIntDocValues(ValueSource vs, bool expected) : base(vs)
         {
             this.expected = expected;
         }
@@ -81,9 +81,9 @@ public class TestBoolValOfNumericDVs : LuceneTestCase
             return expected ? 1L : 0L;
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly bool expected;
-        public AnonymousLongDocValues(Lucene.Queries.Function.ValueSource vs, bool expected) : base(vs)
+        public AnonymousLongDocValues(ValueSource vs, bool expected) : base(vs)
         {
             this.expected = expected;
         }

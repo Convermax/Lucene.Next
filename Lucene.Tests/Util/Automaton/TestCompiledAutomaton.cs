@@ -15,7 +15,7 @@ public class TestCompiledAutomaton : LuceneTestCase
         }
 
         Collections.Sort(terms);
-        Lucene.Util.Automaton.Automaton a = Automata.MakeStringUnion(terms);
+        Automaton a = Automata.MakeStringUnion(terms);
         return new CompiledAutomaton(a, true, false, false);
     }
 
@@ -124,7 +124,7 @@ public class TestCompiledAutomaton : LuceneTestCase
     // LUCENE-6367
     public virtual void TestBinaryAll()
     {
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         int state = a.CreateState();
         a.SetAccept(state, true);
         a.AddTransition(state, state, 0, 0xff);
@@ -136,7 +136,7 @@ public class TestCompiledAutomaton : LuceneTestCase
     // LUCENE-6367
     public virtual void TestUnicodeAll()
     {
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         int state = a.CreateState();
         a.SetAccept(state, true);
         a.AddTransition(state, state, 0, Character.MaxCodePoint);
@@ -149,7 +149,7 @@ public class TestCompiledAutomaton : LuceneTestCase
     public virtual void TestBinarySingleton()
     {
         // This is just ascii so we can pretend it's binary:
-        Lucene.Util.Automaton.Automaton a = Automata.MakeString("foobar");
+        Automaton a = Automata.MakeString("foobar");
         CompiledAutomaton ca = new CompiledAutomaton(a, true, true, true);
         AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.SINGLE, ca.type);
     }
@@ -157,15 +157,15 @@ public class TestCompiledAutomaton : LuceneTestCase
     // LUCENE-6367
     public virtual void TestUnicodeSingleton()
     {
-        Lucene.Util.Automaton.Automaton a = Automata.MakeString(TestUtil.RandomRealisticUnicodeString(Random()));
+        Automaton a = Automata.MakeString(TestUtil.RandomRealisticUnicodeString(Random()));
         CompiledAutomaton ca = new CompiledAutomaton(a, true, true, false);
         AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.SINGLE, ca.type);
     }
 
     public virtual void TestNfaCompiledAutomatonEqualsAndHashCode()
     {
-        Lucene.Util.Automaton.Automaton nfa1 = MakeSimpleNfa('a');
-        Lucene.Util.Automaton.Automaton nfa2 = MakeSimpleNfa('a');
+        Automaton nfa1 = MakeSimpleNfa('a');
+        Automaton nfa2 = MakeSimpleNfa('a');
         AssertNotSame(nfa1, nfa2);
         CompiledAutomaton ca1 = new CompiledAutomaton(nfa1, false, true, true);
         CompiledAutomaton ca2 = new CompiledAutomaton(nfa2, false, true, true);
@@ -253,7 +253,7 @@ public class TestCompiledAutomaton : LuceneTestCase
 
     public virtual void TestRamBytesUsed()
     {
-        Lucene.Util.Automaton.Automaton a = Operations.Determinize(new RegExp(".*foo.*bar.*baz.*").ToAutomaton(), int.MaxValue);
+        Automaton a = Operations.Determinize(new RegExp(".*foo.*bar.*baz.*").ToAutomaton(), int.MaxValue);
         CompiledAutomaton ca = new CompiledAutomaton(a, false, true, false);
         AssertEquals(CompiledAutomaton.AUTOMATON_TYPE.NORMAL, ca.type);
         AssertNotNull(ca.runAutomaton);
@@ -262,14 +262,14 @@ public class TestCompiledAutomaton : LuceneTestCase
         AssertEquals((double)(actual), (double)(reported), (double)(actual) * 0.10);
     }
 
-    private static Lucene.Util.Automaton.Automaton MakeSimpleNfa(char ch)
+    private static Automaton MakeSimpleNfa(char ch)
     {
         return MakeDeterministicNormalAutomaton(ch, ch);
     }
 
-    private static Lucene.Util.Automaton.Automaton MakeDeterministicNormalAutomaton(char first, char second)
+    private static Automaton MakeDeterministicNormalAutomaton(char first, char second)
     {
-        Lucene.Util.Automaton.Automaton automaton = new Lucene.Util.Automaton.Automaton();
+        Automaton automaton = new Automaton();
         int start = automaton.CreateState();
         int accept1 = automaton.CreateState();
         int accept2 = automaton.CreateState();

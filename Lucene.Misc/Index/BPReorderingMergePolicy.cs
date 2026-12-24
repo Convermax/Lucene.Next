@@ -60,7 +60,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
         this.minNaturalMergeRatioFromBiggestSegment = minNaturalMergeRatioFromBiggestSegment;
     }
 
-    private Lucene.Index.MergePolicy.MergeSpecification MaybeReorder(Lucene.Index.MergePolicy.MergeSpecification spec, bool forced, SegmentInfos infos)
+    private MergePolicy.MergeSpecification MaybeReorder(MergePolicy.MergeSpecification spec, bool forced, SegmentInfos infos)
     {
         if (spec == null)
         {
@@ -87,8 +87,8 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
             minNumDocs = Math.Max(this.minNaturalMergeNumDocs, (int)(((double)(minNaturalMergeRatioFromBiggestSegment) * maxMaxDoc)));
         }
 
-        Lucene.Index.MergePolicy.MergeSpecification newSpec = new Lucene.Index.MergePolicy.MergeSpecification();
-        foreach (Lucene.Index.MergePolicy.OneMerge oneMerge in spec.merges)
+        MergePolicy.MergeSpecification newSpec = new MergePolicy.MergeSpecification();
+        foreach (MergePolicy.OneMerge oneMerge in spec.merges)
         {
             newSpec.Add(new AnonymousLuceneIndexMergePolicyOneMerge(this, oneMerge, minNumDocs));
         }
@@ -96,7 +96,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
         return newSpec;
     }
 
-    private sealed class AnonymousLuceneIndexMergePolicyOneMerge : Lucene.Index.MergePolicy.FilterOneMerge
+    private sealed class AnonymousLuceneIndexMergePolicyOneMerge : MergePolicy.FilterOneMerge
     {
         private readonly SetOnce<bool> reordered = new SetOnce<bool>();
 
@@ -107,7 +107,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
             this.minNumDocs = minNumDocs;
         }
 
-        public override Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Lucene.Store.Directory dir, Executor executor)
+        public override Lucene.Index.Sorter.DocMap Reorder(CodecReader reader, Directory dir, Executor executor)
         {
             Lucene.Index.Sorter.DocMap docMap = null;
             // A partitioned merge decides which documents each of its outputs holds, which a
@@ -146,27 +146,27 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
         private readonly int minNumDocs;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return MaybeReorder(base.FindMerges(mergeTrigger, segmentInfos, mergeContext), false, segmentInfos);
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos segmentInfos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         return MaybeReorder(base.FindForcedMerges(segmentInfos, maxSegmentCount, segmentsToMerge, mergeContext), true, segmentInfos);
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return MaybeReorder(base.FindForcedDeletesMerges(segmentInfos, mergeContext), true, segmentInfos);
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindFullFlushMerges(MergeTrigger mergeTrigger, SegmentInfos segmentInfos, MergeContext mergeContext)
     {
         return MaybeReorder(base.FindFullFlushMerges(mergeTrigger, segmentInfos, mergeContext), false, segmentInfos);
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(params CodecReader[] readers)
+    public override MergePolicy.MergeSpecification FindMerges(params CodecReader[] readers)
     {
         // addIndexes is considered a forced merge
         return MaybeReorder(base.FindMerges(readers), true, null);

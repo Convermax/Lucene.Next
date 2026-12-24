@@ -117,7 +117,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
         /// invoked, {@code termsEnum} will be positioned on the next "uncollected" term. The terms that
         /// were already collected will be in {@code collectedTerms}.
         /// </summary>
-        protected abstract WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms, long leadCost);
+        protected abstract WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, TermsEnum termsEnum, IList<TermAndState> collectedTerms, long leadCost);
         private WeightOrDocIdSetIterator RewriteAsBooleanQuery(LeafReaderContext context, IList<TermAndState> collectedTerms)
         {
             BooleanQuery.Builder bq = new BooleanQuery.Builder();
@@ -133,7 +133,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
             return new WeightOrDocIdSetIterator(weight);
         }
 
-        private bool CollectTerms(int fieldDocCount, Lucene.Index.TermsEnum termsEnum, IList<TermAndState> terms)
+        private bool CollectTerms(int fieldDocCount, TermsEnum termsEnum, IList<TermAndState> terms)
         {
             int threshold = Math.Min(BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD, IndexSearcher.GetMaxClauseCount());
             for (int i = 0; i < threshold; i++)
@@ -194,7 +194,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
             if (Asserts.Enabled && !(terms != null))
                 throw new InvalidOperationException("terms!=null");
             int fieldDocCount = terms.GetDocCount();
-            Lucene.Index.TermsEnum termsEnum = q.GetTermsEnum(terms);
+            TermsEnum termsEnum = q.GetTermsEnum(terms);
             if (Asserts.Enabled && !(termsEnum != null))
                 throw new InvalidOperationException("termsEnum!=null");
             long cost;

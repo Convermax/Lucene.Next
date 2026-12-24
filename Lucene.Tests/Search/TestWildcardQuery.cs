@@ -18,16 +18,16 @@ public class TestWildcardQuery : LuceneTestCase
     // Match-all-suffix optimization does not support WildcardQuery yet; only check the correctness.
     public virtual void TestSubBlock()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate subBlock.
         PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
         string[] categories = new string[] { "regular", "request", "rest", "teacher", "team" };
 
         foreach (string category in categories)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -52,16 +52,16 @@ public class TestWildcardQuery : LuceneTestCase
     // Match-all-suffix optimization does not support WildcardQuery yet; only check the correctness.
     public virtual void TestDeepSubBlock()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate deep subBlock.
         PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
         string[] categories = new string[] { "regular", "request1", "request2", "request3", "request4", "rest", "teacher", "team" };
 
         foreach (string category in categories)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -106,7 +106,7 @@ public class TestWildcardQuery : LuceneTestCase
     /// </summary>
     public virtual void TestTermWithoutWildcard()
     {
-        Lucene.Store.Directory indexStore = GetIndexStore("field", new string[] { "nowildcard", "nowildcardx" });
+        Directory indexStore = GetIndexStore("field", new string[] { "nowildcard", "nowildcardx" });
         IndexReader reader = DirectoryReader.Open(indexStore);
         IndexSearcher searcher = NewSearcher(reader);
         MultiTermQuery wq = new WildcardQuery(new Term("field", "nowildcard"));
@@ -128,7 +128,7 @@ public class TestWildcardQuery : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyTerm()
     {
-        Lucene.Store.Directory indexStore = GetIndexStore("field", new string[] { "nowildcard", "nowildcardx" });
+        Directory indexStore = GetIndexStore("field", new string[] { "nowildcard", "nowildcardx" });
         IndexReader reader = DirectoryReader.Open(indexStore);
         IndexSearcher searcher = NewSearcher(reader);
         MultiTermQuery wq = new WildcardQuery(new Term("field", ""), MultiTermQuery.SCORING_BOOLEAN_REWRITE);
@@ -145,7 +145,7 @@ public class TestWildcardQuery : LuceneTestCase
     /// </summary>
     public virtual void TestPrefixTerm()
     {
-        Lucene.Store.Directory indexStore = GetIndexStore("field", new string[] { "prefix", "prefixx" });
+        Directory indexStore = GetIndexStore("field", new string[] { "prefix", "prefixx" });
         IndexReader reader = DirectoryReader.Open(indexStore);
         IndexSearcher searcher = NewSearcher(reader);
         MultiTermQuery wq = new WildcardQuery(new Term("field", "prefix*"));
@@ -163,7 +163,7 @@ public class TestWildcardQuery : LuceneTestCase
     /// </summary>
     public virtual void TestAsterisk()
     {
-        Lucene.Store.Directory indexStore = GetIndexStore("body", new string[] { "metal", "metals" });
+        Directory indexStore = GetIndexStore("body", new string[] { "metal", "metals" });
         IndexReader reader = DirectoryReader.Open(indexStore);
         IndexSearcher searcher = NewSearcher(reader);
         Query query1 = new TermQuery(new Term("body", "metal"));
@@ -199,7 +199,7 @@ public class TestWildcardQuery : LuceneTestCase
     /// <exception cref = "IOException">if an error occurs</exception>
     public virtual void TestQuestionmark()
     {
-        Lucene.Store.Directory indexStore = GetIndexStore("body", new string[] { "metal", "metals", "mXtals", "mXtXls" });
+        Directory indexStore = GetIndexStore("body", new string[] { "metal", "metals", "mXtals", "mXtXls" });
         IndexReader reader = DirectoryReader.Open(indexStore);
         IndexSearcher searcher = NewSearcher(reader);
         Query query1 = new WildcardQuery(new Term("body", "m?tal"));
@@ -224,7 +224,7 @@ public class TestWildcardQuery : LuceneTestCase
     /// </summary>
     public virtual void TestEscapes()
     {
-        Lucene.Store.Directory indexStore = GetIndexStore("field", new string[] { "foo*bar", "foo??bar", "fooCDbar", "fooSOMETHINGbar", "foo\\" });
+        Directory indexStore = GetIndexStore("field", new string[] { "foo*bar", "foo??bar", "fooCDbar", "fooSOMETHINGbar", "foo\\" });
         IndexReader reader = DirectoryReader.Open(indexStore);
         IndexSearcher searcher = NewSearcher(reader);
         // without escape: matches foo??bar, fooCDbar, foo*bar, and 'fooSOMETHINGbar'
@@ -246,7 +246,7 @@ public class TestWildcardQuery : LuceneTestCase
         indexStore.Dispose();
     }
 
-    private static Lucene.Util.Automaton.Automaton Det(Lucene.Util.Automaton.Automaton a)
+    private static Automaton Det(Automaton a)
     {
         return Operations.Determinize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
     }
@@ -255,8 +255,8 @@ public class TestWildcardQuery : LuceneTestCase
     {
         // Consecutive '*' must collapse to a single any-string automaton: same
         // language as a single '*', and the same (tiny) shape, not a huge one.
-        Lucene.Util.Automaton.Automaton single = Det(WildcardQuery.ToAutomaton(new Term("field", "*")));
-        Lucene.Util.Automaton.Automaton repeated = Det(WildcardQuery.ToAutomaton(new Term("field", "*".Repeat(1000))));
+        Automaton single = Det(WildcardQuery.ToAutomaton(new Term("field", "*")));
+        Automaton repeated = Det(WildcardQuery.ToAutomaton(new Term("field", "*".Repeat(1000))));
 
         AssertTrue(AutomatonTestUtil.SameLanguage(single, repeated));
         AssertEquals(single.GetNumStates(), repeated.GetNumStates());
@@ -268,8 +268,8 @@ public class TestWildcardQuery : LuceneTestCase
         // Collapsing applies only to unescaped, consecutive '*'. An escaped '\*'
         // stays a literal and the surrounding literals / '?' are untouched, so
         // "a\*b***c?" matches the same language as its single-'*' form "a\*b*c?".
-        Lucene.Util.Automaton.Automaton collapsed = Det(WildcardQuery.ToAutomaton(new Term("field", "a\\*b***c?")));
-        Lucene.Util.Automaton.Automaton reference = Det(WildcardQuery.ToAutomaton(new Term("field", "a\\*b*c?")));
+        Automaton collapsed = Det(WildcardQuery.ToAutomaton(new Term("field", "a\\*b***c?")));
+        Automaton reference = Det(WildcardQuery.ToAutomaton(new Term("field", "a\\*b*c?")));
 
         AssertTrue(AutomatonTestUtil.SameLanguage(reference, collapsed));
         AssertEquals(reference.GetNumStates(), collapsed.GetNumStates());
@@ -277,8 +277,8 @@ public class TestWildcardQuery : LuceneTestCase
 
         // Escaped '\*' is a literal, so "\*\*\*" matches the string "***", not the
         // any-string '*' — it must NOT be collapsed.
-        Lucene.Util.Automaton.Automaton single = Det(WildcardQuery.ToAutomaton(new Term("field", "*")));
-        Lucene.Util.Automaton.Automaton literalStars = Det(WildcardQuery.ToAutomaton(new Term("field", "\\*\\*\\*")));
+        Automaton single = Det(WildcardQuery.ToAutomaton(new Term("field", "*")));
+        Automaton literalStars = Det(WildcardQuery.ToAutomaton(new Term("field", "\\*\\*\\*")));
         AssertFalse(AutomatonTestUtil.SameLanguage(single, literalStars));
     }
 
@@ -288,17 +288,17 @@ public class TestWildcardQuery : LuceneTestCase
         // must still build a linearly-sized automaton rather than exploding the way
         // repeated '*' used to before this fix (GITHUB#16134).
         int n = 5000;
-        Lucene.Util.Automaton.Automaton a = WildcardQuery.ToAutomaton(new Term("field", "*?".Repeat(n)));
+        Automaton a = WildcardQuery.ToAutomaton(new Term("field", "*?".Repeat(n)));
         AssertTrue("expected roughly linear size, got " + a.GetNumTransitions() + " transitions for " + n, a.GetNumTransitions() < 100L * n);
     }
 
-    private Lucene.Store.Directory GetIndexStore(string field, string[] contents)
+    private Directory GetIndexStore(string field, string[] contents)
     {
-        Lucene.Store.Directory indexStore = NewDirectory();
+        Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         for (int i = 0; i < contents.Length; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField(field, contents[i], Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -406,11 +406,11 @@ public class TestWildcardQuery : LuceneTestCase
             }
         };
         // prepare the index
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < docs.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField(field, docs[i], Field.Store.NO));
             iw.AddDocument(doc);
         }
@@ -475,9 +475,9 @@ public class TestWildcardQuery : LuceneTestCase
     {
         // big string from a user
         string big = "{group-bm-http-server-02083.node.dm.reg,group-bm-http-server-02082.node.dm.reg,group-bm-http-server-02081.node.dm.reg,group-bm-http-server-02080.node.dm.reg,group-bm-http-server-02079.node.dm.reg,group-bm-http-server-02078.node.dm.reg,group-bm-http-server-02077.node.dm.reg,group-bm-http-server-02076.node.dm.reg,group-bm-http-server-02073.node.dm.reg,group-bm-http-server-02070.node.dm.reg,group-bm-http-server-02067.node.dm.reg,group-bm-http-server-02064.node.dm.reg,group-bm-http-server-02029.node.dm.reg,group-bm-http-server-02028.node.dm.reg,group-bm-http-server-02027.node.dm.reg,group-bm-http-server-02026.node.dm.reg,group-bm-http-server-02025.node.dm.reg,group-bm-http-server-02023.node.dm.reg,group-bm-http-server-02022.node.dm.reg,group-bm-http-server-02021.node.dm.reg,group-bm-http-server-02020.node.dm.reg,group-bm-http-server-02019.node.dm.reg,group-bm-http-server-02018.node.dm.reg,group-bm-http-server-02016.node.dm.reg,group-bm-http-server-02015.node.dm.reg,group-bm-http-server-02014.node.dm.reg,group-bm-http-server-02009.node.dm.reg,group-bm-http-server-02007.node.dm.reg,group-bm-http-server-02004.node.dm.reg,group-bm-http-server-02003.node.dm.reg,group-bm-http-server-02002.node.dm.reg,group-bm-http-server-01311.node.dm.reg,group-bm-http-server-01309.node.dm.reg,group-bm-http-server-01307.node.dm.reg}";
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("body", big, Field.Store.YES));
         writer.AddDocument(doc);
         writer.Dispose();
@@ -491,17 +491,17 @@ public class TestWildcardQuery : LuceneTestCase
 
     public virtual void TestCostEstimate()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 1000; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("body", "foo bar", Field.Store.NO));
             writer.AddDocument(doc);
-            doc = new Lucene.Documents.Document();
+            doc = new Document();
             doc.Add(NewStringField("body", "foo wuzzle", Field.Store.NO));
             writer.AddDocument(doc);
-            doc = new Lucene.Documents.Document();
+            doc = new Document();
             doc.Add(NewStringField("body", "bar " + i, Field.Store.NO));
             writer.AddDocument(doc);
         }
@@ -537,11 +537,11 @@ public class TestWildcardQuery : LuceneTestCase
     // parent conjunction can short-circuit (a sibling clause matching no documents) before it runs.
     public virtual void TestScorerSupplierDoesNotScanTermsEagerly()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 1000; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("body", "foo " + i, Field.Store.NO));
             writer.AddDocument(doc);
         }
@@ -550,7 +550,7 @@ public class TestWildcardQuery : LuceneTestCase
         writer.ForceMerge(1);
         writer.Dispose();
         AtomicInt32 termsEnumNextCalls = new AtomicInt32();
-        Lucene.Index.DirectoryReader reader = new NextCountingReaderWrapper(DirectoryReader.Open(dir), termsEnumNextCalls);
+        DirectoryReader reader = new NextCountingReaderWrapper(DirectoryReader.Open(dir), termsEnumNextCalls);
         IndexSearcher searcher = new IndexSearcher(reader);
         LeafReaderContext lrc = reader.Leaves()[0];
         // Leading wildcard => automaton query, getTermsCount() == -1.
@@ -568,7 +568,7 @@ public class TestWildcardQuery : LuceneTestCase
         dir.Dispose();
     }
 
-    private static Lucene.Index.TermsEnum NextCountingTermsEnum(Lucene.Index.TermsEnum @in, AtomicInt32 counter)
+    private static TermsEnum NextCountingTermsEnum(TermsEnum @in, AtomicInt32 counter)
     {
         return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(@in, counter);
     }
@@ -581,9 +581,9 @@ public class TestWildcardQuery : LuceneTestCase
             return base.Next();
         }
 
-        private readonly Lucene.Index.TermsEnum @in;
+        private readonly TermsEnum @in;
         private readonly AtomicInt32 counter;
-        public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(Lucene.Index.TermsEnum @in, AtomicInt32 counter) : base(@in)
+        public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(TermsEnum @in, AtomicInt32 counter) : base(@in)
         {
             this.@in = @in;
             this.counter = counter;
@@ -596,26 +596,26 @@ public class TestWildcardQuery : LuceneTestCase
     private class NextCountingReaderWrapper : FilterDirectoryReader
     {
         private readonly AtomicInt32 counter;
-        internal NextCountingReaderWrapper(Lucene.Index.DirectoryReader @in, AtomicInt32 counter) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper(counter))
+        internal NextCountingReaderWrapper(DirectoryReader @in, AtomicInt32 counter) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper(counter))
         {
             this.counter = counter;
         }
 
-        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : Lucene.Index.FilterLeafReader.FilterTerms
+        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : FilterLeafReader.FilterTerms
         {
-            public override Lucene.Index.TermsEnum GetEnumerator()
+            public override TermsEnum GetEnumerator()
             {
                 return NextCountingTermsEnum(@in.GetEnumerator(), counter);
             }
 
-            public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton automaton, BytesRef startTerm)
+            public override TermsEnum Intersect(CompiledAutomaton automaton, BytesRef startTerm)
             {
                 return NextCountingTermsEnum(@in.Intersect(automaton, startTerm), counter);
             }
 
-            private readonly Lucene.Index.Terms @in;
+            private readonly Terms @in;
             private readonly AtomicInt32 counter;
-            public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Lucene.Index.Terms @in, AtomicInt32 counter) : base(@in)
+            public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms @in, AtomicInt32 counter) : base(@in)
             {
                 this.@in = @in;
                 this.counter = counter;
@@ -653,7 +653,7 @@ public class TestWildcardQuery : LuceneTestCase
             }
         }
 
-        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
         {
             private readonly AtomicInt32 counter;
 
@@ -668,7 +668,7 @@ public class TestWildcardQuery : LuceneTestCase
             }
         }
 
-        protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
+        protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
         {
             return new NextCountingReaderWrapper(@in, counter);
         }

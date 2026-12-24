@@ -7,14 +7,14 @@ namespace Lucene.Index;
 
 public class TestSegmentCommitInfo : LuceneTestCase
 {
-    private static SegmentCommitInfo NewTestSegmentCommitInfo(Lucene.Store.Directory dir, string fileName, int byteLength)
+    private static SegmentCommitInfo NewTestSegmentCommitInfo(Directory dir, string fileName, int byteLength)
     {
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
         {
             @out.WriteBytes(new byte[byteLength], 0, byteLength);
         }
 
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, Lucene.Util.Version.LATEST, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", 1, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Set.Of(fileName));
         return new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
     }
@@ -22,8 +22,8 @@ public class TestSegmentCommitInfo : LuceneTestCase
     public virtual void TestSizeInBytesCachesAndRecomputesAfterInvalidation()
     {
         AtomicInt32 fileLengthCalls = new AtomicInt32();
-        using (Lucene.Store.Directory rawDir = NewDirectory())
-        using (Lucene.Store.Directory dir = new AnonymousFilterDirectory(fileLengthCalls, rawDir))
+        using (Directory rawDir = NewDirectory())
+        using (Directory dir = new AnonymousFilterDirectory(fileLengthCalls, rawDir))
         {
             SegmentCommitInfo sci = NewTestSegmentCommitInfo(dir, "_0.dat", 42);
 
@@ -41,7 +41,7 @@ public class TestSegmentCommitInfo : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousFilterDirectory(AtomicInt32 fileLengthCalls, Lucene.Store.Directory rawDir) : FilterDirectory(rawDir)
+    private sealed class AnonymousFilterDirectory(AtomicInt32 fileLengthCalls, Directory rawDir) : FilterDirectory(rawDir)
     {
         public override long FileLength(string name)
         {
@@ -53,7 +53,7 @@ public class TestSegmentCommitInfo : LuceneTestCase
     public virtual void TestSizeInBytesNeverReturnsSentinelOnConcurrentInvalidation()
     {
         long expectedSize = 42L;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             SegmentCommitInfo sci = NewTestSegmentCommitInfo(dir, "_0.dat", (int)expectedSize);
             AssertEquals(expectedSize, sci.SizeInBytes());

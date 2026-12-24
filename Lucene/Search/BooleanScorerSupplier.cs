@@ -12,7 +12,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
     private readonly int maxDoc;
     private long cost = -1;
     private bool topLevelScoringClause;
-    internal BooleanScorerSupplier(Weight weight, Dictionary<Lucene.Search.BooleanClause.Occur, ICollection<ScorerSupplier>> subs, ScoreMode scoreMode, int minShouldMatch, int maxDoc)
+    internal BooleanScorerSupplier(Weight weight, Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> subs, ScoreMode scoreMode, int minShouldMatch, int maxDoc)
     {
         if (minShouldMatch < 0)
         {
@@ -664,7 +664,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
     }
 
-    public Lucene.Search.Scorer this[long leadCost]
+    public Scorer this[long leadCost]
     {
         get
         {

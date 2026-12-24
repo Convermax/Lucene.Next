@@ -17,6 +17,7 @@ using Lucene.Tests.Util.Automaton;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 using Xunit;
+using Xunit.Sdk;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Tests.Util;
@@ -67,7 +68,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         public SetupAndRestoreStaticEnv GetClassEnv() => classEnv;
         public TemporaryFilesSupplier GetTempFilesSupplier() => tempFiles;
         public SuiteFailureState GetSuiteFailureState() => defaultSuiteFailureMarker;
-        public Lucene.Documents.Field NewField(Random random, string name, object value, FieldType type) =>
+        public Field NewField(Random random, string name, object value, FieldType type) =>
             defaultFieldToType.NewField(random, name, value, type);
     }
 
@@ -266,7 +267,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         SetupAndRestoreStaticEnv GetClassEnv();
         TemporaryFilesSupplier GetTempFilesSupplier();
         SuiteFailureState GetSuiteFailureState();
-        Lucene.Documents.Field NewField(Random random, string name, object value, FieldType type);
+        Field NewField(Random random, string name, object value, FieldType type);
     }
 
     private static TestFrameworkInfra? testFrameworkInfra;
@@ -305,7 +306,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         public SetupAndRestoreStaticEnv GetClassEnv() => classEnv;
         public TemporaryFilesSupplier GetTempFilesSupplier() => tempFiles;
         public SuiteFailureState GetSuiteFailureState() => failureMarker;
-        public Lucene.Documents.Field NewField(Random random, string name, object value, FieldType type) =>
+        public Field NewField(Random random, string name, object value, FieldType type) =>
             fieldToType.NewField(random, name, value, type);
     }
 
@@ -342,7 +343,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// Gets a resource from the test's classpath as {@link InputStream}.
     /// </summary>
-    protected virtual System.IO.Stream GetDataInputStream(string name)
+    protected virtual Stream GetDataInputStream(string name)
     {
         return IOUtils.RequireResourceNonNull(this.GetType().GetResourceAsStream(name), name);
     }
@@ -413,8 +414,8 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         AssertEquals("hasOffsets", leftTerms.HasOffsets(), rightTerms.HasOffsets());
         AssertEquals("hasPositions", leftTerms.HasPositions(), rightTerms.HasPositions());
         AssertEquals("hasPayloads", leftTerms.HasPayloads(), rightTerms.HasPayloads());
-        Lucene.Index.TermsEnum leftTermsEnum = leftTerms.GetEnumerator();
-        Lucene.Index.TermsEnum rightTermsEnum = rightTerms.GetEnumerator();
+        TermsEnum leftTermsEnum = leftTerms.GetEnumerator();
+        TermsEnum rightTermsEnum = rightTerms.GetEnumerator();
         AssertTermsEnumEquals(info, leftReader, leftTermsEnum, rightTermsEnum, true);
         AssertTermsSeekingEquals(info, leftTerms, rightTerms);
         if (deep)
@@ -429,8 +430,8 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 if (automaton.type == CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
                 {
                     // TODO: test start term too
-                    Lucene.Index.TermsEnum leftIntersection = leftTerms.Intersect(automaton, null);
-                    Lucene.Index.TermsEnum rightIntersection = rightTerms.Intersect(automaton, null);
+                    TermsEnum leftIntersection = leftTerms.Intersect(automaton, null);
+                    TermsEnum rightIntersection = rightTerms.Intersect(automaton, null);
                     AssertTermsEnumEquals(info, leftReader, leftIntersection, rightIntersection, Rarely());
                 }
             }
@@ -455,7 +456,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// checks the terms enum sequentially if deep is false, it does a 'shallow' test that doesnt go
     /// down to the docsenums
     /// </summary>
-    public virtual void AssertTermsEnumEquals(string info, IndexReader leftReader, Lucene.Index.TermsEnum leftTermsEnum, Lucene.Index.TermsEnum rightTermsEnum, bool deep)
+    public virtual void AssertTermsEnumEquals(string info, IndexReader leftReader, TermsEnum leftTermsEnum, TermsEnum rightTermsEnum, bool deep)
     {
         BytesRef term;
         PostingsEnum leftPositions = null;
@@ -630,7 +631,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         // just an upper bound
         int numTests = AtLeast(20);
         Random random = Random();
-        Lucene.Index.TermsEnum leftEnum = null;
+        TermsEnum leftEnum = null;
         // collect this number of terms from the left side
         HashSet<BytesRef> tests = new HashSet<BytesRef>();
         int numPasses = 0;
@@ -691,7 +692,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             numPasses++;
         }
 
-        Lucene.Index.TermsEnum rightEnum = rightTerms.GetEnumerator();
+        TermsEnum rightEnum = rightTerms.GetEnumerator();
         List<BytesRef> shuffledTests = new List<BytesRef>(tests);
         Collections.Shuffle(shuffledTests, random);
         foreach (BytesRef b in shuffledTests)
@@ -725,7 +726,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// checks term-level statistics
     /// </summary>
-    public virtual void AssertTermStatsEquals(string info, Lucene.Index.TermsEnum leftTermsEnum, Lucene.Index.TermsEnum rightTermsEnum)
+    public virtual void AssertTermStatsEquals(string info, TermsEnum leftTermsEnum, TermsEnum rightTermsEnum)
     {
         AssertEquals(info, leftTermsEnum.DocFreq(), rightTermsEnum.DocFreq());
         AssertEquals(info, leftTermsEnum.TotalTermFreq(), rightTermsEnum.TotalTermFreq());
@@ -766,8 +767,8 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         StoredFields rightStoredFields = rightReader.StoredFields();
         for (int i = 0; i < leftReader.MaxDoc(); i++)
         {
-            Lucene.Documents.Document leftDoc = leftStoredFields.Document(i);
-            Lucene.Documents.Document rightDoc = rightStoredFields.Document(i);
+            Document leftDoc = leftStoredFields.Document(i);
+            Document rightDoc = rightStoredFields.Document(i);
             // TODO: I think this is bogus because we don't document what the order should be
             // from these iterators, etc. I think the codec/IndexReader should be free to order this stuff
             // in whatever way it wants (e.g. maybe it packs related fields together or something)
@@ -1177,11 +1178,11 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// Gets a resource from the test's classpath as {@link Path}. This method should only be used, if
     /// a real file is needed. To get a stream, code should prefer {@link #getDataInputStream(String)}.
     /// </summary>
-    protected virtual System.IO.DirectoryInfo GetDataPath(string name)
+    protected virtual DirectoryInfo GetDataPath(string name)
     {
         try
         {
-            return new System.IO.DirectoryInfo(IOUtils.RequireResourceNonNull(this.GetType().GetResource(name), name).LocalPath);
+            return new DirectoryInfo(IOUtils.RequireResourceNonNull(this.GetType().GetResource(name), name).LocalPath);
         }
         catch (URISyntaxException e)
         {
@@ -1295,8 +1296,8 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     public static IList<string> GetJvmForkArguments()
     {
         string forkArgsFile = JavaSystem.GetProperty("tests.jvmForkArgsFile");
-        System.IO.DirectoryInfo forkArgsPath;
-        if (forkArgsFile == null || !Files.IsRegularFile(forkArgsPath = new System.IO.DirectoryInfo(forkArgsFile)))
+        DirectoryInfo forkArgsPath;
+        if (forkArgsFile == null || !Files.IsRegularFile(forkArgsPath = new DirectoryInfo(forkArgsFile)))
         {
             throw new InvalidOperationException("JVM fork arguments are not present.");
         }
@@ -1408,7 +1409,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <param name = "iter">Each next() is toString()ed and logged on its own line. If iter is null this is
     ///     logged differently then an empty iterator.</param>
     /// <param name = "stream">Stream to log messages to.</param>
-    public static void DumpIterator(string label, IEnumerator<object> iter, System.IO.Stream stream)
+    public static void DumpIterator(string label, IEnumerator<object> iter, Stream stream)
     {
         stream.Println("*** BEGIN " + label + " ***");
         if (null == iter)
@@ -1430,7 +1431,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// Convenience method for logging an array. Wraps the array in an iterator and delegates
     /// </summary>
     /// <remarks>@see#dumpIterator(String, Iterator, PrintStream)</remarks>
-    public static void DumpArray(string label, object[] objs, System.IO.Stream stream)
+    public static void DumpArray(string label, object[] objs, Stream stream)
     {
         IEnumerator<object> iter = (null == objs) ? null : Arrays.AsList(objs).GetEnumerator();
         DumpIterator(label, iter, stream);
@@ -1440,14 +1441,14 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// Returns true if the file exists (can be opened), false if it cannot be opened, and (unlike
     /// Java's File.exists) throws IOException if there's some unexpected error.
     /// </summary>
-    public static bool SlowFileExists(Lucene.Store.Directory dir, string fileName)
+    public static bool SlowFileExists(Directory dir, string fileName)
     {
         try
         {
             dir.OpenInput(fileName, IOContext.READONCE).Dispose();
             return true;
         }
-        catch (System.IO.FileNotFoundException _)
+        catch (FileNotFoundException _)
         {
             return false;
         }
@@ -1654,7 +1655,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         {
             runnable();
         }
-        catch (Xunit.Sdk.XunitException ae)
+        catch (XunitException ae)
         {
             foreach (Type expectedType in expectedTypes)
             {
@@ -1667,7 +1668,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
             throw;
         }
-        catch (Exception ae) when (ae is AssumptionViolatedException || ae is Xunit.Sdk.SkipException)
+        catch (Exception ae) when (ae is AssumptionViolatedException || ae is SkipException)
         {
             foreach (Type expectedType in expectedTypes)
             {
@@ -1765,9 +1766,9 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// create a new index writer config with a snapshot deletion policy
     /// </summary>
-    public static Lucene.Index.IndexWriterConfig NewSnapshotIndexWriterConfig(Analyzer analyzer)
+    public static IndexWriterConfig NewSnapshotIndexWriterConfig(Analyzer analyzer)
     {
-        Lucene.Index.IndexWriterConfig c = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig c = NewIndexWriterConfig(analyzer);
         c.SetIndexDeletionPolicy(new SnapshotDeletionPolicy(NoDeletionPolicy.INSTANCE));
         return c;
     }
@@ -1775,7 +1776,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// create a new index writer config with random defaults
     /// </summary>
-    public static Lucene.Index.IndexWriterConfig NewIndexWriterConfig()
+    public static IndexWriterConfig NewIndexWriterConfig()
     {
         return NewIndexWriterConfig(new MockAnalyzer(Random()));
     }
@@ -1783,7 +1784,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// create a new index writer config with random defaults
     /// </summary>
-    public static Lucene.Index.IndexWriterConfig NewIndexWriterConfig(Analyzer a)
+    public static IndexWriterConfig NewIndexWriterConfig(Analyzer a)
     {
         return NewIndexWriterConfig(Random(), a);
     }
@@ -1791,7 +1792,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// create a new index writer config with random defaults and the given merge policy
     /// </summary>
-    public static Lucene.Index.IndexWriterConfig NewIndexWriterConfig(MergePolicy mergePolicy)
+    public static IndexWriterConfig NewIndexWriterConfig(MergePolicy mergePolicy)
     {
         return NewIndexWriterConfig(new MockAnalyzer(Random()), mergePolicy);
     }
@@ -1799,7 +1800,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// create a new index writer config with random defaults and the given merge policy
     /// </summary>
-    public static Lucene.Index.IndexWriterConfig NewIndexWriterConfig(Analyzer a, MergePolicy mergePolicy)
+    public static IndexWriterConfig NewIndexWriterConfig(Analyzer a, MergePolicy mergePolicy)
     {
         return NewIndexWriterConfig(Random(), a, mergePolicy);
     }
@@ -1807,7 +1808,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// create a new index writer config with random defaults using the specified random
     /// </summary>
-    public static Lucene.Index.IndexWriterConfig NewIndexWriterConfig(Random r, Analyzer a)
+    public static IndexWriterConfig NewIndexWriterConfig(Random r, Analyzer a)
     {
         return NewIndexWriterConfig(r, a, null);
     }
@@ -1818,9 +1819,9 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// maxBufferedDocs is never tiny, since without merges that creates a segment every few documents
     /// and can exhaust the file handle limit.
     /// </summary>
-    public static Lucene.Index.IndexWriterConfig NewIndexWriterConfig(Random r, Analyzer a, MergePolicy mergePolicy)
+    public static IndexWriterConfig NewIndexWriterConfig(Random r, Analyzer a, MergePolicy mergePolicy)
     {
-        Lucene.Index.IndexWriterConfig c = new Lucene.Index.IndexWriterConfig(a);
+        IndexWriterConfig c = new IndexWriterConfig(a);
         ConfigureRandomCompoundFormat(r, c.GetCodec().CompoundFormat());
         c.SetSimilarity(GetTestFrameworkInfra().GetClassEnv().similarity);
         if (INFOSTREAM)
@@ -2242,42 +2243,42 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         }
     }
 
-    public static Lucene.Documents.Field NewStringField(string name, string value, Lucene.Documents.Field.Store stored)
+    public static Field NewStringField(string name, string value, Field.Store stored)
     {
-        return NewField(Random(), name, value, stored == Lucene.Documents.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
+        return NewField(Random(), name, value, stored == Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Documents.Field NewStringField(string name, BytesRef value, Lucene.Documents.Field.Store stored)
+    public static Field NewStringField(string name, BytesRef value, Field.Store stored)
     {
-        return NewField(Random(), name, value, stored == Lucene.Documents.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
+        return NewField(Random(), name, value, stored == Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Documents.Field NewTextField(string name, string value, Lucene.Documents.Field.Store stored)
+    public static Field NewTextField(string name, string value, Field.Store stored)
     {
-        return NewField(Random(), name, value, stored == Lucene.Documents.Field.Store.YES ? TextField.TYPE_STORED : TextField.TYPE_NOT_STORED);
+        return NewField(Random(), name, value, stored == Field.Store.YES ? TextField.TYPE_STORED : TextField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Documents.Field NewStringField(Random random, string name, string value, Lucene.Documents.Field.Store stored)
+    public static Field NewStringField(Random random, string name, string value, Field.Store stored)
     {
-        return NewField(random, name, value, stored == Lucene.Documents.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
+        return NewField(random, name, value, stored == Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Documents.Field NewStringField(Random random, string name, BytesRef value, Lucene.Documents.Field.Store stored)
+    public static Field NewStringField(Random random, string name, BytesRef value, Field.Store stored)
     {
-        return NewField(random, name, value, stored == Lucene.Documents.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
+        return NewField(random, name, value, stored == Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Documents.Field NewTextField(Random random, string name, string value, Lucene.Documents.Field.Store stored)
+    public static Field NewTextField(Random random, string name, string value, Field.Store stored)
     {
-        return NewField(random, name, value, stored == Lucene.Documents.Field.Store.YES ? TextField.TYPE_STORED : TextField.TYPE_NOT_STORED);
+        return NewField(random, name, value, stored == Field.Store.YES ? TextField.TYPE_STORED : TextField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Documents.Field NewField(string name, string value, FieldType type)
+    public static Field NewField(string name, string value, FieldType type)
     {
         return NewField(Random(), name, value, type);
     }
 
-    public static Lucene.Documents.Field NewField(Random random, string name, object value, FieldType type)
+    public static Field NewField(Random random, string name, object value, FieldType type)
     {
         // TODO: if we can pull out the "make term vector options
         // consistent across all instances of the same field name"
@@ -2339,7 +2340,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     {
         if (Random().NextInt(5) == 4)
         {
-            System.IO.FileSystemInfo path = AddVirusChecker(CreateTempDir());
+            FileSystemInfo path = AddVirusChecker(CreateTempDir());
             return NewFSDirectory(path);
         }
         else
@@ -2381,17 +2382,17 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         return (MockDirectoryWrapper)(WrapDirectory(r, NewDirectoryImpl(r, TEST_DIRECTORY, lf), false, false));
     }
 
-    public static MockDirectoryWrapper NewMockFSDirectory(System.IO.FileSystemInfo f)
+    public static MockDirectoryWrapper NewMockFSDirectory(FileSystemInfo f)
     {
         return (MockDirectoryWrapper)(NewFSDirectory(f, FSLockFactory.GetDefault(), false));
     }
 
-    public static MockDirectoryWrapper NewMockFSDirectory(System.IO.FileSystemInfo f, LockFactory lf)
+    public static MockDirectoryWrapper NewMockFSDirectory(FileSystemInfo f, LockFactory lf)
     {
         return (MockDirectoryWrapper)(NewFSDirectory(f, lf, false));
     }
 
-    public static System.IO.FileSystemInfo AddVirusChecker(System.IO.FileSystemInfo path)
+    public static FileSystemInfo AddVirusChecker(FileSystemInfo path)
     {
         if (TestUtil.HasVirusChecker(path) == false)
         {
@@ -2406,7 +2407,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// Returns a new Directory instance, with contents copied from the provided directory. See {@link
     /// #newDirectory()} for more information.
     /// </summary>
-    public static BaseDirectoryWrapper NewDirectory(Lucene.Store.Directory d)
+    public static BaseDirectoryWrapper NewDirectory(Directory d)
     {
         return NewDirectory(Random(), d);
     }
@@ -2414,7 +2415,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// Returns a new FSDirectory instance over the given file, which must be a folder.
     /// </summary>
-    public static BaseDirectoryWrapper NewFSDirectory(System.IO.FileSystemInfo f)
+    public static BaseDirectoryWrapper NewFSDirectory(FileSystemInfo f)
     {
         return NewFSDirectory(f, FSLockFactory.GetDefault());
     }
@@ -2422,7 +2423,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// Like {@link #newFSDirectory(Path)}, but randomly insert {@link VirusCheckingFS}
     /// </summary>
-    public static BaseDirectoryWrapper NewMaybeVirusCheckingFSDirectory(System.IO.FileSystemInfo f)
+    public static BaseDirectoryWrapper NewMaybeVirusCheckingFSDirectory(FileSystemInfo f)
     {
         if (Random().NextInt(5) == 4)
         {
@@ -2435,12 +2436,12 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// Returns a new FSDirectory instance over the given file, which must be a folder.
     /// </summary>
-    public static BaseDirectoryWrapper NewFSDirectory(System.IO.FileSystemInfo f, LockFactory lf)
+    public static BaseDirectoryWrapper NewFSDirectory(FileSystemInfo f, LockFactory lf)
     {
         return NewFSDirectory(f, lf, Rarely());
     }
 
-    private static BaseDirectoryWrapper NewFSDirectory(System.IO.FileSystemInfo f, LockFactory lf, bool bare)
+    private static BaseDirectoryWrapper NewFSDirectory(FileSystemInfo f, LockFactory lf, bool bare)
     {
         string fsdirClass = TEST_DIRECTORY;
         if (fsdirClass.Equals("random"))
@@ -2462,7 +2463,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 clazz = CommandLineUtil.LoadFSDirectoryClass(fsdirClass);
             }
 
-            Lucene.Store.Directory fsdir = NewFSDirectoryImpl(clazz, f, lf);
+            Directory fsdir = NewFSDirectoryImpl(clazz, f, lf);
             return WrapDirectory(Random(), fsdir, bare, true);
         }
         catch (Exception e)
@@ -2473,7 +2474,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         }
     }
 
-    private static Lucene.Store.Directory NewFileSwitchDirectory(Random random, Lucene.Store.Directory dir1, Lucene.Store.Directory dir2)
+    private static Directory NewFileSwitchDirectory(Random random, Directory dir1, Directory dir2)
     {
         IList<string> fileExtensions = Arrays.AsList("fdt", "fdx", "tim", "tip", "si", "fnm", "pos", "dii", "dim", "nvm", "nvd", "dvm", "dvd");
         Collections.Shuffle(fileExtensions, random);
@@ -2485,9 +2486,9 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// Returns a new Directory instance, using the specified random with contents copied from the
     /// provided directory. See {@link #newDirectory()} for more information.
     /// </summary>
-    public static BaseDirectoryWrapper NewDirectory(Random r, Lucene.Store.Directory d)
+    public static BaseDirectoryWrapper NewDirectory(Random r, Directory d)
     {
-        Lucene.Store.Directory impl = NewDirectoryImpl(r, TEST_DIRECTORY);
+        Directory impl = NewDirectoryImpl(r, TEST_DIRECTORY);
         foreach (string file in d.ListAll())
         {
             if (file.StartsWith(IndexFileNames.SEGMENTS, StringComparison.Ordinal) || IndexFileNames.CODEC_FILE_PATTERN.Matcher(file).Matches())
@@ -2499,7 +2500,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         return WrapDirectory(r, impl, Rarely(r), false);
     }
 
-    private static BaseDirectoryWrapper WrapDirectory(Random random, Lucene.Store.Directory directory, bool bare, bool filesystem)
+    private static BaseDirectoryWrapper WrapDirectory(Random random, Directory directory, bool bare, bool filesystem)
     {
         // IOContext randomization might make NRTCachingDirectory make bad decisions, so avoid
         // using it if the user requested a filesystem directory.
@@ -2524,7 +2525,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         return dir;
     }
 
-    private static Lucene.Store.Directory NewFSDirectoryImpl(Type clazz, System.IO.FileSystemInfo path, LockFactory lf)
+    private static Directory NewFSDirectoryImpl(Type clazz, FileSystemInfo path, LockFactory lf)
     {
         FSDirectory d = null;
         try
@@ -2539,12 +2540,12 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         return d;
     }
 
-    internal static Lucene.Store.Directory NewDirectoryImpl(Random random, string clazzName)
+    internal static Directory NewDirectoryImpl(Random random, string clazzName)
     {
         return NewDirectoryImpl(random, clazzName, FSLockFactory.GetDefault());
     }
 
-    internal static Lucene.Store.Directory NewDirectoryImpl(Random random, string clazzName, LockFactory lf)
+    internal static Directory NewDirectoryImpl(Random random, string clazzName, LockFactory lf)
     {
         if (clazzName.Equals("random"))
         {
@@ -2570,7 +2571,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             // If it is a FSDirectory type, try its ctor(Path)
             if (typeof(FSDirectory).IsAssignableFrom(clazz))
             {
-                System.IO.FileSystemInfo dir = CreateTempDir("index-" + clazzName);
+                FileSystemInfo dir = CreateTempDir("index-" + clazzName);
                 return NewFSDirectoryImpl(clazz.AsSubclass(typeof(FSDirectory)), dir, lf);
             }
 
@@ -2578,9 +2579,9 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             // FSDir subclass:
             try
             {
-                System.Reflection.ConstructorInfo pathCtor = clazz.GetConstructor(typeof(System.IO.FileSystemInfo), typeof(LockFactory));
-                System.IO.FileSystemInfo dir = CreateTempDir("index");
-                return pathCtor.NewInstance<Lucene.Store.Directory>(dir, lf);
+                System.Reflection.ConstructorInfo pathCtor = clazz.GetConstructor(typeof(FileSystemInfo), typeof(LockFactory));
+                FileSystemInfo dir = CreateTempDir("index");
+                return pathCtor.NewInstance<Directory>(dir, lf);
             }
             catch (NoSuchMethodException _)
             {
@@ -2593,7 +2594,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 // try ctor with only LockFactory
                 try
                 {
-                    return clazz.GetConstructor(typeof(LockFactory)).NewInstance<Lucene.Store.Directory>(lf);
+                    return clazz.GetConstructor(typeof(LockFactory)).NewInstance<Directory>(lf);
                 }
                 catch (NoSuchMethodException _)
                 {
@@ -2601,7 +2602,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             }
 
             // try empty ctor
-            return clazz.GetConstructor().NewInstance<Lucene.Store.Directory>();
+            return clazz.GetConstructor().NewInstance<Directory>();
         }
         catch (Exception e)
         {
@@ -2662,9 +2663,9 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                     {
                         r = new AssertingLeafReader((LeafReader)(r));
                     }
-                    else if (r is Lucene.Index.DirectoryReader)
+                    else if (r is DirectoryReader)
                     {
-                        r = new AssertingDirectoryReader((Lucene.Index.DirectoryReader)(r));
+                        r = new AssertingDirectoryReader((DirectoryReader)(r));
                     }
 
                     break;
@@ -2678,9 +2679,9 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                     {
                         r = new MismatchedLeafReader((LeafReader)(r), random);
                     }
-                    else if (r is Lucene.Index.DirectoryReader)
+                    else if (r is DirectoryReader)
                     {
-                        r = new MismatchedDirectoryReader((Lucene.Index.DirectoryReader)(r), random);
+                        r = new MismatchedDirectoryReader((DirectoryReader)(r), random);
                     }
                     else if (r is CodecReader)
                     {
@@ -2698,7 +2699,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                     {
                         r = new MergingCodecReader((CodecReader)(r));
                     }
-                    else if (r is Lucene.Index.DirectoryReader)
+                    else if (r is DirectoryReader)
                     {
                         bool allLeavesAreCodecReaders = true;
                         foreach (LeafReaderContext ctx in r.Leaves())
@@ -2712,7 +2713,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
                         if (allLeavesAreCodecReaders)
                         {
-                            r = new MergingDirectoryReaderWrapper((Lucene.Index.DirectoryReader)(r));
+                            r = new MergingDirectoryReaderWrapper((DirectoryReader)(r));
                         }
                     }
 
@@ -2747,7 +2748,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// TODO: javadoc
     /// </summary>
-    public static Lucene.Store.IOContext NewIOContext(Random random)
+    public static IOContext NewIOContext(Random random)
     {
         return NewIOContext(random, IOContext.DEFAULT);
     }
@@ -2755,7 +2756,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// TODO: javadoc
     /// </summary>
-    public static Lucene.Store.IOContext NewIOContext(Random random, Lucene.Store.IOContext oldContext)
+    public static IOContext NewIOContext(Random random, IOContext oldContext)
     {
         if (oldContext.Hints().Contains(ReadOnceHint.INSTANCE))
         {
@@ -2780,7 +2781,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         else
         {
             // Make a totally random IOContext
-            Lucene.Store.IOContext context;
+            IOContext context;
             switch (random.NextInt(3))
             {
                 case 0:
@@ -2903,7 +2904,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 {
                     r = MaybeWrapReader(r);
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     Rethrow.DoRethrow(e);
                 }
@@ -2920,7 +2921,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 {
                     TestUtil.CheckReader(r);
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     Rethrow.DoRethrow(e);
                 }
@@ -3070,7 +3071,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// Creates an empty, temporary folder (when the name of the folder is of no importance).
     /// </summary>
     /// <remarks>@see#createTempDir(String)</remarks>
-    public static System.IO.FileSystemInfo CreateTempDir()
+    public static FileSystemInfo CreateTempDir()
     {
         return CreateTempDir("tempDir");
     }
@@ -3079,7 +3080,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// Creates an empty temporary file.
     /// </summary>
     /// <remarks>@see#createTempFile(String, String)</remarks>
-    public static System.IO.FileSystemInfo CreateTempFile()
+    public static FileSystemInfo CreateTempFile()
     {
         return CreateTempFile("tempFile", ".tmp");
     }
@@ -3087,7 +3088,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <summary>
     /// Ensures that the MergePolicy has sane values for tests that test with lots of documents.
     /// </summary>
-    protected static Lucene.Index.IndexWriterConfig EnsureSaneIWCOnNightly(Lucene.Index.IndexWriterConfig conf)
+    protected static IndexWriterConfig EnsureSaneIWCOnNightly(IndexWriterConfig conf)
     {
         if (LuceneTestCase.TEST_NIGHTLY)
         {
@@ -3160,7 +3161,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <p>The folder will be automatically removed after the test class completes successfully. The
     /// test should close any file handles that would prevent the folder from being removed.
     /// </summary>
-    public static System.IO.FileSystemInfo CreateTempDir(string prefix)
+    public static FileSystemInfo CreateTempDir(string prefix)
     {
         return GetTestFrameworkInfra().GetTempFilesSupplier().CreateTempDir(prefix);
     }
@@ -3171,7 +3172,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// <p>The file will be automatically removed after the test class completes successfully. The test
     /// should close any file handles that would prevent the folder from being removed.
     /// </summary>
-    public static System.IO.FileSystemInfo CreateTempFile(string prefix, string suffix)
+    public static FileSystemInfo CreateTempFile(string prefix, string suffix)
     {
         return GetTestFrameworkInfra().GetTempFilesSupplier().CreateTempFile(prefix, suffix);
     }

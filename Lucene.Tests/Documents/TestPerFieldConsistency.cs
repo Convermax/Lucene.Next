@@ -7,7 +7,7 @@ namespace Lucene.Documents;
 
 public class TestPerFieldConsistency : LuceneTestCase
 {
-    private static Lucene.Documents.Field RandomIndexedField(Random random, string fieldName)
+    private static Field RandomIndexedField(Random random, string fieldName)
     {
         FieldType fieldType = new FieldType();
         IndexOptions indexOptions = RandomPicks.RandomFrom(random, Enum.GetValues<IndexOptions>());
@@ -31,10 +31,10 @@ public class TestPerFieldConsistency : LuceneTestCase
         fieldType.SetOmitNorms(random.NextBoolean());
         fieldType.SetStored(random.NextBoolean());
         fieldType.Freeze();
-        return new Lucene.Documents.Field(fieldName, "randomValue", fieldType);
+        return new Field(fieldName, "randomValue", fieldType);
     }
 
-    private static Lucene.Documents.Field RandomPointField(Random random, string fieldName)
+    private static Field RandomPointField(Random random, string fieldName)
     {
         switch (random.NextInt(4))
         {
@@ -50,7 +50,7 @@ public class TestPerFieldConsistency : LuceneTestCase
         }
     }
 
-    private static Lucene.Documents.Field RandomDocValuesField(Random random, string fieldName)
+    private static Field RandomDocValuesField(Random random, string fieldName)
     {
         switch (random.NextInt(4))
         {
@@ -66,7 +66,7 @@ public class TestPerFieldConsistency : LuceneTestCase
         }
     }
 
-    private static Lucene.Documents.Field RandomKnnVectorField(Random random, string fieldName)
+    private static Field RandomKnnVectorField(Random random, string fieldName)
     {
         VectorSimilarityFunction similarityFunction = RandomPicks.RandomFrom(random, Enum.GetValues<VectorSimilarityFunction>());
         float[] values = new float[RandomIntBetween(1, 10)];
@@ -78,13 +78,13 @@ public class TestPerFieldConsistency : LuceneTestCase
         return new KnnFloatVectorField(fieldName, values, similarityFunction);
     }
 
-    private static Lucene.Documents.Field[] RandomFieldsWithTheSameName(string fieldName)
+    private static Field[] RandomFieldsWithTheSameName(string fieldName)
     {
-        Lucene.Documents.Field textField = RandomIndexedField(Random(), fieldName);
-        Lucene.Documents.Field docValuesField = RandomDocValuesField(Random(), fieldName);
-        Lucene.Documents.Field pointField = RandomPointField(Random(), fieldName);
-        Lucene.Documents.Field vectorField = RandomKnnVectorField(Random(), fieldName);
-        return new Lucene.Documents.Field[]
+        Field textField = RandomIndexedField(Random(), fieldName);
+        Field docValuesField = RandomDocValuesField(Random(), fieldName);
+        Field pointField = RandomPointField(Random(), fieldName);
+        Field vectorField = RandomKnnVectorField(Random(), fieldName);
+        return new Field[]
         {
             textField,
             docValuesField,
@@ -93,9 +93,9 @@ public class TestPerFieldConsistency : LuceneTestCase
         };
     }
 
-    private static void DoTestDocWithMissingSchemaOptionsThrowsError(Lucene.Documents.Field[] fields, int missing, Lucene.Index.IndexWriter writer, string errorMsg)
+    private static void DoTestDocWithMissingSchemaOptionsThrowsError(Field[] fields, int missing, IndexWriter writer, string errorMsg)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         for (int i = 0; i < fields.Length; i++)
         {
             if (i != missing)
@@ -108,9 +108,9 @@ public class TestPerFieldConsistency : LuceneTestCase
         AssertTrue("'" + errorMsg + "' not found in '" + exception.GetMessage() + "'", exception.GetMessage().Contains(errorMsg));
     }
 
-    private static void DoTestDocWithExtraSchemaOptionsThrowsError(Lucene.Documents.Field existing, Lucene.Documents.Field extra, Lucene.Index.IndexWriter writer, string errorMsg)
+    private static void DoTestDocWithExtraSchemaOptionsThrowsError(Field existing, Field extra, IndexWriter writer, string errorMsg)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(existing);
         doc.Add(extra);
         ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc)));
@@ -119,12 +119,12 @@ public class TestPerFieldConsistency : LuceneTestCase
 
     public virtual void TestDocWithMissingSchemaOptionsThrowsError()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
-            Lucene.Documents.Field[] fields = RandomFieldsWithTheSameName("myfield");
-            Lucene.Documents.Document doc0 = new Lucene.Documents.Document();
-            foreach (Lucene.Documents.Field field in fields)
+            Field[] fields = RandomFieldsWithTheSameName("myfield");
+            Document doc0 = new Document();
+            foreach (Field field in fields)
             {
                 doc0.Add(field);
             }
@@ -168,11 +168,11 @@ public class TestPerFieldConsistency : LuceneTestCase
 
     public virtual void TestDocWithExtraSchemaOptionsThrowsError()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
-            Lucene.Documents.Field[] fields = RandomFieldsWithTheSameName("myfield");
-            Lucene.Documents.Document doc0 = new Lucene.Documents.Document();
+            Field[] fields = RandomFieldsWithTheSameName("myfield");
+            Document doc0 = new Document();
             int existingFieldIdx = RandomIntBetween(0, fields.Length - 1);
             doc0.Add(fields[existingFieldIdx]);
             writer.AddDocument(doc0);

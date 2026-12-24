@@ -1,4 +1,5 @@
 using Lucene.Index;
+using Lucene.Search.Similarities;
 
 namespace Lucene.Search;
 
@@ -9,12 +10,12 @@ internal class PhraseScorer : Scorer
     internal readonly MaxScoreCache maxScoreCache;
     internal readonly PhraseMatcher matcher;
     internal readonly ScoreMode scoreMode;
-    private readonly Lucene.Search.Similarities.Similarity.SimScorer simScorer;
+    private readonly Similarity.SimScorer simScorer;
     private readonly NumericDocValues norms;
     internal readonly float matchCost;
     private float minCompetitiveScore = 0;
     private float freq = 0;
-    internal PhraseScorer(PhraseMatcher matcher, ScoreMode scoreMode, Lucene.Search.Similarities.Similarity.SimScorer simScorer, NumericDocValues norms)
+    internal PhraseScorer(PhraseMatcher matcher, ScoreMode scoreMode, Similarity.SimScorer simScorer, NumericDocValues norms)
     {
         this.matcher = matcher;
         this.scoreMode = scoreMode;
@@ -61,9 +62,9 @@ internal class PhraseScorer : Scorer
             return this.pclass.matchCost;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator approximation;
+        private readonly DocIdSetIterator approximation;
         private readonly PhraseScorer pclass;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, PhraseScorer pclass) : base(approximation)
+        public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, PhraseScorer pclass) : base(approximation)
         {
             this.approximation = approximation;
             this.pclass = pclass;

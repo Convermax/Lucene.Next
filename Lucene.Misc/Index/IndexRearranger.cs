@@ -6,8 +6,8 @@ namespace Lucene.Misc.Index;
 
 public class IndexRearranger
 {
-    protected readonly Lucene.Store.Directory input, output;
-    protected readonly Lucene.Index.IndexWriterConfig config;
+    protected readonly Directory input, output;
+    protected readonly IndexWriterConfig config;
     // Each of these selectors will produce a segment in the rearranged index.
     // The segments will appear in the index in the order of the selectors that produced them.
     protected readonly IList<DocumentSelector> segmentSelectors;
@@ -24,7 +24,7 @@ public class IndexRearranger
     ///     each selector corresponds to one segment</param>
     /// <param name = "deletedDocsSelector">specify which documents are to be marked for deletion in the
     ///     rearranged index; this selector should be thread-safe</param>
-    public IndexRearranger(Lucene.Store.Directory input, Lucene.Store.Directory output, Lucene.Index.IndexWriterConfig config, IList<DocumentSelector> segmentSelectors, DocumentSelector deletedDocsSelector)
+    public IndexRearranger(Directory input, Directory output, IndexWriterConfig config, IList<DocumentSelector> segmentSelectors, DocumentSelector deletedDocsSelector)
     {
         this.input = input;
         this.output = output;
@@ -36,26 +36,26 @@ public class IndexRearranger
     /// <summary>
     /// Constructor with no deletes to apply
     /// </summary>
-    public IndexRearranger(Lucene.Store.Directory input, Lucene.Store.Directory output, Lucene.Index.IndexWriterConfig config, IList<DocumentSelector> segmentSelectors) : this(input, output, config, segmentSelectors, null)
+    public IndexRearranger(Directory input, Directory output, IndexWriterConfig config, IList<DocumentSelector> segmentSelectors) : this(input, output, config, segmentSelectors, null)
     {
     }
 
     public virtual void Execute()
     {
         ExecutorService executor = Executors.NewFixedThreadPool(Math.Min(Runtime.GetRuntime().AvailableProcessors(), segmentSelectors.Count), new NamedThreadFactory("rearranger"));
-        Lucene.Index.IndexWriterConfig createSegmentsConfig = new Lucene.Index.IndexWriterConfig(config.GetAnalyzer());
-        Lucene.Index.IndexWriterConfig applyDeletesConfig = new Lucene.Index.IndexWriterConfig(config.GetAnalyzer());
+        IndexWriterConfig createSegmentsConfig = new IndexWriterConfig(config.GetAnalyzer());
+        IndexWriterConfig applyDeletesConfig = new IndexWriterConfig(config.GetAnalyzer());
         // Do not merge - each addIndexes call creates one segment
         createSegmentsConfig.SetMergePolicy(NoMergePolicy.INSTANCE);
         applyDeletesConfig.SetMergePolicy(NoMergePolicy.INSTANCE);
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(output, createSegmentsConfig))
+        using (IndexWriter writer = new IndexWriter(output, createSegmentsConfig))
         using (IndexReader reader = DirectoryReader.Open(input))
         {
             CreateRearrangedIndex(writer, reader, segmentSelectors, executor);
         }
 
         FinalizeRearrange(output, segmentSelectors);
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(output, applyDeletesConfig))
+        using (IndexWriter writer = new IndexWriter(output, applyDeletesConfig))
         using (IndexReader reader = DirectoryReader.Open(writer))
         {
             ApplyDeletes(writer, reader, deletedDocsSelector, executor);
@@ -68,7 +68,7 @@ public class IndexRearranger
     /// Place segments in the order of their respective selectors and ensure the rearrange was
     /// performed correctly.
     /// </summary>
-    private static void FinalizeRearrange(Lucene.Store.Directory output, IList<DocumentSelector> segmentSelectors)
+    private static void FinalizeRearrange(Directory output, IList<DocumentSelector> segmentSelectors)
     {
         IList<SegmentCommitInfo> ordered = new List<SegmentCommitInfo>();
         using (IndexReader reader = DirectoryReader.Open(output))
@@ -108,7 +108,7 @@ public class IndexRearranger
     /// Create the rearranged index as described by the segment selectors. Assume all documents in the
     /// original index are live.
     /// </summary>
-    private static void CreateRearrangedIndex(Lucene.Index.IndexWriter writer, IndexReader reader, IList<DocumentSelector> selectors, ExecutorService executor)
+    private static void CreateRearrangedIndex(IndexWriter writer, IndexReader reader, IList<DocumentSelector> selectors, ExecutorService executor)
     {
         List<Future<JavaVoid>> futures = new List<Future<JavaVoid>>();
         foreach (DocumentSelector selector in selectors)
@@ -126,7 +126,7 @@ public class IndexRearranger
         }
     }
 
-    private static void AddOneSegment(Lucene.Index.IndexWriter writer, IndexReader reader, DocumentSelector selector)
+    private static void AddOneSegment(IndexWriter writer, IndexReader reader, DocumentSelector selector)
     {
         CodecReader[] readers = new CodecReader[reader.Leaves().Count];
         foreach (LeafReaderContext context in reader.Leaves())
@@ -137,7 +137,7 @@ public class IndexRearranger
         writer.AddIndexes(readers);
     }
 
-    private static void ApplyDeletes(Lucene.Index.IndexWriter writer, IndexReader reader, DocumentSelector selector, ExecutorService executor)
+    private static void ApplyDeletes(IndexWriter writer, IndexReader reader, DocumentSelector selector, ExecutorService executor)
     {
         if (selector == null)
         {
@@ -161,7 +161,7 @@ public class IndexRearranger
         }
     }
 
-    private static void ApplyDeletesToOneSegment(Lucene.Index.IndexWriter writer, CodecReader segmentReader, DocumentSelector selector)
+    private static void ApplyDeletesToOneSegment(IndexWriter writer, CodecReader segmentReader, DocumentSelector selector)
     {
         Bits deletedDocs = selector.GetFilteredDocs(segmentReader);
         for (int docid = 0; docid < segmentReader.MaxDoc(); ++docid)
@@ -178,7 +178,7 @@ public class IndexRearranger
 
     private class DocSelectorFilteredCodecReader : FilterCodecReader
     {
-        internal Lucene.Util.BitSet filteredLiveDocs;
+        internal BitSet filteredLiveDocs;
         internal int numDocs;
         public DocSelectorFilteredCodecReader(CodecReader @in, DocumentSelector selector) : base(@in)
         {
@@ -212,6 +212,6 @@ public class IndexRearranger
     /// </summary>
     public interface DocumentSelector
     {
-        Lucene.Util.BitSet GetFilteredDocs(CodecReader reader);
+        BitSet GetFilteredDocs(CodecReader reader);
     }
 }

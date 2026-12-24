@@ -8,7 +8,7 @@ namespace Lucene.Search;
 
 public class TestNeedsScores : LuceneTestCase, IDisposable
 {
-    internal Lucene.Store.Directory dir;
+    internal Directory dir;
     internal IndexReader reader;
     internal IndexSearcher searcher;
     public TestNeedsScores()
@@ -17,7 +17,7 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new TextField("field", "this is document " + i, Field.Store.NO));
             iw.AddDocument(doc);
         }
@@ -122,10 +122,10 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
             }
 
             private readonly AssertNeedsScores pclass;
-            private readonly Search.Scorer scorer;
+            private readonly Scorer scorer;
             private readonly ScoreMode scoreMode;
 
-            public AnonymousScorerSupplier(AssertNeedsScores pclass, Search.Scorer scorer, ScoreMode scoreMode)
+            public AnonymousScorerSupplier(AssertNeedsScores pclass, Scorer scorer, ScoreMode scoreMode)
             {
                 this.pclass = pclass;
                 this.scorer = scorer;
@@ -147,11 +147,11 @@ public class TestNeedsScores : LuceneTestCase, IDisposable
                 return new AnonymousScorerSupplier(pclass, scorer, scoreMode);
             }
 
-            private readonly Lucene.Search.Weight w;
+            private readonly Weight w;
             private readonly ScoreMode scoreMode;
             private readonly AssertNeedsScores pclass;
 
-            public AnonymousFilterWeight(AssertNeedsScores pclass, Lucene.Search.Weight w, ScoreMode scoreMode) : base(w)
+            public AnonymousFilterWeight(AssertNeedsScores pclass, Weight w, ScoreMode scoreMode) : base(w)
             {
                 this.pclass = pclass;
                 this.w = w;

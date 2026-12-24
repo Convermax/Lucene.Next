@@ -9,7 +9,7 @@ public interface RefreshCommitSupplier
     /// indicates reader should refresh on the latest commit.
     /// </summary>
     /// <param name = "reader">DirectoryReader to refresh</param>
-    IndexCommit GetSearcherRefreshCommit(Lucene.Index.DirectoryReader reader)
+    IndexCommit GetSearcherRefreshCommit(DirectoryReader reader)
     {
         return null;
     }

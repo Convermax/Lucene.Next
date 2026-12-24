@@ -12,7 +12,7 @@ public sealed class RateLimitedIndexOutput : FilterIndexOutput
     /// read.
     /// </summary>
     private long currentMinPauseCheckBytes;
-    public RateLimitedIndexOutput(RateLimiter rateLimiter, Lucene.Store.IndexOutput @out) : base("RateLimitedIndexOutput(" + @out + ")", @out.GetName(), @out)
+    public RateLimitedIndexOutput(RateLimiter rateLimiter, IndexOutput @out) : base("RateLimitedIndexOutput(" + @out + ")", @out.GetName(), @out)
     {
         this.rateLimiter = rateLimiter;
         this.currentMinPauseCheckBytes = rateLimiter.GetMinPauseCheckBytes();

@@ -50,12 +50,12 @@ public class RangeMapFloatFunction : ValueSource
             return "map(" + vals.ToString(doc) + ",min=" + JavaText.Format(this.pclass.min) + ",max=" + JavaText.Format(this.pclass.max) + ",target=" + targets.ToString(doc) + ",defaultVal=" + (defaults == null ? "null" : (defaults.ToString(doc))) + ")";
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly RangeMapFloatFunction pclass;
         private readonly FunctionValues vals;
         private readonly FunctionValues targets;
         private readonly FunctionValues defaults;
-        public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, RangeMapFloatFunction pclass, FunctionValues vals, FunctionValues targets, FunctionValues defaults) : base(vs)
+        public AnonymousFloatDocValues(ValueSource vs, RangeMapFloatFunction pclass, FunctionValues vals, FunctionValues targets, FunctionValues defaults) : base(vs)
         {
             this.pclass = pclass;
             this.vals = vals;

@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Lucene.Util;
 
-public abstract class AttributeImpl : ICloneable, Lucene.Util.Attribute
+public abstract class AttributeImpl : ICloneable, Attribute
 {
     /// <summary>
     /// Clears the values in this AttributeImpl and resets it to its default value. If this
@@ -96,7 +96,7 @@ public abstract class AttributeImpl : ICloneable, Lucene.Util.Attribute
         return clone;
     }
 
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }

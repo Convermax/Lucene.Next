@@ -30,7 +30,7 @@ public class VirusCheckingFS : FilterFileSystemProvider
         enabled = false;
     }
 
-    public override void Delete(System.IO.FileSystemInfo path)
+    public override void Delete(FileSystemInfo path)
     {
         // Fake but deterministic and hopefully portable like-randomness:
         long hash = state.IncrementAndGet() * TestUtil.StableHashCode(path.GetFileName().ToString());

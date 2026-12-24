@@ -124,9 +124,9 @@ public sealed class ConstantScoreScorer : Scorer
             return this.twoPhaseIterator.MatchCost();
         }
 
-        private readonly Lucene.Search.DocIdSetIterator approximation;
+        private readonly DocIdSetIterator approximation;
         private readonly TwoPhaseIterator twoPhaseIterator;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, TwoPhaseIterator twoPhaseIterator) : base(approximation)
+        public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, TwoPhaseIterator twoPhaseIterator) : base(approximation)
         {
             this.twoPhaseIterator = twoPhaseIterator;
         }

@@ -11,7 +11,7 @@ public class DirectReader
     /// Retrieves an instance from the specified slice written decoding {@code bitsPerValue} for each
     /// value
     /// </summary>
-    public static Lucene.Util.LongValues GetInstance(RandomAccessInput slice, int bitsPerValue)
+    public static LongValues GetInstance(RandomAccessInput slice, int bitsPerValue)
     {
         return GetInstance(slice, bitsPerValue, 0);
     }
@@ -20,7 +20,7 @@ public class DirectReader
     /// Retrieves an instance from the specified {@code offset} of the given slice decoding {@code
     /// bitsPerValue} for each value
     /// </summary>
-    public static Lucene.Util.LongValues GetInstance(RandomAccessInput slice, int bitsPerValue, long offset)
+    public static LongValues GetInstance(RandomAccessInput slice, int bitsPerValue, long offset)
     {
         switch (bitsPerValue)
         {
@@ -62,7 +62,7 @@ public class DirectReader
     /// Retrieves an instance that is specialized for merges and is typically faster at sequential
     /// access but slower at random access.
     /// </summary>
-    public static Lucene.Util.LongValues GetMergeInstance(RandomAccessInput slice, int bitsPerValue, long numValues)
+    public static LongValues GetMergeInstance(RandomAccessInput slice, int bitsPerValue, long numValues)
     {
         return GetMergeInstance(slice, bitsPerValue, 0L, numValues);
     }
@@ -71,12 +71,12 @@ public class DirectReader
     /// Retrieves an instance that is specialized for merges and is typically faster at sequential
     /// access.
     /// </summary>
-    public static Lucene.Util.LongValues GetMergeInstance(RandomAccessInput slice, int bitsPerValue, long baseOffset, long numValues)
+    public static LongValues GetMergeInstance(RandomAccessInput slice, int bitsPerValue, long baseOffset, long numValues)
     {
         return new AnonymousLuceneUtilLongValues(numValues, slice, bitsPerValue, baseOffset);
     }
 
-    private sealed class AnonymousLuceneUtilLongValues : Lucene.Util.LongValues
+    private sealed class AnonymousLuceneUtilLongValues : LongValues
     {
         private readonly long[] buffer = new long[MERGE_BUFFER_SIZE];
         private long blockIndex = -1;
@@ -91,9 +91,9 @@ public class DirectReader
                 {
                     FillBuffer(blockIndex << MERGE_BUFFER_SHIFT);
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
-                    throw new System.IO.IOException(nameof(IOException), e);
+                    throw new IOException(nameof(IOException), e);
                 }
 
                 this.blockIndex = blockIndex;
@@ -108,7 +108,7 @@ public class DirectReader
             if (index >= numValues - MERGE_BUFFER_SIZE)
             {
                 // 128 values left or less
-                Lucene.Util.LongValues slowInstance = GetInstance(slice, bitsPerValue, baseOffset);
+                LongValues slowInstance = GetInstance(slice, bitsPerValue, baseOffset);
                 int numValuesLastBlock = checked((int)(numValues - index));
                 for (int i = 0; i < numValuesLastBlock; ++i)
                 {
@@ -200,7 +200,7 @@ public class DirectReader
         }
     }
 
-    internal sealed class DirectPackedReader1 : Lucene.Util.LongValues
+    internal sealed class DirectPackedReader1 : LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -217,14 +217,14 @@ public class DirectReader
                 int shift = (int)((index & 7));
                 return (@in.ReadByte(offset + (index >>> 3)) >>> shift) & 0x1;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
         }
     }
 
-    internal sealed class DirectPackedReader2 : Lucene.Util.LongValues
+    internal sealed class DirectPackedReader2 : LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -241,14 +241,14 @@ public class DirectReader
                 int shift = ((int)((index & 3))) << 1;
                 return (@in.ReadByte(offset + (index >>> 2)) >>> shift) & 0x3;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
         }
     }
 
-    internal sealed class DirectPackedReader4 : Lucene.Util.LongValues
+    internal sealed class DirectPackedReader4 : LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -265,14 +265,14 @@ public class DirectReader
                 int shift = (int)((index & 1)) << 2;
                 return (@in.ReadByte(offset + (index >>> 1)) >>> shift) & 0xF;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
         }
     }
 
-    internal sealed class DirectPackedReader8 : Lucene.Util.LongValues
+    internal sealed class DirectPackedReader8 : LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -288,14 +288,14 @@ public class DirectReader
             {
                 return @in.ReadByte(offset + index) & 0xFF;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
         }
     }
 
-    internal sealed class DirectPackedReader12 : Lucene.Util.LongValues
+    internal sealed class DirectPackedReader12 : LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -313,14 +313,14 @@ public class DirectReader
                 int shift = (int)((index & 1)) << 2;
                 return (@in.ReadShort(this.offset + offset) >>> shift) & 0xFFF;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
         }
     }
 
-    internal sealed class DirectPackedReader16 : Lucene.Util.LongValues
+    internal sealed class DirectPackedReader16 : LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -336,14 +336,14 @@ public class DirectReader
             {
                 return @in.ReadShort(offset + (index << 1)) & 0xFFFF;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
         }
     }
 
-    internal sealed class DirectPackedReader20 : Lucene.Util.LongValues
+    internal sealed class DirectPackedReader20 : LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -361,14 +361,14 @@ public class DirectReader
                 int shift = (int)((index & 1)) << 2;
                 return (@in.ReadInt(this.offset + offset) >>> shift) & 0xFFFFF;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
         }
     }
 
-    internal sealed class DirectPackedReader24 : Lucene.Util.LongValues
+    internal sealed class DirectPackedReader24 : LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -384,14 +384,14 @@ public class DirectReader
             {
                 return @in.ReadInt(this.offset + index * 3) & 0xFFFFFF;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
         }
     }
 
-    internal sealed class DirectPackedReader28 : Lucene.Util.LongValues
+    internal sealed class DirectPackedReader28 : LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -409,14 +409,14 @@ public class DirectReader
                 int shift = (int)((index & 1)) << 2;
                 return (@in.ReadInt(this.offset + offset) >>> shift) & 0xFFFFFFF;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
         }
     }
 
-    internal sealed class DirectPackedReader32 : Lucene.Util.LongValues
+    internal sealed class DirectPackedReader32 : LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -432,14 +432,14 @@ public class DirectReader
             {
                 return @in.ReadInt(this.offset + (index << 2)) & 0xFFFFFFFFL;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
         }
     }
 
-    internal sealed class DirectPackedReader40 : Lucene.Util.LongValues
+    internal sealed class DirectPackedReader40 : LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -455,14 +455,14 @@ public class DirectReader
             {
                 return @in.ReadLong(this.offset + index * 5) & 0xFFFFFFFFFFL;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
         }
     }
 
-    internal sealed class DirectPackedReader48 : Lucene.Util.LongValues
+    internal sealed class DirectPackedReader48 : LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -478,14 +478,14 @@ public class DirectReader
             {
                 return @in.ReadLong(this.offset + index * 6) & 0xFFFFFFFFFFFFL;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
         }
     }
 
-    internal sealed class DirectPackedReader56 : Lucene.Util.LongValues
+    internal sealed class DirectPackedReader56 : LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -501,14 +501,14 @@ public class DirectReader
             {
                 return @in.ReadLong(this.offset + index * 7) & 0xFFFFFFFFFFFFFFL;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
         }
     }
 
-    internal sealed class DirectPackedReader64 : Lucene.Util.LongValues
+    internal sealed class DirectPackedReader64 : LongValues
     {
         internal readonly RandomAccessInput @in;
         internal readonly long offset;
@@ -524,7 +524,7 @@ public class DirectReader
             {
                 return @in.ReadLong(offset + (index << 3));
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }

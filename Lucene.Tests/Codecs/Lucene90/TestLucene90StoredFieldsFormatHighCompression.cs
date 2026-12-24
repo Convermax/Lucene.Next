@@ -17,13 +17,13 @@ public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFor
     /// </summary>
     public virtual void TestMixedCompressions()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetCodec(new Lucene104Codec(RandomPicks.RandomFrom(Random(), Enum.GetValues<Lucene104Codec.Mode>())));
-            Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig());
+            Document doc = new Document();
             doc.Add(new StoredField("field1", "value1"));
             doc.Add(new StoredField("field2", "value2"));
             iw.AddDocument(doc);
@@ -36,12 +36,12 @@ public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFor
             iw.Dispose();
         }
 
-        Lucene.Index.DirectoryReader ir = DirectoryReader.Open(dir);
+        DirectoryReader ir = DirectoryReader.Open(dir);
         AssertEquals(10, ir.NumDocs());
         StoredFields storedFields = ir.StoredFields();
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = storedFields.Document(i);
+            Document doc = storedFields.Document(i);
             AssertEquals("value1", doc["field1"]);
             AssertEquals("value2", doc["field2"]);
         }

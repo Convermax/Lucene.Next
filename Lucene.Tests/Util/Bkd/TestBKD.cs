@@ -20,7 +20,7 @@ public class TestBKD : LuceneTestCase
     public virtual void TestBasicInts1D()
     {
         BKDConfig config = new BKDConfig(1, 1, 4, 2);
-        using (Lucene.Store.Directory dir = GetDirectory(100))
+        using (Directory dir = GetDirectory(100))
         {
             BKDWriter w = new BKDWriter(100, dir, "tmp", config, 1.0F, 100);
             byte[] scratch = new byte[4];
@@ -31,7 +31,7 @@ public class TestBKD : LuceneTestCase
             }
 
             long indexFP;
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
             {
                 IORunnable finalizer = w.Finish(@out, @out, @out);
                 indexFP = @out.GetFilePointer();
@@ -62,7 +62,7 @@ public class TestBKD : LuceneTestCase
     public virtual void TestRandomIntsNDims()
     {
         int numDocs = AtLeast(1000);
-        using (Lucene.Store.Directory dir = GetDirectory(numDocs))
+        using (Directory dir = GetDirectory(numDocs))
         {
             int numDims = TestUtil.NextInt(Random(), 1, 5);
             int numIndexDims = TestUtil.NextInt(Random(), 1, numDims);
@@ -114,7 +114,7 @@ public class TestBKD : LuceneTestCase
             }
 
             long indexFP;
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
             {
                 IORunnable finalizer = w.Finish(@out, @out, @out);
                 indexFP = @out.GetFilePointer();
@@ -189,7 +189,7 @@ public class TestBKD : LuceneTestCase
     public virtual void TestBigIntNDims()
     {
         int numDocs = AtLeast(1000);
-        using (Lucene.Store.Directory dir = GetDirectory(numDocs))
+        using (Directory dir = GetDirectory(numDocs))
         {
             int numBytesPerDim = TestUtil.NextInt(Random(), 2, 30);
             int numDims = TestUtil.NextInt(Random(), 1, 5);
@@ -222,7 +222,7 @@ public class TestBKD : LuceneTestCase
             }
 
             long indexFP;
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
             {
                 IORunnable finalizer = w.Finish(@out, @out, @out);
                 indexFP = @out.GetFilePointer();
@@ -326,7 +326,7 @@ public class TestBKD : LuceneTestCase
                 AssertTrue(iae.GetMessage().Contains("either increase maxMBSortInHeap or decrease maxPointsInLeafNode"));
                 maxMBHeap *= 1.25;
             }
-            catch (System.IO.IOException ioe)
+            catch (IOException ioe)
             {
                 if (ioe.GetMessage().Contains("a random IOException"))
                 {
@@ -363,7 +363,7 @@ public class TestBKD : LuceneTestCase
 
     public virtual void TestTooLittleHeap()
     {
-        using (Lucene.Store.Directory dir = GetDirectory(0))
+        using (Directory dir = GetDirectory(0))
         {
             ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
@@ -637,14 +637,14 @@ public class TestBKD : LuceneTestCase
 
     private void Verify(byte[][][] docValues, int[] docIDs, int numDataDims, int numIndexDims, int numBytesPerDim, int maxPointsInLeafNode)
     {
-        using (Lucene.Store.Directory dir = GetDirectory(docValues.Length))
+        using (Directory dir = GetDirectory(docValues.Length))
         {
             double maxMB = (float)(3.0) + (3 * Random().NextDouble());
             Verify(dir, docValues, docIDs, numDataDims, numIndexDims, numBytesPerDim, maxPointsInLeafNode, maxMB);
         }
     }
 
-    private void Verify(Lucene.Store.Directory dir, byte[][][] docValues, int[] docIDs, int numDataDims, int numIndexDims, int numBytesPerDim, int maxPointsInLeafNode, double maxMB)
+    private void Verify(Directory dir, byte[][][] docValues, int[] docIDs, int numDataDims, int numIndexDims, int numBytesPerDim, int maxPointsInLeafNode, double maxMB)
     {
         int numValues = docValues.Length;
         if (VERBOSE)
@@ -670,7 +670,7 @@ public class TestBKD : LuceneTestCase
         }
 
         BKDWriter w = new BKDWriter(numValues, dir, "_" + seg, new BKDConfig(numDataDims, numIndexDims, numBytesPerDim, maxPointsInLeafNode), maxMB, maxDocs);
-        Lucene.Store.IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT);
         IndexInput @in = null;
         bool success = false;
         try
@@ -882,7 +882,7 @@ public class TestBKD : LuceneTestCase
         {
             0
         };
-        Lucene.Index.PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor(visitDocIDSize, visitDocValuesSize);
+        PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor(visitDocIDSize, visitDocValuesSize);
         if (Random().NextBoolean())
         {
             tree.VisitDocIDs(visitor);
@@ -908,7 +908,7 @@ public class TestBKD : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -920,7 +920,7 @@ public class TestBKD : LuceneTestCase
             visitDocValuesSize[0]++;
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -965,7 +965,7 @@ public class TestBKD : LuceneTestCase
         }
     }
 
-    private Lucene.Index.PointValues.IntersectVisitor GetIntersectVisitor(JavaBitSet hits, byte[][] queryMin, byte[][] queryMax, BKDConfig config)
+    private PointValues.IntersectVisitor GetIntersectVisitor(JavaBitSet hits, byte[][] queryMin, byte[][] queryMax, BKDConfig config)
     {
         return new AnonymousLuceneIndexPointValuesIntersectVisitor1(hits, config, queryMin, queryMax);
     }
@@ -1020,7 +1020,7 @@ public class TestBKD : LuceneTestCase
             }
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             bool crosses = false;
             for (int dim = 0; dim < config.numIndexDims; dim++)
@@ -1069,9 +1069,9 @@ public class TestBKD : LuceneTestCase
         return x;
     }
 
-    private Lucene.Store.Directory GetDirectory(int numPoints)
+    private Directory GetDirectory(int numPoints)
     {
-        Lucene.Store.Directory dir;
+        Directory dir;
         if (numPoints > 100000)
         {
             dir = NewFSDirectory(CreateTempDir("TestBKDTree"));
@@ -1111,10 +1111,10 @@ public class TestBKD : LuceneTestCase
             docValues[docID] = values;
         }
 
-        using (Lucene.Store.Directory dir0 = NewMockDirectory())
+        using (Directory dir0 = NewMockDirectory())
         {
-            Lucene.Store.Directory dir = new AnonymousFilterDirectory(dir0);
-            Lucene.Index.CorruptIndexException e = ExpectThrows<Lucene.Index.CorruptIndexException>(typeof(Lucene.Index.CorruptIndexException), (() =>
+            Directory dir = new AnonymousFilterDirectory(dir0);
+            CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
             {
                 Verify(dir, docValues, null, numDims, numDims, numBytesPerDim, 50, 0.1);
             }));
@@ -1124,16 +1124,16 @@ public class TestBKD : LuceneTestCase
 
     private sealed class AnonymousFilterDirectory : FilterDirectory
     {
-        private readonly Store.Directory dir0;
+        private readonly Directory dir0;
         internal bool corrupted;
-        public AnonymousFilterDirectory(Store.Directory dir0) : base(dir0)
+        public AnonymousFilterDirectory(Directory dir0) : base(dir0)
         {
             this.dir0 = dir0;
         }
 
-        public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
+        public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
         {
-            Lucene.Store.IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
+            IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
             if (corrupted == false && prefix.Equals("_0") && suffix.Equals("bkd_left0"))
             {
                 corrupted = true;
@@ -1173,10 +1173,10 @@ public class TestBKD : LuceneTestCase
             docValues[docID] = values;
         }
 
-        using (Lucene.Store.Directory dir0 = NewMockDirectory())
+        using (Directory dir0 = NewMockDirectory())
         {
-            Lucene.Store.Directory dir = new AnonymousFilterDirectory1(dir0);
-            Exception t = ExpectThrows<Lucene.Index.CorruptIndexException>(typeof(Lucene.Index.CorruptIndexException), (() =>
+            Directory dir = new AnonymousFilterDirectory1(dir0);
+            Exception t = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
             {
                 Verify(dir, docValues, null, numDims, numDims, numBytesPerDim, 50, 0.1);
             }));
@@ -1186,16 +1186,16 @@ public class TestBKD : LuceneTestCase
 
     private sealed class AnonymousFilterDirectory1 : FilterDirectory
     {
-        private readonly Store.Directory dir0;
+        private readonly Directory dir0;
         internal bool corrupted;
-        public AnonymousFilterDirectory1(Store.Directory dir0) : base(dir0)
+        public AnonymousFilterDirectory1(Directory dir0) : base(dir0)
         {
             this.dir0 = dir0;
         }
 
-        public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
+        public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
         {
-            Lucene.Store.IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
+            IndexOutput @out = @in.CreateTempOutput(prefix, suffix, context);
             // System.out.println("prefix=" + prefix + " suffix=" + suffix);
             if (corrupted == false && suffix.Equals("bkd_left0"))
             {
@@ -1213,7 +1213,7 @@ public class TestBKD : LuceneTestCase
 
     private void AssertCorruptionDetected(Exception t)
     {
-        if (t is Lucene.Index.CorruptIndexException)
+        if (t is CorruptIndexException)
         {
             if (t.GetMessage().Contains("checksum failed (hardware problem?)"))
             {
@@ -1223,7 +1223,7 @@ public class TestBKD : LuceneTestCase
 
         foreach (Exception suppressed in t.GetSuppressed())
         {
-            if (suppressed is Lucene.Index.CorruptIndexException)
+            if (suppressed is CorruptIndexException)
             {
                 if (suppressed.GetMessage().Contains("checksum failed (hardware problem?)"))
                 {
@@ -1237,7 +1237,7 @@ public class TestBKD : LuceneTestCase
 
     public virtual void TestTieBreakOrder()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int numDocs = 10000;
             BKDWriter w = new BKDWriter(numDocs + 1, dir, "tmp", new BKDConfig(1, 1, sizeof(int), 2), 0.01F, numDocs);
@@ -1246,7 +1246,7 @@ public class TestBKD : LuceneTestCase
                 w.Add(new byte[sizeof(int)], i);
             }
 
-            Lucene.Store.IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT);
+            IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT);
             IORunnable finalizer = w.Finish(@out, @out, @out);
             long fp = @out.GetFilePointer();
             finalizer();
@@ -1259,7 +1259,7 @@ public class TestBKD : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : PointValues.IntersectVisitor
     {
         internal int lastDocID = -1;
         public override void Visit(int docID)
@@ -1273,7 +1273,7 @@ public class TestBKD : LuceneTestCase
             Visit(docID);
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -1281,7 +1281,7 @@ public class TestBKD : LuceneTestCase
 
     public virtual void TestCheckDataDimOptimalOrder()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int numValues = AtLeast(5000);
         int maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 500);
         int numBytesPerDim = TestUtil.NextInt(Random(), 1, 4);
@@ -1306,7 +1306,7 @@ public class TestBKD : LuceneTestCase
         }
 
         long indexFP;
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
         {
             IORunnable finalizer = w.Finish(@out, @out, @out);
             indexFP = @out.GetFilePointer();
@@ -1322,7 +1322,7 @@ public class TestBKD : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor3 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor3 : PointValues.IntersectVisitor
     {
         internal byte[] previous = null;
         internal bool hasChanged = false;
@@ -1365,7 +1365,7 @@ public class TestBKD : LuceneTestCase
             }
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_CROSSES_QUERY;
         }
@@ -1375,7 +1375,7 @@ public class TestBKD : LuceneTestCase
     [Nightly]
     public virtual void Test2DLongOrdsOffline()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int numDocs = 100000;
             BKDWriter w = new BKDWriter(numDocs + 1, dir, "tmp", new BKDConfig(2, 2, sizeof(int), 2), 0.01F, numDocs);
@@ -1386,7 +1386,7 @@ public class TestBKD : LuceneTestCase
                 w.Add(buffer, i);
             }
 
-            Lucene.Store.IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT);
+            IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT);
             IORunnable finalizer = w.Finish(@out, @out, @out);
             long fp = @out.GetFilePointer();
             finalizer();
@@ -1401,7 +1401,7 @@ public class TestBKD : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor4 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor4 : PointValues.IntersectVisitor
     {
         private int[] count;
 
@@ -1420,7 +1420,7 @@ public class TestBKD : LuceneTestCase
             Visit(docID);
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             if (Random().NextInt(7) == 1)
             {
@@ -1443,7 +1443,7 @@ public class TestBKD : LuceneTestCase
         int numIndexDims = TestUtil.NextInt(random, 1, numDims);
         int bytesPerDim = PointValues.MAX_NUM_BYTES;
         int bytesUsed = TestUtil.NextInt(random, 1, 3);
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());
+        Directory dir = NewFSDirectory(CreateTempDir());
         int numDocs = AtLeast(10000);
         BKDWriter w = new BKDWriter(numDocs + 1, dir, "tmp", new BKDConfig(numDims, numIndexDims, bytesPerDim, 32), 1F, numDocs);
         byte[] tmp = new byte[bytesUsed];
@@ -1459,7 +1459,7 @@ public class TestBKD : LuceneTestCase
             w.Add(buffer, i);
         }
 
-        Lucene.Store.IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT);
         IORunnable finalizer = w.Finish(@out, @out, @out);
         long fp = @out.GetFilePointer();
         finalizer();
@@ -1474,7 +1474,7 @@ public class TestBKD : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : PointValues.IntersectVisitor
     {
         private int[] count;
         private readonly int numDims;
@@ -1501,7 +1501,7 @@ public class TestBKD : LuceneTestCase
             Visit(docID);
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
+        public override PointValues.Relation Compare(byte[] minPacked, byte[] maxPacked)
         {
             if (Asserts.Enabled && !(minPacked.Length == numIndexDims * bytesPerDim))
                 throw new InvalidOperationException("minPacked.length==numIndexDims*bytesPerDim");
@@ -1520,7 +1520,7 @@ public class TestBKD : LuceneTestCase
 
     public virtual void TestEstimatePointCount()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // make sure to have multiple leaves
         int numValues = AtLeast(10000);
         int maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 500);
@@ -1547,7 +1547,7 @@ public class TestBKD : LuceneTestCase
         }
 
         long indexFP;
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
         {
             IORunnable finalizer = w.Finish(@out, @out, @out);
             indexFP = @out.GetFilePointer();
@@ -1571,7 +1571,7 @@ public class TestBKD : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor6 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor6 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID, byte[] packedValue)
         {
@@ -1581,13 +1581,13 @@ public class TestBKD : LuceneTestCase
         {
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_INSIDE_QUERY;
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor7 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor7 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID, byte[] packedValue)
         {
@@ -1597,13 +1597,13 @@ public class TestBKD : LuceneTestCase
         {
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             return Relation.CELL_OUTSIDE_QUERY;
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor8 : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor8 : PointValues.IntersectVisitor
     {
         private byte[] uniquePointValue;
         private int numBytesPerDim;
@@ -1622,7 +1622,7 @@ public class TestBKD : LuceneTestCase
         {
         }
 
-        public override Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
+        public override PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue)
         {
             if (Arrays.CompareUnsigned(uniquePointValue, 0, numBytesPerDim, maxPackedValue, 0, numBytesPerDim) > 0 || Arrays.CompareUnsigned(uniquePointValue, 0, numBytesPerDim, minPackedValue, 0, numBytesPerDim) < 0)
             {
@@ -1635,7 +1635,7 @@ public class TestBKD : LuceneTestCase
 
     public virtual void TestTotalPointCountValidation()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int numValues = 10;
         // exceeds totalPointCount
         int numPointsAdded = 50;
@@ -1648,7 +1648,7 @@ public class TestBKD : LuceneTestCase
         {
             try
             {
-                using (Lucene.Store.IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
+                using (IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
                 {
                     w.WriteField(@out, @out, @out, "test_field_name", reader);
                 }
@@ -1697,7 +1697,7 @@ public class TestBKD : LuceneTestCase
             return numPointsAdded;
         }
 
-        public override void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor visitor)
+        public override void VisitDocValues(PointValues.IntersectVisitor visitor)
         {
             for (int i = 0; i < numPointsAdded; i++)
             {
@@ -1718,7 +1718,7 @@ public class TestBKD : LuceneTestCase
 
     public virtual void TestTooManyPoints()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int numValues = 10;
         int numBytesPerDim = TestUtil.NextInt(Random(), 1, 4);
         byte[] pointValue = new byte[numBytesPerDim];
@@ -1741,7 +1741,7 @@ public class TestBKD : LuceneTestCase
 
     public virtual void TestTooManyPoints1D()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int numValues = 10;
         int numBytesPerDim = TestUtil.NextInt(Random(), 1, 4);
         byte[][] pointValue = new byte[11][].Init(numBytesPerDim);
@@ -1754,7 +1754,7 @@ public class TestBKD : LuceneTestCase
         }
 
         MutablePointTree val = new AnonymousMutablePointTree1(numValues, pointValue, numBytesPerDim, docId);
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
         {
             InvalidOperationException ex = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
             {
@@ -1815,7 +1815,7 @@ public class TestBKD : LuceneTestCase
             return 11;
         }
 
-        public override void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor visitor)
+        public override void VisitDocValues(PointValues.IntersectVisitor visitor)
         {
             for (int i = 0; i < Size(); i++)
             {

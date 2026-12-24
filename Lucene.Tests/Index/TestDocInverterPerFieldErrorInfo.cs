@@ -48,16 +48,16 @@ public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
 
     public virtual void TestInfoStreamGetsFieldName()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer;
-        Lucene.Index.IndexWriterConfig c = new Lucene.Index.IndexWriterConfig(new ThrowingAnalyzer());
-        System.IO.MemoryStream infoBytes = new System.IO.MemoryStream();
-        System.IO.StreamWriter infoPrintStream = new System.IO.StreamWriter(infoBytes, Encoding.UTF8);
+        Directory dir = NewDirectory();
+        IndexWriter writer;
+        IndexWriterConfig c = new IndexWriterConfig(new ThrowingAnalyzer());
+        MemoryStream infoBytes = new MemoryStream();
+        StreamWriter infoPrintStream = new StreamWriter(infoBytes, Encoding.UTF8);
         infoPrintStream.AutoFlush = true;
         PrintStreamInfoStream printStreamInfoStream = new PrintStreamInfoStream(infoPrintStream);
         c.SetInfoStream(printStreamInfoStream);
-        writer = new Lucene.Index.IndexWriter(dir, c);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        writer = new IndexWriter(dir, c);
+        Document doc = new Document();
         doc.Add(NewField("distinctiveFieldName", "aaa ", storedTextType));
         ExpectThrows<BadNews>(typeof(BadNews), (() => writer.AddDocument(doc)));
         infoPrintStream.Flush();
@@ -69,16 +69,16 @@ public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
 
     public virtual void TestNoExtraNoise()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer;
-        Lucene.Index.IndexWriterConfig c = new Lucene.Index.IndexWriterConfig(new ThrowingAnalyzer());
-        System.IO.MemoryStream infoBytes = new System.IO.MemoryStream();
-        System.IO.StreamWriter infoPrintStream = new System.IO.StreamWriter(infoBytes, Encoding.UTF8);
+        Directory dir = NewDirectory();
+        IndexWriter writer;
+        IndexWriterConfig c = new IndexWriterConfig(new ThrowingAnalyzer());
+        MemoryStream infoBytes = new MemoryStream();
+        StreamWriter infoPrintStream = new StreamWriter(infoBytes, Encoding.UTF8);
         infoPrintStream.AutoFlush = true;
         PrintStreamInfoStream printStreamInfoStream = new PrintStreamInfoStream(infoPrintStream);
         c.SetInfoStream(printStreamInfoStream);
-        writer = new Lucene.Index.IndexWriter(dir, c);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        writer = new IndexWriter(dir, c);
+        Document doc = new Document();
         doc.Add(NewField("boringFieldName", "aaa ", storedTextType));
         // should not throw BadNews
         writer.AddDocument(doc);

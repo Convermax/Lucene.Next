@@ -22,7 +22,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         string metaName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, metaExtension);
         int version = -1;
         // read in the entries from the metadata file.
-        using (Lucene.Store.ChecksumIndexInput @in = state.directory.OpenChecksumInput(metaName))
+        using (ChecksumIndexInput @in = state.directory.OpenChecksumInput(metaName))
         {
             Exception priorE = null;
             try
@@ -48,7 +48,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             int version2 = CodecUtil.CheckIndexHeader(data, dataCodec, VERSION_START, VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             if (version != version2)
             {
-                throw new Lucene.Index.CorruptIndexException("Format versions mismatch: meta=" + version + ",data=" + version2, data);
+                throw new CorruptIndexException("Format versions mismatch: meta=" + version + ",data=" + version2, data);
             }
 
             // NOTE: data file is too costly to verify checksum against all the bytes on open,
@@ -178,11 +178,11 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             FieldInfo info = infos.FieldInfo(fieldNumber);
             if (info == null)
             {
-                throw new Lucene.Index.CorruptIndexException("Invalid field number: " + fieldNumber, meta);
+                throw new CorruptIndexException("Invalid field number: " + fieldNumber, meta);
             }
             else if (!info.HasNorms())
             {
-                throw new Lucene.Index.CorruptIndexException("Invalid field: " + info.name, meta);
+                throw new CorruptIndexException("Invalid field: " + info.name, meta);
             }
 
             NormsEntry entry = new NormsEntry();
@@ -201,7 +201,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
                 case 8:
                     break;
                 default:
-                    throw new Lucene.Index.CorruptIndexException("Invalid bytesPerValue: " + entry.bytesPerNorm + ", field: " + info.name, meta);
+                    throw new CorruptIndexException("Invalid bytesPerValue: " + entry.bytesPerNorm + ", field: " + info.name, meta);
                     break;
             }
 
@@ -523,9 +523,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return entry.normsOffset;
         }
 
-        private readonly Lucene.Codecs.Lucene90.IndexedDISI disi;
+        private readonly IndexedDISI disi;
         private readonly NormsEntry entry;
-        public AnonymousSparseNormsIterator(Lucene.Codecs.Lucene90.IndexedDISI disi, NormsEntry entry) : base(disi)
+        public AnonymousSparseNormsIterator(IndexedDISI disi, NormsEntry entry) : base(disi)
         {
             this.disi = disi;
             this.entry = entry;
@@ -546,9 +546,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             base.LongValues(size, docs, values, defaultValue);
         }
 
-        private readonly Lucene.Codecs.Lucene90.IndexedDISI disi;
+        private readonly IndexedDISI disi;
         private readonly RandomAccessInput slice;
-        public AnonymousSparseNormsIterator1(Lucene.Codecs.Lucene90.IndexedDISI disi, RandomAccessInput slice) : base(disi)
+        public AnonymousSparseNormsIterator1(IndexedDISI disi, RandomAccessInput slice) : base(disi)
         {
             this.disi = disi;
             this.slice = slice;
@@ -562,9 +562,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadShort(((long)(disi.Index())) << 1);
         }
 
-        private readonly Lucene.Codecs.Lucene90.IndexedDISI disi;
+        private readonly IndexedDISI disi;
         private readonly RandomAccessInput slice;
-        public AnonymousSparseNormsIterator2(Lucene.Codecs.Lucene90.IndexedDISI disi, RandomAccessInput slice) : base(disi)
+        public AnonymousSparseNormsIterator2(IndexedDISI disi, RandomAccessInput slice) : base(disi)
         {
             this.disi = disi;
             this.slice = slice;
@@ -578,9 +578,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadInt(((long)(disi.Index())) << 2);
         }
 
-        private readonly Lucene.Codecs.Lucene90.IndexedDISI disi;
+        private readonly IndexedDISI disi;
         private readonly RandomAccessInput slice;
-        public AnonymousSparseNormsIterator3(Lucene.Codecs.Lucene90.IndexedDISI disi, RandomAccessInput slice) : base(disi)
+        public AnonymousSparseNormsIterator3(IndexedDISI disi, RandomAccessInput slice) : base(disi)
         {
             this.disi = disi;
             this.slice = slice;
@@ -594,9 +594,9 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadLong(((long)(disi.Index())) << 3);
         }
 
-        private readonly Lucene.Codecs.Lucene90.IndexedDISI disi;
+        private readonly IndexedDISI disi;
         private readonly RandomAccessInput slice;
-        public AnonymousSparseNormsIterator4(Lucene.Codecs.Lucene90.IndexedDISI disi, RandomAccessInput slice) : base(disi)
+        public AnonymousSparseNormsIterator4(IndexedDISI disi, RandomAccessInput slice) : base(disi)
         {
             this.disi = disi;
             this.slice = slice;

@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit;
@@ -13,4 +14,4 @@ namespace Lucene.Codecs.UniformSplit;
 // would provide the size and create PositionableDataInput (get/set position)
 // implemented by ByteArrayDataInput and ByteBuffersDataInput.
 // Big length could be supported (> int.MaxValue).
-public delegate BytesRef BlockDecoder(Lucene.Store.DataInput blockBytes, long length);
+public delegate BytesRef BlockDecoder(DataInput blockBytes, long length);

@@ -27,17 +27,17 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         FieldType type = new FieldType(TextField.TYPE_NOT_STORED);
         type.SetStoreTermVectors(true);
         type.Freeze();
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(new LZ4WithPresetCompressingCodec(4096, 2, false, 8)).SetMaxBufferedDocs(Lucene.Index.IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(Lucene.Index.IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB).SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(new LZ4WithPresetCompressingCodec(4096, 2, false, 8)).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB).SetMergePolicy(NoMergePolicy.INSTANCE)))
             {
                 string[] values = new string[] { "a".Repeat(128), "b".Repeat(128), null, "c".Repeat(128), "d".Repeat(128), "e".Repeat(128) };
                 foreach (string value in values)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (value != null)
                     {
-                        doc.Add(new Lucene.Documents.Field("text", value, type));
+                        doc.Add(new Field("text", value, type));
                     }
 
                     writer.AddDocument(doc);
@@ -59,7 +59,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
                         else
                         {
                             AssertNotNull(terms);
-                            Lucene.Index.TermsEnum iterator = terms.GetEnumerator();
+                            TermsEnum iterator = terms.GetEnumerator();
                             AssertEquals(new BytesRef(values[doc]), iterator.Next());
                             AssertNull(iterator.Next());
                         }
@@ -72,17 +72,17 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
     // https://issues.apache.org/jira/browse/LUCENE-5156
     public virtual void TestNoOrds()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(true);
-        doc.Add(new Lucene.Documents.Field("foo", "this is a test", ft));
+        doc.Add(new Field("foo", "this is a test", ft));
         iw.AddDocument(doc);
         LeafReader ir = GetOnlyLeafReader(iw.GetReader());
         Terms terms = ir.TermVectors().Get(0, "foo");
         AssertNotNull(terms);
-        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetEnumerator();
         AssertEquals(SeekStatus.FOUND, termsEnum.SeekCeil(new BytesRef("this")));
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => termsEnum.Ord());
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => termsEnum.SeekExact(0)));
@@ -97,22 +97,22 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
     /// </summary>
     public virtual void TestChunkCleanup()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwConf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         // we have to enforce certain things like maxDocsPerChunk to cause dirty chunks to be created
         // by this test.
         iwConf.SetCodec(CompressingCodec.RandomInstance(Random(), 4 * 1024, 4, false, 8));
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwConf);
-        Lucene.Index.DirectoryReader ir = DirectoryReader.Open(iw);
+        IndexWriter iw = new IndexWriter(dir, iwConf);
+        DirectoryReader ir = DirectoryReader.Open(iw);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
+            Document subdoc = new Document();
             FieldType subft = new FieldType(TextField.TYPE_NOT_STORED);
             subft.SetStoreTermVectors(true);
-            subdoc.Add(new Lucene.Documents.Field("text", "not very long at all", subft));
+            subdoc.Add(new Field("text", "not very long at all", subft));
             iw.AddDocument(subdoc);
             // force flush
-            Lucene.Index.DirectoryReader subir2 = DirectoryReader.OpenIfChanged(ir);
+            DirectoryReader subir2 = DirectoryReader.OpenIfChanged(ir);
             AssertNotNull(subir2);
             ir.Dispose();
             ir = subir2;
@@ -129,13 +129,13 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         iw.GetConfig().SetMergePolicy(NewLogMergePolicy());
         iw.ForceMerge(1);
         // add one more doc and merge again
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(true);
-        doc.Add(new Lucene.Documents.Field("text", "not very long at all", ft));
+        doc.Add(new Field("text", "not very long at all", ft));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
-        Lucene.Index.DirectoryReader ir2 = DirectoryReader.OpenIfChanged(ir);
+        DirectoryReader ir2 = DirectoryReader.OpenIfChanged(ir);
         AssertNotNull(ir2);
         ir.Dispose();
         ir = ir2;

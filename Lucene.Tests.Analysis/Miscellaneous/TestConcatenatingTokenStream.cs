@@ -10,17 +10,17 @@ public class TestConcatenatingTokenStream : BaseTokenStreamTestCase
     {
         AttributeFactory factory = NewAttributeFactory();
         MockTokenizer first = new MockTokenizer(factory, MockTokenizer.WHITESPACE, false);
-        first.SetReader(new System.IO.StringReader("first words "));
+        first.SetReader(new StringReader("first words "));
         MockTokenizer second = new MockTokenizer(factory, MockTokenizer.WHITESPACE, false);
-        second.SetReader(new System.IO.StringReader("second words"));
+        second.SetReader(new StringReader("second words"));
         MockTokenizer third = new MockTokenizer(factory, MockTokenizer.WHITESPACE, false);
-        third.SetReader(new System.IO.StringReader(" third words"));
+        third.SetReader(new StringReader(" third words"));
         TokenStream ts = new ConcatenatingTokenStream(first, second, new EmptyTokenStream(), third);
         AssertTokenStreamContents(ts, new string[] { "first", "words", "second", "words", "third", "words" }, new int[] { 0, 6, 12, 19, 25, 31 }, new int[] { 5, 11, 18, 24, 30, 36 });
         // test re-use
-        first.SetReader(new System.IO.StringReader("first words "));
-        second.SetReader(new System.IO.StringReader("second words"));
-        third.SetReader(new System.IO.StringReader(" third words"));
+        first.SetReader(new StringReader("first words "));
+        second.SetReader(new StringReader("second words"));
+        third.SetReader(new StringReader(" third words"));
         AssertTokenStreamContents(ts, new string[] { "first", "words", "second", "words", "third", "words" }, new int[] { 0, 6, 12, 19, 25, 31 }, new int[] { 5, 11, 18, 24, 30, 36 }, new int[] { 1, 1, 1, 1, 1, 1 });
     }
 
@@ -36,10 +36,10 @@ public class TestConcatenatingTokenStream : BaseTokenStreamTestCase
     {
         AttributeFactory factory = NewAttributeFactory();
         MockTokenizer first = new MockTokenizer(factory, MockTokenizer.WHITESPACE, false);
-        first.SetReader(new System.IO.StringReader("first words "));
+        first.SetReader(new StringReader("first words "));
         first.AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         MockTokenizer second = new MockTokenizer(factory, MockTokenizer.WHITESPACE, false);
-        second.SetReader(new System.IO.StringReader("second words"));
+        second.SetReader(new StringReader("second words"));
         second.AddAttribute<TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
         TokenStream ts = new ConcatenatingTokenStream(first, second);
         AssertTrue(ts.HasAttribute(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute)));

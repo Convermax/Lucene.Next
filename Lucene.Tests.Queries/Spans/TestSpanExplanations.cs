@@ -193,16 +193,16 @@ public class TestSpanExplanations : BaseSpanExplanationTestCase
     public virtual void TestExplainWithoutScoring()
     {
         SpanNearQuery query = new SpanNearQuery(new SpanQuery[] { new SpanTermQuery(new Term(FIELD_CONTENT, "dolor")), new SpanTermQuery(new Term(FIELD_CONTENT, "lorem")) }, 0, true);
-        using (Lucene.Store.Directory rd = NewDirectory())
+        using (Directory rd = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(rd, NewIndexWriterConfig(analyzer)))
+            using (IndexWriter writer = new IndexWriter(rd, NewIndexWriterConfig(analyzer)))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewTextField(FIELD_CONTENT, "dolor lorem ipsum", Field.Store.YES));
                 writer.AddDocument(doc);
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(rd))
+            using (DirectoryReader reader = DirectoryReader.Open(rd))
             {
                 IndexSearcher indexSearcher = NewSearcher(reader);
                 SpanWeight spanWeight = query.CreateWeight(indexSearcher, ScoreMode.COMPLETE_NO_SCORES, 1F);

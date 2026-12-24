@@ -444,16 +444,16 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     public virtual void TestSynOverMultipleHoles()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("a", 1, 1), Token("x", 0, 3), Token("b", 3, 1) });
-        Lucene.Util.Automaton.Automaton a1 = Join(S2a("a"), SEP_A, HOLE_A, SEP_A, HOLE_A, SEP_A, S2a("b"));
-        Lucene.Util.Automaton.Automaton a2 = Join(S2a("x"), SEP_A, S2a("b"));
+        Automaton a1 = Join(S2a("a"), SEP_A, HOLE_A, SEP_A, HOLE_A, SEP_A, S2a("b"));
+        Automaton a2 = Join(S2a("x"), SEP_A, S2a("b"));
         AssertSameLanguage(Operations.Union(ListUtils.Of(a1, a2)), ts);
     }
 
-    private static readonly Lucene.Util.Automaton.Automaton SEP_A = Automata.MakeChar(TokenStreamToAutomaton.POS_SEP);
-    private static readonly Lucene.Util.Automaton.Automaton HOLE_A = Automata.MakeChar(TokenStreamToAutomaton.HOLE);
-    private Lucene.Util.Automaton.Automaton Join(params string[] strings)
+    private static readonly Automaton SEP_A = Automata.MakeChar(TokenStreamToAutomaton.POS_SEP);
+    private static readonly Automaton HOLE_A = Automata.MakeChar(TokenStreamToAutomaton.HOLE);
+    private Automaton Join(params string[] strings)
     {
-        IList<Lucene.Util.Automaton.Automaton> @as = new List<Automaton>();
+        IList<Automaton> @as = new List<Automaton>();
         foreach (string s in strings)
         {
             @as.Add(S2a(s));
@@ -464,12 +464,12 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         return Operations.Concatenate(@as);
     }
 
-    private Lucene.Util.Automaton.Automaton Join(params Lucene.Util.Automaton.Automaton[] @as)
+    private Automaton Join(params Automaton[] @as)
     {
         return Operations.Concatenate(Arrays.AsList(@as));
     }
 
-    private Lucene.Util.Automaton.Automaton S2a(string s)
+    private Automaton S2a(string s)
     {
         return Automata.MakeString(s);
     }
@@ -490,46 +490,46 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     {
         // Two tokens on top of each other (sausage):
         TokenStream ts = new CannedTokenStream(new Token[] { Token("abc", 1, 1), Token("xyz", 0, 1) });
-        Lucene.Util.Automaton.Automaton a1 = S2a("abc");
-        Lucene.Util.Automaton.Automaton a2 = S2a("xyz");
+        Automaton a1 = S2a("abc");
+        Automaton a2 = S2a("xyz");
         AssertSameLanguage(Operations.Union(ListUtils.Of(a1, a2)), ts);
     }
 
     public virtual void TestOverlappedTokensLattice()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("abc", 1, 1), Token("xyz", 0, 2), Token("def", 1, 1) });
-        Lucene.Util.Automaton.Automaton a1 = S2a("xyz");
-        Lucene.Util.Automaton.Automaton a2 = Join("abc", "def");
+        Automaton a1 = S2a("xyz");
+        Automaton a2 = Join("abc", "def");
         AssertSameLanguage(Operations.Union(ListUtils.Of(a1, a2)), ts);
     }
 
     public virtual void TestSynOverHole()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("a", 1, 1), Token("X", 0, 2), Token("b", 2, 1) });
-        Lucene.Util.Automaton.Automaton a1 = Operations.Union(ListUtils.Of(Join(S2a("a"), SEP_A, HOLE_A), S2a("X")));
-        Lucene.Util.Automaton.Automaton expected = Operations.Concatenate(ListUtils.Of(a1, Join(SEP_A, S2a("b"))));
+        Automaton a1 = Operations.Union(ListUtils.Of(Join(S2a("a"), SEP_A, HOLE_A), S2a("X")));
+        Automaton expected = Operations.Concatenate(ListUtils.Of(a1, Join(SEP_A, S2a("b"))));
         AssertSameLanguage(expected, ts);
     }
 
     public virtual void TestSynOverHole2()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("xyz", 1, 1), Token("abc", 0, 3), Token("def", 2, 1) });
-        Lucene.Util.Automaton.Automaton expected = Operations.Union(ListUtils.Of(Join(S2a("xyz"), SEP_A, HOLE_A, SEP_A, S2a("def")), S2a("abc")));
+        Automaton expected = Operations.Union(ListUtils.Of(Join(S2a("xyz"), SEP_A, HOLE_A, SEP_A, S2a("def")), S2a("abc")));
         AssertSameLanguage(expected, ts);
     }
 
     public virtual void TestOverlappedTokensLattice2()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("abc", 1, 1), Token("xyz", 0, 3), Token("def", 1, 1), Token("ghi", 1, 1) });
-        Lucene.Util.Automaton.Automaton a1 = S2a("xyz");
-        Lucene.Util.Automaton.Automaton a2 = Join("abc", "def", "ghi");
+        Automaton a1 = S2a("xyz");
+        Automaton a2 = Join("abc", "def", "ghi");
         AssertSameLanguage(Operations.Union(ListUtils.Of(a1, a2)), ts);
     }
 
     public virtual void TestToDot()
     {
         TokenStream ts = new CannedTokenStream(new Token[] { Token("abc", 1, 1, 0, 4) });
-        System.IO.StringWriter w = new System.IO.StringWriter();
+        StringWriter w = new StringWriter();
         new TokenStreamToDot("abcd", ts, w).ToDot();
         AssertTrue(w.ToString().IndexOf("abc / abcd") != -1);
     }
@@ -555,7 +555,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
     /// <summary>
     /// Returns all paths
     /// </summary>
-    private HashSet<string> ToPathStrings(Lucene.Util.Automaton.Automaton a)
+    private HashSet<string> ToPathStrings(Automaton a)
     {
         BytesRefBuilder scratchBytesRefBuilder = new BytesRefBuilder();
         HashSet<string> paths = new HashSet<string>();
@@ -567,15 +567,15 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         return paths;
     }
 
-    private void AssertSameLanguage(Lucene.Util.Automaton.Automaton expected, TokenStream ts)
+    private void AssertSameLanguage(Automaton expected, TokenStream ts)
     {
         AssertSameLanguage(expected, new TokenStreamToAutomaton().ToAutomaton(ts));
     }
 
-    private void AssertSameLanguage(Lucene.Util.Automaton.Automaton expected, Lucene.Util.Automaton.Automaton actual)
+    private void AssertSameLanguage(Automaton expected, Automaton actual)
     {
-        Lucene.Util.Automaton.Automaton expectedDet = Operations.Determinize(Operations.RemoveDeadStates(expected), DEFAULT_DETERMINIZE_WORK_LIMIT);
-        Lucene.Util.Automaton.Automaton actualDet = Operations.Determinize(Operations.RemoveDeadStates(actual), DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Automaton expectedDet = Operations.Determinize(Operations.RemoveDeadStates(expected), DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Automaton actualDet = Operations.Determinize(Operations.RemoveDeadStates(actual), DEFAULT_DETERMINIZE_WORK_LIMIT);
         if (AutomatonTestUtil.SameLanguage(expectedDet, actualDet) == false)
         {
             HashSet<string> expectedPaths = ToPathStrings(expectedDet);

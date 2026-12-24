@@ -14,8 +14,8 @@ public class TestOutputStreamIndexOutput : LuceneTestCase
 
     private void DoTestDataTypes(int offset)
     {
-        System.IO.MemoryStream bos = new System.IO.MemoryStream();
-        Lucene.Store.IndexOutput @out = new OutputStreamIndexOutput("test" + offset, "test", bos, 12);
+        MemoryStream bos = new MemoryStream();
+        IndexOutput @out = new OutputStreamIndexOutput("test" + offset, "test", bos, 12);
         for (int i = 0; i < offset; i++)
         {
             @out.WriteByte((byte)(i));

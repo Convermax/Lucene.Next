@@ -13,13 +13,13 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyIndex()
     {
-        Lucene.Store.Directory rd1 = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory rd1 = NewDirectory();
+        IndexWriter iw = new IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
         iw.Dispose();
         // create a copy:
-        Lucene.Store.Directory rd2 = NewDirectory(rd1);
-        Lucene.Store.Directory rdOut = NewDirectory();
-        Lucene.Index.IndexWriter iwOut = new Lucene.Index.IndexWriter(rdOut, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        Directory rd2 = NewDirectory(rd1);
+        Directory rdOut = NewDirectory();
+        IndexWriter iwOut = new IndexWriter(rdOut, NewIndexWriterConfig(new MockAnalyzer(Random())));
         // add a readerless parallel reader
         iwOut.AddIndexes(SlowCodecReaderWrapper.Wrap(new ParallelLeafReader()));
         iwOut.ForceMerge(1);
@@ -46,16 +46,16 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyIndexWithVectors()
     {
-        Lucene.Store.Directory rd1 = NewDirectory();
+        Directory rd1 = NewDirectory();
         {
             if (VERBOSE)
             {
                 JavaSystem.@out.Println("\nTEST: make 1st writer");
             }
 
-            Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            Lucene.Documents.Field idField = NewTextField("id", "", Field.Store.NO);
+            IndexWriter iw = new IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
+            Document doc = new Document();
+            Field idField = NewTextField("id", "", Field.Store.NO);
             doc.Add(idField);
             FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
             customType.SetStoreTermVectors(true);
@@ -66,36 +66,36 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
             idField.SetStringValue("2");
             iw.AddDocument(doc);
             iw.Dispose();
-            Lucene.Index.IndexWriterConfig dontMergeConfig = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+            IndexWriterConfig dontMergeConfig = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
             if (VERBOSE)
             {
                 JavaSystem.@out.Println("\nTEST: make 2nd writer");
             }
 
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(rd1, dontMergeConfig);
+            IndexWriter writer = new IndexWriter(rd1, dontMergeConfig);
             writer.DeleteDocuments(new Term("id", "1"));
             writer.Dispose();
             IndexReader ir = DirectoryReader.Open(rd1);
             AssertEquals(2, ir.MaxDoc());
             AssertEquals(1, ir.NumDocs());
             ir.Dispose();
-            iw = new Lucene.Index.IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+            iw = new IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
             iw.ForceMerge(1);
             iw.Dispose();
         }
 
-        Lucene.Store.Directory rd2 = NewDirectory();
+        Directory rd2 = NewDirectory();
         {
-            Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(rd2, NewIndexWriterConfig(new MockAnalyzer(Random())));
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            IndexWriter iw = new IndexWriter(rd2, NewIndexWriterConfig(new MockAnalyzer(Random())));
+            Document doc = new Document();
             iw.AddDocument(doc);
             iw.Dispose();
         }
 
-        Lucene.Store.Directory rdOut = NewDirectory();
-        Lucene.Index.IndexWriter iwOut = new Lucene.Index.IndexWriter(rdOut, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Index.DirectoryReader reader1 = DirectoryReader.Open(rd1);
-        Lucene.Index.DirectoryReader reader2 = DirectoryReader.Open(rd2);
+        Directory rdOut = NewDirectory();
+        IndexWriter iwOut = new IndexWriter(rdOut, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        DirectoryReader reader1 = DirectoryReader.Open(rd1);
+        DirectoryReader reader2 = DirectoryReader.Open(rd2);
         ParallelLeafReader pr = new ParallelLeafReader(false, GetOnlyLeafReader(reader1), GetOnlyLeafReader(reader2));
         // When unpatched, Lucene crashes here with an ArrayIndexOutOfBoundsException (caused by
         // TermVectorsWriter)

@@ -18,7 +18,7 @@ public class FakeCharFilterFactory : CharFilterFactory
         DefaultCtorException();
     }
 
-    public override System.IO.TextReader Create(System.IO.TextReader input)
+    public override TextReader Create(TextReader input)
     {
         return input;
     }

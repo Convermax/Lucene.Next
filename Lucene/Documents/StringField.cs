@@ -3,7 +3,7 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
-public sealed class StringField : Lucene.Documents.Field
+public sealed class StringField : Field
 {
     /// <summary>
     /// Indexed, not tokenized, omits norms, indexes DOCS_ONLY, not stored.
@@ -35,7 +35,7 @@ public sealed class StringField : Lucene.Documents.Field
     /// <param name = "value">String value</param>
     /// <param name = "stored">Store.YES if the content should also be stored</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public StringField(string name, string value, Lucene.Documents.Field.Store stored) : base(name, value, stored == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
+    public StringField(string name, string value, Field.Store stored) : base(name, value, stored == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
     {
         binaryValue = new BytesRef(value);
         if (stored == Store.YES)
@@ -57,7 +57,7 @@ public sealed class StringField : Lucene.Documents.Field
     ///     the document(s) holding it have been indexed.</param>
     /// <param name = "stored">Store.YES if the content should also be stored</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public StringField(string name, BytesRef value, Lucene.Documents.Field.Store stored) : base(name, value, stored == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
+    public StringField(string name, BytesRef value, Field.Store stored) : base(name, value, stored == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
     {
         binaryValue = value;
         if (stored == Store.YES)

@@ -89,7 +89,7 @@ public abstract class MultiLevelSkipListWriter
     /// </summary>
     /// <param name = "level">the level skip data shall be writing for</param>
     /// <param name = "skipBuffer">the skip buffer to write to</param>
-    protected abstract void WriteSkipData(int level, Lucene.Store.DataOutput skipBuffer);
+    protected abstract void WriteSkipData(int level, DataOutput skipBuffer);
     /// <summary>
     /// Writes the current skip data to the buffers. The current document frequency determines the max
     /// level is skip data is to be written to.
@@ -136,7 +136,7 @@ public abstract class MultiLevelSkipListWriter
     /// </summary>
     /// <param name = "output">the IndexOutput the skip lists shall be written to</param>
     /// <returns>the pointer the skip list starts</returns>
-    public virtual long WriteSkip(Lucene.Store.IndexOutput output)
+    public virtual long WriteSkip(IndexOutput output)
     {
         long skipPointer = output.GetFilePointer();
         // System.out.println("skipper.writeSkip fp=" + skipPointer);
@@ -161,7 +161,7 @@ public abstract class MultiLevelSkipListWriter
     /// </summary>
     /// <param name = "levelLength">the length of a level</param>
     /// <param name = "output">the IndexOutput the length shall be written to</param>
-    protected virtual void WriteLevelLength(long levelLength, Lucene.Store.IndexOutput output)
+    protected virtual void WriteLevelLength(long levelLength, IndexOutput output)
     {
         output.WriteVLong(levelLength);
     }
@@ -171,7 +171,7 @@ public abstract class MultiLevelSkipListWriter
     /// </summary>
     /// <param name = "childPointer">block of higher level point to the lower level</param>
     /// <param name = "skipBuffer">the skip buffer to write to</param>
-    protected virtual void WriteChildPointer(long childPointer, Lucene.Store.DataOutput skipBuffer)
+    protected virtual void WriteChildPointer(long childPointer, DataOutput skipBuffer)
     {
         skipBuffer.WriteVLong(childPointer);
     }

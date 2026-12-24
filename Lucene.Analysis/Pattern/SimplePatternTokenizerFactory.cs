@@ -10,7 +10,7 @@ public class SimplePatternTokenizerFactory : TokenizerFactory
     /// </summary>
     public static readonly string NAME = "simplePattern";
     public static readonly string PATTERN = "pattern";
-    private readonly Lucene.Util.Automaton.Automaton automaton;
+    private readonly Automaton automaton;
     /// <summary>
     /// Creates a new SimplePatternTokenizerFactory
     /// </summary>

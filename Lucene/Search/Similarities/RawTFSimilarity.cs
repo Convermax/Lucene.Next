@@ -16,12 +16,12 @@ public class RawTFSimilarity : Similarity
     {
     }
 
-    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer(boost);
     }
 
-    private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Lucene.Search.Similarities.Similarity.SimScorer
+    private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Similarity.SimScorer
     {
         public override float Score(float freq, long norm)
         {

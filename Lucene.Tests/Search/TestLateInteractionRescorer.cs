@@ -15,7 +15,7 @@ public class TestLateInteractionRescorer : LuceneTestCase
         List<float[][]> corpus = new List<float[][]>();
         VectorSimilarityFunction vectorSimilarityFunction = Enum.GetValues<VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length)];
         ScoreFunction scoreFunction = ScoreFunction.SUM_MAX_SIM;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             IndexMultiVectors(dir, corpus);
             float[][] lateIQueryVector = CreateMultiVector(DIMENSION);
@@ -51,7 +51,7 @@ public class TestLateInteractionRescorer : LuceneTestCase
     {
         List<float[][]> corpus = new List<float[][]>();
         VectorSimilarityFunction vectorSimilarityFunction = Enum.GetValues<VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length)];
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             IndexMultiVectors(dir, corpus);
             float[][] lateIQueryVector = CreateMultiVector(DIMENSION);
@@ -86,18 +86,18 @@ public class TestLateInteractionRescorer : LuceneTestCase
         }
     }
 
-    private void IndexMultiVectors(Lucene.Store.Directory dir, List<float[][]> corpus)
+    private void IndexMultiVectors(Directory dir, List<float[][]> corpus)
     {
         int numDocs = AtLeast(100);
         int numSegments = Random().NextInt(2, 5);
         int id = 0;
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             for (int j = 0; j < numSegments; j++)
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (Random().NextInt(100) < 30)
                     {
                         // skip value for some docs to create sparse field
@@ -121,7 +121,7 @@ public class TestLateInteractionRescorer : LuceneTestCase
             // add a segment with no vectors
             for (int i = 0; i < 100; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new IntField("has_li_vector", 0, Field.Store.YES));
                 w.AddDocument(doc);
             }

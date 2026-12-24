@@ -1,12 +1,12 @@
 namespace Lucene.Store;
 
-public abstract class FilterDirectory : Lucene.Store.Directory
+public abstract class FilterDirectory : Directory
 {
     /// <summary>
     /// Get the wrapped instance by <code>dir</code> as long as this reader is an instance of {@link
     /// FilterDirectory}.
     /// </summary>
-    public static Lucene.Store.Directory Unwrap(Lucene.Store.Directory dir)
+    public static Directory Unwrap(Directory dir)
     {
         while (dir is FilterDirectory fd)
         {
@@ -16,11 +16,11 @@ public abstract class FilterDirectory : Lucene.Store.Directory
         return dir;
     }
 
-    protected readonly Lucene.Store.Directory @in;
+    protected readonly Directory @in;
     /// <summary>
     /// Sole constructor, typically called from sub-classes.
     /// </summary>
-    protected FilterDirectory(Lucene.Store.Directory @in)
+    protected FilterDirectory(Directory @in)
     {
         this.@in = @in;
     }
@@ -28,7 +28,7 @@ public abstract class FilterDirectory : Lucene.Store.Directory
     /// <summary>
     /// Return the wrapped {@link Directory}.
     /// </summary>
-    public Lucene.Store.Directory GetDelegate()
+    public Directory GetDelegate()
     {
         return @in;
     }
@@ -48,12 +48,12 @@ public abstract class FilterDirectory : Lucene.Store.Directory
         return @in.FileLength(name);
     }
 
-    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
+    public override IndexOutput CreateOutput(string name, IOContext context)
     {
         return @in.CreateOutput(name, context);
     }
 
-    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
+    public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
     {
         return @in.CreateTempOutput(prefix, suffix, context);
     }
@@ -73,12 +73,12 @@ public abstract class FilterDirectory : Lucene.Store.Directory
         @in.SyncMetaData();
     }
 
-    public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+    public override IndexInput OpenInput(string name, IOContext context)
     {
         return @in.OpenInput(name, context);
     }
 
-    public override Lucene.Store.Lock ObtainLock(string name)
+    public override Lock ObtainLock(string name)
     {
         return @in.ObtainLock(name);
     }
@@ -99,7 +99,7 @@ public abstract class FilterDirectory : Lucene.Store.Directory
     /// optimized copy (e.g. {@code HardlinkCopyDirectoryWrapper}) may override to delegate: {@code
     /// in.copyFrom(from, src, dest, context)}.
     /// </summary>
-    public override void CopyFrom(Lucene.Store.Directory from, string src, string dest, Lucene.Store.IOContext context)
+    public override void CopyFrom(Directory from, string src, string dest, IOContext context)
     {
         CopyThroughCreateOutput(from, src, dest, context);
     }

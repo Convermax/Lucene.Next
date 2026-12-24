@@ -34,7 +34,7 @@ public abstract class TermCollectingRewrite<B> : MultiTermQuery.RewriteMethod
                 continue;
             }
 
-            Lucene.Index.TermsEnum termsEnum = GetTermsEnum(query, terms, collector.attributes);
+            TermsEnum termsEnum = GetTermsEnum(query, terms, collector.attributes);
             if (Asserts.Enabled && !(termsEnum != null))
                 throw new InvalidOperationException("termsEnum!=null");
             if (termsEnum == TermsEnum.EMPTY)
@@ -72,6 +72,6 @@ public abstract class TermCollectingRewrite<B> : MultiTermQuery.RewriteMethod
         /// <summary>
         /// the next segment's {@link TermsEnum} that is used to collect terms
         /// </summary>
-        public abstract void SetNextEnum(Lucene.Index.TermsEnum termsEnum);
+        public abstract void SetNextEnum(TermsEnum termsEnum);
     }
 }

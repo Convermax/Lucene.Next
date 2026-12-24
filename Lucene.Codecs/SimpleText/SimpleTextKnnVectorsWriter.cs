@@ -1,3 +1,4 @@
+using Lucene.Store;
 using System.Globalization;
 using Lucene.Index;
 using Lucene.Util;
@@ -13,7 +14,7 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
     internal static readonly BytesRef VECTOR_DATA_LENGTH = new BytesRef("vector-data-length ");
     internal static readonly BytesRef VECTOR_DIMENSION = new BytesRef("vector-dimension ");
     internal static readonly BytesRef SIZE = new BytesRef("size ");
-    private readonly Lucene.Store.IndexOutput meta, vectorData;
+    private readonly IndexOutput meta, vectorData;
     private readonly BytesRefBuilder scratch = new BytesRefBuilder();
     internal SimpleTextKnnVectorsWriter(SegmentWriteState state)
     {
@@ -134,48 +135,48 @@ public class SimpleTextKnnVectorsWriter : BufferingKnnVectorsWriter
         IOUtils.Dispose(vectorData, meta);
     }
 
-    private void WriteField(Lucene.Store.IndexOutput @out, BytesRef fieldName, int value)
+    private void WriteField(IndexOutput @out, BytesRef fieldName, int value)
     {
         Write(@out, fieldName);
         WriteInt(@out, value);
         Newline(@out);
     }
 
-    private void WriteField(Lucene.Store.IndexOutput @out, BytesRef fieldName, long value)
+    private void WriteField(IndexOutput @out, BytesRef fieldName, long value)
     {
         Write(@out, fieldName);
         WriteLong(@out, value);
         Newline(@out);
     }
 
-    private void WriteField(Lucene.Store.IndexOutput @out, BytesRef fieldName, string value)
+    private void WriteField(IndexOutput @out, BytesRef fieldName, string value)
     {
         Write(@out, fieldName);
         Write(@out, value);
         Newline(@out);
     }
 
-    private void Write(Lucene.Store.IndexOutput @out, string s)
+    private void Write(IndexOutput @out, string s)
     {
         SimpleTextUtil.Write(@out, s, scratch);
     }
 
-    private void WriteInt(Lucene.Store.IndexOutput @out, int x)
+    private void WriteInt(IndexOutput @out, int x)
     {
         SimpleTextUtil.Write(@out, Convert.ToString(x, CultureInfo.InvariantCulture), scratch);
     }
 
-    private void WriteLong(Lucene.Store.IndexOutput @out, long x)
+    private void WriteLong(IndexOutput @out, long x)
     {
         SimpleTextUtil.Write(@out, Convert.ToString(x, CultureInfo.InvariantCulture), scratch);
     }
 
-    private void Write(Lucene.Store.IndexOutput @out, BytesRef b)
+    private void Write(IndexOutput @out, BytesRef b)
     {
         SimpleTextUtil.Write(@out, b);
     }
 
-    private void Newline(Lucene.Store.IndexOutput @out)
+    private void Newline(IndexOutput @out)
     {
         SimpleTextUtil.WriteNewline(@out);
     }

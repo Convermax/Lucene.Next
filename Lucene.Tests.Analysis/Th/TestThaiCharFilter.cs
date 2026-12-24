@@ -12,7 +12,7 @@ public class TestThaiCharFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestDoubleSaraE()
     {
-        CharFilter reader = new ThaiCharFilter(new System.IO.StringReader("เเมว"));
+        CharFilter reader = new ThaiCharFilter(new StringReader("เเมว"));
         TokenStream ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "แมว" }, new int[] { 0 }, new int[] { 4 }, 4);
     }
@@ -23,12 +23,12 @@ public class TestThaiCharFilter : BaseTokenStreamTestCase
     public virtual void TestSaraAmRecomposition()
     {
         // น + ํ + ้ + า (4 chars) -> น้ำ (3 chars)
-        CharFilter reader = new ThaiCharFilter(new System.IO.StringReader("น\u0E4D\u0E49\u0E32"));
+        CharFilter reader = new ThaiCharFilter(new StringReader("น\u0E4D\u0E49\u0E32"));
         TokenStream ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "น้ำ" }, new int[] { 0 }, new int[] { 4 }, 4);
 
         // ท + ํ + า (3 chars) -> ทำ (2 chars)
-        reader = new ThaiCharFilter(new System.IO.StringReader("ท\u0E4D\u0E32"));
+        reader = new ThaiCharFilter(new StringReader("ท\u0E4D\u0E32"));
         ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "ทำ" }, new int[] { 0 }, new int[] { 3 }, 3);
     }
@@ -39,12 +39,12 @@ public class TestThaiCharFilter : BaseTokenStreamTestCase
     public virtual void TestDuplicateDiacritics()
     {
         // ด + ี + ี (3 chars) -> ดี (2 chars)
-        CharFilter reader = new ThaiCharFilter(new System.IO.StringReader("ดีี"));
+        CharFilter reader = new ThaiCharFilter(new StringReader("ดีี"));
         TokenStream ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "ดี" }, new int[] { 0 }, new int[] { 3 }, 3);
 
         // ไ + ม + ้ + ้ (4 chars) -> ไม้ (3 chars)
-        reader = new ThaiCharFilter(new System.IO.StringReader("ไม้้"));
+        reader = new ThaiCharFilter(new StringReader("ไม้้"));
         ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "ไม้" }, new int[] { 0 }, new int[] { 4 }, 4);
     }
@@ -55,7 +55,7 @@ public class TestThaiCharFilter : BaseTokenStreamTestCase
     public virtual void TestZeroWidth()
     {
         // สวัส + \u200B + ดี (7 chars in input) -> สวัสดี (6 chars in output, endOffset 7)
-        CharFilter reader = new ThaiCharFilter(new System.IO.StringReader("สวัส\u200Bดี"));
+        CharFilter reader = new ThaiCharFilter(new StringReader("สวัส\u200Bดี"));
         TokenStream ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "สวัสดี" }, new int[] { 0 }, new int[] { 7 }, 7);
     }
@@ -66,7 +66,7 @@ public class TestThaiCharFilter : BaseTokenStreamTestCase
     public virtual void TestToneReordering()
     {
         // บ + ่ + ั + น -> บ + ั + ่ + น (บั่น)
-        CharFilter reader = new ThaiCharFilter(new System.IO.StringReader("บ\u0E48\u0E31น"));
+        CharFilter reader = new ThaiCharFilter(new StringReader("บ\u0E48\u0E31น"));
         TokenStream ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "บั่น" }, new int[] { 0 }, new int[] { 4 }, 4);
     }
@@ -76,7 +76,7 @@ public class TestThaiCharFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestLakkhangyao()
     {
-        CharFilter reader = new ThaiCharFilter(new System.IO.StringReader("ฤๅ ฦๅ กๅ"));
+        CharFilter reader = new ThaiCharFilter(new StringReader("ฤๅ ฦๅ กๅ"));
         TokenStream ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { "ฤๅ", "ฦๅ", "กา" }, new int[] { 0, 3, 6 }, new int[] { 2, 5, 8 }, 8);
     }
@@ -88,7 +88,7 @@ public class TestThaiCharFilter : BaseTokenStreamTestCase
     public virtual void TestBreakIteratorSegmentationWithCharFilter()
     {
         AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DBBI_AVAILABLE);
-        System.IO.TextReader reader = new ThaiCharFilter(new System.IO.StringReader("ฉันรักเเมวมาก"));
+        TextReader reader = new ThaiCharFilter(new StringReader("ฉันรักเเมวมาก"));
         Tokenizer tokenizer = new ThaiTokenizer();
         tokenizer.SetReader(reader);
         AssertTokenStreamContents(tokenizer, new string[] { "ฉัน", "รัก", "แมว", "มาก" }, new int[] { 0, 3, 6, 10 }, new int[] { 3, 6, 10, 13 }, 13);
@@ -96,7 +96,7 @@ public class TestThaiCharFilter : BaseTokenStreamTestCase
 
     public virtual void TestEmpty()
     {
-        CharFilter reader = new ThaiCharFilter(new System.IO.StringReader(""));
+        CharFilter reader = new ThaiCharFilter(new StringReader(""));
         TokenStream ts = WhitespaceMockTokenizer(reader);
         AssertTokenStreamContents(ts, new string[] { });
     }
@@ -116,7 +116,7 @@ public class TestThaiCharFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new ThaiCharFilter(reader);
         }

@@ -13,19 +13,19 @@ public sealed class NativeFSLockFactory : FSLockFactory
     {
     }
 
-    protected override Lucene.Store.Lock ObtainFSLock(FSDirectory dir, string lockName)
+    protected override Lock ObtainFSLock(FSDirectory dir, string lockName)
     {
-        System.IO.FileSystemInfo lockDir = dir.GetDirectory();
+        FileSystemInfo lockDir = dir.GetDirectory();
         // Ensure that lockDir exists and is a directory.
         // note: this will fail if lockDir is a symlink
         Files.CreateDirectories(lockDir);
-        System.IO.FileSystemInfo lockFile = lockDir.Resolve(lockName);
-        System.IO.IOException creationException = null;
+        FileSystemInfo lockFile = lockDir.Resolve(lockName);
+        IOException creationException = null;
         try
         {
             Files.CreateFile(lockFile);
         }
-        catch (System.IO.IOException ignore)
+        catch (IOException ignore)
         {
             // we must create the file to have a truly canonical path.
             // if it's already created, we don't care. if it cant be created, it will fail below.
@@ -33,12 +33,12 @@ public sealed class NativeFSLockFactory : FSLockFactory
         }
 
         // fails if the lock file does not exist
-        System.IO.FileSystemInfo realPath;
+        FileSystemInfo realPath;
         try
         {
             realPath = lockFile.ToRealPath();
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             // if we couldn't resolve the lock file, it might be because we couldn't create it.
             // so append any exception from createFile as a suppressed exception, in case its useful
@@ -79,7 +79,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
     /// </summary>
     /// <returns>a NativeFSLock if successful</returns>
     /// <exception cref = "IOException">if not successful</exception>
-    private static NativeFSLock TryLock(System.IO.FileSystemInfo path, FileTime creationTime)
+    private static NativeFSLock TryLock(FileSystemInfo path, FileTime creationTime)
     {
         FileChannel channel = null;
         FileLock @lock = null;
@@ -103,7 +103,7 @@ public sealed class NativeFSLockFactory : FSLockFactory
         }
     }
 
-    private static void ClearLockHeld(System.IO.FileSystemInfo path)
+    private static void ClearLockHeld(FileSystemInfo path)
     {
         bool remove = LOCK_HELD.Remove(path.ToString());
         if (remove == false)
@@ -112,14 +112,14 @@ public sealed class NativeFSLockFactory : FSLockFactory
         }
     }
 
-    internal sealed class NativeFSLock : Lucene.Store.Lock
+    internal sealed class NativeFSLock : Lock
     {
         internal readonly FileLock @lock;
         internal readonly FileChannel channel;
-        internal readonly System.IO.FileSystemInfo path;
+        internal readonly FileSystemInfo path;
         internal readonly FileTime creationTime;
         internal volatile bool closed;
-        internal NativeFSLock(FileLock @lock, FileChannel channel, System.IO.FileSystemInfo path, FileTime creationTime)
+        internal NativeFSLock(FileLock @lock, FileChannel channel, FileSystemInfo path, FileTime creationTime)
         {
             this.@lock = @lock;
             this.channel = channel;

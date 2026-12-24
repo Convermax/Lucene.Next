@@ -9,7 +9,7 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
     private readonly string field;
     private byte[] queryPackedValue;
     private readonly int numBytesPerDimension;
-    private readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
+    private readonly ArrayUtil.ByteArrayComparator comparator;
     private readonly int numDims;
     private readonly RangeFieldQuery.QueryType queryType;
     internal BinaryRangeFieldRangeQuery(string field, byte[] queryPackedValue, int numBytesPerDimension, int numDims, RangeFieldQuery.QueryType queryType)
@@ -118,11 +118,11 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
             return DocValues.IsCacheable(ctx, this.pclass.field);
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly float boost;
         private readonly BinaryRangeFieldRangeQuery pclass;
         private readonly ScoreMode scoreMode;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, BinaryRangeFieldRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Query query, float boost, BinaryRangeFieldRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

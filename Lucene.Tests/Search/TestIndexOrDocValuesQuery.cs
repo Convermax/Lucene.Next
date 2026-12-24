@@ -10,11 +10,11 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
 {
     public virtual void TestUseIndexForSelectiveQueries()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
         for (int i = 0; i < 2000; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             if (i == 42)
             {
                 doc.Add(new StringField("f1", "bar", Field.Store.NO));
@@ -64,12 +64,12 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
     [Nightly]
     public virtual void TestUseIndexForSelectiveMultiValueQueries()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             if (i < numDocs / 2)
             {
                 doc.Add(new StringField("f1", "bar", Field.Store.NO));
@@ -128,12 +128,12 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
     // Weight#count is delegated to the inner weight
     public virtual void TestQueryMatchesCount()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
         int numDocs = Random().NextInt(5000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new LongPoint("f2", 42L));
             doc.Add(new SortedNumericDocValuesField("f2", 42L));
             w.AddDocument(doc);
@@ -161,13 +161,13 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
     public virtual void TestQueryMatchesAllOrNone()
     {
         var config = NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, config))
         {
             int numDocs = TestUtil.NextInt(Random(), 1, 100);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new LongPoint("f2", i));
                 doc.Add(new SortedNumericDocValuesField("f2", i));
                 w.AddDocument(doc);
@@ -192,12 +192,12 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
     public virtual void TestRewriteToFieldExistsWhenBothSidesCoverAllValues()
     {
         var config = NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, config))
         {
             for (int i = 0; i < 10; ++i)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 // sparse field: a value on every doc but one, so it can't rewrite to MatchAllDocsQuery
                 if (i != 5)
                 {

@@ -145,7 +145,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
 
     private static IndexSearcher searcher;
     private static IndexReader reader;
-    private static Lucene.Store.Directory directory;
+    private static Directory directory;
     private static readonly JustScorePayloadSimilarity similarity = new JustScorePayloadSimilarity();
     private static readonly byte[] payload2 = new byte[]
     {
@@ -208,7 +208,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
         // writer.infoStream = System.out;
         for (int i = 0; i < 300; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
             string txt = English.IntToEnglish(i) + ' ' + English.IntToEnglish(i + 1);
             doc.Add(NewTextField("field2", txt, Field.Store.YES));

@@ -88,7 +88,7 @@ public abstract class PointValues
             {
                 int numDimensions = values.GetNumIndexDimensions();
                 int numBytesPerDimension = values.GetBytesPerDimension();
-                Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
+                ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
                 for (int i = 0; i < numDimensions; ++i)
                 {
                     int offset = i * numBytesPerDimension;
@@ -133,7 +133,7 @@ public abstract class PointValues
             {
                 int numDimensions = values.GetNumIndexDimensions();
                 int numBytesPerDimension = values.GetBytesPerDimension();
-                Lucene.Util.ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
+                ArrayUtil.ByteArrayComparator comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
                 for (int i = 0; i < numDimensions; ++i)
                 {
                     int offset = i * numBytesPerDimension;
@@ -177,7 +177,7 @@ public abstract class PointValues
     /// <summary>
     /// Create a new {@link PointTree} to navigate the index
     /// </summary>
-    public abstract Lucene.Index.PointValues.PointTree GetPointTree();
+    public abstract PointValues.PointTree GetPointTree();
     /// <summary>
     /// Basic operations to read the KD-tree.
     /// </summary>
@@ -187,7 +187,7 @@ public abstract class PointValues
         /// <summary>
         /// Clone, the current node becomes the root of the new tree.
         /// </summary>
-        Lucene.Index.PointValues.PointTree Clone();
+        PointValues.PointTree Clone();
         /// <summary>
         /// Move to the first child node and return {@code true} upon success. Returns {@code false} for
         /// leaf nodes and {@code true} otherwise.
@@ -218,11 +218,11 @@ public abstract class PointValues
         /// <summary>
         /// Visit all the docs below the current node.
         /// </summary>
-        void VisitDocIDs(Lucene.Index.PointValues.IntersectVisitor visitor);
+        void VisitDocIDs(PointValues.IntersectVisitor visitor);
         /// <summary>
         /// Visit all the docs and values below the current node.
         /// </summary>
-        void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor visitor);
+        void VisitDocValues(PointValues.IntersectVisitor visitor);
     }
 
     /// <summary>
@@ -296,7 +296,7 @@ public abstract class PointValues
         /// Called for non-leaf cells to test how the cell relates to the query, to determine how to
         /// further recurse down the tree.
         /// </summary>
-        public abstract Lucene.Index.PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue);
+        public abstract PointValues.Relation Compare(byte[] minPackedValue, byte[] maxPackedValue);
         /// <summary>
         /// Notifies the caller that this many documents are about to be visited
         /// </summary>
@@ -309,19 +309,19 @@ public abstract class PointValues
     /// Finds all documents and points matching the provided visitor. This method does not enforce live
     /// documents, so it's up to the caller to test whether each document is deleted, if necessary.
     /// </summary>
-    public void Intersect(Lucene.Index.PointValues.IntersectVisitor visitor)
+    public void Intersect(PointValues.IntersectVisitor visitor)
     {
-        Lucene.Index.PointValues.PointTree pointTree = GetPointTree();
+        PointValues.PointTree pointTree = GetPointTree();
         Intersect(visitor, pointTree);
         if (Asserts.Enabled && !(pointTree.MoveToParent() == false))
             throw new InvalidOperationException("pointTree.MoveToParent()==false");
     }
 
-    private static void Intersect(Lucene.Index.PointValues.IntersectVisitor visitor, Lucene.Index.PointValues.PointTree pointTree)
+    private static void Intersect(PointValues.IntersectVisitor visitor, PointValues.PointTree pointTree)
     {
         while (true)
         {
-            Lucene.Index.PointValues.Relation compare = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
+            PointValues.Relation compare = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
             if (compare == Relation.CELL_INSIDE_QUERY)
             {
                 // This cell is fully inside the query shape: recursively add all points in this cell
@@ -357,19 +357,19 @@ public abstract class PointValues
     /// Estimate the number of points that would be visited by {@link #intersect} with the given {@link
     /// IntersectVisitor}. This should run many times faster than {@link #intersect(IntersectVisitor)}.
     /// </summary>
-    public long EstimatePointCount(Lucene.Index.PointValues.IntersectVisitor visitor)
+    public long EstimatePointCount(PointValues.IntersectVisitor visitor)
     {
         try
         {
-            Lucene.Index.PointValues.PointTree pointTree = GetPointTree();
+            PointValues.PointTree pointTree = GetPointTree();
             long count = EstimatePointCount(visitor, pointTree, long.MaxValue);
             if (Asserts.Enabled && !(pointTree.MoveToParent() == false))
                 throw new InvalidOperationException("pointTree.MoveToParent()==false");
             return count;
         }
-        catch (System.IO.IOException ioe)
+        catch (IOException ioe)
         {
-            throw new System.IO.IOException(nameof(IOException), ioe);
+            throw new IOException(nameof(IOException), ioe);
         }
     }
 
@@ -378,7 +378,7 @@ public abstract class PointValues
     /// IntersectVisitor} is greater than or equal to the upperBound.
     /// </summary>
     /// <remarks>@lucene.internal</remarks>
-    public static bool IsEstimatedPointCountGreaterThanOrEqualTo(Lucene.Index.PointValues.IntersectVisitor visitor, Lucene.Index.PointValues.PointTree pointTree, long upperBound)
+    public static bool IsEstimatedPointCountGreaterThanOrEqualTo(PointValues.IntersectVisitor visitor, PointValues.PointTree pointTree, long upperBound)
     {
         return EstimatePointCount(visitor, pointTree, upperBound) >= upperBound;
     }
@@ -390,9 +390,9 @@ public abstract class PointValues
     ///
     /// <p>TODO: will broad-first help estimation terminate earlier?
     /// </summary>
-    private static long EstimatePointCount(Lucene.Index.PointValues.IntersectVisitor visitor, Lucene.Index.PointValues.PointTree pointTree, long upperBound)
+    private static long EstimatePointCount(PointValues.IntersectVisitor visitor, PointValues.PointTree pointTree, long upperBound)
     {
-        Lucene.Index.PointValues.Relation r = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
+        PointValues.Relation r = visitor.Compare(pointTree.GetMinPackedValue(), pointTree.GetMaxPackedValue());
         switch (r)
         {
             case Relation.CELL_OUTSIDE_QUERY:
@@ -432,7 +432,7 @@ public abstract class PointValues
     /// #intersect(IntersectVisitor)}.
     /// </summary>
     /// <remarks>@seeDocIdSetIterator#cost</remarks>
-    public long EstimateDocCount(Lucene.Index.PointValues.IntersectVisitor visitor)
+    public long EstimateDocCount(PointValues.IntersectVisitor visitor)
     {
         long estimatedPointCount = EstimatePointCount(visitor);
         int docCount = GetDocCount();

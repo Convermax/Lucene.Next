@@ -459,7 +459,7 @@ public class TestHnswUtil : LuceneTestCase
             return UNKNOWN_MAX_CONN;
         }
 
-        public override Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
+        public override HnswGraph.NodesIterator GetNodesOnLevel(int level)
         {
             int count = 0;
             for (int i = 0; i < nodes[level].Length; i++)
@@ -474,7 +474,7 @@ public class TestHnswUtil : LuceneTestCase
             return new AnonymousLuceneUtilHnswHnswGraphNodesIterator(finalCount, this, level);
         }
 
-        private sealed class AnonymousLuceneUtilHnswHnswGraphNodesIterator : Lucene.Util.Hnsw.HnswGraph.NodesIterator
+        private sealed class AnonymousLuceneUtilHnswHnswGraphNodesIterator : HnswGraph.NodesIterator
         {
             internal int cur = -1;
             internal int curCount = 0;

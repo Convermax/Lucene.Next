@@ -31,13 +31,13 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
     /// </summary>
     public virtual void TestFiles()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-        Lucene.Index.SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
         AssertEquals(info.Files(), info2.Files());
         dir.Dispose();
     }
@@ -45,13 +45,13 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
     public virtual void TestHasBlocks()
     {
         AssumeTrue("test requires a codec that can read/write hasBlocks", SupportsHasBlocks());
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, Random().NextBoolean(), codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, Random().NextBoolean(), codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-        Lucene.Index.SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
         AssertEquals(info.GetHasBlocks(), info2.GetHasBlocks());
         dir.Dispose();
     }
@@ -61,17 +61,17 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
     /// </summary>
     public virtual void TestAddsSelfToFiles()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         ISet<string> originalFiles = Collections.Singleton("_123.a");
         info.SetFiles(originalFiles);
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         ISet<string> modifiedFiles = info.Files();
         AssertTrue(modifiedFiles.ContainsAll(originalFiles));
         AssertTrue("did you forget to add yourself to files()", modifiedFiles.Count > originalFiles.Count);
-        Lucene.Index.SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
         AssertEquals(info.Files(), info2.Files());
         // files set should be immutable
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
@@ -86,16 +86,16 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
     /// </summary>
     public virtual void TestDiagnostics()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
         Dictionary<string, string> diagnostics = new Dictionary<string, string>();
         diagnostics.Put("key1", "value1");
         diagnostics.Put("key2", "value2");
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, diagnostics, id, Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, diagnostics, id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-        Lucene.Index.SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
         AssertEquals(diagnostics, info2.GetDiagnostics());
         // diagnostics map should be immutable
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
@@ -110,16 +110,16 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
     /// </summary>
     public virtual void TestAttributes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
         Dictionary<string, string> attributes = new Dictionary<string, string>();
         attributes.Put("key1", "value1");
         attributes.Put("key2", "value2");
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, attributes, null);
+        SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, attributes, null);
         info.SetFiles(Collections.EmptySet<string>());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-        Lucene.Index.SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
         AssertEquals(attributes, info2.GetAttributes());
         // attributes map should be immutable
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
@@ -135,12 +135,12 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
     public virtual void TestUniqueID()
     {
         Codec codec = GetCodec();
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         byte[] id = StringHelper.RandomId();
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-        Lucene.Index.SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+        SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
         AssertArrayEquals(id, info2.GetId());
         dir.Dispose();
     }
@@ -151,9 +151,9 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
     public virtual void TestVersions()
     {
         Codec codec = GetCodec();
-        foreach (Lucene.Util.Version v in GetVersions())
+        foreach (Version v in GetVersions())
         {
-            foreach (Lucene.Util.Version minV in new Lucene.Util.Version[]
+            foreach (Version minV in new Version[]
             {
                 v,
                 null
@@ -161,12 +161,12 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
 
             )
             {
-                Lucene.Store.Directory dir = NewDirectory();
+                Directory dir = NewDirectory();
                 byte[] id = StringHelper.RandomId();
-                Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, v, minV, "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+                SegmentInfo info = new SegmentInfo(dir, v, minV, "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
                 info.SetFiles(Collections.EmptySet<string>());
                 codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-                Lucene.Index.SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+                SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
                 AssertEquals(info2.GetVersion(), v);
                 if (SupportsMinVersion())
                 {
@@ -241,13 +241,13 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
                 sort = new Sort(sortFields);
             }
 
-            Lucene.Store.Directory dir = NewDirectory();
+            Directory dir = NewDirectory();
             Codec codec = GetCodec();
             byte[] id = StringHelper.RandomId();
-            Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), sort);
+            SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), sort);
             info.SetFiles(Collections.EmptySet<string>());
             codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-            Lucene.Index.SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
+            SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
             AssertEquals(sort, info2.GetIndexSort());
             dir.Dispose();
         }
@@ -264,7 +264,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         dir.FailOn(fail);
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
         fail.SetDoFail();
         ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
@@ -297,7 +297,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         dir.FailOn(fail);
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
         fail.SetDoFail();
         ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
@@ -330,7 +330,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         dir.FailOn(fail);
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         fail.SetDoFail();
@@ -364,7 +364,7 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         dir.FailOn(fail);
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         fail.SetDoFail();
@@ -394,11 +394,11 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
     public virtual void TestRandom()
     {
         Codec codec = GetCodec();
-        Lucene.Util.Version[] versions = GetVersions();
+        Version[] versions = GetVersions();
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Store.Directory dir = NewDirectory();
-            Lucene.Util.Version version = versions[Random().NextInt(versions.Length)];
+            Directory dir = NewDirectory();
+            Version version = versions[Random().NextInt(versions.Length)];
             long randomSegmentIndex = Math.Abs(Random().NextLong());
             string name = "_" + LongUtils.ToString(randomSegmentIndex != long.MinValue ? randomSegmentIndex : Random().NextInt(int.MaxValue), Character.MaxRadix);
             int docCount = TestUtil.NextInt(Random(), 1, IndexWriter.MAX_DOCS);
@@ -428,16 +428,16 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
                 attributes.Put(TestUtil.RandomUnicodeString(Random()), TestUtil.RandomUnicodeString(Random()));
             }
 
-            Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, version, null, name, docCount, isCompoundFile, false, codec, diagnostics, id, attributes, null);
+            SegmentInfo info = new SegmentInfo(dir, version, null, name, docCount, isCompoundFile, false, codec, diagnostics, id, attributes, null);
             info.SetFiles(files);
             codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-            Lucene.Index.SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, name, id, IOContext.DEFAULT);
+            SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, name, id, IOContext.DEFAULT);
             AssertEquals(info, info2);
             dir.Dispose();
         }
     }
 
-    protected void AssertEquals(Lucene.Index.SegmentInfo expected, Lucene.Index.SegmentInfo actual)
+    protected void AssertEquals(SegmentInfo expected, SegmentInfo actual)
     {
         AssertSame(expected.dir, actual.dir);
         AssertEquals(expected.name, actual.name);
@@ -455,8 +455,8 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
     /// <summary>
     /// Returns the versions this SI should test
     /// </summary>
-    protected abstract Lucene.Util.Version[] GetVersions();
-    protected override void AddRandomFields(Lucene.Documents.Document doc)
+    protected abstract Version[] GetVersions();
+    protected override void AddRandomFields(Document doc)
     {
         doc.Add(new StoredField("foobar", TestUtil.RandomSimpleString(Random())));
     }

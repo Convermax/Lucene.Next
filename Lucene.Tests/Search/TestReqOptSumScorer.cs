@@ -21,25 +21,25 @@ public class TestReqOptSumScorer : LuceneTestCase
         DoTestBasics(Occur.FILTER);
     }
 
-    private void DoTestBasics(Lucene.Search.BooleanClause.Occur reqOccur)
+    private void DoTestBasics(BooleanClause.Occur reqOccur)
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("f", "foo", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("f", "foo", Field.Store.NO));
         doc.Add(new StringField("f", "bar", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("f", "foo", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("f", "bar", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("f", "foo", Field.Store.NO));
         doc.Add(new StringField("f", "bar", Field.Store.NO));
         w.AddDocument(doc);
@@ -102,8 +102,8 @@ public class TestReqOptSumScorer : LuceneTestCase
 
     public virtual void TestMaxBlock()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         FieldType ft = new FieldType();
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
         ft.SetTokenized(true);
@@ -111,11 +111,11 @@ public class TestReqOptSumScorer : LuceneTestCase
         for (int i = 0; i < 1024; i++)
         {
             // create documents with an increasing number of As and one B
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            doc.Add(new Lucene.Documents.Field("foo", new TermFreqTokenStream("a", i + 1), ft));
+            Document doc = new Document();
+            doc.Add(new Field("foo", new TermFreqTokenStream("a", i + 1), ft));
             if (Random().NextFloat() < 0.5F)
             {
-                doc.Add(new Lucene.Documents.Field("foo", new TermFreqTokenStream("b", 1), ft));
+                doc.Add(new Field("foo", new TermFreqTokenStream("b", 1), ft));
             }
 
             w.AddDocument(doc);
@@ -148,11 +148,11 @@ public class TestReqOptSumScorer : LuceneTestCase
 
     public virtual void TestMaxScoreSegment()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         foreach (string[] values in Arrays.AsList(new string[] { "A" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B" }, new string[] { "A" }, new string[] { "B" }, new string[] { "A", "B" }, new string[] { "B" }))
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             foreach (string value in values)
             {
                 doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -226,16 +226,16 @@ public class TestReqOptSumScorer : LuceneTestCase
         DoTestRandom(Occur.FILTER, 0.05);
     }
 
-    private void DoTestRandom(Lucene.Search.BooleanClause.Occur reqOccur, double optFreq)
+    private void DoTestRandom(BooleanClause.Occur reqOccur, double optFreq)
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
             int numAs = Random().NextBoolean() ? 0 : 1 + Random().NextInt(5);
             int numBs = Random().NextDouble() < optFreq ? 0 : 1 + Random().NextInt(5);
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             for (int j = 0; j < numAs; ++j)
             {
                 doc.Add(new StringField("f", "A", Field.Store.NO));

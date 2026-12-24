@@ -9,11 +9,11 @@ namespace Lucene.Documents;
 
 internal abstract class BaseShapeDocValuesQuery : SpatialQuery
 {
-    internal BaseShapeDocValuesQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params Geometry[] geometries) : base(field, ValidateRelation(queryRelation), geometries)
+    internal BaseShapeDocValuesQuery(string field, ShapeField.QueryRelation queryRelation, params Geometry[] geometries) : base(field, ValidateRelation(queryRelation), geometries)
     {
     }
 
-    private static Lucene.Documents.ShapeField.QueryRelation ValidateRelation(Lucene.Documents.ShapeField.QueryRelation queryRelation)
+    private static ShapeField.QueryRelation ValidateRelation(ShapeField.QueryRelation queryRelation)
     {
         if (queryRelation == QueryRelation.CONTAINS)
         {
@@ -115,7 +115,7 @@ internal abstract class BaseShapeDocValuesQuery : SpatialQuery
 
     protected virtual bool MatchesComponent(ShapeDocValues dv, ShapeField.QueryRelation queryRelation, Component2D component)
     {
-        Lucene.Index.PointValues.Relation r = dv.Relate(component);
+        PointValues.Relation r = dv.Relate(component);
         if (r != Relation.CELL_OUTSIDE_QUERY)
         {
             if (queryRelation == ShapeField.QueryRelation.WITHIN)

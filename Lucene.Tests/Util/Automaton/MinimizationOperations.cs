@@ -16,12 +16,12 @@ public sealed class MinimizationOperations
     ///     allow more complex queries and lower to prevent memory exhaustion. Use {@link
     ///     Operations#DEFAULT_DETERMINIZE_WORK_LIMIT} as a decent default if you don't otherwise know
     ///     what to specify.</param>
-    public static Lucene.Util.Automaton.Automaton Minimize(Lucene.Util.Automaton.Automaton a, int determinizeWorkLimit)
+    public static Automaton Minimize(Automaton a, int determinizeWorkLimit)
     {
         if (a.GetNumStates() == 0 || (a.IsAccept(0) == false && a.GetNumTransitions(0) == 0))
         {
             // Fastmatch for common case
-            return new Lucene.Util.Automaton.Automaton();
+            return new Automaton();
         }
 
         a = Operations.Determinize(a, determinizeWorkLimit);
@@ -212,7 +212,7 @@ public sealed class MinimizationOperations
             refine.Clear();
         }
 
-        Lucene.Util.Automaton.Automaton result = new Lucene.Util.Automaton.Automaton();
+        Automaton result = new Automaton();
         Transition t = new Transition();
         // System.out.println("  k=" + k);
         // make a new state for each equivalence class, set initial state

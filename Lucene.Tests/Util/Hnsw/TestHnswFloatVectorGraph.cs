@@ -345,27 +345,27 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         ExecutorService mergeExec = Executors.NewFixedThreadPool(2, new NamedThreadFactory("hnsw-merge-worker"));
         try
         {
-            using (Lucene.Store.Directory dir = NewDirectory())
+            using (Directory dir = NewDirectory())
             {
                 MemoryStream infoBytes = new MemoryStream();
                 Codec codec = TestUtil.AlwaysKnnVectorsFormat( /* 2 merge workers + always build a graph (tinySegmentsThreshold = 0) */ new Lucene99HnswVectorsFormat(M, beamWidth, 2, mergeExec, 0));
                 // ingest with merging off, so the force-merge below sees exactly these two segments
-                using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetCodec(codec).SetMergePolicy(NoMergePolicy.INSTANCE)))
+                using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(codec).SetMergePolicy(NoMergePolicy.INSTANCE)))
                 {
                     for (int i = 0; i < baseSize; i++)
                     {
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         doc.Add(KnnVectorField(field, vectors.VectorValue(i), similarityFunction));
-                        doc.Add(new StringField(ID_FIELD, Convert.ToString(i), Lucene.Documents.Field.Store.NO));
+                        doc.Add(new StringField(ID_FIELD, Convert.ToString(i), Field.Store.NO));
                         w.AddDocument(doc);
                     }
 
                     w.Flush(); // segment 1 = the base graph
                     for (int i = baseSize; i < total; i++)
                     {
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         doc.Add(KnnVectorField(field, vectors.VectorValue(i), similarityFunction));
-                        doc.Add(new StringField(ID_FIELD, Convert.ToString(i), Lucene.Documents.Field.Store.NO));
+                        doc.Add(new StringField(ID_FIELD, Convert.ToString(i), Field.Store.NO));
                         w.AddDocument(doc);
                     }
 
@@ -382,7 +382,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
                     w.Commit();
                 }
 
-                using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetCodec(codec).SetInfoStream(new PrintStreamInfoStream(new System.IO.StreamWriter(infoBytes, Encoding.UTF8).WithFlush()))))
+                using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(codec).SetInfoStream(new PrintStreamInfoStream(new StreamWriter(infoBytes, Encoding.UTF8).WithFlush()))))
                 {
                     w.ForceMerge(1);
                 }
@@ -464,7 +464,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         return MockVectorValues.FromValues(vectors);
     }
 
-    internal override Lucene.Documents.Field KnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
+    internal override Field KnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
     {
         return new KnnFloatVectorField(name, vector, similarityFunction);
     }

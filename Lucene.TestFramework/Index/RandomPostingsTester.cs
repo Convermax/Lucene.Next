@@ -8,7 +8,6 @@ using Lucene.Tests.Util.Automaton;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 using static Lucene.Tests.Util.Automaton.AutomatonTestUtil;
-using Version = Lucene.Util.Version;
 
 namespace Lucene.Tests.Index;
 
@@ -476,7 +475,7 @@ public class RandomPostingsTester : JUnitAssert
             this.allowPayloads = allowPayloads;
         }
 
-        public override Lucene.Index.TermsEnum GetEnumerator()
+        public override TermsEnum GetEnumerator()
         {
             SeedTermsEnum termsEnum = new SeedTermsEnum(terms, maxAllowed, allowPayloads);
             termsEnum.Reset();
@@ -543,7 +542,7 @@ public class RandomPostingsTester : JUnitAssert
             iterator = terms.EntrySet().GetEnumerator();
         }
 
-        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             SortedDictionary<BytesRef, SeedAndOrd> tailMap = terms.TailMap(text);
             if (tailMap.IsEmpty())
@@ -646,9 +645,9 @@ public class RandomPostingsTester : JUnitAssert
     private FieldInfos currentFieldInfos;
     // maxAllowed = the "highest" we can index, but we will still
     // randomly index at lower IndexOption
-    public virtual FieldsProducer BuildIndex(Codec codec, Lucene.Store.Directory dir, IndexOptions maxAllowed, bool allowPayloads, bool alwaysTestMax)
+    public virtual FieldsProducer BuildIndex(Codec codec, Directory dir, IndexOptions maxAllowed, bool allowPayloads, bool alwaysTestMax)
     {
-        Lucene.Index.SegmentInfo segmentInfo = new Lucene.Index.SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", maxDoc, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
+        SegmentInfo segmentInfo = new SegmentInfo(dir, Version.LATEST, Version.LATEST, "_0", maxDoc, false, false, codec, Collections.EmptyMap<string, string>(), StringHelper.RandomId(), new Dictionary<string, string>(), null);
         int maxIndexOption = Arrays.AsList(Enum.GetValues<IndexOptions>()).IndexOf(maxAllowed);
         if (LuceneTestCase.VERBOSE)
         {
@@ -785,7 +784,7 @@ public class RandomPostingsTester : JUnitAssert
         }
     }
 
-    private void VerifyEnum(Random random, ThreadState threadState, string field, BytesRef term, Lucene.Index.TermsEnum termsEnum, IndexOptions maxTestOptions, IndexOptions maxIndexOptions, EnumSet<Option> options, bool alwaysTestMax)
+    private void VerifyEnum(Random random, ThreadState threadState, string field, BytesRef term, TermsEnum termsEnum, IndexOptions maxTestOptions, IndexOptions maxIndexOptions, EnumSet<Option> options, bool alwaysTestMax)
     {
         if (LuceneTestCase.VERBOSE)
         {
@@ -1157,7 +1156,7 @@ public class RandomPostingsTester : JUnitAssert
 
             // First check impacts and block uptos
             int max = -1;
-            IList<Lucene.Codecs.Impact> impactsCopy = null;
+            IList<Impact> impactsCopy = null;
             int flags = PostingsEnum.FREQS;
             if (doCheckPositions)
             {
@@ -1211,13 +1210,13 @@ public class RandomPostingsTester : JUnitAssert
 
                 freq = impactsEnum.Freq();
                 long norm = docToNorm(doc);
-                int idx = impactsCopy.BinarySearch(new Lucene.Codecs.Impact(freq, norm), Comparator.Comparing<Lucene.Codecs.Impact, int>(((i) => i.freq)));
+                int idx = impactsCopy.BinarySearch(new Impact(freq, norm), Comparator.Comparing<Impact, int>(((i) => i.freq)));
                 if (idx < 0)
                 {
                     idx = -1 - idx;
                 }
 
-                AssertTrue("Got " + new Lucene.Codecs.Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
+                AssertTrue("Got " + new Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
             }
 
             // Now check advancing
@@ -1248,7 +1247,7 @@ public class RandomPostingsTester : JUnitAssert
                     impactsEnum.AdvanceShallow(target);
                     Impacts impacts = impactsEnum.GetImpacts();
                     INDEX_PACKAGE_ACCESS.CheckImpacts(impacts, target);
-                    impactsCopy = Collections.SingletonList(new Lucene.Codecs.Impact(int.MaxValue, 1L));
+                    impactsCopy = Collections.SingletonList(new Impact(int.MaxValue, 1L));
                     for (int level = 0; level < impacts.NumLevels(); ++level)
                     {
                         if (impacts.GetDocIdUpTo(level) >= max)
@@ -1298,7 +1297,7 @@ public class RandomPostingsTester : JUnitAssert
                     max = doc + delta;
                     Impacts impacts = impactsEnum.GetImpacts();
                     INDEX_PACKAGE_ACCESS.CheckImpacts(impacts, doc);
-                    impactsCopy = Collections.SingletonList(new Lucene.Codecs.Impact(int.MaxValue, 1L));
+                    impactsCopy = Collections.SingletonList(new Impact(int.MaxValue, 1L));
                     for (int level = 0; level < impacts.NumLevels(); ++level)
                     {
                         if (impacts.GetDocIdUpTo(level) >= max)
@@ -1311,13 +1310,13 @@ public class RandomPostingsTester : JUnitAssert
 
                 freq = impactsEnum.Freq();
                 long norm = docToNorm(doc);
-                int idx = impactsCopy.BinarySearch(new Lucene.Codecs.Impact(freq, norm), Comparator.Comparing<Lucene.Codecs.Impact, int>(((i) => i.freq)));
+                int idx = impactsCopy.BinarySearch(new Impact(freq, norm), Comparator.Comparing<Impact, int>(((i) => i.freq)));
                 if (idx < 0)
                 {
                     idx = -1 - idx;
                 }
 
-                AssertTrue("Got " + new Lucene.Codecs.Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
+                AssertTrue("Got " + new Impact(freq, norm) + " in postings, but no impact triggers equal or better scores in " + impactsCopy, idx <= impactsCopy.Count && impactsCopy[idx].norm <= norm);
             }
         }
 
@@ -1441,12 +1440,12 @@ public class RandomPostingsTester : JUnitAssert
         }
     }
 
-    private static IList<Lucene.Codecs.Impact> CopyOf(FreqAndNormBuffer buffer)
+    private static IList<Impact> CopyOf(FreqAndNormBuffer buffer)
     {
-        IList<Lucene.Codecs.Impact> impacts = new List<Lucene.Codecs.Impact>();
+        IList<Impact> impacts = new List<Impact>();
         for (int i = 0; i < buffer.size; ++i)
         {
-            impacts.Add(new Lucene.Codecs.Impact(buffer.freqs[i], buffer.norms[i]));
+            impacts.Add(new Impact(buffer.freqs[i], buffer.norms[i]));
         }
 
         return impacts;
@@ -1530,7 +1529,7 @@ public class RandomPostingsTester : JUnitAssert
             bool useTermState = termStates.Count != 0 && random.NextInt(5) == 1;
             bool useTermOrd = supportsOrds && useTermState == false && random.NextInt(5) == 1;
             FieldAndTerm fieldAndTerm;
-            Lucene.Index.TermsEnum termsEnum;
+            TermsEnum termsEnum;
             TermState termState = null;
             if (!useTermState)
             {
@@ -1653,7 +1652,7 @@ public class RandomPostingsTester : JUnitAssert
         {
             while (true)
             {
-                Lucene.Util.Automaton.Automaton a = AutomatonTestUtil.RandomAutomaton(random);
+                Automaton a = AutomatonTestUtil.RandomAutomaton(random);
                 a = Operations.Determinize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
                 CompiledAutomaton ca = new CompiledAutomaton(a, false, true, false);
                 if (ca.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
@@ -1685,7 +1684,7 @@ public class RandomPostingsTester : JUnitAssert
                     }
                 }
 
-                Lucene.Index.TermsEnum intersected = fieldsSource.Terms(field).Intersect(ca, startTerm);
+                TermsEnum intersected = fieldsSource.Terms(field).Intersect(ca, startTerm);
                 HashSet<BytesRef> intersectedTerms = new HashSet<BytesRef>();
                 BytesRef term;
                 while ((term = intersected.Next()) != null)
@@ -1741,9 +1740,9 @@ public class RandomPostingsTester : JUnitAssert
     /// <summary>
     /// Indexes all fields/terms at the specified IndexOptions, and fully tests at that IndexOptions.
     /// </summary>
-    public virtual void TestFull(Codec codec, System.IO.FileSystemInfo path, IndexOptions options, bool withPayloads)
+    public virtual void TestFull(Codec codec, FileSystemInfo path, IndexOptions options, bool withPayloads)
     {
-        Lucene.Store.Directory dir = LuceneTestCase.NewFSDirectory(path);
+        Directory dir = LuceneTestCase.NewFSDirectory(path);
         // TODO test thread safety of buildIndex too
         FieldsProducer fieldsProducer = BuildIndex(codec, dir, options, withPayloads, true);
         TestFields(fieldsProducer);

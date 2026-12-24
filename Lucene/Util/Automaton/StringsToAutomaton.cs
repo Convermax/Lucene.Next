@@ -218,7 +218,7 @@ internal sealed class StringsToAutomaton
     /// Called after adding all terms. Performs final minimization and converts to a standard {@link
     /// Automaton} instance.
     /// </summary>
-    private Lucene.Util.Automaton.Automaton CompleteAndConvert()
+    private Automaton CompleteAndConvert()
     {
         // Final minimization:
         if (this.stateRegistry == null)
@@ -238,7 +238,7 @@ internal sealed class StringsToAutomaton
     /// UTF-8 codepoints as transition labels or binary (compiled) transition labels based on {@code
     /// asBinary}.
     /// </summary>
-    internal static Lucene.Util.Automaton.Automaton Build(IEnumerable<BytesRef> input, bool asBinary)
+    internal static Automaton Build(IEnumerable<BytesRef> input, bool asBinary)
     {
         StringsToAutomaton builder = new StringsToAutomaton();
         foreach (BytesRef b in input)
@@ -255,7 +255,7 @@ internal sealed class StringsToAutomaton
     /// UTF-8 codepoints as transition labels or binary (compiled) transition labels based on {@code
     /// asBinary}.
     /// </summary>
-    internal static Lucene.Util.Automaton.Automaton Build(BytesRefIterator input, bool asBinary)
+    internal static Automaton Build(BytesRefIterator input, bool asBinary)
     {
         StringsToAutomaton builder = new StringsToAutomaton();
         for (BytesRef b = input.Next(); b != null; b = input.Next())

@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Lucene.Geo;
 
 public class SimpleWKTShapeParser
@@ -23,7 +25,7 @@ public class SimpleWKTShapeParser
 
     public static object ParseExpectedType(string wkt, ShapeType? shapeType)
     {
-        using (System.IO.StringReader reader = new System.IO.StringReader(wkt))
+        using (StringReader reader = new StringReader(wkt))
         {
             // set up the tokenizer; configured to read words w/o numbers
             StreamTokenizer tokenizer = new StreamTokenizer(reader);
@@ -351,7 +353,7 @@ public class SimpleWKTShapeParser
             {
                 try
                 {
-                    return double.Parse(stream.StringValue, System.Globalization.CultureInfo.InvariantCulture);
+                    return double.Parse(stream.StringValue, CultureInfo.InvariantCulture);
                 }
                 catch (Exception e) when (e is FormatException or OverflowException)
                 {

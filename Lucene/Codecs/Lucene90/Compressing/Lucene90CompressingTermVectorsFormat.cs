@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Codecs.Compressing;
 using Lucene.Index;
 
@@ -55,12 +56,12 @@ public class Lucene90CompressingTermVectorsFormat : TermVectorsFormat
         this.blockSize = blockSize;
     }
 
-    public override TermVectorsReader VectorsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, FieldInfos fieldInfos, Lucene.Store.IOContext context)
+    public override TermVectorsReader VectorsReader(Directory directory, SegmentInfo segmentInfo, FieldInfos fieldInfos, IOContext context)
     {
         return new Lucene90CompressingTermVectorsReader(directory, segmentInfo, segmentSuffix, fieldInfos, context, formatName, compressionMode);
     }
 
-    public override TermVectorsWriter VectorsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, Lucene.Store.IOContext context)
+    public override TermVectorsWriter VectorsWriter(Directory directory, SegmentInfo segmentInfo, IOContext context)
     {
         return new Lucene90CompressingTermVectorsWriter(directory, segmentInfo, segmentSuffix, context, formatName, compressionMode, chunkSize, maxDocsPerChunk, blockSize);
     }

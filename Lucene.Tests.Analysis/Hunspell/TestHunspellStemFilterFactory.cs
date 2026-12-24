@@ -6,7 +6,7 @@ public class TestHunspellStemFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("abc");
+        TextReader reader = new StringReader("abc");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("HunspellStem", "dictionary", "simple.dic", "affix", "simple.aff").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "ab" });

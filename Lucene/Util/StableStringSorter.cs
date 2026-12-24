@@ -14,7 +14,7 @@ internal abstract class StableStringSorter : StringSorter
     /// Restore values between i-th and j-th(excluding) in temporary storage into original storage.
     /// </summary>
     protected abstract void Restore(int i, int j);
-    protected override Lucene.Util.Sorter RadixSorter(BytesRefComparator cmp)
+    protected override Sorter RadixSorter(BytesRefComparator cmp)
     {
         return new AnonymousStableMSBRadixSorter(cmp.comparedBytesCount, this, cmp);
     }
@@ -42,7 +42,7 @@ internal abstract class StableStringSorter : StringSorter
             return cmp.ByteAt(this.pclass.scratchBytes1, k);
         }
 
-        protected override Lucene.Util.Sorter GetFallbackSorter(int k)
+        protected override Sorter GetFallbackSorter(int k)
         {
             return this.pclass.FallbackSorter(WrapperUtils.Create<BytesRef>((o1, o2) => cmp.Compare(o1, o2, k)));
         }
@@ -58,7 +58,7 @@ internal abstract class StableStringSorter : StringSorter
         }
     }
 
-    protected override Lucene.Util.Sorter FallbackSorter(IComparer<BytesRef> cmp)
+    protected override Sorter FallbackSorter(IComparer<BytesRef> cmp)
     {
         // TODO: Maybe tim sort is better?
         return new AnonymousMergeSorter(this, cmp);

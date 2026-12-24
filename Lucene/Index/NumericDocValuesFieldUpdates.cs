@@ -112,8 +112,8 @@ internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
     internal class SingleValueNumericDocValuesFieldUpdates : DocValuesFieldUpdates
     {
         private readonly long value;
-        private readonly Lucene.Util.BitSet bitSet;
-        private Lucene.Util.BitSet hasNoValue;
+        private readonly BitSet bitSet;
+        private BitSet hasNoValue;
         private bool hasAtLeastOneValue;
         internal SingleValueNumericDocValuesFieldUpdates(long delGen, string field, int maxDoc, long value) : this(delGen, field, DocValuesType.NUMERIC, maxDoc, value)
         {

@@ -11,7 +11,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
     private static CharacterRunAutomaton jvmLetter;
     public TestDuelingAnalyzers()
     {
-        Lucene.Util.Automaton.Automaton single = new Lucene.Util.Automaton.Automaton();
+        Automaton single = new Automaton();
         int initial = single.CreateState();
         int accept = single.CreateState();
         single.SetAccept(accept, true);
@@ -24,7 +24,7 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
             }
         }
 
-        Lucene.Util.Automaton.Automaton repeat = Operations.Repeat(single);
+        Automaton repeat = Operations.Repeat(single);
         jvmLetter = new CharacterRunAutomaton(repeat);
     }
 
@@ -218,10 +218,10 @@ public class TestDuelingAnalyzers : BaseTokenStreamTestCase
     }
 
     // TODO: maybe push this out to _TestUtil or LuceneTestCase and always use it instead?
-    private static System.IO.TextReader NewStringReader(string s)
+    private static TextReader NewStringReader(string s)
     {
         Random random = Random();
-        System.IO.TextReader r = new System.IO.StringReader(s);
+        TextReader r = new StringReader(s);
         if (random.NextBoolean())
         {
             r = new MockReaderWrapper(random, r);

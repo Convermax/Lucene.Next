@@ -174,7 +174,7 @@ public sealed class CharacterUtils
     /// <returns><code>false</code> if and only if reader.read returned -1 while trying to fill the
     ///     buffer</returns>
     /// <exception cref = "IOException">if the reader throws an {@link IOException}.</exception>
-    public static bool Fill(CharacterBuffer buffer, System.IO.TextReader reader, int numChars)
+    public static bool Fill(CharacterBuffer buffer, TextReader reader, int numChars)
     {
         if (Asserts.Enabled && !(buffer.buffer.Length >= 2))
             throw new InvalidOperationException("buffer.buffer.length>=2");
@@ -219,12 +219,12 @@ public sealed class CharacterUtils
     /// <summary>
     /// Convenience method which calls <code>fill(buffer, reader, buffer.buffer.length)</code>.
     /// </summary>
-    public static bool Fill(CharacterBuffer buffer, System.IO.TextReader reader)
+    public static bool Fill(CharacterBuffer buffer, TextReader reader)
     {
         return Fill(buffer, reader, buffer.buffer.Length);
     }
 
-    internal static int ReadFully(System.IO.TextReader reader, char[] dest, int offset, int len)
+    internal static int ReadFully(TextReader reader, char[] dest, int offset, int len)
     {
         int read = 0;
         while (read < len)

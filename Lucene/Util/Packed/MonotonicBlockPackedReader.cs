@@ -4,7 +4,7 @@ using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;
 
-public class MonotonicBlockPackedReader : Lucene.Util.LongValues, Accountable
+public class MonotonicBlockPackedReader : LongValues, Accountable
 {
     internal static long Expected(long origin, float average, int index)
     {
@@ -21,7 +21,7 @@ public class MonotonicBlockPackedReader : Lucene.Util.LongValues, Accountable
     internal readonly long valueCount;
     internal readonly long[] minValues;
     internal readonly float[] averages;
-    internal readonly Lucene.Util.LongValues[] subReaders;
+    internal readonly LongValues[] subReaders;
     internal readonly long sumBPV;
     internal readonly long totalByteCount;
     /// <summary>
@@ -40,7 +40,7 @@ public class MonotonicBlockPackedReader : Lucene.Util.LongValues, Accountable
         int numBlocks = NumBlocks(valueCount, blockSize);
         minValues = new long[numBlocks];
         averages = new float[numBlocks];
-        subReaders = new Lucene.Util.LongValues[numBlocks];
+        subReaders = new LongValues[numBlocks];
         long sumBPV = 0, totalByteCount = 0;
         for (int i = 0; i < numBlocks; ++i)
         {
@@ -50,7 +50,7 @@ public class MonotonicBlockPackedReader : Lucene.Util.LongValues, Accountable
             sumBPV += bitsPerValue;
             if (bitsPerValue > 64)
             {
-                throw new System.IO.IOException("Corrupted");
+                throw new IOException("Corrupted");
             }
 
             if (bitsPerValue == 0)
@@ -74,7 +74,7 @@ public class MonotonicBlockPackedReader : Lucene.Util.LongValues, Accountable
         this.totalByteCount = totalByteCount;
     }
 
-    private sealed class AnonymousLuceneUtilLongValues : Lucene.Util.LongValues
+    private sealed class AnonymousLuceneUtilLongValues : LongValues
     {
         public override long Get(long index)
         {

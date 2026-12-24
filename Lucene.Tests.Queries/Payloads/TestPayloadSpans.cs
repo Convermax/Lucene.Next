@@ -18,7 +18,7 @@ public class TestPayloadSpans : LuceneTestCase
     private Similarity similarity = new ClassicSimilarity();
     protected IndexReader indexReader;
     private IndexReader closeIndexReader;
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     private PayloadHelper helper;
     public override void SetUp()
     {
@@ -75,9 +75,9 @@ public class TestPayloadSpans : LuceneTestCase
         clauses[1] = new SpanTermQuery(new Term(PayloadHelper.FIELD, "three"));
         SpanQuery spq = new SpanNearQuery(clauses, 5, true);
         SpanNotQuery snq = new SpanNotQuery(spq, new SpanTermQuery(new Term(PayloadHelper.FIELD, "two")));
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new PayloadAnalyzer()).SetSimilarity(similarity));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField(PayloadHelper.FIELD, "one two three one four three", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader reader = GetOnlyLeafReader(writer.GetReader());
@@ -182,10 +182,10 @@ public class TestPayloadSpans : LuceneTestCase
 
     public virtual void TestShrinkToAfterShortestMatch()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new TestPayloadAnalyzer()));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(new TextField("content", new System.IO.StringReader("a b c d e f g h i j a k")));
+        Document doc = new Document();
+        doc.Add(new TextField("content", new StringReader("a b c d e f g h i j a k")));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
         IndexSearcher @is = NewSearcher(GetOnlyLeafReader(reader), false);
@@ -227,10 +227,10 @@ public class TestPayloadSpans : LuceneTestCase
 
     public virtual void TestShrinkToAfterShortestMatch2()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new TestPayloadAnalyzer()));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(new TextField("content", new System.IO.StringReader("a b a d k f a h i k a k")));
+        Document doc = new Document();
+        doc.Add(new TextField("content", new StringReader("a b a d k f a h i k a k")));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
         IndexSearcher @is = NewSearcher(GetOnlyLeafReader(reader), false);
@@ -272,10 +272,10 @@ public class TestPayloadSpans : LuceneTestCase
 
     public virtual void TestShrinkToAfterShortestMatch3()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new TestPayloadAnalyzer()));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(new TextField("content", new System.IO.StringReader("j k a l f k k p a t a k l k t a")));
+        Document doc = new Document();
+        doc.Add(new TextField("content", new StringReader("j k a l f k k p a t a k l k t a")));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
         IndexSearcher @is = NewSearcher(GetOnlyLeafReader(reader), false);
@@ -384,10 +384,10 @@ public class TestPayloadSpans : LuceneTestCase
             "nine one two three four five six seven eight eleven ten"
         };
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new PayloadAnalyzer()).SetSimilarity(similarity));
-        Lucene.Documents.Document doc = null;
+        Document doc = null;
         for (int i = 0; i < docs.Length; i++)
         {
-            doc = new Lucene.Documents.Document();
+            doc = new Document();
             string docText = docs[i];
             doc.Add(NewTextField(PayloadHelper.FIELD, docText, Field.Store.YES));
             writer.AddDocument(doc);

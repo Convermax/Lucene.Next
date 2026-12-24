@@ -11,7 +11,7 @@ public sealed class Rethrow
     /// </summary>
     public static void DoRethrow(Exception t)
     {
-        Util.Rethrow.Rethrow0<Exception>(t);
+        Rethrow.Rethrow0<Exception>(t);
     }
 
     private static void Rethrow0<T>(Exception t)

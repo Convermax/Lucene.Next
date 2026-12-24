@@ -11,7 +11,7 @@ namespace Lucene.Queries.Spans;
 public class TestSpanWithinQuery : LuceneTestCase
 {
     protected static IndexSearcher searcher;
-    protected static Lucene.Store.Directory directory;
+    protected static Directory directory;
     protected static IndexReader reader;
     [BeforeClass]
     public static void BeforeClass()
@@ -48,7 +48,7 @@ public class TestSpanWithinQuery : LuceneTestCase
 
     private static void AddDoc(RandomIndexWriter writer, string content)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("field", content, Field.Store.YES));
         writer.AddDocument(doc);
     }

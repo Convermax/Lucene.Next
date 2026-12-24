@@ -1,3 +1,5 @@
+using Lucene.Store;
+
 namespace Lucene.Util.Fst;
 
 public interface FSTReader : Accountable
@@ -12,5 +14,5 @@ public interface FSTReader : Accountable
     /// </summary>
     /// <param name = "out">the DataOutput</param>
     /// <exception cref = "IOException">if exception occurred during writing</exception>
-    void WriteTo(Lucene.Store.DataOutput @out);
+    void WriteTo(DataOutput @out);
 }

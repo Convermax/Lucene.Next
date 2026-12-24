@@ -190,7 +190,7 @@ public class BM25Similarity : Similarity
         return Explanation.Match((float)(idf), "idf, sum of:", details);
     }
 
-    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         Explanation idf = termStats.Length == 1 ? IdfExplain(fieldStats, termStats[0]) : IdfExplain(fieldStats, termStats);
         float avgdl = AvgFieldLength(fieldStats);
@@ -206,7 +206,7 @@ public class BM25Similarity : Similarity
     /// <summary>
     /// Field statistics for the BM25 model.
     /// </summary>
-    private class BM25Scorer : Lucene.Search.Similarities.Similarity.SimScorer
+    private class BM25Scorer : Similarity.SimScorer
     {
         /// <summary>
         /// query boost

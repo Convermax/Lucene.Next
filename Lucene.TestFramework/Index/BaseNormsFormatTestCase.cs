@@ -753,16 +753,16 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             norms[i] = longs();
         }
 
-        Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
+        Directory dir = ApplyCreatedVersionMajor(NewDirectory());
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         CannedNormSimilarity sim = new CannedNormSimilarity(norms);
         conf.SetSimilarity(sim);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field idField = new StringField("id", "", Field.Store.NO);
-        Lucene.Documents.Field indexedField = new TextField("indexed", "", Field.Store.NO);
-        Lucene.Documents.Field dvField = new NumericDocValuesField("dv", 0);
+        Document doc = new Document();
+        Field idField = new StringField("id", "", Field.Store.NO);
+        Field indexedField = new TextField("indexed", "", Field.Store.NO);
+        Field dvField = new NumericDocValuesField("dv", 0);
         doc.Add(idField);
         doc.Add(indexedField);
         doc.Add(dvField);
@@ -771,7 +771,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             idField.SetStringValue(Convert.ToString(i));
             if (docsWithField[i] == false)
             {
-                Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+                Document doc2 = new Document();
                 doc2.Add(idField);
                 writer.AddDocument(doc2);
             }
@@ -800,7 +800,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 
         writer.Commit();
         // compare
-        Lucene.Index.DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
+        DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
         CheckNormsVsDocValues(ir);
         ir.Dispose();
         writer.ForceMerge(1);
@@ -880,13 +880,13 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             }
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }
     }
 
-    protected override void AddRandomFields(Lucene.Documents.Document doc)
+    protected override void AddRandomFields(Document doc)
     {
         // TODO: improve
         doc.Add(new TextField("foobar", TestUtil.RandomSimpleString(Random()), Field.Store.NO));
@@ -927,13 +927,13 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
      */
     public virtual void TestUndeadNorms()
     {
-        Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
+        Directory dir = ApplyCreatedVersionMajor(NewDirectory());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numDocs = AtLeast(500);
         IList<int> toDelete = new List<int>();
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", "" + i, Field.Store.NO));
             if (Random().NextInt(5) == 1)
             {
@@ -1005,15 +1005,15 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             norms[i] = Random().NextLong();
         }
 
-        Lucene.Store.Directory dir = ApplyCreatedVersionMajor(NewDirectory());
+        Directory dir = ApplyCreatedVersionMajor(NewDirectory());
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer, NoMergePolicy.INSTANCE);
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer, NoMergePolicy.INSTANCE);
         conf.SetSimilarity(new CannedNormSimilarity(norms));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field idField = new StringField("id", "", Field.Store.NO);
-        Lucene.Documents.Field indexedField = new TextField("indexed", "", Field.Store.NO);
-        Lucene.Documents.Field dvField = new NumericDocValuesField("dv", 0);
+        Document doc = new Document();
+        Field idField = new StringField("id", "", Field.Store.NO);
+        Field indexedField = new TextField("indexed", "", Field.Store.NO);
+        Field dvField = new NumericDocValuesField("dv", 0);
         doc.Add(idField);
         doc.Add(indexedField);
         doc.Add(dvField);
@@ -1022,7 +1022,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             idField.SetStringValue(Convert.ToString(i));
             if (docsWithField[i] == false)
             {
-                Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+                Document doc2 = new Document();
                 doc2.Add(idField);
                 writer.AddDocument(doc2);
             }
@@ -1040,7 +1040,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             }
         }
 
-        Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(writer.GetReader());
+        DirectoryReader reader = MaybeWrapWithMergingReader(writer.GetReader());
         writer.Dispose();
         int numThreads = TestUtil.NextInt(Random(), 3, 30);
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
@@ -1094,13 +1094,13 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIndependentIterators()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         CannedNormSimilarity sim = new CannedNormSimilarity(new long[] { 42, 10, 20 });
         conf.SetSimilarity(sim);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field indexedField = new TextField("indexed", "a", Field.Store.NO);
+        Document doc = new Document();
+        Field indexedField = new TextField("indexed", "a", Field.Store.NO);
         doc.Add(indexedField);
         for (int i = 0; i < 3; ++i)
         {
@@ -1130,15 +1130,15 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestIndependentSparseIterators()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         CannedNormSimilarity sim = new CannedNormSimilarity(new long[] { 42, 10, 20 });
         conf.SetSimilarity(sim);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field indexedField = new TextField("indexed", "a", Field.Store.NO);
+        Document doc = new Document();
+        Field indexedField = new TextField("indexed", "a", Field.Store.NO);
         doc.Add(indexedField);
-        Lucene.Documents.Document emptyDoc = new Lucene.Documents.Document();
+        Document emptyDoc = new Document();
         for (int i = 0; i < 3; ++i)
         {
             writer.AddDocument(doc);

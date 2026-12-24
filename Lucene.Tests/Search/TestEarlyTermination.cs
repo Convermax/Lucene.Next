@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -6,7 +7,7 @@ namespace Lucene.Search;
 
 public class TestEarlyTermination : LuceneTestCase
 {
-    internal Lucene.Store.Directory dir;
+    internal Directory dir;
     internal RandomIndexWriter writer;
     public override void SetUp()
     {
@@ -16,7 +17,7 @@ public class TestEarlyTermination : LuceneTestCase
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; i++)
         {
-            writer.AddDocument(new Lucene.Documents.Document());
+            writer.AddDocument(new Document());
             if (Rarely())
             {
                 writer.Commit();

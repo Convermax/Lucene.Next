@@ -15,7 +15,7 @@ namespace Lucene.Tests.Search;
 public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
 {
     protected static IndexSearcher s1, s2;
-    protected static Lucene.Store.Directory directory;
+    protected static Directory directory;
     protected static IndexReader reader;
     protected static Analyzer analyzer;
     // we always pick a character as a stopword
@@ -28,9 +28,9 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
         CharacterRunAutomaton stopset = new CharacterRunAutomaton(Automata.MakeString(stopword));
         analyzer = new MockAnalyzer(random, MockTokenizer.WHITESPACE, false, stopset);
         RandomIndexWriter iw = new RandomIndexWriter(random, directory, analyzer);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field id = new StringField("id", "", Field.Store.NO);
-        Lucene.Documents.Field field = new TextField("field", "", Field.Store.NO);
+        Document doc = new Document();
+        Field id = new StringField("id", "", Field.Store.NO);
+        Field field = new TextField("field", "", Field.Store.NO);
         doc.Add(id);
         doc.Add(field);
         // index some docs

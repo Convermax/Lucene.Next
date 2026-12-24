@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -10,7 +11,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
 {
     public virtual void Test()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, analyzer);
@@ -20,7 +21,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
         // System.out.println("bytesToIndex=" + charsToIndex);
         while (charsIndexed < charsToIndex)
         {
-            Lucene.Documents.Document doc = docs.NextDoc();
+            Document doc = docs.NextDoc();
             charsIndexed += doc["body"].Length;
             w.AddDocument(doc); // System.out.println("  bytes=" + charsIndexed + " add: " + doc);
         }
@@ -31,7 +32,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
         IndexSearcher s = NewSearcher(r);
         Terms terms = MultiTerms.GetTerms(r, "body");
         int termCount = 0;
-        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetEnumerator();
         while (termsEnum.Next() != null)
         {
             termCount++;

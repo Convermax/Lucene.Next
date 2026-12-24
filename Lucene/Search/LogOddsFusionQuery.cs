@@ -1,3 +1,4 @@
+using System.Collections;
 using Lucene.Index;
 
 namespace Lucene.Search;
@@ -511,7 +512,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
         return result;
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

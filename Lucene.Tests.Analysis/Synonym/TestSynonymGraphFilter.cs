@@ -90,7 +90,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         string testFile = "a => 1";
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, false);
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        ExpectThrows<ParseException>(typeof(ParseException), (() => parser.Parse(new System.IO.StringReader(testFile))));
+        ExpectThrows<ParseException>(typeof(ParseException), (() => parser.Parse(new StringReader(testFile))));
         analyzer.Dispose();
     }
 
@@ -102,7 +102,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         string testFile = "a => b => c";
         Analyzer analyzer = new MockAnalyzer(Random());
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        ExpectThrows<ParseException>(typeof(ParseException), (() => parser.Parse(new System.IO.StringReader(testFile))));
+        ExpectThrows<ParseException>(typeof(ParseException), (() => parser.Parse(new StringReader(testFile))));
         analyzer.Dispose();
     }
 
@@ -146,7 +146,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
     {
         Analyzer analyzer = new MockAnalyzer(Random());
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        parser.Parse(new System.IO.StringReader(syns));
+        parser.Parse(new StringReader(syns));
         analyzer.Dispose();
         return GetFlattenAnalyzer(parser, true);
     }
@@ -334,7 +334,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
     public virtual void TestZeroSyns()
     {
         Tokenizer tokenizer = new MockTokenizer();
-        tokenizer.SetReader(new System.IO.StringReader("aa bb"));
+        tokenizer.SetReader(new StringReader("aa bb"));
         ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new SynonymGraphFilter(tokenizer, new SynonymMap.Builder(true).Build(), true)));
         AssertEquals("fst must be non-null", ex.GetMessage());
     }
@@ -467,9 +467,9 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         Add(b, "wtf", "what the fudge", true);
         Analyzer a = GetFlattenAnalyzer(b, true);
         AssertAnalyzesTo(a, "wtf happened", new string[] { "what", "wtf", "the", "fudge", "happened" }, new int[] { 0, 0, 0, 0, 4 }, new int[] { 3, 3, 3, 3, 12 }, null, new int[] { 1, 0, 1, 1, 1 }, new int[] { 1, 3, 1, 1, 1 }, true);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("field", "wtf happened", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -1000,18 +1000,18 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
                 JavaSystem.@out.Println("TEST: iter=" + iter + " doc=" + doc);
             }
 
-            Lucene.Util.Automaton.Automaton expected = SlowSynFilter(doc, syns, flatten);
+            Automaton expected = SlowSynFilter(doc, syns, flatten);
             if (VERBOSE)
             {
                 JavaSystem.@out.Println("  expected:\n" + expected.ToDot());
                 if (flatten)
                 {
-                    Lucene.Util.Automaton.Automaton unflattened = ToAutomaton(aNoFlattened.TokenStream("field", new System.IO.StringReader(doc)));
+                    Automaton unflattened = ToAutomaton(aNoFlattened.TokenStream("field", new StringReader(doc)));
                     JavaSystem.@out.Println("  actual unflattened:\n" + unflattened.ToDot());
                 }
             }
 
-            Lucene.Util.Automaton.Automaton actual = ToAutomaton(a.TokenStream("field", new System.IO.StringReader(doc)));
+            Automaton actual = ToAutomaton(a.TokenStream("field", new StringReader(doc)));
             if (VERBOSE)
             {
                 JavaSystem.@out.Println("  actual:\n" + actual.ToDot());
@@ -1059,7 +1059,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
     /// <summary>
     /// Only used when true equality is too costly to check!
     /// </summary>
-    private bool ApproxEquals(Lucene.Util.Automaton.Automaton actual, Lucene.Util.Automaton.Automaton expected)
+    private bool ApproxEquals(Automaton actual, Automaton expected)
     {
         // Don't collapse these into one line else the thread stack won't say which direction failed!:
         bool b1 = ApproxSubsetOf(actual, expected);
@@ -1067,7 +1067,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         return b1 && b2;
     }
 
-    private bool ApproxSubsetOf(Lucene.Util.Automaton.Automaton a1, Lucene.Util.Automaton.Automaton a2)
+    private bool ApproxSubsetOf(Automaton a1, Automaton a2)
     {
         AutomatonTestUtil.RandomAcceptedStrings ras = new AutomatonTestUtil.RandomAcceptedStrings(a1);
         for (int i = 0; i < 2000; i++)
@@ -1087,7 +1087,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
     /// <summary>
     /// Like {@link Operations#run} except the incoming automaton is allowed to be non-deterministic.
     /// </summary>
-    private static bool Accepts(Lucene.Util.Automaton.Automaton a, IntsRef path)
+    private static bool Accepts(Automaton a, IntsRef path)
     {
         HashSet<int> states = new HashSet<int>();
         states.Add(0);
@@ -1130,7 +1130,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
     /// <summary>
     /// Stupid, slow brute-force, yet hopefully bug-free, synonym filter.
     /// </summary>
-    private Lucene.Util.Automaton.Automaton SlowSynFilter(string doc, IList<OneSyn> syns, bool flatten)
+    private Automaton SlowSynFilter(string doc, IList<OneSyn> syns, bool flatten)
     {
         string[] tokens = doc.SplitRegex(" +");
         if (VERBOSE)
@@ -1275,13 +1275,13 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         }
     }
 
-    private Lucene.Util.Automaton.Automaton ToAutomaton(TokenStream ts)
+    private Automaton ToAutomaton(TokenStream ts)
     {
         PositionIncrementAttribute posIncAtt = ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         PositionLengthAttribute posLenAtt = ts.AddAttribute<PositionLengthAttribute>(typeof(PositionLengthAttribute));
         CharTermAttribute termAtt = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         ts.Reset();
-        Lucene.Util.Automaton.Automaton a = new Lucene.Util.Automaton.Automaton();
+        Automaton a = new Automaton();
         int srcNode = -1;
         int destNode = -1;
         int state = a.CreateState();
@@ -1364,7 +1364,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
     /// <summary>
     /// Renumbers nodes according to their topo sort
     /// </summary>
-    private Lucene.Util.Automaton.Automaton TopoSort(Lucene.Util.Automaton.Automaton @in)
+    private Automaton TopoSort(Automaton @in)
     {
         int[] newToOld = Operations.TopoSortStates(@in);
         int[] oldToNew = new int[newToOld.Length];
@@ -1403,7 +1403,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         string testFile = "spider man, spiderman\n" + "usa,united states,u s a,united states of america";
         Analyzer analyzer = new MockAnalyzer(Random());
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        parser.Parse(new System.IO.StringReader(testFile));
+        parser.Parse(new StringReader(testFile));
         analyzer.Dispose();
         SynonymMap map = parser.Build();
         analyzer = GetFlattenAnalyzer(parser, true);

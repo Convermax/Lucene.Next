@@ -2,6 +2,7 @@ using Lucene.Analysis.Miscellaneous;
 using Lucene.Analysis.Snowball;
 using Lucene.Analysis.Standard;
 using Lucene.Util;
+using Snowball;
 using static Lucene.Analysis.Miscellaneous.StemmerOverrideFilter;
 
 namespace Lucene.Analysis.Nl;
@@ -31,11 +32,11 @@ public sealed class DutchAnalyzer : Analyzer
             {
                 DEFAULT_STOP_SET = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE));
             }
-            catch (System.IO.IOException ex)
+            catch (IOException ex)
             {
                 // default set should always be present as it is part of the
                 // distribution (JAR)
-                throw new System.IO.IOException("Unable to load default stopword set", ex);
+                throw new IOException("Unable to load default stopword set", ex);
             }
 
             DEFAULT_STEM_DICT = new CharArrayMap<string>(4, false);
@@ -98,7 +99,7 @@ public sealed class DutchAnalyzer : Analyzer
             {
                 this.stemdict = builder.Build();
             }
-            catch (System.IO.IOException ex)
+            catch (IOException ex)
             {
                 throw new Exception("can not build stem dict", ex);
             }
@@ -121,7 +122,7 @@ public sealed class DutchAnalyzer : Analyzer
             result = new SetKeywordMarkerFilter(result, excltable);
         if (stemdict != null)
             result = new StemmerOverrideFilter(result, stemdict);
-        result = new SnowballFilter(result, new global::Snowball.DutchStemmer());
+        result = new SnowballFilter(result, new DutchStemmer());
         return new TokenStreamComponents(source, result);
     }
 

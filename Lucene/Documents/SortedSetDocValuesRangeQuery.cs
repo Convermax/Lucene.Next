@@ -107,7 +107,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
         }
 
         private readonly float score;
-        private readonly Lucene.Search.ScoreMode scoreMode;
+        private readonly ScoreMode scoreMode;
         private readonly int maxDoc;
         private readonly SortedSetDocValues values;
         private readonly DocValuesSkipper skipper;
@@ -115,7 +115,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
         private readonly SortedDocValues singleton;
         private readonly SortedSetDocValuesRangeQuery pclass;
 
-        public AnonymousConstantScoreScorerSupplier(float score, Lucene.Search.ScoreMode scoreMode, int maxDoc, SortedSetDocValues values, DocValuesSkipper skipper, LeafReaderContext context, SortedDocValues singleton, SortedSetDocValuesRangeQuery pclass) : base(score, scoreMode, maxDoc)
+        public AnonymousConstantScoreScorerSupplier(float score, ScoreMode scoreMode, int maxDoc, SortedSetDocValues values, DocValuesSkipper skipper, LeafReaderContext context, SortedDocValues singleton, SortedSetDocValuesRangeQuery pclass) : base(score, scoreMode, maxDoc)
         {
             this.scoreMode = scoreMode;
             this.values = values;
@@ -169,13 +169,13 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
         }
 
         private readonly SortedSetDocValuesRangeQuery pclass;
-        private readonly Lucene.Index.DocValuesSkipper skipper;
-        private readonly Lucene.Search.SortField sortField;
+        private readonly DocValuesSkipper skipper;
+        private readonly SortField sortField;
         private readonly float score;
-        private readonly Lucene.Search.ScoreMode scoreMode;
+        private readonly ScoreMode scoreMode;
         private readonly SortedSetDocValues values;
         private readonly SortedDocValues singleton;
-        public AnonymousSortedSkipperScorerSupplier(Lucene.Index.DocValuesSkipper skipper, Lucene.Search.SortField sortField, float score, Lucene.Search.ScoreMode scoreMode, SortedSetDocValues values, SortedDocValues singleton, SortedSetDocValuesRangeQuery pclass) : base(skipper, sortField, score, scoreMode)
+        public AnonymousSortedSkipperScorerSupplier(DocValuesSkipper skipper, SortField sortField, float score, ScoreMode scoreMode, SortedSetDocValues values, SortedDocValues singleton, SortedSetDocValuesRangeQuery pclass) : base(skipper, sortField, score, scoreMode)
         {
             this.pclass = pclass;
             this.skipper = skipper;
@@ -253,11 +253,11 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             return DocValues.IsCacheable(ctx, this.pclass.field);
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly float boost;
         private readonly SortedSetDocValuesRangeQuery pclass;
         private readonly ScoreMode scoreMode;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, SortedSetDocValuesRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Query query, float boost, SortedSetDocValuesRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

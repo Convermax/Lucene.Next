@@ -14,9 +14,9 @@ public class TestSameTokenSamePosition : LuceneTestCase
     /// </summary>
     public virtual void Test()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new TextField("eng", new BugReproTokenStream()));
         riw.AddDocument(doc);
         riw.Dispose();
@@ -28,11 +28,11 @@ public class TestSameTokenSamePosition : LuceneTestCase
     /// </summary>
     public virtual void TestMoreDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 100; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new TextField("eng", new BugReproTokenStream()));
             riw.AddDocument(doc);
         }

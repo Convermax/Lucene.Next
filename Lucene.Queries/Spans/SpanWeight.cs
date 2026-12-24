@@ -181,7 +181,7 @@ public abstract class SpanWeight : Weight
     /// <summary>
     /// Return the SimScorer
     /// </summary>
-    public virtual Lucene.Search.Similarities.Similarity.SimScorer GetSimScorer()
+    public virtual Similarity.SimScorer GetSimScorer()
     {
         return simScorer;
     }

@@ -2,7 +2,7 @@ using static Lucene.Store.IOContext;
 
 namespace Lucene.Store;
 
-record DefaultIOContext : Lucene.Store.IOContext
+record DefaultIOContext : IOContext
 {
     private readonly ISet<object> hints;
 
@@ -48,7 +48,7 @@ record DefaultIOContext : Lucene.Store.IOContext
         return null;
     }
 
-    public virtual Lucene.Store.IOContext WithHints(params object[] hints)
+    public virtual IOContext WithHints(params object[] hints)
     {
         return new DefaultIOContext(hints);
     }

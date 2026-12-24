@@ -10,7 +10,7 @@ public class TestInputStreamDataInput : LuceneTestCase
     {
         RANDOM_DATA = new byte[AtLeast(100)];
         Random().NextBytes(RANDOM_DATA);
-        @in = new NoReadInputStreamDataInput(new System.IO.MemoryStream(RANDOM_DATA));
+        @in = new NoReadInputStreamDataInput(new MemoryStream(RANDOM_DATA));
     }
 
     public override void Dispose()
@@ -26,7 +26,7 @@ public class TestInputStreamDataInput : LuceneTestCase
         Random random = Random();
         // not using the wrapped (NoReadInputStreamDataInput) here since we want to actually read and
         // verify
-        InputStreamDataInput @in = new InputStreamDataInput(new System.IO.MemoryStream(RANDOM_DATA));
+        InputStreamDataInput @in = new InputStreamDataInput(new MemoryStream(RANDOM_DATA));
         int maxSkipTo = RANDOM_DATA.Length - 1;
         // skip chunks of bytes until exhausted
         for (int curr = 0; curr < maxSkipTo;)
@@ -62,7 +62,7 @@ public class TestInputStreamDataInput : LuceneTestCase
 
     public virtual void TestSkipOffEnd()
     {
-        ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() => @in.SkipBytes(RANDOM_DATA.Length + 1)));
+        ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() => @in.SkipBytes(RANDOM_DATA.Length + 1)));
     }
 
     /// <summary>
@@ -70,7 +70,7 @@ public class TestInputStreamDataInput : LuceneTestCase
     /// </summary>
     private sealed class NoReadInputStreamDataInput : InputStreamDataInput
     {
-        public NoReadInputStreamDataInput(System.IO.Stream @is) : base(@is)
+        public NoReadInputStreamDataInput(Stream @is) : base(@is)
         {
         }
 

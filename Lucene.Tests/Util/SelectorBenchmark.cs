@@ -56,14 +56,14 @@ public class SelectorBenchmark
         JavaSystem.@out.Println("WARMUP");
         BenchmarkSelectors(Strategy.RANDOM, random, seed);
         JavaSystem.@out.Println();
-        foreach (Lucene.Util.BaseSortTestCase.Strategy strategy in Enum.GetValues<Strategy>())
+        foreach (BaseSortTestCase.Strategy strategy in Enum.GetValues<Strategy>())
         {
             JavaSystem.@out.Println(strategy);
             BenchmarkSelectors(strategy, random, seed);
         }
     }
 
-    private static void BenchmarkSelectors(Lucene.Util.BaseSortTestCase.Strategy strategy, Random random, int seed)
+    private static void BenchmarkSelectors(BaseSortTestCase.Strategy strategy, Random random, int seed)
     {
         foreach (SelectorFactory selectorFactory in Enum.GetValues<SelectorFactory>())
         {
@@ -74,7 +74,7 @@ public class SelectorBenchmark
         }
     }
 
-    private static void BenchmarkSelector(Lucene.Util.BaseSortTestCase.Strategy strategy, SelectorFactory selectorFactory, Random random)
+    private static void BenchmarkSelector(BaseSortTestCase.Strategy strategy, SelectorFactory selectorFactory, Random random)
     {
         for (int i = 0; i < RUNS; i++)
         {
@@ -99,7 +99,7 @@ public class SelectorBenchmark
         }
     }
 
-    private static Entry[] CreateArray(Lucene.Util.BaseSortTestCase.Strategy strategy, Random random)
+    private static Entry[] CreateArray(BaseSortTestCase.Strategy strategy, Random random)
     {
         Entry[] arr = new Entry[ARRAY_LENGTH];
         for (int i = 0; i < arr.Length; ++i)

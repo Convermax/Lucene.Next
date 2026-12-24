@@ -16,7 +16,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     internal readonly bool confined;
     internal readonly Arena arena;
     internal readonly MemorySegment[] segments;
-    internal readonly Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice;
+    internal readonly Func<IOContext, ReadAdvice> toReadAdvice;
     internal readonly PrefetchBackoff backoff;
     // the advice applied when this input was opened or sliced, or null if any advice reads the same
     internal readonly ReadAdvice? readAdvice;
@@ -27,7 +27,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     internal long curPosition;
     internal int prefetchCalls; // this input's own count, starting at nextCounterStart(); see PrefetchBackoff
 
-    public static MemorySegmentIndexInput NewInstance(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice)
+    public static MemorySegmentIndexInput NewInstance(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice)
     {
         if (Asserts.Enabled && !(Arrays.Stream(segments).Map(v => v.GetScope()).AllMatch(arena.Scope().Equals)))
             throw new InvalidOperationException("Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())");
@@ -42,7 +42,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         }
     }
 
-    private MemorySegmentIndexInput(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription)
+    private MemorySegmentIndexInput(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription)
     {
         this.arena = arena;
         this.segments = segments;
@@ -81,7 +81,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         }
         else
         {
-            throw new System.IO.EndOfStreamException(action + " past EOF (pos=" + pos + "): " + this);
+            throw new EndOfStreamException(action + " past EOF (pos=" + pos + "): " + this);
         }
     }
 
@@ -122,7 +122,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
                 curSegmentIndex++;
                 if (curSegmentIndex >= segments.Length)
                 {
-                    throw new System.IO.EndOfStreamException("read past EOF: " + this);
+                    throw new EndOfStreamException("read past EOF: " + this);
                 }
 
                 curSegment = segments[curSegmentIndex];
@@ -177,7 +177,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
                 curSegmentIndex++;
                 if (curSegmentIndex >= segments.Length)
                 {
-                    throw new System.IO.EndOfStreamException("read past EOF: " + this);
+                    throw new EndOfStreamException("read past EOF: " + this);
                 }
 
                 curSegment = segments[curSegmentIndex];
@@ -472,7 +472,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         }));
     }
 
-    public override bool IsEfficientFor(Lucene.Store.IOContext context)
+    public override bool IsEfficientFor(IOContext context)
     {
         if (NATIVE_ACCESS.IsEmpty() || readAdvice == null)
         {
@@ -533,7 +533,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         }
         catch (IndexOutOfRangeException _)
         {
-            throw new System.IO.EndOfStreamException("Read past EOF: " + this);
+            throw new EndOfStreamException("Read past EOF: " + this);
         }
         catch (NullReferenceException e)
         {
@@ -602,7 +602,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
                 si++;
                 if (si >= segments.Length)
                 {
-                    throw new System.IO.EndOfStreamException("read past EOF: " + this);
+                    throw new EndOfStreamException("read past EOF: " + this);
                 }
 
                 pos = 0L;
@@ -743,7 +743,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         {
             clone.Seek(GetFilePointer());
         }
-        catch (System.IO.IOException ioe)
+        catch (IOException ioe)
         {
             throw new InvalidOperationException(nameof(IOException), ioe);
         }
@@ -770,7 +770,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         return BuildSlice(sliceDescription, offset, length, readAdvice);
     }
 
-    public override MemorySegmentIndexInput Slice(string sliceDescription, long offset, long length, Lucene.Store.IOContext context)
+    public override MemorySegmentIndexInput Slice(string sliceDescription, long offset, long length, IOContext context)
     {
         ReadAdvice advice = toReadAdvice.Apply(context);
         if (NATIVE_ACCESS.IsEmpty() || advice == ReadAdvice.NORMAL)
@@ -879,7 +879,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     /// </summary>
     internal sealed class SingleSegmentImpl : MemorySegmentIndexInput
     {
-        internal SingleSegmentImpl(string resourceDescription, Arena arena, MemorySegment segment, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription, arena, new MemorySegment[] { segment }, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff)
+        internal SingleSegmentImpl(string resourceDescription, Arena arena, MemorySegment segment, long length, int chunkSizePower, bool confined, Func<IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription, arena, new MemorySegment[] { segment }, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff)
         {
             this.curSegmentIndex = 0;
         }
@@ -1029,14 +1029,14 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     internal sealed class MultiSegmentImpl : MemorySegmentIndexInput
     {
         internal readonly long offset;
-        internal MultiSegmentImpl(string resourceDescription, Arena arena, MemorySegment[] segments, long offset, long length, int chunkSizePower, bool confined, Func<Lucene.Store.IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription, arena, segments, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff)
+        internal MultiSegmentImpl(string resourceDescription, Arena arena, MemorySegment[] segments, long offset, long length, int chunkSizePower, bool confined, Func<IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice, PrefetchBackoff backoff) : base(resourceDescription, arena, segments, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff)
         {
             this.offset = offset;
             try
             {
                 Seek(0L);
             }
-            catch (System.IO.IOException ioe)
+            catch (IOException ioe)
             {
                 throw new InvalidOperationException(nameof(IOException), ioe);
             }
@@ -1119,12 +1119,12 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     }
 
     public abstract MemorySegment SegmentSliceOrNull(long pos, long len);
-    Lucene.Store.MemorySegmentAccessInput Lucene.Store.MemorySegmentAccessInput.Clone()
+    MemorySegmentAccessInput MemorySegmentAccessInput.Clone()
     {
         return Clone();
     }
 
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }

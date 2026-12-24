@@ -1,3 +1,5 @@
+using System.Diagnostics;
+using System.Runtime.CompilerServices;
 using Lucene.Index;
 using Lucene.Store;
 
@@ -7,7 +9,7 @@ public sealed class TestSecrets
 {
     private static void EnsureInitialized(Type clazz)
     {
-        System.Runtime.CompilerServices.RuntimeHelpers.RunClassConstructor(clazz.TypeHandle);
+        RuntimeHelpers.RunClassConstructor(clazz.TypeHandle);
     }
 
     private static IndexPackageAccess indexPackageAccess;
@@ -27,7 +29,7 @@ public sealed class TestSecrets
         EnsureCallerForGetter();
         if (indexWriterAccess == null)
         {
-            EnsureInitialized(typeof(Lucene.Index.IndexWriter));
+            EnsureInitialized(typeof(IndexWriter));
         }
 
         return Objects.RequireNonNull(indexPackageAccess);
@@ -69,7 +71,7 @@ public sealed class TestSecrets
         EnsureCallerForGetter();
         if (indexWriterAccess == null)
         {
-            EnsureInitialized(typeof(Lucene.Index.IndexWriter));
+            EnsureInitialized(typeof(IndexWriter));
         }
 
         return Objects.RequireNonNull(indexWriterAccess);
@@ -94,7 +96,7 @@ public sealed class TestSecrets
     /// </summary>
     public static void SetIndexWriterAccess(IndexWriterAccess indexWriterAccess)
     {
-        EnsureCallerForSetter(typeof(Lucene.Index.IndexWriter), () => TestSecrets.indexWriterAccess);
+        EnsureCallerForSetter(typeof(IndexWriter), () => TestSecrets.indexWriterAccess);
         TestSecrets.indexWriterAccess = indexWriterAccess;
     }
 
@@ -103,7 +105,7 @@ public sealed class TestSecrets
     /// </summary>
     public static void SetIndexPackageAccess(IndexPackageAccess indexPackageAccess)
     {
-        EnsureCallerForSetter(typeof(Lucene.Index.IndexWriter), () => TestSecrets.indexPackageAccess);
+        EnsureCallerForSetter(typeof(IndexWriter), () => TestSecrets.indexPackageAccess);
         TestSecrets.indexPackageAccess = indexPackageAccess;
     }
 
@@ -148,7 +150,7 @@ public sealed class TestSecrets
 
     private static void EnsureCallerForGetter()
     {
-        var trace = new System.Diagnostics.StackTrace();
+        var trace = new StackTrace();
         bool validCaller = trace.GetFrames().Skip(2).Take(1).Select(v => v.GetMethod().DeclaringType).Any(((c) => c.FullName.StartsWith("Lucene.Tests.", StringComparison.Ordinal) || c.Equals("Lucene.Index.TestClassloadingDeadlock")));
         if (!validCaller)
         {

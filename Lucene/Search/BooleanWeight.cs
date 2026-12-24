@@ -257,7 +257,7 @@ internal sealed class BooleanWeight : Weight
     /// Return the number of matches of optional clauses, or -1 if unknown, or 0 if there are no
     /// optional clauses.
     /// </summary>
-    private int OptCount(LeafReaderContext context, Lucene.Search.BooleanClause.Occur occur)
+    private int OptCount(LeafReaderContext context, BooleanClause.Occur occur)
     {
         int numDocs = context.Reader().NumDocs();
         int optCount = 0;
@@ -328,8 +328,8 @@ internal sealed class BooleanWeight : Weight
     public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
     {
         int minShouldMatch = query.GetMinimumNumberShouldMatch();
-        Dictionary<Lucene.Search.BooleanClause.Occur, ICollection<ScorerSupplier>> scorers = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(Lucene.Search.BooleanClause.Occur));
-        foreach (Lucene.Search.BooleanClause.Occur occur in Enum.GetValues<Occur>())
+        Dictionary<BooleanClause.Occur, ICollection<ScorerSupplier>> scorers = new EnumMap<Occur, ICollection<ScorerSupplier>>(typeof(BooleanClause.Occur));
+        foreach (BooleanClause.Occur occur in Enum.GetValues<Occur>())
         {
             scorers.Put(occur, new List<ScorerSupplier>());
         }

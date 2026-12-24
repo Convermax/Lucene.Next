@@ -92,17 +92,17 @@ public class TestFilterReadersForwardVectorPrefetch : LuceneTestCase
     private PrefetchCountingDirectory NewIndex()
     {
         PrefetchCountingDirectory dir = new PrefetchCountingDirectory(new ByteBuffersDirectory());
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig config = new IndexWriterConfig();
         config.SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene104HnswScalarQuantizedVectorsFormat()));
         // Attribute prefetches to the vector file itself rather than to an enclosing .cfs, and keep
         // everything in one segment so getOnlyLeafReader() applies.
         config.SetUseCompoundFile(false);
         config.SetMaxBufferedDocs(64);
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config))
+        using (IndexWriter writer = new IndexWriter(dir, config))
         {
             for (int i = 0; i < 16; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 float[] vector = new float[DIMS];
                 vector[i % DIMS] = 1F;
                 doc.Add(new KnnFloatVectorField(FIELD, vector, VectorSimilarityFunction.DOT_PRODUCT));
@@ -123,7 +123,7 @@ public class TestFilterReadersForwardVectorPrefetch : LuceneTestCase
     {
         internal readonly IDictionary<string, AtomicInt32> counts = new ConcurrentDictionary<string, AtomicInt32>();
 
-        internal PrefetchCountingDirectory(Lucene.Store.Directory @in) : base(@in)
+        internal PrefetchCountingDirectory(Directory @in) : base(@in)
         {
         }
 

@@ -12,7 +12,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 {
     public virtual void TestPhrasePrefix()
     {
-        Lucene.Store.Directory indexStore = NewDirectory();
+        Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         Add("blueberry pie", writer);
         Add("blueberry strudel", writer);
@@ -32,7 +32,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         IList<Term> termsWithPrefix = new List<Term>();
         // this TermEnum gives "piccadilly", "pie" and "pizza".
         string prefix = "pi";
-        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(reader, "body").GetEnumerator();
+        TermsEnum te = MultiTerms.GetTerms(reader, "body").GetEnumerator();
         te.SeekCeil(new BytesRef(prefix));
         do
         {
@@ -100,7 +100,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
     // LUCENE-2580
     public virtual void TestTall()
     {
-        Lucene.Store.Directory indexStore = NewDirectory();
+        Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         Add("blueberry chocolate pie", writer);
         Add("blueberry chocolate tart", writer);
@@ -119,7 +119,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
     [Fact(Skip = "LUCENE-3821 fixes sloppy phrase scoring, except for this known problem")]
     public virtual void TestMultiSloppyWithRepeats()
     {
-        Lucene.Store.Directory indexStore = NewDirectory();
+        Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         Add("a b c d e f g h i k", writer);
         IndexReader r = writer.GetReader();
@@ -138,7 +138,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     public virtual void TestMultiExactWithRepeats()
     {
-        Lucene.Store.Directory indexStore = NewDirectory();
+        Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         Add("a b c d e f g h i k", writer);
         IndexReader r = writer.GetReader();
@@ -155,7 +155,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     private void Add(string s, RandomIndexWriter writer)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("body", s, Field.Store.YES));
         writer.AddDocument(doc);
     }
@@ -166,7 +166,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         // In order to cause the bug, the outer query must have more than one term
         // and all terms required.
         // The contained PhraseMultiQuery must contain exactly one term array.
-        Lucene.Store.Directory indexStore = NewDirectory();
+        Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         Add("blueberry pie", writer);
         Add("blueberry chewing gum", writer);
@@ -191,7 +191,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     public virtual void TestPhrasePrefixWithBooleanQuery()
     {
-        Lucene.Store.Directory indexStore = NewDirectory();
+        Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         Add("This is a test", "object", writer);
         Add("a note", "note", writer);
@@ -214,7 +214,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     public virtual void TestNoDocs()
     {
-        Lucene.Store.Directory indexStore = NewDirectory();
+        Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         Add("a note", "note", writer);
         IndexReader reader = writer.GetReader();
@@ -259,7 +259,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     private void Add(string s, string type, RandomIndexWriter writer)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("body", s, Field.Store.YES));
         doc.Add(NewStringField("type", type, Field.Store.NO));
         writer.AddDocument(doc);
@@ -273,7 +273,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     public virtual void TestZeroPosIncr()
     {
-        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Directory dir = new ByteBuffersDirectory();
         Token[] tokens = new Token[3];
         tokens[0] = new Token();
         tokens[0].Append("a");
@@ -285,10 +285,10 @@ public class TestMultiPhraseQuery : LuceneTestCase
         tokens[2].Append("c");
         tokens[2].SetPositionIncrement(0);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new TextField("field", new CannedTokenStream(tokens)));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new TextField("field", new CannedTokenStream(tokens)));
         writer.AddDocument(doc);
         IndexReader r = writer.GetReader();
@@ -424,10 +424,10 @@ public class TestMultiPhraseQuery : LuceneTestCase
     private void DoTestZeroPosIncrSloppy(Query q, int nExpected)
     {
         // random dir
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig cfg = NewIndexWriterConfig();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, cfg);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig cfg = NewIndexWriterConfig();
+        IndexWriter writer = new IndexWriter(dir, cfg);
+        Document doc = new Document();
         doc.Add(new TextField("field", new CannedTokenStream(INCR_0_DOC_TOKENS)));
         writer.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(writer);

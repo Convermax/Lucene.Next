@@ -200,10 +200,10 @@ public sealed class SpanOrQuery : SpanQuery
                 return matchCost;
             }
 
-            private readonly Lucene.Search.DocIdSetIterator approximation;
+            private readonly DocIdSetIterator approximation;
             private readonly float matchCost;
             private readonly AnonymousSpans aclass;
-            public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, float matchCost, AnonymousSpans aclass) : base(approximation)
+            public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, float matchCost, AnonymousSpans aclass) : base(approximation)
             {
                 this.matchCost = matchCost;
                 this.aclass = aclass;

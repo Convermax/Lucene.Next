@@ -29,7 +29,7 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
     /// <summary>
     /// Runs a pre-built automaton.
     /// </summary>
-    public SimplePatternSplitTokenizer(Lucene.Util.Automaton.Automaton automaton) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, automaton)
+    public SimplePatternSplitTokenizer(Automaton automaton) : this(DEFAULT_TOKEN_ATTRIBUTE_FACTORY, automaton)
     {
     }
 
@@ -38,7 +38,7 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
     /// determinized lazily, as needed, while matching. To force up-front DFA execution, pass the
     /// result of <see cref="Operations.Determinize"/>.
     /// </summary>
-    public SimplePatternSplitTokenizer(AttributeFactory factory, Lucene.Util.Automaton.Automaton automaton) : base(factory)
+    public SimplePatternSplitTokenizer(AttributeFactory factory, Automaton automaton) : base(factory)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));

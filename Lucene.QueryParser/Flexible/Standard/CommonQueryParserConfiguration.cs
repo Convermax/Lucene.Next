@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lucene.Analysis;
 using Lucene.Documents;
 using Lucene.Search;
@@ -55,11 +56,11 @@ public interface CommonQueryParserConfiguration
     /// <summary>
     /// Set locale used by date range parsing.
     /// </summary>
-    void SetLocale(System.Globalization.CultureInfo locale);
+    void SetLocale(CultureInfo locale);
     /// <summary>
     /// Returns current locale, allowing access by subclasses.
     /// </summary>
-    System.Globalization.CultureInfo GetLocale();
+    CultureInfo GetLocale();
     void SetTimeZone(TimeZoneInfo timeZone);
     TimeZoneInfo GetTimeZone();
     /// <summary>

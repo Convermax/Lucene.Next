@@ -12,7 +12,7 @@ public class TestElision : BaseTokenStreamTestCase
     {
         string test = "Plop, juste pour voir l'embrouille avec O'brian. M'enfin.";
         Tokenizer tokenizer = new StandardTokenizer(NewAttributeFactory());
-        tokenizer.SetReader(new System.IO.StringReader(test));
+        tokenizer.SetReader(new StringReader(test));
         CharArraySet articles = new CharArraySet(AsSet("l", "M"), false);
         TokenFilter filter = new ElisionFilter(tokenizer, articles);
         IList<string> tas = Filter(filter);

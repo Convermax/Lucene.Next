@@ -14,25 +14,25 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
 {
     public virtual void Test()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(TestUtil.GetDefaultCodec());
         // Disable CFS, which makes it harder to test due to its double checksumming
         conf.SetUseCompoundFile(false);
         conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType textWithTermVectorsType = new FieldType(TextField.TYPE_STORED);
         textWithTermVectorsType.SetStoreTermVectors(true);
-        Lucene.Documents.Field text = new Lucene.Documents.Field("text", "", textWithTermVectorsType);
+        Field text = new Field("text", "", textWithTermVectorsType);
         doc.Add(text);
-        Lucene.Documents.Field termString = new StringField("string", "", Field.Store.YES);
+        Field termString = new StringField("string", "", Field.Store.YES);
         doc.Add(termString);
-        Lucene.Documents.Field dvString = new SortedDocValuesField("string", new BytesRef());
+        Field dvString = new SortedDocValuesField("string", new BytesRef());
         doc.Add(dvString);
-        Lucene.Documents.Field pointNumber = new LongPoint("long", 0L);
+        Field pointNumber = new LongPoint("long", 0L);
         doc.Add(pointNumber);
-        Lucene.Documents.Field dvNumber = new NumericDocValuesField("long", 0L);
+        Field dvNumber = new NumericDocValuesField("long", 0L);
         doc.Add(dvNumber);
         KnnFloatVectorField vector = new KnnFloatVectorField("vector", new float[16]);
         doc.Add(vector);
@@ -55,7 +55,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
         dir.Dispose();
     }
 
-    private void CheckMismatchedChecksum(Lucene.Store.Directory dir)
+    private void CheckMismatchedChecksum(Directory dir)
     {
         foreach (string name in dir.ListAll())
         {
@@ -66,7 +66,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
         }
     }
 
-    private void CorruptFile(Lucene.Store.Directory dir, string victim)
+    private void CorruptFile(Directory dir, string victim)
     {
         using (BaseDirectoryWrapper dirCopy = NewDirectory())
         {
@@ -86,7 +86,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
                 }
                 else
                 {
-                    using (Lucene.Store.IndexOutput @out = dirCopy.CreateOutput(name, IOContext.DEFAULT))
+                    using (IndexOutput @out = dirCopy.CreateOutput(name, IOContext.DEFAULT))
                     using (IndexInput @in = dir.OpenInput(name, IOContext.READONCE))
                     {
                         @out.CopyBytes(@in, flipOffset);
@@ -99,7 +99,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
             }
 
             // corruption must be detected
-            ExpectThrows<Lucene.Index.CorruptIndexException>(typeof(Lucene.Index.CorruptIndexException), (() =>
+            ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
             {
                 using (IndexReader reader = DirectoryReader.Open(dirCopy))
                 {

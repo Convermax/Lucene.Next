@@ -12,7 +12,7 @@ namespace Lucene.Search;
 public class TestConjunctions : LuceneTestCase
 {
     internal Analyzer analyzer;
-    internal Lucene.Store.Directory dir;
+    internal Directory dir;
     internal IndexReader reader;
     internal IndexSearcher searcher;
     internal static readonly string F1 = "title";
@@ -22,7 +22,7 @@ public class TestConjunctions : LuceneTestCase
         base.SetUp();
         analyzer = new MockAnalyzer(Random());
         dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig config = NewIndexWriterConfig(analyzer);
         // we will use docids to validate
         config.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
@@ -35,9 +35,9 @@ public class TestConjunctions : LuceneTestCase
         searcher.SetSimilarity(new RawTFSimilarity());
     }
 
-    internal static Lucene.Documents.Document Doc(string v1, string v2)
+    internal static Document Doc(string v1, string v2)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField(F1, v1, Field.Store.YES));
         doc.Add(new TextField(F2, v2, Field.Store.YES));
         return doc;
@@ -63,9 +63,9 @@ public class TestConjunctions : LuceneTestCase
 
     public virtual void TestScorerGetChildren()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(NewTextField("field", "a b", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);

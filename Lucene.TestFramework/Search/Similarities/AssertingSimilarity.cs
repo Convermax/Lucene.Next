@@ -41,7 +41,7 @@ public class AssertingSimilarity : Similarity
         return norm;
     }
 
-    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         if (Asserts.Enabled && !(boost >= 0))
             throw new InvalidOperationException("boost>=0");
@@ -56,17 +56,17 @@ public class AssertingSimilarity : Similarity
         }
 
         // TODO: check that TermStats is in bounds with respect to collection? e.g. docFreq <= maxDoc
-        Lucene.Search.Similarities.Similarity.SimScorer scorer = @delegate.Scorer(boost, fieldStats, termStats);
+        Similarity.SimScorer scorer = @delegate.Scorer(boost, fieldStats, termStats);
         if (Asserts.Enabled && !(scorer != null))
             throw new InvalidOperationException("scorer!=null");
         return new AssertingSimScorer(scorer, boost);
     }
 
-    internal class AssertingSimScorer : Lucene.Search.Similarities.Similarity.SimScorer
+    internal class AssertingSimScorer : Similarity.SimScorer
     {
-        internal readonly Lucene.Search.Similarities.Similarity.SimScorer @delegate;
+        internal readonly Similarity.SimScorer @delegate;
         internal readonly float boost;
-        internal AssertingSimScorer(Lucene.Search.Similarities.Similarity.SimScorer @delegate, float boost) : base()
+        internal AssertingSimScorer(Similarity.SimScorer @delegate, float boost) : base()
         {
             this.@delegate = @delegate;
             this.boost = boost;

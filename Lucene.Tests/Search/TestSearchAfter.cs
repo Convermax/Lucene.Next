@@ -8,7 +8,7 @@ namespace Lucene.Search;
 
 public class TestSearchAfter : LuceneTestCase
 {
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     private IndexReader reader;
     private IndexSearcher searcher;
     private int iter;
@@ -87,7 +87,7 @@ public class TestSearchAfter : LuceneTestCase
         Random r = Random();
         for (int i = 0; i < numDocs; i++)
         {
-            IList<Lucene.Documents.Field> fields = new List<Lucene.Documents.Field>();
+            IList<Field> fields = new List<Field>();
             fields.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.NO));
             fields.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.NO));
             fields.Add(new NumericDocValuesField("byte", (byte)(r.NextInt())));
@@ -98,14 +98,14 @@ public class TestSearchAfter : LuceneTestCase
             fields.Add(new DoubleDocValuesField("double", r.NextDouble()));
             fields.Add(new SortedDocValuesField("bytes", new BytesRef(TestUtil.RandomRealisticUnicodeString(Random()))));
             fields.Add(new BinaryDocValuesField("bytesval", new BytesRef(TestUtil.RandomRealisticUnicodeString(Random()))));
-            Lucene.Documents.Document document = new Lucene.Documents.Document();
+            Document document = new Document();
             document.Add(new StoredField("id", "" + i));
             if (VERBOSE)
             {
                 JavaSystem.@out.Println("  add doc id=" + i);
             }
 
-            foreach (Lucene.Documents.Field field in fields)
+            foreach (Field field in fields)
             {
                 // So we are sometimes missing that field:
                 if (Random().NextInt(5) != 4)

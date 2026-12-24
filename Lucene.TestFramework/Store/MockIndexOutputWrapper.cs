@@ -12,7 +12,7 @@ public class MockIndexOutputWrapper : FilterIndexOutput
     /// <summary>
     /// Construct an empty output buffer.
     /// </summary>
-    public MockIndexOutputWrapper(MockDirectoryWrapper dir, Lucene.Store.IndexOutput @out, string name) : base("MockIndexOutputWrapper(" + @out + ")", @out.GetName(), @out)
+    public MockIndexOutputWrapper(MockDirectoryWrapper dir, IndexOutput @out, string name) : base("MockIndexOutputWrapper(" + @out + ")", @out.GetName(), @out)
     {
         this.dir = dir;
         this.name = name;
@@ -23,11 +23,11 @@ public class MockIndexOutputWrapper : FilterIndexOutput
         // If crashed since we were opened, then don't write anything
         if (dir.crashed)
         {
-            throw new System.IO.IOException(dir.GetType().GetSimpleName() + " has crashed; cannot write to " + name);
+            throw new IOException(dir.GetType().GetSimpleName() + " has crashed; cannot write to " + name);
         }
     }
 
-    private void CheckDiskFull(byte[] b, int offset, Lucene.Store.DataInput @in, long len)
+    private void CheckDiskFull(byte[] b, int offset, DataInput @in, long len)
     {
         long freeSpace = dir.maxSize == 0 ? 0 : dir.maxSize - dir.SizeInBytes();
         long realUsage = 0;
@@ -73,7 +73,7 @@ public class MockIndexOutputWrapper : FilterIndexOutput
                 new Exception().PrintStackTrace(JavaSystem.@out);
             }
 
-            throw new System.IO.IOException(message);
+            throw new IOException(message);
         }
     }
 
@@ -159,7 +159,7 @@ public class MockIndexOutputWrapper : FilterIndexOutput
         WriteBytes(b, 0, len);
     }
 
-    public override void CopyBytes(Lucene.Store.DataInput input, long numBytes)
+    public override void CopyBytes(DataInput input, long numBytes)
     {
         EnsureOpen();
         CheckCrashed();

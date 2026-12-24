@@ -15,22 +15,22 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 {
     public virtual void TestSortedMergeAwayAllValuesWithSkipper()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(SortedDocValuesField.IndexedField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedDocValues dv = GetOnlyLeafReader(ireader).GetSortedDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
@@ -39,7 +39,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertEquals(0, skipper.MaxValueCount());
         skipper.Advance(0);
         AssertEquals(NO_MORE_DOCS, skipper.MinDocID(0));
-        Lucene.Index.TermsEnum termsEnum = dv.TermsEnum();
+        TermsEnum termsEnum = dv.TermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.END, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -49,22 +49,22 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     public virtual void TestSortedSetMergeAwayAllValuesWithSkipper()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(SortedSetDocValuesField.IndexedField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(0, dv.GetValueCount());
@@ -73,7 +73,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertEquals(0, skipper.MaxValueCount());
         skipper.Advance(0);
         AssertEquals(NO_MORE_DOCS, skipper.MinDocID(0));
-        Lucene.Index.TermsEnum termsEnum = dv.TermsEnum();
+        TermsEnum termsEnum = dv.TermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.END, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -83,22 +83,22 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     public virtual void TestNumberMergeAwayAllValuesWithSkipper()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(NumericDocValuesField.IndexedField("field", 5));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         NumericDocValues dv = GetOnlyLeafReader(ireader).GetNumericDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
@@ -113,22 +113,22 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     public virtual void TestSortedNumberMergeAwayAllValuesWithSkipper()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(SortedNumericDocValuesField.IndexedField("field", 5));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedNumericDocValues dv = GetOnlyLeafReader(ireader).GetSortedNumericDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
@@ -144,25 +144,25 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
     // same as testSortedMergeAwayAllValues but on more than 1024 docs to have sparse encoding on
     public virtual void TestSortedMergeAwayAllValuesLargeSegmentWithSkipper()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(SortedDocValuesField.IndexedField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
         {
-            iwriter.AddDocument(new Lucene.Documents.Document());
+            iwriter.AddDocument(new Document());
         }
 
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedDocValues dv = GetOnlyLeafReader(ireader).GetSortedDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
@@ -171,7 +171,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertEquals(0, skipper.MaxValueCount());
         skipper.Advance(0);
         AssertEquals(NO_MORE_DOCS, skipper.MinDocID(0));
-        Lucene.Index.TermsEnum termsEnum = dv.TermsEnum();
+        TermsEnum termsEnum = dv.TermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.END, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -182,25 +182,25 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
     // same as testSortedSetMergeAwayAllValues but on more than 1024 docs to have sparse encoding on
     public virtual void TestSortedSetMergeAwayAllValuesLargeSegmentWithSkipper()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(SortedSetDocValuesField.IndexedField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
         {
-            iwriter.AddDocument(new Lucene.Documents.Document());
+            iwriter.AddDocument(new Document());
         }
 
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
@@ -209,7 +209,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         AssertEquals(0, skipper.MaxValueCount());
         skipper.Advance(0);
         AssertEquals(NO_MORE_DOCS, skipper.MinDocID(0));
-        Lucene.Index.TermsEnum termsEnum = dv.TermsEnum();
+        TermsEnum termsEnum = dv.TermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.END, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -220,25 +220,25 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
     // same as testNumericMergeAwayAllValues but on more than 1024 docs to have sparse encoding on
     public virtual void TestNumericMergeAwayAllValuesLargeSegmentWithSkipper()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(NumericDocValuesField.IndexedField("field", 42L));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
         {
-            iwriter.AddDocument(new Lucene.Documents.Document());
+            iwriter.AddDocument(new Document());
         }
 
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         NumericDocValues dv = GetOnlyLeafReader(ireader).GetNumericDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
@@ -255,25 +255,25 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
     // on
     public virtual void TestSortedNumericMergeAwayAllValuesLargeSegmentWithSkipper()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(SortedNumericDocValuesField.IndexedField("field", 42L));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
         {
-            iwriter.AddDocument(new Lucene.Documents.Document());
+            iwriter.AddDocument(new Document());
         }
 
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedNumericDocValues dv = GetOnlyLeafReader(ireader).GetSortedNumericDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
@@ -288,15 +288,15 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     public virtual void TestMaxValueCountWithSkipper()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NumericDocValuesField.IndexedField("numeric", 1));
         doc.Add(SortedDocValuesField.IndexedField("sorted", NewBytesRef("a")));
         doc.Add(SortedNumericDocValuesField.IndexedField("sorted_numeric", 1));
         doc.Add(SortedSetDocValuesField.IndexedField("sorted_set", NewBytesRef("a")));
         writer.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NumericDocValuesField.IndexedField("numeric", 2));
         doc.Add(SortedDocValuesField.IndexedField("sorted", NewBytesRef("b")));
         doc.Add(SortedNumericDocValuesField.IndexedField("sorted_numeric", 1));
@@ -306,7 +306,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         doc.Add(SortedSetDocValuesField.IndexedField("sorted_set", NewBytesRef("b")));
         writer.AddDocument(doc);
         writer.ForceMerge(1);
-        Lucene.Index.DirectoryReader reader = writer.GetReader();
+        DirectoryReader reader = writer.GetReader();
         writer.Dispose();
         LeafReader leafReader = GetOnlyLeafReader(reader);
         AssertEquals(1, leafReader.GetDocValuesSkipper("numeric").MaxValueCount());
@@ -380,7 +380,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     private sealed class AnonymousTestDocValueSkipper : TestDocValueSkipper
     {
-        public void PopulateDoc(Lucene.Documents.Document doc)
+        public void PopulateDoc(Document doc)
         {
             doc.Add(NumericDocValuesField.IndexedField("test", values.NextValue()));
         }
@@ -492,7 +492,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     private sealed class AnonymousTestDocValueSkipper1 : TestDocValueSkipper
     {
-        public void PopulateDoc(Lucene.Documents.Document doc)
+        public void PopulateDoc(Document doc)
         {
             for (int j = 0; j < Random().NextInt(1, 3); j++)
             {
@@ -580,7 +580,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     private sealed class AnonymousTestDocValueSkipper2 : TestDocValueSkipper
     {
-        public void PopulateDoc(Lucene.Documents.Document doc)
+        public void PopulateDoc(Document doc)
         {
             doc.Add(SortedDocValuesField.IndexedField("test", TestUtil.RandomBinaryTerm(Random())));
         }
@@ -685,7 +685,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     private sealed class AnonymousTestDocValueSkipper3 : TestDocValueSkipper
     {
-        public void PopulateDoc(Lucene.Documents.Document doc)
+        public void PopulateDoc(Document doc)
         {
             for (int j = 0; j < Random().NextInt(1, 3); j++)
             {
@@ -724,12 +724,12 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
                 break;
         }
 
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         int numDocs = 0;
         for (int i = 0; i < totalDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             if (booleanSupplier.Get())
             {
                 testDocValueSkipper.PopulateDoc(doc);
@@ -754,10 +754,10 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         foreach (LeafReaderContext readerContext in r.Leaves())
         {
             LeafReader reader = readerContext.Reader();
-            System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
-            System.IO.StreamWriter infoStream = new System.IO.StreamWriter(bos, Encoding.UTF8);
+            MemoryStream bos = new MemoryStream(1024);
+            StreamWriter infoStream = new StreamWriter(bos, Encoding.UTF8);
             infoStream.AutoFlush = false;
-            Lucene.Index.CheckIndex.Status.DocValuesStatus status = CheckIndex.TestDocValues((CodecReader)(reader), infoStream, true);
+            CheckIndex.Status.DocValuesStatus status = CheckIndex.TestDocValues((CodecReader)(reader), infoStream, true);
             if (status.error != null)
             {
                 throw new Exception(nameof(Exception), status.error);
@@ -867,7 +867,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     private interface TestDocValueSkipper
     {
-        void PopulateDoc(Lucene.Documents.Document doc);
+        void PopulateDoc(Document doc);
         DocValuesWrapper DocValuesWrapper(LeafReader leafReader);
         DocValuesSkipper DocValuesSkipper(LeafReader leafReader);
     }
@@ -914,20 +914,20 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     public virtual void TestMismatchedFields()
     {
-        Lucene.Store.Directory dir1 = NewDirectory();
-        Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir1 = NewDirectory();
+        IndexWriter w1 = new IndexWriter(dir1, NewIndexWriterConfig());
+        Document doc = new Document();
         doc.Add(new BinaryDocValuesField("binary", new BytesRef("lucene")));
         doc.Add(new NumericDocValuesField("numeric", 0L));
         doc.Add(new SortedDocValuesField("sorted", new BytesRef("search")));
         doc.Add(new SortedNumericDocValuesField("sorted_numeric", 1L));
         doc.Add(new SortedSetDocValuesField("sorted_set", new BytesRef("engine")));
         w1.AddDocument(doc);
-        Lucene.Store.Directory dir2 = NewDirectory();
-        Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
+        Directory dir2 = NewDirectory();
+        IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler()));
         w2.AddDocument(doc);
         w2.Commit();
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w1);
+        DirectoryReader reader = DirectoryReader.Open(w1);
         w1.Dispose();
         w2.AddIndexes(new MismatchedCodecReader((CodecReader)(GetOnlyLeafReader(reader)), Random()));
         reader.Dispose();
@@ -1053,17 +1053,17 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         }), ((reader) => reader.GetBinaryDocValues("num")), (() => Random().NextInt(n) == 0));
     }
 
-    public virtual void DoTestRandomIntoBitSet(Action<Lucene.Documents.Document> consumer, IOFunction<LeafReader, DocIdSetIterator> producer, Func<bool> addDocument)
+    public virtual void DoTestRandomIntoBitSet(Action<Document> consumer, IOFunction<LeafReader, DocIdSetIterator> producer, Func<bool> addDocument)
     {
         int numDocs = AtLeast(100);
         int docsWithField = 0;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (addDocument.Get())
                     {
                         docsWithField++;
@@ -1075,7 +1075,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
                 w.Commit();
                 w.ForceMerge(1);
-                using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
+                using (DirectoryReader reader = DirectoryReader.Open(w))
                 {
                     LeafReader leaf = GetOnlyLeafReader(reader);
                     for (int i = 0; i < 20; i++)
@@ -1276,7 +1276,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         return expected;
     }
 
-    private delegate void RunEndDocPopulator(Lucene.Documents.Document doc, long value);
+    private delegate void RunEndDocPopulator(Document doc, long value);
 
     private delegate void RunEndChecker(LeafReader leaf, long domain);
 
@@ -1290,12 +1290,12 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         long domain = TestUtil.NextInt(Random(), 5, 100);
         bool clustered = Random().NextBoolean();
         int missingOneIn = TestUtil.NextInt(Random(), 0, 4);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), dir))
         {
             for (int i = 0; i < totalDocs; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 if (missingOneIn == 0 || Random().NextInt(missingOneIn + 1) != 0)
                 {
                     int count = multiValued ? TestUtil.NextInt(Random(), 1, 2) : 1;

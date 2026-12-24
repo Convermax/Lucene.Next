@@ -1,3 +1,4 @@
+using System.Collections;
 using Lucene.Index;
 using Nito.Collections;
 
@@ -98,9 +99,9 @@ public class NamedMatches : Matches
                 return new NamedMatches(this.pclass.name, m);
             }
 
-            private readonly Lucene.Search.Weight w;
+            private readonly Weight w;
             private readonly NamedQuery pclass;
-            public AnonymousFilterWeight(Lucene.Search.Weight w, NamedQuery pclass) : base(w)
+            public AnonymousFilterWeight(Weight w, NamedQuery pclass) : base(w)
             {
                 this.w = w;
                 this.pclass = pclass;
@@ -145,7 +146,7 @@ public class NamedMatches : Matches
         }
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

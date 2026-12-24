@@ -18,7 +18,7 @@ public sealed class NoMergeScheduler : MergeScheduler
     {
     }
 
-    public override Lucene.Store.Directory WrapForMerge(Lucene.Index.MergePolicy.OneMerge merge, Lucene.Store.Directory @in)
+    public override Directory WrapForMerge(MergePolicy.OneMerge merge, Directory @in)
     {
         return @in;
     }
@@ -28,7 +28,7 @@ public sealed class NoMergeScheduler : MergeScheduler
         return this;
     }
 
-    public override Executor GetIntraMergeExecutor(Lucene.Index.MergePolicy.OneMerge merge)
+    public override Executor GetIntraMergeExecutor(MergePolicy.OneMerge merge)
     {
         throw new NotSupportedException("NoMergeScheduler does not support merges");
     }

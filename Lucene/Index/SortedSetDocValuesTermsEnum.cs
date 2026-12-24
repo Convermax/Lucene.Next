@@ -16,7 +16,7 @@ internal class SortedSetDocValuesTermsEnum : BaseTermsEnum
         scratch = new BytesRefBuilder();
     }
 
-    public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+    public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
     {
         long ord = values.LookupTerm(text);
         if (ord >= 0)

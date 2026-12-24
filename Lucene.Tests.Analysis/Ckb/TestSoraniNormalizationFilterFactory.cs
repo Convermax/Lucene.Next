@@ -6,7 +6,7 @@ public class TestSoraniNormalizationFilterFactory : BaseTokenStreamFactoryTestCa
 {
     public virtual void TestNormalization()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("پیــــاوەکان");
+        TextReader reader = new StringReader("پیــــاوەکان");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("SoraniNormalization").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "پیاوەکان" });

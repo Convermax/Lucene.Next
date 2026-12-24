@@ -5,7 +5,7 @@ using static Lucene.Documents.RangeFieldQuery;
 
 namespace Lucene.Documents;
 
-public class FloatRange : Lucene.Documents.Field
+public class FloatRange : Field
 {
     /// <summary>
     /// stores float values so number of bytes is 4
@@ -237,7 +237,7 @@ public class FloatRange : Lucene.Documents.Field
     /// <summary>
     /// helper method for creating the desired relational query
     /// </summary>
-    private static Query NewRelationQuery(string field, float[] min, float[] max, Lucene.Documents.RangeFieldQuery.QueryType relation)
+    private static Query NewRelationQuery(string field, float[] min, float[] max, RangeFieldQuery.QueryType relation)
     {
         CheckArgs(min, max);
         return new AnonymousRangeFieldQuery(field, Encode(min, max), min.Length, relation);

@@ -2,7 +2,7 @@ namespace Lucene.Tests.MockFile;
 
 public class TestVirusCheckingFS : MockFileSystemTestCase
 {
-    protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)
+    protected override FileSystemInfo Wrap(FileSystemInfo path)
     {
         VirusCheckingFS provider = new VirusCheckingFS(path.GetFileSystem(), Random().NextLong());
         return provider.WrapPath(path);
@@ -13,13 +13,13 @@ public class TestVirusCheckingFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestDeleteSometimesFails()
     {
-        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
+        FileSystemInfo dir = Wrap(CreateTempDir());
         int counter = 0;
         while (true)
         {
-            System.IO.FileSystemInfo path = dir.Resolve("file" + counter);
+            FileSystemInfo path = dir.Resolve("file" + counter);
             counter++;
-            System.IO.Stream file = Files.NewOutputStream(path);
+            Stream file = Files.NewOutputStream(path);
             file.Write(5);
             file.Dispose();
             // File is now closed, we attempt delete:

@@ -156,7 +156,7 @@ public sealed class Tessellator
     /// Creates a circular doubly linked list using polygon points. The order is governed by the
     /// specified winding order
     /// </summary>
-    private static Node CreateDoublyLinkedList(double[] x, double[] y, Lucene.Geo.GeoUtils.WindingOrder polyWindingOrder, bool isGeo, int startIndex, Lucene.Geo.GeoUtils.WindingOrder windingOrder)
+    private static Node CreateDoublyLinkedList(double[] x, double[] y, GeoUtils.WindingOrder polyWindingOrder, bool isGeo, int startIndex, GeoUtils.WindingOrder windingOrder)
     {
         Node lastNode = null;
         // Link points into the circular doubly-linked list in the specified winding order

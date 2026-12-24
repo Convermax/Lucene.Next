@@ -32,14 +32,14 @@ public sealed class ConnectionCostsWriter<T>
         return implClazz.GetName().Replace('.', '/');
     }
 
-    public void Write(System.IO.DirectoryInfo baseDir, string connectionCostsCodecHeader, int dictCodecVersion)
+    public void Write(DirectoryInfo baseDir, string connectionCostsCodecHeader, int dictCodecVersion)
     {
         Files.CreateDirectories(baseDir);
         string fileName = GetBaseFileName() + ConnectionCosts.FILENAME_SUFFIX;
-        using (System.IO.Stream os = Files.NewOutputStream(baseDir.Resolve(fileName)))
-        using (System.IO.Stream bos = new System.IO.BufferedStream(os))
+        using (Stream os = Files.NewOutputStream(baseDir.Resolve(fileName)))
+        using (Stream bos = new BufferedStream(os))
         {
-            Lucene.Store.DataOutput @out = new OutputStreamDataOutput(bos);
+            DataOutput @out = new OutputStreamDataOutput(bos);
             CodecUtil.WriteHeader(@out, connectionCostsCodecHeader, dictCodecVersion);
             @out.WriteVInt(forwardSize);
             @out.WriteVInt(backwardSize);

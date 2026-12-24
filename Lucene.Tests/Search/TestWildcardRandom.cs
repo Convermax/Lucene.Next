@@ -11,14 +11,14 @@ public class TestWildcardRandom : LuceneTestCase
 {
     private IndexSearcher searcher;
     private IndexReader reader;
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     public override void SetUp()
     {
         base.SetUp();
         dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field field = NewStringField("field", "", Field.Store.NO);
+        Document doc = new Document();
+        Field field = NewStringField("field", "", Field.Store.NO);
         doc.Add(field);
         NumberFormat df = new DecimalFormat("000", new DecimalFormatSymbols(Locale.ROOT));
         for (int i = 0; i < 1000; i++)

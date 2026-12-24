@@ -10,16 +10,16 @@ public class TestGetVectorCountCodecWrappers : LuceneTestCase
 {
     public virtual void TestSlowCompositeCodecReaderWrapperGetVectorCount()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            IndexWriterConfig iwc = new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new KnnFloatVectorField("f", new float[] { 1, 0, 0, 0 }, VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
                 w.Commit();
-                doc = new Lucene.Documents.Document();
+                doc = new Document();
                 doc.Add(new KnnFloatVectorField("f", new float[] { 0, 1, 0, 0 }, VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
                 w.Commit();

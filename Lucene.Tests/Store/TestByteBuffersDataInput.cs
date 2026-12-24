@@ -11,7 +11,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
         ByteBuffersDataInput o1 = @out.ToDataInput();
         AssertEquals(0, o1.Length());
-        LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
         {
             o1.ReadByte();
         }));
@@ -24,7 +24,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         AssertEquals(1, o2.ReadByte());
         AssertEquals(1, o2.Position());
         AssertEquals(1, o2.ReadByte(0));
-        LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
         {
             o2.ReadByte();
         }));
@@ -35,14 +35,14 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
         int max = LuceneTestCase.TEST_NIGHTLY ? 1000000 : 100000;
-        IList<IOConsumer<Lucene.Store.DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, NonAssertingRandom(Random()), max);
+        IList<IOConsumer<DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, NonAssertingRandom(Random()), max);
         ByteBuffersDataInput src = dst.ToDataInput();
-        foreach (IOConsumer<Lucene.Store.DataInput> c in reply)
+        foreach (IOConsumer<DataInput> c in reply)
         {
             c(src);
         }
 
-        LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
         {
             src.ReadByte();
         }));
@@ -56,18 +56,18 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
             byte[] prefix = new byte[RandomIntBetween(0, 1024 * 8)];
             dst.WriteBytes(prefix);
             int max = AtLeast(5000);
-            IList<IOConsumer<Lucene.Store.DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, NonAssertingRandom(Random()), max);
+            IList<IOConsumer<DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, NonAssertingRandom(Random()), max);
             byte[] suffix = new byte[RandomIntBetween(0, 1024 * 8)];
             dst.WriteBytes(suffix);
             ByteBuffersDataInput src = dst.ToDataInput().Slice(prefix.Length, dst.Size() - prefix.Length - suffix.Length);
             AssertEquals(0, src.Position());
             AssertEquals(dst.Size() - prefix.Length - suffix.Length, src.Length());
-            foreach (IOConsumer<Lucene.Store.DataInput> c in reply)
+            foreach (IOConsumer<DataInput> c in reply)
             {
                 c(src);
             }
 
-            LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
+            LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
             {
                 src.ReadByte();
             }));
@@ -79,12 +79,12 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
         ByteBuffersDataInput @in = dst.ToDataInput();
         @in.Seek(0);
-        LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
         {
             @in.Seek(1);
         }));
         @in.Seek(0);
-        LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
         {
             @in.ReadByte();
         }));
@@ -105,16 +105,16 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
             }
 
             int max = 1000;
-            IList<IOConsumer<Lucene.Store.DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, Random(), max);
+            IList<IOConsumer<DataInput>> reply = TestByteBuffersDataOutput.AddRandomData(dst, Random(), max);
             ByteBuffersDataInput @in = dst.ToDataInput().Slice(prefix.Length, dst.Size() - prefix.Length);
             @in.Seek(0);
-            foreach (IOConsumer<Lucene.Store.DataInput> c in reply)
+            foreach (IOConsumer<DataInput> c in reply)
             {
                 c(@in);
             }
 
             @in.Seek(0);
-            foreach (IOConsumer<Lucene.Store.DataInput> c in reply)
+            foreach (IOConsumer<DataInput> c in reply)
             {
                 c(@in);
             }
@@ -146,7 +146,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
 
             @in.Seek(@in.Length());
             AssertEquals(@in.Length(), @in.Position());
-            LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
+            LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
             {
                 @in.ReadByte();
             }));
@@ -175,12 +175,12 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
         dst.WriteBytes(new byte[10]);
-        LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
         {
             ByteBuffersDataInput @in = dst.ToDataInput();
             @in.ReadBytes(new byte[100], 0, 100);
         }));
-        LuceneTestCase.ExpectThrows<System.IO.EndOfStreamException>(typeof(System.IO.EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
         {
             ByteBuffersDataInput @in = dst.ToDataInput();
             @in.ReadBytes(ByteBuffer.Allocate(100), 100);
@@ -199,7 +199,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         dst.WriteBytes(data);
 
         // Assert that we know throw EOFException
-        LuceneTestCase.ExpectThrows(typeof(System.IO.EndOfStreamException), () => dst.ToDataInput().ReadBytes(5L, new byte[100], 0, 100));
+        LuceneTestCase.ExpectThrows(typeof(EndOfStreamException), () => dst.ToDataInput().ReadBytes(5L, new byte[100], 0, 100));
 
         // A valid random-access read that ends exactly at the last (partial) block's limit must still
         // succeed and return the right bytes.

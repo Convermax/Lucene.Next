@@ -10,7 +10,7 @@ public class SimplePatternSplitTokenizerFactory : TokenizerFactory
     /// </summary>
     public static readonly string NAME = "simplePatternSplit";
     public static readonly string PATTERN = "pattern";
-    private readonly Lucene.Util.Automaton.Automaton automaton;
+    private readonly Automaton automaton;
     /// <summary>
     /// Creates a new SimpleSplitPatternTokenizerFactory
     /// </summary>

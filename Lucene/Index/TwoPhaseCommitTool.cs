@@ -13,7 +13,7 @@ public sealed class TwoPhaseCommitTool
     /// Thrown by {@link TwoPhaseCommitTool#execute(TwoPhaseCommit...)} when an object fails to
     /// prepareCommit().
     /// </summary>
-    public class PrepareCommitFailException : System.IO.IOException
+    public class PrepareCommitFailException : IOException
     {
         /// <summary>
         /// Sole constructor.
@@ -27,7 +27,7 @@ public sealed class TwoPhaseCommitTool
     /// Thrown by {@link TwoPhaseCommitTool#execute(TwoPhaseCommit...)} when an object fails to
     /// commit().
     /// </summary>
-    public class CommitFailException : System.IO.IOException
+    public class CommitFailException : IOException
     {
         /// <summary>
         /// Sole constructor.

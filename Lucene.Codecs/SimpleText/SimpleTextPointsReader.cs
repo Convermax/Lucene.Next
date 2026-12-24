@@ -19,7 +19,7 @@ internal class SimpleTextPointsReader : PointsReader
         // Read index:
         Dictionary<string, long> fieldToFileOffset = new Dictionary<string, long>();
         string indexFileName = IndexFileNames.SegmentFileName(readState.segmentInfo.name, readState.segmentSuffix, SimpleTextPointsFormat.POINT_INDEX_EXTENSION);
-        using (Lucene.Store.ChecksumIndexInput @in = readState.directory.OpenChecksumInput(indexFileName))
+        using (ChecksumIndexInput @in = readState.directory.OpenChecksumInput(indexFileName))
         {
             ReadLine(@in);
             int count = ParseInt(FIELD_COUNT);
@@ -183,7 +183,7 @@ internal class SimpleTextPointsReader : PointsReader
         // checksum is fixed-width encoded with 20 bytes, plus 1 byte for newline (the space is included
         // in SimpleTextUtil.CHECKSUM):
         long footerStartPos = clone.Length() - (SimpleTextUtil.CHECKSUM.length + 21);
-        Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
+        ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
         while (true)
         {
             SimpleTextUtil.ReadLine(input, scratch);
@@ -192,7 +192,7 @@ internal class SimpleTextPointsReader : PointsReader
                 // Make sure we landed at precisely the right location:
                 if (input.GetFilePointer() != footerStartPos)
                 {
-                    throw new Lucene.Index.CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.GetFilePointer() + " vs expected=" + footerStartPos, input);
+                    throw new CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.GetFilePointer() + " vs expected=" + footerStartPos, input);
                 }
 
                 SimpleTextUtil.CheckFooter(input);

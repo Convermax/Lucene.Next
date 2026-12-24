@@ -2,6 +2,7 @@ using Lucene.Analysis.Miscellaneous;
 using Lucene.Analysis.Snowball;
 using Lucene.Analysis.Standard;
 using Lucene.Util;
+using Snowball;
 
 namespace Lucene.Analysis.Ru;
 
@@ -20,7 +21,7 @@ public sealed class RussianAnalyzer : StopwordAnalyzerBase
             {
                 DEFAULT_STOP_SET = WordlistLoader.GetSnowballWordSet(IOUtils.RequireResourceNonNull(typeof(SnowballFilter).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE));
             }
-            catch (System.IO.IOException ex)
+            catch (IOException ex)
             {
                 // default set should always be present as it is part of the
                 // distribution (JAR)
@@ -75,7 +76,7 @@ public sealed class RussianAnalyzer : StopwordAnalyzerBase
         result = new StopFilter(result, stopwords);
         if (!stemExclusionSet.IsEmpty())
             result = new SetKeywordMarkerFilter(result, stemExclusionSet);
-        result = new SnowballFilter(result, new global::Snowball.RussianStemmer());
+        result = new SnowballFilter(result, new RussianStemmer());
         return new TokenStreamComponents(source, result);
     }
 

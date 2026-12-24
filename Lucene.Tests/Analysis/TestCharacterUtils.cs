@@ -8,7 +8,7 @@ public class TestCharacterUtils : LuceneTestCase
 {
     public virtual void TestLowerUpper()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("ABc");
+        TextReader reader = new StringReader("ABc");
         CharacterBuffer buffer = CharacterUtils.NewCharacterBuffer(3);
         AssertTrue(CharacterUtils.Fill(buffer, reader));
         AssertEquals(3, buffer.GetLength());
@@ -51,7 +51,7 @@ public class TestCharacterUtils : LuceneTestCase
 
     public virtual void TestFillNoHighSurrogate()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("helloworld");
+        TextReader reader = new StringReader("helloworld");
         CharacterBuffer buffer = CharacterUtils.NewCharacterBuffer(6);
         AssertTrue(CharacterUtils.Fill(buffer, reader));
         AssertEquals(0, buffer.GetOffset());
@@ -67,7 +67,7 @@ public class TestCharacterUtils : LuceneTestCase
     public virtual void TestFill()
     {
         string input = "1234𐐜789123\ud801𐐜\ud801";
-        System.IO.TextReader reader = new System.IO.StringReader(input);
+        TextReader reader = new StringReader(input);
         CharacterBuffer buffer = CharacterUtils.NewCharacterBuffer(5);
         AssertTrue(CharacterUtils.Fill(buffer, reader));
         AssertEquals(4, buffer.GetLength());

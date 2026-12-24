@@ -15,8 +15,8 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     {
         IList<Open> opens = new CopyOnWriteArrayList<Open>();
         IList<Open> sequential;
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
-        using (Lucene.Index.IndexWriter w = Writer(dir))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (IndexWriter w = Writer(dir))
         {
             AddSegments(w, 2);
             // open the segments first, so the merge reuses readers that read at random
@@ -39,8 +39,8 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     public virtual void TestDataIsWrittenSequentiallyAndNotReused()
     {
         IList<IOContext> dataWrites = new List<IOContext>();
-        using (Lucene.Store.Directory dir = new AnonymousFilterDirectory(dataWrites))
-        using (Lucene.Index.IndexWriter w = Writer(dir))
+        using (Directory dir = new AnonymousFilterDirectory(dataWrites))
+        using (IndexWriter w = Writer(dir))
         {
             AddSegments(w, 2);
 
@@ -57,7 +57,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
 
     private sealed class AnonymousFilterDirectory(IList<IOContext> dataWrites) : FilterDirectory(NewDirectory())
     {
-        public override Lucene.Store.IndexOutput CreateOutput(string name, IOContext context)
+        public override IndexOutput CreateOutput(string name, IOContext context)
         {
             if (name.EndsWith(".fdt"))
             {
@@ -75,7 +75,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     {
         IList<Open> opens = new CopyOnWriteArrayList<Open>();
         IList<Open> sequential;
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
         using (DirectoryReader reader = OpenReader(dir))
         {
             StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).GetFieldsReader();
@@ -97,7 +97,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     public virtual void TestNoSecondInputWhenNotNeeded()
     {
         IList<Open> opens = new CopyOnWriteArrayList<Open>();
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens, false))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens, false))
         using (DirectoryReader reader = OpenReader(dir))
         {
             StoredFieldsReader fields = ((CodecReader)GetOnlyLeafReader(reader)).GetFieldsReader();
@@ -111,7 +111,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     {
         IList<Open> opens = new CopyOnWriteArrayList<Open>();
         AtomicBoolean fail = new AtomicBoolean();
-        Lucene.Store.Directory dir = new AnonymousRecordingDirectory(fail, opens);
+        Directory dir = new AnonymousRecordingDirectory(fail, opens);
         using (dir)
         using (DirectoryReader reader = OpenReader(dir))
         {
@@ -119,7 +119,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
             opens.Clear();
 
             fail.Set(true);
-            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), () => fields.GetMergeInstance());
+            ExpectThrows<IOException>(typeof(IOException), () => fields.GetMergeInstance());
             AssertEquals(opens.ToString(), ListUtils.Of(), SequentialOpens(opens));
             fail.Set(false);
             fields.GetMergeInstance();
@@ -135,28 +135,28 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
         {
             if (fail.Get() && name.EndsWith(".fdt") && context.Hints().Contains(DataAccessHint.SEQUENTIAL))
             {
-                throw new System.IO.IOException("injected");
+                throw new IOException("injected");
             }
 
             return base.OpenInput(name, context);
         }
     }
 
-    private static Lucene.Index.IndexWriter Writer(Lucene.Store.Directory dir)
+    private static IndexWriter Writer(Directory dir)
     {
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig iwc = new IndexWriterConfig();
         iwc.SetCodec(TestUtil.GetDefaultCodec());
         iwc.SetUseCompoundFile(false);
-        return new Lucene.Index.IndexWriter(dir, iwc);
+        return new IndexWriter(dir, iwc);
     }
 
-    private static void AddSegments(Lucene.Index.IndexWriter w, int segments)
+    private static void AddSegments(IndexWriter w, int segments)
     {
         for (int segment = 0; segment < segments; segment++)
         {
             for (int i = 0; i < 64; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new StoredField("field", "value " + i));
                 w.AddDocument(doc);
             }
@@ -168,9 +168,9 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
     /// <summary>
     /// Opens a reader over a single segment of stored fields.
     /// </summary>
-    private static DirectoryReader OpenReader(Lucene.Store.Directory dir)
+    private static DirectoryReader OpenReader(Directory dir)
     {
-        using (Lucene.Index.IndexWriter w = Writer(dir))
+        using (IndexWriter w = Writer(dir))
         {
             AddSegments(w, 1);
         }
@@ -223,11 +223,11 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
         private readonly IList<Open> opens;
         private readonly bool advises;
 
-        internal RecordingDirectory(Lucene.Store.Directory @in, IList<Open> opens) : this(@in, opens, true)
+        internal RecordingDirectory(Directory @in, IList<Open> opens) : this(@in, opens, true)
         {
         }
 
-        internal RecordingDirectory(Lucene.Store.Directory @in, IList<Open> opens, bool advises) : base(@in)
+        internal RecordingDirectory(Directory @in, IList<Open> opens, bool advises) : base(@in)
         {
             this.opens = opens;
             this.advises = advises;

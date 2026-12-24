@@ -53,11 +53,11 @@ public abstract class DualFloatFunction : ValueSource
             return this.pclass.Name() + '(' + aVals.ToString(doc) + ',' + bVals.ToString(doc) + ')';
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly DualFloatFunction pclass;
         private readonly FunctionValues aVals;
         private readonly FunctionValues bVals;
-        public AnonymousFloatDocValues(Lucene.Queries.Function.ValueSource vs, DualFloatFunction pclass, FunctionValues aVals, FunctionValues bVals) : base(vs)
+        public AnonymousFloatDocValues(ValueSource vs, DualFloatFunction pclass, FunctionValues aVals, FunctionValues bVals) : base(vs)
         {
             this.pclass = pclass;
             this.aVals = aVals;

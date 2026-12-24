@@ -162,7 +162,7 @@ public abstract class QueryRescorer : Rescorer
         }
 
         private readonly double weight;
-        public AnonymousQueryRescorer(Lucene.Search.Query query, double weight) : base(query)
+        public AnonymousQueryRescorer(Query query, double weight) : base(query)
         {
             this.weight = weight;
         }

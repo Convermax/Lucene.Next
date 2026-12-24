@@ -10,7 +10,7 @@ public class TestTypeTokenFilter : BaseTokenStreamTestCase
 {
     public virtual void TestTypeFilter()
     {
-        System.IO.StringReader reader = new System.IO.StringReader("121 is palindrome, while 123 is not");
+        StringReader reader = new StringReader("121 is palindrome, while 123 is not");
         HashSet<string> stopTypes = AsSet("<NUM>");
         StandardTokenizer input = new StandardTokenizer(NewAttributeFactory());
         input.SetReader(reader);
@@ -44,7 +44,7 @@ public class TestTypeTokenFilter : BaseTokenStreamTestCase
         };
         HashSet<string> stopSet = AsSet(stopTypes);
         // with increments
-        System.IO.StringReader reader = new System.IO.StringReader(sb.ToString());
+        StringReader reader = new StringReader(sb.ToString());
         StandardTokenizer input = new StandardTokenizer();
         input.SetReader(reader);
         TypeTokenFilter typeTokenFilter = new TypeTokenFilter(input, stopSet);
@@ -69,7 +69,7 @@ public class TestTypeTokenFilter : BaseTokenStreamTestCase
 
     public virtual void TestTypeFilterWhitelist()
     {
-        System.IO.StringReader reader = new System.IO.StringReader("121 is palindrome, while 123 is not");
+        StringReader reader = new StringReader("121 is palindrome, while 123 is not");
         ISet<string> stopTypes = Collections.Singleton("<NUM>");
         StandardTokenizer input = new StandardTokenizer(NewAttributeFactory());
         input.SetReader(reader);

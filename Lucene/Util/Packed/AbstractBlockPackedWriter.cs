@@ -1,3 +1,4 @@
+using Lucene.Store;
 using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;
@@ -9,7 +10,7 @@ public abstract class AbstractBlockPackedWriter
     internal static readonly int MIN_VALUE_EQUALS_0 = 1 << 0;
     internal static readonly int BPV_SHIFT = 1;
     // same as DataOutput.writeVLong but accepts negative values
-    internal static void WriteVLong(Lucene.Store.DataOutput @out, long i)
+    internal static void WriteVLong(DataOutput @out, long i)
     {
         int k = 0;
         while ((i & ~0x7FL) != 0L && k++ < 8)
@@ -21,7 +22,7 @@ public abstract class AbstractBlockPackedWriter
         @out.WriteByte((byte)(i));
     }
 
-    protected Lucene.Store.DataOutput @out;
+    protected DataOutput @out;
     protected readonly long[] values;
     protected byte[] blocks;
     protected int off;
@@ -31,7 +32,7 @@ public abstract class AbstractBlockPackedWriter
     /// Sole constructor.
     /// </summary>
     /// <param name = "blockSize">the number of values of a single block, must be a multiple of <code>64</code></param>
-    protected AbstractBlockPackedWriter(Lucene.Store.DataOutput @out, int blockSize)
+    protected AbstractBlockPackedWriter(DataOutput @out, int blockSize)
     {
         CheckBlockSize(blockSize, MIN_BLOCK_SIZE, MAX_BLOCK_SIZE);
         Reset(@out);
@@ -41,7 +42,7 @@ public abstract class AbstractBlockPackedWriter
     /// <summary>
     /// Reset this writer to wrap <code>out</code>. The block size remains unchanged.
     /// </summary>
-    public virtual void Reset(Lucene.Store.DataOutput @out)
+    public virtual void Reset(DataOutput @out)
     {
         if (Asserts.Enabled && !(@out != null))
             throw new InvalidOperationException("@out!=null");

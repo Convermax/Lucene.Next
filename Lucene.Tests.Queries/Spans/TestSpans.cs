@@ -12,7 +12,7 @@ public class TestSpans : LuceneTestCase
 {
     private IndexSearcher searcher;
     private IndexReader reader;
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     public static readonly string field = "field";
     public override void SetUp()
     {
@@ -21,7 +21,7 @@ public class TestSpans : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < docFields.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField(field, docFields[i], Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -252,9 +252,9 @@ public class TestSpans : LuceneTestCase
     }
 
     // LUCENE-1404
-    private void AddDoc(Lucene.Index.IndexWriter writer, string id, string text)
+    private void AddDoc(IndexWriter writer, string id, string text)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("id", id, Field.Store.YES));
         doc.Add(NewTextField("text", text, Field.Store.YES));
         writer.AddDocument(doc);
@@ -294,8 +294,8 @@ public class TestSpans : LuceneTestCase
     // LUCENE-1404
     public virtual void TestNPESpanQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
         // Add documents
         AddDoc(writer, "1", "the big dogs went running to the market");
         AddDoc(writer, "2", "the cat chased the mouse, then the cat ate the mouse quickly");

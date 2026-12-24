@@ -10,8 +10,8 @@ public class TestIndexedDISI : LuceneTestCase
     public virtual void TestEmpty()
     {
         int maxDoc = TestUtil.NextInt(Random(), 1, 100000);
-        Lucene.Util.BitSet set = new SparseFixedBitSet(maxDoc);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        BitSet set = new SparseFixedBitSet(maxDoc);
+        using (Directory dir = NewDirectory())
         {
             DoTest(set, dir);
         }
@@ -23,7 +23,7 @@ public class TestIndexedDISI : LuceneTestCase
     {
         int B = 65536;
         int maxDoc = B * 11;
-        Lucene.Util.BitSet set = new SparseFixedBitSet(maxDoc);
+        BitSet set = new SparseFixedBitSet(maxDoc);
         // block 0: EMPTY
         // block 1: SPARSE
         set.Set(B + 5);
@@ -52,14 +52,14 @@ public class TestIndexedDISI : LuceneTestCase
             }
         }
 
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             DoTestAllSingleJump(set, dir);
         }
 
         // Change the first block to DENSE to see if jump-tables sets to position 0
         set.Set(0);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             DoTestAllSingleJump(set, dir);
         }
@@ -70,14 +70,14 @@ public class TestIndexedDISI : LuceneTestCase
     {
         int B = 65536;
         int maxDoc = B * 3;
-        Lucene.Util.BitSet set = new SparseFixedBitSet(maxDoc);
+        BitSet set = new SparseFixedBitSet(maxDoc);
         for (int docID = 0; docID < B * 2; docID++)
         {
             // first 2 blocks are ALL
             set.Set(docID);
         }
 
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             DoTestAllSingleJump(set, dir);
             AssertAdvanceBeyondEnd(set, dir);
@@ -85,13 +85,13 @@ public class TestIndexedDISI : LuceneTestCase
     }
 
     // Checks that advance after the end of the blocks has been reached has the correct behaviour
-    private void AssertAdvanceBeyondEnd(Lucene.Util.BitSet set, Lucene.Store.Directory dir)
+    private void AssertAdvanceBeyondEnd(BitSet set, Directory dir)
     {
         int cardinality = set.Cardinality();
         // Not tested here so fixed to isolate factors
         byte denseRankPower = 9;
         int jumpTableentryCount;
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput("bar", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("bar", IOContext.DEFAULT))
         {
             jumpTableentryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, cardinality), @out, denseRankPower);
         }
@@ -120,8 +120,8 @@ public class TestIndexedDISI : LuceneTestCase
     public virtual void TestRandomBlocks()
     {
         int BLOCKS = 5;
-        Lucene.Util.BitSet set = CreateSetWithRandomBlocks(BLOCKS);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        BitSet set = CreateSetWithRandomBlocks(BLOCKS);
+        using (Directory dir = NewDirectory())
         {
             DoTestAllSingleJump(set, dir);
         }
@@ -133,12 +133,12 @@ public class TestIndexedDISI : LuceneTestCase
     {
         int BLOCKS = 10;
         byte denseRankPower = Rarely() ? unchecked((byte)-1) : (byte)((Random().NextInt(7) + 7)); // sane + chance of disable
-        Lucene.Util.BitSet set = CreateSetWithRandomBlocks(BLOCKS);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        BitSet set = CreateSetWithRandomBlocks(BLOCKS);
+        using (Directory dir = NewDirectory())
         {
             int cardinality = set.Cardinality();
             int jumpTableEntryCount;
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
             {
                 jumpTableEntryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, cardinality), @out, denseRankPower);
             }
@@ -156,10 +156,10 @@ public class TestIndexedDISI : LuceneTestCase
         }
     }
 
-    private Lucene.Util.BitSet CreateSetWithRandomBlocks(int blockCount)
+    private BitSet CreateSetWithRandomBlocks(int blockCount)
     {
         int B = 65536;
-        Lucene.Util.BitSet set = new SparseFixedBitSet(blockCount * B);
+        BitSet set = new SparseFixedBitSet(blockCount * B);
         for (int block = 0; block < blockCount; block++)
         {
             switch (Random().NextInt(4))
@@ -212,13 +212,13 @@ public class TestIndexedDISI : LuceneTestCase
         return set;
     }
 
-    private void DoTestAllSingleJump(Lucene.Util.BitSet set, Lucene.Store.Directory dir)
+    private void DoTestAllSingleJump(BitSet set, Directory dir)
     {
         int cardinality = set.Cardinality();
         byte denseRankPower = Rarely() ? unchecked((byte)(-1)) : (byte)((Random().NextInt(7) + 7)); // sane + chance of disable
         long length;
         int jumpTableentryCount;
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
         {
             jumpTableentryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, cardinality), @out, denseRankPower);
             length = @out.GetFilePointer();
@@ -249,9 +249,9 @@ public class TestIndexedDISI : LuceneTestCase
     public virtual void TestOneDoc()
     {
         int maxDoc = TestUtil.NextInt(Random(), 1, 100000);
-        Lucene.Util.BitSet set = new SparseFixedBitSet(maxDoc);
+        BitSet set = new SparseFixedBitSet(maxDoc);
         set.Set(Random().NextInt(maxDoc));
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             DoTest(set, dir);
         }
@@ -260,10 +260,10 @@ public class TestIndexedDISI : LuceneTestCase
     public virtual void TestTwoDocs()
     {
         int maxDoc = TestUtil.NextInt(Random(), 1, 100000);
-        Lucene.Util.BitSet set = new SparseFixedBitSet(maxDoc);
+        BitSet set = new SparseFixedBitSet(maxDoc);
         set.Set(Random().NextInt(maxDoc));
         set.Set(Random().NextInt(maxDoc));
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             DoTest(set, dir);
         }
@@ -274,7 +274,7 @@ public class TestIndexedDISI : LuceneTestCase
         int maxDoc = TestUtil.NextInt(Random(), 1, 100000);
         FixedBitSet set = new FixedBitSet(maxDoc);
         set.Set(0, maxDoc);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             DoTest(set, dir);
         }
@@ -283,13 +283,13 @@ public class TestIndexedDISI : LuceneTestCase
     public virtual void TestHalfFull()
     {
         int maxDoc = TestUtil.NextInt(Random(), 1, 100000);
-        Lucene.Util.BitSet set = new SparseFixedBitSet(maxDoc);
+        BitSet set = new SparseFixedBitSet(maxDoc);
         for (int i = Random().NextInt(2); i < maxDoc; i += TestUtil.NextInt(Random(), 1, 3))
         {
             set.Set(i);
         }
 
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             DoTest(set, dir);
         }
@@ -297,7 +297,7 @@ public class TestIndexedDISI : LuceneTestCase
 
     public virtual void TestDocRange()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             for (int iter = 0; iter < 10; ++iter)
             {
@@ -313,7 +313,7 @@ public class TestIndexedDISI : LuceneTestCase
 
     public virtual void TestSparseDenseBoundary()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             FixedBitSet set = new FixedBitSet(200000);
             int start = 65536 + Random().NextInt(100);
@@ -322,7 +322,7 @@ public class TestIndexedDISI : LuceneTestCase
             set.Set(start, start + IndexedDISI.MAX_ARRAY_LENGTH);
             long length;
             int jumpTableEntryCount;
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("sparse", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("sparse", IOContext.DEFAULT))
             {
                 jumpTableEntryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, IndexedDISI.MAX_ARRAY_LENGTH), @out, denseRankPower);
                 length = @out.GetFilePointer();
@@ -338,7 +338,7 @@ public class TestIndexedDISI : LuceneTestCase
             DoTest(set, dir);
             // now we set one more bit so the encoding will be dense
             set.Set(start + IndexedDISI.MAX_ARRAY_LENGTH + Random().NextInt(100));
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("bar", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("bar", IOContext.DEFAULT))
             {
                 IndexedDISI.WriteBitSet(new BitSetIterator(set, IndexedDISI.MAX_ARRAY_LENGTH + 1), @out, denseRankPower);
                 length = @out.GetFilePointer();
@@ -361,7 +361,7 @@ public class TestIndexedDISI : LuceneTestCase
         FixedBitSet set = new FixedBitSet(maxDoc);
         set.Set(0, maxDoc);
         set.Clear(Random().NextInt(maxDoc));
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             DoTest(set, dir);
         }
@@ -369,7 +369,7 @@ public class TestIndexedDISI : LuceneTestCase
 
     public virtual void TestFewMissingDocs()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int numIters = AtLeast(10);
             for (int iter = 0; iter < numIters; ++iter)
@@ -390,7 +390,7 @@ public class TestIndexedDISI : LuceneTestCase
 
     public virtual void TestDenseMultiBlock()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             // 10 blocks
             int maxDoc = 10 * 65536;
@@ -408,7 +408,7 @@ public class TestIndexedDISI : LuceneTestCase
     public virtual void TestDenseBitSizeLessThanBlockSize()
     {
         byte denseRankPower = (byte)((Random().NextInt(7) + 7));
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             // initialize a maxDoc that is less than IndexedDISI.BLOCK_SIZE
             int maxDoc = Random().NextInt(4096 * 2, 65536);
@@ -422,7 +422,7 @@ public class TestIndexedDISI : LuceneTestCase
             // this should always be 0 given that maxDoc < BLOCK_SIZE
             int jumpTableEntryCount;
             long length;
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
             {
                 jumpTableEntryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, set.Cardinality()), @out, denseRankPower);
                 length = @out.GetFilePointer();
@@ -486,13 +486,13 @@ public class TestIndexedDISI : LuceneTestCase
 
     private void CreateAndOpenDISI(byte denseRankPowerWrite, byte denseRankPowerRead)
     {
-        Lucene.Util.BitSet set = new FixedBitSet(10);
+        BitSet set = new FixedBitSet(10);
         set.Set(set.Length() - 1);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             long length;
             int jumpTableEntryCount = -1;
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
             {
                 jumpTableEntryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, set.Cardinality()), @out, denseRankPowerWrite);
                 length = @out.GetFilePointer();
@@ -512,12 +512,12 @@ public class TestIndexedDISI : LuceneTestCase
         FixedBitSet set = new FixedBitSet(maxDoc);
         set.Set(0, maxDoc);
         set.Clear(1345);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int cardinality = set.Cardinality();
             long length;
             int jumpTableentryCount;
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
             {
                 jumpTableentryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, cardinality), @out, denseRankPower);
                 length = @out.GetFilePointer();
@@ -536,7 +536,7 @@ public class TestIndexedDISI : LuceneTestCase
     [Nightly]
     public virtual void TestRandom()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int numIters = AtLeast(3);
             for (int i = 0; i < numIters; ++i)
@@ -546,12 +546,12 @@ public class TestIndexedDISI : LuceneTestCase
         }
     }
 
-    private void DoTestRandom(Lucene.Store.Directory dir)
+    private void DoTestRandom(Directory dir)
     {
         Random random = Random();
         int maxStep = TestUtil.NextInt(random, 1, 1 << TestUtil.NextInt(random, 2, 20));
         int numDocs = TestUtil.NextInt(random, 1, Math.Min(100000, (int.MaxValue - 1) / maxStep));
-        Lucene.Util.BitSet docs = new SparseFixedBitSet(numDocs * maxStep + 1);
+        BitSet docs = new SparseFixedBitSet(numDocs * maxStep + 1);
         int lastDoc = -1;
         for (int doc = -1, i = 0; i < numDocs; ++i)
         {
@@ -561,17 +561,17 @@ public class TestIndexedDISI : LuceneTestCase
         }
 
         int maxDoc = lastDoc + TestUtil.NextInt(random, 1, 100);
-        Lucene.Util.BitSet set = Util.BitSet.Of(new BitSetIterator(docs, docs.ApproximateCardinality()), maxDoc);
+        BitSet set = BitSet.Of(new BitSetIterator(docs, docs.ApproximateCardinality()), maxDoc);
         DoTest(set, dir);
     }
 
-    private void DoTest(Lucene.Util.BitSet set, Lucene.Store.Directory dir)
+    private void DoTest(BitSet set, Directory dir)
     {
         int cardinality = set.Cardinality();
         byte denseRankPower = Rarely() ? unchecked((byte)(-1)) : (byte)((Random().NextInt(7) + 7)); // sane + chance of disable
         long length;
         int jumpTableentryCount;
-        using (Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
+        using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
         {
             jumpTableentryCount = IndexedDISI.WriteBitSet(new BitSetIterator(set, cardinality), @out, denseRankPower);
             length = @out.GetFilePointer();

@@ -2,7 +2,7 @@ using Lucene.Util;
 
 namespace Lucene.Analysis.TokenAttributes;
 
-public class FlagsAttributeImpl : AttributeImpl, Lucene.Analysis.TokenAttributes.FlagsAttribute
+public class FlagsAttributeImpl : AttributeImpl, FlagsAttribute
 {
     private int flags = 0;
     /// <summary>
@@ -49,12 +49,12 @@ public class FlagsAttributeImpl : AttributeImpl, Lucene.Analysis.TokenAttributes
 
     public override void CopyTo(AttributeImpl target)
     {
-        Lucene.Analysis.TokenAttributes.FlagsAttribute t = (Lucene.Analysis.TokenAttributes.FlagsAttribute)(target);
+        FlagsAttribute t = (FlagsAttribute)(target);
         t.SetFlags(flags);
     }
 
     public override void ReflectWith(AttributeReflector reflector)
     {
-        reflector(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute), "flags", flags);
+        reflector(typeof(FlagsAttribute), "flags", flags);
     }
 }

@@ -51,8 +51,8 @@ public class HunspellStemFilterFactory : TokenFilterFactory, ResourceLoaderAware
     public virtual void Inform(ResourceLoader loader)
     {
         string[] dicts = dictionaryFiles.SplitJava(",");
-        System.IO.Stream affix = null;
-        IList<System.IO.Stream> dictionaries = new List<Stream>();
+        Stream affix = null;
+        IList<Stream> dictionaries = new List<Stream>();
         try
         {
             dictionaries = new List<Stream>();
@@ -62,10 +62,10 @@ public class HunspellStemFilterFactory : TokenFilterFactory, ResourceLoaderAware
             }
 
             affix = loader.OpenResource(affixFile);
-            System.IO.DirectoryInfo tempPath = Files.CreateTempDirectory(Dictionary.GetDefaultTempDir(), "Hunspell");
+            DirectoryInfo tempPath = Files.CreateTempDirectory(Dictionary.GetDefaultTempDir(), "Hunspell");
             try
             {
-                using (Lucene.Store.Directory tempDir = FSDirectory.Open(tempPath))
+                using (Directory tempDir = FSDirectory.Open(tempPath))
                 {
                     this.dictionary = new Dictionary(tempDir, "hunspell", affix, dictionaries, ignoreCase);
                 }
@@ -77,7 +77,7 @@ public class HunspellStemFilterFactory : TokenFilterFactory, ResourceLoaderAware
         }
         catch (ParseException e)
         {
-            throw new System.IO.IOException("Unable to load hunspell data! [dictionary=" + dictionaries + ",affix=" + affixFile + "]", e);
+            throw new IOException("Unable to load hunspell data! [dictionary=" + dictionaries + ",affix=" + affixFile + "]", e);
         }
         finally
         {

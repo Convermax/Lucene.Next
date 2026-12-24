@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util;
@@ -259,7 +260,7 @@ public abstract class FunctionValues
         }
         else
         {
-            lower = float.Parse(lowerVal, System.Globalization.CultureInfo.InvariantCulture);
+            lower = float.Parse(lowerVal, CultureInfo.InvariantCulture);
         }
 
         if (upperVal == null)
@@ -268,7 +269,7 @@ public abstract class FunctionValues
         }
         else
         {
-            upper = float.Parse(upperVal, System.Globalization.CultureInfo.InvariantCulture);
+            upper = float.Parse(upperVal, CultureInfo.InvariantCulture);
         }
 
         float l = lower;
@@ -301,12 +302,12 @@ public abstract class FunctionValues
             return docVal >= l && docVal <= u;
         }
 
-        private readonly Lucene.Index.LeafReaderContext readerContext;
-        private readonly Lucene.Queries.Function.FunctionValues values;
+        private readonly LeafReaderContext readerContext;
+        private readonly FunctionValues values;
         private readonly FunctionValues pclass;
         private readonly float l;
         private readonly float u;
-        public AnonymousValueSourceScorer1(Lucene.Index.LeafReaderContext readerContext, Lucene.Queries.Function.FunctionValues values, FunctionValues pclass, float l, float u) : base(readerContext, values)
+        public AnonymousValueSourceScorer1(LeafReaderContext readerContext, FunctionValues values, FunctionValues pclass, float l, float u) : base(readerContext, values)
         {
             this.readerContext = readerContext;
             this.pclass = pclass;
@@ -325,12 +326,12 @@ public abstract class FunctionValues
             return docVal >= l && docVal < u;
         }
 
-        private readonly Lucene.Index.LeafReaderContext readerContext;
-        private readonly Lucene.Queries.Function.FunctionValues values;
+        private readonly LeafReaderContext readerContext;
+        private readonly FunctionValues values;
         private readonly FunctionValues pclass;
         private readonly float l;
         private readonly float u;
-        public AnonymousValueSourceScorer2(Lucene.Index.LeafReaderContext readerContext, Lucene.Queries.Function.FunctionValues values, FunctionValues pclass, float l, float u) : base(readerContext, values)
+        public AnonymousValueSourceScorer2(LeafReaderContext readerContext, FunctionValues values, FunctionValues pclass, float l, float u) : base(readerContext, values)
         {
             this.readerContext = readerContext;
             this.pclass = pclass;
@@ -349,12 +350,12 @@ public abstract class FunctionValues
             return docVal > l && docVal <= u;
         }
 
-        private readonly Lucene.Index.LeafReaderContext readerContext;
-        private readonly Lucene.Queries.Function.FunctionValues values;
+        private readonly LeafReaderContext readerContext;
+        private readonly FunctionValues values;
         private readonly FunctionValues pclass;
         private readonly float l;
         private readonly float u;
-        public AnonymousValueSourceScorer3(Lucene.Index.LeafReaderContext readerContext, Lucene.Queries.Function.FunctionValues values, FunctionValues pclass, float l, float u) : base(readerContext, values)
+        public AnonymousValueSourceScorer3(LeafReaderContext readerContext, FunctionValues values, FunctionValues pclass, float l, float u) : base(readerContext, values)
         {
             this.readerContext = readerContext;
             this.pclass = pclass;
@@ -373,12 +374,12 @@ public abstract class FunctionValues
             return docVal > l && docVal < u;
         }
 
-        private readonly Lucene.Index.LeafReaderContext readerContext;
-        private readonly Lucene.Queries.Function.FunctionValues values;
+        private readonly LeafReaderContext readerContext;
+        private readonly FunctionValues values;
         private readonly FunctionValues pclass;
         private readonly float l;
         private readonly float u;
-        public AnonymousValueSourceScorer4(Lucene.Index.LeafReaderContext readerContext, Lucene.Queries.Function.FunctionValues values, FunctionValues pclass, float l, float u) : base(readerContext, values)
+        public AnonymousValueSourceScorer4(LeafReaderContext readerContext, FunctionValues values, FunctionValues pclass, float l, float u) : base(readerContext, values)
         {
             this.readerContext = readerContext;
             this.pclass = pclass;

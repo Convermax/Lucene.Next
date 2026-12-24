@@ -12,7 +12,7 @@ public class TestSpansEnum : LuceneTestCase
 {
     private static IndexSearcher searcher;
     private static IndexReader reader;
-    private static Lucene.Store.Directory directory;
+    private static Directory directory;
     public TestSpansEnum()
     {
         directory = NewDirectory();
@@ -20,7 +20,7 @@ public class TestSpansEnum : LuceneTestCase
         // writer.infoStream = System.out;
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -28,7 +28,7 @@ public class TestSpansEnum : LuceneTestCase
         for (int i = 100; i < 110; i++)
         {
             // doc id 10-19 have 100-109
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
             writer.AddDocument(doc);
         }

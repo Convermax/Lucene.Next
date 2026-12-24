@@ -1,3 +1,5 @@
+using System.Text;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Th;
@@ -16,7 +18,7 @@ public class TestThaiTokenizer : BaseTokenStreamTestCase
     public virtual void TestDefaultSegmentation()
     {
         Tokenizer tokenizer = new ThaiTokenizer();
-        tokenizer.SetReader(new System.IO.StringReader("ภาษาไทย"));
+        tokenizer.SetReader(new StringReader("ภาษาไทย"));
         AssertTokenStreamContents(tokenizer, new string[] { "ภาษา", "ไทย" });
     }
 
@@ -24,7 +26,7 @@ public class TestThaiTokenizer : BaseTokenStreamTestCase
     {
         CharArraySet userDict = new CharArraySet(new[] { "พารากอน", "คนขับรถ" }, false);
         Tokenizer tokenizer = new ThaiTokenizer(userDict);
-        tokenizer.SetReader(new System.IO.StringReader("ไปพารากอนกัน"));
+        tokenizer.SetReader(new StringReader("ไปพารากอนกัน"));
         AssertTokenStreamContents(tokenizer, new string[] { "ไป", "พารากอน", "กัน" });
     }
 
@@ -34,7 +36,7 @@ public class TestThaiTokenizer : BaseTokenStreamTestCase
     {
         CharArraySet userDict = new CharArraySet(new[] { "", "พารากอน" }, false);
         Tokenizer tokenizer = new ThaiTokenizer(userDict);
-        tokenizer.SetReader(new System.IO.StringReader("ไปพารากอนกัน"));
+        tokenizer.SetReader(new StringReader("ไปพารากอนกัน"));
         AssertTokenStreamContents(tokenizer, new string[] { "ไป", "พารากอน", "กัน" });
     }
 
@@ -42,7 +44,7 @@ public class TestThaiTokenizer : BaseTokenStreamTestCase
     {
         CharArraySet userDict = new CharArraySet(new[] { "พารากอน", "คนขับรถ" }, false);
         Tokenizer tokenizer = new ThaiTokenizer(userDict);
-        tokenizer.SetReader(new System.IO.StringReader("เขาเป็นคนขับรถไปพารากอน"));
+        tokenizer.SetReader(new StringReader("เขาเป็นคนขับรถไปพารากอน"));
         AssertTokenStreamContents(tokenizer, new string[] { "เขา", "เป็น", "คนขับรถ", "ไป", "พารากอน" }, new int[] { 0, 3, 7, 14, 16 }, new int[] { 3, 7, 14, 16, 23 });
     }
 
@@ -50,14 +52,14 @@ public class TestThaiTokenizer : BaseTokenStreamTestCase
     {
         CharArraySet userDict = new CharArraySet(0, false);
         Tokenizer tokenizer = new ThaiTokenizer(userDict);
-        tokenizer.SetReader(new System.IO.StringReader("ภาษาไทย"));
+        tokenizer.SetReader(new StringReader("ภาษาไทย"));
         AssertTokenStreamContents(tokenizer, new string[] { "ภาษา", "ไทย" });
     }
 
     public virtual void TestLongTextAcrossBufferBoundary()
     {
         // Generate long Thai text (> 1024 chars) with spaces as clause boundaries
-        System.Text.StringBuilder sb = new System.Text.StringBuilder();
+        StringBuilder sb = new StringBuilder();
         for (int i = 0; i < 110; i++)
         {
             sb.Append("ภาษาไทย "); // 9 chars per repetition, 110 * 9 = 990 chars
@@ -68,10 +70,10 @@ public class TestThaiTokenizer : BaseTokenStreamTestCase
         sb.Append("ประเทศไทย"); // 9 chars -> total ~1025, crossing 1024 boundary
 
         Tokenizer tokenizer = new ThaiTokenizer();
-        tokenizer.SetReader(new System.IO.StringReader(sb.ToString()));
+        tokenizer.SetReader(new StringReader(sb.ToString()));
         tokenizer.Reset();
         bool foundCrossingWord = false;
-        Lucene.Analysis.TokenAttributes.CharTermAttribute termAtt = tokenizer.AddAttribute<Lucene.Analysis.TokenAttributes.CharTermAttribute>(typeof(Lucene.Analysis.TokenAttributes.CharTermAttribute));
+        CharTermAttribute termAtt = tokenizer.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         while (tokenizer.IncrementToken())
         {
             string term = termAtt.ToString();
@@ -91,7 +93,7 @@ public class TestThaiTokenizer : BaseTokenStreamTestCase
     {
         // Tiny buffer size of 32 chars
         Tokenizer tokenizer = new ThaiTokenizer(32);
-        tokenizer.SetReader(new System.IO.StringReader("การทดสอบ ภาษาไทย มหาวิทยาลัย"));
+        tokenizer.SetReader(new StringReader("การทดสอบ ภาษาไทย มหาวิทยาลัย"));
         AssertTokenStreamContents(tokenizer, new string[] { "การ", "ทดสอบ", "ภาษา", "ไทย", "มหาวิทยาลัย" });
     }
 
@@ -100,7 +102,7 @@ public class TestThaiTokenizer : BaseTokenStreamTestCase
         Dictionary<string, string> args = new Dictionary<string, string> { ["bufferSize"] = "2048" };
         ThaiTokenizerFactory factory = new ThaiTokenizerFactory(args);
         Tokenizer tokenizer = factory.Create();
-        tokenizer.SetReader(new System.IO.StringReader("ภาษาไทย"));
+        tokenizer.SetReader(new StringReader("ภาษาไทย"));
         AssertTokenStreamContents(tokenizer, new string[] { "ภาษา", "ไทย" });
     }
 }

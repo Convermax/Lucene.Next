@@ -48,7 +48,7 @@ public class TestXYLineShapeQueries : BaseXYShapeTestCase
         return NextLine();
     }
 
-    protected override Lucene.Documents.Field[] CreateIndexableFields(string field, object line)
+    protected override Field[] CreateIndexableFields(string field, object line)
     {
         return XYShape.CreateIndexableFields(field, (XYLine)(line));
     }

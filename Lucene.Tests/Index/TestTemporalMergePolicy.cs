@@ -55,7 +55,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestForcedMergeReducesSegments()
     {
         TemporalMergePolicy policy = BuildPolicy().DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Lucene.Util.Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
         SegmentCommitInfo segA = NewSegment("forceA", 400);
         SegmentCommitInfo segB = NewSegment("forceB", 300);
         SegmentCommitInfo segC = NewSegment("forceC", 200);
@@ -81,7 +81,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestForcedDeletesMergesRespectThreshold()
     {
         TemporalMergePolicy policy = BuildPolicy().SetForceMergeDeletesPctAllowed(5.0D).DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Lucene.Util.Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
         SegmentCommitInfo segA = NewSegment("delA", 100);
         SegmentCommitInfo segB = NewSegment("delB", 100);
         SegmentCommitInfo segC = NewSegment("delC", 100);
@@ -106,7 +106,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestForcedMergeKeepsWindowsDisjoint()
     {
         TemporalMergePolicy policy = BuildPolicy().DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Lucene.Util.Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
         SegmentCommitInfo segA1 = NewSegment("bucketA1", 100);
         SegmentCommitInfo segA2 = NewSegment("bucketA2", 100);
         SegmentCommitInfo segB1 = NewSegment("bucketB1", 100);
@@ -144,7 +144,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
     public virtual void TestForcedDeletesKeepWindowsDisjoint()
     {
         TemporalMergePolicy policy = BuildPolicy().SetForceMergeDeletesPctAllowed(5.0D).DisableExponentialBuckets().SetBaseTimeInSeconds(10);
-        SegmentInfos infos = new SegmentInfos(Lucene.Util.Version.LATEST.major);
+        SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
         SegmentCommitInfo segA1 = NewSegment("delA1", 100);
         SegmentCommitInfo segA2 = NewSegment("delA2", 100);
         SegmentCommitInfo segB1 = NewSegment("delB1", 100);
@@ -177,26 +177,26 @@ public class TestTemporalMergePolicy : LuceneTestCase
     private SegmentCommitInfo NewSegment(string name, int maxDoc)
     {
         string segmentName = name.StartsWith("_") ? name.ToLowerCase(Locale.ROOT) : "_" + name.ToLowerCase(Locale.ROOT);
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(new ByteBuffersDirectory(), Lucene.Util.Version.LATEST, Lucene.Util.Version.LATEST, segmentName, maxDoc, false, true, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(new ByteBuffersDirectory(), Version.LATEST, Version.LATEST, segmentName, maxDoc, false, true, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.Singleton(IndexFileNames.SegmentFileName(segmentName, "", "si")));
         return new SegmentCommitInfo(info, 0, 0, -1, -1, -1, StringHelper.RandomId());
     }
 
     public virtual void TestMergesWorkWithUncommittedSegments()
     {
-        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Directory dir = new ByteBuffersDirectory();
         TemporalMergePolicy policy = new TemporalMergePolicy().SetTemporalField("timestamp_tl").SetBaseTimeInSeconds(3600).SetMinThreshold(3).SetMaxThreshold(4).SetCompactionRatio(1.0);
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig config = new IndexWriterConfig();
         config.SetMergePolicy(policy);
         config.SetMaxBufferedDocs(10);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter writer = new IndexWriter(dir, config);
         long nowMillis = 1769540949799L;
         long nowMicros = nowMillis * 1000;
         for (int segment = 0; segment < 4; segment++)
         {
             for (int doc = 0; doc < 10; doc++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 long timestamp = nowMicros + (doc * 1000000L);
                 d.Add(new LongPoint("timestamp_tl", timestamp));
                 d.Add(new NumericDocValuesField("timestamp_tl", timestamp));
@@ -212,7 +212,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
         writer.MaybeMerge();
         writer.ForceMerge(1, true);
         writer.Commit();
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        DirectoryReader reader = DirectoryReader.Open(dir);
         int finalSegmentCount = reader.Leaves().Count;
         reader.Dispose();
         writer.Dispose();

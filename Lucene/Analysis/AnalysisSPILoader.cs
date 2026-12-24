@@ -68,7 +68,7 @@ public sealed class AnalysisSPILoader<S>
                 {
                     cause = e;
                 }
-                catch (System.InvalidOperationException e)
+                catch (InvalidOperationException e)
                 {
                     cause = e;
                 }

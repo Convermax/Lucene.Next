@@ -47,7 +47,7 @@ internal abstract class TermsHash
         bytePool.Reset(false, false);
     }
 
-    internal virtual void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, NormsProducer norms)
+    internal virtual void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Sorter.DocMap sortMap, NormsProducer norms)
     {
         if (nextTermsHash != null)
         {

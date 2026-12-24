@@ -25,10 +25,10 @@ public class TestVectorAccessHints : LuceneTestCase
     public virtual void TestMergedVectorsStateTheirAccessPattern()
     {
         Opens opens = new Opens();
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
         {
             // threshold 0: always build the graph, whatever the segment size
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, WriterConfig(new Lucene99HnswVectorsFormat(Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 0))))
+            using (IndexWriter w = new IndexWriter(dir, WriterConfig(new Lucene99HnswVectorsFormat(Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 0))))
             {
                 for (int segment = 0; segment < 2; segment++)
                 {
@@ -50,11 +50,11 @@ public class TestVectorAccessHints : LuceneTestCase
     public virtual void TestMergeTemporaryFileStatesItsAccessPattern()
     {
         Opens opens = new Opens();
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
         {
             // an asymmetric encoding quantizes the query side differently, which is what makes the merge
             // write these query vectors to a temporary file
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, WriterConfig(new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE, Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 1, null, 0))))
+            using (IndexWriter w = new IndexWriter(dir, WriterConfig(new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.SINGLE_BIT_QUERY_NIBBLE, Lucene99HnswVectorsFormat.DEFAULT_MAX_CONN, Lucene99HnswVectorsFormat.DEFAULT_BEAM_WIDTH, 1, null, 0))))
             {
                 for (int segment = 0; segment < 2; segment++)
                 {
@@ -87,9 +87,9 @@ public class TestVectorAccessHints : LuceneTestCase
     public virtual void TestFlatFormatClaimsNoAccessPattern()
     {
         Opens opens = new Opens();
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, WriterConfig(new Lucene99HnswVectorsFormat())))
+            using (IndexWriter w = new IndexWriter(dir, WriterConfig(new Lucene99HnswVectorsFormat())))
             {
                 AddDocuments(w, 16);
                 w.Commit();
@@ -111,9 +111,9 @@ public class TestVectorAccessHints : LuceneTestCase
     public virtual void TestReadStateAccessHintWins()
     {
         Opens opens = new Opens();
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, WriterConfig(new Lucene99HnswVectorsFormat())))
+            using (IndexWriter w = new IndexWriter(dir, WriterConfig(new Lucene99HnswVectorsFormat())))
             {
                 AddDocuments(w, 16);
                 w.Commit();
@@ -136,9 +136,9 @@ public class TestVectorAccessHints : LuceneTestCase
     public virtual void TestQuantizedAndRawVectorsAreReadAtRandom()
     {
         Opens opens = new Opens();
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), opens))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), opens))
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, WriterConfig(new Lucene104HnswScalarQuantizedVectorsFormat())))
+            using (IndexWriter w = new IndexWriter(dir, WriterConfig(new Lucene104HnswScalarQuantizedVectorsFormat())))
             {
                 opens.Clear();
                 AddDocuments(w, 16);
@@ -172,9 +172,9 @@ public class TestVectorAccessHints : LuceneTestCase
     public virtual void TestWrittenVectorsSayWhatTheyHold()
     {
         Opens creates = new Opens();
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), new Opens(), creates))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), new Opens(), creates))
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, WriterConfig(new Lucene99HnswVectorsFormat())))
+            using (IndexWriter w = new IndexWriter(dir, WriterConfig(new Lucene99HnswVectorsFormat())))
             {
                 AddDocuments(w, 16);
             }
@@ -198,9 +198,9 @@ public class TestVectorAccessHints : LuceneTestCase
     public virtual void TestWrittenRescoreVectorsSayTheyAreNotReused()
     {
         Opens creates = new Opens();
-        using (Lucene.Store.Directory dir = new RecordingDirectory(NewDirectory(), new Opens(), creates))
+        using (Directory dir = new RecordingDirectory(NewDirectory(), new Opens(), creates))
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, WriterConfig(new Lucene104HnswScalarQuantizedVectorsFormat())))
+            using (IndexWriter w = new IndexWriter(dir, WriterConfig(new Lucene104HnswScalarQuantizedVectorsFormat())))
             {
                 AddDocuments(w, 16);
             }
@@ -224,9 +224,9 @@ public class TestVectorAccessHints : LuceneTestCase
     /// <summary>
     /// A read state for the flat format holding the vectors of the single segment in {@code dir}.
     /// </summary>
-    private static SegmentReadState FlatReadState(Lucene.Store.Directory dir, IOContext context)
+    private static SegmentReadState FlatReadState(Directory dir, IOContext context)
     {
-        Lucene.Index.SegmentInfo info = SegmentInfos.ReadLatestCommit(dir).Info(0).info;
+        SegmentInfo info = SegmentInfos.ReadLatestCommit(dir).Info(0).info;
         FieldInfos fieldInfos = info.GetCodec().FieldInfosFormat().Read(dir, info, "", IOContext.DEFAULT);
         return new SegmentReadState(dir, info, fieldInfos, context, "Lucene99HnswVectorsFormat_0");
     }
@@ -261,20 +261,20 @@ public class TestVectorAccessHints : LuceneTestCase
         }
     }
 
-    private static Lucene.Index.IndexWriterConfig WriterConfig(KnnVectorsFormat format)
+    private static IndexWriterConfig WriterConfig(KnnVectorsFormat format)
     {
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+        IndexWriterConfig iwc = new IndexWriterConfig();
         iwc.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format));
         // keep the vector files out of a compound file so the directory sees them by name
         iwc.SetUseCompoundFile(false);
         return iwc;
     }
 
-    private static void AddDocuments(Lucene.Index.IndexWriter w, int count)
+    private static void AddDocuments(IndexWriter w, int count)
     {
         for (int i = 0; i < count; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new KnnFloatVectorField(FIELD, BaseKnnVectorsFormatTestCase.RandomNormalizedVector(DIM), VectorSimilarityFunction.DOT_PRODUCT));
             w.AddDocument(doc);
         }
@@ -347,11 +347,11 @@ public class TestVectorAccessHints : LuceneTestCase
         private readonly Opens opens;
         private readonly Opens creates;
 
-        internal RecordingDirectory(Lucene.Store.Directory @in, Opens opens) : this(@in, opens, new Opens())
+        internal RecordingDirectory(Directory @in, Opens opens) : this(@in, opens, new Opens())
         {
         }
 
-        internal RecordingDirectory(Lucene.Store.Directory @in, Opens opens, Opens creates) : base(@in)
+        internal RecordingDirectory(Directory @in, Opens opens, Opens creates) : base(@in)
         {
             this.opens = opens;
             this.creates = creates;
@@ -363,7 +363,7 @@ public class TestVectorAccessHints : LuceneTestCase
             return base.OpenInput(name, context);
         }
 
-        public override Lucene.Store.IndexOutput CreateOutput(string name, IOContext context)
+        public override IndexOutput CreateOutput(string name, IOContext context)
         {
             creates.Record(name, context);
             return base.CreateOutput(name, context);

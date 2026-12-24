@@ -4,12 +4,12 @@ namespace Lucene.Tests.MockFile;
 
 public class TestHandleLimitFS : MockFileSystemTestCase
 {
-    protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)
+    protected override FileSystemInfo Wrap(FileSystemInfo path)
     {
         return Wrap(path, 4096);
     }
 
-    internal virtual System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path, int limit)
+    internal virtual FileSystemInfo Wrap(FileSystemInfo path, int limit)
     {
         HandleLimitFS provider = new HandleLimitFS(path.GetFileSystem(), limit);
         return provider.WrapPath(path);
@@ -21,17 +21,17 @@ public class TestHandleLimitFS : MockFileSystemTestCase
     public virtual void TestTooManyOpenFiles()
     {
         int n = 60;
-        System.IO.FileSystemInfo dir = Wrap(CreateTempDir(), n);
+        FileSystemInfo dir = Wrap(CreateTempDir(), n);
         // create open files to exact limit
         IList<IDisposable> toClose = new List<IDisposable>();
         for (int i = 0; i < n; i++)
         {
-            System.IO.FileSystemInfo p = Files.CreateTempFile(dir, null, null);
+            FileSystemInfo p = Files.CreateTempFile(dir, null, null);
             toClose.Add(Files.NewOutputStream(p));
         }
 
         // now exceed
-        System.IO.IOException e = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.NewOutputStream(Files.CreateTempFile(dir, null, null))));
+        IOException e = ExpectThrows<IOException>(typeof(IOException), (() => Files.NewOutputStream(Files.CreateTempFile(dir, null, null))));
         AssertTrue(e.GetMessage().Contains("Too many open files"));
         IOUtils.Dispose(toClose);
     }

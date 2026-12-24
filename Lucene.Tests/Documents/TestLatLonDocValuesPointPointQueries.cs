@@ -10,10 +10,10 @@ public class TestLatLonDocValuesPointPointQueries : BaseLatLonDocValueTestCase
         return ShapeType.POINT;
     }
 
-    protected override Lucene.Documents.Field[] CreateIndexableFields(string name, object o)
+    protected override Field[] CreateIndexableFields(string name, object o)
     {
         Point point = (Point)(o);
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[1];
+        Field[] fields = new Field[1];
         fields[0] = new LatLonDocValuesField(FIELD_NAME, point.GetLat(), point.GetLon());
         return fields;
     }

@@ -128,9 +128,9 @@ public class TrieBuilder
                     buffer.CopyBytes(otherIn, otherIn.Length());
                 }
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
-                throw new System.IO.IOException("should not happen on in-memory buffer", e);
+                throw new IOException("should not happen on in-memory buffer", e);
             }
         }
 
@@ -244,7 +244,7 @@ public class TrieBuilder
         }
     }
 
-    internal virtual void Save(Lucene.Store.DataOutput meta, Lucene.Store.IndexOutput index)
+    internal virtual void Save(DataOutput meta, IndexOutput index)
     {
         meta.WriteVLong(index.GetFilePointer());
         meta.WriteVLong(SaveNodes(index));
@@ -294,7 +294,7 @@ public class TrieBuilder
     /// holds the previous key's content — this allows freezeFrom() to read the correct labels without
     /// maintaining a separate prevKey copy. readBody() then overwrites key[] with the current entry.
     /// </summary>
-    internal virtual long SaveNodes(Lucene.Store.IndexOutput index)
+    internal virtual long SaveNodes(IndexOutput index)
     {
         long startFP = index.GetFilePointer();
         FrontierNode[] frontier = new FrontierNode[maxKeyDepth + 1];
@@ -327,7 +327,7 @@ public class TrieBuilder
     /// Freeze frontier nodes from depth {@code keyLen} down to depth {@code toDepth + 1}. Each frozen
     /// node's fp is registered as a child of its parent (one level up).
     /// </summary>
-    private void FreezeFrom(byte[] key, int keyLen, int toDepth, FrontierNode[] frontier, long startFP, Lucene.Store.IndexOutput index)
+    private void FreezeFrom(byte[] key, int keyLen, int toDepth, FrontierNode[] frontier, long startFP, IndexOutput index)
     {
         for (int d = keyLen; d > toDepth; d--)
         {
@@ -340,7 +340,7 @@ public class TrieBuilder
     /// <summary>
     /// Serialize a single frontier node to the index output and return its fp (relative to startFP).
     /// </summary>
-    private long FreezeNode(FrontierNode node, long startFP, Lucene.Store.IndexOutput index)
+    private long FreezeNode(FrontierNode node, long startFP, IndexOutput index)
     {
         int childrenNum = node.childrenNum;
         if (childrenNum == 0)
@@ -454,7 +454,7 @@ public class TrieBuilder
     /// <p>This differs from writeVLong because it can write more bytes than would be needed for vLong
     /// when the incoming int n is larger.
     /// </summary>
-    private static void WriteLongNBytes(long v, int n, Lucene.Store.DataOutput @out)
+    private static void WriteLongNBytes(long v, int n, DataOutput @out)
     {
         for (int i = 0; i < n; i++)
         {
@@ -541,9 +541,9 @@ public class TrieBuilder
                 consumer.Accept(new BytesRef(ArrayUtil.CopyOfSubArray(iter.key, 0, iter.keyLen)), iter.output);
             }
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException("should not happen on in-memory buffer", e);
+            throw new IOException("should not happen on in-memory buffer", e);
         }
     }
 }

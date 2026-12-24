@@ -117,7 +117,7 @@ public class Dictionary
     /// <param name = "dictionary">InputStream for reading the hunspell dictionary file (won't be closed).</param>
     /// <exception cref = "IOException">Can be thrown while reading from the InputStreams</exception>
     /// <exception cref = "ParseException">Can be thrown if the content of the files does not meet expected formats</exception>
-    public Dictionary(Lucene.Store.Directory tempDir, string tempFileNamePrefix, System.IO.Stream affix, System.IO.Stream dictionary) : this(tempDir, tempFileNamePrefix, affix, Collections.SingletonList(dictionary), false)
+    public Dictionary(Directory tempDir, string tempFileNamePrefix, Stream affix, Stream dictionary) : this(tempDir, tempFileNamePrefix, affix, Collections.SingletonList(dictionary), false)
     {
     }
 
@@ -131,7 +131,7 @@ public class Dictionary
     /// <param name = "dictionaries">InputStream for reading the hunspell dictionary files (won't be closed).</param>
     /// <exception cref = "IOException">Can be thrown while reading from the InputStreams</exception>
     /// <exception cref = "ParseException">Can be thrown if the content of the files does not meet expected formats</exception>
-    public Dictionary(Lucene.Store.Directory tempDir, string tempFileNamePrefix, System.IO.Stream affix, IList<System.IO.Stream> dictionaries, bool ignoreCase) : this(affix, dictionaries, ignoreCase, SortingStrategy.Offline(tempDir, tempFileNamePrefix))
+    public Dictionary(Directory tempDir, string tempFileNamePrefix, Stream affix, IList<Stream> dictionaries, bool ignoreCase) : this(affix, dictionaries, ignoreCase, SortingStrategy.Offline(tempDir, tempFileNamePrefix))
     {
     }
 
@@ -144,7 +144,7 @@ public class Dictionary
     /// <param name = "sortingStrategy">the entry strategy for the dictionary loading</param>
     /// <exception cref = "IOException">Can be thrown while reading from the InputStreams</exception>
     /// <exception cref = "ParseException">Can be thrown if the content of the files does not meet expected formats</exception>
-    public Dictionary(System.IO.Stream affix, IList<System.IO.Stream> dictionaries, bool ignoreCase, SortingStrategy sortingStrategy)
+    public Dictionary(Stream affix, IList<Stream> dictionaries, bool ignoreCase, SortingStrategy sortingStrategy)
     {
         this.ignoreCase = ignoreCase;
         using (BufferedStream affixStream = new BufferedStream(new NonClosingStream(affix), MAX_PROLOGUE_SCAN_WINDOW))
@@ -170,7 +170,7 @@ public class Dictionary
             var currPos = affixStream.Position;
             byte[] prologue = affixStream.ReadNBytes(MAX_PROLOGUE_SCAN_WINDOW - 1);
             affixStream.Position = currPos;
-            ReadConfig(new System.IO.MemoryStream(prologue), streamCharset);
+            ReadConfig(new MemoryStream(prologue), streamCharset);
             // pass 2: parse affixes
             FlagEnumerator flagEnumerator = new FlagEnumerator();
             ReadAffixFile(affixStream, decoder, flagEnumerator);
@@ -267,7 +267,7 @@ public class Dictionary
                 return null;
             }
         }
-        catch (System.IO.IOException bogus)
+        catch (IOException bogus)
         {
             throw new Exception(nameof(IOException), bogus);
         }
@@ -281,7 +281,7 @@ public class Dictionary
     /// <param name = "affixStream">InputStream to read the content of the affix file from</param>
     /// <param name = "decoder">CharsetDecoder to decode the content of the file</param>
     /// <exception cref = "IOException">Can be thrown while reading from the InputStream</exception>
-    private void ReadAffixFile(System.IO.Stream affixStream, Encoding decoder, FlagEnumerator flags)
+    private void ReadAffixFile(Stream affixStream, Encoding decoder, FlagEnumerator flags)
     {
         TreeMap<string, IntArrayList> prefixes = new TreeMap<string, IntArrayList>();
         TreeMap<string, IntArrayList> suffixes = new TreeMap<string, IntArrayList>();
@@ -294,7 +294,7 @@ public class Dictionary
         // zero strip -> 0 ord
         Dictionary<string, int> seenStrips = new LinkedHashMap<string, int>();
         seenStrips.Put("", 0);
-        LineNumberReader reader = new LineNumberReader(new System.IO.StreamReader(affixStream, decoder));
+        LineNumberReader reader = new LineNumberReader(new StreamReader(affixStream, decoder));
         string line;
         while ((line = reader.ReadLine()) != null)
         {
@@ -940,9 +940,9 @@ public class Dictionary
     /// <summary>
     /// Parses the encoding and flag format specified in the provided InputStream
     /// </summary>
-    private void ReadConfig(System.IO.Stream stream, Encoding streamCharset)
+    private void ReadConfig(Stream stream, Encoding streamCharset)
     {
-        LineNumberReader reader = new LineNumberReader(new System.IO.StreamReader(stream, streamCharset));
+        LineNumberReader reader = new LineNumberReader(new StreamReader(stream, streamCharset));
         string line;
         string flagLine = null;
         bool charsetFound = false;
@@ -1155,12 +1155,12 @@ public class Dictionary
         }
     }
 
-    private void MergeDictionaries(IList<System.IO.Stream> dictionaries, Encoding decoder, EntryAccumulator acc)
+    private void MergeDictionaries(IList<Stream> dictionaries, Encoding decoder, EntryAccumulator acc)
     {
         StringBuilder sb = new StringBuilder();
-        foreach (System.IO.Stream dictionary in dictionaries)
+        foreach (Stream dictionary in dictionaries)
         {
-            System.IO.StreamReader lines = new System.IO.StreamReader(dictionary, decoder);
+            StreamReader lines = new StreamReader(dictionary, decoder);
             // first line is number of entries (approximately, sometimes)
             lines.ReadLine();
             string line;
@@ -1881,18 +1881,18 @@ public class Dictionary
     /// Returns the default temporary directory pointed to by {@code java.io.tmpdir}. If not accessible
     /// or not available, an IOException is thrown.
     /// </summary>
-    internal static System.IO.DirectoryInfo GetDefaultTempDir()
+    internal static DirectoryInfo GetDefaultTempDir()
     {
         string tmpDir = JavaSystem.GetProperty("java.io.tmpdir");
         if (tmpDir == null)
         {
-            throw new System.IO.IOException("No temporary path (java.io.tmpdir)?");
+            throw new IOException("No temporary path (java.io.tmpdir)?");
         }
 
-        System.IO.DirectoryInfo tmpPath = new DirectoryInfo(tmpDir);
+        DirectoryInfo tmpPath = new DirectoryInfo(tmpDir);
         if (!Files.IsWritable(tmpPath))
         {
-            throw new System.IO.IOException("Temporary path not present or writable?: " + tmpPath.ToAbsolutePath());
+            throw new IOException("Temporary path not present or writable?: " + tmpPath.ToAbsolutePath());
         }
 
         return tmpPath;

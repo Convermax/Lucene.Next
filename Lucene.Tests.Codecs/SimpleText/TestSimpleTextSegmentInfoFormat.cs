@@ -8,11 +8,11 @@ namespace Lucene.Codecs.SimpleText;
 public class TestSimpleTextSegmentInfoFormat : BaseSegmentInfoFormatTestCase
 {
     private readonly Codec codec = new SimpleTextCodec();
-    protected override Lucene.Util.Version[] GetVersions()
+    protected override Version[] GetVersions()
     {
-        return new Lucene.Util.Version[]
+        return new Version[]
         {
-            Util.Version.LATEST
+            Version.LATEST
         };
     }
 
@@ -23,14 +23,14 @@ public class TestSimpleTextSegmentInfoFormat : BaseSegmentInfoFormatTestCase
 
     public virtual void TestFileIsUTF8()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Codec codec = GetCodec();
         byte[] id = StringHelper.RandomId();
-        Lucene.Index.SegmentInfo info = new Lucene.Index.SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
+        SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         string segFileName = IndexFileNames.SegmentFileName("_123", "", SimpleTextSegmentInfoFormat.SI_EXTENSION);
-        using (Lucene.Store.ChecksumIndexInput input = dir.OpenChecksumInput(segFileName))
+        using (ChecksumIndexInput input = dir.OpenChecksumInput(segFileName))
         {
             long length = input.Length();
             if (length > 5000)

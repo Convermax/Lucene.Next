@@ -12,10 +12,10 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
     {
     }
 
-    public override FieldInfos Read(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, Lucene.Store.IOContext context)
+    public override FieldInfos Read(Directory directory, SegmentInfo segmentInfo, string segmentSuffix, IOContext context)
     {
         string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, EXTENSION);
-        using (Lucene.Store.ChecksumIndexInput input = directory.OpenChecksumInput(fileName))
+        using (ChecksumIndexInput input = directory.OpenChecksumInput(fileName))
         {
             Exception priorE = null;
             FieldInfo[] infos = null;
@@ -33,7 +33,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     int fieldNumber = input.ReadVInt();
                     if (fieldNumber < 0)
                     {
-                        throw new Lucene.Index.CorruptIndexException("invalid field number for field: " + name + ", fieldNumber=" + fieldNumber, input);
+                        throw new CorruptIndexException("invalid field number for field: " + name + ", fieldNumber=" + fieldNumber, input);
                     }
 
                     byte bits = input.ReadByte();
@@ -44,17 +44,17 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     bool isParentField = format >= FORMAT_PARENT_FIELD ? (bits & PARENT_FIELD_FIELD) != 0 : false;
                     if ((bits & 0xC0) != 0)
                     {
-                        throw new Lucene.Index.CorruptIndexException("unused bits are set \"" + Convert.ToString(bits, 2) + "\"", input);
+                        throw new CorruptIndexException("unused bits are set \"" + Convert.ToString(bits, 2) + "\"", input);
                     }
 
                     if (format < FORMAT_PARENT_FIELD && (bits & 0xF0) != 0)
                     {
-                        throw new Lucene.Index.CorruptIndexException("parent field bit is set but shouldn't \"" + Convert.ToString(bits, 2) + "\"", input);
+                        throw new CorruptIndexException("parent field bit is set but shouldn't \"" + Convert.ToString(bits, 2) + "\"", input);
                     }
 
                     if (format < FORMAT_DOCVALUE_SKIPPER && (bits & DOCVALUES_SKIPPER) != 0)
                     {
-                        throw new Lucene.Index.CorruptIndexException("doc values skipper bit is set but shouldn't \"" + Convert.ToString(bits, 2) + "\"", input);
+                        throw new CorruptIndexException("doc values skipper bit is set but shouldn't \"" + Convert.ToString(bits, 2) + "\"", input);
                     }
 
                     IndexOptions indexOptions = GetIndexOptions(input, input.ReadByte());
@@ -102,7 +102,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                     }
                     catch (InvalidOperationException e)
                     {
-                        throw new Lucene.Index.CorruptIndexException("invalid fieldinfo for field: " + name + ", fieldNumber=" + fieldNumber, input, e);
+                        throw new CorruptIndexException("invalid fieldinfo for field: " + name + ", fieldNumber=" + fieldNumber, input, e);
                     }
                 }
             }
@@ -186,7 +186,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
             case 5:
                 return DocValuesType.SORTED_NUMERIC;
             default:
-                throw new Lucene.Index.CorruptIndexException("invalid docvalues byte: " + b, input);
+                throw new CorruptIndexException("invalid docvalues byte: " + b, input);
                 break;
         }
     }
@@ -200,7 +200,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
             case 1:
                 return DocValuesSkipIndexType.RANGE;
             default:
-                throw new Lucene.Index.CorruptIndexException("invalid docvaluesskipindex byte: " + b, input);
+                throw new CorruptIndexException("invalid docvaluesskipindex byte: " + b, input);
                 break;
         }
     }
@@ -210,7 +210,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         VectorEncoding[] values = Enum.GetValues<VectorEncoding>();
         if (b < 0 || b >= values.Length)
         {
-            throw new Lucene.Index.CorruptIndexException("invalid vector encoding: " + b, input);
+            throw new CorruptIndexException("invalid vector encoding: " + b, input);
         }
 
         return values[b];
@@ -224,7 +224,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         }
         catch (ArgumentException e)
         {
-            throw new Lucene.Index.CorruptIndexException("invalid distance function: " + b, input, e);
+            throw new CorruptIndexException("invalid distance function: " + b, input, e);
         }
     }
 
@@ -297,15 +297,15 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                 return IndexOptions.DOCS_AND_CUSTOM_FREQS;
             default:
                 // BUG
-                throw new Lucene.Index.CorruptIndexException("invalid IndexOptions byte: " + b, input);
+                throw new CorruptIndexException("invalid IndexOptions byte: " + b, input);
                 break;
         }
     }
 
-    public override void Write(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, Lucene.Store.IOContext context)
+    public override void Write(Directory directory, SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, IOContext context)
     {
         string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, EXTENSION);
-        using (Lucene.Store.IndexOutput output = directory.CreateOutput(fileName, context))
+        using (IndexOutput output = directory.CreateOutput(fileName, context))
         {
             CodecUtil.WriteIndexHeader(output, Lucene94FieldInfosFormat.CODEC_NAME, Lucene94FieldInfosFormat.FORMAT_CURRENT, segmentInfo.GetId(), segmentSuffix);
             output.WriteVInt(infos.Size());

@@ -17,14 +17,14 @@ internal sealed class MultiTermQueryConstantScoreWrapper<Q> : AbstractMultiTermQ
 
     private sealed class AnonymousRewritingWeight : RewritingWeight
     {
-        protected override WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, Lucene.Index.TermsEnum termsEnum, IList<TermAndState> collectedTerms, long leadCost)
+        protected override WeightOrDocIdSetIterator RewriteInner(LeafReaderContext context, int fieldDocCount, Terms terms, TermsEnum termsEnum, IList<TermAndState> collectedTerms, long leadCost)
         {
             DocIdSetBuilder builder = new DocIdSetBuilder(context.Reader().MaxDoc(), terms);
             PostingsEnum docs = null;
             // Handle the already-collected terms:
             if (collectedTerms.IsEmpty() == false)
             {
-                Lucene.Index.TermsEnum termsEnum2 = terms.GetEnumerator();
+                TermsEnum termsEnum2 = terms.GetEnumerator();
                 foreach (TermAndState t in collectedTerms)
                 {
                     termsEnum2.SeekExact(t.term, t.state);
@@ -55,12 +55,12 @@ internal sealed class MultiTermQueryConstantScoreWrapper<Q> : AbstractMultiTermQ
             return new WeightOrDocIdSetIterator(builder.Build().GetEnumerator());
         }
 
-        private readonly Lucene.Search.MultiTermQuery query;
+        private readonly MultiTermQuery query;
         private readonly float boost;
-        private readonly Lucene.Search.ScoreMode scoreMode;
-        private readonly Lucene.Search.IndexSearcher searcher;
+        private readonly ScoreMode scoreMode;
+        private readonly IndexSearcher searcher;
         private readonly MultiTermQueryConstantScoreWrapper<Q> pclass;
-        public AnonymousRewritingWeight(Lucene.Search.MultiTermQuery query, float boost, Lucene.Search.ScoreMode scoreMode, Lucene.Search.IndexSearcher searcher, MultiTermQueryConstantScoreWrapper<Q> pclass) : base(query, boost, scoreMode, searcher)
+        public AnonymousRewritingWeight(MultiTermQuery query, float boost, ScoreMode scoreMode, IndexSearcher searcher, MultiTermQueryConstantScoreWrapper<Q> pclass) : base(query, boost, scoreMode, searcher)
         {
             this.query = query;
             this.boost = boost;

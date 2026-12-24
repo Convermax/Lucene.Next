@@ -65,7 +65,7 @@ public class RandomCodec : AssertingCodec
         return new AssertingPointsFormat(new AnonymousPointsFormat(maxPointsInLeafNode, maxMBSortInHeap, this));
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : Lucene.Index.PointValues.IntersectVisitor
+    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
     {
         private BKDWriter writer;
 
@@ -110,11 +110,11 @@ public class RandomCodec : AssertingCodec
             }
         }
 
-        private readonly Lucene.Index.SegmentWriteState writeState;
+        private readonly SegmentWriteState writeState;
         private readonly int maxPointsInLeafNode;
         private readonly double maxMBSortInHeap;
         private readonly RandomCodec pclass;
-        public AnonymousLucene90PointsWriter(Lucene.Index.SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap, RandomCodec pclass) : base(writeState, maxPointsInLeafNode, maxMBSortInHeap)
+        public AnonymousLucene90PointsWriter(SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap, RandomCodec pclass) : base(writeState, maxPointsInLeafNode, maxMBSortInHeap)
         {
             this.writeState = writeState;
             this.maxPointsInLeafNode = maxPointsInLeafNode;
@@ -277,7 +277,7 @@ public class RandomCodec : AssertingCodec
     private class RandomlySplittingBKDWriter : BKDWriter
     {
         internal readonly Random random;
-        public RandomlySplittingBKDWriter(int maxDoc, Lucene.Store.Directory tempDir, string tempFileNamePrefix, BKDConfig config, double maxMBSortInHeap, long totalPointCount, int randomSeed) : base(maxDoc, tempDir, tempFileNamePrefix, config, maxMBSortInHeap, totalPointCount)
+        public RandomlySplittingBKDWriter(int maxDoc, Directory tempDir, string tempFileNamePrefix, BKDConfig config, double maxMBSortInHeap, long totalPointCount, int randomSeed) : base(maxDoc, tempDir, tempFileNamePrefix, config, maxMBSortInHeap, totalPointCount)
         {
             this.random = new Random(randomSeed);
         }

@@ -21,7 +21,7 @@ public class ThaiCharFilter : BaseCharFilter
     /// Creates a new ThaiCharFilter wrapping the given <see cref="System.IO.TextReader"/>.
     /// </summary>
     /// <param name="in">the input reader</param>
-    public ThaiCharFilter(System.IO.TextReader @in) : base(@in)
+    public ThaiCharFilter(TextReader @in) : base(@in)
     {
     }
 

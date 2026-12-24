@@ -7,7 +7,7 @@ namespace Lucene.Store;
 
 public class TestNativeFSLockFactory : BaseLockFactoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
+    protected override Directory GetDirectory(FileSystemInfo path)
     {
         return NewFSDirectory(path, NativeFSLockFactory.INSTANCE);
     }
@@ -17,11 +17,11 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
     /// </summary>
     public virtual void TestLockFileExists()
     {
-        System.IO.FileSystemInfo tempDir = CreateTempDir();
-        System.IO.FileSystemInfo lockFile = tempDir.Resolve("test.lock");
+        FileSystemInfo tempDir = CreateTempDir();
+        FileSystemInfo lockFile = tempDir.Resolve("test.lock");
         Files.CreateFile(lockFile);
-        Lucene.Store.Directory dir = GetDirectory(tempDir);
-        Lucene.Store.Lock l = dir.ObtainLock("test.lock");
+        Directory dir = GetDirectory(tempDir);
+        Lock l = dir.ObtainLock("test.lock");
         l.Dispose();
         dir.Dispose();
     }
@@ -31,7 +31,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
     /// </summary>
     public virtual void TestInvalidateLock()
     {
-        Lucene.Store.Directory dir = GetDirectory(CreateTempDir());
+        Directory dir = GetDirectory(CreateTempDir());
         NativeFSLockFactory.NativeFSLock @lock = (NativeFSLockFactory.NativeFSLock)(dir.ObtainLock("test.lock"));
         @lock.EnsureValid();
         @lock.@lock.Release();
@@ -48,7 +48,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
     /// </summary>
     public virtual void TestInvalidateChannel()
     {
-        Lucene.Store.Directory dir = GetDirectory(CreateTempDir());
+        Directory dir = GetDirectory(CreateTempDir());
         NativeFSLockFactory.NativeFSLock @lock = (NativeFSLockFactory.NativeFSLock)(dir.ObtainLock("test.lock"));
         @lock.EnsureValid();
         @lock.channel.Dispose();
@@ -65,13 +65,13 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
     /// </summary>
     public virtual void TestDeleteLockFile()
     {
-        using (Lucene.Store.Directory dir = GetDirectory(CreateTempDir()))
+        using (Directory dir = GetDirectory(CreateTempDir()))
         {
             AssumeFalse("we must be able to delete an open file", TestUtil.HasWindowsFS(dir));
-            Lucene.Store.Lock @lock = dir.ObtainLock("test.lock");
+            Lock @lock = dir.ObtainLock("test.lock");
             @lock.EnsureValid();
             dir.DeleteFile("test.lock");
-            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
+            ExpectThrows<IOException>(typeof(IOException), (() =>
             {
                 @lock.EnsureValid();
             }));
@@ -88,7 +88,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         {
         }
 
-        public override SeekableByteChannel NewByteChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
+        public override SeekableByteChannel NewByteChannel(FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
         {
             if (path.GetFileName().ToString().Equals("test.lock"))
             {
@@ -102,14 +102,14 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
     public virtual void TestBadPermissions()
     {
         // create a mock filesystem that will throw exc on creating test.lock
-        System.IO.FileSystemInfo tmpDir = CreateTempDir();
+        FileSystemInfo tmpDir = CreateTempDir();
         tmpDir = FilterPath.Unwrap(tmpDir).ToRealPath();
         FileSystem mock = new MockBadPermissionsFileSystem(tmpDir.GetFileSystem()).GetFileSystem(null);
-        System.IO.FileSystemInfo mockPath = mock.GetPath(tmpDir.ToString());
+        FileSystemInfo mockPath = mock.GetPath(tmpDir.ToString());
         // we should get an IOException (typically NoSuchFileException but no guarantee) with
         // our fake AccessDenied added as suppressed.
-        Lucene.Store.Directory dir = GetDirectory(mockPath.Resolve("indexDir"));
-        System.IO.IOException expected = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
+        Directory dir = GetDirectory(mockPath.Resolve("indexDir"));
+        IOException expected = ExpectThrows<IOException>(typeof(IOException), (() =>
         {
             dir.ObtainLock("test.lock");
         }));
@@ -127,7 +127,7 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         {
         }
 
-        public override FileChannel NewFileChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
+        public override FileChannel NewFileChannel(FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
         {
             if (path.GetFileName().ToString().Equals("test.lock"))
             {
@@ -141,25 +141,25 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         {
             public override FileLock TryLock(long position, long size, bool shared)
             {
-                throw new System.IO.IOException("fake lock failure");
+                throw new IOException("fake lock failure");
             }
 
             protected override void ImplCloseChannel()
             {
                 base.ImplCloseChannel();
-                throw new System.IO.IOException("fake close failure");
+                throw new IOException("fake close failure");
             }
         }
     }
 
     public virtual void TestSuppressedExceptionOnLockFailure()
     {
-        System.IO.FileSystemInfo tmpDir = CreateTempDir();
+        FileSystemInfo tmpDir = CreateTempDir();
         tmpDir = FilterPath.Unwrap(tmpDir).ToRealPath();
         FileSystem mock = new MockFailingCloseFileSystem(tmpDir.GetFileSystem()).GetFileSystem(null);
-        System.IO.FileSystemInfo mockPath = mock.GetPath(tmpDir.ToString());
-        Lucene.Store.Directory dir = GetDirectory(mockPath.Resolve("indexDir"));
-        System.IO.IOException expected = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
+        FileSystemInfo mockPath = mock.GetPath(tmpDir.ToString());
+        Directory dir = GetDirectory(mockPath.Resolve("indexDir"));
+        IOException expected = ExpectThrows<IOException>(typeof(IOException), (() =>
         {
             dir.ObtainLock("test.lock");
         }));
@@ -177,19 +177,19 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
     public virtual void TestLockThroughSymbolicLink()
     {
         string root = FilterPath.Unwrap(CreateTempDir()).FullName;
-        string folder = System.IO.Path.Combine(root, "index"), link = System.IO.Path.Combine(root, "link");
+        string folder = Path.Combine(root, "index"), link = Path.Combine(root, "link");
         System.IO.Directory.CreateDirectory(folder);
         try
         {
             System.IO.Directory.CreateSymbolicLink(link, folder);
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             AssumeNoException("no right to make links", e);
         }
 
-        using (Lucene.Store.Directory dir = new NIOFSDirectory(new System.IO.DirectoryInfo(folder)))
-        using (Lucene.Store.Directory linked = new NIOFSDirectory(new System.IO.DirectoryInfo(link)))
+        using (Directory dir = new NIOFSDirectory(new DirectoryInfo(folder)))
+        using (Directory linked = new NIOFSDirectory(new DirectoryInfo(link)))
         using (dir.ObtainLock("test.lock"))
         {
             LockObtainFailedException e = ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), () => linked.ObtainLock("test.lock"));

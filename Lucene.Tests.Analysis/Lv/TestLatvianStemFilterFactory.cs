@@ -6,7 +6,7 @@ public class TestLatvianStemFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("tirgiem tirgus");
+        TextReader reader = new StringReader("tirgiem tirgus");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("LatvianStem").Create(stream);

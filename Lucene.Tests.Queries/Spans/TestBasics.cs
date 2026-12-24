@@ -13,7 +13,7 @@ public class TestBasics : LuceneTestCase
 {
     private static IndexSearcher searcher;
     private static IndexReader reader;
-    private static Lucene.Store.Directory directory;
+    private static Directory directory;
     public TestBasics()
     {
         directory = NewDirectory();
@@ -21,7 +21,7 @@ public class TestBasics : LuceneTestCase
         // writer.infoStream = System.out;
         for (int i = 0; i < 2000; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -283,12 +283,12 @@ public class TestBasics : LuceneTestCase
     {
         bool failed = false;
         int hits = 0;
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer indexerAnalyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig(indexerAnalyzer);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config);
+        IndexWriterConfig config = new IndexWriterConfig(indexerAnalyzer);
+        IndexWriter writer = new IndexWriter(directory, config);
         string FIELD = "content";
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Document d = new Document();
         d.Add(new TextField(FIELD, "clockwork orange", Field.Store.YES));
         writer.AddDocument(d);
         writer.Dispose();
@@ -317,12 +317,12 @@ public class TestBasics : LuceneTestCase
     public virtual void TestDismaxSpanQuery()
     {
         int hits = 0;
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer indexerAnalyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig(indexerAnalyzer);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config);
+        IndexWriterConfig config = new IndexWriterConfig(indexerAnalyzer);
+        IndexWriter writer = new IndexWriter(directory, config);
         string FIELD = "content";
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Document d = new Document();
         d.Add(new TextField(FIELD, "clockwork orange", Field.Store.YES));
         writer.AddDocument(d);
         writer.Dispose();

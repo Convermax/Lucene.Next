@@ -8,7 +8,7 @@ using static Lucene.Geo.GeoEncodingUtils;
 
 namespace Lucene.Documents;
 
-public class LatLonPoint : Lucene.Documents.Field
+public class LatLonPoint : Field
 {
     /// <summary>
     /// LatLonPoint is encoded as integer values so number of bytes is 4

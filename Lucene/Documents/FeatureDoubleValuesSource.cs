@@ -29,7 +29,7 @@ internal class FeatureDoubleValuesSource : DoubleValuesSource
     public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
     {
         Terms terms = Terms.GetTerms(ctx.Reader(), field);
-        Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+        TermsEnum termsEnum = terms.GetEnumerator();
         if (termsEnum.SeekExact(featureName))
         {
             PostingsEnum currentReaderPostingsValues = termsEnum.Postings(null, PostingsEnum.FREQS);

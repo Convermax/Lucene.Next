@@ -10,7 +10,7 @@ public class TestClassicFactories : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestClassicTokenizer()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("What's this thing do?");
+        TextReader reader = new StringReader("What's this thing do?");
         Tokenizer stream = TokenizerFactory("Classic").Create(NewAttributeFactory());
         stream.SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "What's", "this", "thing", "do" });
@@ -27,7 +27,7 @@ public class TestClassicFactories : BaseTokenStreamFactoryTestCase
 
         string longWord = builder.ToString();
         string content = "one two three " + longWord + " four five six";
-        System.IO.TextReader reader = new System.IO.StringReader(content);
+        TextReader reader = new StringReader(content);
         Tokenizer stream = TokenizerFactory("Classic", "maxTokenLength", "1000").Create(NewAttributeFactory());
         stream.SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "one", "two", "three", longWord, "four", "five", "six" });
@@ -38,7 +38,7 @@ public class TestClassicFactories : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestClassicFilter()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("What's this thing do?");
+        TextReader reader = new StringReader("What's this thing do?");
         Tokenizer tokenizer = TokenizerFactory("Classic").Create(NewAttributeFactory());
         tokenizer.SetReader(reader);
         TokenStream stream = TokenFilterFactory("Classic").Create(tokenizer);

@@ -18,7 +18,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
     /// across all such postings enums and must never be modified.
     /// </summary>
     // Ahead of Java: #17024, a postings enum allocates its buffers when it needs them
-    private static readonly int[] ALL_ONES_FREQS = System.Linq.Enumerable.Repeat(1, BLOCK_SIZE).ToArray();
+    private static readonly int[] ALL_ONES_FREQS = Enumerable.Repeat(1, BLOCK_SIZE).ToArray();
 
     private static bool AllOnes(int[] buffer)
     {
@@ -48,7 +48,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         string metaName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, Lucene104PostingsFormat.META_EXTENSION);
         long expectedDocFileLength, expectedPosFileLength, expectedPayFileLength;
         int version;
-        using (Lucene.Store.ChecksumIndexInput metaIn = state.directory.OpenChecksumInput(metaName))
+        using (ChecksumIndexInput metaIn = state.directory.OpenChecksumInput(metaName))
         {
             try
             {
@@ -157,7 +157,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         IOUtils.Dispose(docIn, posIn, payIn);
     }
 
-    public override void DecodeTerm(Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState _termState, bool absolute)
+    public override void DecodeTerm(DataInput @in, FieldInfo fieldInfo, BlockTermState _termState, bool absolute)
     {
         IntBlockTermState termState = (IntBlockTermState)(_termState);
         if (absolute)
@@ -1632,7 +1632,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
     /// <summary>
     /// </summary>
     /// <remarks>@seeLucene104PostingsWriter#writeVInt15(Lucene.store.DataOutput, int)</remarks>
-    internal static int ReadVInt15(Lucene.Store.DataInput @in)
+    internal static int ReadVInt15(DataInput @in)
     {
         short s = @in.ReadShort();
         if (s >= 0)
@@ -1648,7 +1648,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
     /// <summary>
     /// </summary>
     /// <remarks>@seeLucene104PostingsWriter#writeVLong15(Lucene.store.DataOutput, long)</remarks>
-    internal static long ReadVLong15(Lucene.Store.DataInput @in)
+    internal static long ReadVLong15(DataInput @in)
     {
         short s = @in.ReadShort();
         if (s >= 0)
@@ -1692,7 +1692,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 {
                     norm += 1 + @in.ReadZLong();
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     // cannot happen on a BADI
                     throw new Exception(nameof(IOException), e);

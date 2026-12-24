@@ -12,11 +12,11 @@ public class TestManyFields : LuceneTestCase
     private static readonly FieldType storedTextType = new FieldType(TextField.TYPE_NOT_STORED);
     public virtual void DoTestManyFields()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10));
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10));
         for (int j = 0; j < 100; j++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewField("a" + j, "aaa" + j, storedTextType));
             doc.Add(NewField("b" + j, "aaa" + j, storedTextType));
             doc.Add(NewField("c" + j, "aaa" + j, storedTextType));
@@ -46,8 +46,8 @@ public class TestManyFields : LuceneTestCase
 
     public virtual void TestDiverseDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetRAMBufferSizeMB(0.5));
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetRAMBufferSizeMB(0.5));
         int n = AtLeast(1);
         for (int i = 0; i < n; i++)
         {
@@ -55,7 +55,7 @@ public class TestManyFields : LuceneTestCase
             // Posting instances)
             for (int j = 0; j < 100; j++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 for (int k = 0; k < 100; k++)
                 {
                     doc.Add(NewField("field", Convert.ToString(Random().NextInt()), storedTextType));
@@ -68,7 +68,7 @@ public class TestManyFields : LuceneTestCase
             // occurs (heavy on byte blocks)
             for (int j = 0; j < 100; j++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewField("field", "aaa aaa aaa aaa aaa aaa aaa aaa aaa aaa", storedTextType));
                 writer.AddDocument(doc);
             }
@@ -83,7 +83,7 @@ public class TestManyFields : LuceneTestCase
                 for (int k = 0; k < 1000; k++)
                     b.Append(x);
                 string longTerm = b.ToString();
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewField("field", longTerm, storedTextType));
                 writer.AddDocument(doc);
             }
@@ -103,11 +103,11 @@ public class TestManyFields : LuceneTestCase
     [Nightly]
     public virtual void TestRotatingFieldNames()
     {
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("TestIndexWriter.testChangingFields"));
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewFSDirectory(CreateTempDir("TestIndexWriter.testChangingFields"));
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetRAMBufferSizeMB(0.2);
         iwc.SetMaxBufferedDocs(-1);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         int upto = 0;
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetOmitNorms(true);
@@ -118,10 +118,10 @@ public class TestManyFields : LuceneTestCase
             int docCount = 0;
             while (w.GetFlushCount() == startFlushCount)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 for (int i = 0; i < 10; i++)
                 {
-                    doc.Add(new Lucene.Documents.Field("field" + (upto++), "content", ft));
+                    doc.Add(new Field("field" + (upto++), "content", ft));
                 }
 
                 w.AddDocument(doc);

@@ -34,9 +34,9 @@ public class TestConjunctionDISI : LuceneTestCase
             return 5;
         }
 
-        private readonly Lucene.Search.DocIdSetIterator approximation;
+        private readonly DocIdSetIterator approximation;
         private readonly FixedBitSet confirmed;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, FixedBitSet confirmed) : base(approximation)
+        public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, FixedBitSet confirmed) : base(approximation)
         {
             this.approximation = approximation;
             this.confirmed = confirmed;

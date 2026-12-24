@@ -8,7 +8,7 @@ namespace Lucene.Search.Similarities;
 
 public class TestRawTFSimilarity : BaseSimilarityTestCase
 {
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     private IndexReader indexReader;
     private IndexSearcher indexSearcher;
     protected override Similarity GetSimilarity(Random random)
@@ -20,11 +20,11 @@ public class TestRawTFSimilarity : BaseSimilarityTestCase
     {
         base.SetUp();
         directory = NewDirectory();
-        using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig()))
+        using (IndexWriter indexWriter = new IndexWriter(directory, NewIndexWriterConfig()))
         {
-            Lucene.Documents.Document document1 = new Lucene.Documents.Document();
-            Lucene.Documents.Document document2 = new Lucene.Documents.Document();
-            Lucene.Documents.Document document3 = new Lucene.Documents.Document();
+            Document document1 = new Document();
+            Document document2 = new Document();
+            Document document3 = new Document();
             document1.Add(LuceneTestCase.NewTextField("test", "one", Field.Store.YES));
             document2.Add(LuceneTestCase.NewTextField("test", "two two", Field.Store.YES));
             document3.Add(LuceneTestCase.NewTextField("test", "three three three", Field.Store.YES));

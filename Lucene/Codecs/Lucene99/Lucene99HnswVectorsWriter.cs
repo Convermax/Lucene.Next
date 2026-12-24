@@ -19,7 +19,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 {
     private static readonly long SHALLOW_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Lucene99HnswVectorsWriter));
     private readonly SegmentWriteState segmentWriteState;
-    private readonly Lucene.Store.IndexOutput meta, vectorIndex;
+    private readonly IndexOutput meta, vectorIndex;
     private readonly int M;
     private readonly int beamWidth;
     private readonly FlatVectorsWriter flatVectorWriter;
@@ -178,7 +178,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         nodesByLevel.Add(null);
         int maxOrd = graph.Size();
         int[] scratch = new int[graph.MaxConn() * 2];
-        Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel0 = graph.GetNodesOnLevel(0);
+        HnswGraph.NodesIterator nodesOnLevel0 = graph.GetNodesOnLevel(0);
         levelNodeOffsets[0] = new int[nodesOnLevel0.Size()];
         while (nodesOnLevel0.HasNext())
         {
@@ -191,7 +191,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
         for (int level = 1; level < graph.NumLevels(); level++)
         {
-            Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = graph.GetNodesOnLevel(level);
+            HnswGraph.NodesIterator nodesOnLevel = graph.GetNodesOnLevel(level);
             int[] newNodes = new int[nodesOnLevel.Size()];
             for (int n = 0; nodesOnLevel.HasNext(); n++)
             {
@@ -251,7 +251,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             throw new NotSupportedException("Not supported on a mock graph");
         }
 
-        public override Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
+        public override HnswGraph.NodesIterator GetNodesOnLevel(int level)
         {
             if (level == 0)
             {
@@ -441,7 +441,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         int[] scratch = new int[graph.MaxConn() * 2];
         for (int level = 0; level < graph.NumLevels(); level++)
         {
-            Lucene.Util.Hnsw.HnswGraph.NodesIterator sortedNodes = graph.GetSortedNodes(level);
+            HnswGraph.NodesIterator sortedNodes = graph.GetSortedNodes(level);
             offsets[level] = new int[sortedNodes.Size()];
             int nodeOffsetId = 0;
             while (sortedNodes.HasNext())
@@ -516,7 +516,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             long valueCount = 0;
             for (int level = 0; level < graph.NumLevels(); level++)
             {
-                Lucene.Util.Hnsw.HnswGraph.NodesIterator nodesOnLevel = graph.GetNodesOnLevel(level);
+                HnswGraph.NodesIterator nodesOnLevel = graph.GetNodesOnLevel(level);
                 valueCount += nodesOnLevel.Size();
                 if (level > 0)
                 {

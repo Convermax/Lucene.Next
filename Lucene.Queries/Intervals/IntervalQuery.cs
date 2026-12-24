@@ -138,9 +138,9 @@ public sealed class IntervalQuery : Query
                 return new IntervalQuery(this.pclass.pclass.field, this.pclass.pclass.intervalsSource);
             }
 
-            private readonly Lucene.Search.MatchesIterator mi;
+            private readonly MatchesIterator mi;
             private readonly IntervalWeight pclass;
-            public AnonymousFilterMatchesIterator(Lucene.Search.MatchesIterator mi, IntervalWeight pclass) : base(mi)
+            public AnonymousFilterMatchesIterator(MatchesIterator mi, IntervalWeight pclass) : base(mi)
             {
                 this.mi = mi;
                 this.pclass = pclass;

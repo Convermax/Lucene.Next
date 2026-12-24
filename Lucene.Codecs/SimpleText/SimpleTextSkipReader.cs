@@ -77,7 +77,7 @@ internal class SimpleTextSkipReader : MultiLevelSkipListReader
     {
         perLevelImpacts[level].size = 0;
         int skipDoc = DocIdSetIterator.NO_MORE_DOCS;
-        Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(skipStream);
+        ChecksumIndexInput input = new BufferedChecksumIndexInput(skipStream);
         int freq = 1;
         while (true)
         {

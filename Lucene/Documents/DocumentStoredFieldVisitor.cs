@@ -4,7 +4,7 @@ namespace Lucene.Documents;
 
 public class DocumentStoredFieldVisitor : StoredFieldVisitor
 {
-    private readonly Lucene.Documents.Document doc = new Lucene.Documents.Document();
+    private readonly Document doc = new Document();
     private readonly ISet<string> fieldsToAdd;
     /// <summary>
     /// Load only fields named in the provided <code>Set&lt;String&gt;</code>.
@@ -76,7 +76,7 @@ public class DocumentStoredFieldVisitor : StoredFieldVisitor
     /// <returns>{@link Document} populated with stored fields. Note that only the stored information in
     ///     the field instances is valid, data such as indexing options, term vector options, etc is
     ///     not set.</returns>
-    public virtual Lucene.Documents.Document GetDocument()
+    public virtual Document GetDocument()
     {
         return doc;
     }

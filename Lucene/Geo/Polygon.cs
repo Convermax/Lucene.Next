@@ -26,7 +26,7 @@ public sealed class Polygon : LatLonGeometry
     /// <summary>
     /// winding order of the vertices
     /// </summary>
-    private readonly Lucene.Geo.GeoUtils.WindingOrder windingOrder;
+    private readonly GeoUtils.WindingOrder windingOrder;
     /// <summary>
     /// Creates a new Polygon from the supplied latitude/longitude array, and optionally any holes.
     /// </summary>
@@ -165,7 +165,7 @@ public sealed class Polygon : LatLonGeometry
     /// <summary>
     /// Returns the winding order (CW, COLLINEAR, CCW) for the polygon shell
     /// </summary>
-    public Lucene.Geo.GeoUtils.WindingOrder GetWindingOrder()
+    public GeoUtils.WindingOrder GetWindingOrder()
     {
         return this.windingOrder;
     }

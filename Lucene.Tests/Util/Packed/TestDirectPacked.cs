@@ -10,9 +10,9 @@ public class TestDirectPacked : LuceneTestCase
     /// </summary>
     public virtual void TestSimple()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int bitsPerValue = DirectWriter.BitsRequired(2);
-        Lucene.Store.IndexOutput output = dir.CreateOutput("foo", IOContext.DEFAULT);
+        IndexOutput output = dir.CreateOutput("foo", IOContext.DEFAULT);
         DirectWriter writer = DirectWriter.GetInstance(output, 5, bitsPerValue);
         writer.Add(1);
         writer.Add(0);
@@ -22,7 +22,7 @@ public class TestDirectPacked : LuceneTestCase
         writer.Finish();
         output.Dispose();
         IndexInput input = dir.OpenInput("foo", IOContext.DEFAULT);
-        Lucene.Util.LongValues reader = DirectReader.GetInstance(input.RandomAccessSlice(0, input.Length()), bitsPerValue, 0);
+        LongValues reader = DirectReader.GetInstance(input.RandomAccessSlice(0, input.Length()), bitsPerValue, 0);
         AssertEquals(1, reader[0]);
         AssertEquals(0, reader[1]);
         AssertEquals(2, reader[2]);
@@ -37,9 +37,9 @@ public class TestDirectPacked : LuceneTestCase
     /// </summary>
     public virtual void TestNotEnoughValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int bitsPerValue = DirectWriter.BitsRequired(2);
-        Lucene.Store.IndexOutput output = dir.CreateOutput("foo", IOContext.DEFAULT);
+        IndexOutput output = dir.CreateOutput("foo", IOContext.DEFAULT);
         DirectWriter writer = DirectWriter.GetInstance(output, 5, bitsPerValue);
         writer.Add(1);
         writer.Add(0);
@@ -56,7 +56,7 @@ public class TestDirectPacked : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         for (int bpv = 1; bpv <= 64; bpv++)
         {
             DoTestBpv(dir, bpv, 0, false);
@@ -67,7 +67,7 @@ public class TestDirectPacked : LuceneTestCase
 
     public virtual void TestRandomWithOffset()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int offset = TestUtil.NextInt(Random(), 1, 100);
         for (int bpv = 1; bpv <= 64; bpv++)
         {
@@ -79,7 +79,7 @@ public class TestDirectPacked : LuceneTestCase
 
     public virtual void TestRandomMerge()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         for (int bpv = 1; bpv <= 64; bpv++)
         {
             DoTestBpv(dir, bpv, 0, true);
@@ -90,7 +90,7 @@ public class TestDirectPacked : LuceneTestCase
 
     public virtual void TestRandomMergeWithOffset()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         int offset = TestUtil.NextInt(Random(), 1, 100);
         for (int bpv = 1; bpv <= 64; bpv++)
         {
@@ -100,7 +100,7 @@ public class TestDirectPacked : LuceneTestCase
         dir.Dispose();
     }
 
-    private void DoTestBpv(Lucene.Store.Directory directory, int bpv, long offset, bool merge)
+    private void DoTestBpv(Directory directory, int bpv, long offset, bool merge)
     {
         Random random = Random();
         int numIters = TEST_NIGHTLY ? 100 : 10;
@@ -109,7 +109,7 @@ public class TestDirectPacked : LuceneTestCase
             long[] original = RandomLongs(random, bpv);
             int bitsRequired = bpv == 64 ? 64 : DirectWriter.BitsRequired(1L << (bpv - 1));
             string name = "bpv" + bpv + "_" + i;
-            Lucene.Store.IndexOutput output = directory.CreateOutput(name, IOContext.DEFAULT);
+            IndexOutput output = directory.CreateOutput(name, IOContext.DEFAULT);
             for (long j = 0; j < offset; ++j)
             {
                 output.WriteByte((byte)(random.NextInt()));
@@ -125,7 +125,7 @@ public class TestDirectPacked : LuceneTestCase
             output.Dispose();
             IndexInput input = directory.OpenInput(name, IOContext.DEFAULT);
             AssertEquals(input.Length() - offset, DirectWriter.BytesRequired(original.Length, bitsRequired));
-            Lucene.Util.LongValues reader;
+            LongValues reader;
             if (merge)
             {
                 reader = DirectReader.GetMergeInstance(input.RandomAccessSlice(0, input.Length()), bitsRequired, offset, original.Length);

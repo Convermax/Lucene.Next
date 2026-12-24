@@ -54,12 +54,12 @@ internal class RepeatingTokenizer : Tokenizer
 
 public class TestTermdocPerf : LuceneTestCase
 {
-    internal virtual void AddDocs(Random random, Lucene.Store.Directory dir, int ndocs, string field, string val, int maxTF, float percentDocs)
+    internal virtual void AddDocs(Random random, Directory dir, int ndocs, string field, string val, int maxTF, float percentDocs)
     {
         Analyzer analyzer = new AnonymousAnalyzer(val, random, percentDocs, maxTF);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField(field, val, Field.Store.NO));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(100).SetMergePolicy(NewLogMergePolicy(100)));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(100).SetMergePolicy(NewLogMergePolicy(100)));
         for (int i = 0; i < ndocs; i++)
         {
             writer.AddDocument(doc);
@@ -91,14 +91,14 @@ public class TestTermdocPerf : LuceneTestCase
 
     public virtual int DoTest(int iter, int ndocs, int maxTF, float percentDocs)
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         long start = JavaSystem.NanoTime();
         AddDocs(Random(), dir, ndocs, "foo", "val", maxTF, percentDocs);
         long end = JavaSystem.NanoTime();
         if (VERBOSE)
             JavaSystem.@out.Println("milliseconds for creation of " + ndocs + " docs = " + TimeUnit.NANOSECONDS.ToMillis(end - start));
         IndexReader reader = DirectoryReader.Open(dir);
-        Lucene.Index.TermsEnum tenum = MultiTerms.GetTerms(reader, "foo").GetEnumerator();
+        TermsEnum tenum = MultiTerms.GetTerms(reader, "foo").GetEnumerator();
         start = JavaSystem.NanoTime();
         int ret = 0;
         PostingsEnum tdocs = null;

@@ -16,7 +16,7 @@ public class TestBooleanScorer : LuceneTestCase
     private static readonly string FIELD = "category";
     public virtual void TestMethod()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         string[] values = new string[]
         {
             "1",
@@ -27,7 +27,7 @@ public class TestBooleanScorer : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         for (int i = 0; i < values.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField(FIELD, values[i], Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -139,9 +139,9 @@ public class TestBooleanScorer : LuceneTestCase
     /// </summary>
     public virtual void TestEmbeddedBooleanScorer()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("field", "doctors are people who prescribe medicines of which they know little, to cure diseases of which they know less, in human beings of whom they know nothing", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -162,9 +162,9 @@ public class TestBooleanScorer : LuceneTestCase
     {
         // When there is a single non-null scorer, this scorer should be used
         // directly
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader reader = w.GetReader();
@@ -257,11 +257,11 @@ public class TestBooleanScorer : LuceneTestCase
     {
         int maxDoc = 500_000;
         int expectedHitCount = 10_000;
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig());
         for (int doc = 0; doc < maxDoc; ++doc)
         {
-            Lucene.Documents.Document document = new Lucene.Documents.Document();
+            Document document = new Document();
             document.Add(new StringField("filter", "yes", Field.Store.NO));
             if (doc % 50 == 1)
             {
@@ -314,11 +314,11 @@ public class TestBooleanScorer : LuceneTestCase
     {
         int maxDoc = 500_000;
         int expectedHitCount = 10_000;
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, new IndexWriterConfig());
         for (int doc = 0; doc < maxDoc; ++doc)
         {
-            Lucene.Documents.Document document = new Lucene.Documents.Document();
+            Document document = new Document();
             document.Add(new StringField("filter", "yes", Field.Store.NO));
             if (doc % 50 == 1)
             {
@@ -720,13 +720,13 @@ public class TestBooleanScorer : LuceneTestCase
 
     public virtual void TestOptimizeProhibitedClauses()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -765,11 +765,11 @@ public class TestBooleanScorer : LuceneTestCase
     /// </summary>
     public virtual void TestProhibitedPhraseStrategy()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 200; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             if (i == 1)
             {
                 doc.Add(new StringField("tag", "rare", Field.Store.NO));
@@ -918,9 +918,9 @@ public class TestBooleanScorer : LuceneTestCase
     {
         // When some windows have only one scorer that can match, the scorer will
         // directly call the collector in this window
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document emptyDoc = new Lucene.Documents.Document();
+        Document emptyDoc = new Document();
         int numDocs = AtLeast(10);
         int numEmptyDocs = AtLeast(200);
         for (int d = 0; d < numDocs; ++d)
@@ -930,7 +930,7 @@ public class TestBooleanScorer : LuceneTestCase
                 w.AddDocument(emptyDoc);
             }
 
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             foreach (string value in Arrays.AsList("foo", "bar", "baz"))
             {
                 if (Random().NextBoolean())
@@ -963,9 +963,9 @@ public class TestBooleanScorer : LuceneTestCase
 
     public virtual void TestFilterConstantScore()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         doc.Add(new StringField("foo", "bat", Field.Store.NO));
         doc.Add(new StringField("foo", "baz", Field.Store.NO));
@@ -1029,14 +1029,14 @@ public class TestBooleanScorer : LuceneTestCase
 
     public virtual void TestCollectNoThresholdWhenOnlyFilter()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         FieldType fieldType = new FieldType();
         fieldType.SetIndexOptions(IndexOptions.DOCS);
         for (int i = 0; i < 50; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            doc.Add(new Lucene.Documents.Field("foo", "bar" + (i % 2), fieldType));
+            Document doc = new Document();
+            doc.Add(new Field("foo", "bar" + (i % 2), fieldType));
             doc.Add(new LongPoint("field", i % 4));
             w.AddDocument(doc);
         }
@@ -1064,11 +1064,11 @@ public class TestBooleanScorer : LuceneTestCase
     /// </summary>
     public virtual void TestTopScoresWithMinShouldMatchFallsBackToWand()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 100; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("foo", "bar", Field.Store.NO));
             doc.Add(new StringField("foo", "baz", Field.Store.NO));
             doc.Add(new StringField("foo", "qux", Field.Store.NO));

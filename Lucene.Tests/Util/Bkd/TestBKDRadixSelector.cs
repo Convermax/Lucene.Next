@@ -7,7 +7,7 @@ public class TestBKDRadixSelector : LuceneTestCase
     public virtual void TestBasic()
     {
         int values = 4;
-        Lucene.Store.Directory dir = GetDirectory(values);
+        Directory dir = GetDirectory(values);
         int middle = 2;
         int dimensions = 1;
         int bytesPerDimensions = sizeof(int);
@@ -48,7 +48,7 @@ public class TestBKDRadixSelector : LuceneTestCase
     {
         BKDConfig config = GetRandomConfig();
         int values = TestUtil.NextInt(Random(), count, count * 2);
-        Lucene.Store.Directory dir = GetDirectory(values);
+        Directory dir = GetDirectory(values);
         int start;
         int end;
         if (Random().NextBoolean())
@@ -83,7 +83,7 @@ public class TestBKDRadixSelector : LuceneTestCase
         int bytesPerDimensions = TestUtil.NextInt(Random(), 2, 30);
         BKDConfig config = new BKDConfig(dimensions, dimensions, bytesPerDimensions, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE);
         int values = TestUtil.NextInt(Random(), 15000, 20000);
-        Lucene.Store.Directory dir = GetDirectory(values);
+        Directory dir = GetDirectory(values);
         int partitionPoint = Random().NextInt(values);
         int sortedOnHeap = Random().NextInt(5000);
         PointWriter points = GetRandomPointWriter(config, dir, values);
@@ -109,7 +109,7 @@ public class TestBKDRadixSelector : LuceneTestCase
     public virtual void TestRandomLastByteTwoValues()
     {
         int values = Random().NextInt(15000) + 1;
-        Lucene.Store.Directory dir = GetDirectory(values);
+        Directory dir = GetDirectory(values);
         int partitionPoint = Random().NextInt(values);
         int sortedOnHeap = Random().NextInt(5000);
         BKDConfig config = GetRandomConfig();
@@ -136,7 +136,7 @@ public class TestBKDRadixSelector : LuceneTestCase
     public virtual void TestRandomAllDocsEquals()
     {
         int values = Random().NextInt(15000) + 1;
-        Lucene.Store.Directory dir = GetDirectory(values);
+        Directory dir = GetDirectory(values);
         int partitionPoint = Random().NextInt(values);
         int sortedOnHeap = Random().NextInt(5000);
         BKDConfig config = GetRandomConfig();
@@ -157,7 +157,7 @@ public class TestBKDRadixSelector : LuceneTestCase
     {
         BKDConfig config = GetRandomConfig();
         int values = AtLeast(15000);
-        Lucene.Store.Directory dir = GetDirectory(values);
+        Directory dir = GetDirectory(values);
         int partitionPoint = Random().NextInt(values);
         int sortedOnHeap = Random().NextInt(5000);
         PointWriter points = GetRandomPointWriter(config, dir, values);
@@ -182,7 +182,7 @@ public class TestBKDRadixSelector : LuceneTestCase
     {
         BKDConfig config = GetRandomConfig();
         int values = AtLeast(15000);
-        Lucene.Store.Directory dir = GetDirectory(values);
+        Directory dir = GetDirectory(values);
         int partitionPoint = Random().NextInt(values);
         int sortedOnHeap = Random().NextInt(5000);
         PointWriter points = GetRandomPointWriter(config, dir, values);
@@ -202,7 +202,7 @@ public class TestBKDRadixSelector : LuceneTestCase
         dir.Dispose();
     }
 
-    private void Verify(BKDConfig config, Lucene.Store.Directory dir, PointWriter points, long start, long end, long middle, int sortedOnHeap)
+    private void Verify(BKDConfig config, Directory dir, PointWriter points, long start, long end, long middle, int sortedOnHeap)
     {
         BKDRadixSelector radixSelector = new BKDRadixSelector(config, sortedOnHeap, dir, "test");
         int dataOnlyDims = config.numDims - config.numIndexDims;
@@ -243,7 +243,7 @@ public class TestBKDRadixSelector : LuceneTestCase
         points.Destroy();
     }
 
-    private PointWriter CopyPoints(BKDConfig config, Lucene.Store.Directory dir, PointWriter points)
+    private PointWriter CopyPoints(BKDConfig config, Directory dir, PointWriter points)
     {
         using (PointWriter copy = GetRandomPointWriter(config, dir, points.Count()))
         using (PointReader reader = points.GetReader(0, points.Count()))
@@ -273,7 +273,7 @@ public class TestBKDRadixSelector : LuceneTestCase
         return (Random().NextBoolean()) ? commonPrefixLength : commonPrefixLength == 0 ? 0 : Random().NextInt(commonPrefixLength);
     }
 
-    private PointWriter GetRandomPointWriter(BKDConfig config, Lucene.Store.Directory dir, long numPoints)
+    private PointWriter GetRandomPointWriter(BKDConfig config, Directory dir, long numPoints)
     {
         if (numPoints < 4096 && Random().NextBoolean())
         {
@@ -285,9 +285,9 @@ public class TestBKDRadixSelector : LuceneTestCase
         }
     }
 
-    private Lucene.Store.Directory GetDirectory(int numPoints)
+    private Directory GetDirectory(int numPoints)
     {
-        Lucene.Store.Directory dir;
+        Directory dir;
         if (numPoints > 100000)
         {
             dir = NewFSDirectory(CreateTempDir("TestBKDTRadixSelector"));

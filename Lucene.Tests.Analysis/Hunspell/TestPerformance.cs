@@ -8,7 +8,7 @@ namespace Lucene.Analysis.Hunspell;
 //[TestCaseOrdering(typeof(TestCaseOrdering.AlphabeticOrder))]
 public class TestPerformance : LuceneTestCase
 {
-    private static System.IO.DirectoryInfo corporaDir;
+    private static DirectoryInfo corporaDir;
     public TestPerformance()
     {
         string dir = JavaSystem.GetProperty("hunspell.corpora");
@@ -79,7 +79,7 @@ public class TestPerformance : LuceneTestCase
     private Dictionary LoadDictionary(string code)
     {
         long start = JavaSystem.NanoTime();
-        System.IO.DirectoryInfo aff = FindAffFile(code);
+        DirectoryInfo aff = FindAffFile(code);
         Dictionary dictionary = TestAllDictionaries.LoadDictionary(aff);
         JavaSystem.@out.Println("Loaded " + aff + " in " + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - start) + "ms");
         return dictionary;
@@ -213,7 +213,7 @@ public class TestPerformance : LuceneTestCase
         return true;
     }
 
-    private System.IO.DirectoryInfo FindAffFile(string code)
+    private DirectoryInfo FindAffFile(string code)
     {
         return TestAllDictionaries.FindAllAffixFiles().Filter(((path) =>
         {
@@ -224,16 +224,16 @@ public class TestPerformance : LuceneTestCase
 
     private IList<string> LoadWords(string code, int wordCount, Dictionary dictionary)
     {
-        System.IO.FileSystemInfo dataPath = corporaDir.Resolve(code + ".txt");
+        FileSystemInfo dataPath = corporaDir.Resolve(code + ".txt");
         if (!Files.IsReadable(dataPath))
         {
             throw new AssumptionViolatedException("Missing text corpora at: " + dataPath);
         }
 
         IList<string> words = new List<string>();
-        using (System.IO.Stream stream = Files.NewInputStream(dataPath))
+        using (Stream stream = Files.NewInputStream(dataPath))
         {
-            System.IO.StreamReader reader = new System.IO.StreamReader(stream, Encoding.UTF8);
+            StreamReader reader = new StreamReader(stream, Encoding.UTF8);
             while (true)
             {
                 string line = reader.ReadLine();

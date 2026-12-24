@@ -34,11 +34,11 @@ public class TestSimilarity : LuceneTestCase
 
     public virtual void DoTestSimilarity()
     {
-        Lucene.Store.Directory store = NewDirectory();
+        Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
-        Lucene.Documents.Document d1 = new Lucene.Documents.Document();
+        Document d1 = new Document();
         d1.Add(NewTextField("field", "a c", Field.Store.YES));
-        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
+        Document d2 = new Document();
         d2.Add(NewTextField("field", "a c b", Field.Store.YES));
         writer.AddDocument(d1);
         writer.AddDocument(d2);
@@ -95,14 +95,14 @@ public class TestSimilarity : LuceneTestCase
 
     public virtual void TestSimilarityTermDocNoTf()
     {
-        Lucene.Store.Directory store = NewDirectory();
+        Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
         FieldType fieldType = new FieldType(TextField.TYPE_STORED);
         fieldType.SetIndexOptions(IndexOptions.DOCS_AND_CUSTOM_FREQS);
-        Lucene.Documents.Document d1 = new Lucene.Documents.Document();
-        d1.Add(new Lucene.Documents.Field("field", "a c", fieldType));
-        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
-        d2.Add(new Lucene.Documents.Field("field", "a c b", fieldType));
+        Document d1 = new Document();
+        d1.Add(new Field("field", "a c", fieldType));
+        Document d2 = new Document();
+        d2.Add(new Field("field", "a c b", fieldType));
         writer.AddDocument(d1);
         writer.AddDocument(d2);
         IndexReader reader = writer.GetReader();
@@ -169,7 +169,7 @@ public class TestSimilarity : LuceneTestCase
 
     public virtual void TestTermDocSimilarity()
     {
-        using (Lucene.Store.Directory store = NewDirectory())
+        using (Directory store = NewDirectory())
         {
             Func<ICharSequence, int> termFreq = ((term) => term.ToString() switch
             {
@@ -181,10 +181,10 @@ public class TestSimilarity : LuceneTestCase
             RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random(), termFreq)).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
             FieldType type = new FieldType(TextField.TYPE_STORED);
             type.SetIndexOptions(IndexOptions.DOCS_AND_CUSTOM_FREQS);
-            Lucene.Documents.Document d1 = new Lucene.Documents.Document();
-            d1.Add(new Lucene.Documents.Field("field", "a c", type));
-            Lucene.Documents.Document d2 = new Lucene.Documents.Document();
-            d2.Add(new Lucene.Documents.Field("field", "a c b d", type));
+            Document d1 = new Document();
+            d1.Add(new Field("field", "a c", type));
+            Document d2 = new Document();
+            d2.Add(new Field("field", "a c b d", type));
             writer.AddDocument(d1);
             writer.AddDocument(d2);
             using (IndexReader reader = writer.GetReader())

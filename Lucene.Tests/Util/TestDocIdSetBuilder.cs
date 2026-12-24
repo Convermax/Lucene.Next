@@ -353,7 +353,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
             this.numValues = numValues;
         }
 
-        public override Lucene.Index.TermsEnum GetEnumerator()
+        public override TermsEnum GetEnumerator()
         {
             throw new NotSupportedException();
         }
@@ -409,7 +409,7 @@ public class TestDocIdSetBuilder : LuceneTestCase
             this.numPoints = numPoints;
         }
 
-        public override Lucene.Index.PointValues.PointTree GetPointTree()
+        public override PointValues.PointTree GetPointTree()
         {
             throw new NotSupportedException();
         }

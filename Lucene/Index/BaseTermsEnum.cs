@@ -2,7 +2,7 @@ using Lucene.Util;
 
 namespace Lucene.Index;
 
-public abstract class BaseTermsEnum : Lucene.Index.TermsEnum
+public abstract class BaseTermsEnum : TermsEnum
 {
     private AttributeSource atts = null;
     /// <summary>

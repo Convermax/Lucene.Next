@@ -105,10 +105,10 @@ public class LongFieldSource : FieldCacheSource
             return this.pclass.ExternalToLong(extVal);
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly LongFieldSource pclass;
         private readonly NumericDocValues arr;
-        public AnonymousLongDocValues(Lucene.Queries.Function.ValueSource vs, LongFieldSource pclass, NumericDocValues arr) : base(vs)
+        public AnonymousLongDocValues(ValueSource vs, LongFieldSource pclass, NumericDocValues arr) : base(vs)
         {
             this.pclass = pclass;
             this.arr = arr;

@@ -15,11 +15,11 @@ public class TestDocValuesFieldSources : LuceneTestCase
 {
     public virtual void Test(DocValuesType type)
     {
-        Lucene.Store.Directory d = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwConfig = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory d = NewDirectory();
+        IndexWriterConfig iwConfig = NewIndexWriterConfig(new MockAnalyzer(Random()));
         int nDocs = AtLeast(50);
-        Lucene.Documents.Field id = new NumericDocValuesField("id", 0);
-        Lucene.Documents.Field f;
+        Field id = new NumericDocValuesField("id", 0);
+        Field f;
         switch (type)
         {
             case BINARY:
@@ -41,7 +41,7 @@ public class TestDocValuesFieldSources : LuceneTestCase
                 break;
         }
 
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         document.Add(id);
         document.Add(f);
         object[] vals = new object[nDocs];
@@ -81,7 +81,7 @@ public class TestDocValuesFieldSources : LuceneTestCase
         }
 
         iw.Dispose();
-        Lucene.Index.DirectoryReader rd = DirectoryReader.Open(d);
+        DirectoryReader rd = DirectoryReader.Open(d);
         foreach (LeafReaderContext leave in rd.Leaves())
         {
             FunctionValues ids = new LongFieldSource("id").GetValues(null, leave);

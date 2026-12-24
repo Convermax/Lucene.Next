@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Index;
@@ -8,8 +9,8 @@ namespace Lucene.Index;
 
 public class TestSegmentReader : LuceneTestCase
 {
-    private Lucene.Store.Directory dir;
-    private Lucene.Documents.Document testDoc = new Lucene.Documents.Document();
+    private Directory dir;
+    private Document testDoc = new Document();
     private SegmentReader reader = null;
     // TODO: Setup the reader w/ multiple documents
     public override void SetUp()
@@ -18,7 +19,7 @@ public class TestSegmentReader : LuceneTestCase
         dir = NewDirectory();
         DocHelper.SetupDoc(testDoc);
         SegmentCommitInfo info = DocHelper.WriteDoc(Random(), dir, testDoc);
-        reader = new SegmentReader(info, Util.Version.LATEST.major, IOContext.DEFAULT);
+        reader = new SegmentReader(info, Version.LATEST.major, IOContext.DEFAULT);
     }
 
     public override void Dispose()
@@ -40,7 +41,7 @@ public class TestSegmentReader : LuceneTestCase
     {
         AssertTrue(reader.NumDocs() == 1);
         AssertTrue(reader.MaxDoc() >= 1);
-        Lucene.Documents.Document result = reader.StoredFields().Document(0);
+        Document result = reader.StoredFields().Document(0);
         AssertTrue(result != null);
         // There are 2 unstored fields on the document that are not preserved across writing
         AssertTrue(DocHelper.NumFields(result) == DocHelper.NumFields(testDoc) - DocHelper.unstored.Count);
@@ -107,7 +108,7 @@ public class TestSegmentReader : LuceneTestCase
         {
             Terms terms = MultiTerms.GetTerms(reader, field);
             AssertNotNull(terms);
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             while (termsEnum.Next() != null)
             {
                 BytesRef term = termsEnum.Term();
@@ -159,7 +160,7 @@ public class TestSegmentReader : LuceneTestCase
         Terms result = reader.TermVectors()[0].Terms(DocHelper.TEXT_FIELD_2_KEY);
         AssertNotNull(result);
         AssertEquals(3, result.Size());
-        Lucene.Index.TermsEnum termsEnum = result.GetEnumerator();
+        TermsEnum termsEnum = result.GetEnumerator();
         while (termsEnum.Next() != null)
         {
             string term = termsEnum.Term().Utf8ToString();

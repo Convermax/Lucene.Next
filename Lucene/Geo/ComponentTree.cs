@@ -1,3 +1,4 @@
+using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Geo.Component2D;
 using static Lucene.Index.PointValues;
@@ -248,16 +249,16 @@ internal sealed class ComponentTree : Component2D
         return component.WithinTriangle(minX, maxX, minY, maxY, aX, aY, ab, bX, bY, bc, cX, cY, ca);
     }
 
-    public Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
+    public PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)
     {
         return Relate(minX, maxX, minY, maxY, ROOT_SPLITX);
     }
 
-    private Lucene.Index.PointValues.Relation Relate(double minX, double maxX, double minY, double maxY, bool splitX)
+    private PointValues.Relation Relate(double minX, double maxX, double minY, double maxY, bool splitX)
     {
         if (minY <= this.maxY && minX <= this.maxX)
         {
-            Lucene.Index.PointValues.Relation relation = component.Relate(minX, maxX, minY, maxY);
+            PointValues.Relation relation = component.Relate(minX, maxX, minY, maxY);
             if (relation != Relation.CELL_OUTSIDE_QUERY)
             {
                 return relation;
@@ -346,17 +347,17 @@ internal sealed class ComponentTree : Component2D
         return newNode;
     }
 
-    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinPoint(double x, double y)
+    Component2D.WithinRelation Component2D.WithinPoint(double x, double y)
     {
         return WithinPoint(x, y);
     }
 
-    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
+    Component2D.WithinRelation Component2D.WithinLine(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY)
     {
         return WithinLine(minX, maxX, minY, maxY, aX, aY, ab, bX, bY);
     }
 
-    Lucene.Geo.Component2D.WithinRelation Lucene.Geo.Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
+    Component2D.WithinRelation Component2D.WithinTriangle(double minX, double maxX, double minY, double maxY, double aX, double aY, bool ab, double bX, double bY, bool bc, double cX, double cY, bool ca)
     {
         return WithinTriangle(minX, maxX, minY, maxY, aX, aY, ab, bX, bY, bc, cX, cY, ca);
     }

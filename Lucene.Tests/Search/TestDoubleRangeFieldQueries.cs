@@ -77,38 +77,38 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
     /// </summary>
     public virtual void TestBasics()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // intersects (within)
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { -10.0, -10.0 }, new double[] { 9.1, 10.1 }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { 10.0, -10.0 }, new double[] { 20.0, 10.0 }));
         writer.AddDocument(document);
         // intersects (contains, crosses)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { -20.0, -20.0 }, new double[] { 30.0, 30.1 }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { -11.1, -11.2 }, new double[] { 1.23, 11.5 }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { 12.33, 1.2 }, new double[] { 15.1, 29.9 }));
         writer.AddDocument(document);
         // disjoint
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { -122.33, 1.2 }, new double[] { -115.1, 29.9 }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { double.NegativeInfinity, 1.2 }, new double[] { -11.0, 29.9 }));
         writer.AddDocument(document);
         // equal (within, contains, intersects)
-        document = new Lucene.Documents.Document();
+        document = new Document();
         document.Add(new DoubleRange(FIELD_NAME, new double[] { -11, -15 }, new double[] { 15, 20 }));
         writer.AddDocument(document);
         // search

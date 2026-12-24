@@ -39,7 +39,7 @@ public class OrdToDocDISIReaderConfiguration
     /// <param name = "maxDoc">the maxDoc for the index</param>
     /// <param name = "docsWithField">the docs contaiting a vector field</param>
     /// <exception cref = "IOException">thrown when writing data fails to either output</exception>
-    public static void WriteStoredMeta(int directMonotonicBlockShift, Lucene.Store.IndexOutput outputMeta, Lucene.Store.IndexOutput vectorData, int count, int maxDoc, DocsWithFieldSet docsWithField)
+    public static void WriteStoredMeta(int directMonotonicBlockShift, IndexOutput outputMeta, IndexOutput vectorData, int count, int maxDoc, DocsWithFieldSet docsWithField)
     {
         if (count == 0)
         {

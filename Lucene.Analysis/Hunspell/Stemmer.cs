@@ -325,10 +325,10 @@ internal sealed class Stemmer
             return true;
         }
 
-        private readonly Lucene.Analysis.Hunspell.WordContext context;
+        private readonly WordContext context;
         private readonly Stemmer pclass;
         private readonly RootProcessor processor;
-        public AnonymousStemCandidateProcessor(Lucene.Analysis.Hunspell.WordContext context, Stemmer pclass, RootProcessor processor) : base(context)
+        public AnonymousStemCandidateProcessor(WordContext context, Stemmer pclass, RootProcessor processor) : base(context)
         {
             this.context = context;
             this.pclass = pclass;

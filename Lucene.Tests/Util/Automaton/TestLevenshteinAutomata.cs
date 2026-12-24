@@ -54,8 +54,8 @@ public class TestLevenshteinAutomata : LuceneTestCase
     {
         LevenshteinAutomata builder = new LevenshteinAutomata(s, false);
         LevenshteinAutomata tbuilder = new LevenshteinAutomata(s, true);
-        Lucene.Util.Automaton.Automaton[] automata = new Lucene.Util.Automaton.Automaton[maxDistance + 1];
-        Lucene.Util.Automaton.Automaton[] tautomata = new Lucene.Util.Automaton.Automaton[maxDistance + 1];
+        Automaton[] automata = new Automaton[maxDistance + 1];
+        Automaton[] tautomata = new Automaton[maxDistance + 1];
         for (int n = 0; n < automata.Length; n++)
         {
             automata[n] = builder.ToAutomaton(n);
@@ -104,7 +104,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// <summary>
     /// Return an automaton that accepts all 1-character insertions, deletions, and substitutions of s.
     /// </summary>
-    private Lucene.Util.Automaton.Automaton NaiveLev1(string s)
+    private Automaton NaiveLev1(string s)
     {
         return Operations.Determinize(Operations.Union(ListUtils.Of(Automata.MakeString(s), InsertionsOf(s), DeletionsOf(s), SubstitutionsOf(s))), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
     }
@@ -113,7 +113,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// Return an automaton that accepts all 1-character insertions, deletions, substitutions, and
     /// transpositions of s.
     /// </summary>
-    private Lucene.Util.Automaton.Automaton NaiveLev1T(string s)
+    private Automaton NaiveLev1T(string s)
     {
         return Operations.Determinize(Operations.Union(ListUtils.Of(Automata.MakeString(s), InsertionsOf(s), DeletionsOf(s), SubstitutionsOf(s), TranspositionsOf(s))), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
     }
@@ -121,14 +121,14 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// <summary>
     /// Return an automaton that accepts all 1-character insertions of s (inserting one character)
     /// </summary>
-    private Lucene.Util.Automaton.Automaton InsertionsOf(string s)
+    private Automaton InsertionsOf(string s)
     {
-        IList<Lucene.Util.Automaton.Automaton> list = new List<Lucene.Util.Automaton.Automaton>();
+        IList<Automaton> list = new List<Automaton>();
         for (int i = 0; i <= s.Length; i++)
         {
-            Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
-            Lucene.Util.Automaton.Automaton middle = Automata.MakeAnyChar();
-            Lucene.Util.Automaton.Automaton post = Automata.MakeString(s.Substring(i));
+            Automaton pre = Automata.MakeString(s.Substring(0, i));
+            Automaton middle = Automata.MakeAnyChar();
+            Automaton post = Automata.MakeString(s.Substring(i));
             list.Add(Operations.Concatenate(ListUtils.Of(pre, middle, post)));
         }
 
@@ -138,13 +138,13 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// <summary>
     /// Return an automaton that accepts all 1-character deletions of s (deleting one character).
     /// </summary>
-    private Lucene.Util.Automaton.Automaton DeletionsOf(string s)
+    private Automaton DeletionsOf(string s)
     {
-        IList<Lucene.Util.Automaton.Automaton> list = new List<Lucene.Util.Automaton.Automaton>();
+        IList<Automaton> list = new List<Automaton>();
         for (int i = 0; i < s.Length; i++)
         {
-            Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
-            Lucene.Util.Automaton.Automaton post = Automata.MakeString(s.Substring(i + 1));
+            Automaton pre = Automata.MakeString(s.Substring(0, i));
+            Automaton post = Automata.MakeString(s.Substring(i + 1));
             list.Add(Operations.Concatenate(ListUtils.Of(pre, post)));
         }
 
@@ -154,14 +154,14 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// <summary>
     /// Return an automaton that accepts all 1-character substitutions of s (replacing one character)
     /// </summary>
-    private Lucene.Util.Automaton.Automaton SubstitutionsOf(string s)
+    private Automaton SubstitutionsOf(string s)
     {
-        IList<Lucene.Util.Automaton.Automaton> list = new List<Lucene.Util.Automaton.Automaton>();
+        IList<Automaton> list = new List<Automaton>();
         for (int i = 0; i < s.Length; i++)
         {
-            Lucene.Util.Automaton.Automaton pre = Automata.MakeString(s.Substring(0, i));
-            Lucene.Util.Automaton.Automaton middle = Automata.MakeAnyChar();
-            Lucene.Util.Automaton.Automaton post = Automata.MakeString(s.Substring(i + 1));
+            Automaton pre = Automata.MakeString(s.Substring(0, i));
+            Automaton middle = Automata.MakeAnyChar();
+            Automaton post = Automata.MakeString(s.Substring(i + 1));
             list.Add(Operations.Concatenate(ListUtils.Of(pre, middle, post)));
         }
 
@@ -171,14 +171,14 @@ public class TestLevenshteinAutomata : LuceneTestCase
     /// <summary>
     /// Return an automaton that accepts all transpositions of s (transposing two adjacent characters)
     /// </summary>
-    private Lucene.Util.Automaton.Automaton TranspositionsOf(string s)
+    private Automaton TranspositionsOf(string s)
     {
         if (s.Length < 2)
         {
             return Automata.MakeEmpty();
         }
 
-        IList<Lucene.Util.Automaton.Automaton> list = new List<Lucene.Util.Automaton.Automaton>();
+        IList<Automaton> list = new List<Automaton>();
         for (int i = 0; i < s.Length - 1; i++)
         {
             StringBuilder sb = new StringBuilder();
@@ -196,7 +196,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
         return Operations.Union(list);
     }
 
-    private void AssertBruteForce(string input, Lucene.Util.Automaton.Automaton dfa, int distance)
+    private void AssertBruteForce(string input, Automaton dfa, int distance)
     {
         CharacterRunAutomaton ra = new CharacterRunAutomaton(dfa);
         int maxLen = input.Length + distance + 1;
@@ -216,7 +216,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
         }
     }
 
-    private void AssertBruteForceT(string input, Lucene.Util.Automaton.Automaton dfa, int distance)
+    private void AssertBruteForceT(string input, Automaton dfa, int distance)
     {
         CharacterRunAutomaton ra = new CharacterRunAutomaton(dfa);
         int maxLen = input.Length + distance + 1;

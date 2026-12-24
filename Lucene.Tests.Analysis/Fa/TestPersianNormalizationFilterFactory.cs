@@ -9,7 +9,7 @@ public class TestPersianNormalizationFilterFactory : BaseTokenStreamFactoryTestC
     /// </summary>
     public virtual void TestNormalization()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("های");
+        TextReader reader = new StringReader("های");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("PersianNormalization").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "هاي" });
@@ -20,7 +20,7 @@ public class TestPersianNormalizationFilterFactory : BaseTokenStreamFactoryTestC
     /// </summary>
     public virtual void TestStemmer()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("کتابها بهترین دوستان");
+        TextReader reader = new StringReader("کتابها بهترین دوستان");
         Tokenizer tokenizer = WhitespaceMockTokenizer(reader);
         TokenStream stream = TokenFilterFactory("PersianNormalization").Create(tokenizer);
         stream = TokenFilterFactory("PersianStem").Create(stream);

@@ -1,3 +1,5 @@
+using Lucene.Store;
+
 namespace Lucene.Util.Packed;
 
 internal sealed class PackedReaderIterator : PackedInts.ReaderIteratorImpl
@@ -9,7 +11,7 @@ internal sealed class PackedReaderIterator : PackedInts.ReaderIteratorImpl
     internal readonly LongsRef nextValues;
     internal readonly int iterations;
     internal int position;
-    internal PackedReaderIterator(PackedInts.Format format, int packedIntsVersion, int valueCount, int bitsPerValue, Lucene.Store.DataInput @in, int mem) : base(valueCount, bitsPerValue, @in)
+    internal PackedReaderIterator(PackedInts.Format format, int packedIntsVersion, int valueCount, int bitsPerValue, DataInput @in, int mem) : base(valueCount, bitsPerValue, @in)
     {
         this.format = format;
         this.packedIntsVersion = packedIntsVersion;
@@ -35,7 +37,7 @@ internal sealed class PackedReaderIterator : PackedInts.ReaderIteratorImpl
         int remaining = valueCount - position - 1;
         if (remaining <= 0)
         {
-            throw new System.IO.EndOfStreamException();
+            throw new EndOfStreamException();
         }
 
         count = Math.Min(remaining, count);

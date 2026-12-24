@@ -216,7 +216,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
         public override void Merge(MergeState mergeState)
         {
             // doc values is per-field, so we need to take a copy so the PerFieldMergeState is maintained
-            DocValuesProducer[] assertingProducers = (Lucene.Codecs.DocValuesProducer[])mergeState.docValuesProducers.Clone();
+            DocValuesProducer[] assertingProducers = (DocValuesProducer[])mergeState.docValuesProducers.Clone();
             for (int i = 0; i < assertingProducers.Length; i++)
             {
                 if (assertingProducers[i] != null && assertingProducers[i] is AssertingDocValuesProducer == false)

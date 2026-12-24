@@ -9,7 +9,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         base.SetUp();
     }
 
-    protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)
+    protected override FileSystemInfo Wrap(FileSystemInfo path)
     {
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
         return provider.WrapPath(path);
@@ -20,12 +20,12 @@ public class TestWindowsFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestDeleteOpenFile()
     {
-        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
-        System.IO.Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
+        FileSystemInfo dir = Wrap(CreateTempDir());
+        Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
         file.Write(5);
         file.Dispose();
-        System.IO.Stream @is = Files.NewInputStream(dir.Resolve("stillopen"));
-        System.IO.IOException e = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.Delete(dir.Resolve("stillopen"))));
+        Stream @is = Files.NewInputStream(dir.Resolve("stillopen"));
+        IOException e = ExpectThrows<IOException>(typeof(IOException), (() => Files.Delete(dir.Resolve("stillopen"))));
         AssertTrue(e.GetMessage().Contains("access denied"));
         @is.Dispose();
     }
@@ -35,12 +35,12 @@ public class TestWindowsFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestDeleteIfExistsOpenFile()
     {
-        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
-        System.IO.Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
+        FileSystemInfo dir = Wrap(CreateTempDir());
+        Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
         file.Write(5);
         file.Dispose();
-        System.IO.Stream @is = Files.NewInputStream(dir.Resolve("stillopen"));
-        System.IO.IOException e = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.DeleteIfExists(dir.Resolve("stillopen"))));
+        Stream @is = Files.NewInputStream(dir.Resolve("stillopen"));
+        IOException e = ExpectThrows<IOException>(typeof(IOException), (() => Files.DeleteIfExists(dir.Resolve("stillopen"))));
         AssertTrue(e.GetMessage().Contains("access denied"));
         @is.Dispose();
     }
@@ -51,20 +51,20 @@ public class TestWindowsFS : MockFileSystemTestCase
      // TODO: what does windows do here?
     public virtual void TestRenameOpenFile()
     {
-        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
-        System.IO.Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
+        FileSystemInfo dir = Wrap(CreateTempDir());
+        Stream file = Files.NewOutputStream(dir.Resolve("stillopen"));
         file.Write(5);
         file.Dispose();
-        System.IO.Stream @is = Files.NewInputStream(dir.Resolve("stillopen"));
-        System.IO.IOException e = ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() => Files.Move(dir.Resolve("stillopen"), dir.Resolve("target"), StandardCopyOption.ATOMIC_MOVE)));
+        Stream @is = Files.NewInputStream(dir.Resolve("stillopen"));
+        IOException e = ExpectThrows<IOException>(typeof(IOException), (() => Files.Move(dir.Resolve("stillopen"), dir.Resolve("target"), StandardCopyOption.ATOMIC_MOVE)));
         AssertTrue(e.GetMessage().Contains("access denied"));
         @is.Dispose();
     }
 
     public virtual void TestOpenDeleteConcurrently()
     {
-        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
-        System.IO.FileSystemInfo file = dir.Resolve("thefile");
+        FileSystemInfo dir = Wrap(CreateTempDir());
+        FileSystemInfo file = dir.Resolve("thefile");
         CyclicBarrier barrier = new CyclicBarrier(2);
         AtomicBoolean stopped = new AtomicBoolean(false);
         ThreadWrapper t = new AnonymousThreadWrapper(barrier, stopped, file);
@@ -78,7 +78,7 @@ public class TestWindowsFS : MockFileSystemTestCase
                 bool opened = false;
                 try
                 {
-                    using (System.IO.Stream stream = Files.NewOutputStream(file))
+                    using (Stream stream = Files.NewOutputStream(file))
                     {
                         opened = true;
                         stream.Write(0); // just create
@@ -128,12 +128,12 @@ public class TestWindowsFS : MockFileSystemTestCase
                     }
                     else
                     {
-                        System.IO.FileSystemInfo target = file.ResolveSibling("other");
+                        FileSystemInfo target = file.ResolveSibling("other");
                         Files.Move(file, target);
                         Files.Delete(target);
                     }
                 }
-                catch (System.IO.IOException _)
+                catch (IOException _)
                 {
                 }
             }
@@ -141,8 +141,8 @@ public class TestWindowsFS : MockFileSystemTestCase
 
         private readonly CyclicBarrier barrier;
         private readonly AtomicBoolean stopped;
-        private readonly System.IO.FileSystemInfo file;
-        public AnonymousThreadWrapper(CyclicBarrier barrier, AtomicBoolean stopped, System.IO.FileSystemInfo file)
+        private readonly FileSystemInfo file;
+        public AnonymousThreadWrapper(CyclicBarrier barrier, AtomicBoolean stopped, FileSystemInfo file)
         {
             this.barrier = barrier;
             this.stopped = stopped;
@@ -152,14 +152,14 @@ public class TestWindowsFS : MockFileSystemTestCase
 
     public virtual void TestMove()
     {
-        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
-        System.IO.Stream file = Files.NewOutputStream(dir.Resolve("file"));
+        FileSystemInfo dir = Wrap(CreateTempDir());
+        Stream file = Files.NewOutputStream(dir.Resolve("file"));
         file.Write(1);
         file.Dispose();
         Files.Move(dir.Resolve("file"), dir.Resolve("target"));
         AssertTrue(Files.Exists(dir.Resolve("target")));
         AssertFalse(Files.Exists(dir.Resolve("file")));
-        using (System.IO.Stream stream = Files.NewInputStream(dir.Resolve("target")))
+        using (Stream stream = Files.NewInputStream(dir.Resolve("target")))
         {
             AssertEquals(1, stream.Read());
         }
@@ -170,7 +170,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         Files.Move(dir.Resolve("otherFile"), dir.Resolve("target"), StandardCopyOption.REPLACE_EXISTING);
         AssertTrue(Files.Exists(dir.Resolve("target")));
         AssertFalse(Files.Exists(dir.Resolve("otherFile")));
-        using (System.IO.Stream stream = Files.NewInputStream(dir.Resolve("target")))
+        using (Stream stream = Files.NewInputStream(dir.Resolve("target")))
         {
             AssertEquals(2, stream.Read());
         }
@@ -182,7 +182,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         string[] reservedNames = WindowsPath.RESERVED_NAMES.OrderBy(s => s).ToArray();
         string fileName;
         Random r = Random();
-        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
+        FileSystemInfo dir = Wrap(CreateTempDir());
         if (r.NextBoolean())
         {
             // We need at least one char after the special char

@@ -16,8 +16,8 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
             ids[i] = Random().NextInt();
         }
 
-        Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice1 = queue.NewSlice();
-        Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice2 = queue.NewSlice();
+        DocumentsWriterDeleteQueue.DeleteSlice slice1 = queue.NewSlice();
+        DocumentsWriterDeleteQueue.DeleteSlice slice2 = queue.NewSlice();
         BufferedUpdates bd1 = new BufferedUpdates("bd1");
         BufferedUpdates bd2 = new BufferedUpdates("bd2");
         int last1 = 0;
@@ -58,7 +58,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
         AssertEquals(uniqueValues, bd2.deleteTerms.KeySet());
         HashSet<Term> frozenSet = new HashSet<Term>();
         BytesRefBuilder bytesRef = new BytesRefBuilder();
-        Lucene.Index.PrefixCodedTerms.TermIterator iter = queue.FreezeGlobalBuffer(null).deleteTerms.GetEnumerator();
+        PrefixCodedTerms.TermIterator iter = queue.FreezeGlobalBuffer(null).deleteTerms.GetEnumerator();
         while (iter.Next() != null)
         {
             bytesRef.CopyBytes(iter.bytes);
@@ -142,7 +142,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
     public virtual void TestPartiallyAppliedGlobalSlice()
     {
         DocumentsWriterDeleteQueue queue = new DocumentsWriterDeleteQueue(null);
-        System.Threading.Lock @lock = queue.globalBufferLock;
+        Lock @lock = queue.globalBufferLock;
         @lock.Lock();
         ThreadWrapper t = new AnonymousThreadWrapper(queue);
         t.Start();
@@ -201,7 +201,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
 
         foreach (UpdateThread updateThread in threads)
         {
-            Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice = updateThread.slice;
+            DocumentsWriterDeleteQueue.DeleteSlice slice = updateThread.slice;
             queue.UpdateSlice(slice);
             BufferedUpdates deletes = updateThread.deletes;
             slice.Apply(deletes, BufferedUpdates.MAX_INT);
@@ -211,7 +211,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
         queue.TryApplyGlobalSlice();
         HashSet<Term> frozenSet = new HashSet<Term>();
         BytesRefBuilder builder = new BytesRefBuilder();
-        Lucene.Index.PrefixCodedTerms.TermIterator iter = queue.FreezeGlobalBuffer(null).deleteTerms.GetEnumerator();
+        PrefixCodedTerms.TermIterator iter = queue.FreezeGlobalBuffer(null).deleteTerms.GetEnumerator();
         while (iter.Next() != null)
         {
             builder.CopyBytes(iter.bytes);
@@ -262,7 +262,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
         internal readonly DocumentsWriterDeleteQueue queue;
         internal readonly AtomicInt32 index;
         internal readonly int[] ids;
-        internal readonly Lucene.Index.DocumentsWriterDeleteQueue.DeleteSlice slice;
+        internal readonly DocumentsWriterDeleteQueue.DeleteSlice slice;
         internal readonly BufferedUpdates deletes;
         internal readonly CountDownLatch latch;
         public UpdateThread(DocumentsWriterDeleteQueue queue, AtomicInt32 index, int[] ids, CountDownLatch latch)

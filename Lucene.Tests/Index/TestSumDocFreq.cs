@@ -9,12 +9,12 @@ public class TestSumDocFreq : LuceneTestCase
     public virtual void DoTestSumDocFreq()
     {
         int numDocs = AtLeast(500);
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field id = NewStringField("id", "", Field.Store.NO);
-        Lucene.Documents.Field field1 = NewTextField("foo", "", Field.Store.NO);
-        Lucene.Documents.Field field2 = NewTextField("bar", "", Field.Store.NO);
+        Document doc = new Document();
+        Field id = NewStringField("id", "", Field.Store.NO);
+        Field field1 = NewTextField("foo", "", Field.Store.NO);
+        Field field2 = NewTextField("bar", "", Field.Store.NO);
         doc.Add(id);
         doc.Add(field1);
         doc.Add(field2);
@@ -66,7 +66,7 @@ public class TestSumDocFreq : LuceneTestCase
             }
 
             long computedSumDocFreq = 0;
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             while (termsEnum.Next() != null)
             {
                 computedSumDocFreq += termsEnum.DocFreq();

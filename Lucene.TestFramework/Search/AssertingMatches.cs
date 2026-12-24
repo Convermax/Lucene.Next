@@ -1,3 +1,4 @@
+using System.Collections;
 using Lucene.Search;
 
 namespace Lucene.Tests.Search;
@@ -38,7 +39,7 @@ public class AssertingMatches : Matches
         return m;
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

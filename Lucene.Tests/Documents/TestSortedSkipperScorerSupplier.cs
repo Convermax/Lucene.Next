@@ -19,17 +19,17 @@ public class TestSortedSkipperScorerSupplier : LuceneTestCase
     /// <returns>array of costs, one per value</returns>
     private long[] BuildIndexAndGetCosts(int[] blockSizes, int skipIntervalSize, bool reverse)
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(skipIntervalSize))).SetIndexSort(new Sort(new SortField("dv", SortField.Type.LONG, reverse)));
-            using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, config))
+            IndexWriterConfig config = new IndexWriterConfig().SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(skipIntervalSize))).SetIndexSort(new Sort(new SortField("dv", SortField.Type.LONG, reverse)));
+            using (IndexWriter iw = new IndexWriter(dir, config))
             {
                 // not RandomIndexWriter so we stay deterministic
                 for (int i = 0; i < blockSizes.Length; i++)
                 {
                     for (int j = 0; j < blockSizes[i]; j++)
                     {
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         doc.Add(NumericDocValuesField.IndexedField("dv", i));
                         iw.AddDocument(doc);
                     }
@@ -39,7 +39,7 @@ public class TestSortedSkipperScorerSupplier : LuceneTestCase
             }
 
             long[] costs = new long[blockSizes.Length];
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 AssertEquals(1, reader.Leaves().Count);
                 LeafReaderContext ctx = reader.Leaves().GetFirst();

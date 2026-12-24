@@ -47,7 +47,7 @@ public class TestLatLonLineShapeQueries : BaseLatLonShapeTestCase
         return NextLine();
     }
 
-    protected override Lucene.Documents.Field[] CreateIndexableFields(string field, object line)
+    protected override Field[] CreateIndexableFields(string field, object line)
     {
         return LatLonShape.CreateIndexableFields(field, (Line)(line));
     }

@@ -75,7 +75,7 @@ public class PrefixCodedTerms : Accountable
                 lastTerm.field = field;
                 size += 1;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
@@ -125,7 +125,7 @@ public class PrefixCodedTerms : Accountable
                     ReadTermBytes(prefix, suffix);
                     return bytes;
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     throw new Exception(nameof(IOException), e);
                 }
@@ -159,9 +159,9 @@ public class PrefixCodedTerms : Accountable
     /// <summary>
     /// Return an iterator over the terms stored in this {@link PrefixCodedTerms}.
     /// </summary>
-    public virtual Lucene.Index.PrefixCodedTerms.TermIterator GetEnumerator()
+    public virtual PrefixCodedTerms.TermIterator GetEnumerator()
     {
-        return new Lucene.Index.PrefixCodedTerms.TermIterator(new ByteBuffersDataInput(content));
+        return new PrefixCodedTerms.TermIterator(new ByteBuffersDataInput(content));
     }
 
     /// <summary>

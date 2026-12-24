@@ -12,12 +12,12 @@ public class TestOmitPositions : LuceneTestCase
 {
     public virtual void TestBasic()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
-        Lucene.Documents.Field f = NewField("foo", "this is a test test", ft);
+        Field f = NewField("foo", "this is a test test", ft);
         doc.Add(f);
         for (int i = 0; i < 100; i++)
         {
@@ -41,24 +41,24 @@ public class TestOmitPositions : LuceneTestCase
     // omitTermFreqAndPositions bit in the FieldInfo
     public virtual void TestPositions()
     {
-        Lucene.Store.Directory ram = NewDirectory();
+        Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer));
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer));
+        Document d = new Document();
         // f1: docs only
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS);
-        Lucene.Documents.Field f1 = NewField("f1", "This field has docs only", ft);
+        Field f1 = NewField("f1", "This field has docs only", ft);
         d.Add(f1);
         FieldType ft2 = new FieldType(TextField.TYPE_NOT_STORED);
         ft2.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
         // f2: docs and freqs
-        Lucene.Documents.Field f2 = NewField("f2", "This field has docs and freqs", ft2);
+        Field f2 = NewField("f2", "This field has docs and freqs", ft2);
         d.Add(f2);
         FieldType ft3 = new FieldType(TextField.TYPE_NOT_STORED);
         ft3.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         // f3: docs/freqs/positions
-        Lucene.Documents.Field f3 = NewField("f3", "This field has docs and freqs and positions", ft3);
+        Field f3 = NewField("f3", "This field has docs and freqs and positions", ft3);
         d.Add(f3);
         writer.AddDocument(d);
         writer.ForceMerge(1);
@@ -76,7 +76,7 @@ public class TestOmitPositions : LuceneTestCase
         ram.Dispose();
     }
 
-    private void AssertNoPrx(Lucene.Store.Directory dir)
+    private void AssertNoPrx(Directory dir)
     {
         string[] files = dir.ListAll();
         for (int i = 0; i < files.Length; i++)
@@ -89,16 +89,16 @@ public class TestOmitPositions : LuceneTestCase
     // Verifies no *.prx exists when all fields omit term positions:
     public virtual void TestNoPrxFile()
     {
-        Lucene.Store.Directory ram = NewDirectory();
+        Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
         LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
         lmp.SetMergeFactor(2);
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Document d = new Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
-        Lucene.Documents.Field f1 = NewField("f1", "This field has term freqs", ft);
+        Field f1 = NewField("f1", "This field has term freqs", ft);
         d.Add(f1);
         for (int i = 0; i < 30; i++)
             writer.AddDocument(d);

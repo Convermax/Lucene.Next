@@ -4,7 +4,7 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
-public class KeywordField : Lucene.Documents.Field
+public class KeywordField : Field
 {
     private static readonly FieldType FIELD_TYPE = new FieldType();
     private static readonly FieldType FIELD_TYPE_STORED;
@@ -29,7 +29,7 @@ public class KeywordField : Lucene.Documents.Field
     /// <param name = "value">the BytesRef value</param>
     /// <param name = "stored">whether to store the field</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public KeywordField(string name, BytesRef value, Lucene.Documents.Field.Store stored) : base(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
+    public KeywordField(string name, BytesRef value, Field.Store stored) : base(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
     {
         this.binaryValue = value;
         if (stored == Store.YES)
@@ -49,7 +49,7 @@ public class KeywordField : Lucene.Documents.Field
     /// <param name = "value">the BytesRef value</param>
     /// <param name = "stored">whether to store the field</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public KeywordField(string name, string value, Lucene.Documents.Field.Store stored) : base(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
+    public KeywordField(string name, string value, Field.Store stored) : base(name, value, stored == Field.Store.YES ? FIELD_TYPE_STORED : FIELD_TYPE)
     {
         this.binaryValue = new BytesRef(value);
         if (stored == Store.YES)

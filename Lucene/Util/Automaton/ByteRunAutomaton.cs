@@ -6,7 +6,7 @@ public class ByteRunAutomaton : RunAutomaton, ByteRunnable
     /// Converts incoming automaton to byte-based (UTF32ToUTF8) first
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
-    public ByteRunAutomaton(Lucene.Util.Automaton.Automaton a) : this(a, false)
+    public ByteRunAutomaton(Automaton a) : this(a, false)
     {
     }
 
@@ -14,7 +14,7 @@ public class ByteRunAutomaton : RunAutomaton, ByteRunnable
     /// expert: if isBinary is true, the input is already byte-based
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
-    public ByteRunAutomaton(Lucene.Util.Automaton.Automaton a, bool isBinary) : this(a, isBinary, false)
+    public ByteRunAutomaton(Automaton a, bool isBinary) : this(a, isBinary, false)
     {
     }
 
@@ -22,11 +22,11 @@ public class ByteRunAutomaton : RunAutomaton, ByteRunnable
     /// expert: if isBinary is true, the input is already byte-based
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
-    internal ByteRunAutomaton(Lucene.Util.Automaton.Automaton a, bool isBinary, bool computeMatchAllSuffix) : base(isBinary ? a : Convert(a), 256, computeMatchAllSuffix)
+    internal ByteRunAutomaton(Automaton a, bool isBinary, bool computeMatchAllSuffix) : base(isBinary ? a : Convert(a), 256, computeMatchAllSuffix)
     {
     }
 
-    internal static Lucene.Util.Automaton.Automaton Convert(Lucene.Util.Automaton.Automaton a)
+    internal static Automaton Convert(Automaton a)
     {
         if (!a.IsDeterministic())
         {

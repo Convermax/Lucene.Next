@@ -7,7 +7,7 @@ public class TestKeywordTokenizer : BaseTokenStreamTestCase
 {
     public virtual void TestSimple()
     {
-        System.IO.StringReader reader = new System.IO.StringReader("Tokenizer 𐐜test");
+        StringReader reader = new StringReader("Tokenizer 𐐜test");
         KeywordTokenizer tokenizer = new KeywordTokenizer();
         tokenizer.SetReader(reader);
         AssertTokenStreamContents(tokenizer, new string[] { "Tokenizer 𐐜test" });
@@ -47,7 +47,7 @@ public class TestKeywordTokenizer : BaseTokenStreamTestCase
         KeywordTokenizerFactory factory = new KeywordTokenizerFactory(MakeArgs("maxTokenLen", "5"));
         AttributeFactory attributeFactory = NewAttributeFactory();
         Tokenizer tokenizer = factory.Create(attributeFactory);
-        System.IO.StringReader reader = new System.IO.StringReader("Tokenizertest");
+        StringReader reader = new StringReader("Tokenizertest");
         tokenizer.SetReader(reader);
         AssertTokenStreamContents(tokenizer, new string[] { "Tokenizertest" });
         // tokeniser will never split, no matter what is passed,
@@ -55,7 +55,7 @@ public class TestKeywordTokenizer : BaseTokenStreamTestCase
         factory = new KeywordTokenizerFactory(MakeArgs("maxTokenLen", "2"));
         attributeFactory = NewAttributeFactory();
         tokenizer = factory.Create(attributeFactory);
-        reader = new System.IO.StringReader("Tokenizer test");
+        reader = new StringReader("Tokenizer test");
         tokenizer.SetReader(reader);
         AssertTokenStreamContents(tokenizer, new string[] { "Tokenizer test" });
     }

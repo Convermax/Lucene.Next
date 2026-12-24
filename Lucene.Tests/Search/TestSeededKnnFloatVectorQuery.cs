@@ -34,12 +34,12 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         return TestVectorUtil.RandomVector(dim);
     }
 
-    internal override Lucene.Documents.Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
+    internal override Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
     {
         return new KnnFloatVectorField(name, vector, similarityFunction);
     }
 
-    internal override Lucene.Documents.Field GetKnnVectorField(string name, float[] vector)
+    internal override Field GetKnnVectorField(string name, float[] vector)
     {
         return new KnnFloatVectorField(name, vector);
     }
@@ -49,13 +49,13 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         int numDocs = AtLeast(50);
         int dimension = AtLeast(5);
         int numIters = AtLeast(5);
-        using (Lucene.Store.Directory d = NewDirectoryForTest())
+        using (Directory d = NewDirectoryForTest())
         {
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
             RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc);
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(GetKnnVectorField("field", RandomVector(dimension)));
                 doc.Add(new NumericDocValuesField("tag", i));
                 doc.Add(new IntPoint("tag", i));
@@ -94,17 +94,17 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         int dimension = AtLeast(5);
         int numIters = AtLeast(10);
         int numDocsWithVector = 0;
-        using (Lucene.Store.Directory d = NewDirectoryForTest())
+        using (Directory d = NewDirectoryForTest())
         {
             // Always use the default kNN format to have predictable behavior around when it hits
             // visitedLimit. This is fine since the test targets AbstractKnnVectorQuery logic, not the kNN
             // format
             // implementation.
-            Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, 0)));
+            IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, 0)));
             RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc);
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 if (Random().NextBoolean())
                 {
                     // Randomly skip some vectors to test the mapping from docid to ordinals

@@ -19,7 +19,7 @@ public class TestMoreLikeThis : LuceneTestCase
     private static readonly int MIN_DOC_FREQ = 0;
     private static readonly int MIN_WORD_LEN = 1;
     private static readonly int MIN_TERM_FREQ = 1;
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     private IndexReader reader;
     private IndexSearcher searcher;
     private MoreLikeThis mlt;
@@ -71,14 +71,14 @@ public class TestMoreLikeThis : LuceneTestCase
 
     private void AddDoc(RandomIndexWriter writer, string fieldName, string text)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField(fieldName, text, Field.Store.YES));
         writer.AddDocument(doc);
     }
 
     private void AddDoc(RandomIndexWriter writer, string fieldName, string[] texts)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         foreach (string text in texts)
         {
             doc.Add(NewTextField(fieldName, text, Field.Store.YES));
@@ -90,25 +90,25 @@ public class TestMoreLikeThis : LuceneTestCase
     public virtual void TestSmallSampleFromCorpus()
     {
         // add series of docs with terms of decreasing df
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 1980; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("text", "filler", Field.Store.YES));
             writer.AddDocument(doc);
         }
 
         for (int i = 0; i < 18; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("one_percent", "all", Field.Store.YES));
             writer.AddDocument(doc);
         }
 
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("one_percent", "all", Field.Store.YES));
             doc.Add(NewTextField("one_percent", "tenth", Field.Store.YES));
             writer.AddDocument(doc);
@@ -125,14 +125,14 @@ public class TestMoreLikeThis : LuceneTestCase
         mlt.SetMinTermFreq(1);
         mlt.SetMinWordLen(1);
         mlt.SetFieldNames(new string[] { "one_percent" });
-        BooleanQuery query = (BooleanQuery)(mlt.Like("one_percent", new System.IO.StringReader("tenth tenth all")));
+        BooleanQuery query = (BooleanQuery)(mlt.Like("one_percent", new StringReader("tenth tenth all")));
         IList<BooleanClause> clauses = query.Clauses();
         AssertTrue(clauses.Count == 2);
         Term term = ((TermQuery)(clauses[0].query)).GetTerm();
         AssertTrue(term.Text().Equals("all"));
         term = ((TermQuery)(clauses[1].query)).GetTerm();
         AssertTrue(term.Text().Equals("tenth"));
-        query = (BooleanQuery)(mlt.Like("one_percent", new System.IO.StringReader("tenth all all")));
+        query = (BooleanQuery)(mlt.Like("one_percent", new StringReader("tenth all all")));
         clauses = query.Clauses();
         AssertTrue(clauses.Count == 2);
         term = ((TermQuery)(clauses[0].query)).GetTerm();
@@ -154,7 +154,7 @@ public class TestMoreLikeThis : LuceneTestCase
         // number
         float boostFactor = 5;
         mlt.SetBoostFactor(boostFactor);
-        BooleanQuery query = (BooleanQuery)(mlt.Like("text", new System.IO.StringReader("lucene release")));
+        BooleanQuery query = (BooleanQuery)(mlt.Like("text", new StringReader("lucene release")));
         ICollection<BooleanClause> clauses = query.Clauses();
         AssertEquals("Expected " + originalValues.Count + " clauses.", originalValues.Count, clauses.Count);
         foreach (BooleanClause clause in clauses)
@@ -173,7 +173,7 @@ public class TestMoreLikeThis : LuceneTestCase
         Dictionary<string, float> originalValues = new Dictionary<string, float>();
         mlt.SetFieldNames(new string[] { "text" });
         mlt.SetBoost(true);
-        BooleanQuery query = (BooleanQuery)(mlt.Like("text", new System.IO.StringReader("lucene release")));
+        BooleanQuery query = (BooleanQuery)(mlt.Like("text", new StringReader("lucene release")));
         ICollection<BooleanClause> clauses = query.Clauses();
         foreach (BooleanClause clause in clauses)
         {
@@ -189,7 +189,7 @@ public class TestMoreLikeThis : LuceneTestCase
     public virtual void TestMultiFields()
     {
         mlt.SetFieldNames(new string[] { "text", "foobar" });
-        mlt.Like("foobar", new System.IO.StringReader("this is a test"));
+        mlt.Like("foobar", new StringReader("this is a test"));
     }
 
     // LUCENE-5725
@@ -198,7 +198,7 @@ public class TestMoreLikeThis : LuceneTestCase
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false);
         mlt.SetAnalyzer(analyzer);
         mlt.SetFieldNames(new string[] { "text" });
-        BooleanQuery query = (BooleanQuery)(mlt.Like("text", new System.IO.StringReader("lucene"), new System.IO.StringReader("lucene release"), new System.IO.StringReader("apache"), new System.IO.StringReader("apache lucene")));
+        BooleanQuery query = (BooleanQuery)(mlt.Like("text", new StringReader("lucene"), new StringReader("lucene release"), new StringReader("apache"), new StringReader("apache lucene")));
         ICollection<BooleanClause> clauses = query.Clauses();
         AssertEquals("Expected 2 clauses only!", 2, clauses.Count);
         foreach (BooleanClause clause in clauses)
@@ -317,7 +317,7 @@ public class TestMoreLikeThis : LuceneTestCase
         int numDocs = 100;
         int topN = 25;
         // add series of docs with terms of decreasing df
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < numDocs; i++)
         {
@@ -337,7 +337,7 @@ public class TestMoreLikeThis : LuceneTestCase
             likeText += text + " ";
         }
 
-        BooleanQuery query = (BooleanQuery)(mlt.Like("text", new System.IO.StringReader(likeText)));
+        BooleanQuery query = (BooleanQuery)(mlt.Like("text", new StringReader(likeText)));
         // check best terms are topN of highest idf
         ICollection<BooleanClause> clauses = query.Clauses();
         AssertEquals("Expected " + topN + " clauses only!", topN, clauses.Count);
@@ -373,7 +373,7 @@ public class TestMoreLikeThis : LuceneTestCase
 
     private int AddShopDoc(RandomIndexWriter writer, string type, string[] weSell, string[] weDontSell)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField(SHOP_TYPE, type, Field.Store.YES));
         foreach (string item in weSell)
         {
@@ -393,7 +393,7 @@ public class TestMoreLikeThis : LuceneTestCase
     public virtual void TestMultiFieldShouldReturnPerFieldBooleanQuery()
     {
         IndexReader reader = null;
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
         try
         {
@@ -499,8 +499,8 @@ public class TestMoreLikeThis : LuceneTestCase
         mlt.SetAnalyzer(analyzer);
         mlt.SetFieldNames(new string[] { "text" });
         mlt.SetBoost(true);
-        double boost10 = ((BooleanQuery)(mlt.Like("text", new System.IO.StringReader("lucene|10 release|1")))).Clauses().Stream().Map(v => v.query).Map(v => (BoostQuery)v).Filter(((x) => ((TermQuery)(x.GetQuery())).GetTerm().Text().Equals("lucene"))).MapToDouble(v => v.GetBoost()).Sum();
-        double boost1 = ((BooleanQuery)(mlt.Like("text", new System.IO.StringReader("lucene|1 release|1")))).Clauses().Stream().Map(v => v.query).Map(v => (BoostQuery)v).Filter(((x) => ((TermQuery)(x.GetQuery())).GetTerm().Text().Equals("lucene"))).MapToDouble(v => v.GetBoost()).Sum();
+        double boost10 = ((BooleanQuery)(mlt.Like("text", new StringReader("lucene|10 release|1")))).Clauses().Stream().Map(v => v.query).Map(v => (BoostQuery)v).Filter(((x) => ((TermQuery)(x.GetQuery())).GetTerm().Text().Equals("lucene"))).MapToDouble(v => v.GetBoost()).Sum();
+        double boost1 = ((BooleanQuery)(mlt.Like("text", new StringReader("lucene|1 release|1")))).Clauses().Stream().Map(v => v.query).Map(v => (BoostQuery)v).Filter(((x) => ((TermQuery)(x.GetQuery())).GetTerm().Text().Equals("lucene"))).MapToDouble(v => v.GetBoost()).Sum();
         // mlt should use the custom frequencies provided by the analyzer so "lucene|10" should be
         // boosted more than "lucene|1"
         AssertTrue(String.Format(Locale.ROOT, "{0} should be grater than {1}", boost10, boost1), boost10 > boost1);

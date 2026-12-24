@@ -3,7 +3,7 @@ using static Lucene.Store.ByteBuffersDataOutput;
 
 namespace Lucene.Util.Fst;
 
-internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
+internal sealed class ReadWriteDataOutput : DataOutput, FSTReader
 {
     private readonly ByteBuffersDataOutput dataOutput;
     private readonly int blockBits;
@@ -120,7 +120,7 @@ internal sealed class ReadWriteDataOutput : Lucene.Store.DataOutput, FSTReader
         }
     }
 
-    public void WriteTo(Lucene.Store.DataOutput @out)
+    public void WriteTo(DataOutput @out)
     {
         dataOutput.CopyTo(@out);
     }

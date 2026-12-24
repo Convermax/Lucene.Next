@@ -22,9 +22,9 @@ public class TestPostingsUtil : LuceneTestCase
         int[] freqBuffer = new int[size];
         int delta = 1 << 30;
         docDeltaBuffer[0] = delta;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Store.IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
+            using (IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT))
             {
                 // In old implementation, this would cause integer overflow exception.
                 PostingsUtil.WriteVIntBlock(@out, docDeltaBuffer, freqBuffer, size, true);

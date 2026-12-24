@@ -6,7 +6,7 @@ using static Lucene.Geo.GeoEncodingUtils;
 
 namespace Lucene.Documents;
 
-public class LatLonDocValuesField : Lucene.Documents.Field
+public class LatLonDocValuesField : Field
 {
     /// <summary>
     /// Type for a LatLonDocValuesField

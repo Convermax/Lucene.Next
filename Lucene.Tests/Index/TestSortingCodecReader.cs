@@ -14,12 +14,12 @@ public class TestSortingCodecReader : LuceneTestCase
 {
     public virtual void TestSortOnAddIndicesOrd()
     {
-        Lucene.Store.Directory tmpDir = NewDirectory();
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(tmpDir, iwc);
-        Lucene.Documents.Document doc;
-        doc = new Lucene.Documents.Document();
+        Directory tmpDir = NewDirectory();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(tmpDir, iwc);
+        Document doc;
+        doc = new Document();
         doc.Add(new SortedSetDocValuesField("foo", new BytesRef("b")));
         w.AddDocument(doc);
         doc.Add(new SortedSetDocValuesField("foo", new BytesRef("a")));
@@ -28,7 +28,7 @@ public class TestSortingCodecReader : LuceneTestCase
         w.AddDocument(doc);
         w.Commit();
         Sort indexSort = new Sort(new SortedSetSortField("foo", false, SortedSetSelector.Type.MIN));
-        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(tmpDir))
+        using (DirectoryReader reader = DirectoryReader.Open(tmpDir))
         {
             foreach (LeafReaderContext ctx in reader.Leaves())
             {
@@ -49,26 +49,26 @@ public class TestSortingCodecReader : LuceneTestCase
 
     public virtual void TestSortOnAddIndicesInt()
     {
-        Lucene.Store.Directory tmpDir = NewDirectory();
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(tmpDir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory tmpDir = NewDirectory();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter w = new IndexWriter(tmpDir, iwc);
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", 18));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("foo", -1));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("foo", 7));
         w.AddDocument(doc);
         w.Commit();
         w.Dispose();
         Sort indexSort = new Sort(new SortField("foo", SortField.Type.INT));
-        iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetIndexSort(indexSort);
-        w = new Lucene.Index.IndexWriter(dir, iwc);
-        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(tmpDir))
+        iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetIndexSort(indexSort);
+        w = new IndexWriter(dir, iwc);
+        using (DirectoryReader reader = DirectoryReader.Open(tmpDir))
         {
             IList<CodecReader> readers = new List<CodecReader>();
             foreach (LeafReaderContext ctx in reader.Leaves())
@@ -81,7 +81,7 @@ public class TestSortingCodecReader : LuceneTestCase
             w.AddIndexes(readers.ToArray());
         }
 
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         LeafReader leaf = GetOnlyLeafReader(r);
         AssertEquals(3, leaf.MaxDoc());
         NumericDocValues values = leaf.GetNumericDocValues("foo");
@@ -100,13 +100,13 @@ public class TestSortingCodecReader : LuceneTestCase
     public virtual void TestVectorValuesCopiesReadInParallel()
     {
         int numDocs = AtLeast(1000);
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec())))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec())))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new NumericDocValuesField("foo", Random().NextInt()));
                     doc.Add(new KnnFloatVectorField("float", new float[] { i, 1 }));
                     doc.Add(new KnnByteVectorField("byte", new byte[] { (byte)i, (byte)(i >> 8) }));
@@ -174,7 +174,7 @@ public class TestSortingCodecReader : LuceneTestCase
 
     public virtual void TestSortOnAddIndicesRandom()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int numDocs = AtLeast(200);
             int actualNumDocs;
@@ -192,7 +192,7 @@ public class TestSortingCodecReader : LuceneTestCase
                 for (int i = 0; i < numDocs; i++)
                 {
                     int docId = docIds[i];
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new StringField("string_id", Convert.ToString(docId), Field.Store.YES));
                     if (dense || docId % 3 == 0)
                     {
@@ -216,7 +216,7 @@ public class TestSortingCodecReader : LuceneTestCase
                     doc.Add(new NumericDocValuesField("foo", Random().NextInt(20)));
                     FieldType ft = new FieldType(StringField.TYPE_NOT_STORED);
                     ft.SetStoreTermVectors(true);
-                    doc.Add(new Lucene.Documents.Field("term_vectors", "test" + docId, ft));
+                    doc.Add(new Field("term_vectors", "test" + docId, ft));
                     if (Rarely() == false)
                     {
                         doc.Add(new NumericDocValuesField("id", docId));
@@ -242,11 +242,11 @@ public class TestSortingCodecReader : LuceneTestCase
             }
 
             Sort indexSort = RandomPicks.RandomFrom(Random(), Arrays.AsList(new Sort(new SortField("id", SortField.Type.INT), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortedSetSortField("sorted_set_sort_field", false), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortedNumericSortField("sorted_numeric_sort_field", SortField.Type.INT), new SortField("alt_id", SortField.Type.INT)), new Sort(new SortField("sorted_binary_sort_field", SortField.Type.STRING, false), new SortField("alt_id", SortField.Type.INT))));
-            using (Lucene.Store.Directory sortDir = NewDirectory())
+            using (Directory sortDir = NewDirectory())
             {
-                using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(sortDir, NewIndexWriterConfig().SetIndexSort(indexSort)))
+                using (IndexWriter writer = new IndexWriter(sortDir, NewIndexWriterConfig().SetIndexSort(indexSort)))
                 {
-                    using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+                    using (DirectoryReader reader = DirectoryReader.Open(dir))
                     {
                         IList<CodecReader> readers = new List<CodecReader>();
                         foreach (LeafReaderContext ctx in reader.Leaves())
@@ -263,7 +263,7 @@ public class TestSortingCodecReader : LuceneTestCase
                     }
 
                     AssumeTrue("must have at least one doc", actualNumDocs > 0);
-                    using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer))
+                    using (DirectoryReader r = DirectoryReader.Open(writer))
                     {
                         LeafReader leaf = GetOnlyLeafReader(r);
                         AssertEquals(actualNumDocs, leaf.MaxDoc());

@@ -53,9 +53,9 @@ public class WordFormGenerator
                 }
             }
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
     }
 
@@ -191,10 +191,10 @@ public class WordFormGenerator
             return !foundStem;
         }
 
-        private readonly Lucene.Analysis.Hunspell.WordContext context;
+        private readonly WordContext context;
         private readonly WordFormGenerator pclass;
         private readonly string stem;
-        public AnonymousStemCandidateProcessor(Lucene.Analysis.Hunspell.WordContext context, WordFormGenerator pclass, string stem) : base(context)
+        public AnonymousStemCandidateProcessor(WordContext context, WordFormGenerator pclass, string stem) : base(context)
         {
             this.pclass = pclass;
             this.stem = stem;
@@ -452,7 +452,7 @@ public class WordFormGenerator
             private readonly WordCompressor pclass;
             private readonly string word;
 
-            public AnonymousStemCandidateProcessor1(Lucene.Analysis.Hunspell.WordContext context, WordCompressor pclass, string word) : base(context)
+            public AnonymousStemCandidateProcessor1(WordContext context, WordCompressor pclass, string word) : base(context)
             {
                 this.pclass = pclass;
                 this.word = word;

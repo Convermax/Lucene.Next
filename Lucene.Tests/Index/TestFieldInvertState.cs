@@ -26,7 +26,7 @@ public class TestFieldInvertState : LuceneTestCase
             return 1;
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             throw new NotSupportedException();
         }
@@ -34,12 +34,12 @@ public class TestFieldInvertState : LuceneTestCase
 
     public virtual void TestBasic()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetSimilarity(NeverForgetsSimilarity.INSTANCE);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field field = new Lucene.Documents.Field("field", new CannedTokenStream(new Token("a", 0, 1), new Token("b", 2, 3), new Token("c", 4, 5)), TextField.TYPE_NOT_STORED);
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
+        Field field = new Field("field", new CannedTokenStream(new Token("a", 0, 1), new Token("b", 2, 3), new Token("c", 4, 5)), TextField.TYPE_NOT_STORED);
         doc.Add(field);
         w.AddDocument(doc);
         FieldInvertState fis = NeverForgetsSimilarity.INSTANCE.lastState;
@@ -53,11 +53,11 @@ public class TestFieldInvertState : LuceneTestCase
     public virtual void TestRandom()
     {
         int numUniqueTokens = TestUtil.NextInt(Random(), 1, 25);
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetSimilarity(NeverForgetsSimilarity.INSTANCE);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter w = new IndexWriter(dir, iwc);
+        Document doc = new Document();
         int numTokens = AtLeast(10000);
         Token[] tokens = new Token[numTokens];
         Dictionary<char, int> counts = new Dictionary<char, int>();
@@ -94,7 +94,7 @@ public class TestFieldInvertState : LuceneTestCase
             tokens[i] = token;
         }
 
-        Lucene.Documents.Field field = new Lucene.Documents.Field("field", new CannedTokenStream(tokens), TextField.TYPE_NOT_STORED);
+        Field field = new Field("field", new CannedTokenStream(tokens), TextField.TYPE_NOT_STORED);
         doc.Add(field);
         w.AddDocument(doc);
         FieldInvertState fis = NeverForgetsSimilarity.INSTANCE.lastState;

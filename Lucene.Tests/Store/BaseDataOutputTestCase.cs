@@ -13,8 +13,8 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
     public virtual void TestRandomizedWrites()
     {
         T dst = NewInstance();
-        System.IO.MemoryStream baos = new System.IO.MemoryStream();
-        Lucene.Store.DataOutput @ref = new OutputStreamDataOutput(baos);
+        MemoryStream baos = new MemoryStream();
+        DataOutput @ref = new OutputStreamDataOutput(baos);
         long seed = Random().NextLong();
         int max = 50000;
         AddRandomData(dst, new Xoroshiro128PlusRandom(seed), max);
@@ -22,12 +22,12 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
         AssertArrayEquals(baos.ToArray(), ToBytes(dst));
     }
 
-    internal static IList<IOConsumer<Lucene.Store.DataInput>> AddRandomData(Lucene.Store.DataOutput dst, Random rnd, int maxAddCalls)
+    internal static IList<IOConsumer<DataInput>> AddRandomData(DataOutput dst, Random rnd, int maxAddCalls)
     {
         try
         {
             rnd = LuceneTestCase.NonAssertingRandom(rnd);
-            IList<IOConsumer<Lucene.Store.DataInput>> reply = new List<IOConsumer<Lucene.Store.DataInput>>();
+            IList<IOConsumer<DataInput>> reply = new List<IOConsumer<DataInput>>();
             for (int i = 0; i < maxAddCalls; i++)
             {
                 reply.Add(RandomPicks.RandomFrom(rnd, GENERATORS)(dst, rnd));
@@ -37,14 +37,14 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
         }
         catch (Exception e)
         {
-            throw new System.IO.IOException(nameof(Exception), e);
+            throw new IOException(nameof(Exception), e);
         }
     }
 
-    private static readonly IList<IOBiFunction<Lucene.Store.DataOutput, Random, IOConsumer<Lucene.Store.DataInput>>> GENERATORS;
+    private static readonly IList<IOBiFunction<DataOutput, Random, IOConsumer<DataInput>>> GENERATORS;
     static BaseDataOutputTestCase()
     {
-        GENERATORS = new List<IOBiFunction<Lucene.Store.DataOutput, Random, IOConsumer<Lucene.Store.DataInput>>>();
+        GENERATORS = new List<IOBiFunction<DataOutput, Random, IOConsumer<DataInput>>>();
         // writeByte/ readByte
         GENERATORS.Add(((dst, rnd) =>
         {

@@ -1,3 +1,4 @@
+using Lucene.Search.Similarities;
 using System.Text;
 using Lucene.Index;
 using Lucene.Queries.Spans;
@@ -200,7 +201,7 @@ public class PayloadScoreQuery : SpanQuery
     private class PayloadSpanScorer : SpanScorer
     {
         private readonly PayloadSpans spans;
-        internal PayloadSpanScorer(PayloadScoreQuery pclass, PayloadSpans spans, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms) : base(spans, scorer, norms)
+        internal PayloadSpanScorer(PayloadScoreQuery pclass, PayloadSpans spans, Similarity.SimScorer scorer, NumericDocValues norms) : base(spans, scorer, norms)
         {
             this.pclass = pclass;
             this.spans = spans;

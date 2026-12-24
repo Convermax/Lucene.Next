@@ -56,16 +56,16 @@ public class TestBinarySortField : LuceneTestCase
 
     public virtual void TestEmptyIndex()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(new Sort(new BinarySortField("dv", Random().NextBoolean())));
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 w.Commit();
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 AssertEquals(0, reader.MaxDoc());
             }
@@ -74,19 +74,19 @@ public class TestBinarySortField : LuceneTestCase
 
     public virtual void TestSingleDocument()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(new Sort(new BinarySortField("dv", Random().NextBoolean())));
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new BinaryDocValuesField("dv", new BytesRef("only")));
                 w.AddDocument(doc);
                 w.ForceMerge(1);
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 AssertEquals(1, reader.MaxDoc());
                 BinaryDocValues dv = reader.Leaves()[0].Reader().GetBinaryDocValues("dv");
@@ -102,17 +102,17 @@ public class TestBinarySortField : LuceneTestCase
     public virtual void TestAllMissing()
     {
         bool reverse = Random().NextBoolean();
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(new Sort(new BinarySortField("dv", reverse, Random().NextBoolean() ? SortField.STRING_FIRST : null)));
             iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 10, 30));
             int numDocs = AtLeast(50);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new StoredField("ord", i));
                     w.AddDocument(doc);
                 }
@@ -123,7 +123,7 @@ public class TestBinarySortField : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 AssertEquals(numDocs, reader.MaxDoc());
             }
@@ -136,42 +136,42 @@ public class TestBinarySortField : LuceneTestCase
     /// </summary>
     public virtual void TestIndexSortOnlyOnNewIndex()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             // a plain (unsorted) index
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new BinaryDocValuesField("dv", new BytesRef("a")));
                 w.AddDocument(doc);
                 w.Commit();
             }
 
             // a binary index sort cannot be retrofitted onto the existing unsorted index
-            Lucene.Index.IndexWriterConfig sortedConfig = NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", false)));
-            ExpectThrows(typeof(ArgumentException), (() => new Lucene.Index.IndexWriter(dir, sortedConfig)));
+            IndexWriterConfig sortedConfig = NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", false)));
+            ExpectThrows(typeof(ArgumentException), (() => new IndexWriter(dir, sortedConfig)));
         }
 
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             // a new index created with the binary sort
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", false)))))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", false)))))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new BinaryDocValuesField("dv", new BytesRef("a")));
                 w.AddDocument(doc);
                 w.Commit();
             }
 
             // reopening with the same sort is fine
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", false)))))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", false)))))
             {
                 AssertEquals(1, w.GetDocStats().maxDoc);
             }
 
             // reopening with a different binary sort is rejected
-            Lucene.Index.IndexWriterConfig changed = NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", true)));
-            ExpectThrows(typeof(ArgumentException), (() => new Lucene.Index.IndexWriter(dir, changed)));
+            IndexWriterConfig changed = NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", true)));
+            ExpectThrows(typeof(ArgumentException), (() => new IndexWriter(dir, changed)));
         }
     }
 
@@ -206,17 +206,17 @@ public class TestBinarySortField : LuceneTestCase
         bool reverse = Random().NextBoolean();
         object missingValue = Random().NextBoolean() ? SortField.STRING_FIRST : SortField.STRING_LAST;
         bool missingLast = missingValue == SortField.STRING_LAST;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(new Sort(new BinarySortField("dv", reverse, missingValue)));
             iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 10, 30));
             int numDocs = AtLeast(100);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     int r = Random().NextInt(3);
                     if (r == 0)
                     {
@@ -238,7 +238,7 @@ public class TestBinarySortField : LuceneTestCase
                 w.ForceMerge(1);
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 AssertLeavesSorted(reader, reverse, missingLast);
             }
@@ -252,28 +252,28 @@ public class TestBinarySortField : LuceneTestCase
     public virtual void TestNestedBlocks()
     {
         bool reverse = Random().NextBoolean();
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(new Sort(new BinarySortField("sort", reverse)));
             iwc.SetParentField("parent");
             iwc.SetMergePolicy(NewLogMergePolicy());
             int numBlocks = AtLeast(80);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int b = 0; b < numBlocks; b++)
                 {
-                    IList<Lucene.Documents.Document> block = new List<Lucene.Documents.Document>();
+                    IList<Document> block = new List<Document>();
                     int numChildren = Random().NextInt(3);
                     for (int c = 0; c < numChildren; c++)
                     {
-                        Lucene.Documents.Document child = new Lucene.Documents.Document();
+                        Document child = new Document();
                         child.Add(new StoredField("block", b));
                         child.Add(new StoredField("role", "child"));
                         block.Add(child);
                     }
 
-                    Lucene.Documents.Document parent = new Lucene.Documents.Document();
+                    Document parent = new Document();
                     byte[] val = new byte[TestUtil.NextInt(Random(), 1, 10)];
                     Random().NextBytes(val);
                     parent.Add(new BinaryDocValuesField("sort", new BytesRef(val)));
@@ -293,7 +293,7 @@ public class TestBinarySortField : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
@@ -343,17 +343,17 @@ public class TestBinarySortField : LuceneTestCase
     public virtual void TestDeletes()
     {
         bool reverse = Random().NextBoolean();
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(new Sort(new BinarySortField("dv", reverse)));
             iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 20, 50));
             int numDocs = AtLeast(200);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
                     byte[] b = new byte[TestUtil.NextInt(Random(), 1, 8)];
                     Random().NextBytes(b);
@@ -372,7 +372,7 @@ public class TestBinarySortField : LuceneTestCase
                 w.ForceMerge(1);
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 AssertLeavesSorted(reader, reverse, false);
             }
@@ -392,20 +392,20 @@ public class TestBinarySortField : LuceneTestCase
 
         )
         {
-            using (Lucene.Store.Directory dir = NewDirectory())
+            using (Directory dir = NewDirectory())
             {
                 SortField binary = new BinarySortField("bin", false);
                 SortField numeric = new SortField("num", SortField.Type.LONG, false);
                 Sort sort = binaryFirst ? new Sort(binary, numeric) : new Sort(numeric, binary);
-                Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+                IndexWriterConfig iwc = NewIndexWriterConfig();
                 iwc.SetIndexSort(sort);
                 iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 20, 50));
                 int numDocs = AtLeast(200);
-                using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+                using (IndexWriter w = new IndexWriter(dir, iwc))
                 {
                     for (int i = 0; i < numDocs; i++)
                     {
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         // low cardinality on both so ties on the primary are common, exercising the secondary
                         byte[] b = new[]
                         {
@@ -419,7 +419,7 @@ public class TestBinarySortField : LuceneTestCase
                     w.ForceMerge(1);
                 }
 
-                using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+                using (DirectoryReader reader = DirectoryReader.Open(dir))
                 {
                     LeafReader leaf = GetOnlyLeafReader(reader);
                     BinaryDocValues bin = leaf.GetBinaryDocValues("bin");
@@ -466,18 +466,18 @@ public class TestBinarySortField : LuceneTestCase
     /// </summary>
     public virtual void TestMultipleBinaryFields()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE); // keep the flush-sorted segments separate
+            IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE); // keep the flush-sorted segments separate
             iwc.SetIndexSort(new Sort(new BinarySortField("a", false), new BinarySortField("b", false)));
             iwc.SetMaxBufferedDocs(25);
             // keep the flush-sorted segments separate
             int numDocs = 300;
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     // low cardinality so ties on 'a' exercise 'b'
                     byte[] a = new[]
                     {
@@ -491,7 +491,7 @@ public class TestBinarySortField : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 AssertTrue("expected multiple flush-sorted segments", reader.Leaves().Count > 1);
                 foreach (LeafReaderContext ctx in reader.Leaves())
@@ -531,19 +531,19 @@ public class TestBinarySortField : LuceneTestCase
     /// </summary>
     public virtual void TestMixCustomAndDefaultSortFields()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             Sort sort = new Sort(new FirstValueSortField("a", false), new BinarySortField("b", false), new SortField("n", SortField.Type.LONG, false)); // numeric
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(sort);
             iwc.SetMaxBufferedDocs(25);
             iwc.SetMergePolicy(Random().NextBoolean() ? NoMergePolicy.INSTANCE : NewLogMergePolicy());
             int numDocs = AtLeast(300);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     IList<byte[]> aValues = new List<byte[]>();
                     // low-card first value -> ties
                     aValues.Add(new byte[] { (byte)(Random().NextInt(3)) });
@@ -566,7 +566,7 @@ public class TestBinarySortField : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 // the persisted sort deserializes through three different providers
                 foreach (LeafReaderContext ctx in reader.Leaves())
@@ -617,17 +617,17 @@ public class TestBinarySortField : LuceneTestCase
     {
         bool reverse = Random().NextBoolean();
         Sort sort = new Sort(new BinarySortField("dv", reverse));
-        using (Lucene.Store.Directory src1 = NewDirectory())
-        using (Lucene.Store.Directory src2 = NewDirectory())
-        using (Lucene.Store.Directory dest = NewDirectory())
+        using (Directory src1 = NewDirectory())
+        using (Directory src2 = NewDirectory())
+        using (Directory dest = NewDirectory())
         {
             IndexRandom(src1, sort, AtLeast(100));
             IndexRandom(src2, sort, AtLeast(100));
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(sort);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dest, iwc))
-            using (Lucene.Index.DirectoryReader r1 = DirectoryReader.Open(src1))
-            using (Lucene.Index.DirectoryReader r2 = DirectoryReader.Open(src2))
+            using (IndexWriter w = new IndexWriter(dest, iwc))
+            using (DirectoryReader r1 = DirectoryReader.Open(src1))
+            using (DirectoryReader r2 = DirectoryReader.Open(src2))
             {
                 IList<CodecReader> readers = new List<CodecReader>();
                 foreach (LeafReaderContext ctx in r1.Leaves())
@@ -644,7 +644,7 @@ public class TestBinarySortField : LuceneTestCase
                 w.ForceMerge(1);
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dest))
+            using (DirectoryReader reader = DirectoryReader.Open(dest))
             {
                 AssertLeavesSorted(reader, reverse, false);
             }
@@ -685,14 +685,14 @@ public class TestBinarySortField : LuceneTestCase
         bool reverse = Random().NextBoolean();
         object missingValue = Random().NextBoolean() ? SortField.STRING_FIRST : SortField.STRING_LAST;
         bool missingLast = missingValue == SortField.STRING_LAST;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int numDocs = AtLeast(100);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (Random().NextInt(5) != 0)
                     {
                         byte[] b = new byte[TestUtil.NextInt(Random(), 0, 8)];
@@ -704,7 +704,7 @@ public class TestBinarySortField : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = NewSearcher(reader);
                 TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, reader.MaxDoc(), new Sort(new BinarySortField("dv", reverse, missingValue)));
@@ -745,18 +745,18 @@ public class TestBinarySortField : LuceneTestCase
     public virtual void TestFirstValueSortKeyIndexSort()
     {
         bool reverse = Random().NextBoolean();
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(new Sort(new FirstValueSortField("dv", reverse)));
             iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 20, 50));
             iwc.SetMergePolicy(NewLogMergePolicy());
             int numDocs = AtLeast(200);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new BinaryDocValuesField("dv", EncodeValues(RandomValues())));
                     w.AddDocument(doc);
                     if (Random().NextInt(30) == 0)
@@ -771,7 +771,7 @@ public class TestBinarySortField : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
@@ -829,7 +829,7 @@ public class TestBinarySortField : LuceneTestCase
                 @out.WriteBytes(v, 0, v.Length);
             }
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             throw new InvalidOperationException(e.Message, e);
         }
@@ -847,19 +847,19 @@ public class TestBinarySortField : LuceneTestCase
     {
         bool reverse = Random().NextBoolean();
         bool merge = Random().NextBoolean();
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(new Sort(new MinValueSortField("dv", reverse)));
             // force frequent flushes
             iwc.SetMaxBufferedDocs(25);
             iwc.SetMergePolicy(merge ? NewLogMergePolicy() : NoMergePolicy.INSTANCE);
             int numDocs = 400;
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     int count = TestUtil.NextInt(Random(), 1, 4);
                     IList<byte[]> values = new List<byte[]>();
                     for (int v = 0; v < count; v++)
@@ -879,7 +879,7 @@ public class TestBinarySortField : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 if (merge == false)
                 {
@@ -923,15 +923,15 @@ public class TestBinarySortField : LuceneTestCase
         // order by length first, then by unsigned bytes
         IComparer<BytesRef> cmp = Comparator.ComparingInt(((BytesRef b) => b.length)).ThenComparing(Comparator.NaturalOrder<BytesRef>());
         IndexSorter.BinarySorter sorter = new IndexSorter.BinarySorter("test", false, cmp, ((r) => DocValues.GetBinary(r, "dv")));
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int numDocs = AtLeast(100);
             // keep segments separate so the merge-path check below sees more than one leaf
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE)))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE)))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     byte[] b = new byte[TestUtil.NextInt(Random(), 1, 8)];
                     Random().NextBytes(b);
                     doc.Add(new BinaryDocValuesField("dv", new BytesRef(b)));
@@ -943,7 +943,7 @@ public class TestBinarySortField : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 // flush path: random pairs within a leaf must follow the comparator
                 foreach (LeafReaderContext ctx in reader.Leaves())
@@ -1020,9 +1020,9 @@ public class TestBinarySortField : LuceneTestCase
             pool[i] = b;
         }
 
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(new Sort(new BinarySortField("dv", reverse, missingValue)));
             if (Random().NextBoolean())
             {
@@ -1031,11 +1031,11 @@ public class TestBinarySortField : LuceneTestCase
 
             iwc.SetMergePolicy(NewLogMergePolicy());
             int numDocs = AtLeast(500);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
                     if (Random().NextInt(8) != 0)
                     {
@@ -1060,23 +1060,23 @@ public class TestBinarySortField : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 AssertLeavesSorted(reader, reverse, missingLast);
             }
         }
     }
 
-    private void IndexRandom(Lucene.Store.Directory dir, Sort sort, int numDocs)
+    private void IndexRandom(Directory dir, Sort sort, int numDocs)
     {
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+        IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexSort(sort);
         iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 20, 50));
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 byte[] b = new byte[TestUtil.NextInt(Random(), 1, 8)];
                 Random().NextBytes(b);
                 doc.Add(new BinaryDocValuesField("dv", new BytesRef(b)));
@@ -1101,7 +1101,7 @@ public class TestBinarySortField : LuceneTestCase
     /// <summary>
     /// Asserts every leaf is sorted by "dv" according to the given reverse / missing policy.
     /// </summary>
-    private static void AssertLeavesSorted(Lucene.Index.DirectoryReader reader, bool reverse, bool missingLast)
+    private static void AssertLeavesSorted(DirectoryReader reader, bool reverse, bool missingLast)
     {
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
@@ -1139,9 +1139,9 @@ public class TestBinarySortField : LuceneTestCase
         int numDocs = AtLeast(200);
         object missingValue = missing ? (Random().NextBoolean() ? SortField.STRING_FIRST : SortField.STRING_LAST) : null;
         bool missingLast = missingValue == SortField.STRING_LAST;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(new Sort(new BinarySortField("dv", reverse, missingValue)));
             if (multiSegment)
             {
@@ -1149,11 +1149,11 @@ public class TestBinarySortField : LuceneTestCase
                 iwc.SetMergePolicy(NewLogMergePolicy());
             }
 
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (missing == false || Random().NextInt(5) != 0)
                     {
                         byte[] b = new byte[TestUtil.NextInt(Random(), 0, 12)];
@@ -1175,7 +1175,7 @@ public class TestBinarySortField : LuceneTestCase
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 // Each segment is independently sorted; segments are not globally ordered relative to one
                 // another unless merged, so we verify the order within each leaf.
@@ -1209,17 +1209,17 @@ public class TestBinarySortField : LuceneTestCase
 
     private int[] IndexAndReadStoredOrder(IList<byte[]> values, SortField sortField, bool binary)
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetIndexSort(new Sort(sortField));
             iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 20, 60));
             iwc.SetMergePolicy(NewLogMergePolicy());
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+            using (IndexWriter w = new IndexWriter(dir, iwc))
             {
                 for (int i = 0; i < values.Count; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     BytesRef v = new BytesRef(values[i]);
                     if (binary)
                     {
@@ -1238,7 +1238,7 @@ public class TestBinarySortField : LuceneTestCase
             }
 
             IList<int> order = new List<int>();
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
+            using (DirectoryReader reader = DirectoryReader.Open(dir))
             {
                 LeafReader leaf = GetOnlyLeafReader(reader);
                 StoredFields storedFields = leaf.StoredFields();
@@ -1328,12 +1328,12 @@ public class TestBinarySortField : LuceneTestCase
             {
             }
 
-            public override SortField ReadSortField(Lucene.Store.DataInput @in)
+            public override SortField ReadSortField(DataInput @in)
             {
                 return new FirstValueSortField(@in.ReadString(), @in.ReadInt() == 1);
             }
 
-            public override void WriteSortField(SortField sf, Lucene.Store.DataOutput @out)
+            public override void WriteSortField(SortField sf, DataOutput @out)
             {
                 @out.WriteString(sf.GetField());
                 @out.WriteInt(sf.GetReverse() ? 1 : 0);
@@ -1431,12 +1431,12 @@ public class TestBinarySortField : LuceneTestCase
             {
             }
 
-            public override SortField ReadSortField(Lucene.Store.DataInput @in)
+            public override SortField ReadSortField(DataInput @in)
             {
                 return new MinValueSortField(@in.ReadString(), @in.ReadInt() == 1);
             }
 
-            public override void WriteSortField(SortField sf, Lucene.Store.DataOutput @out)
+            public override void WriteSortField(SortField sf, DataOutput @out)
             {
                 @out.WriteString(sf.GetField());
                 @out.WriteInt(sf.GetReverse() ? 1 : 0);

@@ -51,8 +51,8 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
     /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
     /// </summary>
-    public static readonly Lucene.Search.MultiTermQuery.RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = new AnonymousLuceneSearchMultiTermQueryRewriteMethod();
-    private sealed class AnonymousLuceneSearchMultiTermQueryRewriteMethod : Lucene.Search.MultiTermQuery.RewriteMethod
+    public static readonly MultiTermQuery.RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = new AnonymousLuceneSearchMultiTermQueryRewriteMethod();
+    private sealed class AnonymousLuceneSearchMultiTermQueryRewriteMethod : MultiTermQuery.RewriteMethod
     {
         public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {
@@ -96,7 +96,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     {
         internal readonly TermFreqBoostByteStart array = new TermFreqBoostByteStart(16);
         internal readonly BytesRefHash terms;
-        internal Lucene.Index.TermsEnum termsEnum;
+        internal TermsEnum termsEnum;
         private BoostAttribute boostAtt;
         private readonly ScoringRewrite<B> pclass;
 
@@ -106,7 +106,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
             terms = new BytesRefHash(new ByteBlockPool(new ByteBlockPool.DirectAllocator()), 16, array);
         }
 
-        public override void SetNextEnum(Lucene.Index.TermsEnum termsEnum)
+        public override void SetNextEnum(TermsEnum termsEnum)
         {
             this.termsEnum = termsEnum;
             this.boostAtt = termsEnum.Attributes().AddAttribute<BoostAttribute>(typeof(BoostAttribute));
@@ -141,7 +141,7 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     /// <summary>
     /// Special implementation of BytesStartArray that keeps parallel arrays for boost and docFreq
     /// </summary>
-    internal sealed class TermFreqBoostByteStart : Lucene.Util.BytesRefHash.DirectBytesStartArray
+    internal sealed class TermFreqBoostByteStart : BytesRefHash.DirectBytesStartArray
     {
         internal float[] boost;
         internal TermStates[] termState;

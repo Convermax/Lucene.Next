@@ -33,7 +33,7 @@ internal class ConvTable
 
             fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
         }
-        catch (System.IO.IOException bogus)
+        catch (IOException bogus)
         {
             throw new Exception(nameof(IOException), bogus);
         }
@@ -76,7 +76,7 @@ internal class ConvTable
 
                     output = fst.outputs.Add(output, arc.Output());
                 }
-                catch (System.IO.IOException bogus)
+                catch (IOException bogus)
                 {
                     throw new Exception(nameof(IOException), bogus);
                 }

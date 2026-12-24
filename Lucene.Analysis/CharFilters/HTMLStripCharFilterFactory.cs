@@ -30,7 +30,7 @@ public class HTMLStripCharFilterFactory : CharFilterFactory
         throw DefaultCtorException();
     }
 
-    public override HTMLStripCharFilter Create(System.IO.TextReader input)
+    public override HTMLStripCharFilter Create(TextReader input)
     {
         HTMLStripCharFilter charFilter;
         if (null == escapedTags)

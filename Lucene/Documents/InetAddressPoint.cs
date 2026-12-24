@@ -5,7 +5,7 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
-public class InetAddressPoint : Lucene.Documents.Field
+public class InetAddressPoint : Field
 {
     // implementation note: we convert all addresses to IPv6: we expect prefix compression of values,
     // so its not wasteful, but allows one field to handle both IPv4 and IPv6.

@@ -47,7 +47,7 @@ public abstract class AbstractHnswGraphSearcher
         SearchLevel(results, scorer, 0, eps, graph, acceptOrds);
     }
 
-    protected static void ScoreEntryPoints(KnnCollector results, RandomVectorScorer scorer, Lucene.Util.BitSet visited, int[] eps, Bits acceptOrds, NeighborQueue candidates, float[] scores)
+    protected static void ScoreEntryPoints(KnnCollector results, RandomVectorScorer scorer, BitSet visited, int[] eps, Bits acceptOrds, NeighborQueue candidates, float[] scores)
     {
         if (Asserts.Enabled && !(eps != null && eps.Length > 0))
             throw new InvalidOperationException("eps!=null&&eps.length>0");

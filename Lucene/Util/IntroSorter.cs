@@ -1,6 +1,6 @@
 namespace Lucene.Util;
 
-public abstract class IntroSorter : Lucene.Util.Sorter
+public abstract class IntroSorter : Sorter
 {
     /// <summary>
     /// Below this size threshold, the partition selection is simplified to a single median.

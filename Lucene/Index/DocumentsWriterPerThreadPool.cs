@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace Lucene.Index;
 
 internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriterPerThread>, IDisposable
@@ -224,7 +226,7 @@ internal sealed class DocumentsWriterPerThreadPool : IEnumerable<DocumentsWriter
         }
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

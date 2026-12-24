@@ -1,16 +1,16 @@
 namespace Lucene.Analysis;
 
-public abstract class CharFilter : System.IO.TextReader
+public abstract class CharFilter : TextReader
 {
     /// <summary>
     /// The underlying character-input stream.
     /// </summary>
-    protected readonly System.IO.TextReader input;
+    protected readonly TextReader input;
     /// <summary>
     /// Create a new CharFilter wrapping the provided reader.
     /// </summary>
     /// <param name = "input">a Reader, can also be a CharFilter for chaining.</param>
-    public CharFilter(System.IO.TextReader input)
+    public CharFilter(TextReader input)
     {
         this.input = input;
     }

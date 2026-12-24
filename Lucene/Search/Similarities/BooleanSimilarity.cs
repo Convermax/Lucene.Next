@@ -9,12 +9,12 @@ public class BooleanSimilarity : Similarity
     {
     }
 
-    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
         return new BooleanWeight(boost);
     }
 
-    private class BooleanWeight : Lucene.Search.Similarities.Similarity.SimScorer
+    private class BooleanWeight : Similarity.SimScorer
     {
         internal readonly float boost;
         internal BooleanWeight(float boost)

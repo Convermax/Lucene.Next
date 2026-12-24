@@ -23,9 +23,9 @@ public class TestThreadedForceMerge : LuceneTestCase
         failed = true;
     }
 
-    public virtual void RunTest(Random random, Lucene.Store.Directory directory)
+    public virtual void RunTest(Random random, Directory directory)
     {
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(ANALYZER).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(ANALYZER).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
         for (int iter = 0; iter < NUM_ITER; iter++)
         {
             int iterFinal = iter;
@@ -34,7 +34,7 @@ public class TestThreadedForceMerge : LuceneTestCase
             customType.SetOmitNorms(true);
             for (int i = 0; i < 200; i++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(NewField("id", Convert.ToString(i), customType));
                 d.Add(NewField("contents", English.IntToEnglish(i), customType));
                 writer.AddDocument(d);
@@ -45,7 +45,7 @@ public class TestThreadedForceMerge : LuceneTestCase
             for (int i = 0; i < NUM_THREADS; i++)
             {
                 int iFinal = i;
-                Lucene.Index.IndexWriter writerFinal = writer;
+                IndexWriter writerFinal = writer;
                 threads[i] = new AnonymousThreadWrapper(this, writerFinal, iFinal, iterFinal, customType);
             }
 
@@ -58,8 +58,8 @@ public class TestThreadedForceMerge : LuceneTestCase
             AssertEquals("index=" + writer.SegString() + " numDocs=" + writer.GetDocStats().numDocs + " maxDoc=" + writer.GetDocStats().maxDoc + " config=" + writer.GetConfig(), expectedDocCount, writer.GetDocStats().numDocs);
             AssertEquals("index=" + writer.SegString() + " numDocs=" + writer.GetDocStats().numDocs + " maxDoc=" + writer.GetDocStats().maxDoc + " config=" + writer.GetConfig(), expectedDocCount, writer.GetDocStats().maxDoc);
             writer.Dispose();
-            writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(ANALYZER).SetOpenMode(OpenMode.APPEND).SetMaxBufferedDocs(2));
-            Lucene.Index.DirectoryReader reader = DirectoryReader.Open(directory);
+            writer = new IndexWriter(directory, NewIndexWriterConfig(ANALYZER).SetOpenMode(OpenMode.APPEND).SetMaxBufferedDocs(2));
+            DirectoryReader reader = DirectoryReader.Open(directory);
             AssertEquals("reader=" + reader, 1, reader.Leaves().Count);
             AssertEquals(expectedDocCount, reader.NumDocs());
             reader.Dispose();
@@ -79,7 +79,7 @@ public class TestThreadedForceMerge : LuceneTestCase
                     writerFinal.ForceMerge(1, false);
                     for (int k = 0; k < 17 * (1 + iFinal); k++)
                     {
-                        Lucene.Documents.Document d = new Lucene.Documents.Document();
+                        Document d = new Document();
                         d.Add(NewField("id", iterFinal + "_" + iFinal + "_" + j + "_" + k, customType));
                         d.Add(NewField("contents", English.IntToEnglish(iFinal + k), customType));
                         writerFinal.AddDocument(d);
@@ -99,11 +99,11 @@ public class TestThreadedForceMerge : LuceneTestCase
         }
 
         private readonly TestThreadedForceMerge pclass;
-        private readonly Lucene.Index.IndexWriter writerFinal;
+        private readonly IndexWriter writerFinal;
         private readonly int iFinal;
         private readonly int iterFinal;
         private readonly FieldType customType;
-        public AnonymousThreadWrapper(TestThreadedForceMerge pclass, Lucene.Index.IndexWriter writerFinal, int iFinal, int iterFinal, FieldType customType)
+        public AnonymousThreadWrapper(TestThreadedForceMerge pclass, IndexWriter writerFinal, int iFinal, int iterFinal, FieldType customType)
         {
             this.pclass = pclass;
             this.writerFinal = writerFinal;
@@ -116,7 +116,7 @@ public class TestThreadedForceMerge : LuceneTestCase
     /* */
     public virtual void DoTestThreadedForceMerge()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RunTest(Random(), directory);
         directory.Dispose();
     }

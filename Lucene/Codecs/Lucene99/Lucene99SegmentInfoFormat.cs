@@ -1,5 +1,6 @@
 using Lucene.Index;
 using Lucene.Search;
+using Lucene.Store;
 
 namespace Lucene.Codecs.Lucene99;
 
@@ -19,13 +20,13 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
     {
     }
 
-    public override Lucene.Index.SegmentInfo Read(Lucene.Store.Directory dir, string segment, byte[] segmentID, Lucene.Store.IOContext context)
+    public override SegmentInfo Read(Directory dir, string segment, byte[] segmentID, IOContext context)
     {
         string fileName = IndexFileNames.SegmentFileName(segment, "", SI_EXTENSION);
-        using (Lucene.Store.ChecksumIndexInput input = dir.OpenChecksumInput(fileName))
+        using (ChecksumIndexInput input = dir.OpenChecksumInput(fileName))
         {
             Exception priorE = null;
-            Lucene.Index.SegmentInfo si = null;
+            SegmentInfo si = null;
             try
             {
                 CodecUtil.CheckIndexHeader(input, CODEC_NAME, VERSION_START, VERSION_CURRENT, segmentID, "");
@@ -44,28 +45,28 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         }
     }
 
-    private Lucene.Index.SegmentInfo ParseSegmentInfo(Lucene.Store.Directory dir, Lucene.Store.DataInput input, string segment, byte[] segmentID)
+    private SegmentInfo ParseSegmentInfo(Directory dir, DataInput input, string segment, byte[] segmentID)
     {
-        Lucene.Util.Version version = Util.Version.FromBits(input.ReadInt(), input.ReadInt(), input.ReadInt());
+        Version version = Version.FromBits(input.ReadInt(), input.ReadInt(), input.ReadInt());
         byte hasMinVersion = input.ReadByte();
-        Lucene.Util.Version minVersion;
+        Version minVersion;
         switch (hasMinVersion)
         {
             case 0:
                 minVersion = null;
                 break;
             case 1:
-                minVersion = Util.Version.FromBits(input.ReadInt(), input.ReadInt(), input.ReadInt());
+                minVersion = Version.FromBits(input.ReadInt(), input.ReadInt(), input.ReadInt());
                 break;
             default:
-                throw new Lucene.Index.CorruptIndexException("Illegal boolean value " + hasMinVersion, input);
+                throw new CorruptIndexException("Illegal boolean value " + hasMinVersion, input);
                 break;
         }
 
         int docCount = input.ReadInt();
         if (docCount < 0)
         {
-            throw new Lucene.Index.CorruptIndexException("invalid docCount: " + docCount, input);
+            throw new CorruptIndexException("invalid docCount: " + docCount, input);
         }
 
         bool isCompoundFile = input.ReadByte() == SegmentInfo.YES;
@@ -88,22 +89,22 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         }
         else if (numSortFields < 0)
         {
-            throw new Lucene.Index.CorruptIndexException("invalid index sort field count: " + numSortFields, input);
+            throw new CorruptIndexException("invalid index sort field count: " + numSortFields, input);
         }
         else
         {
             indexSort = null;
         }
 
-        Lucene.Index.SegmentInfo si = new Lucene.Index.SegmentInfo(dir, version, minVersion, segment, docCount, isCompoundFile, hasBlocks, null, diagnostics, segmentID, attributes, indexSort);
+        SegmentInfo si = new SegmentInfo(dir, version, minVersion, segment, docCount, isCompoundFile, hasBlocks, null, diagnostics, segmentID, attributes, indexSort);
         si.SetFiles(files);
         return si;
     }
 
-    public override void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext ioContext)
+    public override void Write(Directory dir, SegmentInfo si, IOContext ioContext)
     {
         string fileName = IndexFileNames.SegmentFileName(si.name, "", SI_EXTENSION);
-        using (Lucene.Store.IndexOutput output = dir.CreateOutput(fileName, ioContext))
+        using (IndexOutput output = dir.CreateOutput(fileName, ioContext))
         {
             // Only add the file once we've successfully created it, else IFD assert can trip:
             si.AddFile(fileName);
@@ -113,9 +114,9 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         }
     }
 
-    private void WriteSegmentInfo(Lucene.Store.DataOutput output, Lucene.Index.SegmentInfo si)
+    private void WriteSegmentInfo(DataOutput output, SegmentInfo si)
     {
-        Lucene.Util.Version version = si.GetVersion();
+        Version version = si.GetVersion();
         if (version.major < 7)
         {
             throw new ArgumentException("invalid major version: should be >= 7 but got: " + version.major + " segment=" + si);
@@ -129,7 +130,7 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         if (si.GetMinVersion() != null)
         {
             output.WriteByte((byte)(1));
-            Lucene.Util.Version minVersion = si.GetMinVersion();
+            Version minVersion = si.GetMinVersion();
             output.WriteInt(minVersion.major);
             output.WriteInt(minVersion.minor);
             output.WriteInt(minVersion.bugfix);
@@ -162,7 +163,7 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         for (int i = 0; i < numSortFields; ++i)
         {
             SortField sortField = indexSort.GetSort()[i];
-            Lucene.Index.IndexSorter sorter = sortField.GetIndexSorter();
+            IndexSorter sorter = sortField.GetIndexSorter();
             if (sorter == null)
             {
                 throw new ArgumentException("cannot serialize SortField " + sortField);

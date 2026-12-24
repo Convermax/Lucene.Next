@@ -1,3 +1,4 @@
+using Lucene.Codecs;
 using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
@@ -92,12 +93,12 @@ public class TestSynonymQuery : LuceneTestCase
 
     private void DoTestScores(int totalHitsThreshold)
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("f", "a", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("f", "b", Field.Store.NO));
         for (int i = 0; i < 10; ++i)
         {
@@ -134,34 +135,34 @@ public class TestSynonymQuery : LuceneTestCase
 
     public virtual void DoTestBoosts(int totalHitsThreshold)
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetOmitNorms(true);
-        doc.Add(new Lucene.Documents.Field("f", "c", ft));
+        doc.Add(new Field("f", "c", ft));
         w.AddDocument(doc);
         for (int i = 0; i < 10; ++i)
         {
             doc.Clear();
-            doc.Add(new Lucene.Documents.Field("f", "a a a a", ft));
+            doc.Add(new Field("f", "a a a a", ft));
             w.AddDocument(doc);
             if (i % 2 == 0)
             {
                 doc.Clear();
-                doc.Add(new Lucene.Documents.Field("f", "b b", ft));
+                doc.Add(new Field("f", "b b", ft));
                 w.AddDocument(doc);
             }
             else
             {
                 doc.Clear();
-                doc.Add(new Lucene.Documents.Field("f", "a a b", ft));
+                doc.Add(new Field("f", "a a b", ft));
                 w.AddDocument(doc);
             }
         }
 
         doc.Clear();
-        doc.Add(new Lucene.Documents.Field("f", "c", ft));
+        doc.Add(new Field("f", "c", ft));
         w.AddDocument(doc);
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
@@ -195,20 +196,20 @@ public class TestSynonymQuery : LuceneTestCase
     public virtual void TestMergeImpacts()
     {
         DummyImpactsEnum impacts1 = new DummyImpactsEnum();
-        impacts1.Reset(42, new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 12), new Lucene.Codecs.Impact(8, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(8, 13), new Lucene.Codecs.Impact(12, 14) } }, new int[] { 110, 945 });
+        impacts1.Reset(42, new Impact[][] { new Impact[] { new Impact(3, 10), new Impact(5, 12), new Impact(8, 13) }, new Impact[] { new Impact(5, 11), new Impact(8, 13), new Impact(12, 14) } }, new int[] { 110, 945 });
         DummyImpactsEnum impacts2 = new DummyImpactsEnum();
-        impacts2.Reset(45, new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(2, 10), new Lucene.Codecs.Impact(6, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 9), new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(7, 13) } }, new int[] { 90, 1000 });
+        impacts2.Reset(45, new Impact[][] { new Impact[] { new Impact(2, 10), new Impact(6, 13) }, new Impact[] { new Impact(3, 9), new Impact(5, 11), new Impact(7, 13) } }, new int[] { 90, 1000 });
         ImpactsSource mergedImpacts = SynonymQuery.MergeImpacts(new ImpactsEnum[] { impacts1, impacts2 }, new float[] { 1F, 1F });
-        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(5, 10), new Lucene.Codecs.Impact(7, 12), new Lucene.Codecs.Impact(14, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(int.MaxValue, 1) } }, new int[] { 90, 1000 }, mergedImpacts.GetImpacts());
+        AssertEquals(new Impact[][] { new Impact[] { new Impact(5, 10), new Impact(7, 12), new Impact(14, 13) }, new Impact[] { new Impact(int.MaxValue, 1) } }, new int[] { 90, 1000 }, mergedImpacts.GetImpacts());
         ImpactsSource mergedBoostedImpacts = SynonymQuery.MergeImpacts(new ImpactsEnum[] { impacts1, impacts2 }, new float[] { 0.3F, 0.9F });
-        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(4, 12), new Lucene.Codecs.Impact(9, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(int.MaxValue, 1) } }, new int[] { 90, 1000 }, mergedBoostedImpacts.GetImpacts());
+        AssertEquals(new Impact[][] { new Impact[] { new Impact(3, 10), new Impact(4, 12), new Impact(9, 13) }, new Impact[] { new Impact(int.MaxValue, 1) } }, new int[] { 90, 1000 }, mergedBoostedImpacts.GetImpacts());
         // docID is > the first doIdUpTo of impacts1
-        impacts2.Reset(112, new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(2, 10), new Lucene.Codecs.Impact(6, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 9), new Lucene.Codecs.Impact(5, 11), new Lucene.Codecs.Impact(7, 13) } }, new int[] { 150, 1000 });
-        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 10), new Lucene.Codecs.Impact(5, 12), new Lucene.Codecs.Impact(8, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 9), new Lucene.Codecs.Impact(10, 11), new Lucene.Codecs.Impact(15, 13), new Lucene.Codecs.Impact(19, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
-        AssertEquals(new Lucene.Codecs.Impact[][] { new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(1, 10), new Lucene.Codecs.Impact(2, 12), new Lucene.Codecs.Impact(3, 13) }, new Lucene.Codecs.Impact[] { new Lucene.Codecs.Impact(3, 9), new Lucene.Codecs.Impact(7, 11), new Lucene.Codecs.Impact(10, 13), new Lucene.Codecs.Impact(11, 14) } }, new int[] { 110, 945 }, mergedBoostedImpacts.GetImpacts());
+        impacts2.Reset(112, new Impact[][] { new Impact[] { new Impact(2, 10), new Impact(6, 13) }, new Impact[] { new Impact(3, 9), new Impact(5, 11), new Impact(7, 13) } }, new int[] { 150, 1000 });
+        AssertEquals(new Impact[][] { new Impact[] { new Impact(3, 10), new Impact(5, 12), new Impact(8, 13) }, new Impact[] { new Impact(3, 9), new Impact(10, 11), new Impact(15, 13), new Impact(19, 14) } }, new int[] { 110, 945 }, mergedImpacts.GetImpacts());
+        AssertEquals(new Impact[][] { new Impact[] { new Impact(1, 10), new Impact(2, 12), new Impact(3, 13) }, new Impact[] { new Impact(3, 9), new Impact(7, 11), new Impact(10, 13), new Impact(11, 14) } }, new int[] { 110, 945 }, mergedBoostedImpacts.GetImpacts());
     }
 
-    private static void AssertEquals(Lucene.Codecs.Impact[][] impacts, int[] docIdUpTo, Impacts actual)
+    private static void AssertEquals(Impact[][] impacts, int[] docIdUpTo, Impacts actual)
     {
         AssertEquals(impacts.Length, actual.NumLevels());
         for (int i = 0; i < impacts.Length; ++i)
@@ -218,12 +219,12 @@ public class TestSynonymQuery : LuceneTestCase
         }
     }
 
-    private static IList<Lucene.Codecs.Impact> CopyOf(FreqAndNormBuffer buffer)
+    private static IList<Impact> CopyOf(FreqAndNormBuffer buffer)
     {
-        IList<Lucene.Codecs.Impact> copy = new List<Lucene.Codecs.Impact>();
+        IList<Impact> copy = new List<Impact>();
         for (int i = 0; i < buffer.size; ++i)
         {
-            copy.Add(new Lucene.Codecs.Impact(buffer.freqs[i], buffer.norms[i]));
+            copy.Add(new Impact(buffer.freqs[i], buffer.norms[i]));
         }
 
         return copy;
@@ -232,9 +233,9 @@ public class TestSynonymQuery : LuceneTestCase
     private class DummyImpactsEnum : ImpactsEnum
     {
         private int docID;
-        private Lucene.Codecs.Impact[][] impacts;
+        private Impact[][] impacts;
         private int[] docIdUpTo;
-        internal virtual void Reset(int docID, Lucene.Codecs.Impact[][] impacts, int[] docIdUpTo)
+        internal virtual void Reset(int docID, Impact[][] impacts, int[] docIdUpTo)
         {
             this.docID = docID;
             this.impacts = impacts;
@@ -325,12 +326,12 @@ public class TestSynonymQuery : LuceneTestCase
 
     public virtual void TestRandomTopDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         int numDocs = TEST_NIGHTLY ? AtLeast(128 * 8 * 8 * 3) : AtLeast(100); // at night, make sure some terms have skip data
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             int numValues = Random().NextInt(1 << Random().NextInt(5));
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)
@@ -402,7 +403,7 @@ public class TestSynonymQuery : LuceneTestCase
 
     public virtual void TestSingleTermInSegmentExposesImpacts()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (DirectoryReader reader = IndexSingleTermBlocks(dir))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -428,7 +429,7 @@ public class TestSynonymQuery : LuceneTestCase
 
     public virtual void TestSingleTermInSegmentSkipsNonCompetitiveBlocks()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (DirectoryReader reader = IndexSingleTermBlocks(dir))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -462,20 +463,20 @@ public class TestSynonymQuery : LuceneTestCase
 
     // The 2048 docs that contain "a" make 8 full postings blocks with the default codec. The first
     // 10 docs contain "a" 10 times and all others once, so only the first block has top hits.
-    private static DirectoryReader IndexSingleTermBlocks(Lucene.Store.Directory dir)
+    private static DirectoryReader IndexSingleTermBlocks(Directory dir)
     {
         // Without norms, scores only depend on the frequency of "a"
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetOmitNorms(true);
         // The default codec writes impacts for every block, unlike some random postings formats.
         // LogMergePolicy keeps docs in insertion order when merging down to one segment.
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(NewLogMergePolicy());
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        IndexWriterConfig iwc = NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(NewLogMergePolicy());
+        using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             for (int i = 0; i < 2048; ++i)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
-                doc.Add(new Lucene.Documents.Field("f", i < 10 ? "a ".Repeat(10) : "a", ft));
+                Document doc = new Document();
+                doc.Add(new Field("f", i < 10 ? "a ".Repeat(10) : "a", ft));
                 w.AddDocument(doc);
             }
 

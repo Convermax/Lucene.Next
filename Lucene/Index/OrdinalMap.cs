@@ -93,7 +93,7 @@ public class OrdinalMap : Accountable
     /// <remarks>@see#build(IndexReader.CacheKey, TermsEnum[], long[], float)</remarks>
     public static OrdinalMap Build(IndexReader.CacheKey owner, SortedDocValues[] values, float acceptableOverheadRatio)
     {
-        Lucene.Index.TermsEnum[] subs = new Lucene.Index.TermsEnum[values.Length];
+        TermsEnum[] subs = new TermsEnum[values.Length];
         long[] weights = new long[values.Length];
         for (int i = 0; i < values.Length; ++i)
         {
@@ -111,7 +111,7 @@ public class OrdinalMap : Accountable
     /// <remarks>@see#build(IndexReader.CacheKey, TermsEnum[], long[], float)</remarks>
     public static OrdinalMap Build(IndexReader.CacheKey owner, SortedSetDocValues[] values, float acceptableOverheadRatio)
     {
-        Lucene.Index.TermsEnum[] subs = new Lucene.Index.TermsEnum[values.Length];
+        TermsEnum[] subs = new TermsEnum[values.Length];
         long[] weights = new long[values.Length];
         for (int i = 0; i < values.Length; ++i)
         {
@@ -131,7 +131,7 @@ public class OrdinalMap : Accountable
     /// <param name = "weights">a weight for each sub. This is ideally correlated with the number of unique
     ///     terms that each sub introduces compared to the other subs</param>
     /// <exception cref = "IOException">if an I/O error occurred.</exception>
-    public static OrdinalMap Build(IndexReader.CacheKey owner, Lucene.Index.TermsEnum[] subs, long[] weights, float acceptableOverheadRatio)
+    public static OrdinalMap Build(IndexReader.CacheKey owner, TermsEnum[] subs, long[] weights, float acceptableOverheadRatio)
     {
         if (subs.Length != weights.Length)
         {
@@ -152,11 +152,11 @@ public class OrdinalMap : Accountable
     internal readonly long valueCount;
     // globalOrd -> (globalOrd - segmentOrd) where segmentOrd is the ordinal in the first segment
     // that contains this term
-    internal readonly Lucene.Util.LongValues globalOrdDeltas;
+    internal readonly LongValues globalOrdDeltas;
     // globalOrd -> first segment container
-    internal readonly Lucene.Util.LongValues firstSegments;
+    internal readonly LongValues firstSegments;
     // for every segment, segmentOrd -> globalOrd
-    internal readonly Lucene.Util.LongValues[] segmentToGlobalOrds;
+    internal readonly LongValues[] segmentToGlobalOrds;
     // the map from/to segment ids
     private readonly SegmentMap segmentMap;
     // ram usage
@@ -204,7 +204,7 @@ public class OrdinalMap : Accountable
     ///     segment index to their position in newToOld</param>
     /// <param name = "acceptableOverheadRatio">Acceptable overhead memory usage for some packed data structures</param>
     /// <exception cref = "IOException">throws IOException</exception>
-    private OrdinalMap(IndexReader.CacheKey owner, Lucene.Index.TermsEnum[] subs, SegmentMap segmentMap, float acceptableOverheadRatio)
+    private OrdinalMap(IndexReader.CacheKey owner, TermsEnum[] subs, SegmentMap segmentMap, float acceptableOverheadRatio)
     {
         // create the ordinal mappings by pulling a termsenum over each sub's
         // unique terms, and walking a multitermsenum over those
@@ -319,7 +319,7 @@ public class OrdinalMap : Accountable
         }
 
         // ordDeltas is typically the bottleneck, so let's see what we can do to make it faster
-        segmentToGlobalOrds = new Lucene.Util.LongValues[subs.Length];
+        segmentToGlobalOrds = new LongValues[subs.Length];
         ramBytesUsed += RamUsageEstimator.ShallowSizeOf(segmentToGlobalOrds);
         for (int i = 0; i < ordDeltas.Length; ++i)
         {
@@ -364,7 +364,7 @@ public class OrdinalMap : Accountable
         this.ramBytesUsed = ramBytesUsed;
     }
 
-    private sealed class AnonymousLuceneUtilLongValues : Lucene.Util.LongValues
+    private sealed class AnonymousLuceneUtilLongValues : LongValues
     {
         public override long Get(long ord)
         {
@@ -378,7 +378,7 @@ public class OrdinalMap : Accountable
         }
     }
 
-    private sealed class AnonymousLuceneUtilLongValues1 : Lucene.Util.LongValues
+    private sealed class AnonymousLuceneUtilLongValues1 : LongValues
     {
         public override long Get(long ord)
         {
@@ -396,7 +396,7 @@ public class OrdinalMap : Accountable
     /// Given a segment number, return a {@link LongValues} instance that maps segment ordinals to
     /// global ordinals.
     /// </summary>
-    public virtual Lucene.Util.LongValues GetGlobalOrds(int segmentIndex)
+    public virtual LongValues GetGlobalOrds(int segmentIndex)
     {
         return segmentToGlobalOrds[segmentMap.OldToNew(segmentIndex)];
     }

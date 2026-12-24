@@ -33,7 +33,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
 
     private TreeMap<string, long> ReadFields(IndexInput @in)
     {
-        Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
+        ChecksumIndexInput input = new BufferedChecksumIndexInput(@in);
         BytesRefBuilder scratch = new BytesRefBuilder();
         TreeMap<string, long> fields = new TreeMap<string, long>(StringComparer.Ordinal);
         while (true)
@@ -88,7 +88,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             }
         }
 
-        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             // System.out.println("seek to text=" + text.utf8ToString());
             BytesRefFSTEnum<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>>.InputOutput<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> result = fstEnum.SeekCeil(text);
@@ -758,7 +758,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             return GetType().GetSimpleName() + "(terms=" + termCount + ",postings=" + sumDocFreq + ",positions=" + sumTotalTermFreq + ",docs=" + docCount + ")";
         }
 
-        public override Lucene.Index.TermsEnum GetEnumerator()
+        public override TermsEnum GetEnumerator()
         {
             if (fst != null)
             {
@@ -838,9 +838,9 @@ internal class SimpleTextFieldsReader : FieldsProducer
                         // TODO: rework SimpleTextTerms to avoid IO during construction
                         terms = new SimpleTextTerms(this, field, fp.Value, maxDoc);
                     }
-                    catch (System.IO.IOException e)
+                    catch (IOException e)
                     {
-                        throw new System.IO.IOException(e.Message, e);
+                        throw new IOException(e.Message, e);
                     }
 
                     termsCache.Put(field, terms);

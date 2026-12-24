@@ -57,10 +57,10 @@ public abstract class MultiBoolFunction : BoolFunction
             return sb.ToString();
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly MultiBoolFunction pclass;
         private readonly FunctionValues[] vals;
-        public AnonymousBoolDocValues(Lucene.Queries.Function.ValueSource vs, MultiBoolFunction pclass, FunctionValues[] vals) : base(vs)
+        public AnonymousBoolDocValues(ValueSource vs, MultiBoolFunction pclass, FunctionValues[] vals) : base(vs)
         {
             this.pclass = pclass;
             this.vals = vals;

@@ -24,7 +24,7 @@ public class TestBaseRangeFilter : LuceneTestCase
         internal int maxR;
         internal int minR;
         internal bool allowNegativeRandomInts;
-        internal Lucene.Store.Directory index;
+        internal Directory index;
         internal TestIndex(Random random, int minR, int maxR, bool allowNegativeRandomInts)
         {
             this.minR = minR;
@@ -89,21 +89,21 @@ public class TestBaseRangeFilter : LuceneTestCase
 
     private static IndexReader Build(Random random, TestIndex index)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field idField = NewStringField(random, "id", "", Field.Store.YES);
-        Lucene.Documents.Field idDVField = new SortedDocValuesField("id", new BytesRef());
-        Lucene.Documents.Field intIdField = new IntPoint("id_int", 0);
-        Lucene.Documents.Field intDVField = new NumericDocValuesField("id_int", 0);
-        Lucene.Documents.Field floatIdField = new FloatPoint("id_float", 0);
-        Lucene.Documents.Field floatDVField = new NumericDocValuesField("id_float", 0);
-        Lucene.Documents.Field longIdField = new LongPoint("id_long", 0);
-        Lucene.Documents.Field longDVField = new NumericDocValuesField("id_long", 0);
-        Lucene.Documents.Field doubleIdField = new DoublePoint("id_double", 0);
-        Lucene.Documents.Field doubleDVField = new NumericDocValuesField("id_double", 0);
-        Lucene.Documents.Field randField = NewStringField(random, "rand", "", Field.Store.YES);
-        Lucene.Documents.Field randDVField = new SortedDocValuesField("rand", new BytesRef());
-        Lucene.Documents.Field bodyField = NewStringField(random, "body", "", Field.Store.NO);
-        Lucene.Documents.Field bodyDVField = new SortedDocValuesField("body", new BytesRef());
+        Document doc = new Document();
+        Field idField = NewStringField(random, "id", "", Field.Store.YES);
+        Field idDVField = new SortedDocValuesField("id", new BytesRef());
+        Field intIdField = new IntPoint("id_int", 0);
+        Field intDVField = new NumericDocValuesField("id_int", 0);
+        Field floatIdField = new FloatPoint("id_float", 0);
+        Field floatDVField = new NumericDocValuesField("id_float", 0);
+        Field longIdField = new LongPoint("id_long", 0);
+        Field longDVField = new NumericDocValuesField("id_long", 0);
+        Field doubleIdField = new DoublePoint("id_double", 0);
+        Field doubleDVField = new NumericDocValuesField("id_double", 0);
+        Field randField = NewStringField(random, "rand", "", Field.Store.YES);
+        Field randDVField = new SortedDocValuesField("rand", new BytesRef());
+        Field bodyField = NewStringField(random, "body", "", Field.Store.NO);
+        Field bodyDVField = new SortedDocValuesField("body", new BytesRef());
         doc.Add(idField);
         doc.Add(idDVField);
         doc.Add(intIdField);

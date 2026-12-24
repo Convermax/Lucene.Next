@@ -9,12 +9,12 @@ namespace Lucene.Index;
 
 public class TestFieldsReader : LuceneTestCase
 {
-    private static Lucene.Store.Directory dir;
-    private static Lucene.Documents.Document testDoc;
+    private static Directory dir;
+    private static Document testDoc;
     private static FieldInfos.Builder fieldInfos = null;
     public TestFieldsReader()
     {
-        testDoc = new Lucene.Documents.Document();
+        testDoc = new Document();
         fieldInfos = new FieldInfos.Builder(new FieldInfos.FieldNumbers(null, null));
         DocHelper.SetupDoc(testDoc);
         foreach (IndexableField field in testDoc.GetFields())
@@ -24,8 +24,8 @@ public class TestFieldsReader : LuceneTestCase
         }
 
         dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy());
+        IndexWriter writer = new IndexWriter(dir, conf);
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         writer.AddDocument(testDoc);
         writer.Dispose();
@@ -45,20 +45,20 @@ public class TestFieldsReader : LuceneTestCase
         AssertTrue(dir != null);
         AssertTrue(fieldInfos != null);
         IndexReader reader = DirectoryReader.Open(dir);
-        Lucene.Documents.Document doc = reader.StoredFields().Document(0);
+        Document doc = reader.StoredFields().Document(0);
         AssertTrue(doc != null);
         AssertTrue(doc.GetField(DocHelper.TEXT_FIELD_1_KEY) != null);
-        Lucene.Documents.Field field = (Lucene.Documents.Field)(doc.GetField(DocHelper.TEXT_FIELD_2_KEY));
+        Field field = (Field)(doc.GetField(DocHelper.TEXT_FIELD_2_KEY));
         AssertTrue(field != null);
         AssertTrue(field.FieldType().StoreTermVectors);
         AssertFalse(field.FieldType().OmitNorms);
         AssertTrue(field.FieldType().IndexOptions == IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        field = (Lucene.Documents.Field)(doc.GetField(DocHelper.TEXT_FIELD_3_KEY));
+        field = (Field)(doc.GetField(DocHelper.TEXT_FIELD_3_KEY));
         AssertTrue(field != null);
         AssertFalse(field.FieldType().StoreTermVectors);
         AssertTrue(field.FieldType().OmitNorms);
         AssertTrue(field.FieldType().IndexOptions == IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        field = (Lucene.Documents.Field)(doc.GetField(DocHelper.NO_TF_KEY));
+        field = (Field)(doc.GetField(DocHelper.NO_TF_KEY));
         AssertTrue(field != null);
         AssertFalse(field.FieldType().StoreTermVectors);
         AssertFalse(field.FieldType().OmitNorms);
@@ -74,11 +74,11 @@ public class TestFieldsReader : LuceneTestCase
     public class FaultyFSDirectory : FilterDirectory
     {
         internal AtomicBoolean doFail = new AtomicBoolean();
-        public FaultyFSDirectory(Lucene.Store.Directory fsDir) : base(fsDir)
+        public FaultyFSDirectory(Directory fsDir) : base(fsDir)
         {
         }
 
-        public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+        public override IndexInput OpenInput(string name, IOContext context)
         {
             return new FaultyIndexInput(doFail, @in.OpenInput(name, context));
         }
@@ -104,7 +104,7 @@ public class TestFieldsReader : LuceneTestCase
         {
             if (doFail.Get() && count++ % 2 == 1)
             {
-                throw new System.IO.IOException("Simulated network outage");
+                throw new IOException("Simulated network outage");
             }
         }
 
@@ -138,7 +138,7 @@ public class TestFieldsReader : LuceneTestCase
             {
                 i.Seek(GetFilePointer());
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
@@ -156,11 +156,11 @@ public class TestFieldsReader : LuceneTestCase
     // LUCENE-1262
     public virtual void TestExceptions()
     {
-        System.IO.FileSystemInfo indexDir = CreateTempDir("testfieldswriterexceptions");
-        Lucene.Store.Directory fsDir = NewFSDirectory(indexDir);
+        FileSystemInfo indexDir = CreateTempDir("testfieldswriterexceptions");
+        Directory fsDir = NewFSDirectory(indexDir);
         FaultyFSDirectory dir = new FaultyFSDirectory(fsDir);
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE);
+        IndexWriter writer = new IndexWriter(dir, iwc);
         for (int i = 0; i < 2; i++)
             writer.AddDocument(testDoc);
         writer.ForceMerge(1);
@@ -175,7 +175,7 @@ public class TestFieldsReader : LuceneTestCase
             {
                 storedFields.Document(i);
             }
-            catch (System.IO.IOException _)
+            catch (IOException _)
             {
                 // expected
                 exc = true;
@@ -185,7 +185,7 @@ public class TestFieldsReader : LuceneTestCase
             {
                 storedFields.Document(i);
             }
-            catch (System.IO.IOException _)
+            catch (IOException _)
             {
                 // expected
                 exc = true;

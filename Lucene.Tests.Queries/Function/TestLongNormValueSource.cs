@@ -1,3 +1,4 @@
+using Lucene.Index;
 using Lucene.Documents;
 using Lucene.Queries.Function.ValueSources;
 using Lucene.Search;
@@ -17,7 +18,7 @@ public class TestLongNormValueSource : LuceneTestCase
         var field = "text";
         var analyzer = new MockAnalyzer(Random());
         var dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
         iwConfig.SetMergePolicy(NewLogMergePolicy());
         iwConfig.SetSimilarity(sim);
         try
@@ -26,11 +27,11 @@ public class TestLongNormValueSource : LuceneTestCase
             {
                 // the leading number is the number of terms / positions for that value
                 var store = Field.Store.YES;
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new StringField("id", "6", store));
                 doc.Add(new TextField(field, "this is a test test test", store));
                 iw.AddDocument(doc);
-                doc = new Lucene.Documents.Document();
+                doc = new Document();
                 doc.Add(new StringField("id", "2", store));
                 doc.Add(new TextField(field, "second test", store));
                 iw.AddDocument(doc);

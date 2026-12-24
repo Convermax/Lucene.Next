@@ -1,3 +1,5 @@
+using Lucene.Store;
+
 namespace Lucene.Util.Fst;
 
 public sealed class IntSequenceOutputs : Outputs<IntsRef>
@@ -100,7 +102,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
         }
     }
 
-    public override void Write(IntsRef prefix, Lucene.Store.DataOutput @out)
+    public override void Write(IntsRef prefix, DataOutput @out)
     {
         if (Asserts.Enabled && !(prefix != null))
             throw new InvalidOperationException("prefix!=null");
@@ -111,7 +113,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
         }
     }
 
-    public override IntsRef Read(Lucene.Store.DataInput @in)
+    public override IntsRef Read(DataInput @in)
     {
         int len = @in.ReadVInt();
         if (len == 0)
@@ -131,7 +133,7 @@ public sealed class IntSequenceOutputs : Outputs<IntsRef>
         }
     }
 
-    public override void SkipOutput(Lucene.Store.DataInput @in)
+    public override void SkipOutput(DataInput @in)
     {
         int len = @in.ReadVInt();
         if (len == 0)

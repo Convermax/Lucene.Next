@@ -82,12 +82,12 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
 
     // indicates whether this config instance is already attached to a writer.
     // not final so that it can be cloned properly.
-    private SetOnce<Lucene.Index.IndexWriter> writer = new SetOnce<Lucene.Index.IndexWriter>();
+    private SetOnce<IndexWriter> writer = new SetOnce<IndexWriter>();
     /// <summary>
     /// Sets the {@link IndexWriter} this config is attached to.
     /// </summary>
     /// <exception cref = "AlreadySetException">if this config is already attached to a writer.</exception>
-    internal Lucene.Index.IndexWriterConfig SetIndexWriter(Lucene.Index.IndexWriter writer)
+    internal IndexWriterConfig SetIndexWriter(IndexWriter writer)
     {
         if (this.writer.TryGet(out IndexWriter? dummy) != null)
         {
@@ -123,7 +123,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     ///
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetOpenMode(Lucene.Index.IndexWriterConfig.OpenMode openMode)
+    public IndexWriterConfig SetOpenMode(IndexWriterConfig.OpenMode openMode)
     {
         if (openMode == null)
         {
@@ -134,7 +134,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return this;
     }
 
-    public override Lucene.Index.IndexWriterConfig.OpenMode GetOpenMode()
+    public override IndexWriterConfig.OpenMode GetOpenMode()
     {
         return openMode;
     }
@@ -153,16 +153,16 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// sooner when {@link Version#MIN_SUPPORTED_MAJOR} is later bumped.
     /// </summary>
     /// <param name = "indexCreatedVersionMajor">the major version to use for compatibility</param>
-    public Lucene.Index.IndexWriterConfig SetIndexCreatedVersionMajor(int indexCreatedVersionMajor)
+    public IndexWriterConfig SetIndexCreatedVersionMajor(int indexCreatedVersionMajor)
     {
-        if (indexCreatedVersionMajor > Util.Version.LATEST.major)
+        if (indexCreatedVersionMajor > Version.LATEST.major)
         {
-            throw new ArgumentException("indexCreatedVersionMajor may not be in the future: current major version is " + Util.Version.LATEST.major + ", but got: " + indexCreatedVersionMajor);
+            throw new ArgumentException("indexCreatedVersionMajor may not be in the future: current major version is " + Version.LATEST.major + ", but got: " + indexCreatedVersionMajor);
         }
 
-        if (indexCreatedVersionMajor < Util.Version.MIN_SUPPORTED_MAJOR)
+        if (indexCreatedVersionMajor < Version.MIN_SUPPORTED_MAJOR)
         {
-            throw new ArgumentException("indexCreatedVersionMajor may not be less than the minimum supported version: " + (Util.Version.MIN_SUPPORTED_MAJOR) + ", but got: " + indexCreatedVersionMajor);
+            throw new ArgumentException("indexCreatedVersionMajor may not be less than the minimum supported version: " + (Version.MIN_SUPPORTED_MAJOR) + ", but got: " + indexCreatedVersionMajor);
         }
 
         this.createdVersionMajor = indexCreatedVersionMajor;
@@ -183,7 +183,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     ///
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetIndexDeletionPolicy(IndexDeletionPolicy delPolicy)
+    public IndexWriterConfig SetIndexDeletionPolicy(IndexDeletionPolicy delPolicy)
     {
         if (delPolicy == null)
         {
@@ -206,7 +206,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     ///
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetIndexCommit(IndexCommit commit)
+    public IndexWriterConfig SetIndexCommit(IndexCommit commit)
     {
         this.commit = commit;
         return this;
@@ -224,7 +224,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     ///
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetSimilarity(Similarity similarity)
+    public IndexWriterConfig SetSimilarity(Similarity similarity)
     {
         if (similarity == null)
         {
@@ -248,7 +248,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     ///
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetMergeScheduler(MergeScheduler mergeScheduler)
+    public IndexWriterConfig SetMergeScheduler(MergeScheduler mergeScheduler)
     {
         if (mergeScheduler == null)
         {
@@ -269,7 +269,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     ///
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetCodec(Codec codec)
+    public IndexWriterConfig SetCodec(Codec codec)
     {
         if (codec == null)
         {
@@ -299,7 +299,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     ///
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetReaderPooling(bool readerPooling)
+    public IndexWriterConfig SetReaderPooling(bool readerPooling)
     {
         this.readerPooling = readerPooling;
         return this;
@@ -323,7 +323,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <p>Only takes effect when IndexWriter is first created.
     /// </summary>
     /// <remarks>@lucene.experimental</remarks>
-    public Lucene.Index.IndexWriterConfig SetMaxDocValuesOverlays(int maxDocValuesOverlays)
+    public IndexWriterConfig SetMaxDocValuesOverlays(int maxDocValuesOverlays)
     {
         if (maxDocValuesOverlays < 0)
         {
@@ -343,7 +343,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// @see#setMaxBufferedDocs(int)
     /// @see#setRAMBufferSizeMB(double)
     /// </remarks>
-    internal Lucene.Index.IndexWriterConfig SetFlushPolicy(FlushPolicy flushPolicy)
+    internal IndexWriterConfig SetFlushPolicy(FlushPolicy flushPolicy)
     {
         if (flushPolicy == null)
         {
@@ -362,7 +362,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// integer based memory addressing. The given value must be less that 2GB (2048MB)
     /// </summary>
     /// <remarks>@see#DEFAULT_RAM_PER_THREAD_HARD_LIMIT_MB</remarks>
-    public Lucene.Index.IndexWriterConfig SetRAMPerThreadHardLimitMB(int perThreadHardLimitMB)
+    public IndexWriterConfig SetRAMPerThreadHardLimitMB(int perThreadHardLimitMB)
     {
         if (perThreadHardLimitMB <= 0 || perThreadHardLimitMB >= 2048)
         {
@@ -398,7 +398,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return base.GetMaxBufferedDocs();
     }
 
-    public override Lucene.Index.IndexWriter.IndexReaderWarmer GetMergedSegmentWarmer()
+    public override IndexWriter.IndexReaderWarmer GetMergedSegmentWarmer()
     {
         return base.GetMergedSegmentWarmer();
     }
@@ -412,7 +412,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// Information about merges, deletes and a message when maxFieldLength is reached will be printed
     /// to this. Must not be null, but {@link InfoStream#NO_OUTPUT} may be used to suppress output.
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetInfoStream(InfoStream infoStream)
+    public IndexWriterConfig SetInfoStream(InfoStream infoStream)
     {
         if (infoStream == null)
         {
@@ -426,7 +426,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <summary>
     /// Convenience method that uses {@link PrintStreamInfoStream}. Must not be null.
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetInfoStream(TextWriter printStream)
+    public IndexWriterConfig SetInfoStream(TextWriter printStream)
     {
         if (printStream == null)
         {
@@ -436,36 +436,36 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return SetInfoStream(new PrintStreamInfoStream(printStream));
     }
 
-    public override Lucene.Index.IndexWriterConfig SetMergePolicy(MergePolicy mergePolicy)
+    public override IndexWriterConfig SetMergePolicy(MergePolicy mergePolicy)
     {
-        return (Lucene.Index.IndexWriterConfig)(base.SetMergePolicy(mergePolicy));
+        return (IndexWriterConfig)(base.SetMergePolicy(mergePolicy));
     }
 
-    public override Lucene.Index.IndexWriterConfig SetMaxBufferedDocs(int maxBufferedDocs)
+    public override IndexWriterConfig SetMaxBufferedDocs(int maxBufferedDocs)
     {
-        return (Lucene.Index.IndexWriterConfig)(base.SetMaxBufferedDocs(maxBufferedDocs));
+        return (IndexWriterConfig)(base.SetMaxBufferedDocs(maxBufferedDocs));
     }
 
-    public override Lucene.Index.IndexWriterConfig SetMergedSegmentWarmer(Lucene.Index.IndexWriter.IndexReaderWarmer mergeSegmentWarmer)
+    public override IndexWriterConfig SetMergedSegmentWarmer(IndexWriter.IndexReaderWarmer mergeSegmentWarmer)
     {
-        return (Lucene.Index.IndexWriterConfig)(base.SetMergedSegmentWarmer(mergeSegmentWarmer));
+        return (IndexWriterConfig)(base.SetMergedSegmentWarmer(mergeSegmentWarmer));
     }
 
-    public override Lucene.Index.IndexWriterConfig SetRAMBufferSizeMB(double ramBufferSizeMB)
+    public override IndexWriterConfig SetRAMBufferSizeMB(double ramBufferSizeMB)
     {
-        return (Lucene.Index.IndexWriterConfig)(base.SetRAMBufferSizeMB(ramBufferSizeMB));
+        return (IndexWriterConfig)(base.SetRAMBufferSizeMB(ramBufferSizeMB));
     }
 
-    public override Lucene.Index.IndexWriterConfig SetUseCompoundFile(bool useCompoundFile)
+    public override IndexWriterConfig SetUseCompoundFile(bool useCompoundFile)
     {
-        return (Lucene.Index.IndexWriterConfig)(base.SetUseCompoundFile(useCompoundFile));
+        return (IndexWriterConfig)(base.SetUseCompoundFile(useCompoundFile));
     }
 
     /// <summary>
     /// Sets if calls {@link IndexWriter#close()} should first commit before closing. Use <code>true
     /// </code> to match behavior of Lucene 4.x.
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetCommitOnClose(bool commitOnClose)
+    public IndexWriterConfig SetCommitOnClose(bool commitOnClose)
     {
         this.commitOnClose = commitOnClose;
         return this;
@@ -488,7 +488,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// full-flush merges will always wait for the merge to finish without honoring the configured
     /// timeout.
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetMaxFullFlushMergeWaitMillis(long maxFullFlushMergeWaitMillis)
+    public IndexWriterConfig SetMaxFullFlushMergeWaitMillis(long maxFullFlushMergeWaitMillis)
     {
         this.maxFullFlushMergeWaitMillis = maxFullFlushMergeWaitMillis;
         return this;
@@ -497,7 +497,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <summary>
     /// Set the {@link Sort} order to use for all (flushed and merged) segments.
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetIndexSort(Sort sort)
+    public IndexWriterConfig SetIndexSort(Sort sort)
     {
         foreach (SortField sortField in sort.GetSort())
         {
@@ -518,7 +518,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// </summary>
     /// <param name = "leafSorter">– a comparator for sorting leaf readers</param>
     /// <returns>IndexWriterConfig with leafSorter set.</returns>
-    public Lucene.Index.IndexWriterConfig SetLeafSorter(IComparer<LeafReader> leafSorter)
+    public IndexWriterConfig SetLeafSorter(IComparer<LeafReader> leafSorter)
     {
         this.leafSorter = leafSorter;
         return this;
@@ -531,9 +531,9 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
         return sb.ToString();
     }
 
-    public override Lucene.Index.IndexWriterConfig SetCheckPendingFlushUpdate(bool checkPendingFlushOnUpdate)
+    public override IndexWriterConfig SetCheckPendingFlushUpdate(bool checkPendingFlushOnUpdate)
     {
-        return (Lucene.Index.IndexWriterConfig)(base.SetCheckPendingFlushUpdate(checkPendingFlushOnUpdate));
+        return (IndexWriterConfig)(base.SetCheckPendingFlushUpdate(checkPendingFlushOnUpdate));
     }
 
     /// <summary>
@@ -561,7 +561,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// considered as soft-deleted even if they have a value in the soft-deletes field.
     /// </summary>
     /// <remarks>@see#getSoftDeletesField()</remarks>
-    public Lucene.Index.IndexWriterConfig SetSoftDeletesField(string softDeletesField)
+    public IndexWriterConfig SetSoftDeletesField(string softDeletesField)
     {
         this.softDeletesField = softDeletesField;
         return this;
@@ -570,7 +570,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// <summary>
     /// Set event listener to record key events in IndexWriter
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetIndexWriterEventListener(IndexWriterEventListener eventListener)
+    public IndexWriterConfig SetIndexWriterEventListener(IndexWriterEventListener eventListener)
     {
         this.eventListener = eventListener;
         return this;
@@ -587,7 +587,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// sorting. In order to maintain the API guarantee that the document order of a block is not
     /// altered by the {@link IndexWriter} a marker for parent documents is required.
     /// </summary>
-    public Lucene.Index.IndexWriterConfig SetParentField(string parentField)
+    public IndexWriterConfig SetParentField(string parentField)
     {
         this.parentField = parentField;
         return this;

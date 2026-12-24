@@ -110,7 +110,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
         }
     }
 
-    private static OrdinalSet BuildOrdinalSet(Lucene.Index.TermsEnum termsEnum)
+    private static OrdinalSet BuildOrdinalSet(TermsEnum termsEnum)
     {
         if (termsEnum.Next() == null)
         {
@@ -162,7 +162,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <param name = "values">the doc values</param>
     /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
     /// <param name = "terms">a TermsEnum containing the ordinal values to match</param>
-    public static DocValuesRangeIterator ForOrdinalSet(SortedDocValues values, DocValuesSkipper skipper, Lucene.Index.TermsEnum terms)
+    public static DocValuesRangeIterator ForOrdinalSet(SortedDocValues values, DocValuesSkipper skipper, TermsEnum terms)
     {
         OrdinalSet ordinalSet = BuildOrdinalSet(terms);
         if (ordinalSet == null || ordinalSet.Disjoint(skipper))
@@ -185,7 +185,7 @@ public abstract class DocValuesRangeIterator : TwoPhaseIterator
     /// <param name = "values">the doc values</param>
     /// <param name = "skipper">an optional skipper to exclude non-matching blocks</param>
     /// <param name = "terms">a TermsEnum containing the ordinal values to match</param>
-    public static DocValuesRangeIterator ForOrdinalSet(SortedSetDocValues values, DocValuesSkipper skipper, Lucene.Index.TermsEnum terms)
+    public static DocValuesRangeIterator ForOrdinalSet(SortedSetDocValues values, DocValuesSkipper skipper, TermsEnum terms)
     {
         OrdinalSet ordinalSet = BuildOrdinalSet(terms);
         return ForOrdinalSet(values, skipper, ordinalSet);

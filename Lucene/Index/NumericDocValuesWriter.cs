@@ -87,7 +87,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
         return new BufferedNumericDocValues(finalValues, docsWithField.GetEnumerator());
     }
 
-    internal static NumericDVs SortDocValues(int maxDoc, Lucene.Index.Sorter.DocMap sortMap, NumericDocValues oldDocValues, bool dense)
+    internal static NumericDVs SortDocValues(int maxDoc, Sorter.DocMap sortMap, NumericDocValues oldDocValues, bool dense)
     {
         FixedBitSet docsWithField = null;
         if (dense == false)
@@ -116,7 +116,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
         return new NumericDVs(values, docsWithField);
     }
 
-    public virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    public virtual void Flush(SegmentWriteState state, Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         if (finalValues == null)
         {
@@ -126,7 +126,7 @@ internal class NumericDocValuesWriter : DocValuesWriter<NumericDocValues>
         dvConsumer.AddNumericField(fieldInfo, GetDocValuesProducer(fieldInfo, finalValues, docsWithField, sortMap));
     }
 
-    internal static DocValuesProducer GetDocValuesProducer(FieldInfo writerFieldInfo, PackedLongValues values, DocsWithFieldSet docsWithField, Lucene.Index.Sorter.DocMap sortMap)
+    internal static DocValuesProducer GetDocValuesProducer(FieldInfo writerFieldInfo, PackedLongValues values, DocsWithFieldSet docsWithField, Sorter.DocMap sortMap)
     {
         NumericDVs sorted;
         if (sortMap != null)

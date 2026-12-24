@@ -278,7 +278,7 @@ internal sealed class FieldUpdatesBuffer
                 lastOrd = iterator.Ord();
             }
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             if (Asserts.Enabled && !(false))
                 throw new InvalidOperationException(e.GetMessage());

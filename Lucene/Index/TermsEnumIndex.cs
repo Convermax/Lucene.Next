@@ -50,10 +50,10 @@ public class TermsEnumIndex
     }
 
     internal readonly int subIndex;
-    internal Lucene.Index.TermsEnum termsEnum;
+    internal TermsEnum termsEnum;
     private BytesRef currentTerm;
     private long currentTermPrefix8;
-    internal TermsEnumIndex(Lucene.Index.TermsEnum termsEnum, int subIndex)
+    internal TermsEnumIndex(TermsEnum termsEnum, int subIndex)
     {
         this.termsEnum = termsEnum;
         this.subIndex = subIndex;
@@ -84,9 +84,9 @@ public class TermsEnumIndex
         return term;
     }
 
-    internal virtual Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef term)
+    internal virtual TermsEnum.SeekStatus SeekCeil(BytesRef term)
     {
-        Lucene.Index.TermsEnum.SeekStatus status = termsEnum.SeekCeil(term);
+        TermsEnum.SeekStatus status = termsEnum.SeekCeil(term);
         if (status == SeekStatus.END)
         {
             SetTerm(null);

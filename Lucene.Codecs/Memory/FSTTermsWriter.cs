@@ -13,7 +13,7 @@ public class FSTTermsWriter : FieldsConsumer
     public static readonly int TERMS_VERSION_CURRENT = TERMS_VERSION_START;
     internal readonly PostingsWriterBase postingsWriter;
     internal readonly FieldInfos fieldInfos;
-    internal Lucene.Store.IndexOutput @out;
+    internal IndexOutput @out;
     internal readonly int maxDoc;
     internal readonly IList<FieldMetaData> fields = new List<FieldMetaData>();
     public FSTTermsWriter(SegmentWriteState state, PostingsWriterBase postingsWriter)
@@ -35,7 +35,7 @@ public class FSTTermsWriter : FieldsConsumer
         }
     }
 
-    private void WriteTrailer(Lucene.Store.IndexOutput @out, long dirStart)
+    private void WriteTrailer(IndexOutput @out, long dirStart)
     {
         @out.WriteLong(dirStart);
     }
@@ -52,7 +52,7 @@ public class FSTTermsWriter : FieldsConsumer
 
             FieldInfo fieldInfo = fieldInfos.FieldInfo(field);
             bool hasFreq = fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             TermsWriter termsWriter = new TermsWriter(fieldInfo, this);
             long sumTotalTermFreq = 0;
             long sumDocFreq = 0;
@@ -84,7 +84,7 @@ public class FSTTermsWriter : FieldsConsumer
         {
             try
             {
-                using (Lucene.Store.IndexOutput _ = @out)
+                using (IndexOutput _ = @out)
                 using (postingsWriter)
                 {
                     // write field summary

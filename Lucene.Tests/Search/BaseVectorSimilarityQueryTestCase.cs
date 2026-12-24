@@ -137,7 +137,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
     {
         // Do not index any vectors
         numDocs = 0;
-        using (Lucene.Store.Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
+        using (Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -149,7 +149,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
 
     public virtual void TestExtremes()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
+        using (Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -171,7 +171,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         int startIndex = Random().NextInt(numDocs);
         int endIndex = Random().NextInt(startIndex, numDocs);
         Query filter = IntField.NewRangeQuery(idField, startIndex, endIndex);
-        using (Lucene.Store.Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
+        using (Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             AssumeTrue("graph is disconnected", HnswUtil.GraphIsRooted(reader, vectorField));
@@ -192,7 +192,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
 
     public virtual void TestFilterWithNoMatches()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
+        using (Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -213,7 +213,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
     {
         // Different dimension
         int newDim = AtLeast(dim + 1);
-        using (Lucene.Store.Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
+        using (Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -226,7 +226,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
 
     public virtual void TestNonVectorsField()
     {
-        using (Lucene.Store.Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
+        using (Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -245,8 +245,8 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         int startIndex = Random().NextInt(numDocs);
         int endIndex = Random().NextInt(startIndex, numDocs);
         Query delete = IntField.NewRangeQuery(idField, startIndex, endIndex);
-        using (Lucene.Store.Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(indexStore, NewIndexWriterConfig()))
+        using (Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
+        using (IndexWriter w = new IndexWriter(indexStore, NewIndexWriterConfig()))
         {
             w.DeleteDocuments(delete);
             w.Commit();
@@ -271,8 +271,8 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
 
     public virtual void TestAllDeletes()
     {
-        using (Lucene.Store.Directory dir = GetIndexStore(GetRandomVectors(numDocs, dim)))
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Directory dir = GetIndexStore(GetRandomVectors(numDocs, dim)))
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             // Delete all documents
             w.DeleteDocuments(MatchAllDocsQuery.INSTANCE);
@@ -292,7 +292,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         // Define the boost and allowed delta
         float boost = Random().NextFloat(5, 10);
         float delta = 1E-3F;
-        using (Lucene.Store.Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
+        using (Directory indexStore = GetIndexStore(GetRandomVectors(numDocs, dim)))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -338,7 +338,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         // TODO test with random codec params via getIndexStore(vectors);
         // this is challenging because scores will vary in a quantized index
         // and precomputing as above will not be accurate
-        using (Lucene.Store.Directory indexStore = GetStableIndexStore(vectors))
+        using (Directory indexStore = GetStableIndexStore(vectors))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -367,7 +367,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         V queryVector = GetRandomVector(dim);
         float resultSimilarity = GetSimilarity(vectors, queryVector, targetVisited);
         Query filter = IntField.NewSetQuery(idField, GetFiltered(numFiltered));
-        using (Lucene.Store.Directory indexStore = GetIndexStore(vectors))
+        using (Directory indexStore = GetIndexStore(vectors))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             IndexSearcher searcher = NewSearcher(reader);
@@ -391,8 +391,8 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         V queryVector = GetRandomVector(dim);
         float resultSimilarity = GetSimilarity(vectors, queryVector, targetVisited);
         Query filter = IntField.NewSetQuery(idField, GetFiltered(numFiltered));
-        using (Lucene.Store.Directory indexStore = GetIndexStore(vectors))
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(indexStore, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, 0)))))
+        using (Directory indexStore = GetIndexStore(vectors))
+        using (IndexWriter w = new IndexWriter(indexStore, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, 0)))))
         {
             // Force merge because smaller segments have few filtered docs and often fall back to exact
             // search, making this test flaky
@@ -416,7 +416,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
     {
         V[] vectors = GetRandomVectors(numDocs, dim);
         V queryVector = GetRandomVector(dim);
-        using (Lucene.Store.Directory indexStore = GetIndexStore(vectors))
+        using (Directory indexStore = GetIndexStore(vectors))
         using (IndexReader reader = DirectoryReader.Open(indexStore))
         {
             AssumeTrue("graph is fully reachable", HnswUtil.GraphIsRooted(reader, vectorField));
@@ -494,14 +494,14 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         return (V[])(IntStream.Range(0, numDocs).MapToObj(((_) => GetRandomVector(dim))).ToArray());
     }
 
-    internal Lucene.Store.Directory GetIndexStore(params V[] vectors)
+    internal Directory GetIndexStore(params V[] vectors)
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(new Lucene99HnswVectorsFormat(DEFAULT_MAX_CONN, DEFAULT_BEAM_WIDTH, 0)))))
         {
             for (int i = 0; i < vectors.Length; ++i)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(GetVectorField(vectorField, vectors[i], function));
                 doc.Add(new IntField(idField, i, Field.Store.YES));
                 writer.AddDocument(doc);
@@ -512,15 +512,15 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
     }
 
     [SafeVarargs]
-    internal Lucene.Store.Directory GetStableIndexStore(params V[] vectors)
+    internal Directory GetStableIndexStore(params V[] vectors)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc))
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec());
+        using (IndexWriter writer = new IndexWriter(dir, iwc))
         {
             for (int i = 0; i < vectors.Length; ++i)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(GetVectorField(vectorField, vectors[i], function));
                 doc.Add(new IntField(idField, i, Field.Store.YES));
                 writer.AddDocument(doc);
@@ -605,12 +605,12 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
                 return delegateWeight.IsCacheable(ctx);
             }
 
-            private readonly Lucene.Search.Query query;
+            private readonly Query query;
             private readonly CountingQuery pclass;
             private readonly IndexSearcher searcher;
             private readonly ScoreMode scoreMode;
             private readonly float boost;
-            public AnonymousWeight(Lucene.Search.Query query, CountingQuery pclass, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
+            public AnonymousWeight(Query query, CountingQuery pclass, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
             {
                 this.pclass = pclass;
                 this.searcher = searcher;

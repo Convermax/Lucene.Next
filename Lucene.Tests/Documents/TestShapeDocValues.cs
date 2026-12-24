@@ -188,9 +188,9 @@ public class TestShapeDocValues : LuceneTestCase
 
     private IList<ShapeField.DecodedTriangle> GetTessellation(Polygon p)
     {
-        Lucene.Documents.Field[] fields = LatLonShape.CreateIndexableFields(FIELD_NAME, p);
+        Field[] fields = LatLonShape.CreateIndexableFields(FIELD_NAME, p);
         IList<ShapeField.DecodedTriangle> tess = new List<ShapeField.DecodedTriangle>(fields.Length);
-        foreach (Lucene.Documents.Field f in fields)
+        foreach (Field f in fields)
         {
             ShapeField.DecodedTriangle d = new ShapeField.DecodedTriangle();
             ShapeField.DecodeTriangle(f.BinaryValue().bytes, d);
@@ -202,9 +202,9 @@ public class TestShapeDocValues : LuceneTestCase
 
     private IList<ShapeField.DecodedTriangle> GetTessellation(XYPolygon p)
     {
-        Lucene.Documents.Field[] fields = XYShape.CreateIndexableFields(FIELD_NAME, p, true);
+        Field[] fields = XYShape.CreateIndexableFields(FIELD_NAME, p, true);
         IList<ShapeField.DecodedTriangle> tess = new List<ShapeField.DecodedTriangle>(fields.Length);
-        foreach (Lucene.Documents.Field f in fields)
+        foreach (Field f in fields)
         {
             ShapeField.DecodedTriangle d = new ShapeField.DecodedTriangle();
             ShapeField.DecodeTriangle(f.BinaryValue().bytes, d);

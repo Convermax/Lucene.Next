@@ -1,5 +1,6 @@
 using System.Text;
 using Lucene.Geo;
+using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Documents.ShapeField;
 using static Lucene.Geo.GeoEncodingUtils;
@@ -12,11 +13,11 @@ internal sealed class LatLonPointQuery : SpatialQuery
     /// <summary>
     /// Creates a query that matches all indexed shapes to the provided array of {@link LatLonGeometry}
     /// </summary>
-    internal LatLonPointQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries) : base(field, queryRelation, ValidateGeometry(queryRelation, geometries))
+    internal LatLonPointQuery(string field, ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries) : base(field, queryRelation, ValidateGeometry(queryRelation, geometries))
     {
     }
 
-    private static LatLonGeometry[] ValidateGeometry(Lucene.Documents.ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries)
+    private static LatLonGeometry[] ValidateGeometry(ShapeField.QueryRelation queryRelation, params LatLonGeometry[] geometries)
     {
         if (geometries != null)
         {
@@ -66,7 +67,7 @@ internal sealed class LatLonPointQuery : SpatialQuery
 
     private sealed class AnonymousSpatialVisitor : SpatialVisitor
     {
-        protected override Lucene.Index.PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue)
+        protected override PointValues.Relation Relate(byte[] minPackedValue, byte[] maxPackedValue)
         {
             int latLowerBound = NumericUtils.SortableBytesToInt(minPackedValue, 0);
             int latUpperBound = NumericUtils.SortableBytesToInt(maxPackedValue, 0);

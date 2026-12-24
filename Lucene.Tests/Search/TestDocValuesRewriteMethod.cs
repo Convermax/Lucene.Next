@@ -14,7 +14,7 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
 {
     protected IndexSearcher searcher;
     private IndexReader reader;
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     protected string fieldName;
     public override void SetUp()
     {
@@ -26,7 +26,7 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
         int num = AtLeast(200);
         for (int i = 0; i < num; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.NO));
             int numTerms = Random().NextInt(4);
             for (int j = 0; j < numTerms; j++)

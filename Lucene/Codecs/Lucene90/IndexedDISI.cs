@@ -14,7 +14,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     // Every 512 docIDs / 8 longs
     public static readonly byte DEFAULT_DENSE_RANK_POWER = 9;
     internal static readonly int MAX_ARRAY_LENGTH = (1 << 12) - 1;
-    private static void Flush(int block, FixedBitSet buffer, int cardinality, byte denseRankPower, Lucene.Store.IndexOutput @out)
+    private static void Flush(int block, FixedBitSet buffer, int cardinality, byte denseRankPower, IndexOutput @out)
     {
         if (Asserts.Enabled && !(block >= 0 && block < BLOCK_SIZE))
             throw new InvalidOperationException("block>=0&&block<BLOCK_SIZE");
@@ -88,7 +88,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     /// <returns>the number of jump-table entries following the blocks, -1 for no entries. This should
     ///     be stored in meta and used when creating an instance of IndexedDISI.</returns>
     /// <exception cref = "IOException">if there was an error writing to out.</exception>
-    internal static short WriteBitSet(DocIdSetIterator it, Lucene.Store.IndexOutput @out)
+    internal static short WriteBitSet(DocIdSetIterator it, IndexOutput @out)
     {
         return WriteBitSet(it, @out, DEFAULT_DENSE_RANK_POWER);
     }
@@ -109,7 +109,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     /// <returns>the number of jump-table entries following the blocks, -1 for no entries. This should
     ///     be stored in meta and used when creating an instance of IndexedDISI.</returns>
     /// <exception cref = "IOException">if there was an error writing to out.</exception>
-    public static short WriteBitSet(DocIdSetIterator it, Lucene.Store.IndexOutput @out, byte denseRankPower)
+    public static short WriteBitSet(DocIdSetIterator it, IndexOutput @out, byte denseRankPower)
     {
         // All jumps are relative to the origo
         long origo = @out.GetFilePointer();
@@ -169,7 +169,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     // Flushes the offset & index jump-table for blocks. This should be the last data written to out
     // This method returns the blockCount for the blocks reachable for the jump_table or -1 for no
     // jump-table
-    private static short FlushBlockJumps(int[] jumps, int blockCount, Lucene.Store.IndexOutput @out)
+    private static short FlushBlockJumps(int[] jumps, int blockCount, IndexOutput @out)
     {
         if (blockCount == 2)
         {

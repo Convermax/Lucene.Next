@@ -15,7 +15,7 @@ public class TestFuzzyQuery : LuceneTestCase
 {
     public virtual void TestBasicPrefix()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         AddDoc("abc", writer);
         IndexReader reader = writer.GetReader();
@@ -30,7 +30,7 @@ public class TestFuzzyQuery : LuceneTestCase
 
     public virtual void TestFuzziness()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewMergePolicy(Random(), false)));
         AddDoc("aaaaa", writer);
         AddDoc("aaaab", writer);
@@ -173,7 +173,7 @@ public class TestFuzzyQuery : LuceneTestCase
 
     public virtual void TestPrefixLengthEqualStringLength()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         AddDoc("b*a", writer);
         AddDoc("b*ab", writer);
@@ -208,7 +208,7 @@ public class TestFuzzyQuery : LuceneTestCase
 
     public virtual void Test2()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false));
         AddDoc("LANGE", writer);
         AddDoc("LUETH", writer);
@@ -242,7 +242,7 @@ public class TestFuzzyQuery : LuceneTestCase
     public virtual void TestSingleQueryExactMatchScoresHighest()
     {
         // See issue LUCENE-329 - IDF shouldn't wreck similarity ranking
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         AddDoc("smith", writer);
         AddDoc("smith", writer);
@@ -267,13 +267,13 @@ public class TestFuzzyQuery : LuceneTestCase
         {
             FuzzyQuery query = new FuzzyQuery(new Term("field", searchTerm), 2, 1);
             ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
-            Lucene.Documents.Document bestDoc = storedFields.Document(hits[0].doc);
+            Document bestDoc = storedFields.Document(hits[0].doc);
             AssertTrue(hits.Length > 0);
             string topMatch = bestDoc["field"];
             AssertEquals(searchTerm, topMatch);
             if (hits.Length > 1)
             {
-                Lucene.Documents.Document worstDoc = storedFields.Document(hits[hits.Length - 1].doc);
+                Document worstDoc = storedFields.Document(hits[hits.Length - 1].doc);
                 string worstMatch = worstDoc["field"];
                 AssertNotSame(searchTerm, worstMatch);
             }
@@ -289,7 +289,7 @@ public class TestFuzzyQuery : LuceneTestCase
         // MultiTermQuery.TopTermsBoostOnlyBooleanQueryRewrite
         // is the solution as it disables IDF.
         // However - IDF is still useful as in this case where there are multiple FuzzyQueries.
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         AddDoc("michael smith", writer);
         AddDoc("michael lucero", writer);
@@ -312,13 +312,13 @@ public class TestFuzzyQuery : LuceneTestCase
         ScoreDoc[] hits = searcher.Search(query.Build(), 1000).scoreDocs;
         // Matches on the rare surname should be worth more than matches on the common forename
         AssertEquals(7, hits.Length);
-        Lucene.Documents.Document bestDoc = searcher.StoredFields().Document(hits[0].doc);
+        Document bestDoc = searcher.StoredFields().Document(hits[0].doc);
         string topMatch = bestDoc["field"];
         AssertTrue(topMatch.Contains(rareSearchTerm));
-        Lucene.Documents.Document runnerUpDoc = searcher.StoredFields().Document(hits[1].doc);
+        Document runnerUpDoc = searcher.StoredFields().Document(hits[1].doc);
         string runnerUpMatch = runnerUpDoc["field"];
         AssertTrue(runnerUpMatch.Contains("cuttin"));
-        Lucene.Documents.Document worstDoc = searcher.StoredFields().Document(hits[hits.Length - 1].doc);
+        Document worstDoc = searcher.StoredFields().Document(hits[hits.Length - 1].doc);
         string worstMatch = worstDoc["field"];
         // misspelling of common name
         AssertTrue(worstMatch.Contains("micheal"));
@@ -335,13 +335,13 @@ public class TestFuzzyQuery : LuceneTestCase
     /// </summary>
     public virtual void TestTieBreaker()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         AddDoc("a123456", writer);
         AddDoc("c123456", writer);
         AddDoc("d123456", writer);
         AddDoc("e123456", writer);
-        Lucene.Store.Directory directory2 = NewDirectory();
+        Directory directory2 = NewDirectory();
         RandomIndexWriter writer2 = new RandomIndexWriter(Random(), directory2);
         AddDoc("a123456", writer2);
         AddDoc("b123456", writer2);
@@ -371,7 +371,7 @@ public class TestFuzzyQuery : LuceneTestCase
     /// </summary>
     public virtual void TestBoostOnlyRewrite()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         AddDoc("Lucene", writer);
         AddDoc("Lucene", writer);
@@ -392,7 +392,7 @@ public class TestFuzzyQuery : LuceneTestCase
 
     public virtual void TestGiga()
     {
-        Lucene.Store.Directory index = NewDirectory();
+        Directory index = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), index);
         AddDoc("Lucene in Action", w);
         AddDoc("Lucene for Dummies", w);
@@ -423,7 +423,7 @@ public class TestFuzzyQuery : LuceneTestCase
 
     public virtual void TestDistanceAsEditsSearching()
     {
-        Lucene.Store.Directory index = NewDirectory();
+        Directory index = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), index);
         AddDoc("foobar", w);
         AddDoc("test", w);
@@ -478,7 +478,7 @@ public class TestFuzzyQuery : LuceneTestCase
 
     private void AddDoc(string text, RandomIndexWriter writer)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("field", text, Field.Store.YES));
         writer.AddDocument(doc);
     }
@@ -508,16 +508,16 @@ public class TestFuzzyQuery : LuceneTestCase
             terms.Add(RandomSimpleString(digits));
         }
 
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         foreach (string term in terms)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("field", term, Field.Store.YES));
             w.AddDocument(doc);
         }
 
-        Lucene.Index.DirectoryReader r = w.GetReader();
+        DirectoryReader r = w.GetReader();
         w.Dispose();
         // System.out.println("TEST: reader=" + r);
         IndexSearcher s = NewSearcher(r);
@@ -566,7 +566,7 @@ public class TestFuzzyQuery : LuceneTestCase
                 StoredFields storedFields = s.StoredFields();
                 foreach (ScoreDoc hit in hits.scoreDocs)
                 {
-                    Lucene.Documents.Document doc = storedFields.Document(hit.doc);
+                    Document doc = storedFields.Document(hit.doc);
                     actual.Add(doc["field"]); // System.out.println("   actual: " + doc.get("field") + " score=" + hit.score);
                 }
 

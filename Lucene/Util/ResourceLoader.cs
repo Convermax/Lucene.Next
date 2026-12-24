@@ -7,7 +7,7 @@ public interface ResourceLoader
     /// <summary>
     /// Opens a named resource
     /// </summary>
-    System.IO.Stream OpenResource(string resource);
+    Stream OpenResource(string resource);
     /// <summary>
     /// Finds class of the name and expected type
     /// </summary>

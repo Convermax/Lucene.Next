@@ -3,7 +3,6 @@ using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using Version = Lucene.Util.Version;
 
 namespace Lucene.Tests.Search;
 
@@ -112,7 +111,7 @@ public class QueryUtils : JUnitAssert
                 CheckHits.CheckMatches(q1, s);
             }
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
             throw new Exception(nameof(Exception), e);
         }
@@ -552,7 +551,7 @@ public class QueryUtils : JUnitAssert
     public static void CheckBulkScorerSkipTo(Random r, Query query, IndexSearcher searcher)
     {
         query = searcher.Rewrite(query);
-        Weight weight = searcher.CreateWeight(query, Lucene.Search.ScoreMode.COMPLETE, 1);
+        Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE, 1);
         foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
         {
             Scorer scorer;
@@ -661,7 +660,7 @@ public class QueryUtils : JUnitAssert
     public static void CheckCount(Query query, IndexSearcher searcher)
     {
         query = searcher.Rewrite(query);
-        Weight weight = searcher.CreateWeight(query, Lucene.Search.ScoreMode.COMPLETE_NO_SCORES, 1);
+        Weight weight = searcher.CreateWeight(query, ScoreMode.COMPLETE_NO_SCORES, 1);
         foreach (LeafReaderContext context in searcher.GetIndexReader().Leaves())
         {
             BulkScorer scorer = weight.BulkScorer(context);

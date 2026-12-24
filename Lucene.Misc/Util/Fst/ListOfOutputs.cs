@@ -1,4 +1,5 @@
 // javadocs
+using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Fst;
 using System.Text;
@@ -94,14 +95,14 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
     }
 
-    public override void Write(object output, Lucene.Store.DataOutput @out)
+    public override void Write(object output, DataOutput @out)
     {
         if (Asserts.Enabled && !(!(output is IList<T>)))
             throw new InvalidOperationException("!(outputisIList)");
         outputs.Write(Cast(output), @out);
     }
 
-    public override void WriteFinalOutput(object output, Lucene.Store.DataOutput @out)
+    public override void WriteFinalOutput(object output, DataOutput @out)
     {
         if (!(output is IList<T>))
         {
@@ -119,17 +120,17 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
     }
 
-    public override object Read(Lucene.Store.DataInput @in)
+    public override object Read(DataInput @in)
     {
         return outputs.Read(@in);
     }
 
-    public override void SkipOutput(Lucene.Store.DataInput @in)
+    public override void SkipOutput(DataInput @in)
     {
         outputs.SkipOutput(@in);
     }
 
-    public override object ReadFinalOutput(Lucene.Store.DataInput @in)
+    public override object ReadFinalOutput(DataInput @in)
     {
         int count = @in.ReadVInt();
         if (count == 1)
@@ -148,7 +149,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
     }
 
-    public override void SkipFinalOutput(Lucene.Store.DataInput @in)
+    public override void SkipFinalOutput(DataInput @in)
     {
         int count = @in.ReadVInt();
         for (int i = 0; i < count; i++)

@@ -15,8 +15,8 @@ public class TestIndexWriterMerging : LuceneTestCase
     public virtual void TestLucene()
     {
         int num = 100;
-        Lucene.Store.Directory indexA = NewDirectory();
-        Lucene.Store.Directory indexB = NewDirectory();
+        Directory indexA = NewDirectory();
+        Directory indexB = NewDirectory();
         FillIndex(Random(), indexA, 0, num);
         bool fail = VerifyIndex(indexA, 0);
         if (fail)
@@ -31,8 +31,8 @@ public class TestIndexWriterMerging : LuceneTestCase
             Fail("Index b is invalid");
         }
 
-        Lucene.Store.Directory merged = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(merged, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(2)));
+        Directory merged = NewDirectory();
+        IndexWriter writer = new IndexWriter(merged, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(2)));
         writer.AddIndexes(indexA, indexB);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -43,7 +43,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         merged.Dispose();
     }
 
-    private bool VerifyIndex(Lucene.Store.Directory directory, int startAt)
+    private bool VerifyIndex(Directory directory, int startAt)
     {
         bool fail = false;
         IndexReader reader = DirectoryReader.Open(directory);
@@ -51,7 +51,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         StoredFields storedFields = reader.StoredFields();
         for (int i = 0; i < max; i++)
         {
-            Lucene.Documents.Document temp = storedFields.Document(i);
+            Document temp = storedFields.Document(i);
             // System.out.println("doc "+i+"="+temp.getField("count").stringValue());
             // compare the index doc number to the value that it should be
             if (!temp.GetField("count").StringValue().Equals((i + startAt) + ""))
@@ -65,12 +65,12 @@ public class TestIndexWriterMerging : LuceneTestCase
         return fail;
     }
 
-    private void FillIndex(Random random, Lucene.Store.Directory dir, int start, int numDocs)
+    private void FillIndex(Random random, Directory dir, int start, int numDocs)
     {
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(2)));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(2)));
         for (int i = start; i < (start + numDocs); i++)
         {
-            Lucene.Documents.Document temp = new Lucene.Documents.Document();
+            Document temp = new Document();
             temp.Add(NewStringField("count", ("" + i), Field.Store.YES));
             writer.AddDocument(temp);
         }
@@ -82,9 +82,9 @@ public class TestIndexWriterMerging : LuceneTestCase
     // are required
     public virtual void TestForceMergeDeletes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        Document document = new Document();
         FieldType customType = new FieldType();
         customType.SetStored(true);
         FieldType customType1 = new FieldType(TextField.TYPE_STORED);
@@ -92,11 +92,11 @@ public class TestIndexWriterMerging : LuceneTestCase
         customType1.SetStoreTermVectors(true);
         customType1.SetStoreTermVectorPositions(true);
         customType1.SetStoreTermVectorOffsets(true);
-        Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.NO);
+        Field idField = NewStringField("id", "", Field.Store.NO);
         document.Add(idField);
-        Lucene.Documents.Field storedField = NewField("stored", "stored", customType);
+        Field storedField = NewField("stored", "stored", customType);
         document.Add(storedField);
-        Lucene.Documents.Field termVectorField = NewField("termVector", "termVector", customType1);
+        Field termVectorField = NewField("termVector", "termVector", customType1);
         document.Add(termVectorField);
         for (int i = 0; i < 10; i++)
         {
@@ -109,15 +109,15 @@ public class TestIndexWriterMerging : LuceneTestCase
         AssertEquals(10, ir.MaxDoc());
         AssertEquals(10, ir.NumDocs());
         ir.Dispose();
-        Lucene.Index.IndexWriterConfig dontMergeConfig = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
-        writer = new Lucene.Index.IndexWriter(dir, dontMergeConfig);
+        IndexWriterConfig dontMergeConfig = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+        writer = new IndexWriter(dir, dontMergeConfig);
         writer.DeleteDocuments(new Term("id", "0"));
         writer.DeleteDocuments(new Term("id", "7"));
         writer.Dispose();
         ir = DirectoryReader.Open(dir);
         AssertEquals(8, ir.NumDocs());
         ir.Dispose();
-        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         AssertEquals(8, writer.GetDocStats().numDocs);
         AssertEquals(10, writer.GetDocStats().maxDoc);
         writer.ForceMergeDeletes();
@@ -133,9 +133,9 @@ public class TestIndexWriterMerging : LuceneTestCase
     // LUCENE-325: test forceMergeDeletes, when many adjacent merges are required
     public virtual void TestForceMergeDeletes2()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NewLogMergePolicy(50)));
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NewLogMergePolicy(50)));
+        Document document = new Document();
         FieldType customType = new FieldType();
         customType.SetStored(true);
         FieldType customType1 = new FieldType(TextField.TYPE_NOT_STORED);
@@ -143,11 +143,11 @@ public class TestIndexWriterMerging : LuceneTestCase
         customType1.SetStoreTermVectors(true);
         customType1.SetStoreTermVectorPositions(true);
         customType1.SetStoreTermVectorOffsets(true);
-        Lucene.Documents.Field storedField = NewField("stored", "stored", customType);
+        Field storedField = NewField("stored", "stored", customType);
         document.Add(storedField);
-        Lucene.Documents.Field termVectorField = NewField("termVector", "termVector", customType1);
+        Field termVectorField = NewField("termVector", "termVector", customType1);
         document.Add(termVectorField);
-        Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.NO);
+        Field idField = NewStringField("id", "", Field.Store.NO);
         document.Add(idField);
         for (int i = 0; i < 98; i++)
         {
@@ -160,8 +160,8 @@ public class TestIndexWriterMerging : LuceneTestCase
         AssertEquals(98, ir.MaxDoc());
         AssertEquals(98, ir.NumDocs());
         ir.Dispose();
-        Lucene.Index.IndexWriterConfig dontMergeConfig = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
-        writer = new Lucene.Index.IndexWriter(dir, dontMergeConfig);
+        IndexWriterConfig dontMergeConfig = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+        writer = new IndexWriter(dir, dontMergeConfig);
         for (int i = 0; i < 98; i += 2)
         {
             writer.DeleteDocuments(new Term("id", "" + i));
@@ -171,7 +171,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         ir = DirectoryReader.Open(dir);
         AssertEquals(49, ir.NumDocs());
         ir.Dispose();
-        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(3)));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(3)));
         AssertEquals(49, writer.GetDocStats().numDocs);
         writer.ForceMergeDeletes();
         writer.Dispose();
@@ -186,8 +186,8 @@ public class TestIndexWriterMerging : LuceneTestCase
     // many adjacent merges are required
     public virtual void TestForceMergeDeletes3()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NewLogMergePolicy(50)));
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NewLogMergePolicy(50)));
         FieldType customType = new FieldType();
         customType.SetStored(true);
         FieldType customType1 = new FieldType(TextField.TYPE_NOT_STORED);
@@ -195,12 +195,12 @@ public class TestIndexWriterMerging : LuceneTestCase
         customType1.SetStoreTermVectors(true);
         customType1.SetStoreTermVectorPositions(true);
         customType1.SetStoreTermVectorOffsets(true);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
-        Lucene.Documents.Field storedField = NewField("stored", "stored", customType);
+        Document document = new Document();
+        Field storedField = NewField("stored", "stored", customType);
         document.Add(storedField);
-        Lucene.Documents.Field termVectorField = NewField("termVector", "termVector", customType1);
+        Field termVectorField = NewField("termVector", "termVector", customType1);
         document.Add(termVectorField);
-        Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.NO);
+        Field idField = NewStringField("id", "", Field.Store.NO);
         document.Add(idField);
         for (int i = 0; i < 98; i++)
         {
@@ -213,8 +213,8 @@ public class TestIndexWriterMerging : LuceneTestCase
         AssertEquals(98, ir.MaxDoc());
         AssertEquals(98, ir.NumDocs());
         ir.Dispose();
-        Lucene.Index.IndexWriterConfig dontMergeConfig = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
-        writer = new Lucene.Index.IndexWriter(dir, dontMergeConfig);
+        IndexWriterConfig dontMergeConfig = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
+        writer = new IndexWriter(dir, dontMergeConfig);
         for (int i = 0; i < 98; i += 2)
         {
             writer.DeleteDocuments(new Term("id", "" + i));
@@ -224,7 +224,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         ir = DirectoryReader.Open(dir);
         AssertEquals(49, ir.NumDocs());
         ir.Dispose();
-        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(3)));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy(3)));
         writer.ForceMergeDeletes(false);
         writer.Dispose();
         ir = DirectoryReader.Open(dir);
@@ -271,12 +271,12 @@ public class TestIndexWriterMerging : LuceneTestCase
 
     public virtual void TestForceMergeDeletesWithObserver()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter indexer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        Directory dir = NewDirectory();
+        IndexWriter indexer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            Lucene.Documents.Field idField = NewStringField("id", "" + i, Field.Store.NO);
+            Document doc = new Document();
+            Field idField = NewStringField("id", "" + i, Field.Store.NO);
             doc.Add(idField);
             indexer.AddDocument(doc);
         }
@@ -286,7 +286,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         AssertEquals(10, beforeDeleteReader.MaxDoc());
         AssertEquals(10, beforeDeleteReader.NumDocs());
         beforeDeleteReader.Dispose();
-        Lucene.Index.IndexWriter deleter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        IndexWriter deleter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         for (int i = 0; i < 10; i++)
         {
             if (i % 2 == 0)
@@ -300,7 +300,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         AssertEquals(10, afterDeleteReader.MaxDoc());
         AssertEquals(5, afterDeleteReader.NumDocs());
         afterDeleteReader.Dispose();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         AssertEquals(10, iw.GetDocStats().maxDoc);
         AssertEquals(5, iw.GetDocStats().numDocs);
         MergePolicy.MergeObserver observer = iw.ForceMergeDeletes(false);
@@ -316,9 +316,9 @@ public class TestIndexWriterMerging : LuceneTestCase
 
     public virtual void TestMergeObserverNoMerges()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        Document doc = new Document();
         doc.Add(NewStringField("id", "1", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Commit();
@@ -330,11 +330,11 @@ public class TestIndexWriterMerging : LuceneTestCase
 
     public virtual void TestMergeObserverAwaitWithTimeout()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.NO));
             iw.AddDocument(doc);
         }
@@ -355,14 +355,14 @@ public class TestIndexWriterMerging : LuceneTestCase
     [SuppressForbidden(reason: "Thread sleep")]
     public virtual void TestMergeObserverAwaitTimeout()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         CountDownLatch mergeStarted = new CountDownLatch(1);
         CountDownLatch allowMergeToFinish = new CountDownLatch(1);
         ConcurrentMergeScheduler mergeScheduler = new AnonymousConcurrentMergeScheduler(mergeStarted, allowMergeToFinish);
-        Lucene.Index.IndexWriter indexer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetMergeScheduler(mergeScheduler));
+        IndexWriter indexer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetMergeScheduler(mergeScheduler));
         for (int i = 0; i < 20; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.NO));
             indexer.AddDocument(doc);
         }
@@ -401,7 +401,7 @@ public class TestIndexWriterMerging : LuceneTestCase
             catch (System.Threading.ThreadInterruptedException e)
             {
                 Thread.CurrentThread.Interrupt();
-                throw new System.IO.IOException(e.Message, e);
+                throw new IOException(e.Message, e);
             }
         }
 
@@ -416,18 +416,18 @@ public class TestIndexWriterMerging : LuceneTestCase
 
     public virtual void TestForceMergeDeletesBlockingWithObserver()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter indexer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
+        Directory dir = NewDirectory();
+        IndexWriter indexer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            Lucene.Documents.Field idField = NewStringField("id", "" + i, Field.Store.NO);
+            Document doc = new Document();
+            Field idField = NewStringField("id", "" + i, Field.Store.NO);
             doc.Add(idField);
             indexer.AddDocument(doc);
         }
 
         indexer.Dispose();
-        Lucene.Index.IndexWriter deleter = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        IndexWriter deleter = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         for (int i = 0; i < 10; i++)
         {
             if (i % 2 == 0)
@@ -437,7 +437,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         }
 
         deleter.Dispose();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         AssertEquals(10, iw.GetDocStats().maxDoc);
         AssertEquals(5, iw.GetDocStats().numDocs);
         MergePolicy.MergeObserver observer = iw.ForceMergeDeletes(true);
@@ -451,9 +451,9 @@ public class TestIndexWriterMerging : LuceneTestCase
 
     public virtual void TestBlockingModeWithNoMerges()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter iw = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
+        Document doc = new Document();
         doc.Add(NewStringField("id", "1", Field.Store.NO));
         iw.AddDocument(doc);
         iw.Commit();
@@ -471,13 +471,13 @@ public class TestIndexWriterMerging : LuceneTestCase
     // LUCENE-1013
     public virtual void TestSetMaxMergeDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new MyMergeScheduler()).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy());
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new MyMergeScheduler()).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy());
         LogMergePolicy lmp = (LogMergePolicy)(conf.GetMergePolicy());
         lmp.SetMaxMergeDocs(20);
         lmp.SetMergeFactor(2);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        IndexWriter iw = new IndexWriter(dir, conf);
+        Document document = new Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetStoreTermVectors(true);
         document.Add(NewField("tvtest", "a b c", customType));
@@ -489,11 +489,11 @@ public class TestIndexWriterMerging : LuceneTestCase
 
     public virtual void TestNoWaitClose()
     {
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory directory = NewDirectory();
+        Document doc = new Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetTokenized(false);
-        Lucene.Documents.Field idField = NewField("id", "", customType);
+        Field idField = NewField("id", "", customType);
         doc.Add(idField);
         for (int pass = 0; pass < 2; pass++)
         {
@@ -502,13 +502,13 @@ public class TestIndexWriterMerging : LuceneTestCase
                 JavaSystem.@out.Println("TEST: pass=" + pass);
             }
 
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()).SetCommitOnClose(false);
+            IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()).SetCommitOnClose(false);
             if (pass == 2)
             {
                 conf.SetMergeScheduler(new SerialMergeScheduler());
             }
 
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, conf);
+            IndexWriter writer = new IndexWriter(directory, conf);
             ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).SetMergeFactor(100);
             for (int iter = 0; iter < AtLeast(3); iter++)
             {
@@ -534,7 +534,7 @@ public class TestIndexWriterMerging : LuceneTestCase
                 // Force a bunch of merge threads to kick off so we
                 // stress out aborting them on close:
                 ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).SetMergeFactor(2);
-                Lucene.Index.IndexWriter finalWriter = writer;
+                IndexWriter finalWriter = writer;
                 AtomicReference<Exception> failure = new AtomicReference<Exception>();
                 ThreadWrapper t1 = new AnonymousThreadWrapper(finalWriter, doc, failure);
                 t1.Start();
@@ -549,7 +549,7 @@ public class TestIndexWriterMerging : LuceneTestCase
                 IndexReader reader = DirectoryReader.Open(directory);
                 reader.Dispose();
                 // Reopen
-                writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()).SetCommitOnClose(false));
+                writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()).SetCommitOnClose(false));
             }
 
             writer.Dispose();
@@ -594,10 +594,10 @@ public class TestIndexWriterMerging : LuceneTestCase
             }
         }
 
-        private readonly Lucene.Index.IndexWriter finalWriter;
-        private readonly Lucene.Documents.Document doc;
+        private readonly IndexWriter finalWriter;
+        private readonly Document doc;
         private readonly AtomicReference<Exception> failure;
-        public AnonymousThreadWrapper(Lucene.Index.IndexWriter finalWriter, Lucene.Documents.Document doc, AtomicReference<Exception> failure)
+        public AnonymousThreadWrapper(IndexWriter finalWriter, Document doc, AtomicReference<Exception> failure)
         {
             this.finalWriter = finalWriter;
             this.doc = doc;
@@ -607,10 +607,10 @@ public class TestIndexWriterMerging : LuceneTestCase
 
     public virtual void TestAddEstimatedBytesToMerge()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE)))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE)))
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("field", "content", Field.Store.YES));
             for (int i = 0; i < 10; i++)
             {

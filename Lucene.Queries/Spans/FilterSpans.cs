@@ -154,10 +154,10 @@ public abstract class FilterSpans : Spans
             return "FilterSpans@asTwoPhaseIterator(inner=" + inner + ", in=" + this.pclass.@in + ")";
         }
 
-        private readonly Lucene.Search.DocIdSetIterator approximation;
+        private readonly DocIdSetIterator approximation;
         private readonly FilterSpans pclass;
         private readonly TwoPhaseIterator inner;
-        public AnonymousTwoPhaseIterator(Lucene.Search.DocIdSetIterator approximation, FilterSpans pclass, TwoPhaseIterator inner) : base(approximation)
+        public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, FilterSpans pclass, TwoPhaseIterator inner) : base(approximation)
         {
             this.pclass = pclass;
             this.inner = inner;
@@ -182,9 +182,9 @@ public abstract class FilterSpans : Spans
             return "FilterSpans@asTwoPhaseIterator(in=" + this.pclass.@in + ")";
         }
 
-        private readonly Lucene.Search.DocIdSetIterator @in;
+        private readonly DocIdSetIterator @in;
         private readonly FilterSpans pclass;
-        public AnonymousTwoPhaseIterator1(Lucene.Search.DocIdSetIterator @in, FilterSpans pclass) : base(@in)
+        public AnonymousTwoPhaseIterator1(DocIdSetIterator @in, FilterSpans pclass) : base(@in)
         {
             this.@in = @in;
             this.pclass = pclass;

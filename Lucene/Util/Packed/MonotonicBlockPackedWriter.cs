@@ -1,3 +1,4 @@
+using Lucene.Store;
 using static Lucene.Util.Packed.MonotonicBlockPackedReader;
 
 namespace Lucene.Util.Packed;
@@ -8,7 +9,7 @@ public sealed class MonotonicBlockPackedWriter : AbstractBlockPackedWriter
     /// Sole constructor.
     /// </summary>
     /// <param name = "blockSize">the number of values of a single block, must be a power of 2</param>
-    public MonotonicBlockPackedWriter(Lucene.Store.DataOutput @out, int blockSize) : base(@out, blockSize)
+    public MonotonicBlockPackedWriter(DataOutput @out, int blockSize) : base(@out, blockSize)
     {
     }
 

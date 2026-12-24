@@ -8,7 +8,7 @@ namespace Lucene.Search;
 
 public class TestMultiThreadTermVectors : LuceneTestCase
 {
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     private int numDocs;
     private int numThreads;
     private int numIterations;
@@ -19,14 +19,14 @@ public class TestMultiThreadTermVectors : LuceneTestCase
         numThreads = TEST_NIGHTLY ? 3 : 2;
         numIterations = TEST_NIGHTLY ? 100 : 50;
         directory = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetTokenized(false);
         customType.SetStoreTermVectors(true);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            Lucene.Documents.Field fld = NewField("field", English.IntToEnglish(i), customType);
+            Document doc = new Document();
+            Field fld = NewField("field", English.IntToEnglish(i), customType);
             doc.Add(fld);
             writer.AddDocument(doc);
         }
@@ -79,7 +79,7 @@ public class TestMultiThreadTermVectors : LuceneTestCase
         }
     }
 
-    internal static void VerifyVector(Lucene.Index.TermsEnum vector, int num)
+    internal static void VerifyVector(TermsEnum vector, int num)
     {
         StringBuilder temp = new StringBuilder();
         while (vector.Next() != null)

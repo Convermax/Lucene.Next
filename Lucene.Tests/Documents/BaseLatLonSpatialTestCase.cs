@@ -90,7 +90,7 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
     /// <summary>
     /// factory method to create a new polygon query
     /// </summary>
-    protected virtual Query NewPolygonQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params Polygon[] polygons)
+    protected virtual Query NewPolygonQuery(string field, ShapeField.QueryRelation queryRelation, params Polygon[] polygons)
     {
         return LatLonShape.NewPolygonQuery(field, queryRelation, polygons);
     }

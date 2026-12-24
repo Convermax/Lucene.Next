@@ -1,4 +1,5 @@
 using Lucene.Analysis;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -14,18 +15,18 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
     // TODO: RAMDir used here, because it's still too slow to use e.g. SimpleFS
     // for the threads tests... maybe because of the synchronization in listAll?
     // would be good to investigate further...
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
+    protected override Directory GetDirectory(FileSystemInfo path)
     {
         return new NRTCachingDirectory(new ByteBuffersDirectory(), .1 + 2.0 * Random().NextDouble(), .1 + 5.0 * Random().NextDouble());
     }
 
     public virtual void TestNRTAndCommit()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         NRTCachingDirectory cachedDir = new NRTCachingDirectory(dir, 2.0, 25.0);
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetMaxTokenLength(TestUtil.NextInt(Random(), 1, IndexWriter.MAX_TERM_LENGTH));
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         RandomIndexWriter w = new RandomIndexWriter(Random(), cachedDir, conf);
         LineFileDocs docs = new LineFileDocs(Random());
         int numDocs = TestUtil.NextInt(Random(), 100, 400);
@@ -35,10 +36,10 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
         }
 
         IList<BytesRef> ids = new List<BytesRef>();
-        Lucene.Index.DirectoryReader r = null;
+        DirectoryReader r = null;
         for (int docCount = 0; docCount < numDocs; docCount++)
         {
-            Lucene.Documents.Document doc = docs.NextDoc();
+            Document doc = docs.NextDoc();
             ids.Add(new BytesRef(doc["docid"]));
             w.AddDocument(doc);
             if (Random().NextInt(20) == 17)
@@ -49,7 +50,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
                 }
                 else
                 {
-                    Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
+                    DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
                     if (r2 != null)
                     {
                         r.Dispose();
@@ -95,21 +96,21 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
     public virtual void VerifyCompiles()
     {
         Analyzer analyzer = null;
-        Lucene.Store.Directory fsDir = FSDirectory.Open(CreateTempDir("verify"));
+        Directory fsDir = FSDirectory.Open(CreateTempDir("verify"));
         NRTCachingDirectory cachedFSDir = new NRTCachingDirectory(fsDir, 2.0, 25.0);
-        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(analyzer);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(cachedFSDir, conf);
+        IndexWriterConfig conf = new IndexWriterConfig(analyzer);
+        IndexWriter writer = new IndexWriter(cachedFSDir, conf);
         writer.Dispose();
         cachedFSDir.Dispose();
     }
 
     public virtual void TestCreateTempOutputSameName()
     {
-        Lucene.Store.Directory fsDir = FSDirectory.Open(CreateTempDir("verify"));
+        Directory fsDir = FSDirectory.Open(CreateTempDir("verify"));
         NRTCachingDirectory nrtDir = new NRTCachingDirectory(fsDir, 2.0, 25.0);
         string name = "foo_bar_0.tmp";
         nrtDir.CreateOutput(name, IOContext.DEFAULT).Dispose();
-        Lucene.Store.IndexOutput @out = nrtDir.CreateTempOutput("foo", "bar", IOContext.DEFAULT);
+        IndexOutput @out = nrtDir.CreateTempOutput("foo", "bar", IOContext.DEFAULT);
         AssertFalse(name.Equals(@out.GetName()));
         @out.Dispose();
         nrtDir.Dispose();
@@ -118,12 +119,12 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
 
     public virtual void TestUnknownFileSize()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Store.Directory nrtDir1 = new AnonymousNRTCachingDirectory(dir, 1, 1);
-        Lucene.Store.IOContext ioContext = IOContext.Flush(new FlushInfo(3, 42));
+        Directory dir = NewDirectory();
+        Directory nrtDir1 = new AnonymousNRTCachingDirectory(dir, 1, 1);
+        IOContext ioContext = IOContext.Flush(new FlushInfo(3, 42));
         nrtDir1.CreateOutput("foo", ioContext).Dispose();
         nrtDir1.CreateTempOutput("bar", "baz", ioContext).Dispose();
-        Lucene.Store.Directory nrtDir2 = new AnonymousNRTCachingDirectory1(dir, 1, 1);
+        Directory nrtDir2 = new AnonymousNRTCachingDirectory1(dir, 1, 1);
         ioContext = IOContext.DEFAULT;
         nrtDir2.CreateOutput("foo", ioContext).Dispose();
         nrtDir2.CreateTempOutput("bar", "baz", ioContext).Dispose();
@@ -136,7 +137,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
         {
         }
 
-        protected override bool DoCacheWrite(string name, Lucene.Store.IOContext context)
+        protected override bool DoCacheWrite(string name, IOContext context)
         {
             bool cache = base.DoCacheWrite(name, context);
             AssertTrue(cache);
@@ -150,7 +151,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
         {
         }
 
-        protected override bool DoCacheWrite(string name, Lucene.Store.IOContext context)
+        protected override bool DoCacheWrite(string name, IOContext context)
         {
             bool cache = base.DoCacheWrite(name, context);
             AssertFalse(cache);
@@ -160,13 +161,13 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
 
     public virtual void TestCacheSizeAfterDelete()
     {
-        Lucene.Store.IOContext ioContext = IOContext.Flush(new FlushInfo(3, 40));
+        IOContext ioContext = IOContext.Flush(new FlushInfo(3, 40));
         string fn = "f1";
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         using (NRTCachingDirectory nrt = new NRTCachingDirectory(dir, 1, 1))
         {
             // deletes a closed file
-            using (Lucene.Store.IndexOutput @out = nrt.CreateOutput(fn, ioContext))
+            using (IndexOutput @out = nrt.CreateOutput(fn, ioContext))
             {
                 for (int i = 0; i < 10; i++)
                     @out.WriteInt(i);
@@ -176,7 +177,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
             nrt.DeleteFile(fn);
             JUnitAssert.AssertEquals(0, nrt.RamBytesUsed());
             // Deletes an unclosed file (write before and after deletion
-            using (Lucene.Store.IndexOutput @out = nrt.CreateOutput(fn, ioContext))
+            using (IndexOutput @out = nrt.CreateOutput(fn, ioContext))
             {
                 for (int i = 0; i < 10; i++)
                     @out.WriteInt(i);

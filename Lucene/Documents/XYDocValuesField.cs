@@ -5,7 +5,7 @@ using Lucene.Search;
 
 namespace Lucene.Documents;
 
-public class XYDocValuesField : Lucene.Documents.Field
+public class XYDocValuesField : Field
 {
     /// <summary>
     /// Type for a XYDocValuesField

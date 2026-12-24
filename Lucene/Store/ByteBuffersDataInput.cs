@@ -2,7 +2,7 @@ using Lucene.Util;
 
 namespace Lucene.Store;
 
-public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, RandomAccessInput
+public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessInput
 {
     private readonly ByteBuffer[] blocks;
     private readonly SingleBuffer[] floatBuffers;
@@ -73,7 +73,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             if (pos >= Length())
             {
-                throw new System.IO.EndOfStreamException();
+                throw new EndOfStreamException();
             }
             else
             {
@@ -101,7 +101,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
                 int chunk = Math.Min(len, block.Remaining);
                 if (chunk == 0)
                 {
-                    throw new System.IO.EndOfStreamException();
+                    throw new EndOfStreamException();
                 }
 
                 // Update pos early on for EOF detection on output buffer, then try to get buffer content.
@@ -115,7 +115,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             if (pos >= Length())
             {
-                throw new System.IO.EndOfStreamException();
+                throw new EndOfStreamException();
             }
             else
             {
@@ -127,7 +127,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             if (pos >= Length())
             {
-                throw new System.IO.EndOfStreamException();
+                throw new EndOfStreamException();
             }
             else
             {
@@ -148,7 +148,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
                 int chunk = Math.Min(len, block.Remaining);
                 if (chunk == 0)
                 {
-                    throw new System.IO.EndOfStreamException();
+                    throw new EndOfStreamException();
                 }
 
                 // Update pos early on for EOF detection, then try to get buffer content.
@@ -162,7 +162,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             if (pos >= Length())
             {
-                throw new System.IO.EndOfStreamException();
+                throw new EndOfStreamException();
             }
             else
             {
@@ -174,7 +174,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             if (pos >= Length())
             {
-                throw new System.IO.EndOfStreamException();
+                throw new EndOfStreamException();
             }
             else
             {
@@ -254,7 +254,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
                 int chunk = Math.Min(len, block.Limit - blockPosition);
                 if (chunk <= 0)
                 {
-                    throw new System.IO.EndOfStreamException();
+                    throw new EndOfStreamException();
                 }
 
                 // Update pos early on for EOF detection, then try to get buffer content.
@@ -268,7 +268,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             if (absPos >= Length())
             {
-                throw new System.IO.EndOfStreamException();
+                throw new EndOfStreamException();
             }
             else
             {
@@ -280,7 +280,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             if (absPos >= Length())
             {
-                throw new System.IO.EndOfStreamException();
+                throw new EndOfStreamException();
             }
             else
             {
@@ -370,7 +370,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             if (pos - offset + sizeof(float) > Length())
             {
-                throw new System.IO.EndOfStreamException();
+                throw new EndOfStreamException();
             }
             else
             {
@@ -382,7 +382,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             if (pos - offset + sizeof(float) > Length())
             {
-                throw new System.IO.EndOfStreamException();
+                throw new EndOfStreamException();
             }
             else
             {
@@ -422,7 +422,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             if (pos - offset + sizeof(long) > Length())
             {
-                throw new System.IO.EndOfStreamException();
+                throw new EndOfStreamException();
             }
             else
             {
@@ -434,7 +434,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         {
             if (pos - offset + sizeof(long) > Length())
             {
-                throw new System.IO.EndOfStreamException();
+                throw new EndOfStreamException();
             }
             else
             {
@@ -487,7 +487,7 @@ public sealed class ByteBuffersDataInput : Lucene.Store.DataInput, Accountable, 
         if (position > Length())
         {
             this.pos = Length();
-            throw new System.IO.EndOfStreamException();
+            throw new EndOfStreamException();
         }
     }
 

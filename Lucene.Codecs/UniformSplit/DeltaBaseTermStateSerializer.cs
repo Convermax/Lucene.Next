@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Codecs.Lucene104.Lucene104PostingsFormat;
@@ -60,7 +61,7 @@ public class DeltaBaseTermStateSerializer : Accountable
     /// <p>Simpler variant of {@link Lucene104PostingsWriter#encodeTerm(DataOutput, FieldInfo,
     /// BlockTermState, boolean)}.
     /// </summary>
-    public virtual void WriteTermState(Lucene.Store.DataOutput termStatesOutput, FieldInfo fieldInfo, BlockTermState termState)
+    public virtual void WriteTermState(DataOutput termStatesOutput, FieldInfo fieldInfo, BlockTermState termState)
     {
         IndexOptions indexOptions = fieldInfo.GetIndexOptions();
         bool hasFreqs = indexOptions != IndexOptions.DOCS;
@@ -122,7 +123,7 @@ public class DeltaBaseTermStateSerializer : Accountable
     /// BlockTermState, boolean)}.
     /// </summary>
     /// <param name = "reuse">{@link BlockTermState} to reuse; or null to create a new one.</param>
-    public virtual BlockTermState ReadTermState(long baseDocStartFP, long basePosStartFP, long basePayStartFP, Lucene.Store.DataInput termStatesInput, FieldInfo fieldInfo, BlockTermState reuse)
+    public virtual BlockTermState ReadTermState(long baseDocStartFP, long basePosStartFP, long basePayStartFP, DataInput termStatesInput, FieldInfo fieldInfo, BlockTermState reuse)
     {
         IndexOptions indexOptions = fieldInfo.GetIndexOptions();
         bool hasFreqs = indexOptions != IndexOptions.DOCS;

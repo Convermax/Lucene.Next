@@ -1,11 +1,11 @@
 namespace Lucene.Tests.MockFile;
 
-public class FilterDirectoryStream : DirectoryStream<System.IO.FileSystemInfo>
+public class FilterDirectoryStream : DirectoryStream<FileSystemInfo>
 {
     /// <summary>
     /// The underlying {@code DirectoryStream} instance.
     /// </summary>
-    protected readonly DirectoryStream<System.IO.FileSystemInfo> @delegate;
+    protected readonly DirectoryStream<FileSystemInfo> @delegate;
     /// <summary>
     /// The underlying {@code FileSystem} instance.
     /// </summary>
@@ -16,7 +16,7 @@ public class FilterDirectoryStream : DirectoryStream<System.IO.FileSystemInfo>
     /// <p>Note that base stream is closed if this stream is closed.
     /// </summary>
     /// <param name = "delegate">specified base stream.</param>
-    public FilterDirectoryStream(DirectoryStream<System.IO.FileSystemInfo> @delegate, FilterFileSystem fileSystem)
+    public FilterDirectoryStream(DirectoryStream<FileSystemInfo> @delegate, FilterFileSystem fileSystem)
     {
         this.@delegate = Objects.RequireNonNull(@delegate);
         this.fileSystem = Objects.RequireNonNull(fileSystem);
@@ -29,7 +29,7 @@ public class FilterDirectoryStream : DirectoryStream<System.IO.FileSystemInfo>
 
     public override IEnumerator<FileSystemInfo> GetEnumerator()
     {
-        IEnumerator<System.IO.FileSystemInfo> delegateIterator = @delegate.GetEnumerator();
+        IEnumerator<FileSystemInfo> delegateIterator = @delegate.GetEnumerator();
         return new AnonymousIEnumerator(this, delegateIterator);
     }
 
@@ -51,8 +51,8 @@ public class FilterDirectoryStream : DirectoryStream<System.IO.FileSystemInfo>
         //}
 
         private readonly FilterDirectoryStream pclass;
-        private readonly IPeekableEnumerator<System.IO.FileSystemInfo> delegateIterator;
-        public AnonymousIEnumerator(FilterDirectoryStream pclass, IEnumerator<System.IO.FileSystemInfo> delegateIterator)
+        private readonly IPeekableEnumerator<FileSystemInfo> delegateIterator;
+        public AnonymousIEnumerator(FilterDirectoryStream pclass, IEnumerator<FileSystemInfo> delegateIterator)
         {
             this.pclass = pclass;
             this.delegateIterator = delegateIterator.AsPeekable();

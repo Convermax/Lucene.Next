@@ -16,7 +16,7 @@ public class TestRegexpRandom2 : LuceneTestCase
     protected IndexSearcher searcher2;
     protected IndexSearcher searcher3;
     private IndexReader reader;
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     protected string fieldName;
     public override void SetUp()
     {
@@ -24,10 +24,10 @@ public class TestRegexpRandom2 : LuceneTestCase
         dir = NewDirectory();
         fieldName = Random().NextBoolean() ? "field" : ""; // sometimes use an empty string as field name
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field field = NewStringField(fieldName, "", Field.Store.NO);
+        Document doc = new Document();
+        Field field = NewStringField(fieldName, "", Field.Store.NO);
         doc.Add(field);
-        Lucene.Documents.Field dvField = new SortedDocValuesField(fieldName, NewBytesRef());
+        Field dvField = new SortedDocValuesField(fieldName, NewBytesRef());
         doc.Add(dvField);
         IList<string> terms = new List<string>();
         int num = AtLeast(200);
@@ -70,14 +70,14 @@ public class TestRegexpRandom2 : LuceneTestCase
     /// </summary>
     private class DumbRegexpQuery : MultiTermQuery
     {
-        private readonly Lucene.Util.Automaton.Automaton automaton;
+        private readonly Automaton automaton;
         internal DumbRegexpQuery(Term term, int flags) : base(term.Field(), MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE)
         {
             RegExp re = new RegExp(term.Text(), flags);
             automaton = Operations.Determinize(re.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         }
 
-        protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+        protected override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
         {
             return new SimpleAutomatonTermsEnum(this, terms.GetEnumerator());
         }
@@ -86,7 +86,7 @@ public class TestRegexpRandom2 : LuceneTestCase
         {
             internal CharacterRunAutomaton runAutomaton;
             internal CharsRefBuilder utf16 = new CharsRefBuilder();
-            public SimpleAutomatonTermsEnum(DumbRegexpQuery pclass, Lucene.Index.TermsEnum tenum) : base(tenum)
+            public SimpleAutomatonTermsEnum(DumbRegexpQuery pclass, TermsEnum tenum) : base(tenum)
             {
                 this.pclass = pclass;
                 SetInitialSeekTerm(NewBytesRef(""));

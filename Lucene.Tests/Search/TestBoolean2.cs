@@ -31,13 +31,13 @@ public class TestBoolean2 : LuceneTestCase
     /// </summary>
     private static readonly int NUM_EXTRA_DOCS = 6000;
     public static readonly string field = "field";
-    private static Lucene.Store.Directory directory;
-    private static Lucene.Store.Directory singleSegmentDirectory;
-    private static Lucene.Store.Directory dir2;
+    private static Directory directory;
+    private static Directory singleSegmentDirectory;
+    private static Directory dir2;
     private static int mulFactor;
-    private static Lucene.Store.Directory CopyOf(Lucene.Store.Directory dir)
+    private static Directory CopyOf(Directory dir)
     {
-        Lucene.Store.Directory copy = NewFSDirectory(CreateTempDir());
+        Directory copy = NewFSDirectory(CreateTempDir());
         foreach (string name in dir.ListAll())
         {
             if (name.StartsWith("extra"))
@@ -72,7 +72,7 @@ public class TestBoolean2 : LuceneTestCase
             directory = NewDirectory();
         }
 
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         // randomized codecs are sometimes too costly for this test:
         iwc.SetCodec(TestUtil.GetDefaultCodec());
         iwc.SetMergePolicy(NewLogMergePolicy());
@@ -80,7 +80,7 @@ public class TestBoolean2 : LuceneTestCase
         // we'll make a ton of docs, disable store/norms/vectors
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetOmitNorms(true);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         for (int filler = 0; filler < PRE_FILLER_DOCS; filler++)
         {
             writer.AddDocument(doc);
@@ -88,9 +88,9 @@ public class TestBoolean2 : LuceneTestCase
 
         for (int i = 0; i < docFields.Length; i++)
         {
-            doc.Add(new Lucene.Documents.Field(field, docFields[i], ft));
+            doc.Add(new Field(field, docFields[i], ft));
             writer.AddDocument(doc);
-            doc = new Lucene.Documents.Document();
+            doc = new Document();
             for (int filler = 0; filler < NUM_FILLER_DOCS; filler++)
             {
                 writer.AddDocument(doc);
@@ -129,7 +129,7 @@ public class TestBoolean2 : LuceneTestCase
         // randomized codecs are sometimes too costly for this test:
         iwc.SetCodec(TestUtil.GetDefaultCodec());
         iwc.SetMergePolicy(NewLogMergePolicy());
-        using (Lucene.Index.IndexWriter subw = new Lucene.Index.IndexWriter(singleSegmentDirectory, iwc))
+        using (IndexWriter subw = new IndexWriter(singleSegmentDirectory, iwc))
         {
             subw.ForceMerge(1, true);
         }
@@ -154,7 +154,7 @@ public class TestBoolean2 : LuceneTestCase
                 JavaSystem.@out.Println("\nTEST: cycle...");
             }
 
-            Lucene.Store.Directory copy = CopyOf(dir2);
+            Directory copy = CopyOf(dir2);
             iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             // randomized codecs are sometimes too costly for this test:
             iwc.SetCodec(TestUtil.GetDefaultCodec());
@@ -171,15 +171,15 @@ public class TestBoolean2 : LuceneTestCase
         // randomized codecs are sometimes too costly for this test:
         iwc.SetCodec(TestUtil.GetDefaultCodec());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir2, iwc);
-        doc = new Lucene.Documents.Document();
-        doc.Add(new Lucene.Documents.Field("field2", "xxx", ft));
+        doc = new Document();
+        doc.Add(new Field("field2", "xxx", ft));
         for (int i = 0; i < NUM_EXTRA_DOCS / 2; i++)
         {
             w.AddDocument(doc);
         }
 
-        doc = new Lucene.Documents.Document();
-        doc.Add(new Lucene.Documents.Field("field2", "big bad bug", ft));
+        doc = new Document();
+        doc.Add(new Field("field2", "big bad bug", ft));
         for (int i = 0; i < NUM_EXTRA_DOCS / 2; i++)
         {
             w.AddDocument(doc);

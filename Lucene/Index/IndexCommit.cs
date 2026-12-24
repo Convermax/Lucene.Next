@@ -13,7 +13,7 @@ public abstract class IndexCommit : IComparable<IndexCommit>
     /// <summary>
     /// Returns the {@link Directory} for the index.
     /// </summary>
-    public abstract Lucene.Store.Directory GetDirectory();
+    public abstract Directory GetDirectory();
     /// <summary>
     /// Delete this commit point. This only applies when using the commit point in the context of
     /// IndexWriter's IndexDeletionPolicy.

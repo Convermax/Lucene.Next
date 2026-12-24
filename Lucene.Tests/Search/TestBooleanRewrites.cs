@@ -15,7 +15,7 @@ public class TestBooleanRewrites : LuceneTestCase
     {
         string FIELD = "content";
         string VALUE = "foo";
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         (new RandomIndexWriter(Random(), dir)).Dispose();
         IndexReader r = DirectoryReader.Open(dir);
         TermQuery expected = new TermQuery(new Term(FIELD, VALUE));
@@ -35,14 +35,14 @@ public class TestBooleanRewrites : LuceneTestCase
 
     public virtual void TestSingleFilterClause()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field f = NewTextField("field", "a", Field.Store.NO);
+        Document doc = new Document();
+        Field f = NewTextField("field", "a", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
-        Lucene.Index.DirectoryReader reader = w.GetReader();
+        DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         BooleanQuery.Builder query1 = new BooleanQuery.Builder();
         query1.Add(new TermQuery(new Term("field", "a")), Occur.FILTER);
@@ -233,9 +233,9 @@ public class TestBooleanRewrites : LuceneTestCase
 
     public virtual void TestRandom()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         TextField f = new TextField("body", "a b c", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
@@ -322,7 +322,7 @@ public class TestBooleanRewrites : LuceneTestCase
         int numShoulds = 0;
         for (int i = 0; i < numClauses; ++i)
         {
-            Lucene.Search.BooleanClause.Occur occur = Enum.GetValues<Occur>()[random.NextInt(Enum.GetValues<Occur>().Length)];
+            BooleanClause.Occur occur = Enum.GetValues<Occur>()[random.NextInt(Enum.GetValues<Occur>().Length)];
             if (occur == Occur.SHOULD)
             {
                 numShoulds++;

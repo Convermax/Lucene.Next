@@ -76,12 +76,12 @@ public class TestHnswMergeAbort : LuceneTestCase
 
     private void DoTestRollbackDuringMerge(bool withDeletes, KnnVectorsFormat format, string expectedBuildStart)
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig cfg = new Lucene.Index.IndexWriterConfig();
+            IndexWriterConfig cfg = new IndexWriterConfig();
             cfg.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format));
             cfg.SetMergePolicy(NoMergePolicy.INSTANCE);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, cfg))
+            using (IndexWriter w = new IndexWriter(dir, cfg))
             {
                 Random r = Random();
                 int id = 0;
@@ -89,7 +89,7 @@ public class TestHnswMergeAbort : LuceneTestCase
                 {
                     for (int i = 0; i < DOCS_PER_SEGMENT; i++, id++)
                     {
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         doc.Add(new StringField("id", Convert.ToString(id), Field.Store.NO));
                         float[] v = new float[DIM];
                         for (int j = 0; j < DIM; j++)
@@ -122,11 +122,11 @@ public class TestHnswMergeAbort : LuceneTestCase
             IList<string> hnswMessages = new List<string>();
             InfoStream latching = new AnonymousInfoStream(hnswMessages, buildStarted, releasedAfterAbort, mergeAborted);
 
-            Lucene.Index.IndexWriterConfig cfg2 = new Lucene.Index.IndexWriterConfig();
+            IndexWriterConfig cfg2 = new IndexWriterConfig();
             cfg2.SetCodec(TestUtil.AlwaysKnnVectorsFormat(format));
             cfg2.SetMergeScheduler(new ConcurrentMergeScheduler());
             cfg2.SetInfoStream(latching);
-            Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, cfg2);
+            IndexWriter w2 = new IndexWriter(dir, cfg2);
             AtomicReference<Exception> mergeFailure = new AtomicReference<Exception>();
             ThreadWrapper merger = new ThreadWrapper(() =>
             {
@@ -228,7 +228,7 @@ public class TestHnswMergeAbort : LuceneTestCase
         }
     }
 
-    private static IList<string> TempFiles(Lucene.Store.Directory dir)
+    private static IList<string> TempFiles(Directory dir)
     {
         IList<string> temps = new List<string>();
         foreach (string file in dir.ListAll())

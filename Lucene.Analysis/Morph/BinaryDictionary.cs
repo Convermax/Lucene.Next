@@ -16,11 +16,11 @@ public abstract class BinaryDictionary<T> : Dictionary<T>
 {
     private readonly int[] targetMapOffsets, targetMap;
     protected readonly ByteBuffer buffer;
-    protected BinaryDictionary(IOSupplier<System.IO.Stream> targetMapResource, IOSupplier<System.IO.Stream> dictResource, string targetMapCodecHeader, string dictCodecHeader, int dictCodecVersion)
+    protected BinaryDictionary(IOSupplier<Stream> targetMapResource, IOSupplier<Stream> dictResource, string targetMapCodecHeader, string dictCodecHeader, int dictCodecVersion)
     {
-        using (System.IO.Stream mapIS = new System.IO.BufferedStream(targetMapResource()))
+        using (Stream mapIS = new BufferedStream(targetMapResource()))
         {
-            Lucene.Store.DataInput @in = new InputStreamDataInput(mapIS);
+            DataInput @in = new InputStreamDataInput(mapIS);
             CodecUtil.CheckHeader(@in, targetMapCodecHeader, dictCodecVersion, dictCodecVersion);
             this.targetMap = new int[@in.ReadVInt()];
             this.targetMapOffsets = new int[@in.ReadVInt()];
@@ -28,9 +28,9 @@ public abstract class BinaryDictionary<T> : Dictionary<T>
         }
 
         // no buffering here, as we load in one large buffer
-        using (System.IO.Stream dictIS = dictResource())
+        using (Stream dictIS = dictResource())
         {
-            Lucene.Store.DataInput @in = new InputStreamDataInput(dictIS);
+            DataInput @in = new InputStreamDataInput(dictIS);
             CodecUtil.CheckHeader(@in, dictCodecHeader, dictCodecVersion, dictCodecVersion);
             int size = @in.ReadVInt();
             ByteBuffer tmpBuffer = ByteBuffer.Wrap(new byte[size]);
@@ -38,14 +38,14 @@ public abstract class BinaryDictionary<T> : Dictionary<T>
             int read = channel.Read(tmpBuffer);
             if (read != size)
             {
-                throw new System.IO.EndOfStreamException("Cannot read whole dictionary");
+                throw new EndOfStreamException("Cannot read whole dictionary");
             }
 
             this.buffer = tmpBuffer.AsReadOnlyBuffer();
         }
     }
 
-    private static void PopulateTargetMap(Lucene.Store.DataInput @in, int[] targetMap, int[] targetMapOffsets)
+    private static void PopulateTargetMap(DataInput @in, int[] targetMap, int[] targetMapOffsets)
     {
         int accum = 0, sourceId = 0;
         for (int ofs = 0; ofs < targetMap.Length; ofs++)
@@ -62,7 +62,7 @@ public abstract class BinaryDictionary<T> : Dictionary<T>
         }
 
         if (sourceId + 1 != targetMapOffsets.Length)
-            throw new System.IO.IOException("targetMap file format broken; targetMap.length=" + targetMap.Length + ", targetMapOffsets.length=" + targetMapOffsets.Length + ", sourceId=" + sourceId);
+            throw new IOException("targetMap file format broken; targetMap.length=" + targetMap.Length + ", targetMapOffsets.length=" + targetMapOffsets.Length + ", sourceId=" + sourceId);
         targetMapOffsets[sourceId] = targetMap.Length;
     }
 

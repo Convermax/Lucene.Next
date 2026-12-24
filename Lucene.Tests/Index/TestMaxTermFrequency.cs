@@ -9,7 +9,7 @@ namespace Lucene.Index;
 
 public class TestMaxTermFrequency : LuceneTestCase
 {
-    internal Lucene.Store.Directory dir;
+    internal Directory dir;
     internal IndexReader reader;
     /* expected maxTermFrequency values for our documents */
     internal List<int> expected = new List<int>();
@@ -17,11 +17,11 @@ public class TestMaxTermFrequency : LuceneTestCase
     {
         base.SetUp();
         dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true)).SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig config = NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true)).SetMergePolicy(NewLogMergePolicy());
         config.SetSimilarity(new TestSimilarity());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field foo = NewTextField("foo", "", Field.Store.NO);
+        Document doc = new Document();
+        Field foo = NewTextField("foo", "", Field.Store.NO);
         doc.Add(foo);
         for (int i = 0; i < 100; i++)
         {
@@ -83,12 +83,12 @@ public class TestMaxTermFrequency : LuceneTestCase
             return state.GetMaxTermFrequency();
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer();
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Lucene.Search.Similarities.Similarity.SimScorer
+        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Similarity.SimScorer
         {
             public override float Score(float freq, long norm)
             {

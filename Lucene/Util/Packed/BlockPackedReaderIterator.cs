@@ -8,7 +8,7 @@ namespace Lucene.Util.Packed;
 public sealed class BlockPackedReaderIterator
 {
     // same as DataInput.readVLong but supports negative values
-    internal static long ReadVLong(Lucene.Store.DataInput @in)
+    internal static long ReadVLong(DataInput @in)
     {
         long l = 0L;
         for (int shift = 0; shift < 56; shift += 7)
@@ -24,7 +24,7 @@ public sealed class BlockPackedReaderIterator
         return l | ((@in.ReadByte() & 0xFFL) << 56);
     }
 
-    internal Lucene.Store.DataInput @in;
+    internal DataInput @in;
     internal readonly int packedIntsVersion;
     internal long valueCount;
     internal readonly int blockSize;
@@ -38,7 +38,7 @@ public sealed class BlockPackedReaderIterator
     /// </summary>
     /// <param name = "blockSize">the number of values of a block, must be equal to the block size of the {@link
     ///     BlockPackedWriter} which has been used to write the stream</param>
-    public BlockPackedReaderIterator(Lucene.Store.DataInput @in, int packedIntsVersion, int blockSize, long valueCount)
+    public BlockPackedReaderIterator(DataInput @in, int packedIntsVersion, int blockSize, long valueCount)
     {
         CheckBlockSize(blockSize, MIN_BLOCK_SIZE, MAX_BLOCK_SIZE);
         this.packedIntsVersion = packedIntsVersion;
@@ -52,7 +52,7 @@ public sealed class BlockPackedReaderIterator
     /// Reset the current reader to wrap a stream of <code>valueCount</code> values contained in <code>
     /// in</code>. The block size remains unchanged.
     /// </summary>
-    public void Reset(Lucene.Store.DataInput @in, long valueCount)
+    public void Reset(DataInput @in, long valueCount)
     {
         this.@in = @in;
         if (Asserts.Enabled && !(valueCount >= 0))
@@ -71,7 +71,7 @@ public sealed class BlockPackedReaderIterator
             throw new InvalidOperationException("count>=0");
         if (ord + count > valueCount || ord + count < 0)
         {
-            throw new System.IO.EndOfStreamException();
+            throw new EndOfStreamException();
         }
 
         // 1. skip buffered values
@@ -93,7 +93,7 @@ public sealed class BlockPackedReaderIterator
             int bitsPerValue = token >>> BPV_SHIFT;
             if (bitsPerValue > 64)
             {
-                throw new System.IO.IOException("Corrupted");
+                throw new IOException("Corrupted");
             }
 
             if ((token & MIN_VALUE_EQUALS_0) == 0)
@@ -150,7 +150,7 @@ public sealed class BlockPackedReaderIterator
     {
         if (ord == valueCount)
         {
-            throw new System.IO.EndOfStreamException();
+            throw new EndOfStreamException();
         }
 
         if (off == blockSize)
@@ -172,7 +172,7 @@ public sealed class BlockPackedReaderIterator
             throw new InvalidOperationException("count>0");
         if (ord == valueCount)
         {
-            throw new System.IO.EndOfStreamException();
+            throw new EndOfStreamException();
         }
 
         if (off == blockSize)
@@ -196,7 +196,7 @@ public sealed class BlockPackedReaderIterator
         int bitsPerValue = token >>> BPV_SHIFT;
         if (bitsPerValue > 64)
         {
-            throw new System.IO.IOException("Corrupted");
+            throw new IOException("Corrupted");
         }
 
         long minValue = minEquals0 ? 0L : ZigZagDecode(1L + ReadVLong(@in));

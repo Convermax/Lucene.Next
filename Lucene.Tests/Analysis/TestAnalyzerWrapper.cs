@@ -47,9 +47,9 @@ public class TestAnalyzerWrapper : LuceneTestCase
             return new TokenStreamComponents(components.GetSource(), new LowerCaseFilter(components.GetTokenStream()));
         }
 
-        private readonly Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy;
+        private readonly Analyzer.ReuseStrategy reuseStrategy;
         private readonly Analyzer analyzer;
-        public AnonymousAnalyzerWrapper(Lucene.Analysis.Analyzer.ReuseStrategy reuseStrategy, Analyzer analyzer) : base(reuseStrategy)
+        public AnonymousAnalyzerWrapper(Analyzer.ReuseStrategy reuseStrategy, Analyzer analyzer) : base(reuseStrategy)
         {
             this.analyzer = analyzer;
         }

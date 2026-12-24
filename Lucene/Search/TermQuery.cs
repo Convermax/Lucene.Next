@@ -73,7 +73,7 @@ public class TermQuery : Query
 
         public override Matches Matches(LeafReaderContext context, int doc)
         {
-            Lucene.Index.TermsEnum te = GetTermsEnum(context);
+            TermsEnum te = GetTermsEnum(context);
             if (te == null)
             {
                 return null;
@@ -111,9 +111,9 @@ public class TermQuery : Query
 
         private sealed class AnonymousScorerSupplier : ScorerSupplier
         {
-            private Lucene.Index.TermsEnum termsEnum;
+            private TermsEnum termsEnum;
             private bool topLevelScoringClause = false;
-            private Lucene.Index.TermsEnum GetTermsEnum()
+            private TermsEnum GetTermsEnum()
             {
                 if (termsEnum == null)
                 {
@@ -132,7 +132,7 @@ public class TermQuery : Query
 
             public override Scorer Get(long leadCost)
             {
-                Lucene.Index.TermsEnum termsEnum = GetTermsEnum();
+                TermsEnum termsEnum = GetTermsEnum();
                 if (termsEnum == null)
                 {
                     return new ConstantScoreScorer(0F, this.pclass.scoreMode, DocIdSetIterator.Empty());
@@ -169,7 +169,7 @@ public class TermQuery : Query
 
             public override long Cost()
             {
-                Lucene.Index.TermsEnum te = GetTermsEnum();
+                TermsEnum te = GetTermsEnum();
                 return te == null ? 0 : te.DocFreq();
             }
 
@@ -198,7 +198,7 @@ public class TermQuery : Query
         /// Returns a {@link TermsEnum} positioned at this weights Term or null if the term does not
         /// exist in the given context
         /// </summary>
-        private Lucene.Index.TermsEnum GetTermsEnum(LeafReaderContext context)
+        private TermsEnum GetTermsEnum(LeafReaderContext context)
         {
             if (Asserts.Enabled && !(termStates != null))
                 throw new InvalidOperationException("termStates!=null");
@@ -214,7 +214,7 @@ public class TermQuery : Query
                 return null;
             }
 
-            Lucene.Index.TermsEnum termsEnum = context.Reader().Terms(this.pclass.term.Field()).GetEnumerator();
+            TermsEnum termsEnum = context.Reader().Terms(this.pclass.term.Field()).GetEnumerator();
             termsEnum.SeekExact(this.pclass.term.Bytes(), state);
             return termsEnum;
         }
@@ -256,7 +256,7 @@ public class TermQuery : Query
         {
             if (context.Reader().HasDeletions() == false)
             {
-                Lucene.Index.TermsEnum termsEnum = GetTermsEnum(context);
+                TermsEnum termsEnum = GetTermsEnum(context);
                 // termsEnum is not null if term state is available
                 if (termsEnum != null)
                 {

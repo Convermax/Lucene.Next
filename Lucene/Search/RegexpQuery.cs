@@ -49,7 +49,7 @@ public class RegexpQuery : AutomatonQuery
     /// <param name = "matchFlags">boolean 'or' of match behavior options such as case insensitivity</param>
     /// <param name = "provider">custom AutomatonProvider for named automata</param>
     /// <param name = "rewriteMethod">the rewrite method to use to build the final query</param>
-    public RegexpQuery(Term term, int syntaxFlags, int matchFlags, AutomatonProvider provider, Lucene.Search.MultiTermQuery.RewriteMethod rewriteMethod) : base(term, new RegExp(term.Text(), syntaxFlags, matchFlags).ToAutomaton(provider), false, rewriteMethod)
+    public RegexpQuery(Term term, int syntaxFlags, int matchFlags, AutomatonProvider provider, MultiTermQuery.RewriteMethod rewriteMethod) : base(term, new RegExp(term.Text(), syntaxFlags, matchFlags).ToAutomaton(provider), false, rewriteMethod)
     {
     }
 

@@ -6,7 +6,7 @@ public class TestCJKBigramFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestDefaults()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("多くの学生が試験に落ちた。");
+        TextReader reader = new StringReader("多くの学生が試験に落ちた。");
         TokenStream stream = TokenizerFactory("standard").Create();
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("CJKBigram").Create(stream);
@@ -15,7 +15,7 @@ public class TestCJKBigramFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestHanOnly()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("多くの学生が試験に落ちた。");
+        TextReader reader = new StringReader("多くの学生が試験に落ちた。");
         TokenStream stream = TokenizerFactory("standard").Create();
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("CJKBigram", "hiragana", "false").Create(stream);
@@ -24,7 +24,7 @@ public class TestCJKBigramFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestHanOnlyUnigrams()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("多くの学生が試験に落ちた。");
+        TextReader reader = new StringReader("多くの学生が試験に落ちた。");
         TokenStream stream = TokenizerFactory("standard").Create();
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("CJKBigram", "hiragana", "false", "outputUnigrams", "true").Create(stream);

@@ -6,7 +6,7 @@ public class TestTrimFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestTrimming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("trim me    ");
+        TextReader reader = new StringReader("trim me    ");
         TokenStream stream = KeywordMockTokenizer(reader);
         stream = TokenFilterFactory("Trim").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "trim me" });

@@ -11,7 +11,7 @@ namespace Lucene.Codecs.Lucene90;
 
 internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 {
-    internal Lucene.Store.IndexOutput data, meta, skipIndex, disiData;
+    internal IndexOutput data, meta, skipIndex, disiData;
     internal readonly int maxDoc;
     private byte[] termsDictBuffer;
     private readonly int skipIndexIntervalSize;
@@ -888,7 +888,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         long ord = 0;
         long start = data.GetFilePointer();
         int maxLength = 0, maxBlockLength = 0;
-        Lucene.Index.TermsEnum iterator = values.TermsEnum();
+        TermsEnum iterator = values.TermsEnum();
         LZ4.FastCompressionHashTable ht = new LZ4.FastCompressionHashTable();
         ByteArrayDataOutput bufferedOutput = new ByteArrayDataOutput(termsDictBuffer);
         int dictLength = 0;
@@ -993,7 +993,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         using (ByteBuffersIndexOutput addressOutput = new ByteBuffersIndexOutput(addressBuffer, "temp", "temp"))
         {
             writer = DirectMonotonicWriter.GetInstance(meta, addressOutput, numBlocks, DIRECT_MONOTONIC_BLOCK_SHIFT);
-            Lucene.Index.TermsEnum iterator = values.TermsEnum();
+            TermsEnum iterator = values.TermsEnum();
             BytesRefBuilder previous = new BytesRefBuilder();
             long offset = 0;
             long ord = 0;

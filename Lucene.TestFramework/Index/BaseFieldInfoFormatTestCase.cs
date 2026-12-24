@@ -27,9 +27,9 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     public virtual void TestOneField()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Codec codec = GetCodec();
-        Lucene.Index.SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
+        SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
         FieldInfo fi = CreateFieldInfo();
         AddAttributes(fi);
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
@@ -53,9 +53,9 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     public virtual void TestImmutableAttributes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Codec codec = GetCodec();
-        Lucene.Index.SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
+        SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
         FieldInfo fi = CreateFieldInfo();
         AddAttributes(fi);
         fi.PutAttribute("foo", "bar");
@@ -84,7 +84,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(fail);
         Codec codec = GetCodec();
-        Lucene.Index.SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
+        SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
         FieldInfo fi = CreateFieldInfo();
         AddAttributes(fi);
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
@@ -118,7 +118,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(fail);
         Codec codec = GetCodec();
-        Lucene.Index.SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
+        SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
         FieldInfo fi = CreateFieldInfo();
         AddAttributes(fi);
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
@@ -152,7 +152,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(fail);
         Codec codec = GetCodec();
-        Lucene.Index.SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
+        SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
         FieldInfo fi = CreateFieldInfo();
         AddAttributes(fi);
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
@@ -187,7 +187,7 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(fail);
         Codec codec = GetCodec();
-        Lucene.Index.SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
+        SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
         FieldInfo fi = CreateFieldInfo();
         AddAttributes(fi);
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
@@ -218,9 +218,9 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
     /// </summary>
     public virtual void TestRandom()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Codec codec = GetCodec();
-        Lucene.Index.SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
+        SegmentInfo segmentInfo = NewSegmentInfo(dir, "_123");
         // generate a bunch of fields
         int numFields = AtLeast(200);
         HashSet<string> fieldNames = new HashSet<string>();
@@ -370,13 +370,13 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
     /// <summary>
     /// Returns a new fake segment
     /// </summary>
-    protected static Lucene.Index.SegmentInfo NewSegmentInfo(Lucene.Store.Directory dir, string name)
+    protected static SegmentInfo NewSegmentInfo(Directory dir, string name)
     {
-        Lucene.Util.Version minVersion = Random().NextBoolean() ? null : Lucene.Util.Version.LATEST;
-        return new Lucene.Index.SegmentInfo(dir, Lucene.Util.Version.LATEST, minVersion, name, 10000, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
+        Version minVersion = Random().NextBoolean() ? null : Version.LATEST;
+        return new SegmentInfo(dir, Version.LATEST, minVersion, name, 10000, false, false, Codec.GetDefault(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), null);
     }
 
-    protected override void AddRandomFields(Lucene.Documents.Document doc)
+    protected override void AddRandomFields(Document doc)
     {
         doc.Add(new StoredField("foobar", TestUtil.RandomSimpleString(Random())));
     }

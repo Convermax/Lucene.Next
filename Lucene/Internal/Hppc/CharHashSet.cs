@@ -1,3 +1,4 @@
+using System.Collections;
 using Lucene.Util;
 
 namespace Lucene.Internal.Hppc;
@@ -766,12 +767,12 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
         assigned--;
     }
 
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

@@ -8,12 +8,12 @@ public class TestKeywordField : LuceneTestCase
 {
     public virtual void TestSetBytesValue()
     {
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[]
+        Field[] fields = new Field[]
         {
             new KeywordField("name", NewBytesRef("value"), Field.Store.NO),
             new KeywordField("name", NewBytesRef("value"), Field.Store.YES)
         };
-        foreach (Lucene.Documents.Field field in fields)
+        foreach (Field field in fields)
         {
             AssertEquals(NewBytesRef("value"), field.BinaryValue());
             AssertNull(field.StringValue());
@@ -42,12 +42,12 @@ public class TestKeywordField : LuceneTestCase
 
     public virtual void TestSetStringValue()
     {
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[]
+        Field[] fields = new Field[]
         {
             new KeywordField("name", "value", Field.Store.NO),
             new KeywordField("name", "value", Field.Store.YES)
         };
-        foreach (Lucene.Documents.Field field in fields)
+        foreach (Field field in fields)
         {
             AssertEquals("value", field.StringValue());
             AssertEquals(NewBytesRef("value"), field.BinaryValue());
@@ -76,13 +76,13 @@ public class TestKeywordField : LuceneTestCase
 
     public virtual void TestIndexBytesValue()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         w.AddDocument(Collections.Singleton(new KeywordField("field", NewBytesRef("value"), Field.Store.YES)));
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         LeafReader leaf = GetOnlyLeafReader(reader);
-        Lucene.Index.TermsEnum terms = leaf.Terms("field").GetEnumerator();
+        TermsEnum terms = leaf.Terms("field").GetEnumerator();
         AssertEquals(new BytesRef("value"), terms.Next());
         AssertNull(terms.Next());
         SortedSetDocValues values = leaf.GetSortedSetDocValues("field");
@@ -90,7 +90,7 @@ public class TestKeywordField : LuceneTestCase
         AssertEquals(1, values.DocValueCount());
         AssertEquals(0L, values.NextOrd());
         AssertEquals(new BytesRef("value"), values.LookupOrd(0));
-        Lucene.Documents.Document storedDoc = leaf.StoredFields().Document(0);
+        Document storedDoc = leaf.StoredFields().Document(0);
         AssertEquals(new BytesRef("value"), storedDoc.GetBinaryValue("field"));
         reader.Dispose();
         dir.Dispose();
@@ -98,13 +98,13 @@ public class TestKeywordField : LuceneTestCase
 
     public virtual void TestIndexStringValue()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         w.AddDocument(Collections.Singleton(new KeywordField("field", "value", Field.Store.YES)));
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         LeafReader leaf = GetOnlyLeafReader(reader);
-        Lucene.Index.TermsEnum terms = leaf.Terms("field").GetEnumerator();
+        TermsEnum terms = leaf.Terms("field").GetEnumerator();
         AssertEquals(new BytesRef("value"), terms.Next());
         AssertNull(terms.Next());
         SortedSetDocValues values = leaf.GetSortedSetDocValues("field");
@@ -112,7 +112,7 @@ public class TestKeywordField : LuceneTestCase
         AssertEquals(1, values.DocValueCount());
         AssertEquals(0L, values.NextOrd());
         AssertEquals(new BytesRef("value"), values.LookupOrd(0));
-        Lucene.Documents.Document storedDoc = leaf.StoredFields().Document(0);
+        Document storedDoc = leaf.StoredFields().Document(0);
         AssertEquals("value", storedDoc["field"]);
         reader.Dispose();
         dir.Dispose();

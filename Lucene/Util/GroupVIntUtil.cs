@@ -20,7 +20,7 @@ public sealed class GroupVIntUtil
     /// <param name = "dst">the array to read ints into.</param>
     /// <param name = "limit">the number of int values to read.</param>
     /// <remarks>@lucene.experimental</remarks>
-    public static void ReadGroupVInts(Lucene.Store.DataInput @in, int[] dst, int limit)
+    public static void ReadGroupVInts(DataInput @in, int[] dst, int limit)
     {
         // HotSpot inlines the reads below, .NET does not: decode all values of a mapped file in one call.
         if (@in is MemorySegmentIndexInput mapped && mapped.ReadGroupVInts(dst, limit))
@@ -90,7 +90,7 @@ public sealed class GroupVIntUtil
     /// <param name = "in">the input to use to read data.</param>
     /// <param name = "dst">the array to read ints into.</param>
     /// <param name = "offset">the offset in the array to start storing ints.</param>
-    private static void ReadGroupVInt(Lucene.Store.DataInput @in, int[] dst, int offset)
+    private static void ReadGroupVInt(DataInput @in, int[] dst, int offset)
     {
         int flag = @in.ReadByte() & 0xFF;
         int n1Minus1 = flag >> 6;
@@ -155,7 +155,7 @@ public sealed class GroupVIntUtil
     //    dst[offset + 3] = ReadIntInGroup(@in, n4Minus1);
     //}
 
-    private static int ReadIntInGroup(Lucene.Store.DataInput @in, int numBytesMinus1)
+    private static int ReadIntInGroup(DataInput @in, int numBytesMinus1)
     {
         switch (numBytesMinus1)
         {
@@ -181,7 +181,7 @@ public sealed class GroupVIntUtil
     /// The implementation for group-varint encoding, It uses a maximum of {@link
     /// #MAX_LENGTH_PER_GROUP} bytes scratch buffer.
     /// </summary>
-    public static void WriteGroupVInts(Lucene.Store.DataOutput @out, byte[] scratch, int[] values, int limit)
+    public static void WriteGroupVInts(DataOutput @out, byte[] scratch, int[] values, int limit)
     {
         int readPos = 0;
         // encode each group

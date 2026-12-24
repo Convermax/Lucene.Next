@@ -1,3 +1,4 @@
+using System.Globalization;
 using Lucene.Analysis;
 using Lucene.Analysis.TokenAttributes;
 using Lucene.Documents;
@@ -147,14 +148,14 @@ public class TestQueryParser : QueryParserTestBase
                 float fms = fuzzyMinSim;
                 try
                 {
-                    fms = float.Parse(fuzzySlop.image.SubstringFromTo(1, fuzzySlop.image.Length - 1), System.Globalization.CultureInfo.InvariantCulture);
+                    fms = float.Parse(fuzzySlop.image.SubstringFromTo(1, fuzzySlop.image.Length - 1), CultureInfo.InvariantCulture);
                 }
                 catch (Exception ignored)
                 {
                 }
 
-                float value = float.Parse(termImage, System.Globalization.CultureInfo.InvariantCulture);
-                return GetRangeQuery(qfield, Convert.ToString(value - fms / 2.0F, System.Globalization.CultureInfo.InvariantCulture), Convert.ToString(value + fms / 2.0F, System.Globalization.CultureInfo.InvariantCulture), true, true);
+                float value = float.Parse(termImage, CultureInfo.InvariantCulture);
+                return GetRangeQuery(qfield, Convert.ToString(value - fms / 2.0F, CultureInfo.InvariantCulture), Convert.ToString(value + fms / 2.0F, CultureInfo.InvariantCulture), true, true);
             }
 
             return base.HandleBareFuzzy(qfield, fuzzySlop, termImage);
@@ -265,9 +266,9 @@ public class TestQueryParser : QueryParserTestBase
         }
 
         private readonly string FIELD;
-        private readonly Lucene.Analysis.Analyzer a;
+        private readonly Analyzer a;
         private readonly int[] type;
-        public AnonymousQueryParser3(string FIELD, Lucene.Analysis.Analyzer a, int[] type) : base(FIELD, a)
+        public AnonymousQueryParser3(string FIELD, Analyzer a, int[] type) : base(FIELD, a)
         {
             this.FIELD = FIELD;
             this.type = type;
@@ -888,18 +889,18 @@ public class TestQueryParser : QueryParserTestBase
 
     private bool IsAHit(Query q, string content, Analyzer analyzer)
     {
-        Lucene.Store.Directory ramDir = NewDirectory();
+        Directory ramDir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), ramDir, analyzer);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType fieldType = new FieldType();
         fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         fieldType.SetTokenized(true);
         fieldType.SetStored(true);
-        Lucene.Documents.Field field = new Lucene.Documents.Field(FIELD, content, fieldType);
+        Field field = new Field(FIELD, content, fieldType);
         doc.Add(field);
         writer.AddDocument(doc);
         writer.Dispose();
-        Lucene.Index.DirectoryReader ir = DirectoryReader.Open(ramDir);
+        DirectoryReader ir = DirectoryReader.Open(ramDir);
         IndexSearcher @is = new IndexSearcher(ir);
         long hits = @is.Count(q);
         ir.Dispose();

@@ -4,7 +4,7 @@ namespace Lucene.Tests.Index;
 
 public class MismatchedDirectoryReader : FilterDirectoryReader
 {
-    internal class MismatchedSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+    internal class MismatchedSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
     {
         internal readonly Random random;
         internal MismatchedSubReaderWrapper(Random random)
@@ -18,11 +18,11 @@ public class MismatchedDirectoryReader : FilterDirectoryReader
         }
     }
 
-    public MismatchedDirectoryReader(Lucene.Index.DirectoryReader @in, Random random) : base(@in, new MismatchedSubReaderWrapper(random))
+    public MismatchedDirectoryReader(DirectoryReader @in, Random random) : base(@in, new MismatchedSubReaderWrapper(random))
     {
     }
 
-    protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
+    protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
     {
         return new AssertingDirectoryReader(@in);
     }

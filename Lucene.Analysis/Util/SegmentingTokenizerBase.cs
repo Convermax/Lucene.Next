@@ -160,7 +160,7 @@ public abstract class SegmentingTokenizerBase : Tokenizer
     /// <summary>
     /// commons-io's readFully, but without bugs if offset != 0
     /// </summary>
-    private static int Read(System.IO.TextReader input, char[] buffer, int offset, int length)
+    private static int Read(TextReader input, char[] buffer, int offset, int length)
     {
         if (Asserts.Enabled && !(length >= 0))
             throw new InvalidOperationException("length must not be negative: " + length);

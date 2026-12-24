@@ -9,20 +9,20 @@ namespace Lucene.Search;
 
 public class TestSimilarityProvider : LuceneTestCase
 {
-    private Lucene.Store.Directory directory;
-    private Lucene.Index.DirectoryReader reader;
+    private Directory directory;
+    private DirectoryReader reader;
     private IndexSearcher searcher;
     public override void SetUp()
     {
         base.SetUp();
         directory = NewDirectory();
         PerFieldSimilarityWrapper sim = new ExampleSimilarityProvider();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(sim);
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(sim);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field field = NewTextField("foo", "", Field.Store.NO);
+        Document doc = new Document();
+        Field field = NewTextField("foo", "", Field.Store.NO);
         doc.Add(field);
-        Lucene.Documents.Field field2 = NewTextField("bar", "", Field.Store.NO);
+        Field field2 = NewTextField("bar", "", Field.Store.NO);
         doc.Add(field2);
         field.SetStringValue("quick brown fox");
         field2.SetStringValue("quick brown fox");
@@ -88,12 +88,12 @@ public class TestSimilarityProvider : LuceneTestCase
             return 1;
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer();
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Lucene.Search.Similarities.Similarity.SimScorer
+        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Similarity.SimScorer
         {
             public override float Score(float freq, long norm)
             {
@@ -109,12 +109,12 @@ public class TestSimilarityProvider : LuceneTestCase
             return 10;
         }
 
-        public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+        public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
             return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1();
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1 : Lucene.Search.Similarities.Similarity.SimScorer
+        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1 : Similarity.SimScorer
         {
             public override float Score(float freq, long norm)
             {

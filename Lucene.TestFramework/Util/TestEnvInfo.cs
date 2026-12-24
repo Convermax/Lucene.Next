@@ -21,7 +21,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
     /// </summary>
     internal virtual string GetDebuggingInformation()
     {
-        System.IO.StringWriter sw = new System.IO.StringWriter();
+        StringWriter sw = new StringWriter();
         PrintWriter pw = new PrintWriter(sw);
         pw.Println((TEST_ENV_LEAD + " codec=" + codec) + (", sim=" + similarity) + (", locale=" + locale) + (", timezone=" + timeZone));
         pw.Println("NOTE: " + (JavaSystem.GetProperty("os.name") + " ") + (JavaSystem.GetProperty("os.version") + " ") + (JavaSystem.GetProperty("os.arch") + "/" + JavaSystem.GetProperty("java.vendor")) + (" " + JavaSystem.GetProperty("java.version")) + (" " + (Constants.JRE_IS_64BIT ? "(64-bit)" : "(32-bit)") + "/" + "cpus=" + Runtime.GetRuntime().AvailableProcessors() + ",") + ("threads=" + Process.GetCurrentProcess().Threads.Count + ",") + ("free=" + Runtime.GetRuntime().FreeMemory() + ",") + ("total=" + Runtime.GetRuntime().TotalMemory()));

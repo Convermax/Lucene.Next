@@ -2,7 +2,6 @@ using Lucene.Analysis.Cjk;
 using Lucene.Analysis.Pattern;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
-using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Synonym;
 
@@ -14,7 +13,7 @@ public class TestSynonymFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     private void CheckSolrSynonyms(TokenFilterFactory factory)
     {
-        System.IO.TextReader reader = new System.IO.StringReader("GB");
+        TextReader reader = new StringReader("GB");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = factory.Create(stream);
         AssertTrue(stream is SynonymFilter);
@@ -26,7 +25,7 @@ public class TestSynonymFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     private void CheckWordnetSynonyms(TokenFilterFactory factory)
     {
-        System.IO.TextReader reader = new System.IO.StringReader("second");
+        TextReader reader = new StringReader("second");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = factory.Create(stream);
         AssertTrue(stream is SynonymFilter);
@@ -46,7 +45,7 @@ public class TestSynonymFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestEmptySynonyms()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("GB");
+        TextReader reader = new StringReader("GB");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Synonym", Version.LATEST, new StringMockResourceLoader(""), "synonyms", "synonyms.txt").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "GB" });

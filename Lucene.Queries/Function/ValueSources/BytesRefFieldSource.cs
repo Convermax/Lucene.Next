@@ -140,11 +140,11 @@ public class BytesRefFieldSource : FieldCacheSource
             return this.pclass.Description() + '=' + StrVal(doc);
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
-        private readonly Lucene.Index.LeafReaderContext readerContext;
+        private readonly ValueSource vs;
+        private readonly LeafReaderContext readerContext;
         private readonly string field;
         private readonly BytesRefFieldSource pclass;
-        public AnonymousDocTermsIndexDocValues(Lucene.Queries.Function.ValueSource vs, Lucene.Index.LeafReaderContext readerContext, string field, BytesRefFieldSource pclass) : base(vs, readerContext, field)
+        public AnonymousDocTermsIndexDocValues(ValueSource vs, LeafReaderContext readerContext, string field, BytesRefFieldSource pclass) : base(vs, readerContext, field)
         {
             this.readerContext = readerContext;
             this.field = field;

@@ -97,7 +97,7 @@ public abstract class PushPostingsWriterBase : PostingsWriterBase
         }
     }
 
-    public override BlockTermState WriteTerm(BytesRef term, Lucene.Index.TermsEnum termsEnum, FixedBitSet docsSeen, NormsProducer norms)
+    public override BlockTermState WriteTerm(BytesRef term, TermsEnum termsEnum, FixedBitSet docsSeen, NormsProducer norms)
     {
         NumericDocValues normValues;
         if (fieldInfo.HasNorms() == false)

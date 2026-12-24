@@ -3,8 +3,8 @@ using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Support.MatcherAssert.Matchers;
 using static Lucene.Index.VectorSimilarityFunction;
+using static Lucene.Support.MatcherAssert.Matchers;
 
 namespace Lucene.Codecs.Lucene99;
 
@@ -50,10 +50,10 @@ public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
     public virtual void TestSimpleOffHeapSize()
     {
         float[] vector = RandomVector(Random().NextInt(12, 500));
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new KnnFloatVectorField("f", vector, DOT_PRODUCT));
             w.AddDocument(doc);
             w.Commit();

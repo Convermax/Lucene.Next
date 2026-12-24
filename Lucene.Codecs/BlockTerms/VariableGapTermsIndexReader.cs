@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 using Lucene.Util;
 using Lucene.Util.Fst;
@@ -12,8 +13,8 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
     {
         string metaFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, VariableGapTermsIndexWriter.TERMS_META_EXTENSION);
         string indexFileName = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, VariableGapTermsIndexWriter.TERMS_INDEX_EXTENSION);
-        using (Lucene.Store.ChecksumIndexInput metaIn = state.directory.OpenChecksumInput(metaFileName))
-        using (Lucene.Store.ChecksumIndexInput indexIn = state.directory.OpenChecksumInput(indexFileName))
+        using (ChecksumIndexInput metaIn = state.directory.OpenChecksumInput(metaFileName))
+        using (ChecksumIndexInput indexIn = state.directory.OpenChecksumInput(indexFileName))
         {
             Exception priorE = null;
             try
@@ -27,14 +28,14 @@ public class VariableGapTermsIndexReader : TermsIndexReaderBase
                     FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
                     if (indexIn.GetFilePointer() != indexStart)
                     {
-                        throw new Lucene.Index.CorruptIndexException("Gap in FST, expected position " + indexIn.GetFilePointer() + ", got " + indexStart, metaIn);
+                        throw new CorruptIndexException("Gap in FST, expected position " + indexIn.GetFilePointer() + ", got " + indexStart, metaIn);
                     }
 
                     FST<Long> fst = new FST<Long>(FST.ReadMetadata(metaIn, fstOutputs), indexIn);
                     FST<Long> previous = fields.Put(fieldInfo.name, fst);
                     if (previous != null)
                     {
-                        throw new Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, metaIn);
+                        throw new CorruptIndexException("duplicate field: " + fieldInfo.name, metaIn);
                     }
                 }
             }

@@ -6,8 +6,8 @@ namespace Lucene.Index;
 
 internal class TermVectorsConsumer : TermsHash
 {
-    protected readonly Lucene.Store.Directory directory;
-    protected readonly Lucene.Index.SegmentInfo info;
+    protected readonly Directory directory;
+    protected readonly SegmentInfo info;
     protected readonly Codec codec;
     internal TermVectorsWriter writer;
     /// <summary>
@@ -26,14 +26,14 @@ internal class TermVectorsConsumer : TermsHash
     // this accountable either holds the writer or one that returns null.
     // it's cleaner than checking if the writer is null all over the place
     internal Accountable accountable = Accountable.NULL_ACCOUNTABLE;
-    internal TermVectorsConsumer(IntBlockPool.Allocator intBlockAllocator, ByteBlockPool.Allocator byteBlockAllocator, Lucene.Store.Directory directory, Lucene.Index.SegmentInfo info, Codec codec) : base(intBlockAllocator, byteBlockAllocator, Counter.NewCounter(), null)
+    internal TermVectorsConsumer(IntBlockPool.Allocator intBlockAllocator, ByteBlockPool.Allocator byteBlockAllocator, Directory directory, SegmentInfo info, Codec codec) : base(intBlockAllocator, byteBlockAllocator, Counter.NewCounter(), null)
     {
         this.directory = directory;
         this.info = info;
         this.codec = codec;
     }
 
-    internal override void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, NormsProducer norms)
+    internal override void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Sorter.DocMap sortMap, NormsProducer norms)
     {
         if (writer != null)
         {
@@ -72,7 +72,7 @@ internal class TermVectorsConsumer : TermsHash
     {
         if (writer == null)
         {
-            Lucene.Store.IOContext context = IOContext.Flush(new FlushInfo(lastDocID, bytesUsed.Get()));
+            IOContext context = IOContext.Flush(new FlushInfo(lastDocID, bytesUsed.Get()));
             writer = codec.TermVectorsFormat().VectorsWriter(directory, info, context);
             lastDocID = 0;
             accountable = writer;

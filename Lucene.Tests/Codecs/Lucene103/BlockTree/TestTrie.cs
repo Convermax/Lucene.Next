@@ -113,10 +113,10 @@ public class TestTrie : LuceneTestCase
                 trieBuilder.Append(add);
             }
 
-            using (Lucene.Store.Directory directory = NewDirectory())
+            using (Directory directory = NewDirectory())
             {
-                using (Lucene.Store.IndexOutput index = directory.CreateOutput("index", IOContext.DEFAULT))
-                using (Lucene.Store.IndexOutput meta = directory.CreateOutput("meta", IOContext.DEFAULT))
+                using (IndexOutput index = directory.CreateOutput("index", IOContext.DEFAULT))
+                using (IndexOutput meta = directory.CreateOutput("meta", IOContext.DEFAULT))
                 {
                     trieBuilder.Save(meta, index);
                 }

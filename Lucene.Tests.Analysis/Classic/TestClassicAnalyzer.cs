@@ -236,19 +236,19 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestWickedLongTerm()
     {
-        Lucene.Store.Directory dir = new ByteBuffersDirectory();
+        Directory dir = new ByteBuffersDirectory();
         Analyzer analyzer = new ClassicAnalyzer();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer));
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(analyzer));
         char[] chars = new char[IndexWriter.MAX_TERM_LENGTH];
         Arrays.Fill(chars, 'x');
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         string bigTerm = new string(chars);
         // This produces a too-long term:
         string contents = "abc xyz x" + bigTerm + " another term";
         doc.Add(new TextField("content", contents, Field.Store.NO));
         writer.AddDocument(doc);
         // Make sure we can add another normal document
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new TextField("content", "abc bbb ccc", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Dispose();
@@ -270,11 +270,11 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
         reader.Dispose();
         // Make sure we can add a document with exactly the
         // maximum length term, and search on that term:
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new TextField("content", bigTerm, Field.Store.NO));
         ClassicAnalyzer sa = new ClassicAnalyzer();
         sa.SetMaxTokenLength(100000);
-        writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(sa));
+        writer = new IndexWriter(dir, new IndexWriterConfig(sa));
         writer.AddDocument(doc);
         writer.Dispose();
         reader = DirectoryReader.Open(dir);

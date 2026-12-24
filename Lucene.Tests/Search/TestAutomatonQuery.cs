@@ -13,7 +13,7 @@ namespace Lucene.Search;
 
 public class TestAutomatonQuery : LuceneTestCase
 {
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     private IndexReader reader;
     private IndexSearcher searcher;
     private static readonly string FN = "field";
@@ -22,10 +22,10 @@ public class TestAutomatonQuery : LuceneTestCase
         base.SetUp();
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field titleField = NewTextField("title", "some title", Field.Store.NO);
-        Lucene.Documents.Field field = NewTextField(FN, "this is document one 2345", Field.Store.NO);
-        Lucene.Documents.Field footerField = NewTextField("footer", "a footer", Field.Store.NO);
+        Document doc = new Document();
+        Field titleField = NewTextField("title", "some title", Field.Store.NO);
+        Field field = NewTextField(FN, "this is document one 2345", Field.Store.NO);
+        Field footerField = NewTextField("footer", "a footer", Field.Store.NO);
         doc.Add(titleField);
         doc.Add(field);
         doc.Add(footerField);
@@ -41,22 +41,22 @@ public class TestAutomatonQuery : LuceneTestCase
 
     public virtual void TestSubBlock()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate subBlock.
         PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
         string[] categories = new string[] { "regular", "request", "rest", "teacher", "team" };
 
         foreach (string category in categories)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
 
         IndexReader reader = DirectoryReader.Open(writer);
-        Lucene.Util.Automaton.Automaton automaton = Automata.MakeBinaryInterval(NewBytesRef("reg"), true, NewBytesRef("rest"), true);
+        Automaton automaton = Automata.MakeBinaryInterval(NewBytesRef("reg"), true, NewBytesRef("rest"), true);
         AutomatonQuery query = new AutomatonQuery(new Term("category"), automaton, true);
         IndexSearcher searcher = NewSearcher(reader);
         ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
@@ -75,22 +75,22 @@ public class TestAutomatonQuery : LuceneTestCase
 
     public virtual void TestDeepSubBlock()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate deep subBlock.
         PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
         string[] categories = new string[] { "regular", "request1", "request2", "request3", "request4", "rest", "teacher", "team" };
 
         foreach (string category in categories)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
 
         IndexReader reader = DirectoryReader.Open(writer);
-        Lucene.Util.Automaton.Automaton automaton = Automata.MakeBinaryInterval(NewBytesRef("reg"), true, NewBytesRef("rest"), true);
+        Automaton automaton = Automata.MakeBinaryInterval(NewBytesRef("reg"), true, NewBytesRef("rest"), true);
         AutomatonQuery query = new AutomatonQuery(new Term("category"), automaton, true);
         IndexSearcher searcher = NewSearcher(reader);
         ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
@@ -129,7 +129,7 @@ public class TestAutomatonQuery : LuceneTestCase
         return searcher.Search(query, 5).totalHits.value;
     }
 
-    private void AssertAutomatonHits(int expected, Lucene.Util.Automaton.Automaton automaton)
+    private void AssertAutomatonHits(int expected, Automaton automaton)
     {
         AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.SCORING_BOOLEAN_REWRITE)));
         AssertEquals(expected, AutomatonQueryNrHits(new AutomatonQuery(NewTerm("bogus"), automaton, false, MultiTermQuery.CONSTANT_SCORE_REWRITE)));
@@ -199,8 +199,8 @@ public class TestAutomatonQuery : LuceneTestCase
     /// </summary>
     public virtual void TestRewritePrefix()
     {
-        Lucene.Util.Automaton.Automaton pfx = Automata.MakeString("do");
-        Lucene.Util.Automaton.Automaton prefixAutomaton = Operations.Concatenate(ListUtils.Of(pfx, Automata.MakeAnyString()));
+        Automaton pfx = Automata.MakeString("do");
+        Automaton prefixAutomaton = Operations.Concatenate(ListUtils.Of(pfx, Automata.MakeAnyString()));
         AutomatonQuery aq = new AutomatonQuery(NewTerm("bogus"), prefixAutomaton);
         AssertEquals(3, AutomatonQueryNrHits(aq));
     }
@@ -288,7 +288,7 @@ public class TestAutomatonQuery : LuceneTestCase
         // Same shape as PrefixQuery: an already-deterministic binary automaton passed with
         // isBinary=true. CompiledAutomaton keeps a reference to the same Automaton instance
         // via runAutomaton.automaton; naively summing automaton + compiled would double-count.
-        Lucene.Util.Automaton.Automaton prefix = PrefixQuery.ToAutomaton(new BytesRef("prefix"));
+        Automaton prefix = PrefixQuery.ToAutomaton(new BytesRef("prefix"));
         AutomatonQuery q = new AutomatonQuery(new Term(FN, "prefix"), prefix, true);
         AssertSame(prefix, q.GetCompiled().automaton);
         AssertRamBytesExcludesSharedAutomaton(q, prefix);
@@ -298,7 +298,7 @@ public class TestAutomatonQuery : LuceneTestCase
     {
         // isBinary=true with a non-deterministic input drives CompiledAutomaton down the NFA
         // path, where nfaRunAutomaton wraps the same Automaton instance.
-        Lucene.Util.Automaton.Automaton nfa = new Lucene.Util.Automaton.Automaton();
+        Automaton nfa = new Automaton();
         int start = nfa.CreateState();
         int a1 = nfa.CreateState();
         int a2 = nfa.CreateState();
@@ -320,7 +320,7 @@ public class TestAutomatonQuery : LuceneTestCase
         // isBinary=false path: CompiledAutomaton converts to UTF-8 internally, so the outer
         // automaton and compiled hold distinct Automaton instances. Both must be counted --
         // this test guards against a future refactor accidentally dropping the outer bytes.
-        Lucene.Util.Automaton.Automaton a = Operations.Determinize(new RegExp("abc.*").ToAutomaton(), DEFAULT_DETERMINIZE_WORK_LIMIT);
+        Automaton a = Operations.Determinize(new RegExp("abc.*").ToAutomaton(), DEFAULT_DETERMINIZE_WORK_LIMIT);
         AutomatonQuery q = new AutomatonQuery(new Term(FN, "regex"), a);
         AssertFalse(q.GetCompiled().SharesAutomaton(a));
         long reported = q.RamBytesUsed();
@@ -333,7 +333,7 @@ public class TestAutomatonQuery : LuceneTestCase
     // Reported bytes must equal (shallow AutomatonQuery + term + compiled), i.e., the
     // shared automaton is accounted for only once (via compiled). If the bug were
     // present, reported would be inflated by exactly sharedAutomaton.ramBytesUsed().
-    private static void AssertRamBytesExcludesSharedAutomaton(AutomatonQuery q, Lucene.Util.Automaton.Automaton sharedAutomaton)
+    private static void AssertRamBytesExcludesSharedAutomaton(AutomatonQuery q, Automaton sharedAutomaton)
     {
         long expected = RamUsageEstimator.ShallowSizeOfInstance(typeof(AutomatonQuery)) + q.term.RamBytesUsed() + q.GetCompiled().RamBytesUsed();
         AssertEquals("shared Automaton must not be counted twice (would over-report by " + sharedAutomaton.RamBytesUsed() + " bytes)", expected, q.RamBytesUsed());

@@ -7,7 +7,7 @@ public class SegmentCommitInfo
     /// <summary>
     /// The {@link SegmentInfo} that we wrap.
     /// </summary>
-    public readonly Lucene.Index.SegmentInfo info;
+    public readonly SegmentInfo info;
     /// <summary>
     /// Id that uniquely identifies this segment commit.
     /// </summary>
@@ -58,7 +58,7 @@ public class SegmentCommitInfo
     /// <param name = "docValuesGen">DocValues generation number (used to name doc-values updates files)</param>
     /// <param name = "id">Id that uniquely identifies this segment commit. This id must be 16 bytes long. See
     ///     {@link StringHelper#randomId()}</param>
-    public SegmentCommitInfo(Lucene.Index.SegmentInfo info, int delCount, int softDelCount, long delGen, long fieldInfosGen, long docValuesGen, byte[] id)
+    public SegmentCommitInfo(SegmentInfo info, int delCount, int softDelCount, long delGen, long fieldInfosGen, long docValuesGen, byte[] id)
     {
         this.info = info;
         this.delCount = delCount;

@@ -289,7 +289,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
         }
 
         StandardTokenizer ts = new StandardTokenizer();
-        ts.SetReader(new System.IO.StringReader(builder.ToString()));
+        ts.SetReader(new StringReader(builder.ToString()));
         ts.Reset();
         while (ts.IncrementToken())
         {
@@ -300,7 +300,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
         int newBufferSize = TestUtil.NextInt(Random(), 200, 8192);
         // try a different buffer size
         ts.SetMaxTokenLength(newBufferSize);
-        ts.SetReader(new System.IO.StringReader(builder.ToString()));
+        ts.SetReader(new StringReader(builder.ToString()));
         ts.Reset();
         while (ts.IncrementToken())
         {
@@ -319,14 +319,14 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
         sb.Append("testing 1234");
         string input = sb.ToString();
         StandardTokenizer tokenizer = new StandardTokenizer();
-        tokenizer.SetReader(new System.IO.StringReader(input));
+        tokenizer.SetReader(new StringReader(input));
         BaseTokenStreamTestCase.AssertTokenStreamContents(tokenizer, new string[] { "testing", "1234" });
     }
 
     public virtual void TestLoneTrailingHighSurrogate()
     {
         StandardTokenizer tokenizer = new StandardTokenizer();
-        tokenizer.SetReader(new System.IO.StringReader("hello world\uD83D"));
+        tokenizer.SetReader(new StringReader("hello world\uD83D"));
         BaseTokenStreamTestCase.AssertTokenStreamContents(tokenizer, new string[] { "hello", "world" });
     }
 
@@ -340,7 +340,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
         {
             StandardTokenizer expected = new StandardTokenizer();
             expected.SetMaxTokenLength(maxTokenLength);
-            expected.SetReader(new System.IO.StringReader(input));
+            expected.SetReader(new StringReader(input));
             IList<string> expectedTerms = new List<string>();
             CharTermAttribute termAtt = expected.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             expected.Reset();
@@ -360,7 +360,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
         }
     }
 
-    private sealed class AnonymousFilterReader(string input) : System.IO.StringReader(input)
+    private sealed class AnonymousFilterReader(string input) : StringReader(input)
     {
         public override int Read(char[] cbuf, int off, int len)
         {
@@ -752,7 +752,7 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
         // Tokens from a spoon-feed reader should be the same as from a normal reader
         // The 9th char is a high surrogate, so the 9-max-chars spoon-feed reader will split the
         // surrogate pair at a read boundary
-        System.IO.TextReader reader = new SpoonFeedMaxCharsReaderWrapper(9, new System.IO.StringReader(text));
+        TextReader reader = new SpoonFeedMaxCharsReaderWrapper(9, new StringReader(text));
         ts = a.TokenStream("dummy", reader);
         termAtt = ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         ts.Reset();
@@ -766,11 +766,11 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
     }
 }
 
-internal class SpoonFeedMaxCharsReaderWrapper : System.IO.TextReader, IDisposable
+internal class SpoonFeedMaxCharsReaderWrapper : TextReader, IDisposable
 {
-    private readonly System.IO.TextReader @in;
+    private readonly TextReader @in;
     private readonly int maxChars;
-    public SpoonFeedMaxCharsReaderWrapper(int maxChars, System.IO.TextReader @in)
+    public SpoonFeedMaxCharsReaderWrapper(int maxChars, TextReader @in)
     {
         this.@in = @in;
         this.maxChars = maxChars;

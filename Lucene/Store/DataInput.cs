@@ -225,11 +225,11 @@ public abstract class DataInput : ICloneable
     /// <p>Expert: Subclasses must ensure that clones may be positioned at different points in the
     /// input from each other and from the stream they were cloned from.
     /// </summary>
-    public virtual Lucene.Store.DataInput Clone()
+    public virtual DataInput Clone()
     {
         try
         {
-            return (Lucene.Store.DataInput)(base.MemberwiseClone());
+            return (DataInput)(base.MemberwiseClone());
         }
         catch (CloneNotSupportedException e)
         {
@@ -298,7 +298,7 @@ public abstract class DataInput : ICloneable
     /// <code>numBytes</code> are not supported.
     /// </summary>
     public abstract void SkipBytes(long numBytes);
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }

@@ -1,3 +1,4 @@
+using Lucene.Search.Similarities;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Util;
@@ -32,7 +33,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     private bool positioned;
     private int matchLength;
     private bool freqsLoaded;
-    public SloppyPhraseMatcher(PhraseQuery.PostingsAndFreq[] postings, int slop, ScoreMode scoreMode, Lucene.Search.Similarities.Similarity.SimScorer scorer, float matchCost, bool captureLeadMatch) : base(matchCost)
+    public SloppyPhraseMatcher(PhraseQuery.PostingsAndFreq[] postings, int slop, ScoreMode scoreMode, Similarity.SimScorer scorer, float matchCost, bool captureLeadMatch) : base(matchCost)
     {
         this.slop = slop;
         this.numPostings = postings.Length;

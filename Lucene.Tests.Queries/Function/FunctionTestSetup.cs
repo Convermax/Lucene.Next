@@ -1,5 +1,6 @@
 using Lucene.Analysis;
 using Lucene.Documents;
+using Lucene.Index;
 using Lucene.Queries.Function.ValueSources;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -66,7 +67,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
         "So here we are, with a perhaps much less interesting ",
         "text for the test, but oh much much safer. "
     };
-    protected static Lucene.Store.Directory dir;
+    protected static Directory dir;
     protected static Analyzer anlzr;
 
     [AfterClass]
@@ -88,7 +89,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
         // prepare a small index with just a few documents.
         dir = NewDirectory();
         anlzr = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(anlzr).SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig iwc = NewIndexWriterConfig(anlzr).SetMergePolicy(NewLogMergePolicy());
         if (doMultiSegment)
         {
             iwc.SetMaxBufferedDocs(TestUtil.NextInt(Random(), 2, 7));
@@ -131,8 +132,8 @@ public abstract class FunctionTestSetup : LuceneTestCase
 
     private static void AddDoc(RandomIndexWriter iw, int i)
     {
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
-        Lucene.Documents.Field f;
+        Document d = new Document();
+        Field f;
         int scoreAndID = i + 1;
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetTokenized(false);

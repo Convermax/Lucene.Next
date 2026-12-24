@@ -16,12 +16,12 @@ public class TestNRTReaderCleanup : LuceneTestCase
         // open for reading:
         AssumeFalse("this test can't run on Windows", Constants.WINDOWS);
         MockDirectoryWrapper dir = NewMockDirectory();
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         LogMergePolicy lmp = new LogDocMergePolicy();
         lmp.SetMergeFactor(2);
         iwc.SetMergePolicy(lmp);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new TextField("a", "foo", Field.Store.NO));
         w.AddDocument(doc);
         w.Commit();

@@ -50,7 +50,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     }
 
     public Similarity sim = new TestSimilarity();
-    public Lucene.Store.Directory index;
+    public Directory index;
     public IndexReader r;
     public IndexSearcher s;
     private static readonly FieldType nonAnalyzedType = new FieldType(TextField.TYPE_STORED);
@@ -67,7 +67,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         // hed is the most important field, dek is secondary
         // d1 is an "ok" match for: albino elephant
         {
-            Lucene.Documents.Document d1 = new Lucene.Documents.Document();
+            Document d1 = new Document();
             // Field.Keyword("id",
             d1.Add(NewField("id", "d1", nonAnalyzedType));
             // "d1"));
@@ -80,7 +80,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
         // d2 is a "good" match for: albino elephant
         {
-            Lucene.Documents.Document d2 = new Lucene.Documents.Document();
+            Document d2 = new Document();
             // Field.Keyword("id",
             d2.Add(NewField("id", "d2", nonAnalyzedType));
             // "d2"));
@@ -96,7 +96,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
         // d3 is a "better" match for: albino elephant
         {
-            Lucene.Documents.Document d3 = new Lucene.Documents.Document();
+            Document d3 = new Document();
             // Field.Keyword("id",
             d3.Add(NewField("id", "d3", nonAnalyzedType));
             // "d3"));
@@ -110,7 +110,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
 
         // d4 is the "best" match for: albino elephant
         {
-            Lucene.Documents.Document d4 = new Lucene.Documents.Document();
+            Document d4 = new Document();
             // Field.Keyword("id",
             d4.Add(NewField("id", "d4", nonAnalyzedType));
             // "d4"));
@@ -558,13 +558,13 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
     {
         if (Asserts.Enabled && !(numFields == freqs.Length))
             throw new InvalidOperationException("numFields==freqs.length");
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig(new StandardAnalyzer());
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config);
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = new IndexWriterConfig(new StandardAnalyzer());
+        IndexWriter w = new IndexWriter(dir, config);
         int numDocs = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(100); // at night, make sure some terms have skip data
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             for (int j = 0; j < numFields; j++)
             {
                 StringBuilder builder = new StringBuilder();
@@ -595,7 +595,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
                     builder.Append(Convert.ToString(Random().NextInt()));
                 }
 
-                doc.Add(new TextField(Convert.ToString(j), new System.IO.StringReader(builder.ToString())));
+                doc.Add(new TextField(Convert.ToString(j), new StringReader(builder.ToString())));
             }
 
             w.AddDocument(doc);
@@ -672,7 +672,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < h.Length; i++)
         {
-            Lucene.Documents.Document d = storedFields.Document(h[i].doc);
+            Document d = storedFields.Document(h[i].doc);
             float score = h[i].score;
             JavaSystem.err.Println("#" + i + ": " + f.Format(score) + " - " + d["id"]);
         }

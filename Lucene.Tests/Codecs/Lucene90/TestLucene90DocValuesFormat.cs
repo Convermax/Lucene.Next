@@ -143,19 +143,19 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             expected[i] = bitsPerValue == 64 ? Random().NextLong() : Random().NextLong() & mask;
         }
 
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMergeScheduler(new SerialMergeScheduler());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter writer = new IndexWriter(dir, conf);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new NumericDocValuesField("numeric", expected[i]));
             writer.AddDocument(doc);
         }
 
         writer.ForceMerge(1);
-        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+        using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
             NumericDocValues values = reader.Leaves()[0].Reader().GetNumericDocValues("numeric");
             NumericDocValues singleValues = reader.Leaves()[0].Reader().GetNumericDocValues("numeric");
@@ -221,14 +221,14 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
         // Dense baseline: no IndexedDISI, so .dvp is just header + footer.
         long denseDvpBytes;
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetUseCompoundFile(false); // keep .dvp visible in the listing
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
+            IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetUseCompoundFile(false); // keep .dvp visible in the listing
+            using (IndexWriter writer = new IndexWriter(dir, conf))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new NumericDocValuesField("dv", i)); // every doc -> dense
                     writer.AddDocument(doc);
                 }
@@ -241,14 +241,14 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         }
 
         // Sparse field: only some docs have a value, so we expect an IndexedDISI in .dvp.
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetUseCompoundFile(false);
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
+            IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetUseCompoundFile(false);
+            using (IndexWriter writer = new IndexWriter(dir, conf))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (i % 2 == 0)
                     { // only even docs -> sparse
                         doc.Add(new NumericDocValuesField("dv", i));
@@ -265,7 +265,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         }
     }
 
-    private static long TotalBytes(Lucene.Store.Directory dir, string extension)
+    private static long TotalBytes(Directory dir, string extension)
     {
         long total = 0;
         foreach (string file in dir.ListAll())
@@ -288,8 +288,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             values[i] = distribution.NextValue();
         }
 
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewFSDirectory(CreateTempDir());
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMergeScheduler(new SerialMergeScheduler());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         // sparse compression is only enabled if less than 1% of docs have a value
@@ -297,13 +297,13 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         int numDocs = AtLeast(200);
         for (int i = Random().NextInt(avgGap * 2); i >= 0; --i)
         {
-            writer.AddDocument(new Lucene.Documents.Document());
+            writer.AddDocument(new Document());
         }
 
         int maxNumValuesPerDoc = Random().NextBoolean() ? 1 : TestUtil.NextInt(Random(), 2, 5);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             // single-valued
             long docValue = values[Random().NextInt(values.Length)];
             doc.Add(new NumericDocValuesField("numeric", docValue));
@@ -324,7 +324,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             // add a gap
             for (int j = TestUtil.NextInt(Random(), 0, avgGap * 2); j >= 0; --j)
             {
-                writer.AddDocument(new Lucene.Documents.Document());
+                writer.AddDocument(new Document());
             }
         }
 
@@ -346,7 +346,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             StoredFields storedFields = reader.StoredFields();
             for (int i = 0; i < reader.MaxDoc(); ++i)
             {
-                Lucene.Documents.Document doc = storedFields.Document(i);
+                Document doc = storedFields.Document(i);
                 IndexableField valueField = doc.GetField("value");
                 long? value = valueField == null ? null : valueField.NumericValue().LongValue();
                 if (value == null)
@@ -404,8 +404,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
     // the postings format correctly.
     private void DoTestTermsEnumRandom(int numDocs, Func<string> valuesProducer)
     {
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewFSDirectory(CreateTempDir());
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMergeScheduler(new SerialMergeScheduler());
         // set to duel against a codec which has ordinals:
         PostingsFormat pf = TestUtil.GetPostingsFormatWithOrds(Random());
@@ -415,8 +415,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         // index some docs
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            Lucene.Documents.Field idField = new StringField("id", Convert.ToString(i), Field.Store.NO);
+            Document doc = new Document();
+            Field idField = new StringField("id", Convert.ToString(i), Field.Store.NO);
             doc.Add(idField);
             int numValues = Random().NextInt(17);
             // create a random list of strings
@@ -458,7 +458,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         }
 
         // compare per-segment
-        Lucene.Index.DirectoryReader ir = writer.GetReader();
+        DirectoryReader ir = writer.GetReader();
         foreach (LeafReaderContext context in ir.Leaves())
         {
             LeafReader r = context.Reader();
@@ -467,8 +467,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             {
                 SortedSetDocValues ssdv = r.GetSortedSetDocValues("dv");
                 AssertEquals(subterms.Size(), ssdv.GetValueCount());
-                Lucene.Index.TermsEnum expected = subterms.GetEnumerator();
-                Lucene.Index.TermsEnum actual = r.GetSortedSetDocValues("dv").TermsEnum();
+                TermsEnum expected = subterms.GetEnumerator();
+                TermsEnum actual = r.GetSortedSetDocValues("dv").TermsEnum();
                 AssertEquals(subterms.Size(), expected, actual);
                 DoTestSortedSetEnumAdvanceIndependently(ssdv);
             }
@@ -483,8 +483,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         if (terms != null)
         {
             AssertEquals(terms.Size(), ar.GetSortedSetDocValues("dv").GetValueCount());
-            Lucene.Index.TermsEnum expected = terms.GetEnumerator();
-            Lucene.Index.TermsEnum actual = ar.GetSortedSetDocValues("dv").TermsEnum();
+            TermsEnum expected = terms.GetEnumerator();
+            TermsEnum actual = ar.GetSortedSetDocValues("dv").TermsEnum();
             AssertEquals(terms.Size(), expected, actual);
         }
 
@@ -515,7 +515,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         }
     }
 
-    private void AssertEquals(long numOrds, Lucene.Index.TermsEnum expected, Lucene.Index.TermsEnum actual)
+    private void AssertEquals(long numOrds, TermsEnum expected, TermsEnum actual)
     {
         BytesRef @ref;
         // sequential next() through all terms
@@ -578,7 +578,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         for (long i = 0; i < numOrds; i++)
         {
             BytesRef target = new BytesRef(TestUtil.RandomUnicodeString(Random()));
-            Lucene.Index.TermsEnum.SeekStatus expectedStatus = expected.SeekCeil(target);
+            TermsEnum.SeekStatus expectedStatus = expected.SeekCeil(target);
             AssertEquals(expectedStatus, actual.SeekCeil(target));
             if (expectedStatus != SeekStatus.END)
             {
@@ -594,10 +594,10 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         int frontier = 1 << Lucene90DocValuesFormat.DIRECT_MONOTONIC_BLOCK_SHIFT;
         for (int maxDoc = frontier - 1; maxDoc <= frontier + 1; ++maxDoc)
         {
-            Lucene.Store.Directory dir = NewDirectory();
-            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+            Directory dir = NewDirectory();
+            IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
             ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             SortedSetDocValuesField field1 = new SortedSetDocValuesField("sset", new BytesRef());
             doc.Add(field1);
             SortedSetDocValuesField field2 = new SortedSetDocValuesField("sset", new BytesRef());
@@ -619,7 +619,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             }
 
             w.ForceMerge(1);
-            Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+            DirectoryReader r = DirectoryReader.Open(w);
             w.Dispose();
             LeafReader sr = GetOnlyLeafReader(r);
             AssertEquals(maxDoc, sr.MaxDoc());
@@ -652,10 +652,10 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         int frontier = 1 << Lucene90DocValuesFormat.DIRECT_MONOTONIC_BLOCK_SHIFT;
         for (int maxDoc = frontier - 1; maxDoc <= frontier + 1; ++maxDoc)
         {
-            Lucene.Store.Directory dir = NewDirectory();
-            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
+            Directory dir = NewDirectory();
+            IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
             ByteBuffersDataOutput buffer = new ByteBuffersDataOutput();
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             SortedNumericDocValuesField field1 = new SortedNumericDocValuesField("snum", 0L);
             doc.Add(field1);
             SortedNumericDocValuesField field2 = new SortedNumericDocValuesField("snum", 0L);
@@ -672,7 +672,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             }
 
             w.ForceMerge(1);
-            Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+            DirectoryReader r = DirectoryReader.Open(w);
             w.Dispose();
             LeafReader sr = GetOnlyLeafReader(r);
             AssertEquals(maxDoc, sr.MaxDoc());
@@ -725,14 +725,14 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         // blocks to
         // trigger consecutive block skips
         int maxDoc = AtLeast(5 * 65536);
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter iw = CreateFastIndexWriter(dir, maxDoc);
-        Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.NO);
-        Lucene.Documents.Field storedField = NewStringField("stored", "", Field.Store.YES);
-        Lucene.Documents.Field dvField = new NumericDocValuesField("dv", 0);
+        Directory dir = NewDirectory();
+        IndexWriter iw = CreateFastIndexWriter(dir, maxDoc);
+        Field idField = NewStringField("id", "", Field.Store.NO);
+        Field storedField = NewStringField("stored", "", Field.Store.YES);
+        Field dvField = new NumericDocValuesField("dv", 0);
         for (int i = 0; i < maxDoc; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             idField.SetStringValue(Integer.ToBinaryString(i));
             doc.Add(idField);
             if (Random().NextInt(100) > 10)
@@ -758,14 +758,14 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         dir.Dispose();
     }
 
-    private Lucene.Index.IndexWriter CreateFastIndexWriter(Lucene.Store.Directory dir, int maxBufferedDocs)
+    private IndexWriter CreateFastIndexWriter(Directory dir, int maxBufferedDocs)
     {
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMaxBufferedDocs(maxBufferedDocs);
         conf.SetRAMBufferSizeMB(-1);
         conf.SetMergePolicy(NewLogMergePolicy());
         conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        return new Lucene.Index.IndexWriter(dir, conf);
+        return new IndexWriter(dir, conf);
     }
 
     private static LongSupplier BlocksOfVariousBPV()
@@ -807,19 +807,19 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
     private void DoTestSortedNumericBlocksOfVariousBitsPerValue(LongSupplier counts)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMaxBufferedDocs(AtLeast(Lucene90DocValuesFormat.NUMERIC_BLOCK_SIZE));
         conf.SetRAMBufferSizeMB(-1);
         conf.SetMergePolicy(NewLogMergePolicy());
         conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = AtLeast(Lucene90DocValuesFormat.NUMERIC_BLOCK_SIZE * 3);
         LongSupplier values = BlocksOfVariousBPV();
         IList<long[]> writeDocValues = new List<long[]>();
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             int valueCount = (int)(counts());
             long[] valueArray = new long[valueCount];
             for (int j = 0; j < valueCount; j++)
@@ -846,7 +846,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         writer.ForceMerge(1);
         writer.Dispose();
         // compare
-        Lucene.Index.DirectoryReader ir = DirectoryReader.Open(dir);
+        DirectoryReader ir = DirectoryReader.Open(dir);
         TestUtil.CheckReader(ir);
         foreach (LeafReaderContext context in ir.Leaves())
         {
@@ -891,16 +891,16 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
     private void DoTestSparseNumericBlocksOfVariousBitsPerValue(double density)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMaxBufferedDocs(AtLeast(Lucene90DocValuesFormat.NUMERIC_BLOCK_SIZE));
         conf.SetRAMBufferSizeMB(-1);
         conf.SetMergePolicy(NewLogMergePolicy());
         conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field storedField = NewStringField("stored", "", Field.Store.YES);
-        Lucene.Documents.Field dvField = new NumericDocValuesField("dv", 0);
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc = new Document();
+        Field storedField = NewStringField("stored", "", Field.Store.YES);
+        Field dvField = new NumericDocValuesField("dv", 0);
         doc.Add(storedField);
         doc.Add(dvField);
         int numDocs = AtLeast(Lucene90DocValuesFormat.NUMERIC_BLOCK_SIZE * 3);
@@ -909,7 +909,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         {
             if (Random().NextDouble() > density)
             {
-                writer.AddDocument(new Lucene.Documents.Document());
+                writer.AddDocument(new Document());
                 continue;
             }
 
@@ -928,9 +928,9 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
     }
 
     // Tests that advanceExact does not change the outcome
-    private void AssertDVAdvance(Lucene.Store.Directory dir, int jumpStep)
+    private void AssertDVAdvance(Directory dir, int jumpStep)
     {
-        Lucene.Index.DirectoryReader ir = DirectoryReader.Open(dir);
+        DirectoryReader ir = DirectoryReader.Open(dir);
         TestUtil.CheckReader(ir);
         foreach (LeafReaderContext context in ir.Leaves())
         {
@@ -974,16 +974,16 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         // Create one non-existent value just between block-1 and block-2.
         string nonexistentValue = values[Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SIZE - 1] + TestUtil.RandomSimpleString(Random(), 64, 128);
         int docValues = values.Count;
-        using (Lucene.Store.Directory directory = NewDirectory())
+        using (Directory directory = NewDirectory())
         {
             Analyzer analyzer = new StandardAnalyzer();
-            Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig(analyzer);
+            IndexWriterConfig config = new IndexWriterConfig(analyzer);
             config.SetCodec(GetCodec());
             config.SetUseCompoundFile(false);
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config);
+            IndexWriter writer = new IndexWriter(directory, config);
             for (int i = 0; i < 280; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new StringField("id", "Doc" + i, Field.Store.NO));
                 doc.Add(new SortedDocValuesField("sdv", new BytesRef(values[i % docValues])));
                 writer.AddDocument(doc);
@@ -991,7 +991,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
             writer.Commit();
             writer.ForceMerge(1);
-            Lucene.Index.DirectoryReader dReader = DirectoryReader.Open(writer);
+            DirectoryReader dReader = DirectoryReader.Open(writer);
             writer.Dispose();
             LeafReader reader = GetOnlyLeafReader(dReader);
             // Check values count.
@@ -1021,16 +1021,16 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
         int valuesCount = valuesSet.Count;
         IList<string> values = new List<string>(valuesSet);
-        using (Lucene.Store.Directory directory = NewDirectory())
+        using (Directory directory = NewDirectory())
         {
             Analyzer analyzer = new StandardAnalyzer();
-            Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig(analyzer);
+            IndexWriterConfig config = new IndexWriterConfig(analyzer);
             config.SetCodec(GetCodec());
             config.SetUseCompoundFile(false);
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config);
+            IndexWriter writer = new IndexWriter(directory, config);
             for (int i = 0; i < 256; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new StringField("id", "Doc" + i, Field.Store.NO));
                 doc.Add(new SortedDocValuesField("sdv", new BytesRef(values[i % valuesCount])));
                 writer.AddDocument(doc);
@@ -1038,7 +1038,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
             writer.Commit();
             writer.ForceMerge(1);
-            Lucene.Index.DirectoryReader ireader = DirectoryReader.Open(writer);
+            DirectoryReader ireader = DirectoryReader.Open(writer);
             writer.Dispose();
             LeafReader reader = GetOnlyLeafReader(ireader);
             // Check values count.
@@ -1050,9 +1050,9 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
     public virtual void TestSortedTermsDictLookupOrd()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig());
+        Document doc = new Document();
         SortedDocValuesField field = new SortedDocValuesField("foo", new BytesRef());
         doc.Add(field);
         int numDocs = AtLeast(Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SIZE + 1);
@@ -1073,9 +1073,9 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
     public virtual void TestSortedSetTermsDictLookupOrd()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig());
+        Document doc = new Document();
         SortedSetDocValuesField field = new SortedSetDocValuesField("foo", new BytesRef());
         doc.Add(field);
         int numDocs = AtLeast(2 * Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SIZE + 1);
@@ -1094,7 +1094,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         dir.Dispose();
     }
 
-    private void DoTestTermsDictLookupOrd(Lucene.Index.TermsEnum te)
+    private void DoTestTermsDictLookupOrd(TermsEnum te)
     {
         IList<BytesRef> terms = new List<BytesRef>();
         for (BytesRef term = te.Next(); term != null; term = te.Next())
@@ -1128,10 +1128,10 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
     // other terms
     public virtual void TestTermsEnumDictionary()
     {
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         SortedDocValuesField field = new SortedDocValuesField("field", new BytesRef("abc0defghijkl"));
         doc.Add(field);
         iwriter.AddDocument(doc);
@@ -1144,7 +1144,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         IndexReader reader = DirectoryReader.Open(directory);
         LeafReader leafReader = GetOnlyLeafReader(reader);
         SortedDocValues values = leafReader.GetSortedDocValues("field");
-        Lucene.Index.TermsEnum termsEnum = values.TermsEnum();
+        TermsEnum termsEnum = values.TermsEnum();
         AssertEquals(new BytesRef("abc0defghijkl"), termsEnum.Next());
         AssertEquals(new BytesRef("abc1defghijkl"), termsEnum.Next());
         AssertEquals(new BytesRef("abc2defghijkl"), termsEnum.Next());
@@ -1159,10 +1159,10 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
     public virtual void TestTermsEnumConsistency()
     {
         int numTerms = Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SIZE + 10; // need more than one block of unique terms.
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         // for simplicity, we will generate sorted list of terms which are a) unique b) all greater than
         // the term that we want to use for the test
         char termA = 'A';
@@ -1193,7 +1193,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         IndexReader reader = DirectoryReader.Open(directory);
         LeafReader leafReader = GetOnlyLeafReader(reader);
         SortedDocValues values = leafReader.GetSortedDocValues("field");
-        Lucene.Index.TermsEnum termsEnum = values.TermsEnum();
+        TermsEnum termsEnum = values.TermsEnum();
         // Position terms enum at 0
         termsEnum.SeekExact(0L);
         AssertEquals(0, termsEnum.Ord());
@@ -1215,16 +1215,16 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
     public virtual void TestSkipIndexStoredSeparately()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            IndexWriterConfig conf = NewIndexWriterConfig();
             conf.SetCodec(GetCodec());
             conf.SetUseCompoundFile(false);
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
+            using (IndexWriter writer = new IndexWriter(dir, conf))
             {
                 for (int i = 0; i < 100; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(NumericDocValuesField.IndexedField("dv", i));
                     writer.AddDocument(doc);
                 }
@@ -1235,8 +1235,8 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
             // Wrap the directory so that any attempt to slice() the .dvd file throws.
             // The producer constructor opens .dvd for header/checksum validation (sequential reads),
             // but getSkipper() should only slice the .dvs file, never the .dvd file.
-            Lucene.Store.Directory noDataSliceDir = new AnonymousFilterDirectory(dir);
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(noDataSliceDir))
+            Directory noDataSliceDir = new AnonymousFilterDirectory(dir);
+            using (DirectoryReader reader = DirectoryReader.Open(noDataSliceDir))
             {
                 LeafReader leaf = GetOnlyLeafReader(reader);
                 DocValuesSkipper skipper = leaf.GetDocValuesSkipper("dv");
@@ -1264,11 +1264,11 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
 
     private sealed class AnonymousFilterDirectory : FilterDirectory
     {
-        public AnonymousFilterDirectory(Lucene.Store.Directory @in) : base(@in)
+        public AnonymousFilterDirectory(Directory @in) : base(@in)
         {
         }
 
-        public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+        public override IndexInput OpenInput(string name, IOContext context)
         {
             IndexInput @in = base.OpenInput(name, context);
             if (name.EndsWith("." + Lucene90DocValuesFormat.DATA_EXTENSION))

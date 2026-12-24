@@ -22,5 +22,5 @@ public abstract class SimpleCollector : Collector, LeafCollector
     }
 
     public abstract void Collect(int doc);
-    public abstract Lucene.Search.ScoreMode ScoreMode();
+    public abstract ScoreMode ScoreMode();
 }

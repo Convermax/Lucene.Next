@@ -14,16 +14,16 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 {
     public virtual void TestManyReopensAndFields()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Random random = Random();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
         LogMergePolicy lmp = NewLogMergePolicy();
         // merge often
         lmp.SetMergeFactor(3);
         conf.SetMergePolicy(lmp);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter writer = new IndexWriter(dir, conf);
         bool isNRT = random.NextBoolean();
-        Lucene.Index.DirectoryReader reader;
+        DirectoryReader reader;
         if (isNRT)
         {
             reader = DirectoryReader.Open(writer);
@@ -52,7 +52,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             // System.out.println("TEST: round=" + i + ", numDocs=" + numDocs);
             for (int j = 0; j < numDocs; j++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new StringField("id", "doc-" + docID, Field.Store.NO));
                 // update key
                 doc.Add(new StringField("key", "all", Field.Store.NO));
@@ -100,7 +100,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
             //      System.out.println("[" + Thread.currentThread().getName() + "]: reopen reader: " +
             // reader);
-            Lucene.Index.DirectoryReader newReader = DirectoryReader.OpenIfChanged(reader);
+            DirectoryReader newReader = DirectoryReader.OpenIfChanged(reader);
             AssertNotNull(newReader);
             reader.Dispose();
             reader = newReader;
@@ -159,16 +159,16 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
     public virtual void TestStressMultiThreading()
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
         // create index
         int numFields = TestUtil.NextInt(Random(), 2, 4);
         int numThreads = TestUtil.NextInt(Random(), 3, 6);
         int numDocs = AtLeast(2000);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
             double group = Random().NextDouble();
             string g;
@@ -209,7 +209,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             t.Start();
         done.Await();
         writer.Dispose();
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        DirectoryReader reader = DirectoryReader.Open(dir);
         foreach (LeafReaderContext context in reader.Leaves())
         {
             LeafReader r = context.Reader();
@@ -246,7 +246,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
     {
         public override void Run()
         {
-            Lucene.Index.DirectoryReader reader = null;
+            DirectoryReader reader = null;
             bool success = false;
             try
             {
@@ -304,7 +304,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                         {
                             //                  System.out.println("[" + Thread.currentThread().getName()
                             // + "] reopen NRT");
-                            Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(reader, writer);
+                            DirectoryReader r2 = DirectoryReader.OpenIfChanged(reader, writer);
                             if (r2 != null)
                             {
                                 reader.Dispose();
@@ -317,7 +317,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                 //            System.out.println("[" + Thread.currentThread().getName() + "] DONE");
                 success = true;
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
@@ -329,7 +329,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                     {
                         reader.Dispose();
                     }
-                    catch (System.IO.IOException e)
+                    catch (IOException e)
                     {
                         if (success)
                         {
@@ -346,11 +346,11 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         private readonly AtomicInt32 numUpdates;
         private readonly // create index
         int numFields;
-        private readonly Lucene.Index.IndexWriter writer;
+        private readonly IndexWriter writer;
         private readonly int numDocs;
         private readonly CountDownLatch done;
         public AnonymousThreadWrapper(string arg1, AtomicInt32 numUpdates, // create index
-        int numFields, Lucene.Index.IndexWriter writer, int numDocs, CountDownLatch done) : base(arg1)
+        int numFields, IndexWriter writer, int numDocs, CountDownLatch done) : base(arg1)
         {
             this.numUpdates = numUpdates;
             this.numFields = numFields;
@@ -364,14 +364,14 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
         // update same document multiple times across generations
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetMaxBufferedDocs(4);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = AtLeast(10);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
             long value = randomValues.NextValue();
             doc.Add(new BinaryDocValuesField("f", TestBinaryDocValuesUpdates.ToBytes(value)));
@@ -394,7 +394,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                 writer.UpdateDocValues(t, new BinaryDocValuesField("f", TestBinaryDocValuesUpdates.ToBytes(value)), new NumericDocValuesField("cf", value * 2));
             }
 
-            Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+            DirectoryReader reader = DirectoryReader.Open(writer);
             foreach (LeafReaderContext context in reader.Leaves())
             {
                 LeafReader r = context.Reader();
@@ -420,13 +420,13 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
         // LUCENE-5248: make sure that when there are many updates, we don't use too much RAM
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Random random = Random();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(random));
         conf.SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
         // don't flush by doc
         conf.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter writer = new IndexWriter(dir, conf);
         // test data: lots of documents (few 10Ks) and lots of update terms (few hundreds)
         int numDocs = AtLeast(20000);
         int numBinaryFields = AtLeast(5);
@@ -443,7 +443,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         // build a large index with many BDV fields and update terms
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             int numUpdateTerms = TestUtil.NextInt(random, 1, numTerms / 10);
             for (int j = 0; j < numUpdateTerms; j++)
             {
@@ -476,7 +476,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         }
 
         writer.Dispose();
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        DirectoryReader reader = DirectoryReader.Open(dir);
         foreach (LeafReaderContext context in reader.Leaves())
         {
             for (int i = 0; i < numBinaryFields; i++)
@@ -499,13 +499,13 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
     public virtual void TestTryUpdateDocValues()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig();
+        IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = 1 + Random().NextInt(128);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
+            Document subdoc = new Document();
             subdoc.Add(new StringField("id", "" + i, Field.Store.YES));
             subdoc.Add(new NumericDocValuesField("numericId", i));
             subdoc.Add(new BinaryDocValuesField("binaryId", new BytesRef(new byte[] { (byte)(i) })));
@@ -549,15 +549,15 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
     public virtual void TestTryUpdateMultiThreaded()
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig();
+        IndexWriter writer = new IndexWriter(dir, conf);
         System.Threading.Lock[] locks = new System.Threading.Lock[25 + Random().NextInt(50)];
         long?[] values = new long?[locks.Length];
         for (int i = 0; i < locks.Length; i++)
         {
             locks[i] = new System.Threading.Lock();
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             values[i] = randomValues.NextValue();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             doc.Add(new NumericDocValuesField("value", values[i]));
@@ -594,7 +594,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
                             values[docId] = value;
                         }
-                        catch (System.IO.IOException e)
+                        catch (IOException e)
                         {
                             throw new InvalidOperationException(nameof(IOException), e);
                         }
@@ -623,7 +623,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             t.Join();
         }
 
-        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+        using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
             for (int i = 0; i < locks.Length; i++)
             {
@@ -659,13 +659,13 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         IOUtils.Dispose(writer, dir);
     }
 
-    internal static void DoUpdate(Term doc, Lucene.Index.IndexWriter writer, params Lucene.Documents.Field[] fields)
+    internal static void DoUpdate(Term doc, IndexWriter writer, params Field[] fields)
     {
         long seqId = -1;
         do
         {
             // retry if we just committing a merge
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            using (DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 TopDocs topDocs = new IndexSearcher(reader).Search(new TermQuery(doc), 10);
                 AssertEquals(1, topDocs.totalHits.value);
@@ -678,10 +678,10 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
     public virtual void TestResetValue()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         doc.Add(new NumericDocValuesField("val", 5));
         doc.Add(new BinaryDocValuesField("val-bin", new BytesRef(new byte[] { (byte)(5) })));
@@ -691,7 +691,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             writer.Commit();
         }
 
-        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+        using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
             AssertEquals(1, reader.Leaves().Count);
             LeafReader r = reader.Leaves()[0].Reader();
@@ -706,7 +706,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         }
 
         writer.UpdateDocValues(new Term("id", "0"), new BinaryDocValuesField("val-bin", null));
-        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+        using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
             AssertEquals(1, reader.Leaves().Count);
             LeafReader r = reader.Leaves()[0].Reader();
@@ -723,9 +723,9 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
     public virtual void TestResetValueMultipleDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriter writer = new IndexWriter(dir, conf);
         int numDocs = 10 + Random().NextInt(50);
         int currentSeqId = 0;
         int[] seqId = new int[]
@@ -738,7 +738,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         };
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             int id = Random().NextInt(5);
             seqId[id] = currentSeqId;
             doc.Add(new StringField("id", "" + id, Field.Store.YES));
@@ -771,7 +771,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             }
         }
 
-        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+        using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
             IndexSearcher searcher = new IndexSearcher(reader);
             TopDocs is_live = searcher.Search(new FieldExistsQuery("is_live"), 5);
@@ -795,11 +795,11 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateNotExistingFieldDV()
     {
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        using (Directory dir = NewDirectory())
+        using (IndexWriter writer = new IndexWriter(dir, conf))
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", "1", Field.Store.YES));
             doc.Add(new NumericDocValuesField("test", 1));
             writer.AddDocument(doc);
@@ -809,7 +809,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             }
 
             writer.UpdateDocValues(new Term("id", "1"), new NumericDocValuesField("not_existing", 1));
-            Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
+            Document doc1 = new Document();
             doc1.Add(new StringField("id", "2", Field.Store.YES));
             doc1.Add(new BinaryDocValuesField("not_existing", new BytesRef()));
             ArgumentException iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc1)));
@@ -821,16 +821,16 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
     public virtual void TestUpdateFieldWithNoPreviousDocValuesThrowsError()
     {
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        using (Directory dir = NewDirectory())
+        using (IndexWriter writer = new IndexWriter(dir, conf))
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", "1", Field.Store.YES));
             writer.AddDocument(doc);
             if (Random().NextBoolean())
             {
-                using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+                using (DirectoryReader reader = DirectoryReader.Open(writer))
                 {
                     NumericDocValues id = reader.Leaves()[0].Reader().GetNumericDocValues("id");
                     AssertNull(id);
@@ -848,12 +848,12 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
 
     public virtual void TestLongRunValuesReset()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig());
         int numDocs = AtLeast(65536);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             if (i == 0 || i == numDocs - 1 || Random().NextBoolean())
             {

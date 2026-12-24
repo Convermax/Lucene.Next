@@ -11,9 +11,9 @@ public class TestKnnByteVectorQueryMMap : TestKnnByteVectorQuery
         {
             return new MockDirectoryWrapper(Random(), new MMapDirectory(CreateTempDir("TestKnnByteVectorQueryMMap")));
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
     }
 }

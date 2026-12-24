@@ -1,34 +1,36 @@
+using Lucene.Store;
+
 namespace Lucene.Index;
 
-public class CorruptIndexException : System.IO.IOException
+public class CorruptIndexException : IOException
 {
     private readonly string message;
     private readonly string resourceDescription;
     /// <summary>
     /// Create exception with a message only
     /// </summary>
-    public CorruptIndexException(string message, Lucene.Store.DataInput input) : this(message, input, null)
+    public CorruptIndexException(string message, DataInput input) : this(message, input, null)
     {
     }
 
     /// <summary>
     /// Create exception with a message only
     /// </summary>
-    public CorruptIndexException(string message, Lucene.Store.DataOutput output) : this(message, output, null)
+    public CorruptIndexException(string message, DataOutput output) : this(message, output, null)
     {
     }
 
     /// <summary>
     /// Create exception with message and root cause.
     /// </summary>
-    public CorruptIndexException(string message, Lucene.Store.DataInput input, Exception cause) : this(message, Objects.ToString(input), cause)
+    public CorruptIndexException(string message, DataInput input, Exception cause) : this(message, Objects.ToString(input), cause)
     {
     }
 
     /// <summary>
     /// Create exception with message and root cause.
     /// </summary>
-    public CorruptIndexException(string message, Lucene.Store.DataOutput output, Exception cause) : this(message, Objects.ToString(output), cause)
+    public CorruptIndexException(string message, DataOutput output, Exception cause) : this(message, Objects.ToString(output), cause)
     {
     }
 

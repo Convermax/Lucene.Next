@@ -9,8 +9,8 @@ namespace Lucene.Index;
 
 public class TestSegmentTermDocs : LuceneTestCase
 {
-    private Lucene.Documents.Document testDoc = new Lucene.Documents.Document();
-    private Lucene.Store.Directory dir;
+    private Document testDoc = new Document();
+    private Directory dir;
     private SegmentCommitInfo info;
     public override void SetUp()
     {
@@ -34,9 +34,9 @@ public class TestSegmentTermDocs : LuceneTestCase
     public virtual void TestTermDocs()
     {
         // After adding the document, we should be able to read it back in
-        SegmentReader reader = new SegmentReader(info, Util.Version.LATEST.major, NewIOContext(Random()));
+        SegmentReader reader = new SegmentReader(info, Version.LATEST.major, NewIOContext(Random()));
         AssertTrue(reader != null);
-        Lucene.Index.TermsEnum terms = reader.Terms(DocHelper.TEXT_FIELD_2_KEY).GetEnumerator();
+        TermsEnum terms = reader.Terms(DocHelper.TEXT_FIELD_2_KEY).GetEnumerator();
         terms.SeekCeil(new BytesRef("field"));
         PostingsEnum termDocs = TestUtil.Docs(Random(), terms, null, PostingsEnum.FREQS);
         if (termDocs.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
@@ -54,7 +54,7 @@ public class TestSegmentTermDocs : LuceneTestCase
     {
         {
             // After adding the document, we should be able to read it back in
-            SegmentReader reader = new SegmentReader(info, Util.Version.LATEST.major, NewIOContext(Random()));
+            SegmentReader reader = new SegmentReader(info, Version.LATEST.major, NewIOContext(Random()));
             AssertTrue(reader != null);
             PostingsEnum termDocs = TestUtil.Docs(Random(), reader, "textField2", new BytesRef("bad"), null, 0);
             AssertNull(termDocs);
@@ -63,7 +63,7 @@ public class TestSegmentTermDocs : LuceneTestCase
 
         {
             // After adding the document, we should be able to read it back in
-            SegmentReader reader = new SegmentReader(info, Util.Version.LATEST.major, NewIOContext(Random()));
+            SegmentReader reader = new SegmentReader(info, Version.LATEST.major, NewIOContext(Random()));
             AssertTrue(reader != null);
             PostingsEnum termDocs = TestUtil.Docs(Random(), reader, "junk", new BytesRef("bad"), null, 0);
             AssertNull(termDocs);
@@ -73,8 +73,8 @@ public class TestSegmentTermDocs : LuceneTestCase
 
     public virtual void TestSkipTo()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
+        Directory dir = NewDirectory();
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         Term ta = new Term("content", "aaa");
         for (int i = 0; i < 10; i++)
             AddDoc(writer, "aaa aaa aaa aaa");
@@ -179,9 +179,9 @@ public class TestSegmentTermDocs : LuceneTestCase
         dir.Dispose();
     }
 
-    private void AddDoc(Lucene.Index.IndexWriter writer, string value)
+    private void AddDoc(IndexWriter writer, string value)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("content", value, Field.Store.NO));
         writer.AddDocument(doc);
     }

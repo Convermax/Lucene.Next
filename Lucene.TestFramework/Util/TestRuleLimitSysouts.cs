@@ -26,7 +26,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     /// An annotation specifying the limit of bytes per class.
     /// </summary>
     [AttributeUsage(AttributeTargets.Class)]
-    public class LimitAttribute : System.Attribute
+    public class LimitAttribute : Attribute
     {
         public long bytes { get; private init; }
         public long hardLimit { get; private init; }
@@ -39,10 +39,10 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     }
 
     private static readonly AtomicInt64 bytesWritten = new AtomicInt64();
-    private static readonly System.IO.TextWriter capturedSystemOut;
+    private static readonly TextWriter capturedSystemOut;
     private static readonly DelegateStream delegateOutStream;
     private static readonly DelegateStream delegateErrStream;
-    private static readonly System.IO.TextWriter capturedSystemErr;
+    private static readonly TextWriter capturedSystemErr;
     private static readonly AtomicInt64 hardLimit;
     /*
      * We capture system output and error streams as early as possible because certain components
@@ -53,8 +53,8 @@ public class TestRuleLimitSysouts : TestRuleAdapter
      */
     static TestRuleLimitSysouts()
     {
-        System.IO.Stream sout = Console.OpenStandardOutput();
-        System.IO.Stream serr = Console.OpenStandardError();
+        Stream sout = Console.OpenStandardOutput();
+        Stream serr = Console.OpenStandardError();
         sout.Flush();
         serr.Flush();
         hardLimit = new AtomicInt64(int.MaxValue);
@@ -70,25 +70,25 @@ public class TestRuleLimitSysouts : TestRuleAdapter
                     serr.Flush();
                 }
 
-                throw new System.IO.IOException("Hard limit on sysout exceeded.");
+                throw new IOException("Hard limit on sysout exceeded.");
             }
         });
         Encoding csn = Encoding.Default;
         try
         {
             delegateOutStream = new DelegateStream(Stream.Null, bytesWritten, limitCheck);
-            var writer = new System.IO.StreamWriter(delegateOutStream, csn);
+            var writer = new StreamWriter(delegateOutStream, csn);
             writer.AutoFlush = true;
             capturedSystemOut = TextWriter.Synchronized(writer);
 
             delegateErrStream = new DelegateStream(serr, bytesWritten, limitCheck);
-            var errWriter = new System.IO.StreamWriter(delegateErrStream, csn);
+            var errWriter = new StreamWriter(delegateErrStream, csn);
             errWriter.AutoFlush = true;
             capturedSystemErr = TextWriter.Synchronized(errWriter);
         }
         catch (UnsupportedEncodingException e)
         {
-            throw new System.IO.IOException(nameof(UnsupportedEncodingException), e);
+            throw new IOException(nameof(UnsupportedEncodingException), e);
         }
 
         JavaSystem.SetOut(capturedSystemOut);
@@ -105,15 +105,15 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     /// Tracks the number of bytes written to an underlying stream by incrementing an {@link
     /// AtomicInteger}.
     /// </summary>
-    internal sealed class DelegateStream : System.IO.Stream, IDisposable
+    internal sealed class DelegateStream : Stream, IDisposable
     {
-        private readonly System.IO.Stream @delegate;
+        private readonly Stream @delegate;
         private readonly LimitPredicate limitPredicate;
         private readonly AtomicInt64 bytesCounter;
         private StringBuilder sb = new StringBuilder();
         private ITestOutputHelper testOutput;
 
-        public DelegateStream(System.IO.Stream @delegate, AtomicInt64 bytesCounter, LimitPredicate limitPredicate)
+        public DelegateStream(Stream @delegate, AtomicInt64 bytesCounter, LimitPredicate limitPredicate)
         {
             this.@delegate = @delegate;
             this.bytesCounter = bytesCounter;
@@ -218,7 +218,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
 
         public override bool CanWrite => @delegate.CanWrite;
 
-        public override long Seek(long offset, System.IO.SeekOrigin origin)
+        public override long Seek(long offset, SeekOrigin origin)
         {
             throw new NotImplementedException();
         }

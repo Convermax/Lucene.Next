@@ -13,7 +13,7 @@ public class TestNFARunAutomaton : LuceneTestCase
     public virtual void TestRamUsageEstimation()
     {
         RegExp regExp = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE);
-        Lucene.Util.Automaton.Automaton nfa = regExp.ToAutomaton();
+        Automaton nfa = regExp.ToAutomaton();
         NFARunAutomaton runAutomaton = new NFARunAutomaton(nfa);
         long estimation = runAutomaton.RamBytesUsed();
         long actual = RamUsageTester.RamUsed(runAutomaton);
@@ -25,14 +25,14 @@ public class TestNFARunAutomaton : LuceneTestCase
         for (int i = 0; i < 100; i++)
         {
             RegExp regExp = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE);
-            Lucene.Util.Automaton.Automaton nfa = regExp.ToAutomaton();
+            Automaton nfa = regExp.ToAutomaton();
             if (nfa.IsDeterministic())
             {
                 i--;
                 continue;
             }
 
-            Lucene.Util.Automaton.Automaton dfa = Operations.Determinize(nfa, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
+            Automaton dfa = Operations.Determinize(nfa, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
             NFARunAutomaton candidate = new NFARunAutomaton(nfa);
             AutomatonTestUtil.RandomAcceptedStrings randomStringGen;
             try
@@ -66,7 +66,7 @@ public class TestNFARunAutomaton : LuceneTestCase
 
     public virtual void TestRandomAccessTransition()
     {
-        Lucene.Util.Automaton.Automaton nfa = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE).ToAutomaton();
+        Automaton nfa = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE).ToAutomaton();
         while (nfa.IsDeterministic())
         {
             nfa = new RegExp(AutomatonTestUtil.RandomRegexp(Random()), RegExp.NONE).ToAutomaton();
@@ -111,7 +111,7 @@ public class TestNFARunAutomaton : LuceneTestCase
     {
         int docNum = 50;
         int automatonNum = 50;
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         HashSet<string> vocab = new HashSet<string>();
         HashSet<string> perDocVocab = new HashSet<string>();
@@ -130,7 +130,7 @@ public class TestNFARunAutomaton : LuceneTestCase
                 vocab.Add(randomString);
             }
 
-            Lucene.Documents.Document document = new Lucene.Documents.Document();
+            Document document = new Document();
             document.Add(NewTextField(FIELD, perDocVocab.Stream().Reduce("", ((s1, s2) => s1 + " " + s2)), Field.Store.NO));
             writer.AddDocument(document);
         }
@@ -168,7 +168,7 @@ public class TestNFARunAutomaton : LuceneTestCase
                 }
             }
 
-            Lucene.Util.Automaton.Automaton a = null;
+            Automaton a = null;
             foreach (string term in perQueryVocab)
             {
                 if (a == null)
@@ -207,7 +207,7 @@ public class TestNFARunAutomaton : LuceneTestCase
         }
     }
 
-    private void TestRandomString(RegExp regExp, Lucene.Util.Automaton.Automaton dfa, NFARunAutomaton candidate, int repeat)
+    private void TestRandomString(RegExp regExp, Automaton dfa, NFARunAutomaton candidate, int repeat)
     {
         for (int n = 0; n < repeat; n++)
         {

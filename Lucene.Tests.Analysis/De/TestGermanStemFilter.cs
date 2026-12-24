@@ -31,7 +31,7 @@ public class TestGermanStemFilter : BaseTokenStreamTestCase
 
     public virtual void TestStemming()
     {
-        System.IO.Stream vocOut = GetType().GetResourceAsStream("data.txt");
+        Stream vocOut = GetType().GetResourceAsStream("data.txt");
         AssertVocabulary(analyzer, vocOut);
         vocOut.Dispose();
     }

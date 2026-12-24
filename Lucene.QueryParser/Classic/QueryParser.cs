@@ -27,7 +27,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
     /// </summary>
     /// <param name = "f">the default field for query terms.</param>
     /// <param name = "a">used to find terms in the query text.</param>
-    public QueryParser(string f, Analyzer a) : this(new FastCharStream(new System.IO.StringReader("")))
+    public QueryParser(string f, Analyzer a) : this(new FastCharStream(new StringReader("")))
     {
         Init(f, a);
     }

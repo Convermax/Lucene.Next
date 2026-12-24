@@ -70,7 +70,7 @@ public class TestSimilarityBase : LuceneTestCase
         new IndependenceChiSquared()
     };
     private IndexSearcher searcher;
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     private IndexReader reader;
     /// <summary>
     /// The list of similarities to test.
@@ -83,7 +83,7 @@ public class TestSimilarityBase : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < docs.Length; i++)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             FieldType ft = new FieldType(TextField.TYPE_STORED);
             ft.SetIndexOptions(IndexOptions.NONE);
             d.Add(NewField(FIELD_ID, Convert.ToString(i), ft));
@@ -547,7 +547,7 @@ public class TestSimilarityBase : LuceneTestCase
     {
         BM25Similarity expected0 = new BM25Similarity(false);
         SimilarityBase actual0 = new DFRSimilarity(new BasicModelIne(), new AfterEffectB(), new NormalizationH2(), false);
-        FieldInvertState state = new FieldInvertState(Util.Version.LATEST.major, "foo", IndexOptions.DOCS_AND_FREQS);
+        FieldInvertState state = new FieldInvertState(Version.LATEST.major, "foo", IndexOptions.DOCS_AND_FREQS);
         state.SetLength(5);
         state.SetNumOverlap(2);
         AssertEquals(expected0.ComputeNorm(state), actual0.ComputeNorm(state));

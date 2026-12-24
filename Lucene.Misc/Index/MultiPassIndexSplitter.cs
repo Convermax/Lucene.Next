@@ -18,16 +18,16 @@ public class MultiPassIndexSplitter
     ///     document id-s. If false, source document id-s will be assigned in a deterministic
     ///     round-robin fashion to one of the output splits.</param>
     /// <exception cref = "IOException">If there is a low-level I/O error</exception>
-    public virtual void Split(IndexReader @in, Lucene.Store.Directory[] outputs, bool seq)
+    public virtual void Split(IndexReader @in, Directory[] outputs, bool seq)
     {
         if (outputs == null || outputs.Length < 2)
         {
-            throw new System.IO.IOException("Invalid number of outputs.");
+            throw new IOException("Invalid number of outputs.");
         }
 
         if (@in == null || @in.NumDocs() < 2)
         {
-            throw new System.IO.IOException("Not enough documents for splitting");
+            throw new IOException("Not enough documents for splitting");
         }
 
         int numParts = outputs.Length;
@@ -73,7 +73,7 @@ public class MultiPassIndexSplitter
                 }
             }
 
-            Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(outputs[i], new Lucene.Index.IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE));
+            IndexWriter w = new IndexWriter(outputs[i], new IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE));
             JavaSystem.err.Println("Writing part " + (i + 1) + " ...");
             // pass the subreaders directly, as our wrapper's numDocs/hasDeletetions are not up-to-date
             IReadOnlyList<FakeDeleteLeafIndexReader> sr = input.GetSequentialSubReadersWrapper();
@@ -117,14 +117,14 @@ public class MultiPassIndexSplitter
             }
             else
             {
-                System.IO.DirectoryInfo file = new DirectoryInfo(args[i]);
+                DirectoryInfo file = new DirectoryInfo(args[i]);
                 if (!Files.IsDirectory(file))
                 {
                     JavaSystem.err.Println("Invalid input path - skipping: " + file);
                     continue;
                 }
 
-                Lucene.Store.Directory dir = FSDirectory.Open(file);
+                Directory dir = FSDirectory.Open(file);
                 try
                 {
                     if (!DirectoryReader.IndexExists(dir))
@@ -158,9 +158,9 @@ public class MultiPassIndexSplitter
             throw new Exception("No input indexes to process");
         }
 
-        System.IO.DirectoryInfo @out = new DirectoryInfo(outDir);
+        DirectoryInfo @out = new DirectoryInfo(outDir);
         Files.CreateDirectories(@out);
-        Lucene.Store.Directory[] dirs = new Lucene.Store.Directory[numParts];
+        Directory[] dirs = new Directory[numParts];
         for (int i = 0; i < numParts; i++)
         {
             dirs[i] = FSDirectory.Open(@out.Resolve("part-" + i));

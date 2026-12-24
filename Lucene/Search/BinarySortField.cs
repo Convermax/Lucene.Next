@@ -1,3 +1,4 @@
+using Lucene.Store;
 using System.Text;
 using Lucene.Index;
 using Lucene.Util;
@@ -71,7 +72,7 @@ public class BinarySortField : SortField
         {
         }
 
-        public override SortField ReadSortField(Lucene.Store.DataInput @in)
+        public override SortField ReadSortField(DataInput @in)
         {
             string field = @in.ReadString();
             bool reverse = @in.ReadInt() == 1;
@@ -88,7 +89,7 @@ public class BinarySortField : SortField
             return new BinarySortField(field, reverse);
         }
 
-        public override void WriteSortField(SortField sf, Lucene.Store.DataOutput @out)
+        public override void WriteSortField(SortField sf, DataOutput @out)
         {
             if (Asserts.Enabled && !(sf is BinarySortField))
                 throw new InvalidOperationException("sfisBinarySortField");
@@ -96,7 +97,7 @@ public class BinarySortField : SortField
         }
     }
 
-    private void Serialize(Lucene.Store.DataOutput @out)
+    private void Serialize(DataOutput @out)
     {
         @out.WriteString(GetField());
         @out.WriteInt(reverse ? 1 : 0);
@@ -153,7 +154,7 @@ public class BinarySortField : SortField
         });
     }
 
-    public override Lucene.Index.IndexSorter GetIndexSorter()
+    public override IndexSorter GetIndexSorter()
     {
         return new IndexSorter.BinarySorter(providerName, reverse, Comparator(), (v) => this.GetSortKeyDocValues(v));
     }

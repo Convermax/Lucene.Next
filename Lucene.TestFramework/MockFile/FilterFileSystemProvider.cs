@@ -55,7 +55,7 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
         return fileSystem;
     }
 
-    public virtual FileSystem NewFileSystem(System.IO.FileSystemInfo path, Dictionary<string, object> env)
+    public virtual FileSystem NewFileSystem(FileSystemInfo path, Dictionary<string, object> env)
     {
         if (fileSystem == null)
         {
@@ -75,7 +75,7 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
         return fileSystem;
     }
 
-    public override System.IO.FileSystemInfo GetPath(Uri uri)
+    public override FileSystemInfo GetPath(Uri uri)
     {
         if (fileSystem == null)
         {
@@ -88,139 +88,139 @@ public abstract class FilterFileSystemProvider : FileSystemProvider
     /// <summary>
     /// wraps a Path with provider-specific behavior
     /// </summary>
-    public virtual FilterPath WrapPath(System.IO.FileSystemInfo path)
+    public virtual FilterPath WrapPath(FileSystemInfo path)
     {
         return new FilterPath(path, fileSystem);
     }
 
-    public override void CreateDirectory(System.IO.FileSystemInfo dir, params FileAttribute<object>[] attrs)
+    public override void CreateDirectory(FileSystemInfo dir, params FileAttribute<object>[] attrs)
     {
         @delegate.CreateDirectory(ToDelegate(dir), attrs);
     }
 
-    public override void Delete(System.IO.FileSystemInfo path)
+    public override void Delete(FileSystemInfo path)
     {
         @delegate.Delete(ToDelegate(path));
     }
 
-    public override void Copy(System.IO.FileSystemInfo source, System.IO.FileSystemInfo target, params CopyOption[] options)
+    public override void Copy(FileSystemInfo source, FileSystemInfo target, params CopyOption[] options)
     {
         @delegate.Copy(ToDelegate(source), ToDelegate(target), options);
     }
 
-    public override void Move(System.IO.FileSystemInfo source, System.IO.FileSystemInfo target, params CopyOption[] options)
+    public override void Move(FileSystemInfo source, FileSystemInfo target, params CopyOption[] options)
     {
         @delegate.Move(ToDelegate(source), ToDelegate(target), options);
     }
 
-    public override bool IsSameFile(System.IO.FileSystemInfo path, System.IO.FileSystemInfo path2)
+    public override bool IsSameFile(FileSystemInfo path, FileSystemInfo path2)
     {
         return @delegate.IsSameFile(ToDelegate(path), ToDelegate(path2));
     }
 
-    public override bool IsHidden(System.IO.FileSystemInfo path)
+    public override bool IsHidden(FileSystemInfo path)
     {
         return @delegate.IsHidden(ToDelegate(path));
     }
 
-    public override FileStore GetFileStore(System.IO.FileSystemInfo path)
+    public override FileStore GetFileStore(FileSystemInfo path)
     {
         return @delegate.GetFileStore(ToDelegate(path));
     }
 
-    public override void CheckAccess(System.IO.FileSystemInfo path, params AccessMode[] modes)
+    public override void CheckAccess(FileSystemInfo path, params AccessMode[] modes)
     {
         @delegate.CheckAccess(ToDelegate(path), modes);
     }
 
-    public override V GetFileAttributeView<V>(System.IO.FileSystemInfo path, Type type, params LinkOption[] options)
+    public override V GetFileAttributeView<V>(FileSystemInfo path, Type type, params LinkOption[] options)
     {
         return @delegate.GetFileAttributeView<V>(ToDelegate(path), type, options);
     }
 
-    public override A ReadAttributes<A>(System.IO.FileSystemInfo path, Type type, params LinkOption[] options)
+    public override A ReadAttributes<A>(FileSystemInfo path, Type type, params LinkOption[] options)
     {
         return @delegate.ReadAttributes<A>(ToDelegate(path), type, options);
     }
 
-    public override Dictionary<string, object> ReadAttributes(System.IO.FileSystemInfo path, string attributes, params LinkOption[] options)
+    public override Dictionary<string, object> ReadAttributes(FileSystemInfo path, string attributes, params LinkOption[] options)
     {
         return @delegate.ReadAttributes(ToDelegate(path), attributes, options);
     }
 
-    public override void SetAttribute(System.IO.FileSystemInfo path, string attribute, object value, params LinkOption[] options)
+    public override void SetAttribute(FileSystemInfo path, string attribute, object value, params LinkOption[] options)
     {
         @delegate.SetAttribute(ToDelegate(path), attribute, value, options);
     }
 
-    public override System.IO.Stream NewInputStream(System.IO.FileSystemInfo path, params OpenOption[] options)
+    public override Stream NewInputStream(FileSystemInfo path, params OpenOption[] options)
     {
         return @delegate.NewInputStream(ToDelegate(path), options);
     }
 
-    public override System.IO.Stream NewOutputStream(System.IO.FileSystemInfo path, params OpenOption[] options)
+    public override Stream NewOutputStream(FileSystemInfo path, params OpenOption[] options)
     {
         return @delegate.NewOutputStream(ToDelegate(path), options);
     }
 
-    public override FileChannel NewFileChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
+    public override FileChannel NewFileChannel(FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
     {
         return @delegate.NewFileChannel(ToDelegate(path), options, attrs);
     }
 
-    public override AsynchronousFileChannel NewAsynchronousFileChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, ExecutorService executor, params FileAttribute<object>[] attrs)
+    public override AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo path, HashSet<OpenOption> options, ExecutorService executor, params FileAttribute<object>[] attrs)
     {
         return @delegate.NewAsynchronousFileChannel(ToDelegate(path), options, executor, attrs);
     }
 
-    public override SeekableByteChannel NewByteChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
+    public override SeekableByteChannel NewByteChannel(FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
     {
         return @delegate.NewByteChannel(ToDelegate(path), options, attrs);
     }
 
-    public override DirectoryStream<System.IO.FileSystemInfo> NewDirectoryStream(System.IO.FileSystemInfo dir, Filter<System.IO.FileSystemInfo> filter)
+    public override DirectoryStream<FileSystemInfo> NewDirectoryStream(FileSystemInfo dir, Filter<FileSystemInfo> filter)
     {
-        Filter<System.IO.FileSystemInfo> wrappedFilter = new AnonymousFilter(this, filter);
+        Filter<FileSystemInfo> wrappedFilter = new AnonymousFilter(this, filter);
         return new FilterDirectoryStream(@delegate.NewDirectoryStream(ToDelegate(dir), wrappedFilter), fileSystem);
     }
 
-    private sealed class AnonymousFilter : Filter<System.IO.FileSystemInfo>
+    private sealed class AnonymousFilter : Filter<FileSystemInfo>
     {
-        public override bool Accept(System.IO.FileSystemInfo entry)
+        public override bool Accept(FileSystemInfo entry)
         {
             return filter.Accept(this.pclass.WrapPath(entry));
         }
 
         private readonly FilterFileSystemProvider pclass;
-        private readonly Filter<System.IO.FileSystemInfo> filter;
-        public AnonymousFilter(FilterFileSystemProvider pclass, Filter<System.IO.FileSystemInfo> filter)
+        private readonly Filter<FileSystemInfo> filter;
+        public AnonymousFilter(FilterFileSystemProvider pclass, Filter<FileSystemInfo> filter)
         {
             this.pclass = pclass;
             this.filter = filter;
         }
     }
 
-    public override void CreateSymbolicLink(System.IO.FileSystemInfo link, System.IO.FileSystemInfo target, params FileAttribute<object>[] attrs)
+    public override void CreateSymbolicLink(FileSystemInfo link, FileSystemInfo target, params FileAttribute<object>[] attrs)
     {
         @delegate.CreateSymbolicLink(ToDelegate(link), ToDelegate(target), attrs);
     }
 
-    public override void CreateLink(System.IO.FileSystemInfo link, System.IO.FileSystemInfo existing)
+    public override void CreateLink(FileSystemInfo link, FileSystemInfo existing)
     {
         @delegate.CreateLink(ToDelegate(link), ToDelegate(existing));
     }
 
-    public override bool DeleteIfExists(System.IO.FileSystemInfo path)
+    public override bool DeleteIfExists(FileSystemInfo path)
     {
         return @delegate.DeleteIfExists(ToDelegate(path));
     }
 
-    public override System.IO.FileSystemInfo ReadSymbolicLink(System.IO.FileSystemInfo link)
+    public override FileSystemInfo ReadSymbolicLink(FileSystemInfo link)
     {
         return @delegate.ReadSymbolicLink(ToDelegate(link));
     }
 
-    protected virtual System.IO.FileSystemInfo ToDelegate(System.IO.FileSystemInfo path)
+    protected virtual FileSystemInfo ToDelegate(FileSystemInfo path)
     {
         if (path is FilterPath fp)
         {

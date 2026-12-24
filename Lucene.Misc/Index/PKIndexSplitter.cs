@@ -8,25 +8,25 @@ namespace Lucene.Misc.Index;
 public class PKIndexSplitter
 {
     private readonly Query docsInFirstIndex;
-    private readonly Lucene.Store.Directory input;
-    private readonly Lucene.Store.Directory dir1;
-    private readonly Lucene.Store.Directory dir2;
-    private readonly Lucene.Index.IndexWriterConfig config1;
-    private readonly Lucene.Index.IndexWriterConfig config2;
+    private readonly Directory input;
+    private readonly Directory dir1;
+    private readonly Directory dir2;
+    private readonly IndexWriterConfig config1;
+    private readonly IndexWriterConfig config2;
     /// <summary>
     /// Split an index based on a {@link Query}. All documents that match the query are sent to dir1,
     /// remaining ones to dir2.
     /// </summary>
-    public PKIndexSplitter(Lucene.Store.Directory input, Lucene.Store.Directory dir1, Lucene.Store.Directory dir2, Query docsInFirstIndex) : this(input, dir1, dir2, docsInFirstIndex, NewDefaultConfig(), NewDefaultConfig())
+    public PKIndexSplitter(Directory input, Directory dir1, Directory dir2, Query docsInFirstIndex) : this(input, dir1, dir2, docsInFirstIndex, NewDefaultConfig(), NewDefaultConfig())
     {
     }
 
-    private static Lucene.Index.IndexWriterConfig NewDefaultConfig()
+    private static IndexWriterConfig NewDefaultConfig()
     {
-        return new Lucene.Index.IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE);
+        return new IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE);
     }
 
-    public PKIndexSplitter(Lucene.Store.Directory input, Lucene.Store.Directory dir1, Lucene.Store.Directory dir2, Query docsInFirstIndex, Lucene.Index.IndexWriterConfig config1, Lucene.Index.IndexWriterConfig config2)
+    public PKIndexSplitter(Directory input, Directory dir1, Directory dir2, Query docsInFirstIndex, IndexWriterConfig config1, IndexWriterConfig config2)
     {
         this.input = input;
         this.dir1 = dir1;
@@ -40,17 +40,17 @@ public class PKIndexSplitter
     /// Split an index based on a given primary key term and a 'middle' term. If the middle term is
     /// present, it's sent to dir2.
     /// </summary>
-    public PKIndexSplitter(Lucene.Store.Directory input, Lucene.Store.Directory dir1, Lucene.Store.Directory dir2, Term midTerm) : this(input, dir1, dir2, new TermRangeQuery(midTerm.Field(), null, midTerm.Bytes(), true, false))
+    public PKIndexSplitter(Directory input, Directory dir1, Directory dir2, Term midTerm) : this(input, dir1, dir2, new TermRangeQuery(midTerm.Field(), null, midTerm.Bytes(), true, false))
     {
     }
 
-    public PKIndexSplitter(Lucene.Store.Directory input, Lucene.Store.Directory dir1, Lucene.Store.Directory dir2, Term midTerm, Lucene.Index.IndexWriterConfig config1, Lucene.Index.IndexWriterConfig config2) : this(input, dir1, dir2, new TermRangeQuery(midTerm.Field(), null, midTerm.Bytes(), true, false), config1, config2)
+    public PKIndexSplitter(Directory input, Directory dir1, Directory dir2, Term midTerm, IndexWriterConfig config1, IndexWriterConfig config2) : this(input, dir1, dir2, new TermRangeQuery(midTerm.Field(), null, midTerm.Bytes(), true, false), config1, config2)
     {
     }
 
     public virtual void Split()
     {
-        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(input))
+        using (DirectoryReader reader = DirectoryReader.Open(input))
         {
             // pass an individual config in here since one config can not be reused!
             CreateIndex(config1, dir1, reader, docsInFirstIndex, false);
@@ -58,9 +58,9 @@ public class PKIndexSplitter
         }
     }
 
-    private void CreateIndex(Lucene.Index.IndexWriterConfig config, Lucene.Store.Directory target, Lucene.Index.DirectoryReader reader, Query preserveFilter, bool negateFilter)
+    private void CreateIndex(IndexWriterConfig config, Directory target, DirectoryReader reader, Query preserveFilter, bool negateFilter)
     {
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(target, config))
+        using (IndexWriter w = new IndexWriter(target, config))
         {
             IndexSearcher searcher = new IndexSearcher(reader);
             searcher.SetQueryCache(null);

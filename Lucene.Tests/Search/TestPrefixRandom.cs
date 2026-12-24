@@ -12,14 +12,14 @@ public class TestPrefixRandom : LuceneTestCase
 {
     private IndexSearcher searcher;
     private IndexReader reader;
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     public override void SetUp()
     {
         base.SetUp();
         dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field field = NewStringField("field", "", Field.Store.NO);
+        Document doc = new Document();
+        Field field = NewStringField("field", "", Field.Store.NO);
         doc.Add(field);
         int num = AtLeast(1000);
         for (int i = 0; i < num; i++)
@@ -51,7 +51,7 @@ public class TestPrefixRandom : LuceneTestCase
             prefix = term.Bytes();
         }
 
-        protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+        protected override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
         {
             return new SimplePrefixTermsEnum(terms.GetEnumerator(), prefix);
         }
@@ -59,7 +59,7 @@ public class TestPrefixRandom : LuceneTestCase
         private class SimplePrefixTermsEnum : FilteredTermsEnum
         {
             private readonly BytesRef prefix;
-            public SimplePrefixTermsEnum(Lucene.Index.TermsEnum tenum, BytesRef prefix) : base(tenum)
+            public SimplePrefixTermsEnum(TermsEnum tenum, BytesRef prefix) : base(tenum)
             {
                 this.prefix = prefix;
                 SetInitialSeekTerm(new BytesRef(""));

@@ -1,4 +1,5 @@
 using Lucene.Documents;
+using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
@@ -14,20 +15,20 @@ public abstract class TestByteBuffersDirectoryBase : BaseDirectoryTestCase
         this.implSupplier = implSupplier;
     }
 
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
+    protected override Directory GetDirectory(FileSystemInfo path)
     {
         return implSupplier.Get();
     }
 
     public virtual void TestBuildIndex()
     {
-        using (Lucene.Store.Directory dir = GetDirectory(null))
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE)))
+        using (Directory dir = GetDirectory(null))
+        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE)))
         {
             int docs = RandomizedTest.RandomIntBetween(0, 10);
             for (int i = docs; i > 0; i--)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NewStringField("content", English.IntToEnglish(i).Trim(), Field.Store.YES));
                 writer.AddDocument(doc);
             }

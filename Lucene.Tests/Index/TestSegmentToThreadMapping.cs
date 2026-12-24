@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -133,7 +134,7 @@ public class TestSegmentToThreadMapping : LuceneTestCase
 
         public override LeafMetaData GetMetaData()
         {
-            return new LeafMetaData(Util.Version.LATEST.major, Util.Version.LATEST, null, false);
+            return new LeafMetaData(Version.LATEST.major, Version.LATEST, null, false);
         }
 
         public override CacheHelper GetCoreCacheHelper()
@@ -370,13 +371,13 @@ public class TestSegmentToThreadMapping : LuceneTestCase
 
     public virtual void TestIntraSliceDocIDOrder()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Lucene.Documents.Document());
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
+        w.AddDocument(new Document());
         w.Commit();
-        w.AddDocument(new Lucene.Documents.Document());
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
+        w.AddDocument(new Document());
         w.Commit();
         IndexReader r = w.GetReader();
         w.Dispose();
@@ -405,13 +406,13 @@ public class TestSegmentToThreadMapping : LuceneTestCase
 
     public virtual void TestIntraSliceDocIDOrderWithPartitions()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Lucene.Documents.Document());
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
+        w.AddDocument(new Document());
         w.Commit();
-        w.AddDocument(new Lucene.Documents.Document());
-        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Document());
+        w.AddDocument(new Document());
         w.Commit();
         IndexReader r = w.GetReader();
         w.Dispose();

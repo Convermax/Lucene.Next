@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 using Lucene.Tests.Util;
 
@@ -23,13 +24,13 @@ public class TestCompoundFormat : LuceneTestCase
 
     private sealed class AnonymousCompoundFormat : CompoundFormat
     {
-        public override CompoundDirectory GetCompoundReader(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo segmentInfo)
+        public override CompoundDirectory GetCompoundReader(Directory dir, SegmentInfo segmentInfo)
         {
             // Not needed for threshold testing
             return null;
         }
 
-        public override void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo segmentInfo, Lucene.Store.IOContext context)
+        public override void Write(Directory dir, SegmentInfo segmentInfo, IOContext context)
         {
         }
     }

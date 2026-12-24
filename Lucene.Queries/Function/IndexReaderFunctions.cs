@@ -63,7 +63,7 @@ public sealed class IndexReaderFunctions
             this.field = field;
         }
 
-        public override Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        public override LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             throw new NotSupportedException("IndexReaderFunction must be rewritten before use");
         }
@@ -114,12 +114,12 @@ public sealed class IndexReaderFunctions
             this.parent = parent;
         }
 
-        public override Lucene.Search.LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
+        public override LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             return new AnonymousLuceneUtilLongValues(this);
         }
 
-        private sealed class AnonymousLuceneUtilLongValues : Lucene.Search.LongValues
+        private sealed class AnonymousLuceneUtilLongValues : LongValues
         {
             public override long LongValue()
             {
@@ -193,7 +193,7 @@ public sealed class IndexReaderFunctions
         public override DoubleValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             Terms terms = Terms.GetTerms(ctx.Reader(), term.Field());
-            Lucene.Index.TermsEnum te = terms.GetEnumerator();
+            TermsEnum te = terms.GetEnumerator();
             if (te.SeekExact(term.Bytes()) == false)
             {
                 return DoubleValues.EMPTY;

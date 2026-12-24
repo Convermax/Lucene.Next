@@ -1,6 +1,7 @@
 using System.Buffers.Binary;
 using System.Globalization;
 using System.Runtime.Intrinsics;
+using Lucene.Store;
 
 namespace Lucene.Util.Compress;
 
@@ -61,7 +62,7 @@ public sealed class LZ4
     /// you need to know the total decompressed length). If the given bytes were compressed using a
     /// preset dictionary then the same dictionary must be provided in {@code dest[dOff-dictLen:dOff]}.
     /// </summary>
-    public static int Decompress(Lucene.Store.DataInput compressed, int decompressedLen, byte[] dest, int dOff)
+    public static int Decompress(DataInput compressed, int decompressedLen, byte[] dest, int dOff)
     {
         int destEnd = dOff + decompressedLen;
         do
@@ -95,13 +96,13 @@ public sealed class LZ4
             int matchDec = compressed.ReadShort() & 0xFFFF;
             if (matchDec == 0)
             {
-                throw new System.IO.IOException("offset 0 is invalid");
+                throw new IOException("offset 0 is invalid");
             }
 
             if (matchDec > dOff)
             {
                 // The match would reference bytes before dest[0], which this call never wrote.
-                throw new System.IO.IOException("match offset " + matchDec + " is invalid, only " + dOff + " bytes are available");
+                throw new IOException("match offset " + matchDec + " is invalid, only " + dOff + " bytes are available");
             }
 
             int matchLen = token & 0x0F;
@@ -186,13 +187,13 @@ public sealed class LZ4
             i += sizeof(short);
             if (matchDec == 0)
             {
-                throw new System.IO.IOException("offset 0 is invalid");
+                throw new IOException("offset 0 is invalid");
             }
 
             if (matchDec > dOff)
             {
                 // The match would reference bytes before dest[0], which this call never wrote.
-                throw new System.IO.IOException("match offset " + matchDec + " is invalid, only " + dOff + " bytes are available");
+                throw new IOException("match offset " + matchDec + " is invalid, only " + dOff + " bytes are available");
             }
 
             int matchLen = token & 0x0F;
@@ -264,7 +265,7 @@ public sealed class LZ4
         return dOff + matchLen;
     }
 
-    private static void EncodeLen(int l, Lucene.Store.DataOutput @out)
+    private static void EncodeLen(int l, DataOutput @out)
     {
         while (l >= 0xFF)
         {
@@ -275,7 +276,7 @@ public sealed class LZ4
         @out.WriteByte((byte)(l));
     }
 
-    private static void EncodeLiterals(byte[] bytes, int token, int anchor, int literalLen, Lucene.Store.DataOutput @out)
+    private static void EncodeLiterals(byte[] bytes, int token, int anchor, int literalLen, DataOutput @out)
     {
         @out.WriteByte((byte)(token));
         // encode literal length
@@ -288,13 +289,13 @@ public sealed class LZ4
         @out.WriteBytes(bytes, anchor, literalLen);
     }
 
-    private static void EncodeLastLiterals(byte[] bytes, int anchor, int literalLen, Lucene.Store.DataOutput @out)
+    private static void EncodeLastLiterals(byte[] bytes, int anchor, int literalLen, DataOutput @out)
     {
         int token = Math.Min(literalLen, 0x0F) << 4;
         EncodeLiterals(bytes, token, anchor, literalLen, @out);
     }
 
-    private static void EncodeSequence(byte[] bytes, int anchor, int matchRef, int matchOff, int matchLen, Lucene.Store.DataOutput @out)
+    private static void EncodeSequence(byte[] bytes, int anchor, int matchRef, int matchOff, int matchLen, DataOutput @out)
     {
         int literalLen = matchOff - anchor;
         if (Asserts.Enabled && !(matchLen >= 4))
@@ -437,7 +438,7 @@ public sealed class LZ4
     /// Simple lossy {@link HashTable} that only stores the last occurrence for each hash on {@code
     /// 2^14} bytes of memory.
     /// </summary>
-    public sealed class FastCompressionHashTable : Lucene.Util.Compress.LZ4.HashTable
+    public sealed class FastCompressionHashTable : LZ4.HashTable
     {
         private byte[] bytes;
         private int @base;
@@ -540,7 +541,7 @@ public sealed class LZ4
     /// the last {@code 2^16} bytes, which makes it much more likely to find matches than {@link
     /// FastCompressionHashTable}.
     /// </summary>
-    public sealed class HighCompressionHashTable : Lucene.Util.Compress.LZ4.HashTable
+    public sealed class HighCompressionHashTable : LZ4.HashTable
     {
         private static readonly int MAX_ATTEMPTS = 256;
         private static readonly int MASK = MAX_DISTANCE - 1;
@@ -685,7 +686,7 @@ public sealed class LZ4
     /// Compress {@code bytes[off:off+len]} into {@code out} using at most 16kB of memory. {@code ht}
     /// shouldn't be shared across threads but can safely be reused.
     /// </summary>
-    public static void Compress(byte[] bytes, int off, int len, Lucene.Store.DataOutput @out, Lucene.Util.Compress.LZ4.HashTable ht)
+    public static void Compress(byte[] bytes, int off, int len, DataOutput @out, LZ4.HashTable ht)
     {
         CompressWithDictionary(bytes, off, 0, len, @out, ht);
     }
@@ -697,7 +698,7 @@ public sealed class LZ4
     ///
     /// <p>{@code ht} shouldn't be shared across threads but can safely be reused.
     /// </summary>
-    public static void CompressWithDictionary(byte[] bytes, int dictOff, int dictLen, int len, Lucene.Store.DataOutput @out, Lucene.Util.Compress.LZ4.HashTable ht)
+    public static void CompressWithDictionary(byte[] bytes, int dictOff, int dictLen, int len, DataOutput @out, LZ4.HashTable ht)
     {
         Objects.CheckFromIndexSize(dictOff, dictLen, bytes.Length);
         Objects.CheckFromIndexSize(dictOff + dictLen, len, bytes.Length);

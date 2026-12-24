@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 
 namespace Lucene.Codecs.Lucene90;
@@ -25,17 +26,17 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
     {
     }
 
-    public override CompoundDirectory GetCompoundReader(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si)
+    public override CompoundDirectory GetCompoundReader(Directory dir, SegmentInfo si)
     {
         return new Lucene90CompoundReader(dir, si);
     }
 
-    public override void Write(Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
+    public override void Write(Directory dir, SegmentInfo si, IOContext context)
     {
         string dataFile = IndexFileNames.SegmentFileName(si.name, "", DATA_EXTENSION);
         string entriesFile = IndexFileNames.SegmentFileName(si.name, "", ENTRIES_EXTENSION);
-        using (Lucene.Store.IndexOutput data = dir.CreateOutput(dataFile, context))
-        using (Lucene.Store.IndexOutput entries = dir.CreateOutput(entriesFile, context))
+        using (IndexOutput data = dir.CreateOutput(dataFile, context))
+        using (IndexOutput entries = dir.CreateOutput(entriesFile, context))
         {
             CodecUtil.WriteIndexHeader(data, DATA_CODEC, VERSION_CURRENT, si.GetId(), "");
             CodecUtil.WriteIndexHeader(entries, ENTRY_CODEC, VERSION_CURRENT, si.GetId(), "");
@@ -49,7 +50,7 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
     {
     }
 
-    private void WriteCompoundFile(Lucene.Store.IndexOutput entries, Lucene.Store.IndexOutput data, Lucene.Store.Directory dir, Lucene.Index.SegmentInfo si)
+    private void WriteCompoundFile(IndexOutput entries, IndexOutput data, Directory dir, SegmentInfo si)
     {
         // write number of files
         int numFiles = si.Files().Count;
@@ -68,7 +69,7 @@ public sealed class Lucene90CompoundFormat : CompoundFormat
             // align file start offset
             long startOffset = data.AlignFilePointer(ALIGNMENT_BYTES);
             // write bytes for file
-            using (Lucene.Store.ChecksumIndexInput @in = dir.OpenChecksumInput(file))
+            using (ChecksumIndexInput @in = dir.OpenChecksumInput(file))
             {
                 // just copies the index header, verifying that its id matches what we expect
                 CodecUtil.VerifyAndCopyIndexHeader(@in, data, si.GetId());

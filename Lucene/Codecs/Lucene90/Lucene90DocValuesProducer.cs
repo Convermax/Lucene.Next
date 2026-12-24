@@ -42,7 +42,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         skippers = new IntObjectHashMap<DocValuesSkipperEntry>();
         merging = false;
         // read in the entries from the metadata file.
-        using (Lucene.Store.ChecksumIndexInput @in = state.directory.OpenChecksumInput(metaName))
+        using (ChecksumIndexInput @in = state.directory.OpenChecksumInput(metaName))
         {
             Exception priorE = null;
             try
@@ -72,7 +72,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             int version2 = CodecUtil.CheckIndexHeader(data, dataCodec, Lucene90DocValuesFormat.VERSION_START, Lucene90DocValuesFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
             if (version != version2)
             {
-                throw new Lucene.Index.CorruptIndexException("Format versions mismatch: meta=" + version + ", data=" + version2, data);
+                throw new CorruptIndexException("Format versions mismatch: meta=" + version + ", data=" + version2, data);
             }
 
             // NOTE: data file is too costly to verify checksum against all the bytes on open,
@@ -97,7 +97,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 int skipVersion = CodecUtil.CheckIndexHeader(skipIn, skipIndexCodec, Lucene90DocValuesFormat.VERSION_SKIPPER_SEPARATE_FILE, Lucene90DocValuesFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
                 if (version != skipVersion)
                 {
-                    throw new Lucene.Index.CorruptIndexException("Format versions mismatch: meta=" + version + ", skipIndex=" + skipVersion, skipIn);
+                    throw new CorruptIndexException("Format versions mismatch: meta=" + version + ", skipIndex=" + skipVersion, skipIn);
                 }
 
                 CodecUtil.RetrieveChecksum(skipIn);
@@ -125,7 +125,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 int disiVersion = CodecUtil.CheckIndexHeader(disiIn, disiCodec, Lucene90DocValuesFormat.VERSION_DISI_SEPARATE_FILE, Lucene90DocValuesFormat.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
                 if (version != disiVersion)
                 {
-                    throw new Lucene.Index.CorruptIndexException("Format versions mismatch: meta=" + version + ", disi=" + disiVersion, disiIn);
+                    throw new CorruptIndexException("Format versions mismatch: meta=" + version + ", disi=" + disiVersion, disiIn);
                 }
 
                 CodecUtil.RetrieveChecksum(disiIn);
@@ -248,7 +248,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             FieldInfo info = infos.FieldInfo(fieldNumber);
             if (info == null)
             {
-                throw new Lucene.Index.CorruptIndexException("Invalid field number: " + fieldNumber, meta);
+                throw new CorruptIndexException("Invalid field number: " + fieldNumber, meta);
             }
 
             byte type = meta.ReadByte();
@@ -281,7 +281,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
             else
             {
-                throw new Lucene.Index.CorruptIndexException("invalid type: " + type, meta);
+                throw new CorruptIndexException("invalid type: " + type, meta);
             }
         }
     }
@@ -321,7 +321,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             if (version < Lucene90DocValuesFormat.VERSION_VALUES_FROM_SKIPPER || skipper == null || skipper.docCount != maxDoc || skipper.maxValueCount != 1)
             {
-                throw new Lucene.Index.CorruptIndexException("values can only be read from a dense single-valued skip index", meta);
+                throw new CorruptIndexException("values can only be read from a dense single-valued skip index", meta);
             }
 
             entry.valuesSkipper = skipper;
@@ -334,7 +334,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         int tableSize = meta.ReadInt();
         if (tableSize > 256)
         {
-            throw new Lucene.Index.CorruptIndexException("invalid table size: " + tableSize, meta);
+            throw new CorruptIndexException("invalid table size: " + tableSize, meta);
         }
 
         if (tableSize >= 0)
@@ -410,7 +410,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             case 1:
                 break;
             default:
-                throw new Lucene.Index.CorruptIndexException("Invalid multiValued flag: " + multiValued, meta);
+                throw new CorruptIndexException("Invalid multiValued flag: " + multiValued, meta);
                 break;
         }
 
@@ -1233,9 +1233,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return entry.minValue;
         }
 
-        private readonly Lucene.Codecs.Lucene90.IndexedDISI disi;
+        private readonly IndexedDISI disi;
         private readonly NumericEntry entry;
-        public AnonymousSparseNumericDocValues(Lucene.Codecs.Lucene90.IndexedDISI disi, NumericEntry entry) : base(disi)
+        public AnonymousSparseNumericDocValues(IndexedDISI disi, NumericEntry entry) : base(disi)
         {
             this.disi = disi;
             this.entry = entry;
@@ -1251,10 +1251,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return vBPVReader.GetLongValue(index);
         }
 
-        private readonly Lucene.Codecs.Lucene90.IndexedDISI disi;
+        private readonly IndexedDISI disi;
         private readonly NumericEntry entry;
         private readonly RandomAccessInput slice;
-        public AnonymousSparseNumericDocValues1(Lucene90DocValuesProducer pclass, Lucene.Codecs.Lucene90.IndexedDISI disi, NumericEntry entry, RandomAccessInput slice) : base(disi)
+        public AnonymousSparseNumericDocValues1(Lucene90DocValuesProducer pclass, IndexedDISI disi, NumericEntry entry, RandomAccessInput slice) : base(disi)
         {
             this.disi = disi;
             this.entry = entry;
@@ -1270,10 +1270,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return table[(int)(values[disi.Index()])];
         }
 
-        private readonly Lucene.Codecs.Lucene90.IndexedDISI disi;
+        private readonly IndexedDISI disi;
         private readonly long[] table;
         private readonly Lucene.Util.LongValues values;
-        public AnonymousSparseNumericDocValues2(Lucene.Codecs.Lucene90.IndexedDISI disi, long[] table, Lucene.Util.LongValues values) : base(disi)
+        public AnonymousSparseNumericDocValues2(IndexedDISI disi, long[] table, Lucene.Util.LongValues values) : base(disi)
         {
             this.disi = disi;
             this.table = table;
@@ -1288,9 +1288,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return values[disi.Index()];
         }
 
-        private readonly Lucene.Codecs.Lucene90.IndexedDISI disi;
+        private readonly IndexedDISI disi;
         private readonly Lucene.Util.LongValues values;
-        public AnonymousSparseNumericDocValues3(Lucene.Codecs.Lucene90.IndexedDISI disi, Lucene.Util.LongValues values) : base(disi)
+        public AnonymousSparseNumericDocValues3(IndexedDISI disi, Lucene.Util.LongValues values) : base(disi)
         {
             this.disi = disi;
             this.values = values;
@@ -1304,11 +1304,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return mul * values[disi.Index()] + delta;
         }
 
-        private readonly Lucene.Codecs.Lucene90.IndexedDISI disi;
+        private readonly IndexedDISI disi;
         private readonly long mul;
         private readonly Lucene.Util.LongValues values;
         private readonly long delta;
-        public AnonymousSparseNumericDocValues4(Lucene.Codecs.Lucene90.IndexedDISI disi, long mul, Lucene.Util.LongValues values, long delta) : base(disi)
+        public AnonymousSparseNumericDocValues4(IndexedDISI disi, long mul, Lucene.Util.LongValues values, long delta) : base(disi)
         {
             this.disi = disi;
             this.mul = mul;
@@ -1387,7 +1387,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             {
                 return vBPVReader.GetLongValue(index);
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception(nameof(IOException), e);
             }
@@ -1679,11 +1679,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return bytes;
         }
 
-        private readonly Lucene.Codecs.Lucene90.IndexedDISI disi;
+        private readonly IndexedDISI disi;
         private readonly // fixed length
         int length;
         private readonly RandomAccessInput bytesSlice;
-        public AnonymousSparseBinaryDocValues(Lucene.Codecs.Lucene90.IndexedDISI disi, // fixed length
+        public AnonymousSparseBinaryDocValues(IndexedDISI disi, // fixed length
         int length, RandomAccessInput bytesSlice) : base(disi)
         {
             this.disi = disi;
@@ -1705,11 +1705,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return bytes;
         }
 
-        private readonly Lucene.Codecs.Lucene90.IndexedDISI disi;
+        private readonly IndexedDISI disi;
         private readonly BinaryEntry entry;
         private readonly Lucene.Util.LongValues addresses;
         private readonly RandomAccessInput bytesSlice;
-        public AnonymousSparseBinaryDocValues1(Lucene.Codecs.Lucene90.IndexedDISI disi, BinaryEntry entry, Lucene.Util.LongValues addresses, RandomAccessInput bytesSlice) : base(disi)
+        public AnonymousSparseBinaryDocValues1(IndexedDISI disi, BinaryEntry entry, Lucene.Util.LongValues addresses, RandomAccessInput bytesSlice) : base(disi)
         {
             this.disi = disi;
             this.entry = entry;
@@ -1825,9 +1825,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             Lucene90DocValuesProducer.RangeIntoBitSet(values, fromDoc, toDoc, minOrd, maxOrd, bitSet, offset);
         }
 
-        private readonly Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry;
+        private readonly Lucene90DocValuesProducer.SortedEntry entry;
         private readonly Util.LongValues values;
-        public AnonymousBaseSortedDocValues(Lucene90DocValuesProducer pclass, Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, Util.LongValues values) : base(entry, pclass)
+        public AnonymousBaseSortedDocValues(Lucene90DocValuesProducer pclass, Lucene90DocValuesProducer.SortedEntry entry, Util.LongValues values) : base(entry, pclass)
         {
             maxDoc = pclass.maxDoc;
             this.entry = entry;
@@ -1877,11 +1877,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return disi.DocIDRunEnd();
         }
 
-        private readonly Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry;
+        private readonly Lucene90DocValuesProducer.SortedEntry entry;
         private readonly Lucene.Util.LongValues values;
         private readonly // sparse but non-empty
         IndexedDISI disi;
-        public AnonymousBaseSortedDocValues1(Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, Lucene.Util.LongValues values, // sparse but non-empty
+        public AnonymousBaseSortedDocValues1(Lucene90DocValuesProducer.SortedEntry entry, Lucene.Util.LongValues values, // sparse but non-empty
         IndexedDISI disi, Lucene90DocValuesProducer pclass) : base(entry, pclass)
         {
             this.entry = entry;
@@ -1939,9 +1939,9 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             ords.RangeIntoBitSet(fromDoc, toDoc, minOrd, maxOrd, bitSet, offset);
         }
 
-        private readonly Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry;
+        private readonly Lucene90DocValuesProducer.SortedEntry entry;
         private readonly NumericDocValues ords;
-        public AnonymousBaseSortedDocValues2(Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedEntry entry, NumericDocValues ords, Lucene90DocValuesProducer pclass) : base(entry, pclass)
+        public AnonymousBaseSortedDocValues2(Lucene90DocValuesProducer.SortedEntry entry, NumericDocValues ords, Lucene90DocValuesProducer pclass) : base(entry, pclass)
         {
             this.entry = entry;
             this.ords = ords;
@@ -1951,7 +1951,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     private abstract class BaseSortedDocValues : SortedDocValues
     {
         internal readonly SortedEntry entry;
-        internal readonly Lucene.Index.TermsEnum termsEnum;
+        internal readonly TermsEnum termsEnum;
         internal BaseSortedDocValues(SortedEntry entry, Lucene90DocValuesProducer pclass)
         {
             this.pclass = pclass;
@@ -1972,7 +1972,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override int LookupTerm(BytesRef key)
         {
-            Lucene.Index.TermsEnum.SeekStatus status = termsEnum.SeekCeil(key);
+            TermsEnum.SeekStatus status = termsEnum.SeekCeil(key);
             switch (status)
             {
                 case SeekStatus.FOUND:
@@ -1985,7 +1985,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        public override Lucene.Index.TermsEnum TermsEnum()
+        public override TermsEnum TermsEnum()
         {
             return new TermsDict(entry.termsDictEntry, this.pclass.data, pclass);
         }
@@ -1997,7 +1997,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         internal readonly SortedSetEntry entry;
         internal readonly IndexInput data;
-        internal readonly Lucene.Index.TermsEnum termsEnum;
+        internal readonly TermsEnum termsEnum;
         internal BaseSortedSetDocValues(SortedSetEntry entry, IndexInput data, Lucene90DocValuesProducer pclass)
         {
             this.pclass = pclass;
@@ -2019,7 +2019,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         public override long LookupTerm(BytesRef key)
         {
-            Lucene.Index.TermsEnum.SeekStatus status = termsEnum.SeekCeil(key);
+            TermsEnum.SeekStatus status = termsEnum.SeekCeil(key);
             switch (status)
             {
                 case SeekStatus.FOUND:
@@ -2032,7 +2032,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        public override Lucene.Index.TermsEnum TermsEnum()
+        public override TermsEnum TermsEnum()
         {
             return new TermsDict(entry.termsDictEntry, data, pclass);
         }
@@ -2062,7 +2062,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             RandomAccessInput addressesSlice = data.RandomAccessSlice(entry.termsAddressesOffset, entry.termsAddressesLength);
             blockAddresses = DirectMonotonicReader.GetInstance(entry.termsAddressesMeta, addressesSlice, this.pclass.merging);
             bytes = data.Slice("terms", entry.termsDataOffset, entry.termsDataLength);
-            blockMask = (1L << Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT) - 1;
+            blockMask = (1L << Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT) - 1;
             RandomAccessInput indexAddressesSlice = data.RandomAccessSlice(entry.termsIndexAddressesOffset, entry.termsIndexAddressesLength);
             indexAddresses = DirectMonotonicReader.GetInstance(entry.termsIndexAddressesMeta, indexAddressesSlice, this.pclass.merging);
             indexBytes = data.RandomAccessSlice(entry.termsIndexOffset, entry.termsIndexLength);
@@ -2087,7 +2087,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
             else
             {
-                Lucene.Store.DataInput input = blockInput;
+                DataInput input = blockInput;
                 int token = (int)(uint)(input.ReadByte());
                 int prefixLength = token & 0x0F;
                 int suffixLength = 1 + (token >>> 4);
@@ -2116,14 +2116,14 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
 
             // Signed shift since ord is -1 when the terms enum is not positioned
-            long currentBlockIndex = this.ord >> Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT;
-            long blockIndex = ord >> Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT;
+            long currentBlockIndex = this.ord >> Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT;
+            long blockIndex = ord >> Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT;
             if (ord < this.ord || blockIndex != currentBlockIndex)
             {
                 // The looked up ord is before the current ord or belongs to a different block, seek again
                 long blockAddress = blockAddresses[blockIndex];
                 bytes.Seek(blockAddress);
-                this.ord = (blockIndex << Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT) - 1;
+                this.ord = (blockIndex << Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT) - 1;
             }
 
             // Scan to the looked up ord
@@ -2174,7 +2174,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private BytesRef GetFirstTermFromBlock(long block)
         {
-            if (Asserts.Enabled && !(block >= 0 && block <= (entry.termsDictSize - 1) >>> Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT))
+            if (Asserts.Enabled && !(block >= 0 && block <= (entry.termsDictSize - 1) >>> Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT))
                 throw new InvalidOperationException("block>=0&&block<=(entry.termsDictSize-1)>>>TERMS_DICT_BLOCK_LZ4_SHIFT");
             long blockAddress = blockAddresses[block];
             bytes.Seek(blockAddress);
@@ -2195,8 +2195,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
             long ordLo = index << entry.termsDictIndexShift;
             long ordHi = Math.Min(entry.termsDictSize, ordLo + (1L << entry.termsDictIndexShift)) - 1L;
-            long blockLo = ordLo >>> Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT;
-            long blockHi = ordHi >>> Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT;
+            long blockLo = ordLo >>> Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT;
+            long blockHi = ordHi >>> Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT;
             while (blockLo <= blockHi)
             {
                 long blockMid = (blockLo + blockHi) >>> 1;
@@ -2214,7 +2214,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
             if (Asserts.Enabled && !(blockHi < 0 || GetFirstTermFromBlock(blockHi).CompareTo(text) <= 0))
                 throw new InvalidOperationException("blockHi<0||GetFirstTermFromBlock(blockHi).CompareTo(text)<=0");
-            if (Asserts.Enabled && !(blockHi == ((entry.termsDictSize - 1) >>> Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT) || GetFirstTermFromBlock(blockHi + 1).CompareTo(text) > 0))
+            if (Asserts.Enabled && !(blockHi == ((entry.termsDictSize - 1) >>> Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT) || GetFirstTermFromBlock(blockHi + 1).CompareTo(text) > 0))
                 throw new InvalidOperationException("blockHi==((entry.termsDictSize-1)>>>TERMS_DICT_BLOCK_LZ4_SHIFT)||GetFirstTermFromBlock(blockHi+1).CompareTo(text)>0");
             // read the block only if term dict is not empty
             if (Asserts.Enabled && !(entry.termsDictSize > 0))
@@ -2223,13 +2223,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             // text is before the first term (blockHi == -1)
             long block = Math.Max(blockHi, 0);
             long blockAddress = blockAddresses[block];
-            this.ord = block << Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT;
+            this.ord = block << Lucene90DocValuesFormat.TERMS_DICT_BLOCK_LZ4_SHIFT;
             bytes.Seek(blockAddress);
             DecompressBlock();
             return blockHi;
         }
 
-        public override Lucene.Index.TermsEnum.SeekStatus SeekCeil(BytesRef text)
+        public override TermsEnum.SeekStatus SeekCeil(BytesRef text)
         {
             long block = SeekBlock(text);
             if (block == -2)
@@ -2804,11 +2804,11 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        private readonly Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry;
-        private readonly Lucene.Store.IndexInput data;
+        private readonly Lucene90DocValuesProducer.SortedSetEntry entry;
+        private readonly IndexInput data;
         private readonly Util.LongValues values;
         private readonly Util.LongValues addresses;
-        public AnonymousBaseSortedSetDocValues(Lucene90DocValuesProducer pclass, Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry, Lucene.Store.IndexInput data, Util.LongValues values, Util.LongValues addresses) : base(entry, data, pclass)
+        public AnonymousBaseSortedSetDocValues(Lucene90DocValuesProducer pclass, Lucene90DocValuesProducer.SortedSetEntry entry, IndexInput data, Util.LongValues values, Util.LongValues addresses) : base(entry, data, pclass)
         {
             maxDoc = pclass.maxDoc;
             this.entry = entry;
@@ -2886,13 +2886,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return disi.DocIDRunEnd();
         }
 
-        private readonly Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry;
-        private readonly Lucene.Store.IndexInput data;
+        private readonly Lucene90DocValuesProducer.SortedSetEntry entry;
+        private readonly IndexInput data;
         private readonly Lucene.Util.LongValues values;
         private readonly // sparse but non-empty
         IndexedDISI disi;
         private readonly Lucene.Util.LongValues addresses;
-        public AnonymousBaseSortedSetDocValues1(Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry, Lucene.Store.IndexInput data, Lucene.Util.LongValues values, // sparse but non-empty
+        public AnonymousBaseSortedSetDocValues1(Lucene90DocValuesProducer.SortedSetEntry entry, IndexInput data, Lucene.Util.LongValues values, // sparse but non-empty
         IndexedDISI disi, Lucene.Util.LongValues addresses, Lucene90DocValuesProducer pclass) : base(entry, data, pclass)
         {
             this.entry = entry;
@@ -2950,10 +2950,10 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             ords.IntoBitSet(upTo, bitSet, offset);
         }
 
-        private readonly Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry;
-        private readonly Lucene.Store.IndexInput data;
+        private readonly Lucene90DocValuesProducer.SortedSetEntry entry;
+        private readonly IndexInput data;
         private readonly SortedNumericDocValues ords;
-        public AnonymousBaseSortedSetDocValues2(Lucene.Codecs.Lucene90.Lucene90DocValuesProducer.SortedSetEntry entry, Lucene.Store.IndexInput data, SortedNumericDocValues ords, Lucene90DocValuesProducer pclass) : base(entry, data, pclass)
+        public AnonymousBaseSortedSetDocValues2(Lucene90DocValuesProducer.SortedSetEntry entry, IndexInput data, SortedNumericDocValues ords, Lucene90DocValuesProducer pclass) : base(entry, data, pclass)
         {
             this.entry = entry;
             this.data = data;
@@ -3074,19 +3074,19 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         internal IndexInput input;
 
-        internal readonly int[] minDocID = new int[Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL];
-        internal readonly int[] maxDocID = new int[Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL];
+        internal readonly int[] minDocID = new int[Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL];
+        internal readonly int[] maxDocID = new int[Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL];
         AnonymousDocValuesSkipper()
         {
-            for (int i = 0; i < Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL; i++)
+            for (int i = 0; i < Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL; i++)
             {
                 minDocID[i] = maxDocID[i] = -1;
             }
         }
 
-        internal readonly long[] minValue = new long[Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL];
-        internal readonly long[] maxValue = new long[Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL];
-        internal readonly int[] docCount = new int[Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL];
+        internal readonly long[] minValue = new long[Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL];
+        internal readonly long[] maxValue = new long[Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL];
+        internal readonly int[] docCount = new int[Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL];
         internal int levels = 1;
         public override void Advance(int target)
         {
@@ -3098,7 +3098,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             if (target > entry.maxDocId)
             {
                 // skipper is exhausted
-                for (int i = 0; i < Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL; i++)
+                for (int i = 0; i < Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL; i++)
                 {
                     minDocID[i] = maxDocID[i] = DocIdSetIterator.NO_MORE_DOCS;
                 }
@@ -3111,7 +3111,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 while (true)
                 {
                     levels = input.ReadByte();
-                    if (Asserts.Enabled && !(levels <= Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL && levels > 0))
+                    if (Asserts.Enabled && !(levels <= Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL && levels > 0))
                         throw new InvalidOperationException("level out of range [" + levels + "]");
                     bool valid = true;
                     // check if current interval is competitive or we can jump to the next position
@@ -3120,7 +3120,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                         if ((maxDocID[level] = input.ReadInt()) < target)
                         {
                             // the jump for the level
-                            input.SkipBytes(Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[level]);
+                            input.SkipBytes(Lucene90DocValuesFormat.SKIP_INDEX_JUMP_LENGTH_PER_LEVEL[level]);
                             valid = false;
                             break;
                         }
@@ -3134,7 +3134,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                     if (valid)
                     {
                         // adjust levels
-                        while (levels < Lucene.Codecs.Lucene90.Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL && maxDocID[levels] >= target)
+                        while (levels < Lucene90DocValuesFormat.SKIP_INDEX_MAX_LEVEL && maxDocID[levels] >= target)
                         {
                             levels++;
                         }

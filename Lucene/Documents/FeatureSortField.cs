@@ -80,7 +80,7 @@ internal sealed class FeatureSortField : SortField
         protected override void DoSetNextReader(LeafReaderContext context)
         {
             Terms terms = Terms.GetTerms(context.Reader(), field);
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             if (termsEnum.SeekExact(featureName))
             {
                 currentReaderPostingsValues = termsEnum.Postings(currentReaderPostingsValues, PostingsEnum.FREQS);

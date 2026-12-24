@@ -10,7 +10,7 @@ public class TestLatLonPolygonShapeQueries : BaseLatLonShapeTestCase
         return ShapeType.POLYGON;
     }
 
-    protected override Lucene.Documents.Field[] CreateIndexableFields(string field, object polygon)
+    protected override Field[] CreateIndexableFields(string field, object polygon)
     {
         return LatLonShape.CreateIndexableFields(field, (Polygon)(polygon));
     }

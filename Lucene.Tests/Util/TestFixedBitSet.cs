@@ -5,7 +5,7 @@ namespace Lucene.Util;
 
 public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
 {
-    public override FixedBitSet CopyOf(Lucene.Util.BitSet bs, int length)
+    public override FixedBitSet CopyOf(BitSet bs, int length)
     {
         FixedBitSet set = new FixedBitSet(length);
         for (int doc = bs.NextSetBit(0); doc != DocIdSetIterator.NO_MORE_DOCS; doc = doc + 1 >= length ? DocIdSetIterator.NO_MORE_DOCS : bs.NextSetBit(doc + 1))

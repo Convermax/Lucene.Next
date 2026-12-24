@@ -1,5 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Index;
+using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Tests.Codecs.Cranky;
@@ -14,16 +15,16 @@ internal class CrankyLiveDocsFormat : LiveDocsFormat
         this.random = random;
     }
 
-    public override Bits ReadLiveDocs(Lucene.Store.Directory dir, SegmentCommitInfo info, Lucene.Store.IOContext context)
+    public override Bits ReadLiveDocs(Directory dir, SegmentCommitInfo info, IOContext context)
     {
         return @delegate.ReadLiveDocs(dir, info, context);
     }
 
-    public override void WriteLiveDocs(Bits bits, Lucene.Store.Directory dir, SegmentCommitInfo info, int newDelCount, Lucene.Store.IOContext context)
+    public override void WriteLiveDocs(Bits bits, Directory dir, SegmentCommitInfo info, int newDelCount, IOContext context)
     {
         if (random.NextInt(100) == 0)
         {
-            throw new System.IO.IOException("Fake IOException from LiveDocsFormat.writeLiveDocs()");
+            throw new IOException("Fake IOException from LiveDocsFormat.writeLiveDocs()");
         }
 
         @delegate.WriteLiveDocs(bits, dir, info, newDelCount, context);

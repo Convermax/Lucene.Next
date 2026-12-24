@@ -18,7 +18,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     private static readonly string CODEC_NAME = "snapshots";
     // The index writer which maintains the snapshots metadata
     private long nextWriteGen;
-    private readonly Lucene.Store.Directory dir;
+    private readonly Directory dir;
     /// <summary>
     /// {@link PersistentSnapshotDeletionPolicy} wraps another {@link IndexDeletionPolicy} to enable
     /// flexible snapshotting, passing {@link OpenMode#CREATE_OR_APPEND} by default.
@@ -27,7 +27,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     ///     Snapshotted commits, by definition, are not deleted until explicitly released via {@link
     ///     #release}.</param>
     /// <param name = "dir">the {@link Directory} which will be used to persist the snapshots information.</param>
-    public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Lucene.Store.Directory dir) : this(primary, dir, OpenMode.CREATE_OR_APPEND)
+    public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Directory dir) : this(primary, dir, OpenMode.CREATE_OR_APPEND)
     {
     }
 
@@ -42,7 +42,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
     /// <param name = "mode">specifies whether a new index should be created, deleting all existing snapshots
     ///     information (immediately), or open an existing index, initializing the class with the
     ///     snapshots information.</param>
-    public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig.OpenMode mode) : base(primary)
+    public PersistentSnapshotDeletionPolicy(IndexDeletionPolicy primary, Directory dir, IndexWriterConfig.OpenMode mode) : base(primary)
     {
         this.dir = dir;
         if (mode == OpenMode.CREATE)
@@ -144,7 +144,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
             string fileName = SNAPSHOTS_PREFIX + nextWriteGen;
             try
             {
-                using (Lucene.Store.IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
+                using (IndexOutput @out = dir.CreateOutput(fileName, IOContext.DEFAULT))
                 {
                     CodecUtil.WriteHeader(@out, CODEC_NAME, VERSION_CURRENT);
                     @out.WriteVInt(refCounts.Count);
@@ -213,7 +213,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
         lock (this)
         {
             long genLoaded = -1;
-            System.IO.IOException ioe = null;
+            IOException ioe = null;
             IList<string> snapshotFiles = new List<string>();
             foreach (string file in dir.ListAll())
             {
@@ -236,7 +236,7 @@ public class PersistentSnapshotDeletionPolicy : SnapshotDeletionPolicy
                                 m.Put(commitGen, refCount);
                             }
                         }
-                        catch (System.IO.IOException ioe2)
+                        catch (IOException ioe2)
                         {
                             // Save first exception & throw in the end
                             if (ioe == null)

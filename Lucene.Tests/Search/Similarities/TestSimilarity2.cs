@@ -59,7 +59,7 @@ public class TestSimilarity2 : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyIndex()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         IndexReader ir = iw.GetReader();
         iw.Dispose();
@@ -79,9 +79,9 @@ public class TestSimilarity2 : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyField()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("foo", "bar", Field.Store.NO));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
@@ -105,9 +105,9 @@ public class TestSimilarity2 : LuceneTestCase
     /// </summary>
     public virtual void TestEmptyTerm()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("foo", "bar", Field.Store.NO));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
@@ -131,9 +131,9 @@ public class TestSimilarity2 : LuceneTestCase
     /// </summary>
     public virtual void TestNoNorms()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetOmitNorms(true);
         ft.Freeze();
@@ -159,11 +159,11 @@ public class TestSimilarity2 : LuceneTestCase
     /// </summary>
     public virtual void TestNoFieldSkew()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         // an evil merge policy could reorder our docs for no reason
-        Lucene.Index.IndexWriterConfig iwConfig = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
+        IndexWriterConfig iwConfig = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("foo", "bar baz somethingelse", Field.Store.NO));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
@@ -185,7 +185,7 @@ public class TestSimilarity2 : LuceneTestCase
         int numExtraDocs = TestUtil.NextInt(Random(), 1, 1000);
         for (int i = 0; i < numExtraDocs; i++)
         {
-            iw.AddDocument(new Lucene.Documents.Document());
+            iw.AddDocument(new Document());
         }
 
         // check scores are the same
@@ -209,13 +209,13 @@ public class TestSimilarity2 : LuceneTestCase
     /// </summary>
     public virtual void TestOmitTF()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS);
         ft.Freeze();
-        Lucene.Documents.Field f = NewField("foo", "bar", ft);
+        Field f = NewField("foo", "bar", ft);
         doc.Add(f);
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
@@ -238,14 +238,14 @@ public class TestSimilarity2 : LuceneTestCase
     /// </summary>
     public virtual void TestOmitTFAndNorms()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS);
         ft.SetOmitNorms(true);
         ft.Freeze();
-        Lucene.Documents.Field f = NewField("foo", "bar", ft);
+        Field f = NewField("foo", "bar", ft);
         doc.Add(f);
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();

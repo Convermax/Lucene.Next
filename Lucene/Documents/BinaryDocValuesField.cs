@@ -3,7 +3,7 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
-public class BinaryDocValuesField : Lucene.Documents.Field
+public class BinaryDocValuesField : Field
 {
     /// <summary>
     /// Type for straight bytes DocValues.

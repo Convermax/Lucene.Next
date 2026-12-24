@@ -115,13 +115,13 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return doc;
         }
 
-        private readonly Lucene.Index.DocValuesSkipper skipper;
-        private readonly Lucene.Search.SortField sortField;
+        private readonly DocValuesSkipper skipper;
+        private readonly SortField sortField;
         private readonly float score;
-        private readonly Lucene.Search.ScoreMode scoreMode;
+        private readonly ScoreMode scoreMode;
         private readonly SortedNumericDocValuesRangeQuery pclass;
         private readonly NumericDocValues singleton;
-        public AnonymousSortedSkipperScorerSupplier(Lucene.Index.DocValuesSkipper skipper, Lucene.Search.SortField sortField, float score, Lucene.Search.ScoreMode scoreMode, SortedNumericDocValuesRangeQuery pclass, NumericDocValues singleton) : base(skipper, sortField, score, scoreMode)
+        public AnonymousSortedSkipperScorerSupplier(DocValuesSkipper skipper, SortField sortField, float score, ScoreMode scoreMode, SortedNumericDocValuesRangeQuery pclass, NumericDocValues singleton) : base(skipper, sortField, score, scoreMode)
         {
             this.skipper = skipper;
             this.sortField = sortField;
@@ -220,11 +220,11 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return new AnonymousSortedSkipperScorerSupplier(skipper, sortField, Score(), scoreMode, this.pclass, singleton);
         }
 
-        private readonly Lucene.Search.Query query;
+        private readonly Query query;
         private readonly float boost;
         private readonly SortedNumericDocValuesRangeQuery pclass;
         private readonly ScoreMode scoreMode;
-        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, SortedNumericDocValuesRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
+        public AnonymousConstantScoreWeight(Query query, float boost, SortedNumericDocValuesRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
         {
             this.boost = boost;
             this.pclass = pclass;

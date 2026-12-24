@@ -24,7 +24,7 @@ public class TestPagedBytes : LuceneTestCase
             int blockBits = TestUtil.NextInt(random, 1, 20);
             int blockSize = 1 << blockBits;
             PagedBytes p = new PagedBytes(blockBits);
-            Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
+            IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
             int numBytes;
             if (TEST_NIGHTLY)
             {
@@ -54,7 +54,7 @@ public class TestPagedBytes : LuceneTestCase
 
             @out.Dispose();
             IndexInput input = dir.OpenInput("foo", IOContext.DEFAULT);
-            Lucene.Store.DataInput @in = input.Clone();
+            DataInput @in = input.Clone();
             p.Copy(input, input.Length());
             PagedBytes.Reader reader = p.Freeze(random.NextBoolean());
             byte[] verify = new byte[numBytes];
@@ -104,7 +104,7 @@ public class TestPagedBytes : LuceneTestCase
             int blockBits = TestUtil.NextInt(random, 1, 20);
             int blockSize = 1 << blockBits;
             PagedBytes p = new PagedBytes(blockBits);
-            Lucene.Store.DataOutput @out = p.GetDataOutput();
+            DataOutput @out = p.GetDataOutput();
             int numBytes;
             if (TEST_NIGHTLY)
             {
@@ -133,7 +133,7 @@ public class TestPagedBytes : LuceneTestCase
             }
 
             PagedBytes.Reader reader = p.Freeze(random.NextBoolean());
-            Lucene.Store.DataInput @in = p.GetDataInput();
+            DataInput @in = p.GetDataInput();
             byte[] verify = new byte[numBytes];
             int read = 0;
             while (read < numBytes)
@@ -164,7 +164,7 @@ public class TestPagedBytes : LuceneTestCase
             }
 
             // test skipping
-            Lucene.Store.DataInput in2 = p.GetDataInput();
+            DataInput in2 = p.GetDataInput();
             int maxSkipTo = numBytes - 1;
             // skip chunks of bytes until exhausted
             for (int curr = 0; curr < maxSkipTo;)
@@ -198,7 +198,7 @@ public class TestPagedBytes : LuceneTestCase
 
         long numBytes = (1L << 31) + TestUtil.NextInt(Random(), 1, blockSize * 3);
         PagedBytes p = new PagedBytes(blockBits);
-        Lucene.Store.IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
+        IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
         for (long i = 0; i < numBytes;)
         {
             AssertEquals(i, @out.GetFilePointer());

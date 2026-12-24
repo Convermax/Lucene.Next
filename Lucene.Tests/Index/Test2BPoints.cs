@@ -14,11 +14,11 @@ public class Test2BPoints : LuceneTestCase
 {
     public virtual void Test1D()
     {
-        Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("2BPoints1D"));
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        Directory dir = FSDirectory.Open(CreateTempDir("2BPoints1D"));
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
         iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         ((ConcurrentMergeScheduler)(iwc.GetMergeScheduler())).SetMaxMergesAndThreads(6, 3);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
         if (mp is LogByteSizeMergePolicy)
         {
@@ -30,7 +30,7 @@ public class Test2BPoints : LuceneTestCase
         int counter = 0;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             for (int j = 0; j < 26; j++)
             {
                 long x = (((long)(Random().NextInt()) << 32)) | (long)(counter);
@@ -46,7 +46,7 @@ public class Test2BPoints : LuceneTestCase
         }
 
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(numDocs, s.Count(LongPoint.NewRangeQuery("long", long.MinValue, long.MaxValue)));
         AssertTrue(r.Leaves()[0].Reader().GetPointValues("long").Size() > int.MaxValue);
@@ -59,11 +59,11 @@ public class Test2BPoints : LuceneTestCase
 
     public virtual void Test2D()
     {
-        Lucene.Store.Directory dir = FSDirectory.Open(CreateTempDir("2BPoints2D"));
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
+        Directory dir = FSDirectory.Open(CreateTempDir("2BPoints2D"));
+        IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
         iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         ((ConcurrentMergeScheduler)(iwc.GetMergeScheduler())).SetMaxMergesAndThreads(6, 3);
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter w = new IndexWriter(dir, iwc);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
         if (mp is LogByteSizeMergePolicy)
         {
@@ -75,7 +75,7 @@ public class Test2BPoints : LuceneTestCase
         int counter = 0;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             for (int j = 0; j < 26; j++)
             {
                 long x = (((long)(Random().NextInt()) << 32)) | (long)(counter);
@@ -92,7 +92,7 @@ public class Test2BPoints : LuceneTestCase
         }
 
         w.ForceMerge(1);
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
+        DirectoryReader r = DirectoryReader.Open(w);
         IndexSearcher s = new IndexSearcher(r);
         AssertEquals(numDocs, s.Count(LongPoint.NewRangeQuery("long", new long[] { long.MinValue, long.MinValue }, new long[] { long.MaxValue, long.MaxValue })));
         AssertTrue(r.Leaves()[0].Reader().GetPointValues("long").Size() > int.MaxValue);

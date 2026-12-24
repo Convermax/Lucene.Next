@@ -3,7 +3,7 @@ using Nito.Collections;
 
 namespace Lucene.Store;
 
-public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
+public sealed class ByteBuffersDataOutput : DataOutput, Accountable
 {
     private static readonly ByteBuffer EMPTY = ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian);
     private static readonly byte[] EMPTY_BYTE_ARRAY = new byte[0]
@@ -306,7 +306,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         return arr;
     }
 
-    public override void CopyBytes(Lucene.Store.DataInput input, long numBytes)
+    public override void CopyBytes(DataInput input, long numBytes)
     {
         if (Asserts.Enabled && !(numBytes >= 0))
             throw new InvalidOperationException("numBytes=" + numBytes);
@@ -339,7 +339,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
     /// <summary>
     /// Copy the current content of this object into another {@link DataOutput}.
     /// </summary>
-    public void CopyTo(Lucene.Store.DataOutput output)
+    public void CopyTo(DataOutput output)
     {
         foreach (ByteBuffer block in blocks)
         {
@@ -391,9 +391,9 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
                 base.WriteShort(v);
             }
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
     }
 
@@ -410,9 +410,9 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
                 base.WriteInt(v);
             }
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
     }
 
@@ -429,9 +429,9 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
                 base.WriteLong(v);
             }
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
     }
 
@@ -472,9 +472,9 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
                 WriteLongString(byteLen, v);
             }
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
     }
 
@@ -484,9 +484,9 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         {
             base.WriteMapOfStrings(map);
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
     }
 
@@ -496,9 +496,9 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
         {
             base.WriteSetOfStrings(set);
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
     }
 

@@ -8,7 +8,7 @@ namespace Lucene.Index;
 
 public class TestCrashCausesCorruptIndex : LuceneTestCase
 {
-    internal System.IO.FileSystemInfo path;
+    internal FileSystemInfo path;
     /// <summary>
     /// LUCENE-3627: This test fails.
     /// </summary>
@@ -27,11 +27,11 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
     /// </summary>
     private void IndexAndCrashOnCreateOutputSegments2()
     {
-        Lucene.Store.Directory realDirectory = FSDirectory.Open(path);
+        Directory realDirectory = FSDirectory.Open(path);
         CrashAfterCreateOutput crashAfterCreateOutput = new CrashAfterCreateOutput(realDirectory);
         // NOTE: cannot use RandomIndexWriter because it
         // sometimes commits:
-        Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(crashAfterCreateOutput, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        IndexWriter indexWriter = new IndexWriter(crashAfterCreateOutput, NewIndexWriterConfig(new MockAnalyzer(Random())));
         indexWriter.AddDocument(GetDocument());
         // writes segments_1:
         indexWriter.Commit();
@@ -53,11 +53,11 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
     /// </summary>
     private void IndexAfterRestart()
     {
-        Lucene.Store.Directory realDirectory = NewFSDirectory(path);
+        Directory realDirectory = NewFSDirectory(path);
         // LUCENE-3627 (before the fix): this line fails because
         // it doesn't know what to do with the created but empty
         // segments_2 file
-        Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(realDirectory, NewIndexWriterConfig(new MockAnalyzer(Random())));
+        IndexWriter indexWriter = new IndexWriter(realDirectory, NewIndexWriterConfig(new MockAnalyzer(Random())));
         // currently the test fails above.
         // however, to test the fix, the following lines should pass as well.
         indexWriter.AddDocument(GetDocument());
@@ -71,7 +71,7 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
     /// </summary>
     private void SearchForFleas(int expectedTotalHits)
     {
-        Lucene.Store.Directory realDirectory = NewFSDirectory(path);
+        Directory realDirectory = NewFSDirectory(path);
         IndexReader indexReader = DirectoryReader.Open(realDirectory);
         IndexSearcher indexSearcher = NewSearcher(indexReader);
         TopDocs topDocs = indexSearcher.Search(new TermQuery(new Term(TEXT_FIELD, "fleas")), 10);
@@ -85,9 +85,9 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
     /// <summary>
     /// Gets a document with content "my dog has fleas".
     /// </summary>
-    private Lucene.Documents.Document GetDocument()
+    private Document GetDocument()
     {
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         document.Add(NewTextField(TEXT_FIELD, "my dog has fleas", Field.Store.NO));
         return document;
     }
@@ -109,7 +109,7 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
     private class CrashAfterCreateOutput : FilterDirectory
     {
         private string crashAfterCreateOutput;
-        public CrashAfterCreateOutput(Lucene.Store.Directory realDirectory) : base(realDirectory)
+        public CrashAfterCreateOutput(Directory realDirectory) : base(realDirectory)
         {
         }
 
@@ -118,9 +118,9 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
             this.crashAfterCreateOutput = name;
         }
 
-        public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext cxt)
+        public override IndexOutput CreateOutput(string name, IOContext cxt)
         {
-            Lucene.Store.IndexOutput indexOutput = @in.CreateOutput(name, cxt);
+            IndexOutput indexOutput = @in.CreateOutput(name, cxt);
             if (null != crashAfterCreateOutput && name.Equals(crashAfterCreateOutput))
             {
                 // CRASH!

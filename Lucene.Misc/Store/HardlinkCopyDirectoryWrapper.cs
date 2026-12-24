@@ -7,14 +7,14 @@ public sealed class HardlinkCopyDirectoryWrapper : FilterDirectory
     /// <summary>
     /// Creates a new HardlinkCopyDirectoryWrapper delegating to the given directory
     /// </summary>
-    public HardlinkCopyDirectoryWrapper(Lucene.Store.Directory @in) : base(@in)
+    public HardlinkCopyDirectoryWrapper(Directory @in) : base(@in)
     {
     }
 
-    public override void CopyFrom(Lucene.Store.Directory from, string srcFile, string destFile, Lucene.Store.IOContext context)
+    public override void CopyFrom(Directory from, string srcFile, string destFile, IOContext context)
     {
-        Lucene.Store.Directory fromUnwrapped = FilterDirectory.Unwrap(from);
-        Lucene.Store.Directory toUnwrapped = FilterDirectory.Unwrap(this);
+        Directory fromUnwrapped = FilterDirectory.Unwrap(from);
+        Directory toUnwrapped = FilterDirectory.Unwrap(this);
         // try to unwrap to FSDirectory - we might be able to just create hard-links of these files and
         // save copying
         // the entire file.
@@ -22,8 +22,8 @@ public sealed class HardlinkCopyDirectoryWrapper : FilterDirectory
         bool tryCopy = true;
         if (fromUnwrapped is FSDirectory fromFsDir && toUnwrapped is FSDirectory toFsDir)
         {
-            System.IO.FileSystemInfo fromPath = fromFsDir.GetDirectory();
-            System.IO.FileSystemInfo toPath = toFsDir.GetDirectory();
+            FileSystemInfo fromPath = fromFsDir.GetDirectory();
+            FileSystemInfo toPath = toFsDir.GetDirectory();
             if (Files.Exists(fromPath.Resolve(srcFile)) && Files.Exists(toPath))
             {
                 // only try hardlinks if we have permission to access the files
@@ -32,7 +32,7 @@ public sealed class HardlinkCopyDirectoryWrapper : FilterDirectory
                 {
                     Files.CreateHardLink(toPath.Resolve(destFile), fromPath.Resolve(srcFile));
                 }
-                catch (System.IO.FileNotFoundException ex)
+                catch (FileNotFoundException ex)
                 {
                     suppressedException = ex; // in these cases we bubble up since it's a true error condition.
                 }
@@ -40,7 +40,7 @@ public sealed class HardlinkCopyDirectoryWrapper : FilterDirectory
                 {
                     suppressedException = ex; // in these cases we bubble up since it's a true error condition.
                 }
-                catch (System.IO.IOException ex)
+                catch (IOException ex)
                 {
                     // hard-links are not supported or the files are on different filesystems
                     // we could go deeper and check if their filesstores are the same and opt

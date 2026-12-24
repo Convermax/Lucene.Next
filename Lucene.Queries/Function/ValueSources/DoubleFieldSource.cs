@@ -58,9 +58,9 @@ public class DoubleFieldSource : FieldCacheSource
             return doc == curDocID;
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly NumericDocValues arr;
-        public AnonymousDoubleDocValues(Lucene.Queries.Function.ValueSource vs, NumericDocValues arr) : base(vs)
+        public AnonymousDoubleDocValues(ValueSource vs, NumericDocValues arr) : base(vs)
         {
             this.arr = arr;
         }

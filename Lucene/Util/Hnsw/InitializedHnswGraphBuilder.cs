@@ -9,7 +9,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// Tracks which nodes have already been initialized from the source graph. These nodes will be
     /// skipped during subsequent {@link #addGraphNode(int)} calls to avoid duplicate processing.
     /// </summary>
-    private readonly Lucene.Util.BitSet initializedNodes;
+    private readonly BitSet initializedNodes;
     /// <summary>
     /// Maps each level in the graph hierarchy to the list of node ordinals present at that level. Used
     /// during graph rebalancing to identify candidates for promotion to higher levels.
@@ -66,7 +66,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// the surrounding merge has been aborted, or null</param>
     /// <returns>a new builder initialized with the provided graph structure</returns>
     /// <exception cref = "IOException">if an I/O error occurs during graph initialization</exception>
-    public static InitializedHnswGraphBuilder FromGraph(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, Lucene.Util.BitSet initializedNodes, int totalNumberOfVectors, IORunnable abortCheck)
+    public static InitializedHnswGraphBuilder FromGraph(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, BitSet initializedNodes, int totalNumberOfVectors, IORunnable abortCheck)
     {
         InitializedHnswGraphBuilder builder = new InitializedHnswGraphBuilder(scorerSupplier, beamWidth, seed, new OnHeapHnswGraph(initializerGraph.MaxConn(), totalNumberOfVectors), initializedNodes);
 
@@ -83,7 +83,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
     /// Same as {@link #fromGraph(RandomVectorScorerSupplier, int, long, HnswGraph, int[], BitSet, int,
     /// IORunnable)} but without an abort check.
     /// </summary>
-    public static InitializedHnswGraphBuilder FromGraph(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, Lucene.Util.BitSet initializedNodes, int totalNumberOfVectors)
+    public static InitializedHnswGraphBuilder FromGraph(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, HnswGraph initializerGraph, int[] newOrdMap, BitSet initializedNodes, int totalNumberOfVectors)
     {
         return FromGraph(scorerSupplier, beamWidth, seed, initializerGraph, newOrdMap, initializedNodes, totalNumberOfVectors, null);
     }
@@ -119,7 +119,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
         return InitGraph(initializerGraph, newOrdMap, totalNumberOfVectors, beamWidth, scorerSupplier, null);
     }
 
-    private InitializedHnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph initializedGraph, Lucene.Util.BitSet initializedNodes) : base(scorerSupplier, beamWidth, seed, initializedGraph)
+    private InitializedHnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph initializedGraph, BitSet initializedNodes) : base(scorerSupplier, beamWidth, seed, initializedGraph)
     {
         this.initializedNodes = initializedNodes;
         this.seed = seed;

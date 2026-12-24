@@ -22,11 +22,11 @@ public class TestDocsAndPositions : LuceneTestCase
     /// </summary>
     public virtual void TestPositionsSimple()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
         for (int i = 0; i < 39; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
             customType.SetOmitNorms(true);
             doc.Add(NewField(fieldName, "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10", customType));
@@ -75,7 +75,7 @@ public class TestDocsAndPositions : LuceneTestCase
         Terms terms = reader.Terms(fieldName);
         if (terms != null)
         {
-            Lucene.Index.TermsEnum te = terms.GetEnumerator();
+            TermsEnum te = terms.GetEnumerator();
             if (te.SeekExact(bytes))
             {
                 return te.Postings(null, PostingsEnum.ALL);
@@ -92,7 +92,7 @@ public class TestDocsAndPositions : LuceneTestCase
     /// </summary>
     public virtual void TestRandomPositions()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         int numDocs = AtLeast(47);
         int max = 1051;
@@ -102,7 +102,7 @@ public class TestDocsAndPositions : LuceneTestCase
         customType.SetOmitNorms(true);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             List<int> positions = new List<int>();
             StringBuilder builder = new StringBuilder();
             int subnum = AtLeast(131);
@@ -188,7 +188,7 @@ public class TestDocsAndPositions : LuceneTestCase
 
     public virtual void TestRandomDocs()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         int numDocs = AtLeast(49);
         int max = 15678;
@@ -198,7 +198,7 @@ public class TestDocsAndPositions : LuceneTestCase
         customType.SetOmitNorms(true);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             StringBuilder builder = new StringBuilder();
             for (int j = 0; j < 199; j++)
             {
@@ -286,14 +286,14 @@ public class TestDocsAndPositions : LuceneTestCase
     /// </summary>
     public virtual void TestLargeNumberOfPositions()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         int howMany = 1000;
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetOmitNorms(true);
         for (int i = 0; i < 39; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             StringBuilder builder = new StringBuilder();
             for (int j = 0; j < howMany; j++)
             {
@@ -350,19 +350,19 @@ public class TestDocsAndPositions : LuceneTestCase
 
     public virtual void TestDocsEnumStart()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField("foo", "bar", Field.Store.NO));
         writer.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = writer.GetReader();
+        DirectoryReader reader = writer.GetReader();
         LeafReader r = GetOnlyLeafReader(reader);
         PostingsEnum disi = TestUtil.Docs(Random(), r, "foo", NewBytesRef("bar"), null, PostingsEnum.NONE);
         int docid = disi.DocID();
         AssertEquals(-1, docid);
         AssertTrue(disi.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
         // now reuse and check again
-        Lucene.Index.TermsEnum te = r.Terms("foo").GetEnumerator();
+        TermsEnum te = r.Terms("foo").GetEnumerator();
         AssertTrue(te.SeekExact(NewBytesRef("bar")));
         disi = TestUtil.Docs(Random(), te, disi, PostingsEnum.NONE);
         docid = disi.DocID();
@@ -375,19 +375,19 @@ public class TestDocsAndPositions : LuceneTestCase
 
     public virtual void TestDocsAndPositionsEnumStart()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("foo", "bar", Field.Store.NO));
         writer.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = writer.GetReader();
+        DirectoryReader reader = writer.GetReader();
         LeafReader r = GetOnlyLeafReader(reader);
         PostingsEnum disi = r.Postings(new Term("foo", "bar"), PostingsEnum.ALL);
         int docid = disi.DocID();
         AssertEquals(-1, docid);
         AssertTrue(disi.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
         // now reuse and check again
-        Lucene.Index.TermsEnum te = r.Terms("foo").GetEnumerator();
+        TermsEnum te = r.Terms("foo").GetEnumerator();
         AssertTrue(te.SeekExact(NewBytesRef("bar")));
         disi = te.Postings(disi, PostingsEnum.ALL);
         docid = disi.DocID();

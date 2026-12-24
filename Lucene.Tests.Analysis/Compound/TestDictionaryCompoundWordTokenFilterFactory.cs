@@ -9,7 +9,7 @@ public class TestDictionaryCompoundWordTokenFilterFactory : BaseTokenStreamFacto
     /// </summary>
     public virtual void TestDecompounding()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("I like to play softball");
+        TextReader reader = new StringReader("I like to play softball");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         ((Tokenizer)(stream)).SetReader(reader);
         stream = TokenFilterFactory("DictionaryCompoundWord", "dictionary", "compoundDictionary.txt").Create(stream);

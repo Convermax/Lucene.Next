@@ -35,7 +35,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         this.fieldInfo = fieldInfo;
         this.iwBytesUsed = iwBytesUsed;
         this.scratch = scratch;
-        hash = new BytesRefHash(pool, BytesRefHash.DEFAULT_CAPACITY, new Lucene.Util.BytesRefHash.DirectBytesStartArray(BytesRefHash.DEFAULT_CAPACITY, iwBytesUsed));
+        hash = new BytesRefHash(pool, BytesRefHash.DEFAULT_CAPACITY, new BytesRefHash.DirectBytesStartArray(BytesRefHash.DEFAULT_CAPACITY, iwBytesUsed));
         pending = PackedLongValues.PackedBuilder(PackedInts.COMPACT);
         docsWithField = new DocsWithFieldSet();
         bytesUsed = pending.RamBytesUsed() + docsWithField.RamBytesUsed() + RamUsageEstimator.SizeOf(currentValues);
@@ -246,7 +246,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         }
     }
 
-    public virtual void Flush(SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
+    public virtual void Flush(SegmentWriteState state, Sorter.DocMap sortMap, DocValuesConsumer dvConsumer)
     {
         Finish();
         PackedLongValues ords = finalOrds;
@@ -511,7 +511,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         internal readonly PackedLongValues ords;
         internal readonly GrowableWriter docValueCounts;
         public static readonly int START_BITS_PER_VALUE = 2;
-        internal DocOrds(int maxDoc, Lucene.Index.Sorter.DocMap sortMap, SortedSetDocValues oldValues, float acceptableOverheadRatio, int bitsPerValue)
+        internal DocOrds(int maxDoc, Sorter.DocMap sortMap, SortedSetDocValues oldValues, float acceptableOverheadRatio, int bitsPerValue)
         {
             offsets = new long[maxDoc];
             PackedLongValues.Builder builder = PackedLongValues.PackedBuilder(acceptableOverheadRatio);

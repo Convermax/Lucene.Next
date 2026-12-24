@@ -91,7 +91,7 @@ public class EnumFieldSource : FieldCacheSource
         private readonly int ll;
         private readonly int uu;
         private readonly AnonymousIntDocValues aclass;
-        public AnonymousValueSourceScorer(Lucene.Index.LeafReaderContext readerContext, AnonymousIntDocValues aclass, int ll, int uu) : base(readerContext, aclass)
+        public AnonymousValueSourceScorer(LeafReaderContext readerContext, AnonymousIntDocValues aclass, int ll, int uu) : base(readerContext, aclass)
         {
             this.aclass = aclass;
             this.ll = ll;
@@ -166,10 +166,10 @@ public class EnumFieldSource : FieldCacheSource
             return new AnonymousValueSourceScorer(readerContext, this, ll, uu);
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly EnumFieldSource pclass;
         private readonly NumericDocValues arr;
-        public AnonymousIntDocValues(Lucene.Queries.Function.ValueSource vs, EnumFieldSource pclass, NumericDocValues arr) : base(vs)
+        public AnonymousIntDocValues(ValueSource vs, EnumFieldSource pclass, NumericDocValues arr) : base(vs)
         {
             this.pclass = pclass;
             this.arr = arr;

@@ -20,7 +20,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
             return new TokenStreamComponents(tokenizer, tokenizer);
         }
 
-        public override System.IO.TextReader InitReader(string fieldName, System.IO.TextReader reader)
+        public override TextReader InitReader(string fieldName, TextReader reader)
         {
             return new HTMLStripCharFilter(reader);
         }
@@ -39,8 +39,8 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     // Some sanity checks, but not a full-fledged check
     public virtual void TestHTML()
     {
-        System.IO.Stream stream = GetType().GetResourceAsStream("htmlStripReaderTest.html");
-        HTMLStripCharFilter reader = new HTMLStripCharFilter(new System.IO.StreamReader(stream, Encoding.UTF8));
+        Stream stream = GetType().GetResourceAsStream("htmlStripReaderTest.html");
+        HTMLStripCharFilter reader = new HTMLStripCharFilter(new StreamReader(stream, Encoding.UTF8));
         StringBuilder builder = new StringBuilder();
         int ch = -1;
         while ((ch = reader.Read()) != -1)
@@ -57,8 +57,8 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 
     public virtual void TestMSWord14GeneratedHTML()
     {
-        System.IO.Stream stream = GetType().GetResourceAsStream("MS-Word 14 generated.htm");
-        HTMLStripCharFilter reader = new HTMLStripCharFilter(new System.IO.StreamReader(stream, Encoding.UTF8));
+        Stream stream = GetType().GetResourceAsStream("MS-Word 14 generated.htm");
+        HTMLStripCharFilter reader = new HTMLStripCharFilter(new StreamReader(stream, Encoding.UTF8));
         string gold = "This is a test";
         StringBuilder builder = new StringBuilder();
         int ch = 0;
@@ -95,7 +95,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         string test = "aaa bbb <reserved ccc=\"ddddd\"> eeee </reserved> ffff <reserved ggg=\"hhhh\"/> <other/>";
         HashSet<string> set = new HashSet<string>();
         set.Add("reserved");
-        System.IO.TextReader reader = new HTMLStripCharFilter(new System.IO.StringReader(test), set);
+        TextReader reader = new HTMLStripCharFilter(new StringReader(test), set);
         StringBuilder builder = new StringBuilder();
         int ch = 0;
         while ((ch = reader.Read()) != -1)
@@ -235,7 +235,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         StringBuilder testBuilder = new StringBuilder(HTMLStripCharFilter.GetInitialBufferSize() + 50);
         testBuilder.Append("ah<?> ??????");
         AppendChars(testBuilder, HTMLStripCharFilter.GetInitialBufferSize() + 500);
-        System.IO.TextReader reader = new HTMLStripCharFilter(new System.IO.StringReader(testBuilder.ToString())); // force the use of BufferedReader
+        TextReader reader = new HTMLStripCharFilter(new StringReader(testBuilder.ToString())); // force the use of BufferedReader
         AssertHTMLStripsTo(reader, testBuilder.ToString(), null);
         testBuilder.SetLength(0);
         // comments
@@ -296,7 +296,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
                     prefix.Append(prefix.Length % 8 == 7 ? ' ' : 'p');
                 }
                 string input = prefix.ToString() + snippet;
-                HTMLStripCharFilter filter = new HTMLStripCharFilter(new System.IO.StringReader(input));
+                HTMLStripCharFilter filter = new HTMLStripCharFilter(new StringReader(input));
                 string actual = ReadAll(filter);
                 AssertEquals("prefixLength=" + prefixLength, prefix.ToString() + expected, actual);
                 for (int i = 0; i <= expected.Length; i++)
@@ -336,14 +336,14 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 
         sb.Append("\uD83D\uDE00 tail> end");
         string input = sb.ToString();
-        System.IO.TextReader shortReads = new AnonymousFilterReader(firstRead, secondRead, input);
+        TextReader shortReads = new AnonymousFilterReader(firstRead, secondRead, input);
         using (HTMLStripCharFilter filter = new HTMLStripCharFilter(shortReads))
         {
             AssertEquals(" end", ReadAll(filter));
         }
     }
 
-    private sealed class AnonymousFilterReader(int firstRead, int secondRead, string input) : System.IO.StringReader(input)
+    private sealed class AnonymousFilterReader(int firstRead, int secondRead, string input) : StringReader(input)
     {
         private int call;
 
@@ -365,7 +365,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 
     private static string Strip(string input)
     {
-        using (HTMLStripCharFilter filter = new HTMLStripCharFilter(new System.IO.StringReader(input)))
+        using (HTMLStripCharFilter filter = new HTMLStripCharFilter(new StringReader(input)))
         {
             return ReadAll(filter);
         }
@@ -373,7 +373,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 
     private static int[] CorrectedOffsets(string input, int outputLength)
     {
-        using (HTMLStripCharFilter filter = new HTMLStripCharFilter(new System.IO.StringReader(input)))
+        using (HTMLStripCharFilter filter = new HTMLStripCharFilter(new StringReader(input)))
         {
             ReadAll(filter);
             int[] offsets = new int[outputLength + 1];
@@ -385,7 +385,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         }
     }
 
-    private static string ReadAll(System.IO.TextReader reader)
+    private static string ReadAll(TextReader reader)
     {
         StringBuilder builder = new StringBuilder();
         char[] buffer = new char[37];
@@ -414,7 +414,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 
     public virtual void DoTestOffsets(string @in)
     {
-        HTMLStripCharFilter reader = new HTMLStripCharFilter(new System.IO.StringReader(@in));
+        HTMLStripCharFilter reader = new HTMLStripCharFilter(new StringReader(@in));
         int ch = 0;
         // offset in the reader
         int off = 0;
@@ -445,7 +445,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     internal static void AssertLegalOffsets(string @in)
     {
         int length = @in.Length;
-        HTMLStripCharFilter reader = new HTMLStripCharFilter(new System.IO.StringReader(@in));
+        HTMLStripCharFilter reader = new HTMLStripCharFilter(new StringReader(@in));
         int off = 0;
         while (reader.Read() != -1)
         {
@@ -688,7 +688,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
                 break;
         }
 
-        System.IO.TextReader reader = new HTMLStripCharFilter(new System.IO.StringReader(text.ToString()));
+        TextReader reader = new HTMLStripCharFilter(new StringReader(text.ToString()));
         while (reader.Read() != -1)
         {
         }
@@ -732,9 +732,9 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     public virtual void TestForIssue10520()
     {
         string test = "<!DOCTYPE html><html lang=\"en\"><head><title>Test</title></head><body><p class=\"foo>bar\" id=\"baz\">Some text.</p></body></html>";
-        System.IO.TextReader reader = new System.IO.StringReader(test);
+        TextReader reader = new StringReader(test);
         HTMLStripCharFilter filter = new HTMLStripCharFilter(reader);
-        System.IO.StringWriter result = new System.IO.StringWriter();
+        StringWriter result = new StringWriter();
         filter.TransferTo(result);
         AssertEquals("Test\n\n\n\nSome text.", result.ToString().Trim());
     }
@@ -742,9 +742,9 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     public virtual void TestForIssue10520Regression()
     {
         string test = "<!DOCTYPE html><html lang=\"en\"><head><title>Test</title></head><a href=\"https://www.somewhere.com?data=\">a link</a> some text <a href=\"https://www.elsewhere.com\">another link</a></html>";
-        System.IO.TextReader reader = new System.IO.StringReader(test);
+        TextReader reader = new StringReader(test);
         HTMLStripCharFilter filter = new HTMLStripCharFilter(reader);
-        System.IO.StringWriter result = new System.IO.StringWriter();
+        StringWriter result = new StringWriter();
         filter.TransferTo(result);
         AssertEquals("Test\n\na link some text another link", result.ToString().Trim());
     }
@@ -753,7 +753,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     {
         // Input: The first tag's attribute ends with =" followed by >
         string input = "<a href=\"https://www.example.com/?test=\">example</a> this gets discarded <a href=\"next\">example2</a>";
-        System.IO.TextReader reader = new HTMLStripCharFilter(new System.IO.StringReader(input));
+        TextReader reader = new HTMLStripCharFilter(new StringReader(input));
         StringBuilder sb = new StringBuilder();
         char[] buffer = new char[1024];
         int len;
@@ -771,7 +771,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     {
         // Input: The first tag's attribute ends with =' followed by >
         string input = "<a href='https://www.example.com/?test='>example</a> this gets discarded <a href='next'>example2</a>";
-        System.IO.TextReader reader = new HTMLStripCharFilter(new System.IO.StringReader(input));
+        TextReader reader = new HTMLStripCharFilter(new StringReader(input));
         StringBuilder sb = new StringBuilder();
         char[] buffer = new char[1024];
         int len;
@@ -787,7 +787,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
     public virtual void TestSpaceAfterEquals()
     {
         string input = "<a href=\"https://www.example.com/?test= \">example</a> this gets discarded <a href=\"next\">example2</a>";
-        System.IO.TextReader reader = new HTMLStripCharFilter(new System.IO.StringReader(input));
+        TextReader reader = new HTMLStripCharFilter(new StringReader(input));
         StringBuilder sb = new StringBuilder();
         char[] buffer = new char[1024];
         int len;
@@ -802,10 +802,10 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
 
     public static void AssertHTMLStripsTo(string input, string gold, HashSet<string> escapedTags)
     {
-        AssertHTMLStripsTo(new System.IO.StringReader(input), gold, escapedTags);
+        AssertHTMLStripsTo(new StringReader(input), gold, escapedTags);
     }
 
-    public static void AssertHTMLStripsTo(System.IO.TextReader input, string gold, HashSet<string> escapedTags)
+    public static void AssertHTMLStripsTo(TextReader input, string gold, HashSet<string> escapedTags)
     {
         HTMLStripCharFilter reader;
         if (null == escapedTags)

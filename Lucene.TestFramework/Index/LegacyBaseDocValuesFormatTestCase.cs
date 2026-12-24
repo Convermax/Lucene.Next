@@ -29,7 +29,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         return longValues.NextValue();
     }
 
-    protected override void AddRandomFields(Lucene.Documents.Document doc)
+    protected override void AddRandomFields(Document doc)
     {
         if (Usually())
         {
@@ -53,9 +53,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestOneNumber()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm" + "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
         doc.Add(NewTextField("fieldname", text, Field.Store.YES));
@@ -73,7 +73,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // Iterate through the results:
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
-            Lucene.Documents.Document hitDoc = storedFields.Document(hits.scoreDocs[i].doc);
+            Document hitDoc = storedFields.Document(hits.scoreDocs[i].doc);
             AssertEquals(text, hitDoc["fieldname"]);
             if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
@@ -89,9 +89,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestOneFloat()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
         doc.Add(NewTextField("fieldname", text, Field.Store.YES));
@@ -110,7 +110,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
             int docID = hits.scoreDocs[i].doc;
-            Lucene.Documents.Document hitDoc = storedFields.Document(docID);
+            Document hitDoc = storedFields.Document(docID);
             AssertEquals(text, hitDoc["fieldname"]);
             if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
@@ -125,9 +125,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestTwoNumbers()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
         doc.Add(NewTextField("fieldname", text, Field.Store.YES));
@@ -147,7 +147,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
             int docID = hits.scoreDocs[i].doc;
-            Lucene.Documents.Document hitDoc = storedFields.Document(docID);
+            Document hitDoc = storedFields.Document(docID);
             AssertEquals(text, hitDoc["fieldname"]);
             if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
@@ -165,9 +165,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestTwoBinaryValues()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
         doc.Add(NewTextField("fieldname", text, Field.Store.YES));
@@ -187,7 +187,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
             int hitDocID = hits.scoreDocs[i].doc;
-            Lucene.Documents.Document hitDoc = storedFields.Document(hitDocID);
+            Document hitDoc = storedFields.Document(hitDocID);
             AssertEquals(text, hitDoc["fieldname"]);
             if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
@@ -207,7 +207,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestVariouslyCompressibleBinaryValues()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory);
         int numDocs = 1 + Random().NextInt(100);
         Dictionary<int, BytesRef> writtenValues = new Dictionary<int, BytesRef>();
@@ -215,7 +215,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int vocabRange = 1 + Random().NextInt(byte.MaxValue - 1);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             // Generate random-sized byte array with random choice of bytes in vocab range
             byte[] value = new byte[500 + Random().NextInt(1024)];
             for (int j = 0; j < value.Length; j++)
@@ -244,7 +244,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             AssertEquals(1, hits.totalHits.value);
             // Iterate through the results:
             int hitDocID = hits.scoreDocs[0].doc;
-            Lucene.Documents.Document hitDoc = storedFields.Document(hitDocID);
+            Document hitDoc = storedFields.Document(hitDocID);
             AssertEquals(id, hitDoc["id"]);
             if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
@@ -260,9 +260,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestTwoFieldsMixed()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
         doc.Add(NewTextField("fieldname", text, Field.Store.YES));
@@ -282,7 +282,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
             int docID = hits.scoreDocs[i].doc;
-            Lucene.Documents.Document hitDoc = storedFields.Document(docID);
+            Document hitDoc = storedFields.Document(docID);
             AssertEquals(text, hitDoc["fieldname"]);
             if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
@@ -300,9 +300,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestThreeFieldsMixed()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
         doc.Add(NewTextField("fieldname", text, Field.Store.YES));
@@ -323,7 +323,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
             int docID = hits.scoreDocs[i].doc;
-            Lucene.Documents.Document hitDoc = storedFields.Document(docID);
+            Document hitDoc = storedFields.Document(docID);
             AssertEquals(text, hitDoc["fieldname"]);
             if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
@@ -346,9 +346,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestThreeFieldsMixed2()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
         doc.Add(NewTextField("fieldname", text, Field.Store.YES));
@@ -370,7 +370,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
             int docID = hits.scoreDocs[i].doc;
-            Lucene.Documents.Document hitDoc = storedFields.Document(docID);
+            Document hitDoc = storedFields.Document(docID);
             AssertEquals(text, hitDoc["fieldname"]);
             if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
@@ -394,14 +394,14 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestTwoDocumentsNumeric()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 1));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 2));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
@@ -422,16 +422,16 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestTwoDocumentsMerged()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewField("id", "0", StringField.TYPE_STORED));
         doc.Add(new NumericDocValuesField("dv", -10));
         iwriter.AddDocument(doc);
         iwriter.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewField("id", "1", StringField.TYPE_STORED));
         doc.Add(new NumericDocValuesField("dv", 99));
         iwriter.AddDocument(doc);
@@ -445,7 +445,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         StoredFields storedFields = ireader.Leaves()[0].Reader().StoredFields();
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Documents.Document doc2 = storedFields.Document(i);
+            Document doc2 = storedFields.Document(i);
             long expected;
             if (doc2["id"].Equals("0"))
             {
@@ -467,14 +467,14 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestBigNumericRange()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", long.MinValue));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("dv", long.MaxValue));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
@@ -495,14 +495,14 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestBigNumericRange2()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new NumericDocValuesField("dv", -8841491950446638677L));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new NumericDocValuesField("dv", 9062230939892376225L));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
@@ -523,10 +523,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestBytes()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
         doc.Add(NewTextField("fieldname", text, Field.Store.YES));
@@ -545,7 +545,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
             int hitDocID = hits.scoreDocs[i].doc;
-            Lucene.Documents.Document hitDoc = storedFields.Document(hitDocID);
+            Document hitDoc = storedFields.Document(hitDocID);
             AssertEquals(text, hitDoc["fieldname"]);
             if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
@@ -561,16 +561,16 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestBytesTwoDocumentsMerged()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewField("id", "0", StringField.TYPE_STORED));
         doc.Add(new BinaryDocValuesField("dv", NewBytesRef("hello world 1")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewField("id", "1", StringField.TYPE_STORED));
         doc.Add(new BinaryDocValuesField("dv", NewBytesRef("hello 2")));
         iwriter.AddDocument(doc);
@@ -584,7 +584,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         StoredFields storedFields = ireader.Leaves()[0].Reader().StoredFields();
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Documents.Document doc2 = storedFields.Document(i);
+            Document doc2 = storedFields.Document(i);
             string expected;
             if (doc2["id"].Equals("0"))
             {
@@ -605,22 +605,22 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestBytesMergeAwayAllValues()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(new BinaryDocValuesField("field", NewBytesRef("hi")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         BinaryDocValues dv = GetOnlyLeafReader(ireader).GetBinaryDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
@@ -631,10 +631,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestSortedBytes()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         string longTerm = "longtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongtermlongterm";
         string text = "This is the text to be indexed. " + longTerm;
         doc.Add(NewTextField("fieldname", text, Field.Store.YES));
@@ -654,7 +654,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
             int docID = hits.scoreDocs[i].doc;
-            Lucene.Documents.Document hitDoc = storedFields.Document(docID);
+            Document hitDoc = storedFields.Document(docID);
             AssertEquals(text, hitDoc["fieldname"]);
             if (Asserts.Enabled && !(ireader.Leaves().Count == 1))
                 throw new InvalidOperationException("ireader.Leaves().Count==1");
@@ -671,14 +671,14 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestSortedBytesTwoDocuments()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("hello world 1")));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("hello world 2")));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
@@ -702,17 +702,17 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestSortedBytesThreeDocuments()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("hello world 1")));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("hello world 2")));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("hello world 1")));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
@@ -740,16 +740,16 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestSortedBytesTwoDocumentsMerged()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewField("id", "0", StringField.TYPE_STORED));
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("hello world 1")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(NewField("id", "1", StringField.TYPE_STORED));
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("hello world 2")));
         iwriter.AddDocument(doc);
@@ -770,7 +770,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         StoredFields storedFields = ireader.Leaves()[0].Reader().StoredFields();
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Documents.Document doc2 = storedFields.Document(i);
+            Document doc2 = storedFields.Document(i);
             string expected;
             if (doc2["id"].Equals("0"))
             {
@@ -796,26 +796,26 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedMergeAwayAllValues()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(new SortedDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedDocValues dv = GetOnlyLeafReader(ireader).GetSortedDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
-        Lucene.Index.TermsEnum termsEnum = dv.TermsEnum();
+        TermsEnum termsEnum = dv.TermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.END, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -826,11 +826,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestBytesWithNewline()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new BinaryDocValuesField("dv", NewBytesRef("hello\nworld\r1")));
         iwriter.AddDocument(doc);
         iwriter.Dispose();
@@ -848,15 +848,15 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestMissingSortedBytes()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("hello world 2")));
         iwriter.AddDocument(doc);
         // 2nd doc missing the DV field
-        iwriter.AddDocument(new Lucene.Documents.Document());
+        iwriter.AddDocument(new Document());
         iwriter.Dispose();
         // Now search the index:
         IndexReader ireader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory)); // read-only=true
@@ -873,26 +873,26 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedTermsEnum()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("field", NewBytesRef("world")));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("field", NewBytesRef("beer")));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedDocValues dv = GetOnlyLeafReader(ireader).GetSortedDocValues("field");
         AssertEquals(3, dv.GetValueCount());
-        Lucene.Index.TermsEnum termsEnum = dv.TermsEnum();
+        TermsEnum termsEnum = dv.TermsEnum();
         // next()
         AssertEquals("beer", termsEnum.Next().Utf8ToString());
         AssertEquals(0, termsEnum.Ord());
@@ -950,14 +950,14 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestEmptySortedBytes()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("")));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("")));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
@@ -980,14 +980,14 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestEmptyBytes()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new BinaryDocValuesField("dv", NewBytesRef("")));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new BinaryDocValuesField("dv", NewBytesRef("")));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
@@ -1008,11 +1008,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestVeryLargeButLegalBytes()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         byte[] bytes = new byte[32766];
         Random().NextBytes(bytes);
         BytesRef b = NewBytesRef(bytes);
@@ -1033,11 +1033,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestVeryLargeButLegalSortedBytes()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         byte[] bytes = new byte[32766];
         Random().NextBytes(bytes);
         BytesRef b = NewBytesRef(bytes);
@@ -1058,11 +1058,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestCodecUsesOwnBytes()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new BinaryDocValuesField("dv", NewBytesRef("boo!")));
         iwriter.AddDocument(doc);
         iwriter.Dispose();
@@ -1080,11 +1080,11 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestCodecUsesOwnSortedBytes()
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("boo!")));
         iwriter.AddDocument(doc);
         iwriter.Dispose();
@@ -1106,14 +1106,14 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
      */
     public virtual void TestDocValuesSimple()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
+        IndexWriter writer = new IndexWriter(dir, conf);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new NumericDocValuesField("docId", i));
             doc.Add(new TextField("docId", "" + i, Field.Store.NO));
             writer.AddDocument(doc);
@@ -1122,7 +1122,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         writer.Commit();
         writer.ForceMerge(1, true);
         writer.Dispose();
-        Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
+        DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
         AssertEquals(1, reader.Leaves().Count);
         IndexSearcher searcher = new IndexSearcher(reader);
         BooleanQuery.Builder query = new BooleanQuery.Builder();
@@ -1148,8 +1148,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestRandomSortedBytes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig cfg = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig cfg = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, cfg);
         int numDocs = AtLeast(100);
         BytesRefHash hash = new BytesRefHash();
@@ -1157,7 +1157,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int maxLength = TestUtil.NextInt(Random(), 1, 50);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("id", "" + i, Field.Store.YES));
             string @string = TestUtil.RandomRealisticUnicodeString(Random(), 1, maxLength);
             BytesRef br = NewBytesRef(@string);
@@ -1175,7 +1175,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numDocsNoValue = AtLeast(10);
         for (int i = 0; i < numDocsNoValue; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("id", "noValue", Field.Store.YES));
             w.AddDocument(doc);
         }
@@ -1187,7 +1187,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             string id = "" + (i + numDocs);
             doc.Add(NewTextField("id", id, Field.Store.YES));
             string @string = TestUtil.RandomRealisticUnicodeString(Random(), 1, maxLength);
@@ -1238,13 +1238,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     private void DoTestNumericsVsStoredFields(double density, LongSupplier longs, int minDocs)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field idField = new StringField("id", "", Field.Store.NO);
-        Lucene.Documents.Field storedField = NewStringField("stored", "", Field.Store.YES);
-        Lucene.Documents.Field dvField = new NumericDocValuesField("dv", 0);
+        Document doc = new Document();
+        Field idField = new StringField("id", "", Field.Store.NO);
+        Field storedField = NewStringField("stored", "", Field.Store.YES);
+        Field dvField = new NumericDocValuesField("dv", 0);
         doc.Add(idField);
         doc.Add(storedField);
         doc.Add(dvField);
@@ -1258,7 +1258,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         {
             if (Random().NextDouble() > density)
             {
-                writer.AddDocument(new Lucene.Documents.Document());
+                writer.AddDocument(new Document());
                 continue;
             }
 
@@ -1291,9 +1291,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     }
 
     // Asserts equality of stored value vs. DocValue by iterating DocValues one at a time
-    protected virtual void AssertDVIterate(Lucene.Store.Directory dir)
+    protected virtual void AssertDVIterate(Directory dir)
     {
-        Lucene.Index.DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
+        DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
         TestUtil.CheckReader(ir);
         foreach (LeafReaderContext context in ir.Leaves())
         {
@@ -1322,7 +1322,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         ir.Dispose();
     }
 
-    protected virtual void CompareStoredFieldWithSortedNumericsDV(Lucene.Index.DirectoryReader directoryReader, string storedField, string dvField)
+    protected virtual void CompareStoredFieldWithSortedNumericsDV(DirectoryReader directoryReader, string storedField, string dvField)
     {
         foreach (LeafReaderContext leaf in directoryReader.Leaves())
         {
@@ -1460,8 +1460,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     private void DoTestSortedNumericsVsStoredFields(LongSupplier counts, LongSupplier values)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         // index some docs
         int numDocs = AtLeast(300);
@@ -1471,7 +1471,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             throw new InvalidOperationException("numDocs>256");
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             int valueCount = (int)(counts());
             long[] valueArray = new long[valueCount];
@@ -1504,7 +1504,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         }
 
         writer.Commit();
-        using (Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(dir)))
+        using (DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(dir)))
         {
             TestUtil.CheckReader(reader);
             CompareStoredFieldWithSortedNumericsDV(reader, "stored", "dv");
@@ -1513,7 +1513,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // merge some segments and ensure that at least one of them has more than
         // 256 values
         writer.ForceMerge(numDocs / 256);
-        using (Lucene.Index.DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(dir)))
+        using (DirectoryReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(dir)))
         {
             TestUtil.CheckReader(reader);
             CompareStoredFieldWithSortedNumericsDV(reader, "stored", "dv");
@@ -1614,13 +1614,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     private void DoTestBinaryVsStoredFields(double density, Func<byte[]> bytes)
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field idField = new StringField("id", "", Field.Store.NO);
-        Lucene.Documents.Field storedField = new StoredField("stored", new byte[0]);
-        Lucene.Documents.Field dvField = new BinaryDocValuesField("dv", NewBytesRef());
+        Document doc = new Document();
+        Field idField = new StringField("id", "", Field.Store.NO);
+        Field storedField = new StoredField("stored", new byte[0]);
+        Field dvField = new BinaryDocValuesField("dv", NewBytesRef());
         doc.Add(idField);
         doc.Add(storedField);
         doc.Add(dvField);
@@ -1630,7 +1630,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         {
             if (Random().NextDouble() > density)
             {
-                writer.AddDocument(new Lucene.Documents.Document());
+                writer.AddDocument(new Document());
                 continue;
             }
 
@@ -1654,7 +1654,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         }
 
         // compare
-        Lucene.Index.DirectoryReader ir = writer.GetReader();
+        DirectoryReader ir = writer.GetReader();
         TestUtil.CheckReader(ir);
         foreach (LeafReaderContext context in ir.Leaves())
         {
@@ -1766,13 +1766,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     protected virtual void DoTestSortedVsStoredFields(int numDocs, double density, Func<byte[]> bytes)
     {
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("dvduel"));
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewFSDirectory(CreateTempDir("dvduel"));
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field idField = new StringField("id", "", Field.Store.NO);
-        Lucene.Documents.Field storedField = new StoredField("stored", new byte[0]);
-        Lucene.Documents.Field dvField = new SortedDocValuesField("dv", NewBytesRef());
+        Document doc = new Document();
+        Field idField = new StringField("id", "", Field.Store.NO);
+        Field storedField = new StoredField("stored", new byte[0]);
+        Field dvField = new SortedDocValuesField("dv", NewBytesRef());
         doc.Add(idField);
         doc.Add(storedField);
         doc.Add(dvField);
@@ -1781,7 +1781,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         {
             if (Random().NextDouble() > density)
             {
-                writer.AddDocument(new Lucene.Documents.Document());
+                writer.AddDocument(new Document());
                 continue;
             }
 
@@ -1805,7 +1805,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         }
 
         // compare
-        Lucene.Index.DirectoryReader ir = writer.GetReader();
+        DirectoryReader ir = writer.GetReader();
         TestUtil.CheckReader(ir);
         foreach (LeafReaderContext context in ir.Leaves())
         {
@@ -1916,12 +1916,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedSetOneValue()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(0, dv.NextDoc());
@@ -1935,13 +1935,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedSetTwoFields()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         doc.Add(new SortedSetDocValuesField("field2", NewBytesRef("world")));
         iwriter.AddDocument(doc);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(0, dv.NextDoc());
@@ -1961,20 +1961,20 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedSetTwoDocumentsMerged()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("world")));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(2, dv.GetValueCount());
@@ -1994,13 +1994,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedSetTwoValues()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("world")));
         iwriter.AddDocument(doc);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(0, dv.NextDoc());
@@ -2017,13 +2017,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedSetTwoValuesUnordered()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("world")));
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(0, dv.NextDoc());
@@ -2040,22 +2040,22 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedSetThreeValuesTwoDocs()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("world")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("beer")));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(3, dv.GetValueCount());
@@ -2079,18 +2079,18 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedSetTwoDocumentsLastMissing()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(1, dv.GetValueCount());
@@ -2105,19 +2105,19 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedSetTwoDocumentsLastMissingMerge()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(1, dv.GetValueCount());
@@ -2132,18 +2132,18 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedSetTwoDocumentsFirstMissing()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(1, dv.GetValueCount());
@@ -2158,19 +2158,19 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedSetTwoDocumentsFirstMissingMerge()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         iwriter.AddDocument(doc);
         iwriter.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(1, dv.GetValueCount());
@@ -2185,26 +2185,26 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedSetMergeAwayAllValues()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(0, dv.GetValueCount());
-        Lucene.Index.TermsEnum termsEnum = dv.TermsEnum();
+        TermsEnum termsEnum = dv.TermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.END, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -2214,21 +2214,21 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedSetTermsEnum()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("world")));
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("beer")));
         iwriter.AddDocument(doc);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(3, dv.GetValueCount());
-        Lucene.Index.TermsEnum termsEnum = dv.TermsEnum();
+        TermsEnum termsEnum = dv.TermsEnum();
         // next()
         AssertEquals("beer", termsEnum.Next().Utf8ToString());
         AssertEquals(0, termsEnum.Ord());
@@ -2281,7 +2281,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         directory.Dispose();
     }
 
-    protected virtual void CompareStoredFieldWithSortedSetDV(Lucene.Index.DirectoryReader directoryReader, string storedField, string dvField)
+    protected virtual void CompareStoredFieldWithSortedSetDV(DirectoryReader directoryReader, string storedField, string dvField)
     {
         foreach (LeafReaderContext leaf in directoryReader.Leaves())
         {
@@ -2422,8 +2422,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     protected virtual void DoTestSortedSetVsStoredFields(int numDocs, int minLength, int maxLength, int maxValuesPerDoc, int maxUniqueValues)
     {
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("dvduel"));
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewFSDirectory(CreateTempDir("dvduel"));
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         HashSet<string> valueSet = new HashSet<string>();
         for (int i = 0; i < 10000 && valueSet.Count < maxUniqueValues; ++i)
@@ -2441,8 +2441,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
-            Lucene.Documents.Field idField = new StringField("id", Convert.ToString(i), Field.Store.NO);
+            Document doc = new Document();
+            Field idField = new StringField("id", Convert.ToString(i), Field.Store.NO);
             doc.Add(idField);
             int numValues = TestUtil.NextInt(Random(), 0, maxValuesPerDoc);
             // create a random set of strings
@@ -2481,14 +2481,14 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             writer.DeleteDocuments(new Term("id", Convert.ToString(id)));
         }
 
-        using (Lucene.Index.DirectoryReader reader = writer.GetReader())
+        using (DirectoryReader reader = writer.GetReader())
         {
             TestUtil.CheckReader(reader);
             CompareStoredFieldWithSortedSetDV(reader, "stored", "dv");
         }
 
         writer.ForceMerge(1);
-        using (Lucene.Index.DirectoryReader reader = writer.GetReader())
+        using (DirectoryReader reader = writer.GetReader())
         {
             TestUtil.CheckReader(reader);
             CompareStoredFieldWithSortedSetDV(reader, "stored", "dv");
@@ -2662,15 +2662,15 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestTwoNumbersOneMissing()
     {
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig();
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.YES));
         doc.Add(new NumericDocValuesField("dv1", 0));
         iw.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
@@ -2688,16 +2688,16 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestTwoNumbersOneMissingWithMerging()
     {
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig();
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.YES));
         doc.Add(new NumericDocValuesField("dv1", 0));
         iw.AddDocument(doc);
         iw.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
@@ -2715,19 +2715,19 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestThreeNumbersOneMissingWithMerging()
     {
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig();
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.YES));
         doc.Add(new NumericDocValuesField("dv1", 0));
         iw.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         iw.AddDocument(doc);
         iw.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         doc.Add(new NumericDocValuesField("dv1", 5));
         iw.AddDocument(doc);
@@ -2747,15 +2747,15 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestTwoBytesOneMissing()
     {
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig();
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.YES));
         doc.Add(new BinaryDocValuesField("dv1", NewBytesRef()));
         iw.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
@@ -2773,16 +2773,16 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestTwoBytesOneMissingWithMerging()
     {
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig();
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.YES));
         doc.Add(new BinaryDocValuesField("dv1", NewBytesRef()));
         iw.AddDocument(doc);
         iw.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
@@ -2800,19 +2800,19 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestThreeBytesOneMissingWithMerging()
     {
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig();
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.YES));
         doc.Add(new BinaryDocValuesField("dv1", NewBytesRef()));
         iw.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         iw.AddDocument(doc);
         iw.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         doc.Add(new BinaryDocValuesField("dv1", NewBytesRef("boo")));
         iw.AddDocument(doc);
@@ -2836,16 +2836,16 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     /// </summary>
     public virtual void TestThreads()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        Lucene.Documents.Field idField = new StringField("id", "", Field.Store.NO);
-        Lucene.Documents.Field storedBinField = new StoredField("storedBin", new byte[0]);
-        Lucene.Documents.Field dvBinField = new BinaryDocValuesField("dvBin", NewBytesRef());
-        Lucene.Documents.Field dvSortedField = new SortedDocValuesField("dvSorted", NewBytesRef());
-        Lucene.Documents.Field storedNumericField = new StoredField("storedNum", "");
-        Lucene.Documents.Field dvNumericField = new NumericDocValuesField("dvNum", 0);
+        Document doc = new Document();
+        Field idField = new StringField("id", "", Field.Store.NO);
+        Field storedBinField = new StoredField("storedBin", new byte[0]);
+        Field dvBinField = new BinaryDocValuesField("dvBin", NewBytesRef());
+        Field dvSortedField = new SortedDocValuesField("dvSorted", NewBytesRef());
+        Field storedNumericField = new StoredField("storedNum", "");
+        Field dvNumericField = new NumericDocValuesField("dvNum", 0);
         doc.Add(idField);
         doc.Add(storedBinField);
         doc.Add(dvBinField);
@@ -2883,7 +2883,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
         writer.Dispose();
         // compare
-        Lucene.Index.DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
+        DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
         int numThreads = TestUtil.NextInt(Random(), 2, 7);
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
         CountDownLatch startingGun = new CountDownLatch(1);
@@ -2942,9 +2942,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
         private readonly CountDownLatch startingGun;
         private readonly // compare
-        Lucene.Index.DirectoryReader ir;
+        DirectoryReader ir;
         public AnonymousThreadWrapper(CountDownLatch startingGun, // compare
-        Lucene.Index.DirectoryReader ir)
+        DirectoryReader ir)
         {
             this.startingGun = startingGun;
             this.ir = ir;
@@ -2957,15 +2957,15 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     [Nightly]
     public virtual void TestThreads2()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Lucene.Documents.Field idField = new StringField("id", "", Field.Store.NO);
-        Lucene.Documents.Field storedBinField = new StoredField("storedBin", new byte[0]);
-        Lucene.Documents.Field dvBinField = new BinaryDocValuesField("dvBin", NewBytesRef());
-        Lucene.Documents.Field dvSortedField = new SortedDocValuesField("dvSorted", NewBytesRef());
-        Lucene.Documents.Field storedNumericField = new StoredField("storedNum", "");
-        Lucene.Documents.Field dvNumericField = new NumericDocValuesField("dvNum", 0);
+        Field idField = new StringField("id", "", Field.Store.NO);
+        Field storedBinField = new StoredField("storedBin", new byte[0]);
+        Field dvBinField = new BinaryDocValuesField("dvBin", NewBytesRef());
+        Field dvSortedField = new SortedDocValuesField("dvSorted", NewBytesRef());
+        Field storedNumericField = new StoredField("storedNum", "");
+        Field dvNumericField = new NumericDocValuesField("dvNum", 0);
         // index some docs
         int numDocs = TestUtil.NextInt(Random(), 1025, 2047);
         for (int i = 0; i < numDocs; i++)
@@ -2980,7 +2980,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             long numericValue = NextLongValue();
             storedNumericField.SetStringValue(Convert.ToString(numericValue));
             dvNumericField.SetLongValue(numericValue);
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(idField);
             if (Random().NextInt(4) > 0)
             {
@@ -3038,7 +3038,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
         writer.Dispose();
         // compare
-        Lucene.Index.DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
+        DirectoryReader ir = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
         int numThreads = TestUtil.NextInt(Random(), 2, 7);
         ThreadWrapper[] threads = new ThreadWrapper[numThreads];
         CountDownLatch startingGun = new CountDownLatch(1);
@@ -3139,9 +3139,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
         private readonly CountDownLatch startingGun;
         private readonly // compare
-        Lucene.Index.DirectoryReader ir;
+        DirectoryReader ir;
         public AnonymousThreadWrapper1(CountDownLatch startingGun, // compare
-        Lucene.Index.DirectoryReader ir)
+        DirectoryReader ir)
         {
             this.startingGun = startingGun;
             this.ir = ir;
@@ -3151,8 +3151,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     [Nightly]
     public virtual void TestThreads3()
     {
-        Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir());
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        Directory dir = NewFSDirectory(CreateTempDir());
+        IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         int numSortedSets = Random().NextInt(21);
         int numBinaries = Random().NextInt(21);
@@ -3160,7 +3160,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numDocs = TestUtil.NextInt(Random(), 2025, 2047);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             for (int j = 0; j < numSortedSets; j++)
             {
                 doc.Add(new SortedSetDocValuesField("ss" + j, NewBytesRef(TestUtil.RandomSimpleString(Random()))));
@@ -3185,7 +3185,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // now check with threads
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Index.DirectoryReader r = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
+            DirectoryReader r = MaybeWrapWithMergingReader(DirectoryReader.Open(dir));
             CountDownLatch startingGun = new CountDownLatch(1);
             ThreadWrapper[] threads = new ThreadWrapper[TestUtil.NextInt(Random(), 4, 10)];
             for (int tid = 0; tid < threads.Length; tid++)
@@ -3216,13 +3216,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         {
             try
             {
-                System.IO.MemoryStream bos = new System.IO.MemoryStream(1024);
-                System.IO.StreamWriter infoStream = new System.IO.StreamWriter(bos, Encoding.UTF8);
+                MemoryStream bos = new MemoryStream(1024);
+                StreamWriter infoStream = new StreamWriter(bos, Encoding.UTF8);
                 infoStream.AutoFlush = false;
                 startingGun.Await();
                 foreach (LeafReaderContext leaf in r.Leaves())
                 {
-                    Lucene.Index.CheckIndex.Status.DocValuesStatus status = CheckIndex.TestDocValues((CodecReader)(leaf.Reader()), infoStream, true);
+                    CheckIndex.Status.DocValuesStatus status = CheckIndex.TestDocValues((CodecReader)(leaf.Reader()), infoStream, true);
                     if (status.error != null)
                     {
                         throw status.error;
@@ -3236,8 +3236,8 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         }
 
         private readonly CountDownLatch startingGun;
-        private readonly Lucene.Index.DirectoryReader r;
-        public AnonymousThreadWrapper2(CountDownLatch startingGun, Lucene.Index.DirectoryReader r)
+        private readonly DirectoryReader r;
+        public AnonymousThreadWrapper2(CountDownLatch startingGun, DirectoryReader r)
         {
             this.startingGun = startingGun;
             this.r = r;
@@ -3258,17 +3258,17 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 break;
             }
 
-            Lucene.Store.Directory dir = NewDirectory();
+            Directory dir = NewDirectory();
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
             BytesRef bytes = NewBytesRef(new byte[1 << i], 0, 1 << i);
             for (int j = 0; j < 4; j++)
             {
-                Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
+                Document subdoc = new Document();
                 subdoc.Add(new BinaryDocValuesField("field", bytes));
                 w.AddDocument(subdoc);
             }
 
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StoredField("id", "5"));
             doc.Add(new BinaryDocValuesField("field", NewBytesRef()));
             w.AddDocument(doc);
@@ -3289,9 +3289,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestOneSortedNumber()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedNumericDocValuesField("dv", 5));
         writer.AddDocument(doc);
         writer.Dispose();
@@ -3309,12 +3309,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestOneSortedNumberOneMissing()
     {
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, new Lucene.Index.IndexWriterConfig(null));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory directory = NewDirectory();
+        IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig(null));
+        Document doc = new Document();
         doc.Add(new SortedNumericDocValuesField("dv", 5));
         writer.AddDocument(doc);
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Dispose();
         // Now search the index:
         IndexReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
@@ -3331,22 +3331,22 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestNumberMergeAwayAllValues()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(new NumericDocValuesField("field", 5));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         NumericDocValues dv = GetOnlyLeafReader(ireader).GetNumericDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
@@ -3356,9 +3356,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestTwoSortedNumber()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedNumericDocValuesField("dv", 11));
         doc.Add(new SortedNumericDocValuesField("dv", -5));
         writer.AddDocument(doc);
@@ -3378,9 +3378,9 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestTwoSortedNumberSameValue()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new SortedNumericDocValuesField("dv", 11));
         doc.Add(new SortedNumericDocValuesField("dv", 11));
         writer.AddDocument(doc);
@@ -3400,13 +3400,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestTwoSortedNumberOneMissing()
     {
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, new Lucene.Index.IndexWriterConfig(null));
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory directory = NewDirectory();
+        IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig(null));
+        Document doc = new Document();
         doc.Add(new SortedNumericDocValuesField("dv", 11));
         doc.Add(new SortedNumericDocValuesField("dv", -5));
         writer.AddDocument(doc);
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Dispose();
         // Now search the index:
         IndexReader reader = MaybeWrapWithMergingReader(DirectoryReader.Open(directory));
@@ -3424,15 +3424,15 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedNumberMerge()
     {
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
+        Directory directory = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig(null);
         iwc.SetMergePolicy(NewLogMergePolicy());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, iwc);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(directory, iwc);
+        Document doc = new Document();
         doc.Add(new SortedNumericDocValuesField("dv", 11));
         writer.AddDocument(doc);
         writer.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new SortedNumericDocValuesField("dv", -5));
         writer.AddDocument(doc);
         writer.ForceMerge(1);
@@ -3454,22 +3454,22 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedNumberMergeAwayAllValues()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(new SortedNumericDocValuesField("field", 5));
         iwriter.AddDocument(doc);
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedNumericDocValues dv = GetOnlyLeafReader(ireader).GetSortedNumericDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
@@ -3479,12 +3479,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedEnumAdvanceIndependently()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         SortedDocValuesField field = new SortedDocValuesField("field", NewBytesRef("2"));
         doc.Add(field);
         iwriter.AddDocument(doc);
@@ -3494,7 +3494,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Commit();
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedDocValues dv = GetOnlyLeafReader(ireader).GetSortedDocValues("field");
         DoTestSortedSetEnumAdvanceIndependently(DocValues.Singleton(dv));
@@ -3504,12 +3504,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     public virtual void TestSortedSetEnumAdvanceIndependently()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         SortedSetDocValuesField field1 = new SortedSetDocValuesField("field", NewBytesRef("2"));
         SortedSetDocValuesField field2 = new SortedSetDocValuesField("field", NewBytesRef("3"));
         doc.Add(field1);
@@ -3521,7 +3521,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         iwriter.AddDocument(doc);
         iwriter.Commit();
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         DoTestSortedSetEnumAdvanceIndependently(dv);
@@ -3537,12 +3537,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         }
 
         IList<BytesRef> terms = new List<BytesRef>();
-        Lucene.Index.TermsEnum te = dv.TermsEnum();
+        TermsEnum te = dv.TermsEnum();
         terms.Add(BytesRef.DeepCopyOf(te.Next()));
         terms.Add(BytesRef.DeepCopyOf(te.Next()));
         // Make sure that calls to next() does not modify the term of the other enum
-        Lucene.Index.TermsEnum enum1 = dv.TermsEnum();
-        Lucene.Index.TermsEnum enum2 = dv.TermsEnum();
+        TermsEnum enum1 = dv.TermsEnum();
+        TermsEnum enum2 = dv.TermsEnum();
         BytesRefBuilder term1 = new BytesRefBuilder();
         BytesRefBuilder term2 = new BytesRefBuilder();
         term1.CopyBytes(enum1.Next());
@@ -3597,29 +3597,29 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     // same as testSortedMergeAwayAllValues but on more than 1024 docs to have sparse encoding on
     public virtual void TestSortedMergeAwayAllValuesLargeSegment()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(new SortedDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
         {
-            iwriter.AddDocument(new Lucene.Documents.Document());
+            iwriter.AddDocument(new Document());
         }
 
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedDocValues dv = GetOnlyLeafReader(ireader).GetSortedDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
-        Lucene.Index.TermsEnum termsEnum = dv.TermsEnum();
+        TermsEnum termsEnum = dv.TermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.END, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -3630,29 +3630,29 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     // same as testSortedSetMergeAwayAllValues but on more than 1024 docs to have sparse encoding on
     public virtual void TestSortedSetMergeAwayAllValuesLargeSegment()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(new SortedSetDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
         {
-            iwriter.AddDocument(new Lucene.Documents.Document());
+            iwriter.AddDocument(new Document());
         }
 
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedSetDocValues dv = GetOnlyLeafReader(ireader).GetSortedSetDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
-        Lucene.Index.TermsEnum termsEnum = dv.TermsEnum();
+        TermsEnum termsEnum = dv.TermsEnum();
         AssertFalse(termsEnum.SeekExact(new BytesRef("lucene")));
         AssertEquals(SeekStatus.END, termsEnum.SeekCeil(new BytesRef("lucene")));
         AssertEquals(-1, dv.LookupTerm(new BytesRef("lucene")));
@@ -3663,25 +3663,25 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     // same as testNumericMergeAwayAllValues but on more than 1024 docs to have sparse encoding on
     public virtual void TestNumericMergeAwayAllValuesLargeSegment()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(new NumericDocValuesField("field", 42L));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
         {
-            iwriter.AddDocument(new Lucene.Documents.Document());
+            iwriter.AddDocument(new Document());
         }
 
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         NumericDocValues dv = GetOnlyLeafReader(ireader).GetNumericDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
@@ -3693,25 +3693,25 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     // on
     public virtual void TestSortedNumericMergeAwayAllValuesLargeSegment()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(new SortedNumericDocValuesField("field", 42L));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
         {
-            iwriter.AddDocument(new Lucene.Documents.Document());
+            iwriter.AddDocument(new Document());
         }
 
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         SortedNumericDocValues dv = GetOnlyLeafReader(ireader).GetSortedNumericDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
@@ -3722,25 +3722,25 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     // same as testBinaryMergeAwayAllValues but on more than 1024 docs to have sparse encoding on
     public virtual void TestBinaryMergeAwayAllValuesLargeSegment()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(new BinaryDocValuesField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
         {
-            iwriter.AddDocument(new Lucene.Documents.Document());
+            iwriter.AddDocument(new Document());
         }
 
         iwriter.Commit();
         iwriter.DeleteDocuments(new Term("id", "1"));
         iwriter.ForceMerge(1);
-        Lucene.Index.DirectoryReader ireader = iwriter.GetReader();
+        DirectoryReader ireader = iwriter.GetReader();
         iwriter.Dispose();
         BinaryDocValues dv = GetOnlyLeafReader(ireader).GetBinaryDocValues("field");
         AssertEquals(NO_MORE_DOCS, dv.NextDoc());
@@ -3772,7 +3772,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             this.longRange = longRange;
         }
 
-        public Lucene.Documents.Field Next()
+        public Field Next()
         {
             return new NumericDocValuesField("field", TestUtil.NextLong(Random(), 0, longRange));
         }
@@ -3790,7 +3790,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     private sealed class AnonymousFieldCreator1 : FieldCreator
     {
-        public Lucene.Documents.Field Next()
+        public Field Next()
         {
             byte[] bytes = new byte[Random().NextInt(10)];
             Random().NextBytes(bytes);
@@ -3811,10 +3811,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
     public virtual void TestHighOrdsSortedSetDV()
     {
         AssumeFalse("This test with SimpleTextCodec requires a lot of memory", GetCodec() is SimpleTextCodec);
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig iwc = new IndexWriterConfig();
         iwc.SetRAMBufferSizeMB(8 + Random().NextInt(64));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
+        IndexWriter writer = new IndexWriter(dir, iwc);
         // many docs with some of them have very high ords
         int numDocs = 20000 + Random().NextInt(10000);
         for (int i = 1; i < numDocs; i++)
@@ -3829,7 +3829,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 numOrds = Random().NextInt(10);
             }
 
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             for (int ord = 0; ord < numOrds; ord++)
             {
                 doc.Add(new SortedSetDocValuesField("sorted_set_dv", TestUtil.RandomBinaryTerm(Random(), 2)));
@@ -3839,7 +3839,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         }
 
         writer.ForceMerge(1, true);
-        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+        using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
             TestUtil.CheckReader(reader);
         }
@@ -3849,15 +3849,15 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     private interface FieldCreator
     {
-        Lucene.Documents.Field Next();
+        Field Next();
         DocIdSetIterator GetEnumerator(IndexReader r);
     }
 
     private void DoTestRandomAdvance(FieldCreator fieldCreator)
     {
         Analyzer analyzer = new MockAnalyzer(Random());
-        Lucene.Store.Directory directory = NewDirectory();
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        Directory directory = NewDirectory();
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter w = new RandomIndexWriter(Random(), directory, conf);
         int numChunks = AtLeast(10);
@@ -3870,7 +3870,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             int docCount = AtLeast(101);
             for (int j = 0; j < docCount; j++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new StoredField("id", id));
                 if (Random().NextDouble() > sparseChance)
                 {
@@ -3894,10 +3894,10 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         // Now search the index:
         IndexReader r = w.GetReader();
         StoredFields storedFields = r.StoredFields();
-        Lucene.Util.BitSet missing = new FixedBitSet(r.MaxDoc());
+        BitSet missing = new FixedBitSet(r.MaxDoc());
         for (int docID = 0; docID < r.MaxDoc(); docID++)
         {
-            Lucene.Documents.Document doc = storedFields.Document(docID);
+            Document doc = storedFields.Document(docID);
             if (missingSet.Contains(doc.GetField("id").NumericValue()))
             {
                 missing.Set(docID);

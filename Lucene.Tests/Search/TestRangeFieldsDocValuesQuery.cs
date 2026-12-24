@@ -9,7 +9,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
 {
     public virtual void TestDoubleRangeDocValuesIntersectsQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         int iters = AtLeast(10);
         double[] min = new[]
@@ -26,7 +26,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         };
         for (int i = 0; i < iters; ++i)
         {
-            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
+            Document subdoc = new Document();
             subdoc.Add(new DoubleRangeDocValuesField("dv", min, max));
             iw.AddDocument(subdoc);
         }
@@ -44,7 +44,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
             364.8,
             534.3
         };
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new DoubleRangeDocValuesField("dv", nonMatchingMin, nonMatchingMax));
         iw.AddDocument(doc);
         iw.Commit();
@@ -85,7 +85,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
 
     public virtual void TestIntRangeDocValuesIntersectsQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         int iters = AtLeast(10);
         int[] min = new[]
@@ -102,7 +102,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         };
         for (int i = 0; i < iters; ++i)
         {
-            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
+            Document subdoc = new Document();
             subdoc.Add(new IntRangeDocValuesField("dv", min, max));
             iw.AddDocument(subdoc);
         }
@@ -119,7 +119,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
             38,
             56
         };
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new IntRangeDocValuesField("dv", min2, max2));
         iw.Commit();
         IndexReader reader = iw.GetReader();
@@ -173,7 +173,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
 
     public virtual void TestLongRangeDocValuesIntersectQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         int iters = AtLeast(10);
         long[] min = new long[]
@@ -190,7 +190,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         };
         for (int i = 0; i < iters; ++i)
         {
-            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
+            Document subdoc = new Document();
             subdoc.Add(new LongRangeDocValuesField("dv", min, max));
             iw.AddDocument(subdoc);
         }
@@ -207,7 +207,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
             145,
             156
         };
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new LongRangeDocValuesField("dv", min2, max2));
         iw.Commit();
         IndexReader reader = iw.GetReader();
@@ -247,7 +247,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
 
     public virtual void TestFloatRangeDocValuesIntersectQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         int iters = AtLeast(10);
         float[] min = new[]
@@ -264,7 +264,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         };
         for (int i = 0; i < iters; ++i)
         {
-            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
+            Document subdoc = new Document();
             subdoc.Add(new FloatRangeDocValuesField("dv", min, max));
             iw.AddDocument(subdoc);
         }
@@ -281,7 +281,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
             37.2F,
             160.2F
         };
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new FloatRangeDocValuesField("dv", nonMatchingMin, nonMatchingMax));
         iw.AddDocument(doc);
         iw.Commit();
@@ -382,9 +382,9 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
 
     public virtual void TestNoData()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("foo", "abc", Field.Store.NO));
         iw.AddDocument(doc);
         IndexReader reader = iw.GetReader();

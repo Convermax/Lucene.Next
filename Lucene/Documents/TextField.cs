@@ -3,7 +3,7 @@ using Lucene.Index;
 
 namespace Lucene.Documents;
 
-public sealed class TextField : Lucene.Documents.Field
+public sealed class TextField : Field
 {
     /// <summary>
     /// Indexed, tokenized, not stored.
@@ -32,7 +32,7 @@ public sealed class TextField : Lucene.Documents.Field
     /// <param name = "reader">reader value</param>
     /// <exception cref = "IllegalArgumentException">if the field name is null</exception>
     /// <exception cref = "NullPointerException">if the reader is null</exception>
-    public TextField(string name, System.IO.TextReader reader) : base(name, reader, TYPE_NOT_STORED)
+    public TextField(string name, TextReader reader) : base(name, reader, TYPE_NOT_STORED)
     {
         storedValue = null;
     }
@@ -44,7 +44,7 @@ public sealed class TextField : Lucene.Documents.Field
     /// <param name = "value">string value</param>
     /// <param name = "store">Store.YES if the content should also be stored</param>
     /// <exception cref = "IllegalArgumentException">if the field name or value is null.</exception>
-    public TextField(string name, string value, Lucene.Documents.Field.Store store) : base(name, value, store == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
+    public TextField(string name, string value, Field.Store store) : base(name, value, store == Store.YES ? TYPE_STORED : TYPE_NOT_STORED)
     {
         if (store == Store.YES)
         {

@@ -38,9 +38,9 @@ public class TestDictionary : LuceneTestCase
     public virtual void TestProcessAllWords()
     {
         Dictionary dictionary = LoadDictionary("simple.aff", "simple.dic");
-        using (System.IO.Stream stream = GetType().GetResourceAsStream("simple.dic"))
+        using (Stream stream = GetType().GetResourceAsStream("simple.dic"))
         {
-            System.IO.StreamReader reader = new System.IO.StreamReader(stream, UTF8);
+            StreamReader reader = new StreamReader(stream, UTF8);
             HashSet<string> allWords = new Stream<string>(reader.Lines().Skip(1)).Map(((s) => s.Split("/")[0])).Collect(Collectors.ToSet<string>());
             int maxLength = allWords.Stream().MapToInt(v => v.Length).Max().OrElseThrow();
             for (int min = 1; min <= maxLength + 1; min++)
@@ -122,7 +122,7 @@ public class TestDictionary : LuceneTestCase
     {
         byte[] aff = "KEEPCASE 42\nFLAG num".GetBytes(UTF8);
         byte[] dic = "1\nfoo/42".GetBytes(UTF8);
-        Dictionary dictionary = new Dictionary(new ByteBuffersDirectory(), "", new System.IO.MemoryStream(aff), new System.IO.MemoryStream(dic));
+        Dictionary dictionary = new Dictionary(new ByteBuffersDirectory(), "", new MemoryStream(aff), new MemoryStream(dic));
         AssertEquals(42, dictionary.keepcase);
     }
 
@@ -156,9 +156,9 @@ public class TestDictionary : LuceneTestCase
 
     private Dictionary LoadDictionary(string aff, string dic)
     {
-        using (System.IO.Stream affixStream = GetType().GetResourceAsStream(aff))
-        using (System.IO.Stream dicStream = GetType().GetResourceAsStream(dic))
-        using (Lucene.Store.Directory tempDir = GetDirectory())
+        using (Stream affixStream = GetType().GetResourceAsStream(aff))
+        using (Stream dicStream = GetType().GetResourceAsStream(dic))
+        using (Directory tempDir = GetDirectory())
         {
             return new Dictionary(tempDir, "dictionary", affixStream, dicStream);
         }
@@ -166,9 +166,9 @@ public class TestDictionary : LuceneTestCase
 
     private Dictionary LoadForgivingDictionary(string aff, string dic)
     {
-        using (System.IO.Stream affixStream = GetType().GetResourceAsStream(aff))
-        using (System.IO.Stream dicStream = GetType().GetResourceAsStream(dic))
-        using (Lucene.Store.Directory tempDir = GetDirectory())
+        using (Stream affixStream = GetType().GetResourceAsStream(aff))
+        using (Stream dicStream = GetType().GetResourceAsStream(dic))
+        using (Directory tempDir = GetDirectory())
         {
             return new AnonymousDictionary(tempDir, "dictionary", affixStream, dicStream);
         }
@@ -176,7 +176,7 @@ public class TestDictionary : LuceneTestCase
 
     private sealed class AnonymousDictionary : Dictionary
     {
-        public AnonymousDictionary(Store.Directory tempDir, string tempFileNamePrefix, Stream affix, Stream dictionary) : base(tempDir, tempFileNamePrefix, affix, dictionary)
+        public AnonymousDictionary(Directory tempDir, string tempFileNamePrefix, Stream affix, Stream dictionary) : base(tempDir, tempFileNamePrefix, affix, dictionary)
         {
         }
 
@@ -200,7 +200,7 @@ public class TestDictionary : LuceneTestCase
     {
         private readonly Stream @delegate;
         private bool closed = false;
-        public CloseCheckInputStream(System.IO.Stream @delegate)
+        public CloseCheckInputStream(Stream @delegate)
         {
             this.@delegate = @delegate;
         }
@@ -245,7 +245,7 @@ public class TestDictionary : LuceneTestCase
     {
         CloseCheckInputStream affixStream = new CloseCheckInputStream(GetType().GetResourceAsStream("compressed.aff"));
         CloseCheckInputStream dictStream = new CloseCheckInputStream(GetType().GetResourceAsStream("compressed.dic"));
-        Lucene.Store.Directory tempDir = GetDirectory();
+        Directory tempDir = GetDirectory();
         new Dictionary(tempDir, "dictionary", affixStream, dictStream);
         AssertFalse(affixStream.IsClosed());
         AssertFalse(dictStream.IsClosed());
@@ -289,8 +289,8 @@ public class TestDictionary : LuceneTestCase
         Dictionary dictionary = new Dictionary(
             new ByteBuffersDirectory(),
             "",
-            new System.IO.MemoryStream("SET UTF-8\nICONV 1\nICONV \u0430\u0301 \u0430\n".GetBytes(UTF8)),
-            new System.IO.MemoryStream("1\n\u043C\u0430\u043C\u0430".GetBytes(UTF8)));
+            new MemoryStream("SET UTF-8\nICONV 1\nICONV \u0430\u0301 \u0430\n".GetBytes(UTF8)),
+            new MemoryStream("1\n\u043C\u0430\u043C\u0430".GetBytes(UTF8)));
         AssertFalse(dictionary.NeedsInputCleaning("\u043C\u0430\u043C\u0430".AsCharSequence()));
         AssertTrue(dictionary.NeedsInputCleaning("\u043C\u0430\u0301\u043C\u0430".AsCharSequence()));
         AssertEquals("\u043C\u0430\u043C\u0430", dictionary.CleanInput("\u043C\u0430\u0301\u043C\u0430".AsCharSequence(), new StringBuilder()).ToString());
@@ -307,7 +307,7 @@ public class TestDictionary : LuceneTestCase
 
     private static string GetDictionaryEncoding(string affFile)
     {
-        Dictionary dictionary = new Dictionary(new ByteBuffersDirectory(), "", new System.IO.MemoryStream(affFile.GetBytes(UTF8)), new System.IO.MemoryStream("1\nmock".GetBytes(UTF8)));
+        Dictionary dictionary = new Dictionary(new ByteBuffersDirectory(), "", new MemoryStream(affFile.GetBytes(UTF8)), new MemoryStream("1\nmock".GetBytes(UTF8)));
         return dictionary.decoder.Charset().Name();
     }
 
@@ -346,7 +346,7 @@ public class TestDictionary : LuceneTestCase
         AssertEquals("", dic.LookupEntries("unsupported2").GetMorphologicalData(0));
     }
 
-    private Lucene.Store.Directory GetDirectory()
+    private Directory GetDirectory()
     {
         return NewDirectory();
     }

@@ -189,18 +189,18 @@ public sealed class Sorter
         FieldInfos fieldInfos = reader.GetFieldInfos();
         if (metaData.hasBlocks && fieldInfos.GetParentField() != null)
         {
-            Lucene.Util.BitSet parents = Util.BitSet.Of(reader.GetNumericDocValues(fieldInfos.GetParentField()), reader.MaxDoc());
+            BitSet parents = BitSet.Of(reader.GetNumericDocValues(fieldInfos.GetParentField()), reader.MaxDoc());
             comparatorWrapper = ((@in) => ((docID1, docID2) => @in(parents.NextSetBit(docID1), parents.NextSetBit(docID2))));
         }
 
-        if (metaData.hasBlocks && fieldInfos.GetParentField() == null && metaData.createdVersionMajor >= Util.Version.LUCENE_10_0_0.major)
+        if (metaData.hasBlocks && fieldInfos.GetParentField() == null && metaData.createdVersionMajor >= Version.LUCENE_10_0_0.major)
         {
-            throw new Lucene.Index.CorruptIndexException("parent field is not set but the index has blocks. indexCreatedVersionMajor: " + metaData.createdVersionMajor, "Sorter");
+            throw new CorruptIndexException("parent field is not set but the index has blocks. indexCreatedVersionMajor: " + metaData.createdVersionMajor, "Sorter");
         }
 
         for (int i = 0; i < fields.Length; i++)
         {
-            Lucene.Index.IndexSorter sorter = fields[i].GetIndexSorter();
+            IndexSorter sorter = fields[i].GetIndexSorter();
             if (sorter == null)
             {
                 throw new ArgumentException("Cannot use sortfield + " + fields[i] + " to sort indexes");

@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
@@ -21,7 +22,7 @@ public class TestMinimalCodec : LuceneTestCase
     {
         using (BaseDirectoryWrapper dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig writerConfig = NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(useCompoundFile ? new MinimalCompoundCodec() : new MinimalCodec()).SetUseCompoundFile(useCompoundFile);
+            IndexWriterConfig writerConfig = NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(useCompoundFile ? new MinimalCompoundCodec() : new MinimalCodec()).SetUseCompoundFile(useCompoundFile);
             if (!useCompoundFile)
             {
                 // Avoid using MockMP as it randomly enables compound file creation
@@ -30,7 +31,7 @@ public class TestMinimalCodec : LuceneTestCase
                 writerConfig.GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
             }
 
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, writerConfig))
+            using (IndexWriter writer = new IndexWriter(dir, writerConfig))
             {
                 writer.AddDocument(BasicDocument());
                 writer.Flush();
@@ -43,7 +44,7 @@ public class TestMinimalCodec : LuceneTestCase
                     writer.Commit();
                 }
 
-                using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+                using (DirectoryReader reader = DirectoryReader.Open(writer))
                 {
                     AssertEquals(2, reader.NumDocs());
                 }
@@ -54,9 +55,9 @@ public class TestMinimalCodec : LuceneTestCase
     /// <summary>
     /// returns a basic document with no indexed fields
     /// </summary>
-    private static Lucene.Documents.Document BasicDocument()
+    private static Document BasicDocument()
     {
-        return new Lucene.Documents.Document();
+        return new Document();
     }
 
     /// <summary>

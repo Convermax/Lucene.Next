@@ -9,11 +9,11 @@ public class TestLucene99SegmentInfoFormat : BaseSegmentInfoFormatTestCase
     {
     }
 
-    protected override Lucene.Util.Version[] GetVersions()
+    protected override Version[] GetVersions()
     {
-        return new Lucene.Util.Version[]
+        return new Version[]
         {
-            Util.Version.LATEST
+            Version.LATEST
         };
     }
 

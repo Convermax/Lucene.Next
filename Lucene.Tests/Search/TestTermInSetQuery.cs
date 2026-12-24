@@ -13,17 +13,17 @@ public class TestTermInSetQuery : LuceneTestCase
 {
     public virtual void TestAllDocsInFieldTerm()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         string field = "f";
         BytesRef denseTerm = new BytesRef(TestUtil.RandomAnalysisString(Random(), 10, true));
         HashSet<BytesRef> randomTerms = new HashSet<BytesRef>();
-        while (randomTerms.Count < AbstractMultiTermQueryConstantScoreWrapper<Search.MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
+        while (randomTerms.Count < AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD)
         {
             randomTerms.Add(new BytesRef(TestUtil.RandomAnalysisString(Random(), 10, true)));
         }
 
-        if (Asserts.Enabled && !(randomTerms.Count == AbstractMultiTermQueryConstantScoreWrapper<Search.MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD))
+        if (Asserts.Enabled && !(randomTerms.Count == AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD))
             throw new InvalidOperationException("randomTerms.Count==AbstractMultiTermQueryConstantScoreWrapper.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD");
         BytesRef[] otherTerms = new BytesRef[randomTerms.Count];
         int idx = 0;
@@ -36,7 +36,7 @@ public class TestTermInSetQuery : LuceneTestCase
         int numDocs = 10 * otherTerms.Length;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField(field, denseTerm, Field.Store.NO));
             BytesRef sparseTerm = otherTerms[i % otherTerms.Length];
             doc.Add(new StringField(field, sparseTerm, Field.Store.NO));
@@ -46,7 +46,7 @@ public class TestTermInSetQuery : LuceneTestCase
         // Make sure there are some docs in the index that don't contain a value for the field at all:
         for (int i = 0; i < 100; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("foo", "bar", Field.Store.NO));
         }
 
@@ -78,12 +78,12 @@ public class TestTermInSetQuery : LuceneTestCase
                 allTerms.Add(NewBytesRef(value));
             }
 
-            Lucene.Store.Directory dir = NewDirectory();
+            Directory dir = NewDirectory();
             RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
             int numDocs = AtLeast(10000);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 BytesRef term = allTerms[Random().NextInt(allTerms.Count)];
                 doc.Add(new StringField(field, term, Field.Store.NO));
                 // Also include a doc values field with a skip-list so we can test doc-value rewrite as
@@ -141,20 +141,20 @@ public class TestTermInSetQuery : LuceneTestCase
 
     public virtual void TestReturnsNullScoreSupplier()
     {
-        using (Lucene.Store.Directory directory = NewDirectory())
+        using (Directory directory = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, new Lucene.Index.IndexWriterConfig()))
+            using (IndexWriter writer = new IndexWriter(directory, new IndexWriterConfig()))
             {
                 for (char ch = 'a'; ch <= 'z'; ch++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new KeywordField("id", Convert.ToString(ch), Field.Store.YES));
                     doc.Add(new KeywordField("content", Convert.ToString(ch), Field.Store.YES));
                     writer.AddDocument(doc);
                 }
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(directory))
+            using (DirectoryReader reader = DirectoryReader.Open(directory))
             {
                 IList<BytesRef> terms = new List<BytesRef>();
                 for (char ch = 'a'; ch <= 'z'; ch++)
@@ -210,13 +210,13 @@ public class TestTermInSetQuery : LuceneTestCase
     /// </summary>
     public virtual void TestSkipperOptimizationGapAssumption()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         // Index the first 10,000 docs all with the term "b" to get some skip list blocks with the range
         // [b, b]:
         for (int i = 0; i < 10000; i++)
         {
-            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
+            Document subdoc = new Document();
             BytesRef subterm = new BytesRef("b");
             subdoc.Add(new SortedSetDocValuesField("field", subterm));
             subdoc.Add(SortedSetDocValuesField.IndexedField("idx_field", subterm));
@@ -224,12 +224,12 @@ public class TestTermInSetQuery : LuceneTestCase
         }
 
         // Index a couple more docs with terms "a" and "c":
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         BytesRef term = new BytesRef("a");
         doc.Add(new SortedSetDocValuesField("field", term));
         doc.Add(SortedSetDocValuesField.IndexedField("idx_field", term));
         iw.AddDocument(doc);
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         term = new BytesRef("c");
         doc.Add(new SortedSetDocValuesField("field", term));
         doc.Add(SortedSetDocValuesField.IndexedField("idx_field", term));
@@ -363,12 +363,12 @@ public class TestTermInSetQuery : LuceneTestCase
     private class TermsCountingDirectoryReaderWrapper : FilterDirectoryReader
     {
         private readonly AtomicInt32 counter;
-        public TermsCountingDirectoryReaderWrapper(Lucene.Index.DirectoryReader @in, AtomicInt32 counter) : base(@in, new TermsCountingSubReaderWrapper(counter))
+        public TermsCountingDirectoryReaderWrapper(DirectoryReader @in, AtomicInt32 counter) : base(@in, new TermsCountingSubReaderWrapper(counter))
         {
             this.counter = counter;
         }
 
-        private class TermsCountingSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+        private class TermsCountingSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
         {
             private readonly AtomicInt32 counter;
             public TermsCountingSubReaderWrapper(AtomicInt32 counter)
@@ -401,17 +401,17 @@ public class TestTermInSetQuery : LuceneTestCase
                 return new AnonymousLuceneIndexFilterLeafReaderFilterTerms(terms, this);
             }
 
-            private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : Lucene.Index.FilterLeafReader.FilterTerms
+            private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : FilterLeafReader.FilterTerms
             {
-                public override Lucene.Index.TermsEnum GetEnumerator()
+                public override TermsEnum GetEnumerator()
                 {
                     this.pclass.counter.IncrementAndGet();
                     return base.GetEnumerator();
                 }
 
-                private readonly Lucene.Index.Terms terms;
+                private readonly Terms terms;
                 private readonly TermsCountingLeafReaderWrapper pclass;
-                public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Lucene.Index.Terms terms, TermsCountingLeafReaderWrapper pclass) : base(terms)
+                public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms terms, TermsCountingLeafReaderWrapper pclass) : base(terms)
                 {
                     this.terms = terms;
                     this.pclass = pclass;
@@ -429,7 +429,7 @@ public class TestTermInSetQuery : LuceneTestCase
             }
         }
 
-        protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
+        protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
         {
             return new TermsCountingDirectoryReaderWrapper(@in, counter);
         }
@@ -442,18 +442,18 @@ public class TestTermInSetQuery : LuceneTestCase
 
     public virtual void TestPullOneTermsEnum()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("foo", "1", Field.Store.NO));
         w.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = w.GetReader();
+        DirectoryReader reader = w.GetReader();
         w.Dispose();
         AtomicInt32 counter = new AtomicInt32();
-        Lucene.Index.DirectoryReader wrapped = new TermsCountingDirectoryReaderWrapper(reader, counter);
+        DirectoryReader wrapped = new TermsCountingDirectoryReaderWrapper(reader, counter);
         IList<BytesRef> terms = new List<BytesRef>();
         // enough terms to avoid the rewrite
-        int numTerms = TestUtil.NextInt(Random(), AbstractMultiTermQueryConstantScoreWrapper<Search.MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD + 1, 100);
+        int numTerms = TestUtil.NextInt(Random(), AbstractMultiTermQueryConstantScoreWrapper<MultiTermQuery>.BOOLEAN_REWRITE_TERM_COUNT_THRESHOLD + 1, 100);
         for (int i = 0; i < numTerms; ++i)
         {
             BytesRef term = NewBytesRef(RandomStrings.RandomUnicodeOfCodepointLength(Random(), 10));

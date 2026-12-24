@@ -5,7 +5,7 @@ using Lucene.Util;
 
 namespace Lucene.Documents;
 
-public sealed class LongPoint : Lucene.Documents.Field
+public sealed class LongPoint : Field
 {
     private static FieldType GetType(int numDims)
     {

@@ -10,7 +10,7 @@ public class TestDocCount : LuceneTestCase
 {
     public virtual void TestSimple()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; i++)
@@ -29,9 +29,9 @@ public class TestDocCount : LuceneTestCase
         dir.Dispose();
     }
 
-    private Lucene.Documents.Document Doc()
+    private Document Doc()
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         int numFields = TestUtil.NextInt(Random(), 1, 10);
         for (int i = 0; i < numFields; i++)
         {
@@ -54,7 +54,7 @@ public class TestDocCount : LuceneTestCase
 
             int docCount = terms.GetDocCount();
             FixedBitSet visited = new FixedBitSet(ir.MaxDoc());
-            Lucene.Index.TermsEnum te = terms.GetEnumerator();
+            TermsEnum te = terms.GetEnumerator();
             while (te.Next() != null)
             {
                 PostingsEnum de = TestUtil.Docs(Random(), te, null, PostingsEnum.NONE);

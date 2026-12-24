@@ -10,7 +10,7 @@ public class TestBinaryTerms : LuceneTestCase
 {
     public virtual void TestBinary()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         BytesRef bytes = new BytesRef(2);
         for (int i = 0; i < 256; i++)
@@ -18,7 +18,7 @@ public class TestBinaryTerms : LuceneTestCase
             bytes.bytes[0] = (byte)(i);
             bytes.bytes[1] = (byte)((255 - i));
             bytes.length = 2;
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             FieldType customType = new FieldType();
             customType.SetStored(true);
             doc.Add(NewField("id", "" + i, customType));

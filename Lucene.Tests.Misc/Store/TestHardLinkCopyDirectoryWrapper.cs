@@ -8,9 +8,9 @@ namespace Lucene.Misc.Store;
 
 public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo file)
+    protected override Directory GetDirectory(FileSystemInfo file)
     {
-        Lucene.Store.Directory open;
+        Directory open;
         if (Random().NextBoolean())
         {
             open = new ByteBuffersDirectory();
@@ -28,16 +28,16 @@ public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
     /// </summary>
     public virtual void TestCopyHardLinks()
     {
-        System.IO.FileSystemInfo tempDir = CreateTempDir();
-        System.IO.FileSystemInfo dir_1 = tempDir.Resolve("dir_1");
-        System.IO.FileSystemInfo dir_2 = tempDir.Resolve("dir_2");
+        FileSystemInfo tempDir = CreateTempDir();
+        FileSystemInfo dir_1 = tempDir.Resolve("dir_1");
+        FileSystemInfo dir_2 = tempDir.Resolve("dir_2");
         Files.CreateDirectories(dir_1);
         Files.CreateDirectories(dir_2);
-        Lucene.Store.Directory luceneDir_1 = NewFSDirectory(dir_1);
-        Lucene.Store.Directory luceneDir_2 = NewFSDirectory(dir_2);
+        Directory luceneDir_1 = NewFSDirectory(dir_1);
+        Directory luceneDir_2 = NewFSDirectory(dir_2);
         try
         {
-            using (Lucene.Store.IndexOutput output = luceneDir_1.CreateOutput("foo.bar", IOContext.DEFAULT))
+            using (IndexOutput output = luceneDir_1.CreateOutput("foo.bar", IOContext.DEFAULT))
             {
                 CodecUtil.WriteHeader(output, "foo", 0);
                 output.WriteString("hey man, nice shot!");
@@ -64,7 +64,7 @@ public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
             BasicFileAttributes destAttr = Files.ReadAttributes(dir_2.Resolve("bar.foo"), typeof(BasicFileAttributes));
             BasicFileAttributes sourceAttr = Files.ReadAttributes(dir_1.Resolve("foo.bar"), typeof(BasicFileAttributes));
             AssertEquals(destAttr.FileKey(), sourceAttr.FileKey());
-            using (Lucene.Store.ChecksumIndexInput indexInput = wrapper.OpenChecksumInput("bar.foo"))
+            using (ChecksumIndexInput indexInput = wrapper.OpenChecksumInput("bar.foo"))
             {
                 CodecUtil.CheckHeader(indexInput, "foo", 0, 0);
                 AssertEquals("hey man, nice shot!", indexInput.ReadString());
@@ -80,16 +80,16 @@ public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
 
     public virtual void TestRenameWithHardLink()
     {
-        System.IO.FileSystemInfo path = CreateTempDir();
+        FileSystemInfo path = CreateTempDir();
         WindowsFS provider = new WindowsFS(path.GetFileSystem());
-        Lucene.Store.Directory dir1 = new NIOFSDirectory(provider.WrapPath(path));
-        Lucene.Store.Directory dir2 = new NIOFSDirectory(provider.WrapPath(path.Resolve("link")));
-        Lucene.Store.IndexOutput target = dir1.CreateOutput("target.txt", IOContext.DEFAULT);
+        Directory dir1 = new NIOFSDirectory(provider.WrapPath(path));
+        Directory dir2 = new NIOFSDirectory(provider.WrapPath(path.Resolve("link")));
+        IndexOutput target = dir1.CreateOutput("target.txt", IOContext.DEFAULT);
         target.WriteInt(1);
         target.Dispose();
         HardlinkCopyDirectoryWrapper wrapper = new HardlinkCopyDirectoryWrapper(dir2);
         wrapper.CopyFrom(dir1, "target.txt", "link.txt", IOContext.DEFAULT);
-        Lucene.Store.IndexOutput source = dir1.CreateOutput("source.txt", IOContext.DEFAULT);
+        IndexOutput source = dir1.CreateOutput("source.txt", IOContext.DEFAULT);
         source.WriteInt(2);
         source.Dispose();
         IndexInput link = dir2.OpenInput("link.txt", IOContext.DEFAULT);

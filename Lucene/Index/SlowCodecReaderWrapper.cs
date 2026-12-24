@@ -73,7 +73,7 @@ public sealed class SlowCodecReaderWrapper
             {
                 return ReaderToFieldsProducer(reader);
             }
-            catch (System.IO.IOException bogus)
+            catch (IOException bogus)
             {
                 throw new InvalidOperationException(nameof(IOException), bogus);
             }
@@ -351,9 +351,9 @@ public sealed class SlowCodecReaderWrapper
         {
             storedFields = reader.StoredFields();
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
 
         return new AnonymousStoredFieldsReader(storedFields, reader);
@@ -400,9 +400,9 @@ public sealed class SlowCodecReaderWrapper
         {
             termVectors = reader.TermVectors();
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
 
         return new AnonymousTermVectorsReader(termVectors, reader);

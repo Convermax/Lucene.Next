@@ -1,3 +1,4 @@
+using System.Collections;
 using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Fst;
@@ -11,10 +12,10 @@ public class FSTTester<T> : JUnitAssert
     public readonly IList<InputOutput<T>> pairs;
     public readonly int inputMode;
     public readonly Outputs<T> outputs;
-    public readonly Lucene.Store.Directory dir;
+    public readonly Directory dir;
     public long nodeCount;
     public long arcCount;
-    public FSTTester(Random random, Lucene.Store.Directory dir, int inputMode, IList<InputOutput<T>> pairs, Outputs<T> outputs)
+    public FSTTester(Random random, Directory dir, int inputMode, IList<InputOutput<T>> pairs, Outputs<T> outputs)
     {
         this.random = random;
         this.dir = dir;
@@ -251,7 +252,7 @@ public class FSTTester<T> : JUnitAssert
     public virtual FST<T> DoTest()
     {
         FSTCompiler<T>.Builder<T> fstCompilerBuilder = new FSTCompiler<T>.Builder<T>(inputMode == 0 ? FST.INPUT_TYPE.BYTE1 : FST.INPUT_TYPE.BYTE4, outputs);
-        Lucene.Store.IndexOutput indexOutput = null;
+        IndexOutput indexOutput = null;
         bool useOffHeap = random.NextBoolean();
         if (useOffHeap)
         {
@@ -262,7 +263,7 @@ public class FSTTester<T> : JUnitAssert
         FSTCompiler<T> fstCompiler = fstCompilerBuilder.Build();
         foreach (InputOutput<T> pair in pairs)
         {
-            if (pair.output is System.Collections.IList longValues)
+            if (pair.output is IList longValues)
             {
                 foreach (object value in longValues)
                 {
@@ -304,8 +305,8 @@ public class FSTTester<T> : JUnitAssert
             fst = FST.FromFSTReader(fstMetadata, fstCompiler.GetFSTReader());
             if (random.NextBoolean())
             {
-                Lucene.Store.IOContext context = LuceneTestCase.NewIOContext(random);
-                using (Lucene.Store.IndexOutput @out = dir.CreateOutput("fst.bin", context))
+                IOContext context = LuceneTestCase.NewIOContext(random);
+                using (IndexOutput @out = dir.CreateOutput("fst.bin", context))
                 {
                     fst.Save(@out, @out);
                 }
@@ -355,7 +356,7 @@ public class FSTTester<T> : JUnitAssert
 
     protected virtual bool OutputsEqual(T a, T b)
     {
-        if (a is System.Collections.IList la && b is System.Collections.IList lb)
+        if (a is IList la && b is IList lb)
         {
             if (la.Count != lb.Count)
                 return false;

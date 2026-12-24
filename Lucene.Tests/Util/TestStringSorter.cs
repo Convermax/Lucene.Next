@@ -38,9 +38,9 @@ public class TestStringSorter : LuceneTestCase
             refs[j] = tmp;
         }
 
-        private readonly System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comparator;
+        private readonly IComparer<BytesRef> comparator;
         private readonly BytesRef[] refs;
-        public AnonymousStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comparator, BytesRef[] refs) : base(comparator)
+        public AnonymousStringSorter(IComparer<BytesRef> comparator, BytesRef[] refs) : base(comparator)
         {
             this.comparator = comparator;
             this.refs = refs;
@@ -92,11 +92,11 @@ public class TestStringSorter : LuceneTestCase
             ord[j] = tmp;
         }
 
-        private readonly System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comparator;
+        private readonly IComparer<BytesRef> comparator;
         private readonly int len;
         private readonly int[] ord;
         private readonly BytesRef[] refs;
-        public AnonymousStableStringSorter(System.Collections.Generic.IComparer<Lucene.Util.BytesRef> comparator, int len, int[] ord, BytesRef[] refs) : base(comparator)
+        public AnonymousStableStringSorter(IComparer<BytesRef> comparator, int len, int[] ord, BytesRef[] refs) : base(comparator)
         {
             this.comparator = comparator;
             this.len = len;

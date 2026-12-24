@@ -9,21 +9,21 @@ namespace Lucene.Index;
 
 public class TestTermVectors : LuceneTestCase
 {
-    private Lucene.Index.IndexWriter CreateWriter(Lucene.Store.Directory dir)
+    private IndexWriter CreateWriter(Directory dir)
     {
-        return new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
+        return new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
     }
 
-    private void CreateDir(Lucene.Store.Directory dir)
+    private void CreateDir(Directory dir)
     {
-        Lucene.Index.IndexWriter writer = CreateWriter(dir);
+        IndexWriter writer = CreateWriter(dir);
         writer.AddDocument(CreateDoc());
         writer.Dispose();
     }
 
-    private Lucene.Documents.Document CreateDoc()
+    private Document CreateDoc()
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType ft = new FieldType(TextField.TYPE_STORED);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorOffsets(true);
@@ -32,7 +32,7 @@ public class TestTermVectors : LuceneTestCase
         return doc;
     }
 
-    private void VerifyIndex(Lucene.Store.Directory dir)
+    private void VerifyIndex(Directory dir)
     {
         IndexReader r = DirectoryReader.Open(dir);
         TermVectors termVectors = r.TermVectors();
@@ -47,8 +47,8 @@ public class TestTermVectors : LuceneTestCase
 
     public virtual void TestFullMergeAddDocs()
     {
-        Lucene.Store.Directory target = NewDirectory();
-        Lucene.Index.IndexWriter writer = CreateWriter(target);
+        Directory target = NewDirectory();
+        IndexWriter writer = CreateWriter(target);
         // with maxBufferedDocs=2, this results in two segments, so that forceMerge
         // actually does something.
         for (int i = 0; i < 4; i++)
@@ -64,18 +64,18 @@ public class TestTermVectors : LuceneTestCase
 
     public virtual void TestFullMergeAddIndexesDir()
     {
-        Lucene.Store.Directory[] input = new Lucene.Store.Directory[]
+        Directory[] input = new Directory[]
         {
             NewDirectory(),
             NewDirectory()
         };
-        Lucene.Store.Directory target = NewDirectory();
-        foreach (Lucene.Store.Directory dir in input)
+        Directory target = NewDirectory();
+        foreach (Directory dir in input)
         {
             CreateDir(dir);
         }
 
-        Lucene.Index.IndexWriter writer = CreateWriter(target);
+        IndexWriter writer = CreateWriter(target);
         writer.AddIndexes(input);
         writer.ForceMerge(1);
         writer.Dispose();
@@ -85,21 +85,21 @@ public class TestTermVectors : LuceneTestCase
 
     public virtual void TestFullMergeAddIndexesReader()
     {
-        Lucene.Store.Directory[] input = new Lucene.Store.Directory[]
+        Directory[] input = new Directory[]
         {
             NewDirectory(),
             NewDirectory()
         };
-        Lucene.Store.Directory target = NewDirectory();
-        foreach (Lucene.Store.Directory dir in input)
+        Directory target = NewDirectory();
+        foreach (Directory dir in input)
         {
             CreateDir(dir);
         }
 
-        Lucene.Index.IndexWriter writer = CreateWriter(target);
-        foreach (Lucene.Store.Directory dir in input)
+        IndexWriter writer = CreateWriter(target);
+        foreach (Directory dir in input)
         {
-            Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
+            DirectoryReader r = DirectoryReader.Open(dir);
             TestUtil.AddIndexesSlowly(writer, r);
             r.Dispose();
         }
@@ -131,23 +131,23 @@ public class TestTermVectors : LuceneTestCase
 
         )
         {
-            Lucene.Store.Directory dir = NewDirectory();
-            Lucene.Index.IndexWriterConfig indexWriterConfig = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(numDocsInSegment);
-            Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
+            Directory dir = NewDirectory();
+            IndexWriterConfig indexWriterConfig = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(numDocsInSegment);
+            IndexWriter writer = new IndexWriter(dir, indexWriterConfig);
             TokenStreamGenerator tkg1 = new TokenStreamGenerator(hasPayloads);
             TokenStreamGenerator tkg2 = new TokenStreamGenerator(!hasPayloads);
             // create one segment with payloads, and another without payloads
             for (int i = 0; i < numDocsInSegment; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
-                doc.Add(new Lucene.Documents.Field("c", tkg1.NewTokenStream(), ft1));
+                Document doc = new Document();
+                doc.Add(new Field("c", tkg1.NewTokenStream(), ft1));
                 writer.AddDocument(doc);
             }
 
             for (int i = 0; i < numDocsInSegment; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
-                doc.Add(new Lucene.Documents.Field("c", tkg2.NewTokenStream(), ft1));
+                Document doc = new Document();
+                doc.Add(new Field("c", tkg2.NewTokenStream(), ft1));
                 writer.AddDocument(doc);
             }
 

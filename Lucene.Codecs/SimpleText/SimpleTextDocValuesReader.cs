@@ -290,14 +290,14 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 }
                 catch (ParseException pe)
                 {
-                    throw new Lucene.Index.CorruptIndexException("failed to parse BigDecimal value", @in, pe);
+                    throw new CorruptIndexException("failed to parse BigDecimal value", @in, pe);
                 }
 
                 // read the line telling us if it's real or not
                 SimpleTextUtil.ReadLine(@in, scratch);
                 return (new BigInteger(field.origin) + bd.ToBigIntegerExact()).LongValue();
             }
-            catch (System.IO.IOException ioe)
+            catch (IOException ioe)
             {
                 throw new Exception(nameof(IOException), ioe);
             }
@@ -433,7 +433,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 }
                 catch (ParseException pe)
                 {
-                    throw new Lucene.Index.CorruptIndexException("failed to parse int length", @in, pe);
+                    throw new CorruptIndexException("failed to parse int length", @in, pe);
                 }
 
                 termByteArray.GrowNoCopy(len);
@@ -442,7 +442,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 term.CopyBytes(SimpleTextUtil.FromBytesRefString(termByteArray.Get().Utf8ToString()));
                 return term.Get();
             }
-            catch (System.IO.IOException ioe)
+            catch (IOException ioe)
             {
                 throw new Exception(nameof(IOException), ioe);
             }
@@ -546,7 +546,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 }
                 catch (ParseException pe)
                 {
-                    throw new Lucene.Index.CorruptIndexException("failed to parse int length", @in, pe);
+                    throw new CorruptIndexException("failed to parse int length", @in, pe);
                 }
 
                 // skip past bytes
@@ -579,7 +579,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             }
             catch (ParseException pe)
             {
-                throw new Lucene.Index.CorruptIndexException("failed to parse int length", @in, pe);
+                throw new CorruptIndexException("failed to parse int length", @in, pe);
             }
 
             // skip past bytes
@@ -652,7 +652,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 }
                 catch (ParseException pe)
                 {
-                    throw new Lucene.Index.CorruptIndexException("failed to parse ord", @in, pe);
+                    throw new CorruptIndexException("failed to parse ord", @in, pe);
                 }
 
                 if (ord >= 0)
@@ -675,7 +675,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             }
             catch (ParseException pe)
             {
-                throw new Lucene.Index.CorruptIndexException("failed to parse ord", @in, pe);
+                throw new CorruptIndexException("failed to parse ord", @in, pe);
             }
 
             return ord >= 0;
@@ -705,7 +705,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             }
             catch (ParseException pe)
             {
-                throw new Lucene.Index.CorruptIndexException("failed to parse int length", @in, pe);
+                throw new CorruptIndexException("failed to parse int length", @in, pe);
             }
 
             term.GrowNoCopy(len);
@@ -957,7 +957,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
             }
             catch (ParseException pe)
             {
-                throw new Lucene.Index.CorruptIndexException("failed to parse int length", @in, pe);
+                throw new CorruptIndexException("failed to parse int length", @in, pe);
             }
 
             term.GrowNoCopy(len);
@@ -1028,7 +1028,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
         // checksum is fixed-width encoded with 20 bytes, plus 1 byte for newline (the space is included
         // in SimpleTextUtil.CHECKSUM):
         long footerStartPos = clone.Length() - (SimpleTextUtil.CHECKSUM.length + 21);
-        Lucene.Store.ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
+        ChecksumIndexInput input = new BufferedChecksumIndexInput(clone);
         while (true)
         {
             SimpleTextUtil.ReadLine(input, scratch);
@@ -1037,7 +1037,7 @@ internal class SimpleTextDocValuesReader : DocValuesProducer
                 // Make sure we landed at precisely the right location:
                 if (input.GetFilePointer() != footerStartPos)
                 {
-                    throw new Lucene.Index.CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.GetFilePointer() + " vs expected=" + footerStartPos, input);
+                    throw new CorruptIndexException("SimpleText failure: footer does not start at expected position current=" + input.GetFilePointer() + " vs expected=" + footerStartPos, input);
                 }
 
                 SimpleTextUtil.CheckFooter(input);

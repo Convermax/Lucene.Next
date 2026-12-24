@@ -20,9 +20,9 @@ public class TestSpanTermQuery : LuceneTestCase
 
     public virtual void TestNoPositions()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();

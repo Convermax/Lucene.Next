@@ -107,7 +107,7 @@ public abstract class Similarity
     /// <param name = "termStats">term-level statistics, such as the document frequency of a term across the
     ///     field.</param>
     /// <returns>SimWeight object with the information this Similarity needs to score a query.</returns>
-    public abstract Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats);
+    public abstract Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats);
     /// <summary>
     /// Stores the weight for a query across the indexed field. This abstract implementation is empty;
     /// descendants of {@code Similarity} should subclass {@code SimWeight} and define the statistics
@@ -188,8 +188,8 @@ public abstract class Similarity
 
     private class DefaultBulkSimScorer : BulkSimScorer
     {
-        private readonly Lucene.Search.Similarities.Similarity.SimScorer scorer;
-        internal DefaultBulkSimScorer(Lucene.Search.Similarities.Similarity.SimScorer scorer)
+        private readonly Similarity.SimScorer scorer;
+        internal DefaultBulkSimScorer(Similarity.SimScorer scorer)
         {
             this.scorer = Objects.RequireNonNull(scorer);
         }

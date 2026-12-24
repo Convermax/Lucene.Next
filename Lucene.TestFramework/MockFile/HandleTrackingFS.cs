@@ -20,18 +20,18 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
     /// <param name = "path">Path that was opened</param>
     /// <param name = "stream">Stream or Channel opened against the path.</param>
     /// <exception cref = "IOException">if an I/O error occurs.</exception>
-    protected abstract void OnOpen(System.IO.FileSystemInfo path, object stream);
+    protected abstract void OnOpen(FileSystemInfo path, object stream);
     /// <summary>
     /// Called when {@code path} is closed via {@code stream}.
     /// </summary>
     /// <param name = "path">Path that was closed</param>
     /// <param name = "stream">Stream or Channel closed against the path.</param>
     /// <exception cref = "IOException">if an I/O error occurs.</exception>
-    protected abstract void OnClose(System.IO.FileSystemInfo path, object stream);
+    protected abstract void OnClose(FileSystemInfo path, object stream);
     /// <summary>
     /// Helper method, to deal with onOpen() throwing exception
     /// </summary>
-    internal void CallOpenHook(System.IO.FileSystemInfo path, IDisposable stream)
+    internal void CallOpenHook(FileSystemInfo path, IDisposable stream)
     {
         bool success = false;
         try
@@ -48,9 +48,9 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
         }
     }
 
-    public override System.IO.Stream NewInputStream(System.IO.FileSystemInfo path, params OpenOption[] options)
+    public override Stream NewInputStream(FileSystemInfo path, params OpenOption[] options)
     {
-        System.IO.Stream stream = new AnonymousFilterInputStream2(this, base.NewInputStream(path, options), path);
+        Stream stream = new AnonymousFilterInputStream2(this, base.NewInputStream(path, options), path);
         CallOpenHook(path, stream);
         return stream;
     }
@@ -89,19 +89,19 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        private readonly System.IO.Stream @delegate;
-        private readonly System.IO.FileSystemInfo path;
+        private readonly Stream @delegate;
+        private readonly FileSystemInfo path;
         private readonly HandleTrackingFS pclass;
-        public AnonymousFilterInputStream2(HandleTrackingFS pclass, System.IO.Stream @delegate, System.IO.FileSystemInfo path) : base(@delegate)
+        public AnonymousFilterInputStream2(HandleTrackingFS pclass, Stream @delegate, FileSystemInfo path) : base(@delegate)
         {
             this.pclass = pclass;
             this.path = path;
         }
     }
 
-    public override System.IO.Stream NewOutputStream(System.IO.FileSystemInfo path, params OpenOption[] options)
+    public override Stream NewOutputStream(FileSystemInfo path, params OpenOption[] options)
     {
-        System.IO.Stream stream = new AnonymousFilterOutputStream2(this, @delegate.NewOutputStream(ToDelegate(path), options), path);
+        Stream stream = new AnonymousFilterOutputStream2(this, @delegate.NewOutputStream(ToDelegate(path), options), path);
         CallOpenHook(path, stream);
         return stream;
     }
@@ -140,17 +140,17 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        private readonly System.IO.Stream @delegate;
-        private readonly System.IO.FileSystemInfo path;
+        private readonly Stream @delegate;
+        private readonly FileSystemInfo path;
         private readonly HandleTrackingFS pclass;
-        public AnonymousFilterOutputStream2(HandleTrackingFS pclass, System.IO.Stream @delegate, System.IO.FileSystemInfo path) : base(@delegate)
+        public AnonymousFilterOutputStream2(HandleTrackingFS pclass, Stream @delegate, FileSystemInfo path) : base(@delegate)
         {
             this.pclass = pclass;
             this.path = path;
         }
     }
 
-    public override FileChannel NewFileChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
+    public override FileChannel NewFileChannel(FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
     {
         FileChannel channel = new AnonymousFilterFileChannel(this, @delegate.NewFileChannel(ToDelegate(path), options, attrs), path);
         CallOpenHook(path, channel);
@@ -192,16 +192,16 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
         }
 
         private readonly FileChannel @delegate;
-        private readonly System.IO.FileSystemInfo path;
+        private readonly FileSystemInfo path;
         private readonly HandleTrackingFS pclass;
-        public AnonymousFilterFileChannel(HandleTrackingFS pclass, FileChannel @delegate, System.IO.FileSystemInfo path) : base(@delegate)
+        public AnonymousFilterFileChannel(HandleTrackingFS pclass, FileChannel @delegate, FileSystemInfo path) : base(@delegate)
         {
             this.pclass = pclass;
             this.path = path;
         }
     }
 
-    public override AsynchronousFileChannel NewAsynchronousFileChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, ExecutorService executor, params FileAttribute<object>[] attrs)
+    public override AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo path, HashSet<OpenOption> options, ExecutorService executor, params FileAttribute<object>[] attrs)
     {
         AsynchronousFileChannel channel = new AnonymousFilterAsynchronousFileChannel(this, base.NewAsynchronousFileChannel(path, options, executor, attrs), path);
         CallOpenHook(path, channel);
@@ -243,16 +243,16 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
         }
 
         private readonly AsynchronousFileChannel @delegate;
-        private readonly System.IO.FileSystemInfo path;
+        private readonly FileSystemInfo path;
         private readonly HandleTrackingFS pclass;
-        public AnonymousFilterAsynchronousFileChannel(HandleTrackingFS pclass, AsynchronousFileChannel @delegate, System.IO.FileSystemInfo path) : base(@delegate)
+        public AnonymousFilterAsynchronousFileChannel(HandleTrackingFS pclass, AsynchronousFileChannel @delegate, FileSystemInfo path) : base(@delegate)
         {
             this.pclass = pclass;
             this.path = path;
         }
     }
 
-    public override SeekableByteChannel NewByteChannel(System.IO.FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
+    public override SeekableByteChannel NewByteChannel(FileSystemInfo path, HashSet<OpenOption> options, params FileAttribute<object>[] attrs)
     {
         SeekableByteChannel channel = new AnonymousFilterSeekableByteChannel(this, base.NewByteChannel(path, options, attrs), path);
         CallOpenHook(path, channel);
@@ -294,34 +294,34 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
         }
 
         private readonly SeekableByteChannel @delegate;
-        private readonly System.IO.FileSystemInfo path;
+        private readonly FileSystemInfo path;
         private readonly HandleTrackingFS pclass;
-        public AnonymousFilterSeekableByteChannel(HandleTrackingFS pclass, SeekableByteChannel @delegate, System.IO.FileSystemInfo path) : base(@delegate)
+        public AnonymousFilterSeekableByteChannel(HandleTrackingFS pclass, SeekableByteChannel @delegate, FileSystemInfo path) : base(@delegate)
         {
             this.pclass = pclass;
             this.path = path;
         }
     }
 
-    public override DirectoryStream<System.IO.FileSystemInfo> NewDirectoryStream(System.IO.FileSystemInfo dir, Filter<System.IO.FileSystemInfo> filter)
+    public override DirectoryStream<FileSystemInfo> NewDirectoryStream(FileSystemInfo dir, Filter<FileSystemInfo> filter)
     {
-        Filter<System.IO.FileSystemInfo> wrappedFilter = new AnonymousFilter(filter, this);
-        DirectoryStream<System.IO.FileSystemInfo> stream = @delegate.NewDirectoryStream(ToDelegate(dir), wrappedFilter);
+        Filter<FileSystemInfo> wrappedFilter = new AnonymousFilter(filter, this);
+        DirectoryStream<FileSystemInfo> stream = @delegate.NewDirectoryStream(ToDelegate(dir), wrappedFilter);
         stream = new AnonymousFilterDirectoryStream(this, stream, fileSystem, dir);
         CallOpenHook(dir, stream);
         return stream;
     }
 
-    private sealed class AnonymousFilter : Filter<System.IO.FileSystemInfo>
+    private sealed class AnonymousFilter : Filter<FileSystemInfo>
     {
-        public override bool Accept(System.IO.FileSystemInfo entry)
+        public override bool Accept(FileSystemInfo entry)
         {
             return filter.Accept(this.pclass.WrapPath(entry));
         }
 
-        private readonly Filter<System.IO.FileSystemInfo> filter;
+        private readonly Filter<FileSystemInfo> filter;
         private readonly HandleTrackingFS pclass;
-        public AnonymousFilter(Filter<System.IO.FileSystemInfo> filter, HandleTrackingFS pclass) : base(filter)
+        public AnonymousFilter(Filter<FileSystemInfo> filter, HandleTrackingFS pclass) : base(filter)
         {
             this.filter = filter;
             this.pclass = pclass;
@@ -362,11 +362,11 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        private readonly DirectoryStream<System.IO.FileSystemInfo> stream;
-        private readonly Lucene.Tests.MockFile.FilterFileSystem fileSystem;
+        private readonly DirectoryStream<FileSystemInfo> stream;
+        private readonly FilterFileSystem fileSystem;
         private readonly HandleTrackingFS pclass;
-        private readonly System.IO.FileSystemInfo dir;
-        public AnonymousFilterDirectoryStream(HandleTrackingFS pclass, DirectoryStream<System.IO.FileSystemInfo> stream, Lucene.Tests.MockFile.FilterFileSystem fileSystem, System.IO.FileSystemInfo dir) : base(stream, fileSystem)
+        private readonly FileSystemInfo dir;
+        public AnonymousFilterDirectoryStream(HandleTrackingFS pclass, DirectoryStream<FileSystemInfo> stream, FilterFileSystem fileSystem, FileSystemInfo dir) : base(stream, fileSystem)
         {
             this.pclass = pclass;
             this.stream = stream;

@@ -37,7 +37,7 @@ internal class CrankyPointsFormat : PointsFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException");
+                throw new IOException("Fake IOException");
             }
 
             @delegate.WriteField(fieldInfo, values);
@@ -47,13 +47,13 @@ internal class CrankyPointsFormat : PointsFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException");
+                throw new IOException("Fake IOException");
             }
 
             @delegate.Finish();
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException");
+                throw new IOException("Fake IOException");
             }
         }
 
@@ -61,13 +61,13 @@ internal class CrankyPointsFormat : PointsFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException");
+                throw new IOException("Fake IOException");
             }
 
             @delegate.Merge(mergeState);
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException");
+                throw new IOException("Fake IOException");
             }
         }
 
@@ -76,7 +76,7 @@ internal class CrankyPointsFormat : PointsFormat
             @delegate.Dispose();
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException");
+                throw new IOException("Fake IOException");
             }
         }
     }
@@ -96,13 +96,13 @@ internal class CrankyPointsFormat : PointsFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException");
+                throw new IOException("Fake IOException");
             }
 
             @delegate.CheckIntegrity(merge);
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException");
+                throw new IOException("Fake IOException");
             }
         }
 
@@ -117,9 +117,9 @@ internal class CrankyPointsFormat : PointsFormat
             return new AnonymousPointValues(this, @delegate);
         }
 
-        private sealed class AnonymousLuceneIndexPointValuesPointTree : Lucene.Index.PointValues.PointTree
+        private sealed class AnonymousLuceneIndexPointValuesPointTree : PointValues.PointTree
         {
-            public Lucene.Index.PointValues.PointTree Clone()
+            public PointValues.PointTree Clone()
             {
                 return pointTree.Clone();
             }
@@ -154,42 +154,42 @@ internal class CrankyPointsFormat : PointsFormat
                 return pointTree.Size();
             }
 
-            public void VisitDocIDs(Lucene.Index.PointValues.IntersectVisitor visitor)
+            public void VisitDocIDs(PointValues.IntersectVisitor visitor)
             {
                 if (this.pclass.random.NextInt(100) == 0)
                 {
-                    throw new System.IO.IOException("Fake IOException");
+                    throw new IOException("Fake IOException");
                 }
 
                 pointTree.VisitDocIDs(visitor);
                 if (this.pclass.random.NextInt(100) == 0)
                 {
-                    throw new System.IO.IOException("Fake IOException");
+                    throw new IOException("Fake IOException");
                 }
             }
 
-            public void VisitDocValues(Lucene.Index.PointValues.IntersectVisitor visitor)
+            public void VisitDocValues(PointValues.IntersectVisitor visitor)
             {
                 if (this.pclass.random.NextInt(100) == 0)
                 {
-                    throw new System.IO.IOException("Fake IOException");
+                    throw new IOException("Fake IOException");
                 }
 
                 pointTree.VisitDocValues(visitor);
                 if (this.pclass.random.NextInt(100) == 0)
                 {
-                    throw new System.IO.IOException("Fake IOException");
+                    throw new IOException("Fake IOException");
                 }
             }
 
-            object System.ICloneable.Clone()
+            object ICloneable.Clone()
             {
                 return Clone();
             }
 
             private readonly CrankyPointsFormat pclass;
-            private readonly Lucene.Index.PointValues.PointTree pointTree;
-            public AnonymousLuceneIndexPointValuesPointTree(CrankyPointsFormat pclass, Lucene.Index.PointValues.PointTree pointTree)
+            private readonly PointValues.PointTree pointTree;
+            public AnonymousLuceneIndexPointValuesPointTree(CrankyPointsFormat pclass, PointValues.PointTree pointTree)
             {
                 this.pclass = pclass;
                 this.pointTree = pointTree;
@@ -198,9 +198,9 @@ internal class CrankyPointsFormat : PointsFormat
 
         private sealed class AnonymousPointValues : PointValues
         {
-            public override Lucene.Index.PointValues.PointTree GetPointTree()
+            public override PointValues.PointTree GetPointTree()
             {
-                Lucene.Index.PointValues.PointTree pointTree = @delegate.GetPointTree();
+                PointValues.PointTree pointTree = @delegate.GetPointTree();
                 return new AnonymousLuceneIndexPointValuesPointTree(this.pclass.pclass, pointTree);
             }
 
@@ -254,7 +254,7 @@ internal class CrankyPointsFormat : PointsFormat
             @delegate.Dispose();
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException");
+                throw new IOException("Fake IOException");
             }
         }
 

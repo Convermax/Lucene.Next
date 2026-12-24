@@ -3,8 +3,8 @@ using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Support.JUnitAssert;
 using static Lucene.Search.DocIdSetIterator;
+using static Lucene.Support.JUnitAssert;
 using static Lucene.Tests.Util.LuceneTestCaseParent;
 using static Lucene.Tests.Util.RandomLongValues;
 
@@ -116,7 +116,7 @@ internal abstract class DocValuesBulkFuzz
     /// <summary>
     /// Adds the doc values of the doc with this id to a document.
     /// </summary>
-    internal abstract void AddFields(Lucene.Documents.Document doc, int id);
+    internal abstract void AddFields(Document doc, int id);
 
     /// <summary>
     /// Updates some values of the index, and the model.
@@ -141,12 +141,12 @@ internal abstract class DocValuesBulkFuzz
     internal void Run()
     {
         Random random = LuceneTestCase.Random();
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             RandomIndexWriter writer = new RandomIndexWriter(random, dir, NewIndexWriterConfig());
             for (int id = 0; id < numDocs; id++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new StringField(ID_FIELD, Convert.ToString(id), Field.Store.YES));
                 AddFields(doc, id);
                 writer.AddDocument(doc);
@@ -190,7 +190,7 @@ internal abstract class DocValuesBulkFuzz
         }
     }
 
-    private void Verify(Lucene.Store.Directory dir)
+    private void Verify(Directory dir)
     {
         using (DirectoryReader reader = readerWrapper(DirectoryReader.Open(dir)))
         {

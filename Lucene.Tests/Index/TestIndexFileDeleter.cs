@@ -14,9 +14,9 @@ public class TestIndexFileDeleter : LuceneTestCase
 {
     public virtual void TestDeleteLeftoverFiles()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MergePolicy mergePolicy = NewLogMergePolicy(10);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergePolicy(mergePolicy).SetUseCompoundFile(true));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergePolicy(mergePolicy).SetUseCompoundFile(true));
         // This test expects all of its segments to be in CFS
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
         writer.GetConfig().GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
@@ -35,15 +35,15 @@ public class TestIndexFileDeleter : LuceneTestCase
 
         writer.Dispose();
         // Delete one doc so we get a .del file:
-        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE).SetUseCompoundFile(true));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE).SetUseCompoundFile(true));
         Term searchTerm = new Term("id", "7");
         writer.DeleteDocuments(searchTerm);
         writer.Dispose();
         // read in index to try to not depend on codec-specific filenames so much
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
-        Lucene.Index.SegmentInfo si0 = sis.Info(0).info;
-        Lucene.Index.SegmentInfo si1 = sis.Info(1).info;
-        Lucene.Index.SegmentInfo si3 = sis.Info(3).info;
+        SegmentInfo si0 = sis.Info(0).info;
+        SegmentInfo si1 = sis.Info(1).info;
+        SegmentInfo si3 = sis.Info(3).info;
         // Now, artificially create an extra .del file & extra
         // .s0 file:
         string[] files = dir.ListAll();
@@ -108,7 +108,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         CopyFile(dir, cfsFiles1[0], "_3.cfs");
         string[] filesPre = dir.ListAll();
         // Open & close a writer: it should delete the above files and nothing more:
-        writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
+        writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
         writer.Dispose();
         string[] files2 = dir.ListAll();
         dir.Dispose();
@@ -163,10 +163,10 @@ public class TestIndexFileDeleter : LuceneTestCase
         return s;
     }
 
-    public virtual void CopyFile(Lucene.Store.Directory dir, string src, string dest)
+    public virtual void CopyFile(Directory dir, string src, string dest)
     {
         IndexInput @in = dir.OpenInput(src, NewIOContext(Random()));
-        Lucene.Store.IndexOutput @out = dir.CreateOutput(dest, NewIOContext(Random()));
+        IndexOutput @out = dir.CreateOutput(dest, NewIOContext(Random()));
         byte[] b = new byte[1024];
         long remainder = @in.Length();
         while (remainder > 0)
@@ -181,9 +181,9 @@ public class TestIndexFileDeleter : LuceneTestCase
         @out.Dispose();
     }
 
-    private void AddDoc(Lucene.Index.IndexWriter writer, int id)
+    private void AddDoc(IndexWriter writer, int id)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         doc.Add(NewStringField("id", Convert.ToString(id), Field.Store.NO));
         writer.AddDocument(doc);
@@ -191,17 +191,17 @@ public class TestIndexFileDeleter : LuceneTestCase
 
     public virtual void TestVirusScannerDoesntCorruptIndex()
     {
-        System.IO.FileSystemInfo path = CreateTempDir();
-        Lucene.Store.Directory dir = NewFSDirectory(AddVirusChecker(path));
+        FileSystemInfo path = CreateTempDir();
+        Directory dir = NewFSDirectory(AddVirusChecker(path));
         TestUtil.DisableVirusChecker(dir);
         // add empty commit
-        new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null)).Dispose();
+        new IndexWriter(dir, new IndexWriterConfig(null)).Dispose();
         // add a trash unreferenced file
         dir.CreateOutput("_0.si", IOContext.DEFAULT).Dispose();
         // start virus scanner
         TestUtil.EnableVirusChecker(dir);
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-        iw.AddDocument(new Lucene.Documents.Document());
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig(null));
+        iw.AddDocument(new Document());
         // stop virus scanner
         TestUtil.DisableVirusChecker(dir);
         iw.Commit();
@@ -211,9 +211,9 @@ public class TestIndexFileDeleter : LuceneTestCase
 
     public virtual void TestNoSegmentsDotGenInflation()
     {
-        Lucene.Store.Directory dir = NewMockDirectory();
+        Directory dir = NewMockDirectory();
         // empty commit
-        new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null)).Dispose();
+        new IndexWriter(dir, new IndexWriterConfig(null)).Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals(1, sis.GetGeneration());
         // no inflation
@@ -228,7 +228,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         // TODO: allow falling back more than one commit
         dir.SetCheckIndexOnClose(false);
         // empty commit
-        new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null)).Dispose();
+        new IndexWriter(dir, new IndexWriterConfig(null)).Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals(1, sis.GetGeneration());
         // add trash commit
@@ -247,7 +247,7 @@ public class TestIndexFileDeleter : LuceneTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         // empty commit
-        new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null)).Dispose();
+        new IndexWriter(dir, new IndexWriterConfig(null)).Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals(0, sis.counter);
         // no inflation
@@ -263,8 +263,8 @@ public class TestIndexFileDeleter : LuceneTestCase
         InflateGens(sis, Arrays.AsList(dir.ListAll()), InfoStream.GetDefault());
         AssertEquals(4, sis.counter);
         // ensure we write _4 segment next
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-        iw.AddDocument(new Lucene.Documents.Document());
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig(null));
+        iw.AddDocument(new Document());
         iw.Commit();
         iw.Dispose();
         sis = SegmentInfos.ReadLatestCommit(dir);
@@ -277,8 +277,8 @@ public class TestIndexFileDeleter : LuceneTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         // initial commit
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-        iw.AddDocument(new Lucene.Documents.Document());
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig(null));
+        iw.AddDocument(new Document());
         iw.Commit();
         iw.Dispose();
         // no deletes: start at 1
@@ -301,7 +301,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         // TODO: maybe handle such trash better elsewhere...
         dir.SetCheckIndexOnClose(false);
         // empty commit
-        new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null)).Dispose();
+        new IndexWriter(dir, new IndexWriterConfig(null)).Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(dir);
         AssertEquals(1, sis.GetGeneration());
         // add trash file
@@ -316,8 +316,8 @@ public class TestIndexFileDeleter : LuceneTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         // initial commit
-        Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-        iw.AddDocument(new Lucene.Documents.Document());
+        IndexWriter iw = new IndexWriter(dir, new IndexWriterConfig(null));
+        iw.AddDocument(new Document());
         iw.Commit();
         iw.Dispose();
         // no deletes: start at 1
@@ -356,7 +356,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         dir.SetUseSlowOpenClosers(false);
         AtomicBoolean doFailExc = new AtomicBoolean();
         dir.FailOn(new AnonymousFailure(doFailExc));
-        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
+        IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         MergeScheduler ms = iwc.GetMergeScheduler();
         if (ms is ConcurrentMergeScheduler)
         {
@@ -387,7 +387,7 @@ public class TestIndexFileDeleter : LuceneTestCase
                 }
                 else
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(NewTextField("field", "some text", Field.Store.NO));
                     w.AddDocument(doc);
                 }
@@ -463,10 +463,10 @@ public class TestIndexFileDeleter : LuceneTestCase
             MockDirectoryWrapper dir = NewMockDirectory();
             AtomicBoolean doFailExc = new AtomicBoolean();
             dir.FailOn(new AnonymousFailure1(doFailExc));
-            Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
+            IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetMergeScheduler(new SerialMergeScheduler());
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-            w.AddDocument(new Lucene.Documents.Document());
+            w.AddDocument(new Document());
             // makes segments_1
             if (VERBOSE)
             {
@@ -474,7 +474,7 @@ public class TestIndexFileDeleter : LuceneTestCase
             }
 
             w.Commit();
-            w.AddDocument(new Lucene.Documents.Document());
+            w.AddDocument(new Document());
             doFailExc.Set(true);
             if (VERBOSE)
             {
@@ -556,16 +556,16 @@ public class TestIndexFileDeleter : LuceneTestCase
             AtomicBoolean failOnDeleteCommits = new AtomicBoolean();
             dir.FailOn(new AnonymousFailure2(failOnDeleteCommits));
             SnapshotDeletionPolicy snapshotDeletionPolicy = new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
-            Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetIndexDeletionPolicy(snapshotDeletionPolicy);
+            IndexWriterConfig config = NewIndexWriterConfig().SetIndexDeletionPolicy(snapshotDeletionPolicy);
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config))
             {
-                writer.AddDocument(new Lucene.Documents.Document());
+                writer.AddDocument(new Document());
                 writer.Commit();
                 IndexCommit snapshotCommit = snapshotDeletionPolicy.Snapshot();
                 int commits = TestUtil.NextInt(Random(), 1, 3);
                 for (int i = 0; i < commits; i++)
                 {
-                    writer.AddDocument(new Lucene.Documents.Document());
+                    writer.AddDocument(new Document());
                     writer.Commit();
                 }
 
@@ -575,7 +575,7 @@ public class TestIndexFileDeleter : LuceneTestCase
                 {
                     writer.w.DeleteUnusedFiles();
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     AssertTrue(e is MockDirectoryWrapper.FakeIOException);
                 }
@@ -583,7 +583,7 @@ public class TestIndexFileDeleter : LuceneTestCase
                 failOnDeleteCommits.Set(false);
                 for (int c = 0; c < commits; c++)
                 {
-                    writer.AddDocument(new Lucene.Documents.Document());
+                    writer.AddDocument(new Document());
                     writer.Commit();
                 }
             }

@@ -1,3 +1,4 @@
+using Lucene.Util;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using static Lucene.Queries.Intervals.Intervals;
@@ -136,7 +137,7 @@ public class TestDisjunctionRewrites : LuceneTestCase
 
     public virtual void TestFixedWidthGroupingShrinksCrossProduct()
     {
-        IntervalsSource left = Or(Term("a"), Prefix(new Lucene.Util.BytesRef("b")), Phrase("c", "d"), Phrase("e", "f"), Phrase("g", "h", "i"));
+        IntervalsSource left = Or(Term("a"), Prefix(new BytesRef("b")), Phrase("c", "d"), Phrase("e", "f"), Phrase("g", "h", "i"));
         IntervalsSource right = Or(Phrase("j", "k"), Phrase("l", "m"), Term("n"), Phrase("o", "p", "q"));
         // 3 widths on each side
         AssertEquals(9, Alternatives(Maxgaps(3, Intervals.Unordered(left, right))));

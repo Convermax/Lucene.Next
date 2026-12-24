@@ -42,7 +42,7 @@ public abstract class StoredFields
      // TODO: we need a separate StoredField, so that the
     // Document returned here contains that class not
     // IndexableField
-    public Lucene.Documents.Document Document(int docID)
+    public Document Document(int docID)
     {
         DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor();
         Document(docID, visitor);
@@ -59,7 +59,7 @@ public abstract class StoredFields
     /// Like {@link #document(int)} but only loads the specified fields. Note that this is simply sugar
     /// for {@link DocumentStoredFieldVisitor#DocumentStoredFieldVisitor(Set)}.
     /// </summary>
-    public Lucene.Documents.Document Document(int docID, ISet<string> fieldsToLoad)
+    public Document Document(int docID, ISet<string> fieldsToLoad)
     {
         DocumentStoredFieldVisitor visitor = new DocumentStoredFieldVisitor(fieldsToLoad);
         Document(docID, visitor);

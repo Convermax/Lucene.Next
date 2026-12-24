@@ -105,7 +105,7 @@ public abstract class SrndQuery : ICloneable
         return ToString().Equals(obj.ToString());
     }
 
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }

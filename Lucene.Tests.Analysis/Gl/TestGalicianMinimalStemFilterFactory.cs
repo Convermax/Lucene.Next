@@ -6,7 +6,7 @@ public class TestGalicianMinimalStemFilterFactory : BaseTokenStreamFactoryTestCa
 {
     public virtual void TestStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("elefantes");
+        TextReader reader = new StringReader("elefantes");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("GalicianMinimalStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "elefante" });

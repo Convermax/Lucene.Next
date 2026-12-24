@@ -16,7 +16,7 @@ public class Test2BPagedBytes : LuceneTestCase
         }
 
         PagedBytes pb = new PagedBytes(15);
-        Lucene.Store.IndexOutput dataOutput = dir.CreateOutput("foo", IOContext.DEFAULT);
+        IndexOutput dataOutput = dir.CreateOutput("foo", IOContext.DEFAULT);
         long netBytes = 0;
         int seed = Random().NextInt();
         long lastFP = 0;

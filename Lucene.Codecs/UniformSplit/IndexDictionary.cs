@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Util;
 
 namespace Lucene.Codecs.UniformSplit;
@@ -9,7 +10,7 @@ public interface IndexDictionary
     /// </summary>
     /// <param name = "blockEncoder">The {@link BlockEncoder} for specific encoding of this index dictionary; or
     ///     null if none.</param>
-    void Write(Lucene.Store.DataOutput output, BlockEncoder blockEncoder);
+    void Write(DataOutput output, BlockEncoder blockEncoder);
     /// <summary>
     /// Creates a new {@link IndexDictionary.Browser}.
     /// </summary>

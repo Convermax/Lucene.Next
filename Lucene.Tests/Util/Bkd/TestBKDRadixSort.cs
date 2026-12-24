@@ -97,7 +97,7 @@ public class TestBKDRadixSort : LuceneTestCase
 
     private void VerifySort(BKDConfig config, HeapPointWriter points, int start, int end)
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         BKDRadixSelector radixSelector = new BKDRadixSelector(config, 1000, dir, "test");
         // we check for each dimension
         for (int splitDim = 0; splitDim < config.numDims; splitDim++)

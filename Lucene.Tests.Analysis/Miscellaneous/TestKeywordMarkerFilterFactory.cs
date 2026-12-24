@@ -1,6 +1,5 @@
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
-using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Miscellaneous;
 
@@ -8,7 +7,7 @@ public class TestKeywordMarkerFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestKeywords()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("dogs cats");
+        TextReader reader = new StringReader("dogs cats");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("KeywordMarker", Version.LATEST, new StringMockResourceLoader("cats"), "protected", "protwords.txt").Create(stream);
         stream = TokenFilterFactory("PorterStem").Create(stream);
@@ -17,7 +16,7 @@ public class TestKeywordMarkerFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestKeywords2()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("dogs cats");
+        TextReader reader = new StringReader("dogs cats");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("KeywordMarker", "pattern", "cats|Dogs").Create(stream);
         stream = TokenFilterFactory("PorterStem").Create(stream);
@@ -26,7 +25,7 @@ public class TestKeywordMarkerFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestKeywordsMixed()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("dogs cats birds");
+        TextReader reader = new StringReader("dogs cats birds");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("KeywordMarker", Version.LATEST, new StringMockResourceLoader("cats"), "protected", "protwords.txt", "pattern", "birds|Dogs").Create(stream);
         stream = TokenFilterFactory("PorterStem").Create(stream);
@@ -35,7 +34,7 @@ public class TestKeywordMarkerFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestKeywordsCaseInsensitive()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("dogs cats Cats");
+        TextReader reader = new StringReader("dogs cats Cats");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("KeywordMarker", Version.LATEST, new StringMockResourceLoader("cats"), "protected", "protwords.txt", "ignoreCase", "true").Create(stream);
         stream = TokenFilterFactory("PorterStem").Create(stream);
@@ -44,7 +43,7 @@ public class TestKeywordMarkerFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestKeywordsCaseInsensitive2()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("dogs cats Cats");
+        TextReader reader = new StringReader("dogs cats Cats");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("KeywordMarker", "pattern", "Cats", "ignoreCase", "true").Create(stream);
         stream = TokenFilterFactory("PorterStem").Create(stream);
@@ -53,7 +52,7 @@ public class TestKeywordMarkerFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestKeywordsCaseInsensitiveMixed()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("dogs cats Cats Birds birds");
+        TextReader reader = new StringReader("dogs cats Cats Birds birds");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("KeywordMarker", Version.LATEST, new StringMockResourceLoader("cats"), "protected", "protwords.txt", "pattern", "birds", "ignoreCase", "true").Create(stream);
         stream = TokenFilterFactory("PorterStem").Create(stream);

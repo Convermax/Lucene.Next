@@ -1,16 +1,17 @@
+using Lucene.Store;
 using System.Globalization;
 
 namespace Lucene.Util.Packed;
 
 public sealed class PackedDataInput
 {
-    internal readonly Lucene.Store.DataInput @in;
+    internal readonly DataInput @in;
     internal long current;
     internal int remainingBits;
     /// <summary>
     /// Create a new instance that wraps <code>in</code>.
     /// </summary>
-    public PackedDataInput(Lucene.Store.DataInput @in)
+    public PackedDataInput(DataInput @in)
     {
         this.@in = @in;
         SkipToNextByte();

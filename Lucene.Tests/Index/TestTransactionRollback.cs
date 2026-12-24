@@ -8,7 +8,7 @@ namespace Lucene.Index;
 public class TestTransactionRollback : LuceneTestCase
 {
     private static readonly string FIELD_RECORD_ID = "record_id";
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     // Rolls back index to a chosen ID
     private void RollBackLast(int id)
     {
@@ -34,7 +34,7 @@ public class TestTransactionRollback : LuceneTestCase
             throw new Exception("Couldn't find commit point " + id);
         }
 
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new RollbackDeletionPolicy(id)).SetIndexCommit(last));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new RollbackDeletionPolicy(id)).SetIndexCommit(last));
         Dictionary<string, string> data = new Dictionary<string, string>();
         data.Put("index", "Rolled back to 1-" + id);
         w.SetLiveCommitData(data.EntrySet());
@@ -85,10 +85,10 @@ public class TestTransactionRollback : LuceneTestCase
         dir = NewDirectory();
         // Build index, of records 1 to 100, committing after each batch of 10
         IndexDeletionPolicy sdp = new KeepAllDeletionPolicy();
-        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(sdp));
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(sdp));
         for (int currentRecordId = 1; currentRecordId <= 100; currentRecordId++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField(FIELD_RECORD_ID, "" + currentRecordId, Field.Store.YES));
             w.AddDocument(doc);
             if (currentRecordId % 10 == 0)
@@ -162,7 +162,7 @@ public class TestTransactionRollback : LuceneTestCase
         {
             // Unless you specify a prior commit point, rollback
             // should not work:
-            new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new DeleteLastCommitPolicy())).Dispose();
+            new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new DeleteLastCommitPolicy())).Dispose();
             IndexReader r = DirectoryReader.Open(dir);
             AssertEquals(100, r.NumDocs());
             r.Dispose();

@@ -258,7 +258,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             return "ScalarQuantizedRandomVectorScorerSupplier(vectorSimilarityFunction=" + vectorSimilarityFunction + ")";
         }
 
-        Lucene.Util.Hnsw.RandomVectorScorerSupplier Lucene.Util.Hnsw.RandomVectorScorerSupplier.Copy()
+        RandomVectorScorerSupplier RandomVectorScorerSupplier.Copy()
         {
             return Copy();
         }

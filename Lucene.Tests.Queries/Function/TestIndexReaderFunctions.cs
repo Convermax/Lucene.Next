@@ -12,7 +12,7 @@ namespace Lucene.Queries.Function;
 
 public class TestIndexReaderFunctions : LuceneTestCase
 {
-    internal static Lucene.Store.Directory dir;
+    internal static Directory dir;
     internal static Analyzer analyzer;
     internal static IndexReader reader;
     internal static IndexSearcher searcher;
@@ -21,12 +21,12 @@ public class TestIndexReaderFunctions : LuceneTestCase
     {
         dir = NewDirectory();
         analyzer = new MockAnalyzer(Random());
-        Lucene.Index.IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
         iwConfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
         foreach (string[] doc in documents)
         {
-            Lucene.Documents.Document document = new Lucene.Documents.Document();
+            Document document = new Document();
             document.Add(new StringField("id", doc[0], Field.Store.NO));
             document.Add(new SortedDocValuesField("id", new BytesRef(doc[0])));
             document.Add(new StringField("string", doc[5], Field.Store.NO));

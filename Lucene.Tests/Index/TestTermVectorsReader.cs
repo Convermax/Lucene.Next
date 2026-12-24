@@ -42,7 +42,7 @@ public class TestTermVectorsReader : LuceneTestCase
         "test"
     };
     private int[][] positions = new int[testTerms.Length][];
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     private SegmentCommitInfo seg;
     private FieldInfos fieldInfos = FieldInfos.EMPTY;
     private static readonly int TERM_FREQ = 3;
@@ -83,9 +83,9 @@ public class TestTermVectorsReader : LuceneTestCase
 
         Arrays.Sort(tokens);
         dir = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MyAnalyzer(this)).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)).SetUseCompoundFile(false));
+        IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MyAnalyzer(this)).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)).SetUseCompoundFile(false));
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         for (int i = 0; i < testFields.Length; i++)
         {
             FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
@@ -111,7 +111,7 @@ public class TestTermVectorsReader : LuceneTestCase
                 customType.SetStoreTermVectors(true);
             }
 
-            doc.Add(new Lucene.Documents.Field(testFields[i], "", customType));
+            doc.Add(new Field(testFields[i], "", customType));
         }
 
         // Create 5 documents for testing, they all have the same
@@ -199,7 +199,7 @@ public class TestTermVectorsReader : LuceneTestCase
     public virtual void Test()
     {
         // Check to see the files were created properly in setup
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir);
+        DirectoryReader reader = DirectoryReader.Open(dir);
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
             SegmentReader sr = (SegmentReader)(ctx.Reader());
@@ -217,7 +217,7 @@ public class TestTermVectorsReader : LuceneTestCase
             Terms vector = reader[j].Terms(testFields[0]);
             AssertNotNull(vector);
             AssertEquals(testTerms.Length, vector.Size());
-            Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
+            TermsEnum termsEnum = vector.GetEnumerator();
             for (int i = 0; i < testTerms.Length; i++)
             {
                 BytesRef text = termsEnum.Next();
@@ -241,7 +241,7 @@ public class TestTermVectorsReader : LuceneTestCase
             Terms vector = reader[j].Terms(testFields[0]);
             AssertNotNull(vector);
             AssertEquals(testTerms.Length, vector.Size());
-            Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
+            TermsEnum termsEnum = vector.GetEnumerator();
             PostingsEnum postingsEnum = null;
             for (int i = 0; i < testTerms.Length; i++)
             {
@@ -270,7 +270,7 @@ public class TestTermVectorsReader : LuceneTestCase
         Terms vector = reader[0].Terms(testFields[0]);
         AssertNotNull(vector);
         AssertEquals(testTerms.Length, vector.Size());
-        Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
+        TermsEnum termsEnum = vector.GetEnumerator();
         PostingsEnum dpEnum = null;
         for (int i = 0; i < testTerms.Length; i++)
         {
@@ -332,7 +332,7 @@ public class TestTermVectorsReader : LuceneTestCase
         TermVectorsReader reader = Codec.GetDefault().TermVectorsFormat().VectorsReader(dir, seg.info, fieldInfos, NewIOContext(Random()));
         Terms vector = reader[0].Terms(testFields[0]);
         AssertNotNull(vector);
-        Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
+        TermsEnum termsEnum = vector.GetEnumerator();
         AssertNotNull(termsEnum);
         AssertEquals(testTerms.Length, vector.Size());
         PostingsEnum dpEnum = null;
@@ -371,15 +371,15 @@ public class TestTermVectorsReader : LuceneTestCase
 
     public virtual void TestIllegalPayloadsWithoutPositions()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPayloads(true);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(new Lucene.Documents.Field("field", "value", ft));
+        Document doc = new Document();
+        doc.Add(new Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -391,15 +391,15 @@ public class TestTermVectorsReader : LuceneTestCase
 
     public virtual void TestIllegalOffsetsWithoutVectors()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(false);
         ft.SetStoreTermVectorOffsets(true);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(new Lucene.Documents.Field("field", "value", ft));
+        Document doc = new Document();
+        doc.Add(new Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -411,15 +411,15 @@ public class TestTermVectorsReader : LuceneTestCase
 
     public virtual void TestIllegalPositionsWithoutVectors()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(false);
         ft.SetStoreTermVectorPositions(true);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(new Lucene.Documents.Field("field", "value", ft));
+        Document doc = new Document();
+        doc.Add(new Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -431,15 +431,15 @@ public class TestTermVectorsReader : LuceneTestCase
 
     public virtual void TestIllegalVectorPayloadsWithoutVectors()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(false);
         ft.SetStoreTermVectorPayloads(true);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(new Lucene.Documents.Field("field", "value", ft));
+        Document doc = new Document();
+        doc.Add(new Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -451,14 +451,14 @@ public class TestTermVectorsReader : LuceneTestCase
 
     public virtual void TestIllegalVectorsWithoutIndexed()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(StoredField.TYPE);
         ft.SetStoreTermVectors(true);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(new Lucene.Documents.Field("field", "value", ft));
+        Document doc = new Document();
+        doc.Add(new Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -470,14 +470,14 @@ public class TestTermVectorsReader : LuceneTestCase
 
     public virtual void TestIllegalVectorPositionsWithoutIndexed()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(StoredField.TYPE);
         ft.SetStoreTermVectorPositions(true);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(new Lucene.Documents.Field("field", "value", ft));
+        Document doc = new Document();
+        doc.Add(new Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -489,14 +489,14 @@ public class TestTermVectorsReader : LuceneTestCase
 
     public virtual void TestIllegalVectorOffsetsWithoutIndexed()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(StoredField.TYPE);
         ft.SetStoreTermVectorOffsets(true);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(new Lucene.Documents.Field("field", "value", ft));
+        Document doc = new Document();
+        doc.Add(new Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -508,14 +508,14 @@ public class TestTermVectorsReader : LuceneTestCase
 
     public virtual void TestIllegalVectorPayloadsWithoutIndexed()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         MockAnalyzer a = new MockAnalyzer(Random());
         a.SetEnableChecks(false);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(StoredField.TYPE);
         ft.SetStoreTermVectorPayloads(true);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
-        doc.Add(new Lucene.Documents.Field("field", "value", ft));
+        Document doc = new Document();
+        doc.Add(new Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);

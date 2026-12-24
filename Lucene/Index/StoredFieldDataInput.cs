@@ -2,7 +2,7 @@ using Lucene.Store;
 
 namespace Lucene.Index;
 
-public record StoredFieldDataInput(Lucene.Store.DataInput @in, int length)
+public record StoredFieldDataInput(DataInput @in, int length)
 {
     /// <summary>
     /// Creates a StoredFieldDataInput from a ByteArrayDataInput
@@ -14,7 +14,7 @@ public record StoredFieldDataInput(Lucene.Store.DataInput @in, int length)
     /// <summary>
     /// Returns the data input
     /// </summary>
-    public virtual Lucene.Store.DataInput GetDataInput()
+    public virtual DataInput GetDataInput()
     {
         return @in;
     }

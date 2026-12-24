@@ -33,7 +33,7 @@ public class AutomatonTermsEnum : FilteredTermsEnum
     /// </summary>
     /// <param name = "compiled">CompiledAutomaton</param>
     /// <remarks>@lucene.experimental</remarks>
-    public AutomatonTermsEnum(Lucene.Index.TermsEnum tenum, CompiledAutomaton compiled) : base(tenum)
+    public AutomatonTermsEnum(TermsEnum tenum, CompiledAutomaton compiled) : base(tenum)
     {
         if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
         {

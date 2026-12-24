@@ -23,12 +23,12 @@ public class TestSearchForDuplicates : LuceneTestCase
     /// </summary>
     public virtual void TestRun()
     {
-        System.IO.StringWriter sw = new System.IO.StringWriter();
+        StringWriter sw = new StringWriter();
         int MAX_DOCS = AtLeast(225);
         DoTest(Random(), sw, false, MAX_DOCS);
         sw.Dispose();
         string multiFileOutput = sw.ToString();
-        sw = new System.IO.StringWriter();
+        sw = new StringWriter();
         DoTest(Random(), sw, true, MAX_DOCS);
         sw.Dispose();
         string singleFileOutput = sw.ToString();
@@ -37,11 +37,11 @@ public class TestSearchForDuplicates : LuceneTestCase
 
     private void DoTest(Random random, TextWriter @out, bool useCompoundFiles, int MAX_DOCS)
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(random);
-        Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
+        IndexWriterConfig conf = NewIndexWriterConfig(analyzer);
         conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(useCompoundFiles);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, conf);
+        IndexWriter writer = new IndexWriter(directory, conf);
         if (VERBOSE)
         {
             JavaSystem.@out.Println("TEST: now build index MAX_DOCS=" + MAX_DOCS);
@@ -49,7 +49,7 @@ public class TestSearchForDuplicates : LuceneTestCase
 
         for (int j = 0; j < MAX_DOCS; j++)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             d.Add(NewTextField(PRIORITY_FIELD, HIGH_PRIORITY, Field.Store.YES));
             d.Add(new StoredField(ID_FIELD, j));
             d.Add(new NumericDocValuesField(ID_FIELD, j));
@@ -93,7 +93,7 @@ public class TestSearchForDuplicates : LuceneTestCase
         {
             if (i < 10 || (i > 94 && i < 105))
             {
-                Lucene.Documents.Document d = storedFields.Document(hits[i].doc);
+                Document d = storedFields.Document(hits[i].doc);
                 @out.Println(i + " " + d[ID_FIELD]);
             }
         }
@@ -107,7 +107,7 @@ public class TestSearchForDuplicates : LuceneTestCase
         {
             if (i < 10 || (i > 94 && i < 105))
             {
-                Lucene.Documents.Document d = storedFields.Document(hits[i].doc);
+                Document d = storedFields.Document(hits[i].doc);
                 AssertEquals("check " + i, Convert.ToString(i), d[ID_FIELD]);
             }
         }

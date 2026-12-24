@@ -17,7 +17,7 @@ internal class CrankyNormsFormat : NormsFormat
     {
         if (random.NextInt(100) == 0)
         {
-            throw new System.IO.IOException("Fake IOException from NormsFormat.normsConsumer()");
+            throw new IOException("Fake IOException from NormsFormat.normsConsumer()");
         }
 
         return new CrankyNormsConsumer(@delegate.NormsConsumer(state), random);
@@ -43,7 +43,7 @@ internal class CrankyNormsFormat : NormsFormat
             @delegate.Dispose();
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from NormsConsumer.close()");
+                throw new IOException("Fake IOException from NormsConsumer.close()");
             }
         }
 
@@ -51,7 +51,7 @@ internal class CrankyNormsFormat : NormsFormat
         {
             if (random.NextInt(100) == 0)
             {
-                throw new System.IO.IOException("Fake IOException from NormsConsumer.addNormsField()");
+                throw new IOException("Fake IOException from NormsConsumer.addNormsField()");
             }
 
             @delegate.AddNormsField(field, valuesProducer);

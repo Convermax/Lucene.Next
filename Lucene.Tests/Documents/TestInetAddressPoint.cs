@@ -13,10 +13,10 @@ public class TestInetAddressPoint : LuceneTestCase
     /// </summary>
     public virtual void TestBasics()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with an address
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         IPAddress address = IPAddress.Parse("1.2.3.4");
         document.Add(new InetAddressPoint("field", address));
         writer.AddDocument(document);
@@ -40,10 +40,10 @@ public class TestInetAddressPoint : LuceneTestCase
     /// </summary>
     public virtual void TestBasicsV6()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with an address
-        Lucene.Documents.Document document = new Lucene.Documents.Document();
+        Document document = new Document();
         IPAddress address = IPAddress.Parse("fec0::f66d");
         document.Add(new InetAddressPoint("field", address));
         writer.AddDocument(document);

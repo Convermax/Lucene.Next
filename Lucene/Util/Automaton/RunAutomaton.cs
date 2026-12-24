@@ -5,7 +5,7 @@ namespace Lucene.Util.Automaton;
 public abstract class RunAutomaton : Accountable
 {
     private static readonly long BASE_RAM_BYTES = RamUsageEstimator.ShallowSizeOfInstance(typeof(RunAutomaton));
-    internal readonly Lucene.Util.Automaton.Automaton automaton;
+    internal readonly Automaton automaton;
     internal readonly int alphabetSize;
     internal readonly int size;
     internal readonly FixedBitSet accept;
@@ -23,7 +23,7 @@ public abstract class RunAutomaton : Accountable
     /// </summary>
     /// <param name = "a">an automaton</param>
     /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
-    protected RunAutomaton(Lucene.Util.Automaton.Automaton a, int alphabetSize) : this(a, alphabetSize, false)
+    protected RunAutomaton(Automaton a, int alphabetSize) : this(a, alphabetSize, false)
     {
     }
 
@@ -33,7 +33,7 @@ public abstract class RunAutomaton : Accountable
     /// <param name = "a">an automaton</param>
     /// <param name = "computeMatchAllSuffix">whether to compute states that can accept all remaining suffixes</param>
     /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
-    protected RunAutomaton(Lucene.Util.Automaton.Automaton a, int alphabetSize, bool computeMatchAllSuffix)
+    protected RunAutomaton(Automaton a, int alphabetSize, bool computeMatchAllSuffix)
     {
         this.alphabetSize = alphabetSize;
         if (!a.IsDeterministic())

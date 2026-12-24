@@ -16,7 +16,7 @@ public class TestPayloadCheckQuery : LuceneTestCase
 {
     private static IndexSearcher searcher;
     private static IndexReader reader;
-    private static Lucene.Store.Directory directory;
+    private static Directory directory;
     public TestPayloadCheckQuery()
     {
         Analyzer simplePayloadAnalyzer = new AnonymousAnalyzer();
@@ -25,7 +25,7 @@ public class TestPayloadCheckQuery : LuceneTestCase
         // writer.infoStream = System.out;
         for (int i = 0; i < 2000; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
             writer.AddDocument(doc);
         }

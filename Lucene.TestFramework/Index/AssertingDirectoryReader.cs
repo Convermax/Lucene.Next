@@ -4,7 +4,7 @@ namespace Lucene.Tests.Index;
 
 public class AssertingDirectoryReader : FilterDirectoryReader
 {
-    internal class AssertingSubReaderWrapper : Lucene.Index.FilterDirectoryReader.SubReaderWrapper
+    internal class AssertingSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
     {
         public override LeafReader Wrap(LeafReader reader)
         {
@@ -12,11 +12,11 @@ public class AssertingDirectoryReader : FilterDirectoryReader
         }
     }
 
-    public AssertingDirectoryReader(Lucene.Index.DirectoryReader @in) : base(@in, new AssertingSubReaderWrapper())
+    public AssertingDirectoryReader(DirectoryReader @in) : base(@in, new AssertingSubReaderWrapper())
     {
     }
 
-    protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
+    protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
     {
         return new AssertingDirectoryReader(@in);
     }

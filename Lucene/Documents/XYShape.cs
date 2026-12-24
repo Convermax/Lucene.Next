@@ -17,7 +17,7 @@ public class XYShape
     /// <summary>
     /// create indexable fields for cartesian polygon geometry
     /// </summary>
-    public static Lucene.Documents.Field[] CreateIndexableFields(string fieldName, XYPolygon polygon)
+    public static Field[] CreateIndexableFields(string fieldName, XYPolygon polygon)
     {
         return CreateIndexableFields(fieldName, polygon, false);
     }
@@ -34,7 +34,7 @@ public class XYShape
     /// create indexable fields for cartesian polygon geometry. If {@code checkSelfIntersections} is
     /// set to true, the validity of the provided polygon is checked with a small performance penalty.
     /// </summary>
-    public static Lucene.Documents.Field[] CreateIndexableFields(string fieldName, XYPolygon polygon, bool checkSelfIntersections)
+    public static Field[] CreateIndexableFields(string fieldName, XYPolygon polygon, bool checkSelfIntersections)
     {
         IList<Tessellator.Triangle> tessellation = Tessellator.Tessellate(polygon, checkSelfIntersections);
         Triangle[] fields = new Triangle[tessellation.Count];
@@ -67,10 +67,10 @@ public class XYShape
     /// <summary>
     /// create indexable fields for cartesian line geometry
     /// </summary>
-    public static Lucene.Documents.Field[] CreateIndexableFields(string fieldName, XYLine line)
+    public static Field[] CreateIndexableFields(string fieldName, XYLine line)
     {
         int numPoints = line.NumPoints();
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[numPoints - 1];
+        Field[] fields = new Field[numPoints - 1];
         // create "flat" triangles
         for (int i = 0, j = 1; j < numPoints; ++i, ++j)
         {
@@ -102,9 +102,9 @@ public class XYShape
     /// <summary>
     /// create indexable fields for cartesian point geometry
     /// </summary>
-    public static Lucene.Documents.Field[] CreateIndexableFields(string fieldName, float x, float y)
+    public static Field[] CreateIndexableFields(string fieldName, float x, float y)
     {
-        return new Lucene.Documents.Field[]
+        return new Field[]
         {
             new Triangle(fieldName, Encode(x), Encode(y), Encode(x), Encode(y), Encode(x), Encode(y))
         };
@@ -142,7 +142,7 @@ public class XYShape
     /// <summary>
     /// create a query to find all cartesian shapes that intersect a defined bounding box *
     /// </summary>
-    public static Query NewBoxQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, float minX, float maxX, float minY, float maxY)
+    public static Query NewBoxQuery(string field, ShapeField.QueryRelation queryRelation, float minX, float maxX, float minY, float maxY)
     {
         XYRectangle rectangle = new XYRectangle(minX, maxX, minY, maxY);
         return NewGeometryQuery(field, queryRelation, rectangle);
@@ -151,7 +151,7 @@ public class XYShape
     /// <summary>
     /// create a docvalue query to find all cartesian shapes that intersect a defined bounding box *
     /// </summary>
-    public static Query NewSlowDocValuesBoxQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, float minX, float maxX, float minY, float maxY)
+    public static Query NewSlowDocValuesBoxQuery(string field, ShapeField.QueryRelation queryRelation, float minX, float maxX, float minY, float maxY)
     {
         return new XYShapeDocValuesQuery(field, queryRelation, new XYRectangle(minX, maxX, minY, maxY));
     }
@@ -160,7 +160,7 @@ public class XYShape
     /// create a query to find all cartesian shapes that intersect a provided linestring (or array of
     /// linestrings) *
     /// </summary>
-    public static Query NewLineQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params XYLine[] lines)
+    public static Query NewLineQuery(string field, ShapeField.QueryRelation queryRelation, params XYLine[] lines)
     {
         return NewGeometryQuery(field, queryRelation, lines);
     }
@@ -169,7 +169,7 @@ public class XYShape
     /// create a query to find all cartesian shapes that intersect a provided polygon (or array of
     /// polygons) *
     /// </summary>
-    public static Query NewPolygonQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params XYPolygon[] polygons)
+    public static Query NewPolygonQuery(string field, ShapeField.QueryRelation queryRelation, params XYPolygon[] polygons)
     {
         return NewGeometryQuery(field, queryRelation, polygons);
     }
@@ -178,7 +178,7 @@ public class XYShape
     /// create a query to find all indexed shapes that comply the {@link QueryRelation} with the
     /// provided point
     /// </summary>
-    public static Query NewPointQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params float[][] points)
+    public static Query NewPointQuery(string field, ShapeField.QueryRelation queryRelation, params float[][] points)
     {
         XYPoint[] pointArray = new XYPoint[points.Length];
         for (int i = 0; i < points.Length; i++)
@@ -193,7 +193,7 @@ public class XYShape
     /// create a query to find all cartesian shapes that intersect a provided circle (or arrays of
     /// circles) *
     /// </summary>
-    public static Query NewDistanceQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params XYCircle[] circle)
+    public static Query NewDistanceQuery(string field, ShapeField.QueryRelation queryRelation, params XYCircle[] circle)
     {
         return NewGeometryQuery(field, queryRelation, circle);
     }
@@ -202,7 +202,7 @@ public class XYShape
     /// create a query to find all indexed geo shapes that intersect a provided geometry collection
     /// note: Components do not support dateline crossing
     /// </summary>
-    public static Query NewGeometryQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params XYGeometry[] xyGeometries)
+    public static Query NewGeometryQuery(string field, ShapeField.QueryRelation queryRelation, params XYGeometry[] xyGeometries)
     {
         if (queryRelation == QueryRelation.CONTAINS && xyGeometries.Length > 1)
         {

@@ -5,7 +5,7 @@ namespace Lucene.Store;
 public abstract class FSDirectory : BaseDirectory
 {
     // The underlying filesystem directory
-    protected readonly System.IO.FileSystemInfo directory;
+    protected readonly FileSystemInfo directory;
     /// <summary>
     /// Maps files that we are trying to delete (or we tried already but failed) before attempting to
     /// delete that key.
@@ -29,7 +29,7 @@ public abstract class FSDirectory : BaseDirectory
     /// <param name = "lockFactory">the lock factory to use, or null for the default ({@link
     ///     NativeFSLockFactory});</param>
     /// <exception cref = "IOException">if there is a low-level I/O error</exception>
-    protected FSDirectory(System.IO.FileSystemInfo path, LockFactory lockFactory) : base(lockFactory)
+    protected FSDirectory(FileSystemInfo path, LockFactory lockFactory) : base(lockFactory)
     {
         // If only read access is permitted, createDirectories fails even if the directory already
         // exists.
@@ -64,7 +64,7 @@ public abstract class FSDirectory : BaseDirectory
     ///
     /// <p>See <a href="#subclasses">above</a>
     /// </summary>
-    public static FSDirectory Open(System.IO.FileSystemInfo path)
+    public static FSDirectory Open(FileSystemInfo path)
     {
         return Open(path, FSLockFactory.GetDefault());
     }
@@ -72,7 +72,7 @@ public abstract class FSDirectory : BaseDirectory
     /// <summary>
     /// Just like {@link #open(Path)}, but allows you to also specify a custom {@link LockFactory}.
     /// </summary>
-    public static FSDirectory Open(System.IO.FileSystemInfo path, LockFactory lockFactory)
+    public static FSDirectory Open(FileSystemInfo path, LockFactory lockFactory)
     {
         if (Constants.JRE_IS_64BIT)
         {
@@ -88,17 +88,17 @@ public abstract class FSDirectory : BaseDirectory
     /// Lists all files (including subdirectories) in the directory.
     /// </summary>
     /// <exception cref = "IOException">if there was an I/O error during listing</exception>
-    public static string[] ListAll(System.IO.FileSystemInfo dir)
+    public static string[] ListAll(FileSystemInfo dir)
     {
         return ListAll(dir, null);
     }
 
-    private static string[] ListAll(System.IO.FileSystemInfo dir, IReadOnlyCollection<string> skipNames)
+    private static string[] ListAll(FileSystemInfo dir, IReadOnlyCollection<string> skipNames)
     {
         IList<string> entries = new List<string>();
-        using (DirectoryStream<System.IO.FileSystemInfo> stream = Files.NewDirectoryStream(dir))
+        using (DirectoryStream<FileSystemInfo> stream = Files.NewDirectoryStream(dir))
         {
-            foreach (System.IO.FileSystemInfo path in stream)
+            foreach (FileSystemInfo path in stream)
             {
                 string name = path.GetFileName().ToString();
                 if (skipNames == null || skipNames.Contains(name) == false)
@@ -126,13 +126,13 @@ public abstract class FSDirectory : BaseDirectory
         EnsureOpen();
         if (pendingDeletes.Contains(name))
         {
-            throw new System.IO.FileNotFoundException("file \"" + name + "\" is pending delete");
+            throw new FileNotFoundException("file \"" + name + "\" is pending delete");
         }
 
         return Files.Size(directory.Resolve(name));
     }
 
-    public override Lucene.Store.IndexOutput CreateOutput(string name, Lucene.Store.IOContext context)
+    public override IndexOutput CreateOutput(string name, IOContext context)
     {
         EnsureOpen();
         MaybeDeletePendingFiles();
@@ -148,7 +148,7 @@ public abstract class FSDirectory : BaseDirectory
         return new FSIndexOutput(this, name);
     }
 
-    public override Lucene.Store.IndexOutput CreateTempOutput(string prefix, string suffix, Lucene.Store.IOContext context)
+    public override IndexOutput CreateTempOutput(string prefix, string suffix, IOContext context)
     {
         EnsureOpen();
         MaybeDeletePendingFiles();
@@ -174,7 +174,7 @@ public abstract class FSDirectory : BaseDirectory
     {
         if (pendingDeletes.Contains(name))
         {
-            throw new System.IO.FileNotFoundException("file \"" + name + "\" is pending delete and cannot be opened for read");
+            throw new FileNotFoundException("file \"" + name + "\" is pending delete and cannot be opened for read");
         }
     }
 
@@ -194,7 +194,7 @@ public abstract class FSDirectory : BaseDirectory
         EnsureOpen();
         if (pendingDeletes.Contains(source))
         {
-            throw new System.IO.FileNotFoundException("file \"" + source + "\" is pending delete and cannot be moved");
+            throw new FileNotFoundException("file \"" + source + "\" is pending delete and cannot be moved");
         }
 
         MaybeDeletePendingFiles();
@@ -229,7 +229,7 @@ public abstract class FSDirectory : BaseDirectory
     /// <summary>
     /// </summary>
     /// <returns>the underlying filesystem directory</returns>
-    public virtual System.IO.FileSystemInfo GetDirectory()
+    public virtual FileSystemInfo GetDirectory()
     {
         EnsureOpen();
         return directory;
@@ -249,7 +249,7 @@ public abstract class FSDirectory : BaseDirectory
     {
         if (pendingDeletes.Contains(name))
         {
-            throw new System.IO.FileNotFoundException("file \"" + name + "\" is already pending delete");
+            throw new FileNotFoundException("file \"" + name + "\" is already pending delete");
         }
 
         PrivateDeleteFile(name, false);
@@ -299,7 +299,7 @@ public abstract class FSDirectory : BaseDirectory
             Files.Delete(directory.Resolve(name));
             pendingDeletes.TryRemove(name);
         }
-        catch (System.IO.FileNotFoundException e)
+        catch (FileNotFoundException e)
         {
             // We were asked to delete a non-existent file:
             pendingDeletes.TryRemove(name);
@@ -311,7 +311,7 @@ public abstract class FSDirectory : BaseDirectory
                 throw;
             }
         }
-        catch (System.IO.IOException _)
+        catch (IOException _)
         {
             // On windows, a file delete can fail because there's still an open
             // file handle against it.  We record this in pendingDeletes and

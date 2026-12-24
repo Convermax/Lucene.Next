@@ -8,8 +8,8 @@ public class TestChecksumIndexInput : LuceneTestCase
     {
         int numTestBytes = TestUtil.NextInt(Random(), 100, 1000);
         byte[] testBytes = new byte[numTestBytes];
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Store.IndexOutput os = dir.CreateOutput("foo", NewIOContext(Random()));
+        Directory dir = NewDirectory();
+        IndexOutput os = dir.CreateOutput("foo", NewIOContext(Random()));
         os.WriteBytes(testBytes, numTestBytes);
         os.Dispose();
         IndexInput @is = dir.OpenInput("foo", NewIOContext(Random()));

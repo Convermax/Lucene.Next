@@ -20,26 +20,26 @@ public abstract class DictionaryEntryWriter
     /// <summary>
     /// Flush POS dictionary data.
     /// </summary>
-    protected abstract void WritePosDict(System.IO.Stream bos, Lucene.Store.DataOutput @out);
-    internal virtual void WritePosDict(System.IO.DirectoryInfo path, string posDictCodecHeader, int dictCodecVersion)
+    protected abstract void WritePosDict(Stream bos, DataOutput @out);
+    internal virtual void WritePosDict(DirectoryInfo path, string posDictCodecHeader, int dictCodecVersion)
     {
         Files.CreateDirectories(path.GetParent());
-        using (System.IO.Stream os = Files.NewOutputStream(path))
-        using (System.IO.Stream bos = new System.IO.BufferedStream(os))
+        using (Stream os = Files.NewOutputStream(path))
+        using (Stream bos = new BufferedStream(os))
         {
-            Lucene.Store.DataOutput @out = new OutputStreamDataOutput(bos);
+            DataOutput @out = new OutputStreamDataOutput(bos);
             CodecUtil.WriteHeader(@out, posDictCodecHeader, dictCodecVersion);
             WritePosDict(bos, @out);
         }
     }
 
-    internal virtual void WriteDictionary(System.IO.DirectoryInfo path, string dictCodecHeader, int dictCodecVersion)
+    internal virtual void WriteDictionary(DirectoryInfo path, string dictCodecHeader, int dictCodecVersion)
     {
         Files.CreateDirectories(path.GetParent());
-        using (System.IO.Stream os = Files.NewOutputStream(path))
-        using (System.IO.Stream bos = new System.IO.BufferedStream(os))
+        using (Stream os = Files.NewOutputStream(path))
+        using (Stream bos = new BufferedStream(os))
         {
-            Lucene.Store.DataOutput @out = new OutputStreamDataOutput(bos);
+            DataOutput @out = new OutputStreamDataOutput(bos);
             CodecUtil.WriteHeader(@out, dictCodecHeader, dictCodecVersion);
             @out.WriteVInt(buffer.Position);
             WritableByteChannel channel = Channels.NewChannel<WritableByteChannel>(bos);

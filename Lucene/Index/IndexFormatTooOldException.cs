@@ -1,6 +1,8 @@
+using Lucene.Store;
+
 namespace Lucene.Index;
 
-public class IndexFormatTooOldException : System.IO.IOException
+public class IndexFormatTooOldException : IOException
 {
     private readonly string resourceDescription;
     private readonly string reason;
@@ -13,7 +15,7 @@ public class IndexFormatTooOldException : System.IO.IOException
     /// <param name = "resourceDescription">describes the file that was too old</param>
     /// <param name = "reason">the reason for this exception if the version is not available</param>
     /// <remarks>@lucene.internal</remarks>
-    public IndexFormatTooOldException(string resourceDescription, string reason) : base("Format version is not supported (resource " + resourceDescription + "): " + reason + ". This version of Lucene only supports indexes created with release " + Util.Version.MIN_SUPPORTED_MAJOR + ".0 and later by default.")
+    public IndexFormatTooOldException(string resourceDescription, string reason) : base("Format version is not supported (resource " + resourceDescription + "): " + reason + ". This version of Lucene only supports indexes created with release " + Version.MIN_SUPPORTED_MAJOR + ".0 and later by default.")
     {
         this.resourceDescription = resourceDescription;
         this.reason = reason;
@@ -28,7 +30,7 @@ public class IndexFormatTooOldException : System.IO.IOException
     /// <param name = "in">the open file that's too old</param>
     /// <param name = "reason">the reason for this exception if the version is not available</param>
     /// <remarks>@lucene.internal</remarks>
-    public IndexFormatTooOldException(Lucene.Store.DataInput @in, string reason) : this(Objects.ToString(@in), reason)
+    public IndexFormatTooOldException(DataInput @in, string reason) : this(Objects.ToString(@in), reason)
     {
     }
 
@@ -40,7 +42,7 @@ public class IndexFormatTooOldException : System.IO.IOException
     /// <param name = "minVersion">the minimum version accepted</param>
     /// <param name = "maxVersion">the maximum version accepted</param>
     /// <remarks>@lucene.internal</remarks>
-    public IndexFormatTooOldException(string resourceDescription, int? version, int? minVersion, int? maxVersion) : base("Format version is not supported (resource " + resourceDescription + "): " + version + " (needs to be between " + minVersion + " and " + maxVersion + "). This version of Lucene only supports indexes created with release " + Util.Version.MIN_SUPPORTED_MAJOR + ".0 and later.")
+    public IndexFormatTooOldException(string resourceDescription, int? version, int? minVersion, int? maxVersion) : base("Format version is not supported (resource " + resourceDescription + "): " + version + " (needs to be between " + minVersion + " and " + maxVersion + "). This version of Lucene only supports indexes created with release " + Version.MIN_SUPPORTED_MAJOR + ".0 and later.")
     {
         this.resourceDescription = resourceDescription;
         this.version = version;
@@ -57,7 +59,7 @@ public class IndexFormatTooOldException : System.IO.IOException
     /// <param name = "minVersion">the minimum version accepted</param>
     /// <param name = "maxVersion">the maximum version accepted</param>
     /// <remarks>@lucene.internal</remarks>
-    public IndexFormatTooOldException(Lucene.Store.DataInput @in, int version, int minVersion, int maxVersion) : this(Objects.ToString(@in), version, minVersion, maxVersion)
+    public IndexFormatTooOldException(DataInput @in, int version, int minVersion, int maxVersion) : this(Objects.ToString(@in), version, minVersion, maxVersion)
     {
     }
 

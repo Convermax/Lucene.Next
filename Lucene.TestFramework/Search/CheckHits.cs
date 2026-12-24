@@ -588,7 +588,7 @@ public class CheckHits : JUnitAssert
             {
                 exp = s.Explain(q, doc);
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception("exception in hitcollector of [[" + d + "]] for #" + doc, e);
             }

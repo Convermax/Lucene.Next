@@ -12,7 +12,7 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
     private KeywordTokenizer KeywordTokenizer(string data)
     {
         KeywordTokenizer tokenizer = new KeywordTokenizer();
-        tokenizer.SetReader(new System.IO.StringReader(data));
+        tokenizer.SetReader(new StringReader(data));
         return tokenizer;
     }
 
@@ -116,7 +116,7 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
         }
 
         Tokenizer tokenizer = new WhitespaceTokenizer();
-        tokenizer.SetReader(new System.IO.StringReader(input.ToString()));
+        tokenizer.SetReader(new StringReader(input.ToString()));
         TokenStream stream = new PorterStemFilter(new StemmerOverrideFilter(tokenizer, builder.Build()));
         AssertTokenStreamContents(stream, output.ToArray());
     }
@@ -155,7 +155,7 @@ public class TestStemmerOverrideFilter : BaseTokenStreamTestCase
             if (Random().NextBoolean())
             {
                 Tokenizer tokenizer = new KeywordTokenizer();
-                tokenizer.SetReader(new System.IO.StringReader(entry.GetKey()));
+                tokenizer.SetReader(new StringReader(entry.GetKey()));
                 TokenStream stream = new PorterStemFilter(new StemmerOverrideFilter(tokenizer, build));
                 AssertTokenStreamContents(stream, new string[] { entry.GetValue() });
             }

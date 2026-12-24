@@ -52,17 +52,17 @@ public class TestFullPrecisionFloatVectorSimilarityValuesSource : LuceneTestCase
         int numVectors = AtLeast(NUM_VECTORS);
         int numSegments = Random().NextInt(2, 10);
         VectorSimilarityFunction indexingSimilarityFunction = Enum.GetValues<VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length)];
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int id = 0;
             // index some 4 bit quantized vectors
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(GetKnnFormat(4)))))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(GetKnnFormat(4)))))
             {
                 for (int j = 0; j < numSegments; j++)
                 {
                     for (int i = 0; i < numVectors; i++)
                     {
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         if (Random().NextInt(100) < 30)
                         {
                             // skip vector for some docs to create sparse vector field
@@ -85,7 +85,7 @@ public class TestFullPrecisionFloatVectorSimilarityValuesSource : LuceneTestCase
                 // add a segment with no vectors
                 for (int i = 0; i < 100; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new IntField("has_vector", 0, Field.Store.YES));
                     w.AddDocument(doc);
                 }
@@ -94,13 +94,13 @@ public class TestFullPrecisionFloatVectorSimilarityValuesSource : LuceneTestCase
             }
 
             // index some 8 bit quantized vectors
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(GetKnnFormat(8)))))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.AlwaysKnnVectorsFormat(GetKnnFormat(8)))))
             {
                 for (int j = 0; j < numSegments; j++)
                 {
                     for (int i = 0; i < numVectors; i++)
                     {
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         if (Random().NextInt(100) < 30)
                         {
                             // skip vector for some docs to create sparse vector field
@@ -123,7 +123,7 @@ public class TestFullPrecisionFloatVectorSimilarityValuesSource : LuceneTestCase
                 // add a segment with no vectors
                 for (int i = 0; i < 100; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new IntField("has_vector", 0, Field.Store.YES));
                     w.AddDocument(doc);
                 }

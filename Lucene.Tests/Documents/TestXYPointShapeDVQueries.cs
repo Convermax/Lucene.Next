@@ -10,10 +10,10 @@ public class TestXYPointShapeDVQueries : BaseXYShapeDocValueTestCase
         return ShapeType.POINT;
     }
 
-    protected override Lucene.Documents.Field[] CreateIndexableFields(string field, object shape)
+    protected override Field[] CreateIndexableFields(string field, object shape)
     {
         XYPoint point = (XYPoint)(shape);
-        Lucene.Documents.Field[] fields = new Lucene.Documents.Field[1];
+        Field[] fields = new Field[1];
         fields[0] = XYShape.CreateDocValueField(FIELD_NAME, point.GetX(), point.GetY());
         return fields;
     }

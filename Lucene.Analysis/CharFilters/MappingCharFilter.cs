@@ -19,7 +19,7 @@ public class MappingCharFilter : BaseCharFilter
     /// <summary>
     /// Default constructor that takes a {@link Reader}.
     /// </summary>
-    public MappingCharFilter(NormalizeCharMap normMap, System.IO.TextReader @in) : base(@in)
+    public MappingCharFilter(NormalizeCharMap normMap, TextReader @in) : base(@in)
     {
         buffer.Reset(@in);
         map = normMap.map;

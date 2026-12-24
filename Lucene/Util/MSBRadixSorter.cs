@@ -2,7 +2,7 @@ using System.Globalization;
 
 namespace Lucene.Util;
 
-public abstract class MSBRadixSorter : Lucene.Util.Sorter
+public abstract class MSBRadixSorter : Sorter
 {
     // after that many levels of recursion we fall back to introsort anyway
     // this is used as a protection against the fact that radix sort performs
@@ -38,7 +38,7 @@ public abstract class MSBRadixSorter : Lucene.Util.Sorter
     /// Get a fall-back sorter which may assume that the first k bytes of all compared strings are
     /// equal.
     /// </summary>
-    protected virtual Lucene.Util.Sorter GetFallbackSorter(int k)
+    protected virtual Sorter GetFallbackSorter(int k)
     {
         return new AnonymousIntroSorter(this, k);
     }

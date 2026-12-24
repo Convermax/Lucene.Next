@@ -23,7 +23,7 @@ public class TruncateTokenFilterFactory : TokenFilterFactory
             throw new ArgumentException("Can only give one of the following parameters: [" + string.Join(", ", paramMapping.Keys) + "]");
         }
 
-        string truncationMode = luceneMatchVersion.OnOrAfter(Lucene.Util.Version.LUCENE_10_5_0)
+        string truncationMode = luceneMatchVersion.OnOrAfter(Version.LUCENE_10_5_0)
             ? TRUNCATE_AFTER_CODEPOINTS_KEY
             : TRUNCATE_AFTER_CHARS_KEY;
         string param = avail.FirstOrDefault() ?? truncationMode;

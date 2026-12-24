@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -82,12 +83,12 @@ public class BlockLine : Accountable
         /// <param name = "isIncrementalEncodingSeed">Whether the term is a seed of the incremental encoding.
         ///     {@code true} for the first and middle term, {@code false} for other terms.</param>
         /// <param name = "reuse">A {@link BlockLine} instance to reuse; or null if none.</param>
-        public virtual BlockLine ReadLine(Lucene.Store.DataInput blockInput, bool isIncrementalEncodingSeed, BlockLine reuse)
+        public virtual BlockLine ReadLine(DataInput blockInput, bool isIncrementalEncodingSeed, BlockLine reuse)
         {
             int termStateRelativeOffset = blockInput.ReadVInt();
             if (termStateRelativeOffset < 0)
             {
-                throw new Lucene.Index.CorruptIndexException("Illegal termStateRelativeOffset= " + termStateRelativeOffset, blockInput);
+                throw new CorruptIndexException("Illegal termStateRelativeOffset= " + termStateRelativeOffset, blockInput);
             }
 
             return reuse == null ? new BlockLine(ReadIncrementallyEncodedTerm(blockInput, isIncrementalEncodingSeed, null), termStateRelativeOffset) : reuse.Reset(ReadIncrementallyEncodedTerm(blockInput, isIncrementalEncodingSeed, reuse.termBytes), termStateRelativeOffset);
@@ -101,7 +102,7 @@ public class BlockLine : Accountable
         ///     details region.</param>
         /// <param name = "isIncrementalEncodingSeed">Whether the term is a seed of the incremental encoding.
         ///     {@code true} for the first and middle term, {@code false} for other terms.</param>
-        public virtual void WriteLine(Lucene.Store.DataOutput blockOutput, BlockLine line, BlockLine previousLine, int termStateRelativeOffset, bool isIncrementalEncodingSeed)
+        public virtual void WriteLine(DataOutput blockOutput, BlockLine line, BlockLine previousLine, int termStateRelativeOffset, bool isIncrementalEncodingSeed)
         {
             blockOutput.WriteVInt(termStateRelativeOffset);
             WriteIncrementallyEncodedTerm(line.GetTermBytes(), previousLine == null ? null : previousLine.GetTermBytes(), isIncrementalEncodingSeed, blockOutput);
@@ -111,14 +112,14 @@ public class BlockLine : Accountable
         /// Writes the term state details of a line in the details region.
         /// </summary>
         /// <param name = "termStatesOutput">The output pointing to the details region.</param>
-        public virtual void WriteLineTermState(Lucene.Store.DataOutput termStatesOutput, BlockLine line, FieldInfo fieldInfo, DeltaBaseTermStateSerializer encoder)
+        public virtual void WriteLineTermState(DataOutput termStatesOutput, BlockLine line, FieldInfo fieldInfo, DeltaBaseTermStateSerializer encoder)
         {
             if (Asserts.Enabled && !(line.termState != null))
                 throw new InvalidOperationException("line.termState!=null");
             encoder.WriteTermState(termStatesOutput, fieldInfo, line.termState);
         }
 
-        protected virtual void WriteIncrementallyEncodedTerm(TermBytes termBytes, TermBytes previousTermBytes, bool isIncrementalEncodingSeed, Lucene.Store.DataOutput blockOutput)
+        protected virtual void WriteIncrementallyEncodedTerm(TermBytes termBytes, TermBytes previousTermBytes, bool isIncrementalEncodingSeed, DataOutput blockOutput)
         {
             BytesRef term = termBytes.GetTerm();
             if (Asserts.Enabled && !(term.offset == 0))
@@ -152,7 +153,7 @@ public class BlockLine : Accountable
             blockOutput.WriteBytes(term.bytes, termBytes.GetSuffixOffset(), termBytes.GetSuffixLength());
         }
 
-        protected virtual TermBytes ReadIncrementallyEncodedTerm(Lucene.Store.DataInput blockInput, bool isIncrementalEncodingSeed, TermBytes reuse)
+        protected virtual TermBytes ReadIncrementallyEncodedTerm(DataInput blockInput, bool isIncrementalEncodingSeed, TermBytes reuse)
         {
             if (Asserts.Enabled && !(currentTerm.offset == 0))
                 throw new InvalidOperationException("currentTerm.offset==0");
@@ -193,7 +194,7 @@ public class BlockLine : Accountable
         /// Reads {@code length} bytes from the given {@link DataInput} and stores them at {@code offset}
         /// in {@code bytes.bytes}.
         /// </summary>
-        protected virtual void ReadBytes(Lucene.Store.DataInput input, BytesRef bytes, int offset, int length)
+        protected virtual void ReadBytes(DataInput input, BytesRef bytes, int offset, int length)
         {
             if (Asserts.Enabled && !(bytes.offset == 0))
                 throw new InvalidOperationException("bytes.offset==0");

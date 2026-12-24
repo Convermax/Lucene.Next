@@ -3,12 +3,13 @@ using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
+using Xunit.Sdk;
 
 namespace Lucene.Tests.Search;
 
 public class TestQueryUtils : LuceneTestCase
 {
-    private Lucene.Store.Directory dir;
+    private Directory dir;
     private IndexReader reader;
     private IndexSearcher searcher;
     public override void SetUp()
@@ -18,7 +19,7 @@ public class TestQueryUtils : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("f", "v", Field.Store.NO));
             iw.AddDocument(doc);
         }
@@ -38,58 +39,58 @@ public class TestQueryUtils : LuceneTestCase
     public virtual void TestCheckSkipToDetectsBrokenAdvance()
     {
         Query q = new BrokenAdvanceQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(Xunit.Sdk.XunitException), typeof(InvalidOperationException)), (() => QueryUtils.CheckSkipTo(q, searcher)));
+        ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(XunitException), typeof(InvalidOperationException)), (() => QueryUtils.CheckSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckFirstSkipToDetectsBrokenAdvance()
     {
         Query q = new BrokenAdvanceQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
+        ExpectThrows(typeof(XunitException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckSkipToDetectsWrongDocFromAdvance()
     {
         Query q = new SkipTooFarQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckSkipTo(q, searcher)));
+        ExpectThrows(typeof(XunitException), (() => QueryUtils.CheckSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckFirstSkipToDetectsWrongDocFromAdvance()
     {
         Query q = new SkipTooFarQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
+        ExpectThrows(typeof(XunitException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckSkipToDetectsUnstableScore()
     {
         Query q = new UnstableScoreQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckSkipTo(q, searcher)));
+        ExpectThrows(typeof(XunitException), (() => QueryUtils.CheckSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckFirstSkipToDetectsUnstableScore()
     {
         Query q = new UnstableScoreQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
+        ExpectThrows(typeof(XunitException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckSkipToDetectsScoreMismatch()
     {
         Query q = new ScoreMismatchQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckSkipTo(q, searcher)));
+        ExpectThrows(typeof(XunitException), (() => QueryUtils.CheckSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckFirstSkipToDetectsScoreMismatch()
     {
         Query q = new ScoreMismatchQuery(new TermQuery(new Term("f", "v")));
-        ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
+        ExpectThrows(typeof(XunitException), (() => QueryUtils.CheckFirstSkipTo(q, searcher)));
     }
 
     public virtual void TestCheckSkipToDetectsEarlyTermination()
     {
-        Lucene.Store.Directory localDir = NewDirectory();
+        Directory localDir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), localDir);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("f", "v", Field.Store.NO));
             iw.AddDocument(doc);
         }
@@ -101,7 +102,7 @@ public class TestQueryUtils : LuceneTestCase
         try
         {
             Query q = new EarlyTerminationQuery(new TermQuery(new Term("f", "v")));
-            ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckSkipTo(q, localSearcher)));
+            ExpectThrows(typeof(XunitException), (() => QueryUtils.CheckSkipTo(q, localSearcher)));
         }
         finally
         {
@@ -112,11 +113,11 @@ public class TestQueryUtils : LuceneTestCase
 
     public virtual void TestCheckFirstSkipToDetectsEarlyTermination()
     {
-        Lucene.Store.Directory localDir = NewDirectory();
+        Directory localDir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), localDir);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField("f", "v", Field.Store.NO));
             iw.AddDocument(doc);
         }
@@ -128,7 +129,7 @@ public class TestQueryUtils : LuceneTestCase
         try
         {
             Query q = new EarlyTerminationQuery(new TermQuery(new Term("f", "v")));
-            ExpectThrows(typeof(Xunit.Sdk.XunitException), (() => QueryUtils.CheckFirstSkipTo(q, localSearcher)));
+            ExpectThrows(typeof(XunitException), (() => QueryUtils.CheckFirstSkipTo(q, localSearcher)));
         }
         finally
         {
@@ -168,10 +169,10 @@ public class TestQueryUtils : LuceneTestCase
                 return new DefaultScorerSupplier(this.pclass.WrapScorer(inner));
             }
 
-            private readonly Lucene.Search.Query query;
-            private readonly Lucene.Search.Weight weight;
+            private readonly Query query;
+            private readonly Weight weight;
             private readonly BrokenQuery pclass;
-            public AnonymousFilterWeight(Lucene.Search.Query query, Lucene.Search.Weight weight, BrokenQuery pclass) : base(query, weight)
+            public AnonymousFilterWeight(Query query, Weight weight, BrokenQuery pclass) : base(query, weight)
             {
                 this.pclass = pclass;
             }

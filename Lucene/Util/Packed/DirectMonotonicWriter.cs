@@ -1,3 +1,4 @@
+using Lucene.Store;
 using System.Globalization;
 
 namespace Lucene.Util.Packed;
@@ -6,15 +7,15 @@ public sealed class DirectMonotonicWriter
 {
     public static readonly int MIN_BLOCK_SHIFT = 2;
     public static readonly int MAX_BLOCK_SHIFT = 22;
-    internal readonly Lucene.Store.IndexOutput meta;
-    internal readonly Lucene.Store.IndexOutput data;
+    internal readonly IndexOutput meta;
+    internal readonly IndexOutput data;
     internal readonly long numValues;
     internal readonly long baseDataPointer;
     internal readonly long[] buffer;
     internal int bufferSize;
     internal long count;
     internal bool finished;
-    internal DirectMonotonicWriter(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput dataOut, long numValues, int blockShift)
+    internal DirectMonotonicWriter(IndexOutput metaOut, IndexOutput dataOut, long numValues, int blockShift)
     {
         if (blockShift < MIN_BLOCK_SHIFT || blockShift > MAX_BLOCK_SHIFT)
         {
@@ -138,7 +139,7 @@ public sealed class DirectMonotonicWriter
     /// 2<sup>{@code blockShift}</sup> values. Metadata will be written to {@code metaOut} and actual
     /// data to {@code dataOut}.
     /// </summary>
-    public static DirectMonotonicWriter GetInstance(Lucene.Store.IndexOutput metaOut, Lucene.Store.IndexOutput dataOut, long numValues, int blockShift)
+    public static DirectMonotonicWriter GetInstance(IndexOutput metaOut, IndexOutput dataOut, long numValues, int blockShift)
     {
         return new DirectMonotonicWriter(metaOut, dataOut, numValues, blockShift);
     }

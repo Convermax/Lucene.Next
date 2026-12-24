@@ -9,7 +9,7 @@ namespace Lucene.Search;
 
 public class TestMultiTermQueryRewrites : LuceneTestCase
 {
-    internal static Lucene.Store.Directory dir, sdir1, sdir2;
+    internal static Directory dir, sdir1, sdir2;
     internal static IndexReader reader, multiReader, multiReaderDupls;
     internal static IndexSearcher searcher, multiSearcher, multiSearcherDupls;
     public TestMultiTermQueryRewrites()
@@ -22,7 +22,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         RandomIndexWriter swriter2 = new RandomIndexWriter(Random(), sdir2, new MockAnalyzer(Random()));
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewStringField("data", Convert.ToString(i), Field.Store.NO));
             writer.AddDocument(doc);
             ((i % 2 == 0) ? swriter1 : swriter2).AddDocument(doc);
@@ -203,7 +203,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         {
         }
 
-        protected override Lucene.Index.TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
+        protected override TermsEnum GetTermsEnum(Terms terms, AttributeSource atts)
         {
             return new AnonymousFilteredTermsEnum(terms.GetEnumerator());
         }
@@ -272,7 +272,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
     public virtual void TestDocFreqAfterTermAndFuzzyRewrite()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         foreach (string s in new string[]
         {
@@ -283,12 +283,12 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
         )
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("text", s, Field.Store.NO));
             w.AddDocument(doc);
         }
 
-        Lucene.Index.DirectoryReader reader = w.GetReader();
+        DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         BooleanQuery bq = new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("text", "aaaa")), 2.0F), BooleanClause.Occur.SHOULD).Add(new FuzzyQuery(new Term("text", "aaaa"), 1), BooleanClause.Occur.SHOULD).Build();
         BooleanQuery rewritten = (BooleanQuery)(searcher.Rewrite(bq));

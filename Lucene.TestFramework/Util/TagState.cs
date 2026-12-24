@@ -2,7 +2,7 @@ namespace Lucene.Tests.Util;
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
 [ExtendWith(typeof(TagStateAttribute.Condition))]
-public class TagStateAttribute : System.Attribute
+public class TagStateAttribute : Attribute
 {
     public bool enabled { get; private init; }
     public string sysProperty { get; private init; }

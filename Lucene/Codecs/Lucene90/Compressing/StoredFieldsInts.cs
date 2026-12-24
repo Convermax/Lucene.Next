@@ -10,7 +10,7 @@ internal class StoredFieldsInts
     {
     }
 
-    internal static void WriteInts(int[] values, int start, int count, Lucene.Store.DataOutput @out)
+    internal static void WriteInts(int[] values, int start, int count, DataOutput @out)
     {
         bool allEqual = true;
         for (int i = 1; i < count; ++i)
@@ -53,7 +53,7 @@ internal class StoredFieldsInts
         }
     }
 
-    private static void WriteInts8(Lucene.Store.DataOutput @out, int count, int[] values, int offset)
+    private static void WriteInts8(DataOutput @out, int count, int[] values, int offset)
     {
         int k = 0;
         for (; k < count - BLOCK_SIZE_MINUS_ONE; k += BLOCK_SIZE)
@@ -72,7 +72,7 @@ internal class StoredFieldsInts
         }
     }
 
-    private static void WriteInts16(Lucene.Store.DataOutput @out, int count, int[] values, int offset)
+    private static void WriteInts16(DataOutput @out, int count, int[] values, int offset)
     {
         int k = 0;
         for (; k < count - BLOCK_SIZE_MINUS_ONE; k += BLOCK_SIZE)
@@ -91,7 +91,7 @@ internal class StoredFieldsInts
         }
     }
 
-    private static void WriteInts32(Lucene.Store.DataOutput @out, int count, int[] values, int offset)
+    private static void WriteInts32(DataOutput @out, int count, int[] values, int offset)
     {
         int k = 0;
         for (; k < count - BLOCK_SIZE_MINUS_ONE; k += BLOCK_SIZE)
@@ -131,7 +131,7 @@ internal class StoredFieldsInts
                 ReadInts32(@in, count, values, offset);
                 break;
             default:
-                throw new System.IO.IOException("Unsupported number of bits per value: " + bpv);
+                throw new IOException("Unsupported number of bits per value: " + bpv);
                 break;
         }
     }

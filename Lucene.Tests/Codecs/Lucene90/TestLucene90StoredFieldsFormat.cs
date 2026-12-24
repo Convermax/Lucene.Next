@@ -17,12 +17,12 @@ public class TestLucene90StoredFieldsFormat : BaseStoredFieldsFormatTestCase
     private class CountingPrefetchDirectory : FilterDirectory
     {
         private readonly AtomicInt32 counter;
-        internal CountingPrefetchDirectory(Lucene.Store.Directory @in, AtomicInt32 counter) : base(@in)
+        internal CountingPrefetchDirectory(Directory @in, AtomicInt32 counter) : base(@in)
         {
             this.counter = counter;
         }
 
-        public override IndexInput OpenInput(string name, Lucene.Store.IOContext context)
+        public override IndexInput OpenInput(string name, IOContext context)
         {
             return new CountingPrefetchIndexInput(base.OpenInput(name, context), counter);
         }
@@ -59,15 +59,15 @@ public class TestLucene90StoredFieldsFormat : BaseStoredFieldsFormatTestCase
         // Use the "dummy" codec, which has the same base class as Lucene90StoredFieldsFormat but allows
         // configuring the number of docs per chunk.
         Codec codec = new DummyCompressingCodec(1 << 10, 2, false, 16);
-        using (Lucene.Store.Directory origDir = NewDirectory())
+        using (Directory origDir = NewDirectory())
         {
             AtomicInt32 counter = new AtomicInt32();
-            Lucene.Store.Directory dir = new CountingPrefetchDirectory(origDir, counter);
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetCodec(codec)))
+            Directory dir = new CountingPrefetchDirectory(origDir, counter);
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig().SetCodec(codec)))
             {
                 for (int i = 0; i < 100; ++i)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new StoredField("content", TestUtil.RandomSimpleString(Random())));
                     w.AddDocument(doc);
                 }

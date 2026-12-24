@@ -10,9 +10,9 @@ public class TestTerms : LuceneTestCase
 {
     public virtual void TestTermMinMaxBasic()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewTextField("field", "a b c cc ddd", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -26,14 +26,14 @@ public class TestTerms : LuceneTestCase
 
     public virtual void TestTermMinMaxRandom()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         int numDocs = AtLeast(100);
         BytesRef minTerm = null;
         BytesRef maxTerm = null;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             // System.out.println("  doc " + i);
             CannedBinaryTokenStream.BinaryToken[] tokens = new CannedBinaryTokenStream.BinaryToken[AtLeast(10)];
             for (int j = 0; j < tokens.Length; j++)
@@ -57,7 +57,7 @@ public class TestTerms : LuceneTestCase
                 tokens[j] = new CannedBinaryTokenStream.BinaryToken(tokenBytes);
             }
 
-            Lucene.Documents.Field field = new Lucene.Documents.Field("field", new CannedBinaryTokenStream(tokens), TextField.TYPE_NOT_STORED);
+            Field field = new Field("field", new CannedBinaryTokenStream(tokens), TextField.TYPE_NOT_STORED);
             doc.Add(field);
             w.AddDocument(doc);
         }

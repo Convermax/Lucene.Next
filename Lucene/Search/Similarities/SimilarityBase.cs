@@ -22,9 +22,9 @@ public abstract class SimilarityBase : Similarity
     {
     }
 
-    public override Lucene.Search.Similarities.Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
+    public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
-        Lucene.Search.Similarities.Similarity.SimScorer[] weights = new Lucene.Search.Similarities.Similarity.SimScorer[termStats.Length];
+        Similarity.SimScorer[] weights = new Similarity.SimScorer[termStats.Length];
         for (int i = 0; i < termStats.Length; i++)
         {
             BasicStats stats = NewStats(fieldStats.field, boost);
@@ -156,7 +156,7 @@ public abstract class SimilarityBase : Similarity
     /// {@link SimilarityBase#score(BasicStats, double, double)} and {@link
     /// SimilarityBase#explain(BasicStats, Explanation, double)}, respectively.
     /// </summary>
-    internal sealed class BasicSimScorer : Lucene.Search.Similarities.Similarity.SimScorer
+    internal sealed class BasicSimScorer : Similarity.SimScorer
     {
         internal readonly BasicStats stats;
         private readonly SimilarityBase pclass;

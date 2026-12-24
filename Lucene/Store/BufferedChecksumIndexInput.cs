@@ -1,6 +1,6 @@
 namespace Lucene.Store;
 
-public class BufferedChecksumIndexInput : Lucene.Store.ChecksumIndexInput
+public class BufferedChecksumIndexInput : ChecksumIndexInput
 {
     internal readonly IndexInput main;
     internal readonly BufferedChecksum digest;

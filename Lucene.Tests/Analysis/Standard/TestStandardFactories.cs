@@ -10,7 +10,7 @@ public class TestStandardFactories : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestStandardTokenizer()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("Whát's this thing do?");
+        TextReader reader = new StringReader("Whát's this thing do?");
         Tokenizer stream = TokenizerFactory("Standard").Create(NewAttributeFactory());
         stream.SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "Whát's", "this", "thing", "do" });
@@ -27,7 +27,7 @@ public class TestStandardFactories : BaseTokenStreamFactoryTestCase
 
         string longWord = builder.ToString();
         string content = "one two three " + longWord + " four five six";
-        System.IO.TextReader reader = new System.IO.StringReader(content);
+        TextReader reader = new StringReader(content);
         Tokenizer stream = TokenizerFactory("Standard", "maxTokenLength", "1000").Create(NewAttributeFactory());
         stream.SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "one", "two", "three", longWord, "four", "five", "six" });

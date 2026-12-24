@@ -234,7 +234,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
     ///
     /// <p>NOTE: calling this method while the graph is still building is prohibited
     /// </summary>
-    public override Lucene.Util.Hnsw.HnswGraph.NodesIterator GetNodesOnLevel(int level)
+    public override HnswGraph.NodesIterator GetNodesOnLevel(int level)
     {
         if (Size() != MaxNodeId() + 1)
         {

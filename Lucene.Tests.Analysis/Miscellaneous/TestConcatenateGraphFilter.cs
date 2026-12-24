@@ -12,7 +12,7 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
     {
         Tokenizer tokenStream = new MockTokenizer(MockTokenizer.WHITESPACE, true);
         string input = "mykeyword";
-        tokenStream.SetReader(new System.IO.StringReader(input));
+        tokenStream.SetReader(new StringReader(input));
         ConcatenateGraphFilter stream = new ConcatenateGraphFilter(tokenStream);
         AssertTokenStreamContents(stream, new string[] { input }, null, null, new int[] { 1 });
     }
@@ -21,7 +21,7 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
     {
         Tokenizer tokenStream = new MockTokenizer(MockTokenizer.WHITESPACE, true);
         string input = "mykeyword another keyword";
-        tokenStream.SetReader(new System.IO.StringReader(input));
+        tokenStream.SetReader(new StringReader(input));
         ConcatenateGraphFilter stream = new ConcatenateGraphFilter(tokenStream, null, false, 100);
         AssertTokenStreamContents(stream, new string[] { "mykeywordanotherkeyword" }, null, null, new int[] { 1 });
     }
@@ -30,7 +30,7 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
     {
         Tokenizer tokenStream = new MockTokenizer(MockTokenizer.WHITESPACE, true);
         string input = "mykeyword another keyword";
-        tokenStream.SetReader(new System.IO.StringReader(input));
+        tokenStream.SetReader(new StringReader(input));
         ConcatenateGraphFilter stream = new ConcatenateGraphFilter(tokenStream);
         CharsRefBuilder builder = new CharsRefBuilder();
         builder.Append("mykeyword");
@@ -46,7 +46,7 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         SynonymMap.Builder builder = new SynonymMap.Builder(true);
         builder.Add(new CharsRef("mykeyword"), new CharsRef("mysynonym"), true);
         Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        tokenizer.SetReader(new System.IO.StringReader("mykeyword"));
+        tokenizer.SetReader(new StringReader("mykeyword"));
         SynonymFilter filter = new SynonymFilter(tokenizer, builder.Build(), true);
         ConcatenateGraphFilter stream = new ConcatenateGraphFilter(filter);
         AssertTokenStreamContents(stream, new string[] { "mykeyword", "mysynonym" }, null, null, new int[] { 1, 0 });
@@ -58,7 +58,7 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         builder.Add(new CharsRef("mykeyword"), new CharsRef("mysynonym"), true);
         Tokenizer tokenStream = new MockTokenizer(MockTokenizer.WHITESPACE, true);
         string input = "mykeyword another keyword";
-        tokenStream.SetReader(new System.IO.StringReader(input));
+        tokenStream.SetReader(new StringReader(input));
         SynonymFilter filter = new SynonymFilter(tokenStream, builder.Build(), true);
         ConcatenateGraphFilter stream = new ConcatenateGraphFilter(filter, SEP_LABEL, false, 100);
         string[] expectedOutputs = new string[2];
@@ -92,7 +92,7 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
             Tokenizer tokenStream = new MockTokenizer(MockTokenizer.WHITESPACE, true);
             // LUCENE-8344 add "a"
             string input = "a mykeyword a keyword";
-            tokenStream.SetReader(new System.IO.StringReader(input));
+            tokenStream.SetReader(new StringReader(input));
             TokenFilter tokenFilter = new StopFilter(tokenStream, StopFilter.MakeStopSet("a"));
             ConcatenateGraphFilter concatStream = new ConcatenateGraphFilter(tokenFilter, SEP_LABEL, preservePosInc, 10);
             CharsRefBuilder builder = new CharsRefBuilder();
@@ -132,7 +132,7 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         }
 
         MockTokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        tokenizer.SetReader(new System.IO.StringReader(valueBuilder.ToString()));
+        tokenizer.SetReader(new StringReader(valueBuilder.ToString()));
         SynonymFilter filter = new SynonymFilter(tokenizer, builder.Build(), true);
         int count;
         using (ConcatenateGraphFilter stream = new ConcatenateGraphFilter(filter))
@@ -162,7 +162,7 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
     {
         Tokenizer tokenStream = new MockTokenizer(MockTokenizer.SIMPLE, true);
         string input = "...mykeyword.another.keyword.";
-        tokenStream.SetReader(new System.IO.StringReader(input));
+        tokenStream.SetReader(new StringReader(input));
         ConcatenateGraphFilter stream = new ConcatenateGraphFilter(tokenStream, ' ', false, 100); // not \u001F
         AssertTokenStreamContents(stream, new string[] { "mykeyword another keyword" }, null, null, new int[] { 1 });
     }
@@ -171,7 +171,7 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
     {
         Tokenizer tokenStream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         string input = "A B C D E F J H";
-        tokenStream.SetReader(new System.IO.StringReader(input));
+        tokenStream.SetReader(new StringReader(input));
         TokenStream tokenFilter = new StopFilter(tokenStream, StopFilter.MakeStopSet("A", "D", "E", "J"));
         ConcatenateGraphFilter stream = new ConcatenateGraphFilter(tokenFilter, '-', false, 100);
         AssertTokenStreamContents(stream, new string[] { "B-C-F-H" }, null, null, new int[] { 1 });
@@ -181,7 +181,7 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
     {
         Tokenizer tokenStream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         string input = "A B C D E F J H";
-        tokenStream.SetReader(new System.IO.StringReader(input));
+        tokenStream.SetReader(new StringReader(input));
         TokenStream tokenFilter = new StopFilter(tokenStream, StopFilter.MakeStopSet("A", "D", "E", "J"));
         ConcatenateGraphFilter stream = new ConcatenateGraphFilter(tokenFilter, '-', true, 100);
         AssertTokenStreamContents(stream, new string[] { "-B-C---F--H" }, null, null, new int[] { 1 });
@@ -194,7 +194,7 @@ public class TestConcatenateGraphFilter : BaseTokenStreamTestCase
         builder.Add(new CharsRef("mykeyword"), new CharsRef("three words synonym"), true);
         Tokenizer tokenizer = new MockTokenizer(MockTokenizer.WHITESPACE, true);
         string input = " mykeyword another keyword   ";
-        tokenizer.SetReader(new System.IO.StringReader(input));
+        tokenizer.SetReader(new StringReader(input));
         SynonymGraphFilter filter = new SynonymGraphFilter(tokenizer, builder.Build(), true);
         ConcatenateGraphFilter stream = new ConcatenateGraphFilter(filter, '-', false, 100);
         AssertTokenStreamContents(stream, new string[] { "mykeyword-another-keyword", "mysynonym-another-keyword", "three words synonym-another-keyword" }, null, null, new int[] { 1, 0, 0 });

@@ -13,7 +13,7 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
 {
     protected static IndexSearcher searcher;
     protected static IndexReader reader;
-    protected static Lucene.Store.Directory directory;
+    protected static Directory directory;
     protected static Analyzer analyzer;
     public static readonly string KEY = "KEY";
     // boost on this field is the same as the iterator for the doc
@@ -50,12 +50,12 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
         }
     }
 
-    public static Lucene.Documents.Document CreateDoc(int index)
+    public static Document CreateDoc(int index)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewStringField(KEY, "" + index, Field.Store.NO));
         doc.Add(new SortedDocValuesField(KEY, new BytesRef("" + index)));
-        Lucene.Documents.Field f = NewTextField(FIELD, docFields[index], Field.Store.NO);
+        Field f = NewTextField(FIELD, docFields[index], Field.Store.NO);
         doc.Add(f);
         doc.Add(NewTextField(ALTFIELD, docFields[index], Field.Store.NO));
         return doc;

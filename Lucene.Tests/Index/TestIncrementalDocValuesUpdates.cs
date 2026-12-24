@@ -15,9 +15,9 @@ namespace Lucene.Index;
 /// </summary>
 public class TestIncrementalDocValuesUpdates : LuceneTestCase
 {
-    private Lucene.Index.IndexWriterConfig IncrementalConfig()
+    private IndexWriterConfig IncrementalConfig()
     {
-        return new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(TestUtil.NextInt(Random(), 1, 6));
+        return new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(TestUtil.NextInt(Random(), 1, 6));
     }
 
     private static void AssertNumeric(IndexReader reader, string id, long expected)
@@ -36,16 +36,16 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     public virtual void TestDefaultBudgetHeavyStackingAndFolding()
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
-        Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(Lucene.Index.IndexWriterConfig.DEFAULT_MAX_DOC_VALUES_OVERLAYS);
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, conf))
+        IndexWriterConfig conf = new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(IndexWriterConfig.DEFAULT_MAX_DOC_VALUES_OVERLAYS);
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, conf))
         {
             int numDocs = AtLeast(50);
             Dictionary<string, long> expectedA = new Dictionary<string, long>();
             Dictionary<string, long> expectedB = new Dictionary<string, long>();
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new NumericDocValuesField("a", i));
                 d.Add(new NumericDocValuesField("b", -i));
@@ -117,14 +117,14 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     public virtual void TestRandomizedSetOnlyUpdates()
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, IncrementalConfig()))
         {
             int numDocs = AtLeast(50);
             Dictionary<string, long> expected = new Dictionary<string, long>();
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new NumericDocValuesField("val", i));
                 expected.Put("d" + i, (long)i);
@@ -165,12 +165,12 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestMergeFlattensOverlay()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, IncrementalConfig()))
         {
             for (int i = 0; i < 20; i++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new NumericDocValuesField("val", i));
                 w.AddDocument(d);
@@ -201,10 +201,10 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestResetRemovesValue()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, IncrementalConfig()))
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             d.Add(new StringField("id", "d0", StringField.Store.NO));
             d.Add(new NumericDocValuesField("val", 5));
             w.AddDocument(d);
@@ -224,13 +224,13 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestContinuesIndexWrittenWithFeatureDisabled()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(0)))
+            using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(0)))
             {
                 for (int i = 0; i < 10; i++)
                 {
-                    Lucene.Documents.Document d = new Lucene.Documents.Document();
+                    Document d = new Document();
                     d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                     d.Add(new NumericDocValuesField("val", i));
                     w.AddDocument(d);
@@ -244,7 +244,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
                 w.Commit();
             }
             // reopen with the feature enabled and stack sparse deltas on top of the dense generations
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
+            using (IndexWriter w = new IndexWriter(dir, IncrementalConfig()))
             {
                 for (int i = 0; i < 10; i++)
                 {
@@ -269,13 +269,13 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestFoldsToDenseOnFullCorpusUpdates()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(2)))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(2)))
         {
             int numDocs = 40;
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new NumericDocValuesField("val", i));
                 w.AddDocument(d);
@@ -310,8 +310,8 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     public virtual void TestMultipleUpdatableFields()
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, IncrementalConfig()))
         {
             int numDocs = AtLeast(40);
             int numFields = 3;
@@ -324,7 +324,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
 
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 for (int f = 0; f < numFields; f++)
                 {
@@ -375,14 +375,14 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     public virtual void TestUpdatesInterleavedWithDeletes()
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, IncrementalConfig()))
         {
             int numDocs = AtLeast(60);
             Dictionary<string, long> expected = new Dictionary<string, long>();
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new NumericDocValuesField("val", i));
                 expected.Put("d" + i, (long)i);
@@ -428,16 +428,16 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     public virtual void TestSortedIndexWithUpdates()
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = IncrementalConfig().SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.LONG)));
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, conf))
+            IndexWriterConfig conf = IncrementalConfig().SetIndexSort(new Sort(new SortField("sortkey", SortField.Type.LONG)));
+            using (IndexWriter w = new IndexWriter(dir, conf))
             {
                 int numDocs = AtLeast(40);
                 Dictionary<string, long> expected = new Dictionary<string, long>();
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document d = new Lucene.Documents.Document();
+                    Document d = new Document();
                     d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                     d.Add(new NumericDocValuesField("sortkey", Random().NextInt(1000)));
                     d.Add(new NumericDocValuesField("val", i));
@@ -475,16 +475,16 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     public virtual void TestAddIndexesFromUpdatedIndex()
     {
         RandomLongValues randomValues = RandomLongValues.Random(Random());
-        using (Lucene.Store.Directory src = NewDirectory())
-        using (Lucene.Store.Directory dst = NewDirectory())
+        using (Directory src = NewDirectory())
+        using (Directory dst = NewDirectory())
         {
             Dictionary<string, long> expected = new Dictionary<string, long>();
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(src, IncrementalConfig()))
+            using (IndexWriter w = new IndexWriter(src, IncrementalConfig()))
             {
                 int numDocs = AtLeast(30);
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document d = new Lucene.Documents.Document();
+                    Document d = new Document();
                     d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                     d.Add(new NumericDocValuesField("val", i));
                     expected.Put("d" + i, (long)i);
@@ -502,7 +502,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
                 w.Commit();
             }
 
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dst, IncrementalConfig()))
+            using (IndexWriter w = new IndexWriter(dst, IncrementalConfig()))
             using (DirectoryReader src2 = DirectoryReader.Open(src))
             {
                 CodecReader[] readers = new CodecReader[src2.Leaves().Count];
@@ -525,14 +525,14 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
 
     public virtual void TestBinarySetOnlyUpdates()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, IncrementalConfig()))
         {
             int numDocs = AtLeast(30);
             Dictionary<string, string> expected = new Dictionary<string, string>();
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new BinaryDocValuesField("val", new BytesRef("v" + i)));
                 expected.Put("d" + i, "v" + i);
@@ -585,10 +585,10 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestCannotUpdateSkipIndexedField()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, IncrementalConfig()))
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             d.Add(new StringField("id", "0", StringField.Store.NO));
             d.Add(NumericDocValuesField.IndexedField("val", 1L));
             w.AddDocument(d);
@@ -604,10 +604,10 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestOverlaySegmentRejectedByOlderReaders()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
+        Directory dir = NewDirectory();
+        using (IndexWriter w = new IndexWriter(dir, IncrementalConfig()))
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             d.Add(new StringField("id", "0", StringField.Store.NO));
             d.Add(new NumericDocValuesField("val", 1L));
             w.AddDocument(d);
@@ -630,12 +630,12 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     public virtual void TestSparseFoldOverDenseBase()
     {
         int numDocs = 10;
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(1).SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new NumericDocValuesField("val", i));
                 w.AddDocument(d);
@@ -691,12 +691,12 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     {
         string softField = "__soft_deletes";
         int numDocs = 20;
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetSoftDeletesField(softField).SetMaxDocValuesOverlays(2).SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetSoftDeletesField(softField).SetMaxDocValuesOverlays(2).SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Documents.Document d = new Lucene.Documents.Document();
+                Document d = new Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new NumericDocValuesField("val", i));
                 w.AddDocument(d);
@@ -730,15 +730,15 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
     /// </summary>
     public virtual void TestAddIndexesDirectoryCarriesOverlay()
     {
-        using (Lucene.Store.Directory src = NewDirectory())
-        using (Lucene.Store.Directory dst = NewDirectory())
+        using (Directory src = NewDirectory())
+        using (Directory dst = NewDirectory())
         {
             int numDocs = 10;
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(src, IncrementalConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (IndexWriter w = new IndexWriter(src, IncrementalConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Documents.Document d = new Lucene.Documents.Document();
+                    Document d = new Document();
                     d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                     d.Add(new NumericDocValuesField("val", i));
                     w.AddDocument(d);
@@ -754,7 +754,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
                 AssertTrue("source segment should carry an overlay", HasOverlay(src));
             }
 
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dst, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (IndexWriter w = new IndexWriter(dst, new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE)))
             {
                 w.AddIndexes(src);
                 w.Commit();
@@ -772,7 +772,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         }
     }
 
-    private static bool HasOverlay(Lucene.Store.Directory dir)
+    private static bool HasOverlay(Directory dir)
     {
         foreach (SegmentCommitInfo si in SegmentInfos.ReadLatestCommit(dir))
         {
@@ -785,7 +785,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         return false;
     }
 
-    private static void AssertOldReaderRejects(Lucene.Store.Directory dir)
+    private static void AssertOldReaderRejects(Directory dir)
     {
         string segmentsFile = SegmentInfos.GetLastCommitSegmentsFileName(dir);
         using (ChecksumIndexInput @in = dir.OpenChecksumInput(segmentsFile))

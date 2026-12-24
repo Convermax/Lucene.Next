@@ -2,12 +2,12 @@ namespace Lucene.Tests.MockFile;
 
 public class TestShuffleFS : MockFileSystemTestCase
 {
-    protected override System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path)
+    protected override FileSystemInfo Wrap(FileSystemInfo path)
     {
         return Wrap(path, Random().NextInt());
     }
 
-    internal virtual System.IO.FileSystemInfo Wrap(System.IO.FileSystemInfo path, int seed)
+    internal virtual FileSystemInfo Wrap(FileSystemInfo path, int seed)
     {
         ShuffleFS provider = new ShuffleFS(path.GetFileSystem(), seed);
         return provider.WrapPath(path);
@@ -18,14 +18,14 @@ public class TestShuffleFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestShuffleWorks()
     {
-        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
+        FileSystemInfo dir = Wrap(CreateTempDir());
         Files.CreateFile(dir.Resolve("file1"));
         Files.CreateFile(dir.Resolve("file2"));
         Files.CreateFile(dir.Resolve("file3"));
-        IList<System.IO.FileSystemInfo> seen = new List<System.IO.FileSystemInfo>();
-        using (DirectoryStream<System.IO.FileSystemInfo> stream = Files.NewDirectoryStream(dir))
+        IList<FileSystemInfo> seen = new List<FileSystemInfo>();
+        using (DirectoryStream<FileSystemInfo> stream = Files.NewDirectoryStream(dir))
         {
-            foreach (System.IO.FileSystemInfo path in stream)
+            foreach (FileSystemInfo path in stream)
             {
                 seen.Add(path);
             }
@@ -42,7 +42,7 @@ public class TestShuffleFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestActuallyShuffles()
     {
-        System.IO.FileSystemInfo dir = CreateTempDir();
+        FileSystemInfo dir = CreateTempDir();
         for (int i = 0; i < 100; i++)
         {
             Files.CreateFile(dir.Resolve("file" + i));
@@ -50,9 +50,9 @@ public class TestShuffleFS : MockFileSystemTestCase
 
         IList<string> expected = new List<string>();
         // get the raw listing from the actual filesystem
-        using (DirectoryStream<System.IO.FileSystemInfo> stream = Files.NewDirectoryStream(dir))
+        using (DirectoryStream<FileSystemInfo> stream = Files.NewDirectoryStream(dir))
         {
-            foreach (System.IO.FileSystemInfo path in stream)
+            foreach (FileSystemInfo path in stream)
             {
                 expected.Add(path.GetFileName().ToString());
             }
@@ -61,11 +61,11 @@ public class TestShuffleFS : MockFileSystemTestCase
         // shuffle until the order changes.
         for (int i = 0; i < 10000; i++)
         {
-            System.IO.FileSystemInfo wrapped = Wrap(dir, Random().NextInt());
+            FileSystemInfo wrapped = Wrap(dir, Random().NextInt());
             IList<string> seen = new List<string>();
-            using (DirectoryStream<System.IO.FileSystemInfo> stream = Files.NewDirectoryStream(wrapped))
+            using (DirectoryStream<FileSystemInfo> stream = Files.NewDirectoryStream(wrapped))
             {
-                foreach (System.IO.FileSystemInfo path in stream)
+                foreach (FileSystemInfo path in stream)
                 {
                     seen.Add(path.GetFileName().ToString());
                 }
@@ -88,19 +88,19 @@ public class TestShuffleFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestConsistentOrder()
     {
-        System.IO.FileSystemInfo raw = CreateTempDir();
+        FileSystemInfo raw = CreateTempDir();
         for (int i = 0; i < 100; i++)
         {
             Files.CreateFile(raw.Resolve("file" + i));
         }
 
         int seed = Random().NextInt();
-        System.IO.FileSystemInfo dirExpected = Wrap(raw, seed);
+        FileSystemInfo dirExpected = Wrap(raw, seed);
         // get the shuffled listing for the seed.
         IList<string> expected = new List<string>();
-        using (DirectoryStream<System.IO.FileSystemInfo> stream = Files.NewDirectoryStream(dirExpected))
+        using (DirectoryStream<FileSystemInfo> stream = Files.NewDirectoryStream(dirExpected))
         {
-            foreach (System.IO.FileSystemInfo path in stream)
+            foreach (FileSystemInfo path in stream)
             {
                 expected.Add(path.GetFileName().ToString());
             }
@@ -109,12 +109,12 @@ public class TestShuffleFS : MockFileSystemTestCase
         // shuffle wrapping a different scrambled ordering each time, it should always be the same.
         for (int i = 0; i < 100; i++)
         {
-            System.IO.FileSystemInfo scrambled = Wrap(raw, Random().NextInt());
-            System.IO.FileSystemInfo ordered = Wrap(scrambled, seed);
+            FileSystemInfo scrambled = Wrap(raw, Random().NextInt());
+            FileSystemInfo ordered = Wrap(scrambled, seed);
             IList<string> seen = new List<string>();
-            using (DirectoryStream<System.IO.FileSystemInfo> stream = Files.NewDirectoryStream(ordered))
+            using (DirectoryStream<FileSystemInfo> stream = Files.NewDirectoryStream(ordered))
             {
-                foreach (System.IO.FileSystemInfo path in stream)
+                foreach (FileSystemInfo path in stream)
                 {
                     seen.Add(path.GetFileName().ToString());
                 }
@@ -130,28 +130,28 @@ public class TestShuffleFS : MockFileSystemTestCase
     /// </summary>
     public virtual void TestFileNameOnly()
     {
-        System.IO.FileSystemInfo dir = Wrap(CreateTempDir());
+        FileSystemInfo dir = Wrap(CreateTempDir());
         Files.CreateFile(dir.Resolve("file1"));
         Files.CreateFile(dir.Resolve("file2"));
         Files.CreateFile(dir.Resolve("file3"));
         IList<string> expected = new List<string>();
-        using (DirectoryStream<System.IO.FileSystemInfo> stream = Files.NewDirectoryStream(dir))
+        using (DirectoryStream<FileSystemInfo> stream = Files.NewDirectoryStream(dir))
         {
-            foreach (System.IO.FileSystemInfo path in stream)
+            foreach (FileSystemInfo path in stream)
             {
                 expected.Add(path.GetFileName().ToString());
             }
         }
 
-        System.IO.FileSystemInfo subdir = dir.Resolve("subdir");
+        FileSystemInfo subdir = dir.Resolve("subdir");
         Files.CreateDirectory(subdir);
         Files.CreateFile(subdir.Resolve("file3"));
         Files.CreateFile(subdir.Resolve("file2"));
         Files.CreateFile(subdir.Resolve("file1"));
         IList<string> actual = new List<string>();
-        using (DirectoryStream<System.IO.FileSystemInfo> stream = Files.NewDirectoryStream(subdir))
+        using (DirectoryStream<FileSystemInfo> stream = Files.NewDirectoryStream(subdir))
         {
-            foreach (System.IO.FileSystemInfo path in stream)
+            foreach (FileSystemInfo path in stream)
             {
                 actual.Add(path.GetFileName().ToString());
             }

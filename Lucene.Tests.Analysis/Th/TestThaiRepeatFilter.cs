@@ -62,7 +62,7 @@ public class TestThaiRepeatFilter : BaseTokenStreamTestCase
     {
         AssumeTrue("JRE does not support Thai dictionary-based BreakIterator", ThaiTokenizer.DBBI_AVAILABLE);
         Tokenizer tokenizer = new ThaiTokenizer();
-        tokenizer.SetReader(new System.IO.StringReader("วิ่งเร็วๆ"));
+        tokenizer.SetReader(new StringReader("วิ่งเร็วๆ"));
         TokenStream ts = new ThaiRepeatFilter(tokenizer);
         AssertTokenStreamContents(ts, new string[] { "วิ่ง", "เร็ว", "เร็ว" }, new int[] { 0, 4, 8 }, new int[] { 4, 8, 9 });
     }

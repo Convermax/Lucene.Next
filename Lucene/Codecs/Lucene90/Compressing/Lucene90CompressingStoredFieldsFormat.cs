@@ -1,3 +1,4 @@
+using Lucene.Store;
 using Lucene.Codecs.Compressing;
 using Lucene.Index;
 using Lucene.Util.Packed;
@@ -78,12 +79,12 @@ public class Lucene90CompressingStoredFieldsFormat : StoredFieldsFormat
         this.blockShift = blockShift;
     }
 
-    public override StoredFieldsReader FieldsReader(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, FieldInfos fn, Lucene.Store.IOContext context)
+    public override StoredFieldsReader FieldsReader(Directory directory, SegmentInfo si, FieldInfos fn, IOContext context)
     {
         return new Lucene90CompressingStoredFieldsReader(directory, si, segmentSuffix, fn, context, formatName, compressionMode);
     }
 
-    public override StoredFieldsWriter FieldsWriter(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo si, Lucene.Store.IOContext context)
+    public override StoredFieldsWriter FieldsWriter(Directory directory, SegmentInfo si, IOContext context)
     {
         return new Lucene90CompressingStoredFieldsWriter(directory, si, segmentSuffix, context, formatName, compressionMode, chunkSize, maxDocsPerChunk, blockShift);
     }

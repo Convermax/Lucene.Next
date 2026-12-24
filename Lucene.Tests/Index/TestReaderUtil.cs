@@ -1,3 +1,4 @@
+using Lucene.Documents;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
@@ -6,12 +7,12 @@ public class TestReaderUtil : LuceneTestCase
 {
     public virtual void TestEmpty()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig()))
         {
-            writer.AddDocument(new Lucene.Documents.Document());
-            writer.AddDocument(new Lucene.Documents.Document());
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            writer.AddDocument(new Document());
+            writer.AddDocument(new Document());
+            using (DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 IList<LeafReaderContext> leaves = reader.Leaves();
                 ReaderUtil.PartitionedHits partitioned = ReaderUtil.PartitionByLeaf(new int[0], leaves);
@@ -32,18 +33,18 @@ public class TestReaderUtil : LuceneTestCase
     /// </summary>
     public virtual void TestTracksOriginalPositions()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
             for (int i = 0; i < 10; i++)
             {
-                writer.AddDocument(new Lucene.Documents.Document());
+                writer.AddDocument(new Document());
             }
 
             writer.Commit();
             for (int i = 0; i < 10; i++)
             {
-                writer.AddDocument(new Lucene.Documents.Document());
+                writer.AddDocument(new Document());
             }
 
             writer.Commit();
@@ -86,15 +87,15 @@ public class TestReaderUtil : LuceneTestCase
     /// </summary>
     public virtual void TestSkipsSegmentsWithNoHits()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
             // Create 4 segments (docs 0-9, 10-19, 20-29, 30-39).
             for (int seg = 0; seg < 4; seg++)
             {
                 for (int i = 0; i < 10; i++)
                 {
-                    writer.AddDocument(new Lucene.Documents.Document());
+                    writer.AddDocument(new Document());
                 }
 
                 writer.Commit();
@@ -127,15 +128,15 @@ public class TestReaderUtil : LuceneTestCase
 
     public virtual void TestDoesNotMutateInput()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
-        using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig()))
+        using (Directory dir = NewDirectory())
+        using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig()))
         {
             for (int i = 0; i < 10; i++)
             {
-                writer.AddDocument(new Lucene.Documents.Document());
+                writer.AddDocument(new Document());
             }
 
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            using (DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 IList<LeafReaderContext> leaves = reader.Leaves();
                 int[] docIds = new int[] { 9, 3, 0, 5 };
@@ -159,20 +160,20 @@ public class TestReaderUtil : LuceneTestCase
                 totalDocs += docsPerSegment[i];
             }
 
-            using (Lucene.Store.Directory dir = NewDirectory())
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
+            using (Directory dir = NewDirectory())
+            using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
             {
                 for (int seg = 0; seg < numSegments; seg++)
                 {
                     for (int i = 0; i < docsPerSegment[seg]; i++)
                     {
-                        writer.AddDocument(new Lucene.Documents.Document());
+                        writer.AddDocument(new Document());
                     }
 
                     writer.Commit();
                 }
 
-                using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+                using (DirectoryReader reader = DirectoryReader.Open(writer))
                 {
                     IList<LeafReaderContext> leaves = reader.Leaves();
                     AssertEquals(numSegments, leaves.Count);

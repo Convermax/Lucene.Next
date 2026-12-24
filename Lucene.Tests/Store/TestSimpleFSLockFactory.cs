@@ -5,7 +5,7 @@ namespace Lucene.Store;
 
 public class TestSimpleFSLockFactory : BaseLockFactoryTestCase
 {
-    protected override Lucene.Store.Directory GetDirectory(System.IO.FileSystemInfo path)
+    protected override Directory GetDirectory(FileSystemInfo path)
     {
         return NewFSDirectory(path, SimpleFSLockFactory.INSTANCE);
     }
@@ -15,10 +15,10 @@ public class TestSimpleFSLockFactory : BaseLockFactoryTestCase
     /// </summary>
     public virtual void TestDeleteLockFile()
     {
-        Lucene.Store.Directory dir = GetDirectory(CreateTempDir());
+        Directory dir = GetDirectory(CreateTempDir());
         try
         {
-            Lucene.Store.Lock @lock = dir.ObtainLock("test.lock");
+            Lock @lock = dir.ObtainLock("test.lock");
             @lock.EnsureValid();
             try
             {
@@ -31,7 +31,7 @@ public class TestSimpleFSLockFactory : BaseLockFactoryTestCase
                 AssumeNoException("test requires the ability to delete a locked file", e);
             }
 
-            ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
+            ExpectThrows<IOException>(typeof(IOException), (() =>
             {
                 @lock.EnsureValid();
             }));

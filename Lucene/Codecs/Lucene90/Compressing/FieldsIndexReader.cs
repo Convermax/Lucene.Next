@@ -17,7 +17,7 @@ internal sealed class FieldsIndexReader : FieldsIndex
     private readonly long docsStartPointer, docsEndPointer, startPointersStartPointer, startPointersEndPointer;
     private readonly DirectMonotonicReader docs, startPointers;
     private readonly long maxPointer;
-    internal FieldsIndexReader(Lucene.Store.Directory dir, string name, string suffix, string extension, string codecName, byte[] id, IndexInput metaIn, Lucene.Store.IOContext context)
+    internal FieldsIndexReader(Directory dir, string name, string suffix, string extension, string codecName, byte[] id, IndexInput metaIn, IOContext context)
     {
         maxDoc = metaIn.ReadInt();
         blockShift = metaIn.ReadInt();
@@ -108,9 +108,9 @@ internal sealed class FieldsIndexReader : FieldsIndex
         {
             return new FieldsIndexReader(this);
         }
-        catch (System.IO.IOException e)
+        catch (IOException e)
         {
-            throw new System.IO.IOException(nameof(IOException), e);
+            throw new IOException(nameof(IOException), e);
         }
     }
 

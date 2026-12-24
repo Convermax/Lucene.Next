@@ -839,14 +839,14 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             }
 
             private readonly float score;
-            private readonly Lucene.Search.ScoreMode scoreMode;
+            private readonly ScoreMode scoreMode;
             private readonly int maxDoc;
             private readonly CachingWrapperWeight pclass;
             private readonly long cost;
             private readonly ScorerSupplier supplier;
             private readonly IndexReader.CacheHelper cacheHelper;
             private readonly LeafReaderContext context;
-            public AnonymousConstantScoreScorerSupplier(float score, Lucene.Search.ScoreMode scoreMode, int maxDoc, CachingWrapperWeight pclass, long cost, ScorerSupplier supplier, IndexReader.CacheHelper cacheHelper, LeafReaderContext context) : base(score, scoreMode, maxDoc)
+            public AnonymousConstantScoreScorerSupplier(float score, ScoreMode scoreMode, int maxDoc, CachingWrapperWeight pclass, long cost, ScorerSupplier supplier, IndexReader.CacheHelper cacheHelper, LeafReaderContext context) : base(score, scoreMode, maxDoc)
             {
                 this.maxDoc = maxDoc;
                 this.pclass = pclass;

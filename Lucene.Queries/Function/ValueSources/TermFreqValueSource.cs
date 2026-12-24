@@ -75,7 +75,7 @@ public class TermFreqValueSource : DocFreqValueSource
         internal PostingsEnum docs;
         internal int atDoc;
         internal int lastDocRequested = -1;
-        public AnonymousIntDocValues(Lucene.Queries.Function.ValueSource vs, TermFreqValueSource pclass, Terms terms) : base(vs)
+        public AnonymousIntDocValues(ValueSource vs, TermFreqValueSource pclass, Terms terms) : base(vs)
         {
             this.pclass = pclass;
             this.terms = terms;
@@ -84,7 +84,7 @@ public class TermFreqValueSource : DocFreqValueSource
 
         public void Reset()
         {
-            Lucene.Index.TermsEnum termsEnum = terms.GetEnumerator();
+            TermsEnum termsEnum = terms.GetEnumerator();
             if (termsEnum.SeekExact(this.pclass.indexedBytes))
             {
                 docs = termsEnum.Postings(null);
@@ -128,13 +128,13 @@ public class TermFreqValueSource : DocFreqValueSource
                 // a match!
                 return docs.Freq();
             }
-            catch (System.IO.IOException e)
+            catch (IOException e)
             {
                 throw new Exception("caught exception in function " + this.pclass.Description() + " : doc=" + doc, e);
             }
         }
 
-        private readonly Lucene.Queries.Function.ValueSource vs;
+        private readonly ValueSource vs;
         private readonly TermFreqValueSource pclass;
         private readonly Terms terms;
     }

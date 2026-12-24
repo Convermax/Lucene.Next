@@ -10,7 +10,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
     private static readonly int MAX_NUMBER_OF_TOKENS = 50;
     public virtual void TestExactCase()
     {
-        System.IO.StringReader reader = new System.IO.StringReader("Now is The Time");
+        StringReader reader = new StringReader("Now is The Time");
         CharArraySet stopWords = new CharArraySet(AsSet("is", "the", "Time"), false);
         MockTokenizer @in = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         @in.SetReader(reader);
@@ -20,7 +20,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
 
     public virtual void DoTestStopFilter()
     {
-        System.IO.StringReader reader = new System.IO.StringReader("Now is The Time");
+        StringReader reader = new StringReader("Now is The Time");
         string[] stopWords = new string[]
         {
             "is",
@@ -83,7 +83,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
         CharArraySet stopSet = StopFilter.MakeStopSet(stopwords);
         LogStopwords("All stopwords", stopwords);
         // with increments
-        System.IO.StringReader reader = new System.IO.StringReader(sb.ToString());
+        StringReader reader = new StringReader(sb.ToString());
         MockTokenizer @in = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         @in.SetReader(reader);
         StopFilter stopfilter = new StopFilter(@in, stopSet);
@@ -117,7 +117,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
         LogStopwords("Stopwords-first", stopwordsRandomPartition);
         CharArraySet secondStopSet = StopFilter.MakeStopSet(new List<string>(stopwordsRemaining), false);
         LogStopwords("Stopwords-second", stopwordsRemaining);
-        System.IO.TextReader reader = new System.IO.StringReader(sb.ToString());
+        TextReader reader = new StringReader(sb.ToString());
         MockTokenizer in1 = new MockTokenizer(MockTokenizer.WHITESPACE, false);
         in1.SetReader(reader);
         // Here we create a stopFilter with the stopwords in the first partition and then we
@@ -137,7 +137,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
     {
         CharArraySet stopSet = StopFilter.MakeStopSet("of");
         MockTokenizer @in = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        @in.SetReader(new System.IO.StringReader("test of"));
+        @in.SetReader(new StringReader("test of"));
         StopFilter stopfilter = new StopFilter(@in, stopSet);
         AssertTokenStreamContents(stopfilter, new string[] { "test" }, new int[] { 0 }, new int[] { 4 }, null, new int[] { 1 }, null, 7, 1, null, true, null);
     }

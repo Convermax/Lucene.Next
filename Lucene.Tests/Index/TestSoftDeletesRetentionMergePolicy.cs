@@ -9,21 +9,21 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 {
     public virtual void TestForceMergeFullyDeleted()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         AtomicBoolean letItGo = new AtomicBoolean(false);
         MergePolicy policy = new SoftDeletesRetentionMergePolicy("soft_delete", (() => letItGo.Get() ? MatchNoDocsQuery.INSTANCE : MatchAllDocsQuery.INSTANCE), new LogDocMergePolicy());
-        Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig().SetMergePolicy(policy).SetSoftDeletesField("soft_delete");
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriterConfig indexWriterConfig = NewIndexWriterConfig().SetMergePolicy(policy).SetSoftDeletesField("soft_delete");
+        IndexWriter writer = new IndexWriter(dir, indexWriterConfig);
+        Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new NumericDocValuesField("soft_delete", 1));
         writer.AddDocument(doc);
         writer.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         doc.Add(new NumericDocValuesField("soft_delete", 1));
         writer.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+        DirectoryReader reader = DirectoryReader.Open(writer);
         {
             AssertEquals(2, reader.Leaves().Count);
             SegmentReader segmentReader = (SegmentReader)(reader.Leaves()[0].Reader());
@@ -57,7 +57,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         letItGo.Set(true);
         // make sure we don't merge this
         writer.ForceMergeDeletes();
-        Lucene.Index.DirectoryReader directoryReader = DirectoryReader.OpenIfChanged(reader);
+        DirectoryReader directoryReader = DirectoryReader.OpenIfChanged(reader);
         AssertNotNull(directoryReader);
         AssertEquals(0, directoryReader.NumDeletedDocs());
         AssertEquals(0, directoryReader.MaxDoc());
@@ -66,24 +66,24 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
     public virtual void TestKeepFullyDeletedSegments()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig indexWriterConfig = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
+        IndexWriter writer = new IndexWriter(dir, indexWriterConfig);
+        Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new NumericDocValuesField("soft_delete", 1));
         writer.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+        DirectoryReader reader = DirectoryReader.Open(writer);
         AssertEquals(1, reader.Leaves().Count);
         MergePolicy policy = new SoftDeletesRetentionMergePolicy("soft_delete", (() => new FieldExistsQuery("keep_around")), NoMergePolicy.INSTANCE);
         AssertFalse(policy.KeepFullyDeletedSegment((() => (SegmentReader)(reader.Leaves()[0].Reader()))));
         reader.Dispose();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new NumericDocValuesField("keep_around", 1));
         doc.Add(new NumericDocValuesField("soft_delete", 1));
         writer.AddDocument(doc);
-        Lucene.Index.DirectoryReader reader1 = DirectoryReader.Open(writer);
+        DirectoryReader reader1 = DirectoryReader.Open(writer);
         AssertEquals(2, reader1.Leaves().Count);
         AssertFalse(policy.KeepFullyDeletedSegment((() => (SegmentReader)(reader1.Leaves()[0].Reader()))));
         AssertTrue(policy.KeepFullyDeletedSegment((() => (SegmentReader)(reader1.Leaves()[1].Reader()))));
@@ -92,24 +92,24 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
     public virtual void TestFieldBasedRetention()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig indexWriterConfig = NewIndexWriterConfig();
         Instant now = Instant.Now();
         Instant time24HoursAgo = now.Minus(TimeSpan.FromDays(1));
         string softDeletesField = "soft_delete";
         Func<Query> docsOfLast24Hours = (() => LongPoint.NewRangeQuery("creation_date", time24HoursAgo.ToEpochMilli(), now.ToEpochMilli()));
         indexWriterConfig.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, docsOfLast24Hours, new LogDocMergePolicy()));
         indexWriterConfig.SetSoftDeletesField(softDeletesField);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
+        IndexWriter writer = new IndexWriter(dir, indexWriterConfig);
         long time28HoursAgo = now.Minus(TimeSpan.FromHours(28)).ToEpochMilli();
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         doc.Add(new LongPoint("creation_date", time28HoursAgo));
         writer.AddDocument(doc);
         writer.Flush();
         long time26HoursAgo = now.Minus(TimeSpan.FromHours(26)).ToEpochMilli();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "2", Field.Store.YES));
         doc.Add(new LongPoint("creation_date", time26HoursAgo));
@@ -120,7 +120,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         }
 
         long time23HoursAgo = now.Minus(TimeSpan.FromHours(23)).ToEpochMilli();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "3", Field.Store.YES));
         doc.Add(new LongPoint("creation_date", time23HoursAgo));
@@ -131,7 +131,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         }
 
         long time12HoursAgo = now.Minus(TimeSpan.FromHours(12)).ToEpochMilli();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "4", Field.Store.YES));
         doc.Add(new LongPoint("creation_date", time12HoursAgo));
@@ -141,7 +141,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             writer.Flush();
         }
 
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "5", Field.Store.YES));
         doc.Add(new LongPoint("creation_date", now.ToEpochMilli()));
@@ -152,7 +152,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         }
 
         writer.ForceMerge(1);
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+        DirectoryReader reader = DirectoryReader.Open(writer);
         AssertEquals(1, reader.NumDocs());
         AssertEquals(3, reader.MaxDoc());
         HashSet<string> versions = new HashSet<string>();
@@ -167,26 +167,26 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
     public virtual void TestKeepAllDocsAcrossMerges()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig indexWriterConfig = NewIndexWriterConfig();
         indexWriterConfig.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", (() => MatchAllDocsQuery.INSTANCE), new LogDocMergePolicy()));
         indexWriterConfig.SetSoftDeletesField("soft_delete");
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(dir, indexWriterConfig);
+        Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("soft_delete", 1));
         writer.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("soft_delete", 1));
         writer.Commit();
-        doc = new Lucene.Documents.Document();
+        doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         // already deleted
         doc.Add(new NumericDocValuesField("soft_delete", 1));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("soft_delete", 1));
         writer.Commit();
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+        DirectoryReader reader = DirectoryReader.Open(writer);
         AssertEquals(0, reader.NumDocs());
         AssertEquals(3, reader.MaxDoc());
         AssertEquals(0, writer.GetDocStats().numDocs);
@@ -209,11 +209,11 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
     public virtual void TestSoftDeleteWithRetention()
     {
         AtomicInt32 seqIds = new AtomicInt32(0);
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig indexWriterConfig = NewIndexWriterConfig();
+        Directory dir = NewDirectory();
+        IndexWriterConfig indexWriterConfig = NewIndexWriterConfig();
         indexWriterConfig.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", (() => IntPoint.NewRangeQuery("seq_id", seqIds.IntValue() - 50, int.MaxValue)), indexWriterConfig.GetMergePolicy()));
         indexWriterConfig.SetSoftDeletesField("soft_delete");
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
+        IndexWriter writer = new IndexWriter(dir, indexWriterConfig);
         ThreadWrapper[] threads = new ThreadWrapper[2 + Random().NextInt(3)];
         CountDownLatch startLatch = new CountDownLatch(1);
         CountDownLatch started = new CountDownLatch(threads.Length);
@@ -233,14 +233,14 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
                         int seqId = seqIds.IncrementAndGet();
                         if (updateSeveralDocs)
                         {
-                            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                            Document doc = new Document();
                             doc.Add(new StringField("id", id, Field.Store.YES));
                             doc.Add(new IntPoint("seq_id", seqId));
                             writer.SoftUpdateDocuments(new Term("id", id), Arrays.AsList(doc, doc), new NumericDocValuesField("soft_delete", 1));
                         }
                         else
                         {
-                            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                            Document doc = new Document();
                             doc.Add(new StringField("id", id, Field.Store.YES));
                             doc.Add(new IntPoint("seq_id", seqId));
                             writer.SoftUpdateDocument(new Term("id", id), doc, new NumericDocValuesField("soft_delete", 1));
@@ -254,7 +254,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
                         ids.Add(id);
                     }
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     throw new InvalidOperationException(nameof(IOException), e);
                 }
@@ -273,7 +273,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             threads[i].Join();
         }
 
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
+        DirectoryReader reader = DirectoryReader.Open(writer);
         IndexSearcher searcher = new IndexSearcher(reader);
         foreach (string id in ids)
         {
@@ -290,10 +290,10 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         }
 
         // add a dummy doc to trigger a segment here
-        writer.AddDocument(new Lucene.Documents.Document());
+        writer.AddDocument(new Document());
         writer.Flush();
         writer.ForceMerge(1);
-        Lucene.Index.DirectoryReader oldReader = reader;
+        DirectoryReader oldReader = reader;
         reader = DirectoryReader.OpenIfChanged(reader, writer);
         if (reader != null)
         {
@@ -359,26 +359,26 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
     public virtual void TestForceMergeDeletes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField("soft_delete");
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField("soft_delete");
         config.SetMergePolicy(NewMergePolicy(Random(), false)); // no mock MP it might not select segments for force merge
         if (Random().NextBoolean())
         {
             config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", (() => MatchNoDocsQuery.INSTANCE), config.GetMergePolicy()));
         }
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter writer = new IndexWriter(dir, config);
         // The first segment includes d1 and d2
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             d.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             writer.AddDocument(d);
         }
 
         writer.Flush();
         // The second segment includes only the tombstone
-        Lucene.Documents.Document tombstone = new Lucene.Documents.Document();
+        Document tombstone = new Document();
         tombstone.Add(new NumericDocValuesField("soft_delete", 1));
         writer.SoftUpdateDocument(new Term("id", "1"), tombstone, new NumericDocValuesField("soft_delete", 1));
         writer.Flush(false, true); // flush pending updates but don't trigger a merge, we run forceMergeDeletes below
@@ -395,19 +395,19 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
     public virtual void TestDropFullySoftDeletedSegment()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         string softDelete = Random().NextBoolean() ? null : "soft_delete";
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField(softDelete);
+        IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField(softDelete);
         config.SetMergePolicy(NewMergePolicy(Random(), true));
         if (softDelete != null && Random().NextBoolean())
         {
             config.SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDelete, (() => MatchNoDocsQuery.INSTANCE), config.GetMergePolicy()));
         }
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter writer = new IndexWriter(dir, config);
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             d.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             writer.AddDocument(d);
         }
@@ -420,13 +420,13 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             // deleted docs).
             if (Random().NextBoolean())
             {
-                Lucene.Documents.Document tombstone = new Lucene.Documents.Document();
+                Document tombstone = new Document();
                 tombstone.Add(new NumericDocValuesField(softDelete, 1));
                 writer.SoftUpdateDocument(new Term("id", "1"), tombstone, new NumericDocValuesField(softDelete, 1));
             }
             else
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(new StringField("id", Convert.ToString(1), Field.Store.YES));
                 if (Random().NextBoolean())
                 {
@@ -442,7 +442,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         }
         else
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             d.Add(new StringField("id", "1", Field.Store.YES));
             writer.AddDocument(d);
             writer.DeleteDocuments(new Term("id", "1"));
@@ -459,23 +459,23 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
     public virtual void TestSoftDeleteWhileMergeSurvives()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         string softDelete = "soft_delete";
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField(softDelete);
+        IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField(softDelete);
         AtomicBoolean update = new AtomicBoolean(true);
         config.SetReaderPooling(true);
         config.SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", (() => new FieldExistsQuery("keep")), new LogDocMergePolicy()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriter writer = new IndexWriter(dir, config);
         writer.GetConfig().SetMergedSegmentWarmer(((_) =>
         {
             if (update.CompareAndSet(true, false))
             {
                 try
                 {
-                    writer.SoftUpdateDocument(new Term("id", "0"), new Lucene.Documents.Document(), new NumericDocValuesField(softDelete, 1), new NumericDocValuesField("keep", 1));
+                    writer.SoftUpdateDocument(new Term("id", "0"), new Document(), new NumericDocValuesField(softDelete, 1), new NumericDocValuesField("keep", 1));
                     writer.Commit();
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     throw new InvalidOperationException(nameof(IOException), e);
                 }
@@ -484,7 +484,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         bool preExistingDeletes = Random().NextBoolean();
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Documents.Document d = new Lucene.Documents.Document();
+            Document d = new Document();
             d.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             if (preExistingDeletes && Random().NextBoolean())
             {
@@ -506,7 +506,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         writer.ForceMerge(1);
         writer.Commit();
         AssertFalse(update.Get());
-        Lucene.Index.DirectoryReader open = DirectoryReader.Open(dir);
+        DirectoryReader open = DirectoryReader.Open(dir);
         AssertEquals(0, open.NumDeletedDocs());
         AssertEquals(3, open.MaxDoc());
         IOUtils.Dispose(open, writer, dir);
@@ -518,31 +518,31 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
      */
     public virtual void TestDeleteDocWhileMergeThatIsSoftDeleted()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         string softDelete = "soft_delete";
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField(softDelete);
+        IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField(softDelete);
         AtomicBoolean delete = new AtomicBoolean(true);
         config.SetReaderPooling(true);
         config.SetMergePolicy(new LogDocMergePolicy());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(dir, config);
+        Document d = new Document();
         d.Add(new StringField("id", "0", Field.Store.YES));
         writer.AddDocument(d);
-        d = new Lucene.Documents.Document();
+        d = new Document();
         d.Add(new StringField("id", "1", Field.Store.YES));
         writer.AddDocument(d);
         if (Random().NextBoolean())
         {
             // randomly run with a preexisting hard delete
-            d = new Lucene.Documents.Document();
+            d = new Document();
             d.Add(new StringField("id", "2", Field.Store.YES));
             writer.AddDocument(d);
             writer.DeleteDocuments(new Term("id", "2"));
         }
 
         writer.Flush();
-        Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
-        writer.SoftUpdateDocument(new Term("id", "0"), new Lucene.Documents.Document(), new NumericDocValuesField(softDelete, 1));
+        DirectoryReader reader = DirectoryReader.Open(writer);
+        writer.SoftUpdateDocument(new Term("id", "0"), new Document(), new NumericDocValuesField(softDelete, 1));
         writer.Flush();
         writer.GetConfig().SetMergedSegmentWarmer(((_) =>
         {
@@ -553,7 +553,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
                     long seqNo = writer.TryDeleteDocument(reader, 0);
                     AssertTrue("seqId was -1", seqNo != -1);
                 }
-                catch (System.IO.IOException e)
+                catch (IOException e)
                 {
                     throw new InvalidOperationException(nameof(IOException), e);
                 }
@@ -568,17 +568,17 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
     public virtual void TestUndeleteDocument()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         string softDelete = "soft_delete";
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField(softDelete).SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.INSTANCE, new LogDocMergePolicy()));
+        IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField(softDelete).SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.INSTANCE, new LogDocMergePolicy()));
         config.SetReaderPooling(true);
         config.SetMergePolicy(new LogDocMergePolicy());
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(dir, config);
+        Document d = new Document();
         d.Add(new StringField("id", "0", Field.Store.YES));
         d.Add(new StringField("seq_id", "0", Field.Store.YES));
         writer.AddDocument(d);
-        d = new Lucene.Documents.Document();
+        d = new Document();
         d.Add(new StringField("id", "1", Field.Store.YES));
         writer.AddDocument(d);
         writer.UpdateDocValues(new Term("id", "0"), new NumericDocValuesField("soft_delete", 1));
@@ -600,19 +600,19 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
     public virtual void TestMergeSoftDeleteAndHardDelete()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         string softDelete = "soft_delete";
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField(softDelete).SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.INSTANCE, new LogDocMergePolicy()));
+        IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField(softDelete).SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.INSTANCE, new LogDocMergePolicy()));
         config.SetReaderPooling(true);
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        IndexWriter writer = new IndexWriter(dir, config);
+        Document d = new Document();
         d.Add(new StringField("id", "0", Field.Store.YES));
         writer.AddDocument(d);
-        d = new Lucene.Documents.Document();
+        d = new Document();
         d.Add(new StringField("id", "1", Field.Store.YES));
         d.Add(new NumericDocValuesField("soft_delete", 1));
         writer.AddDocument(d);
-        using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+        using (DirectoryReader reader = DirectoryReader.Open(writer))
         {
             AssertEquals(2, reader.MaxDoc());
             AssertEquals(1, reader.NumDocs());
@@ -620,7 +620,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
         while (true)
         {
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            using (DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 TopDocs topDocs = new IndexSearcher(new IncludeSoftDeletesWrapper(reader)).Search(new TermQuery(new Term("id", "1")), 1);
                 AssertEquals(1, topDocs.totalHits.value);
@@ -643,11 +643,11 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
     public virtual void TestSoftDeleteWithTryUpdateDocValue()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField("soft_delete").SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.INSTANCE, NewLogMergePolicy()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField("soft_delete").SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.INSTANCE, NewLogMergePolicy()));
+        IndexWriter writer = new IndexWriter(dir, config);
         SearcherManager sm = new SearcherManager(writer, new SearcherFactory());
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Document d = new Document();
         d.Add(new StringField("id", "0", Field.Store.YES));
         writer.AddDocument(d);
         sm.MaybeRefreshBlocking();
@@ -662,16 +662,16 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
     public virtual void TestMixedSoftDeletesAndHardDeletes()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         string softDeletesField = "soft-deletes";
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetMaxBufferedDocs(2 + Random().NextInt(50)).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetSoftDeletesField(softDeletesField).SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, () => MatchAllDocsQuery.INSTANCE, NewMergePolicy()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
+        IndexWriterConfig config = NewIndexWriterConfig().SetMaxBufferedDocs(2 + Random().NextInt(50)).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetSoftDeletesField(softDeletesField).SetMergePolicy(new SoftDeletesRetentionMergePolicy(softDeletesField, () => MatchAllDocsQuery.INSTANCE, NewMergePolicy()));
+        IndexWriter writer = new IndexWriter(dir, config);
         int numDocs = 10 + Random().NextInt(100);
         HashSet<string> liveDocs = new HashSet<string>();
         for (int i = 0; i < numDocs; i++)
         {
             string id = Convert.ToString(i);
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(new StringField("id", id, Field.Store.YES));
             writer.AddDocument(doc);
             liveDocs.Add(id);
@@ -688,7 +688,7 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
                 }
                 else
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new StringField("id", "v" + id, Field.Store.YES));
                     writer.SoftUpdateDocument(new Term("id", id), doc, new NumericDocValuesField(softDeletesField, 1));
                     liveDocs.Add("v" + id);
@@ -711,9 +711,9 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
             }
         }
 
-        using (Lucene.Index.DirectoryReader unwrapped = DirectoryReader.Open(writer))
+        using (DirectoryReader unwrapped = DirectoryReader.Open(writer))
         {
-            Lucene.Index.DirectoryReader reader = new IncludeSoftDeletesWrapper(unwrapped);
+            DirectoryReader reader = new IncludeSoftDeletesWrapper(unwrapped);
             AssertEquals(liveDocs.Count, reader.NumDocs());
         }
 
@@ -723,16 +723,16 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
     public virtual void TestRewriteRetentionQuery()
     {
-        Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField("soft_deletes").SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_deletes", (() => new PrefixQuery(new Term("id", "foo"))), NewMergePolicy()));
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
-        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Directory dir = NewDirectory();
+        IndexWriterConfig config = NewIndexWriterConfig().SetSoftDeletesField("soft_deletes").SetMergePolicy(new SoftDeletesRetentionMergePolicy("soft_deletes", (() => new PrefixQuery(new Term("id", "foo"))), NewMergePolicy()));
+        IndexWriter writer = new IndexWriter(dir, config);
+        Document d = new Document();
         d.Add(new StringField("id", "foo-1", Field.Store.YES));
         writer.AddDocument(d);
-        d = new Lucene.Documents.Document();
+        d = new Document();
         d.Add(new StringField("id", "foo-2", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "foo-1"), d, new NumericDocValuesField("soft_deletes", 1));
-        d = new Lucene.Documents.Document();
+        d = new Document();
         d.Add(new StringField("id", "bar-1", Field.Store.YES));
         writer.AddDocument(d);
         d.Add(new StringField("id", "bar-2", Field.Store.YES));
@@ -745,13 +745,13 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         IOUtils.Dispose(writer, dir);
     }
 
-    internal static void DoUpdate(Term doc, Lucene.Index.IndexWriter writer, params Lucene.Documents.Field[] fields)
+    internal static void DoUpdate(Term doc, IndexWriter writer, params Field[] fields)
     {
         long seqId = -1;
         do
         {
             // retry if we just committing a merge
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            using (DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 TopDocs topDocs = new IndexSearcher(new IncludeSoftDeletesWrapper(reader)).Search(new TermQuery(doc), 10);
                 AssertEquals(1, topDocs.totalHits.value);
@@ -762,13 +762,13 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
         while (seqId == -1);
     }
 
-    internal static void DoDelete(Term doc, Lucene.Index.IndexWriter writer)
+    internal static void DoDelete(Term doc, IndexWriter writer)
     {
         long seqId;
         do
         {
             // retry if we just committing a merge
-            using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
+            using (DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 TopDocs topDocs = new IndexSearcher(new IncludeSoftDeletesWrapper(reader)).Search(new TermQuery(doc), 10);
                 AssertEquals(1, topDocs.totalHits.value);
@@ -833,10 +833,10 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
                 return null;
             }
 
-            private readonly Lucene.Index.LeafReader reader;
+            private readonly LeafReader reader;
             private readonly int numDocs;
             private readonly Bits hardLiveDocs;
-            public AnonymousFilterLeafReader1(Lucene.Index.LeafReader reader, int numDocs, Bits hardLiveDocs) : base(reader)
+            public AnonymousFilterLeafReader1(LeafReader reader, int numDocs, Bits hardLiveDocs) : base(reader)
             {
                 this.reader = reader;
                 this.numDocs = numDocs;
@@ -847,11 +847,11 @@ public class TestSoftDeletesRetentionMergePolicy : LuceneTestCase
 
     private sealed class IncludeSoftDeletesWrapper : FilterDirectoryReader
     {
-        internal IncludeSoftDeletesWrapper(Lucene.Index.DirectoryReader @in) : base(@in, new IncludeSoftDeletesSubReaderWrapper())
+        internal IncludeSoftDeletesWrapper(DirectoryReader @in) : base(@in, new IncludeSoftDeletesSubReaderWrapper())
         {
         }
 
-        protected override Lucene.Index.DirectoryReader DoWrapDirectoryReader(Lucene.Index.DirectoryReader @in)
+        protected override DirectoryReader DoWrapDirectoryReader(DirectoryReader @in)
         {
             return new IncludeSoftDeletesWrapper(@in);
         }

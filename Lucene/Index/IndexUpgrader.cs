@@ -79,8 +79,8 @@ public sealed class IndexUpgrader
             PrintUsage();
         }
 
-        System.IO.FileSystemInfo p = new DirectoryInfo(path);
-        Lucene.Store.Directory dir = null;
+        FileSystemInfo p = new DirectoryInfo(path);
+        Directory dir = null;
         if (dirImpl == null)
         {
             dir = FSDirectory.Open(p);
@@ -93,14 +93,14 @@ public sealed class IndexUpgrader
         return new IndexUpgrader(dir, @out, deletePriorCommits);
     }
 
-    private readonly Lucene.Store.Directory dir;
-    private readonly Lucene.Index.IndexWriterConfig iwc;
+    private readonly Directory dir;
+    private readonly IndexWriterConfig iwc;
     private readonly bool deletePriorCommits;
     /// <summary>
     /// Creates index upgrader on the given directory, using an {@link IndexWriter} using the given
     /// {@code matchVersion}. The tool refuses to upgrade indexes with multiple commit points.
     /// </summary>
-    public IndexUpgrader(Lucene.Store.Directory dir) : this(dir, new Lucene.Index.IndexWriterConfig(null), false)
+    public IndexUpgrader(Directory dir) : this(dir, new IndexWriterConfig(null), false)
     {
     }
 
@@ -110,7 +110,7 @@ public sealed class IndexUpgrader
     /// by removing all older ones. If {@code infoStream} is not {@code null}, all logging output will
     /// be sent to this stream.
     /// </summary>
-    public IndexUpgrader(Lucene.Store.Directory dir, InfoStream infoStream, bool deletePriorCommits) : this(dir, new Lucene.Index.IndexWriterConfig(null), deletePriorCommits)
+    public IndexUpgrader(Directory dir, InfoStream infoStream, bool deletePriorCommits) : this(dir, new IndexWriterConfig(null), deletePriorCommits)
     {
         if (null != infoStream)
         {
@@ -123,7 +123,7 @@ public sealed class IndexUpgrader
     /// config. You have the possibility to upgrade indexes with multiple commit points by removing all
     /// older ones.
     /// </summary>
-    public IndexUpgrader(Lucene.Store.Directory dir, Lucene.Index.IndexWriterConfig iwc, bool deletePriorCommits)
+    public IndexUpgrader(Directory dir, IndexWriterConfig iwc, bool deletePriorCommits)
     {
         this.dir = dir;
         this.iwc = iwc;
@@ -151,18 +151,18 @@ public sealed class IndexUpgrader
 
         iwc.SetMergePolicy(new UpgradeIndexMergePolicy(iwc.GetMergePolicy()));
         iwc.SetIndexDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy());
-        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        using (IndexWriter w = new IndexWriter(dir, iwc))
         {
             InfoStream infoStream = iwc.GetInfoStream();
             if (infoStream.IsEnabled(LOG_PREFIX))
             {
-                infoStream.Message(LOG_PREFIX, "Upgrading all pre-" + Util.Version.LATEST + " segments of index directory '" + dir + "' to version " + Util.Version.LATEST + "...");
+                infoStream.Message(LOG_PREFIX, "Upgrading all pre-" + Version.LATEST + " segments of index directory '" + dir + "' to version " + Version.LATEST + "...");
             }
 
             w.ForceMerge(1);
             if (infoStream.IsEnabled(LOG_PREFIX))
             {
-                infoStream.Message(LOG_PREFIX, "All segments upgraded to version " + Util.Version.LATEST);
+                infoStream.Message(LOG_PREFIX, "All segments upgraded to version " + Version.LATEST);
                 infoStream.Message(LOG_PREFIX, "Enforcing commit to rewrite all index metadata...");
             }
 

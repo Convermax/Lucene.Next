@@ -9,7 +9,7 @@ namespace Lucene.Search;
 
 public class TestElevationComparator : LuceneTestCase
 {
-    private Lucene.Store.Directory directory;
+    private Directory directory;
     private IndexReader reader;
     private IndexSearcher searcher;
     internal readonly Dictionary<BytesRef, int> priority = new Dictionary<BytesRef, int>();
@@ -17,7 +17,7 @@ public class TestElevationComparator : LuceneTestCase
     {
         base.SetUp();
         directory = NewDirectory();
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(1000)).SetSimilarity(new ClassicSimilarity()));
+        IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(1000)).SetSimilarity(new ClassicSimilarity()));
         writer.AddDocument(Adoc(new string[] { "id", "a", "title", "ipod", "str_s", "a" }));
         writer.AddDocument(Adoc(new string[] { "id", "b", "title", "ipod ipod", "str_s", "b" }));
         writer.AddDocument(Adoc(new string[] { "id", "c", "title", "ipod ipod ipod", "str_s", "c" }));
@@ -97,9 +97,9 @@ public class TestElevationComparator : LuceneTestCase
         return new BoostQuery(q, 0F);
     }
 
-    private Lucene.Documents.Document Adoc(string[] vals)
+    private Document Adoc(string[] vals)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         for (int i = 0; i < vals.Length - 2; i += 2)
         {
             doc.Add(NewTextField(vals[i], vals[i + 1], Field.Store.YES));

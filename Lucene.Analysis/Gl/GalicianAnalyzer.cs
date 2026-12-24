@@ -33,7 +33,7 @@ public sealed class GalicianAnalyzer : StopwordAnalyzerBase
             {
                 DEFAULT_STOP_SET = WordlistLoader.GetWordSet(IOUtils.RequireResourceNonNull(typeof(GalicianAnalyzer).GetResourceAsStream(DEFAULT_STOPWORD_FILE), DEFAULT_STOPWORD_FILE));
             }
-            catch (System.IO.IOException ex)
+            catch (IOException ex)
             {
                 // default set should always be present as it is part of the
                 // distribution (JAR)

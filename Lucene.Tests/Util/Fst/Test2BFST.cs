@@ -14,7 +14,7 @@ public class Test2BFST : LuceneTestCase
         int[] ints = new int[7];
         IntsRef input = new IntsRef(ints, 0, ints.Length);
         int seed = Random().NextInt();
-        Lucene.Store.Directory dir = new MMapDirectory(CreateTempDir("2BFST"));
+        Directory dir = new MMapDirectory(CreateTempDir("2BFST"));
         for (int iter = 0; iter < 1; iter++)
         {
             // Build FST w/ NoOutputs and stop when nodeCount > 2.2B
@@ -102,7 +102,7 @@ public class Test2BFST : LuceneTestCase
                     if (verify == 0)
                     {
                         JavaSystem.@out.Println("\nTEST: save/load FST and re-verify");
-                        Lucene.Store.IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
+                        IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
                         fst.Save(@out, @out);
                         @out.Dispose();
                         IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);
@@ -193,7 +193,7 @@ public class Test2BFST : LuceneTestCase
                     if (verify == 0)
                     {
                         JavaSystem.@out.Println("\nTEST: save/load FST and re-verify");
-                        Lucene.Store.IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
+                        IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
                         fst.Save(@out, @out);
                         @out.Dispose();
                         IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);
@@ -285,7 +285,7 @@ public class Test2BFST : LuceneTestCase
                     if (verify == 0)
                     {
                         JavaSystem.@out.Println("\nTEST: save/load FST and re-verify");
-                        Lucene.Store.IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
+                        IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
                         fst.Save(@out, @out);
                         @out.Dispose();
                         IndexInput @in = dir.OpenInput("fst", IOContext.DEFAULT);

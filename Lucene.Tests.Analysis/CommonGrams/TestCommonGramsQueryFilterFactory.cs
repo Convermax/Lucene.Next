@@ -1,7 +1,6 @@
 using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
 using Lucene.Util;
-using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.CommonGrams;
 

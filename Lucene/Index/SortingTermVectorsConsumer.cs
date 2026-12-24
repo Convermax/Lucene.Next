@@ -10,11 +10,11 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
 {
     private static readonly TermVectorsFormat TEMP_TERM_VECTORS_FORMAT = new Lucene90CompressingTermVectorsFormat("TempTermVectors", "", SortingStoredFieldsConsumer.NO_COMPRESSION, 8 * 1024, 128, 10);
     internal TrackingTmpOutputDirectoryWrapper tmpDirectory;
-    internal SortingTermVectorsConsumer(IntBlockPool.Allocator intBlockAllocator, ByteBlockPool.Allocator byteBlockAllocator, Lucene.Store.Directory directory, Lucene.Index.SegmentInfo info, Codec codec) : base(intBlockAllocator, byteBlockAllocator, directory, info, codec)
+    internal SortingTermVectorsConsumer(IntBlockPool.Allocator intBlockAllocator, ByteBlockPool.Allocator byteBlockAllocator, Directory directory, SegmentInfo info, Codec codec) : base(intBlockAllocator, byteBlockAllocator, directory, info, codec)
     {
     }
 
-    internal override void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Lucene.Index.Sorter.DocMap sortMap, NormsProducer norms)
+    internal override void Flush(Dictionary<string, TermsHashPerField> fieldsToFlush, SegmentWriteState state, Sorter.DocMap sortMap, NormsProducer norms)
     {
         base.Flush(fieldsToFlush, state, sortMap, norms);
         if (tmpDirectory != null)
@@ -47,7 +47,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
     {
         if (writer == null)
         {
-            Lucene.Store.IOContext context = IOContext.Flush(new FlushInfo(lastDocID, bytesUsed.Get()));
+            IOContext context = IOContext.Flush(new FlushInfo(lastDocID, bytesUsed.Get()));
             tmpDirectory = new TrackingTmpOutputDirectoryWrapper(directory);
             writer = TEMP_TERM_VECTORS_FORMAT.VectorsWriter(tmpDirectory, info, context);
             lastDocID = 0;
@@ -96,7 +96,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
 
         writer.StartDocument(numFields);
         string lastFieldName = null;
-        Lucene.Index.TermsEnum termsEnum = null;
+        TermsEnum termsEnum = null;
         PostingsEnum docsAndPositionsEnum = null;
         int fieldCount = 0;
         foreach (string fieldName in vectors)

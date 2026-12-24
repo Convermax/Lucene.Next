@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Text;
 using Lucene.Util;
 using static Lucene.Internal.Hppc.HashContainers;
@@ -579,7 +580,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             return array;
         }
 
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+        IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();
         }
@@ -662,7 +663,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             return this.pclass.Size();
         }
 
-        System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+        IEnumerator IEnumerable.GetEnumerator()
         {
             return GetEnumerator();
         }
@@ -958,17 +959,17 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         }
     }
 
-    object System.ICloneable.Clone()
+    object ICloneable.Clone()
     {
         return Clone();
     }
 
-    System.Collections.Generic.IEnumerator<Lucene.Internal.Hppc.CharObjectHashMap<VType>.CharObjectCursor<VType>> System.Collections.Generic.IEnumerable<Lucene.Internal.Hppc.CharObjectHashMap<VType>.CharObjectCursor<VType>>.GetEnumerator()
+    IEnumerator<CharObjectHashMap<VType>.CharObjectCursor<VType>> IEnumerable<CharObjectHashMap<VType>.CharObjectCursor<VType>>.GetEnumerator()
     {
         return GetEnumerator();
     }
 
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator()
+    IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
     }

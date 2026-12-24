@@ -9,7 +9,7 @@ public class TestFilesystemResourceLoader : LuceneTestCase
     private void AssertNotFound(ResourceLoader rl)
     {
         // the resource does not exist, should fail!
-        ExpectThrows<IOException>(typeof(System.IO.IOException), (() =>
+        ExpectThrows<IOException>(typeof(IOException), (() =>
         {
             IOUtils.CloseWhileHandlingException(rl.OpenResource("this-directory-really-really-really-should-not-exist/foo/bar.txt"));
         }));
@@ -23,7 +23,7 @@ public class TestFilesystemResourceLoader : LuceneTestCase
     private void AssertClasspathDelegation(ResourceLoader rl)
     {
         // try a stopwords file from classpath
-        CharArraySet set = WordlistLoader.GetSnowballWordSet(new System.IO.StreamReader(rl.OpenResource("org/apache/lucene/analysis/snowball/english_stop.txt"), Encoding.UTF8));
+        CharArraySet set = WordlistLoader.GetSnowballWordSet(new StreamReader(rl.OpenResource("org/apache/lucene/analysis/snowball/english_stop.txt"), Encoding.UTF8));
         AssertTrue(set.Contains("you"));
         // try to load a class; we use string comparison because classloader may be different...
         AssertEquals("Lucene.Analysis.Util.RollingCharBuffer", rl.NewInstance<object>("Lucene.Analysis.Util.RollingCharBuffer", typeof(object)).GetType().GetName());
@@ -31,7 +31,7 @@ public class TestFilesystemResourceLoader : LuceneTestCase
 
     public virtual void TestBaseDir()
     {
-        System.IO.FileSystemInfo @base = CreateTempDir("fsResourceLoaderBase");
+        FileSystemInfo @base = CreateTempDir("fsResourceLoaderBase");
         TextWriter os = Files.NewBufferedWriter(@base.Resolve("template.txt"), Encoding.UTF8);
         try
         {

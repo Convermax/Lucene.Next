@@ -1,4 +1,5 @@
 using Lucene.Codecs.Compressing;
+using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;
 
@@ -43,7 +44,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
             compressed = new byte[0];
         }
 
-        private void DoDecompress(Lucene.Store.DataInput @in, Inflater decompressor, BytesRef bytes)
+        private void DoDecompress(DataInput @in, Inflater decompressor, BytesRef bytes)
         {
             int compressedLength = @in.ReadVInt();
             if (compressedLength == 0)
@@ -66,16 +67,16 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
             }
             catch (DataFormatException e)
             {
-                throw new System.IO.IOException(nameof(DataFormatException), e);
+                throw new IOException(nameof(DataFormatException), e);
             }
 
             if (decompressor.Finished() == false)
             {
-                throw new Lucene.Index.CorruptIndexException("Invalid decoder state: needsInput=" + decompressor.NeedsInput() + ", needsDict=" + decompressor.NeedsDictionary(), @in);
+                throw new CorruptIndexException("Invalid decoder state: needsInput=" + decompressor.NeedsInput() + ", needsDict=" + decompressor.NeedsDictionary(), @in);
             }
         }
 
-        public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
+        public override void Decompress(DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
             if (Asserts.Enabled && !(offset + length <= originalLength))
                 throw new InvalidOperationException("offset+length<=originalLength");
@@ -90,12 +91,12 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
             // Ahead of Java: #16791, damaged lengths are found here, not when dividing or allocating by them
             if (dictLength < 0 || dictLength > originalLength)
             {
-                throw new Lucene.Index.CorruptIndexException("Illegal dict length: " + dictLength + ", originalLength=" + originalLength, @in);
+                throw new CorruptIndexException("Illegal dict length: " + dictLength + ", originalLength=" + originalLength, @in);
             }
 
             if (blockLength <= 0 || blockLength > originalLength)
             {
-                throw new Lucene.Index.CorruptIndexException("Illegal block length: " + blockLength + ", originalLength=" + originalLength, @in);
+                throw new CorruptIndexException("Illegal block length: " + blockLength + ", originalLength=" + originalLength, @in);
             }
 
             bytes.bytes = ArrayUtil.GrowNoCopy(bytes.bytes, dictLength);
@@ -107,7 +108,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
                 DoDecompress(@in, decompressor, bytes);
                 if (dictLength != bytes.length)
                 {
-                    throw new Lucene.Index.CorruptIndexException("Unexpected dict length", @in);
+                    throw new CorruptIndexException("Unexpected dict length", @in);
                 }
 
                 int offsetInBlock = dictLength;
@@ -161,7 +162,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
             buffer = BytesRef.EMPTY_BYTES;
         }
 
-        private void DoCompress(byte[] bytes, int off, int len, Lucene.Store.DataOutput @out)
+        private void DoCompress(byte[] bytes, int off, int len, DataOutput @out)
         {
             if (len == 0)
             {
@@ -197,7 +198,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
             @out.WriteBytes(compressed, totalCount);
         }
 
-        public override void Compress(ByteBuffersDataInput buffersInput, Lucene.Store.DataOutput @out)
+        public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
             int len = (int)((buffersInput.Length() - buffersInput.Position()));
             int dictLength = len / (NUM_SUB_BLOCKS * DICT_SIZE_FACTOR);

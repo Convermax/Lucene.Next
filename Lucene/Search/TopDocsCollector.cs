@@ -1,3 +1,4 @@
+using Lucene.Index;
 using Lucene.Util;
 
 namespace Lucene.Search;
@@ -160,8 +161,8 @@ public abstract class TopDocsCollector<T> : Collector
         }
     }
 
-    public abstract Lucene.Search.LeafCollector GetLeafCollector(Lucene.Index.LeafReaderContext context);
-    public abstract Lucene.Search.ScoreMode ScoreMode();
+    public abstract LeafCollector GetLeafCollector(LeafReaderContext context);
+    public abstract ScoreMode ScoreMode();
 }
 
 public interface IDocCollectorBase
@@ -169,5 +170,5 @@ public interface IDocCollectorBase
     int GetTotalHits();
     TopDocs TopDocs(int start);
     TopDocs TopDocs(int start, int howMany);
-    Lucene.Search.LeafCollector GetLeafCollector(Lucene.Index.LeafReaderContext context);
+    LeafCollector GetLeafCollector(LeafReaderContext context);
 }

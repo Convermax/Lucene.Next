@@ -13,15 +13,15 @@ public class TestSloppyPhraseQuery : LuceneTestCase
 {
     private static readonly string S_1 = "A A A";
     private static readonly string S_2 = "A 1 2 3 A 4 5 6 A";
-    private static readonly Lucene.Documents.Document DOC_1 = MakeDocument("X " + S_1 + " Y");
-    private static readonly Lucene.Documents.Document DOC_2 = MakeDocument("X " + S_2 + " Y");
-    private static readonly Lucene.Documents.Document DOC_3 = MakeDocument("X " + S_1 + " A Y");
-    private static readonly Lucene.Documents.Document DOC_1_B = MakeDocument("X " + S_1 + " Y N N N N " + S_1 + " Z");
-    private static readonly Lucene.Documents.Document DOC_2_B = MakeDocument("X " + S_2 + " Y N N N N " + S_2 + " Z");
-    private static readonly Lucene.Documents.Document DOC_3_B = MakeDocument("X " + S_1 + " A Y N N N N " + S_1 + " A Y");
-    private static readonly Lucene.Documents.Document DOC_4 = MakeDocument("A A X A X B A X B B A A X B A A");
-    private static readonly Lucene.Documents.Document DOC_5_3 = MakeDocument("H H H X X X H H H X X X H H H");
-    private static readonly Lucene.Documents.Document DOC_5_4 = MakeDocument("H H H H");
+    private static readonly Document DOC_1 = MakeDocument("X " + S_1 + " Y");
+    private static readonly Document DOC_2 = MakeDocument("X " + S_2 + " Y");
+    private static readonly Document DOC_3 = MakeDocument("X " + S_1 + " A Y");
+    private static readonly Document DOC_1_B = MakeDocument("X " + S_1 + " Y N N N N " + S_1 + " Z");
+    private static readonly Document DOC_2_B = MakeDocument("X " + S_2 + " Y N N N N " + S_2 + " Z");
+    private static readonly Document DOC_3_B = MakeDocument("X " + S_1 + " A Y N N N N " + S_1 + " A Y");
+    private static readonly Document DOC_4 = MakeDocument("A A X A X B A X B B A A X B A A");
+    private static readonly Document DOC_5_3 = MakeDocument("H H H X X X H H H X X X H H H");
+    private static readonly Document DOC_5_4 = MakeDocument("H H H H");
     private static readonly PhraseQuery QUERY_1 = MakePhraseQuery(S_1);
     private static readonly PhraseQuery QUERY_2 = MakePhraseQuery(S_2);
     private static readonly PhraseQuery QUERY_4 = MakePhraseQuery("X A A");
@@ -120,7 +120,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         }
     }
 
-    private float CheckPhraseQuery(Lucene.Documents.Document doc, PhraseQuery query, int slop, int expectedNumResults)
+    private float CheckPhraseQuery(Document doc, PhraseQuery query, int slop, int expectedNumResults)
     {
         PhraseQuery.Builder builder = new PhraseQuery.Builder();
         Term[] terms = query.GetTerms();
@@ -150,12 +150,12 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         return result.max;
     }
 
-    private static Lucene.Documents.Document MakeDocument(string docText)
+    private static Document MakeDocument(string docText)
     {
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetOmitNorms(true);
-        Lucene.Documents.Field f = new Lucene.Documents.Field("f", docText, customType);
+        Field f = new Field("f", docText, customType);
         doc.Add(f);
         return doc;
     }
@@ -265,12 +265,12 @@ public class TestSloppyPhraseQuery : LuceneTestCase
     // LUCENE-3215
     public virtual void TestSlopWithHoles()
     {
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetOmitNorms(true);
-        Lucene.Documents.Field f = new Lucene.Documents.Field("lyrics", "", customType);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Field f = new Field("lyrics", "", customType);
+        Document doc = new Document();
         doc.Add(f);
         f.SetStringValue("drug drug");
         iw.AddDocument(doc);
@@ -303,9 +303,9 @@ public class TestSloppyPhraseQuery : LuceneTestCase
     public virtual void TestInfiniteFreq1()
     {
         string document = "drug druggy drug drug drug";
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewField("lyrics", document, new FieldType(TextField.TYPE_NOT_STORED)));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
@@ -327,9 +327,9 @@ public class TestSloppyPhraseQuery : LuceneTestCase
     public virtual void TestInfiniteFreq2()
     {
         string document = "So much fun to be had in my head " + "No more sunshine " + "So much fun just lying in my bed " + "No more sunshine " + "I can't face the sunlight and the dirt outside " + "Wanna stay in 666 where this darkness don't lie " + "Drug drug druggy " + "Got a feeling sweet like honey " + "Drug drug druggy " + "Need sensation like my baby " + "Show me your scars you're so aware " + "I'm not barbaric I just care " + "Drug drug drug " + "I need a reflection to prove I exist " + "No more sunshine " + "I am a victim of designer blitz " + "No more sunshine " + "Dance like a robot when you're chained at the knee " + "The C.I.A say you're all they'll ever need " + "Drug drug druggy " + "Got a feeling sweet like honey " + "Drug drug druggy " + "Need sensation like my baby " + "Snort your lines you're so aware " + "I'm not barbaric I just care " + "Drug drug druggy " + "Got a feeling sweet like honey " + "Drug drug druggy " + "Need sensation like my baby";
-        Lucene.Store.Directory dir = NewDirectory();
+        Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Document doc = new Document();
         doc.Add(NewField("lyrics", document, new FieldType(TextField.TYPE_NOT_STORED)));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();

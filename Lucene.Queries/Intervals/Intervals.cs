@@ -207,7 +207,7 @@ public sealed class Intervals
     /// <remarks>@seeRegexpQuery for regexp format</remarks>
     public static IntervalsSource Regexp(BytesRef regexp, int maxExpansions)
     {
-        Lucene.Util.Automaton.Automaton automaton = new RegExp(new Term("", regexp).Text()).ToAutomaton();
+        Automaton automaton = new RegExp(new Term("", regexp).Text()).ToAutomaton();
         automaton = Operations.Determinize(automaton, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         CompiledAutomaton ca = new CompiledAutomaton(automaton, false, true, false);
         return new MultiTermIntervalsSource(ca, maxExpansions, regexp.Utf8ToString());
@@ -248,7 +248,7 @@ public sealed class Intervals
     ///     terms</exception>
     public static IntervalsSource Range(BytesRef lowerTerm, BytesRef upperTerm, bool includeLower, bool includeUpper, int maxExpansions)
     {
-        Lucene.Util.Automaton.Automaton automaton = TermRangeQuery.ToAutomaton(lowerTerm, upperTerm, includeLower, includeUpper);
+        Automaton automaton = TermRangeQuery.ToAutomaton(lowerTerm, upperTerm, includeLower, includeUpper);
         CompiledAutomaton ca = new CompiledAutomaton(automaton, false, true, true);
         StringBuilder buffer = new StringBuilder();
         buffer.Append("{");

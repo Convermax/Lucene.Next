@@ -2,7 +2,7 @@ using System.Text;
 
 namespace Lucene.Analysis;
 
-internal sealed class ReusableStringReader : System.IO.TextReader
+internal sealed class ReusableStringReader : TextReader
 {
     private int pos = 0, size = 0;
     private string s = null;

@@ -6,7 +6,7 @@ public class MockCharFilter : CharFilter
 {
     internal readonly int remainder;
     // for testing only
-    public MockCharFilter(System.IO.TextReader @in, int remainder) : base(@in)
+    public MockCharFilter(TextReader @in, int remainder) : base(@in)
     {
         // TODO: instead of fixed remainder... maybe a fixed
         // random seed?
@@ -18,7 +18,7 @@ public class MockCharFilter : CharFilter
     }
 
     // for testing only, uses a remainder of 0
-    public MockCharFilter(System.IO.TextReader @in) : this(@in, 0)
+    public MockCharFilter(TextReader @in) : this(@in, 0)
     {
     }
 

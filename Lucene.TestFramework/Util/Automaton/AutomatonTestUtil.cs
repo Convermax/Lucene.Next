@@ -29,7 +29,7 @@ public class AutomatonTestUtil : JUnitAssert
     {
         if (Operations.IsEmpty(a1) || a1 == a2)
         {
-            return Lucene.Util.Automaton.Automata.MakeEmpty();
+            return Automata.MakeEmpty();
         }
 
         if (Operations.IsEmpty(a2))

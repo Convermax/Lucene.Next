@@ -1,3 +1,4 @@
+using Lucene.Index;
 using Lucene.Codecs.Compressing;
 using Lucene.Store;
 using Lucene.Util;
@@ -46,7 +47,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
         }
 
         // Fetches the compressed block at once, where Java reads it from the file token by token.
-        private int Decompress(Lucene.Store.DataInput @in, int compressedLength, int decompressedLength, int offset)
+        private int Decompress(DataInput @in, int compressedLength, int decompressedLength, int offset)
         {
             compressed = ArrayUtil.GrowNoCopy(compressed, compressedLength);
             @in.ReadBytes(compressed, 0, compressedLength);
@@ -56,11 +57,11 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             }
             catch (Exception e) when (e is IndexOutOfRangeException or ArgumentException)
             {
-                throw new Lucene.Index.CorruptIndexException("Illegal compressed block", @in, e);
+                throw new CorruptIndexException("Illegal compressed block", @in, e);
             }
         }
 
-        private int ReadCompressedLengths(Lucene.Store.DataInput @in, int originalLength, int dictLength, int blockLength)
+        private int ReadCompressedLengths(DataInput @in, int originalLength, int dictLength, int blockLength)
         {
             compressedLengths = ArrayUtil.GrowNoCopy(compressedLengths, originalLength / blockLength + 2);
             int i = 0;
@@ -75,12 +76,12 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             return i - 1;
         }
 
-        public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
+        public override void Decompress(DataInput @in, int originalLength, int offset, int length, BytesRef bytes)
         {
             Decompress(@in, originalLength, offset, length, bytes, false);
         }
 
-        public override void Decompress(Lucene.Store.DataInput @in, int originalLength, int offset, int length, BytesRef bytes, bool reuseIfPossible)
+        public override void Decompress(DataInput @in, int originalLength, int offset, int length, BytesRef bytes, bool reuseIfPossible)
         {
             if (Asserts.Enabled && !(offset + length <= originalLength))
                 throw new InvalidOperationException("offset+length<=originalLength");
@@ -95,12 +96,12 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             // Ahead of Java: #16791, damaged lengths are found here, not when dividing or allocating by them
             if (dictLength < 0 || dictLength > originalLength)
             {
-                throw new Lucene.Index.CorruptIndexException("Illegal dict length: " + dictLength + ", originalLength=" + originalLength, @in);
+                throw new CorruptIndexException("Illegal dict length: " + dictLength + ", originalLength=" + originalLength, @in);
             }
 
             if (blockLength <= 0 || blockLength > originalLength)
             {
-                throw new Lucene.Index.CorruptIndexException("Illegal block length: " + blockLength + ", originalLength=" + originalLength, @in);
+                throw new CorruptIndexException("Illegal block length: " + blockLength + ", originalLength=" + originalLength, @in);
             }
 
             int numBlocks = ReadCompressedLengths(@in, originalLength, dictLength, blockLength);
@@ -117,7 +118,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
                 buffer = ArrayUtil.GrowNoCopy(buffer, dictLength + blockLength);
                 if (Decompress(@in, compressedLengths[0], dictLength, 0) != dictLength)
                 {
-                    throw new Lucene.Index.CorruptIndexException("Illegal dict length", @in);
+                    throw new CorruptIndexException("Illegal dict length", @in);
                 }
             }
 
@@ -187,7 +188,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             buffer = BytesRef.EMPTY_BYTES;
         }
 
-        private void DoCompress(byte[] bytes, int dictLen, int len, Lucene.Store.DataOutput @out)
+        private void DoCompress(byte[] bytes, int dictLen, int len, DataOutput @out)
         {
             long prevCompressedSize = compressed.Size();
             LZ4.CompressWithDictionary(bytes, 0, dictLen, len, compressed, hashTable);
@@ -195,7 +196,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
             @out.WriteVInt(checked((int)(compressed.Size() - prevCompressedSize)));
         }
 
-        public override void Compress(ByteBuffersDataInput buffersInput, Lucene.Store.DataOutput @out)
+        public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
             int len = (int)((buffersInput.Length() - buffersInput.Position()));
             int dictLength = Math.Min(LZ4.MAX_DISTANCE, len / (NUM_SUB_BLOCKS * DICT_SIZE_FACTOR));

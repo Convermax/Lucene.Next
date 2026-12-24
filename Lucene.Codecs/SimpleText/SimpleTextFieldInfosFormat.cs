@@ -1,3 +1,4 @@
+using Lucene.Store;
 using System.Globalization;
 using System.Text;
 using Lucene.Index;
@@ -34,11 +35,11 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
     internal static readonly BytesRef VECTOR_SIMILARITY = new BytesRef("  vector similarity ");
     internal static readonly BytesRef SOFT_DELETES = new BytesRef("  soft-deletes ");
     internal static readonly BytesRef PARENT = new BytesRef("  parent ");
-    public override FieldInfos Read(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, Lucene.Store.IOContext iocontext)
+    public override FieldInfos Read(Directory directory, SegmentInfo segmentInfo, string segmentSuffix, IOContext iocontext)
     {
         string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, FIELD_INFOS_EXTENSION);
         BytesRefBuilder scratch = new BytesRefBuilder();
-        using (Lucene.Store.ChecksumIndexInput input = directory.OpenChecksumInput(fileName))
+        using (ChecksumIndexInput input = directory.OpenChecksumInput(fileName))
         {
             SimpleTextUtil.ReadLine(input, scratch);
             if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), NUMFIELDS)))
@@ -170,11 +171,11 @@ public class SimpleTextFieldInfosFormat : FieldInfosFormat
         return Encoding.UTF8.GetString(scratch.Bytes(), offset, scratch.Length() - offset);
     }
 
-    public override void Write(Lucene.Store.Directory directory, Lucene.Index.SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, Lucene.Store.IOContext context)
+    public override void Write(Directory directory, SegmentInfo segmentInfo, string segmentSuffix, FieldInfos infos, IOContext context)
     {
         string fileName = IndexFileNames.SegmentFileName(segmentInfo.name, segmentSuffix, FIELD_INFOS_EXTENSION);
         BytesRefBuilder scratch = new BytesRefBuilder();
-        using (Lucene.Store.IndexOutput @out = directory.CreateOutput(fileName, context))
+        using (IndexOutput @out = directory.CreateOutput(fileName, context))
         {
             SimpleTextUtil.Write(@out, NUMFIELDS);
             SimpleTextUtil.Write(@out, Convert.ToString(infos.Size(), CultureInfo.InvariantCulture), scratch);

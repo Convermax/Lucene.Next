@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Text;
 using Lucene.Analysis;
 using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Search.Similarities;
@@ -467,10 +468,10 @@ public sealed class MoreLikeThis
     /// multi-value fields.
     /// </summary>
     /// <returns>a query that will return docs like the passed Readers.</returns>
-    public Query Like(string fieldName, params System.IO.TextReader[] readers)
+    public Query Like(string fieldName, params TextReader[] readers)
     {
         Dictionary<string, Dictionary<string, Int>> perFieldTermFrequencies = new Dictionary<string, Dictionary<string, Int>>();
-        foreach (System.IO.TextReader r in readers)
+        foreach (TextReader r in readers)
         {
             AddTermFrequencies(r, perFieldTermFrequencies, fieldName);
         }
@@ -647,14 +648,14 @@ public sealed class MoreLikeThis
             // field does not store term vector info
             if (vector == null)
             {
-                Lucene.Documents.Document d = ir.StoredFields().Document(docNum);
+                Document d = ir.StoredFields().Document(docNum);
                 IndexableField[] fields = d.GetFields(fieldName);
                 foreach (IndexableField field in fields)
                 {
                     string stringValue = field.StringValue();
                     if (stringValue != null)
                     {
-                        AddTermFrequencies(new System.IO.StringReader(stringValue), field2termFreqMap, fieldName);
+                        AddTermFrequencies(new StringReader(stringValue), field2termFreqMap, fieldName);
                     }
                 }
             }
@@ -682,7 +683,7 @@ public sealed class MoreLikeThis
             {
                 if (fieldValue != null)
                 {
-                    AddTermFrequencies(new System.IO.StringReader(Convert.ToString(fieldValue, CultureInfo.InvariantCulture)), field2termFreqMap, fieldName);
+                    AddTermFrequencies(new StringReader(Convert.ToString(fieldValue, CultureInfo.InvariantCulture)), field2termFreqMap, fieldName);
                 }
             }
         }
@@ -698,7 +699,7 @@ public sealed class MoreLikeThis
     private void AddTermFrequencies(Dictionary<string, Dictionary<string, Int>> field2termFreqMap, Terms vector, string fieldName)
     {
         Dictionary<string, Int> termFreqMap = field2termFreqMap.ComputeIfAbsent(fieldName, ((_) => new Dictionary<string, Int>()));
-        Lucene.Index.TermsEnum termsEnum = vector.GetEnumerator();
+        TermsEnum termsEnum = vector.GetEnumerator();
         CharsRefBuilder spare = new CharsRefBuilder();
         BytesRef text;
         while ((text = termsEnum.Next()) != null)
@@ -732,7 +733,7 @@ public sealed class MoreLikeThis
     /// <param name = "r">a source of text to be tokenized</param>
     /// <param name = "perFieldTermFrequencies">a Map of terms and their frequencies per field</param>
     /// <param name = "fieldName">Used by analyzer for any special per-field analysis</param>
-    private void AddTermFrequencies(System.IO.TextReader r, Dictionary<string, Dictionary<string, Int>> perFieldTermFrequencies, string fieldName)
+    private void AddTermFrequencies(TextReader r, Dictionary<string, Dictionary<string, Int>> perFieldTermFrequencies, string fieldName)
     {
         if (analyzer == null)
         {
@@ -829,7 +830,7 @@ public sealed class MoreLikeThis
     /// <returns>the most interesting words in the document ordered by score, with the highest scoring,
     ///     or best entry, first</returns>
     /// <remarks>@see#retrieveInterestingTerms</remarks>
-    private PriorityQueue<ScoreTerm> RetrieveTerms(System.IO.TextReader r, string fieldName)
+    private PriorityQueue<ScoreTerm> RetrieveTerms(TextReader r, string fieldName)
     {
         Dictionary<string, Dictionary<string, Int>> field2termFreqMap = new Dictionary<string, Dictionary<string, Int>>();
         AddTermFrequencies(r, field2termFreqMap, fieldName);
@@ -869,7 +870,7 @@ public sealed class MoreLikeThis
     /// @see#retrieveTerms(java.io.Reader, String)
     /// @see#setMaxQueryTerms
     /// </remarks>
-    public string[] RetrieveInterestingTerms(System.IO.TextReader r, string fieldName)
+    public string[] RetrieveInterestingTerms(TextReader r, string fieldName)
     {
         List<string> al = new List<string>(maxQueryTerms);
         PriorityQueue<ScoreTerm> pq = RetrieveTerms(r, fieldName);

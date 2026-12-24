@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace Lucene.Index;
 
 internal sealed class ApproximatePriorityQueue<T>
@@ -6,7 +8,7 @@ internal sealed class ApproximatePriorityQueue<T>
     // greater than or equal to 64 are densely populated
     // Items close to the beginning of this list are more likely to have a
     // higher weight.
-    private readonly System.Collections.IList slots = new System.Collections.ArrayList((sizeof(long) * 8));
+    private readonly IList slots = new ArrayList((sizeof(long) * 8));
     // A bitset where ones indicate that the corresponding index in `slots` is taken.
     private long usedSlots = 0L;
     internal ApproximatePriorityQueue()

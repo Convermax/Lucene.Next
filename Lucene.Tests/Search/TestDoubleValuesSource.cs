@@ -13,11 +13,11 @@ namespace Lucene.Search;
 public class TestDoubleValuesSource : LuceneTestCase
 {
     private static readonly double LEAST_DOUBLE_VALUE = 45.72;
-    private static Lucene.Store.Directory dir;
+    private static Directory dir;
     private static IndexReader reader;
     private static IndexSearcher searcher;
 
-    private static Lucene.Store.Directory skipIndexDir;
+    private static Directory skipIndexDir;
     private static DirectoryReader skipIndexReader;
 
     public TestDoubleValuesSource()
@@ -36,7 +36,7 @@ public class TestDoubleValuesSource : LuceneTestCase
 
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Documents.Document document = new Lucene.Documents.Document();
+            Document document = new Document();
             document.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.NO));
             document.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.NO));
             document.Add(new NumericDocValuesField("int", Random().NextInt()));
@@ -379,9 +379,9 @@ public class TestDoubleValuesSource : LuceneTestCase
         }
     }
 
-    private static Lucene.Store.Directory IndexWithSkipIndex()
+    private static Directory IndexWithSkipIndex()
     {
-        Lucene.Store.Directory directory = NewDirectory();
+        Directory directory = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig();
         conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
         conf.SetMergePolicy(NewLogMergePolicy()); // we rely on docids following indexing order
@@ -389,7 +389,7 @@ public class TestDoubleValuesSource : LuceneTestCase
         {
             for (int i = 0; i < 200; i++)
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 doc.Add(NumericDocValuesField.IndexedField("field", i));
                 writer.AddDocument(doc);
             }
@@ -429,13 +429,13 @@ public class TestDoubleValuesSource : LuceneTestCase
 
     public virtual void TestMaxScoreOfValueNotRepresentableAsFloat()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            IndexWriterConfig conf = NewIndexWriterConfig();
             conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
+            using (IndexWriter writer = new IndexWriter(dir, conf))
             {
-                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Document doc = new Document();
                 // the nearest float to 2^24 + 1 is 2^24, which is less than the value
                 doc.Add(NumericDocValuesField.IndexedField("field", (1L << 24) + 1));
                 writer.AddDocument(doc);
@@ -455,16 +455,16 @@ public class TestDoubleValuesSource : LuceneTestCase
 
     public virtual void TestMaxScoreWithDefaultValue()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
+            IndexWriterConfig conf = NewIndexWriterConfig();
             conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
             conf.SetMergePolicy(NewLogMergePolicy());
-            using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
+            using (IndexWriter writer = new IndexWriter(dir, conf))
             {
                 for (int i = 0; i < 3; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     if (i != 1)
                     {
                         doc.Add(NumericDocValuesField.IndexedField("field", 5));

@@ -16,7 +16,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
     protected override void DoSearching(ExecutorService es, int maxIterations)
     {
         bool anyOpenDelFiles = false;
-        Lucene.Index.DirectoryReader r = DirectoryReader.Open(writer);
+        DirectoryReader r = DirectoryReader.Open(writer);
         int iterations = 0;
         while (++iterations < maxIterations && !failed.Get())
         {
@@ -27,7 +27,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
                     JavaSystem.@out.Println("TEST: now reopen r=" + r);
                 }
 
-                Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
+                DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
                 if (r2 != null)
                 {
                     r.Dispose();
@@ -85,7 +85,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
         AssertFalse("saw non-zero open-but-deleted count", anyOpenDelFiles);
     }
 
-    protected override Lucene.Store.Directory GetDirectory(Lucene.Store.Directory @in)
+    protected override Directory GetDirectory(Directory @in)
     {
         if (Asserts.Enabled && !(@in is MockDirectoryWrapper))
             throw new InvalidOperationException("@inisMockDirectoryWrapper");

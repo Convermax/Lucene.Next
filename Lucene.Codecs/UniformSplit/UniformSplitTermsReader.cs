@@ -87,26 +87,26 @@ public class UniformSplitTermsReader : FieldsProducer
         int numFields = indexInput.ReadVInt();
         if (numFields < 0)
         {
-            throw new Lucene.Index.CorruptIndexException("Illegal number of fields= " + numFields, indexInput);
+            throw new CorruptIndexException("Illegal number of fields= " + numFields, indexInput);
         }
 
         return (blockDecoder != null && version >= VERSION_ENCODABLE_FIELDS_METADATA) ? ReadEncodedFieldsMetadata(numFields, indexInput, blockDecoder, fieldInfos, fieldMetadataReader, maxNumDocs) : ReadUnencodedFieldsMetadata(numFields, indexInput, fieldInfos, fieldMetadataReader, maxNumDocs);
     }
 
-    protected virtual ICollection<FieldMetadata> ReadEncodedFieldsMetadata(int numFields, Lucene.Store.DataInput metadataInput, BlockDecoder blockDecoder, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
+    protected virtual ICollection<FieldMetadata> ReadEncodedFieldsMetadata(int numFields, DataInput metadataInput, BlockDecoder blockDecoder, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
     {
         long encodedLength = metadataInput.ReadVLong();
         if (encodedLength < 0)
         {
-            throw new Lucene.Index.CorruptIndexException("Illegal encoded length: " + encodedLength, metadataInput);
+            throw new CorruptIndexException("Illegal encoded length: " + encodedLength, metadataInput);
         }
 
         BytesRef decodedBytes = blockDecoder(metadataInput, encodedLength);
-        Lucene.Store.DataInput decodedMetadataInput = new ByteArrayDataInput(decodedBytes.bytes, 0, decodedBytes.length);
+        DataInput decodedMetadataInput = new ByteArrayDataInput(decodedBytes.bytes, 0, decodedBytes.length);
         return ReadUnencodedFieldsMetadata(numFields, decodedMetadataInput, fieldInfos, fieldMetadataReader, maxNumDocs);
     }
 
-    protected virtual ICollection<FieldMetadata> ReadUnencodedFieldsMetadata(int numFields, Lucene.Store.DataInput metadataInput, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
+    protected virtual ICollection<FieldMetadata> ReadUnencodedFieldsMetadata(int numFields, DataInput metadataInput, FieldInfos fieldInfos, FieldMetadata.Serializer fieldMetadataReader, int maxNumDocs)
     {
         ICollection<FieldMetadata> fieldMetadataCollection = new List<FieldMetadata>(numFields);
         for (int i = 0; i < numFields; i++)

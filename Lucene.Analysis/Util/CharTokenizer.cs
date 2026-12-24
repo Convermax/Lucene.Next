@@ -91,9 +91,9 @@ public abstract class CharTokenizer : Tokenizer
             return tokenCharPredicate(c);
         }
 
-        private readonly Lucene.Util.AttributeFactory factory;
+        private readonly AttributeFactory factory;
         private readonly Func<int, bool> tokenCharPredicate;
-        public AnonymousCharTokenizer(Lucene.Util.AttributeFactory factory, Func<int, bool> tokenCharPredicate) : base(factory)
+        public AnonymousCharTokenizer(AttributeFactory factory, Func<int, bool> tokenCharPredicate) : base(factory)
         {
             this.factory = factory;
             this.tokenCharPredicate = tokenCharPredicate;

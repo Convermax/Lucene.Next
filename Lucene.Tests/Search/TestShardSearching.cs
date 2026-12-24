@@ -150,7 +150,7 @@ public class TestShardSearching : ShardSearchingTestBase
                     {
                         // TODO: try to "focus" on high freq terms sometimes too
                         // TODO: maybe also periodically reset the terms...?
-                        Lucene.Index.TermsEnum termsEnum = MultiTerms.GetTerms(mockReader, "body").GetEnumerator();
+                        TermsEnum termsEnum = MultiTerms.GetTerms(mockReader, "body").GetEnumerator();
                         terms = new List<BytesRef>();
                         while (termsEnum.Next() != null)
                         {

@@ -1,6 +1,6 @@
 namespace Lucene.Search;
 
-public record BooleanClause(Query query, Lucene.Search.BooleanClause.Occur occur) : ValidatedRecord
+public record BooleanClause(Query query, BooleanClause.Occur occur) : ValidatedRecord
 {
     /// <summary>
     /// Specifies how clauses are to occur in matching documents.

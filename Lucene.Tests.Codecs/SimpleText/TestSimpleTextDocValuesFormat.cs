@@ -48,9 +48,9 @@ public class TestSimpleTextDocValuesFormat : BaseDocValuesFormatTestCase
 
     public virtual void TestFileIsUTF8()
     {
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
-            Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
+            IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf))
             {
                 for (int i = 0; i < 100; i++)

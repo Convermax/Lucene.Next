@@ -2,7 +2,7 @@ using System.Collections.Concurrent;
 using System.Diagnostics;
 using System.Globalization;
 using System.Reflection;
-using Lucene.Tests.Util;
+using System.Runtime.ExceptionServices;
 using Xunit;
 using Xunit.Internal;
 using Xunit.Sdk;
@@ -182,12 +182,12 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
                     }
                     catch (TargetInvocationException tie) when (tie.InnerException is not null)
                     {
-                        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(tie.InnerException);
+                        ExceptionDispatchInfo.Throw(tie.InnerException);
                     }
                 }
                 beforeClassCompleted = true;
             }
-            catch (Exception ex) when (ex is Xunit.Sdk.SkipException || ex is AssumptionViolatedException)
+            catch (Exception ex) when (ex is SkipException || ex is AssumptionViolatedException)
             {
                 classSkipReason = ex.Message;
             }
@@ -270,7 +270,7 @@ internal sealed class LuceneXunitTestClassRunner : XunitTestClassRunner
                     }
                     catch (TargetInvocationException tie) when (tie.InnerException is not null)
                     {
-                        System.Runtime.ExceptionServices.ExceptionDispatchInfo.Throw(tie.InnerException);
+                        ExceptionDispatchInfo.Throw(tie.InnerException);
                     }
                 });
             }

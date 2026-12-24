@@ -6,7 +6,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestCapitalization()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("kiTTEN");
+        TextReader reader = new StringReader("kiTTEN");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Kitten" });
@@ -14,7 +14,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestCapitalization2()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("and");
+        TextReader reader = new StringReader("and");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "true", "forceFirstLetter", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "And" });
@@ -25,7 +25,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestCapitalization3()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("AnD");
+        TextReader reader = new StringReader("AnD");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "true", "forceFirstLetter", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "And" });
@@ -33,7 +33,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestCapitalization4()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("AnD");
+        TextReader reader = new StringReader("AnD");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "true", "forceFirstLetter", "false").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "And" });
@@ -41,7 +41,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestCapitalization5()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("big");
+        TextReader reader = new StringReader("big");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "true", "forceFirstLetter", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Big" });
@@ -49,7 +49,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestCapitalization6()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("BIG");
+        TextReader reader = new StringReader("BIG");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "true", "forceFirstLetter", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "BIG" });
@@ -57,7 +57,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestCapitalization7()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("Hello thEre my Name is Ryan");
+        TextReader reader = new StringReader("Hello thEre my Name is Ryan");
         TokenStream stream = KeywordMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "true", "forceFirstLetter", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Hello there my name is ryan" });
@@ -65,7 +65,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestCapitalization8()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("Hello thEre my Name is Ryan");
+        TextReader reader = new StringReader("Hello thEre my Name is Ryan");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "false", "forceFirstLetter", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Hello", "There", "My", "Name", "Is", "Ryan" });
@@ -73,7 +73,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestCapitalization9()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("Hello thEre my Name is Ryan");
+        TextReader reader = new StringReader("Hello thEre my Name is Ryan");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "false", "minWordLength", "3", "forceFirstLetter", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Hello", "There", "my", "Name", "is", "Ryan" });
@@ -81,7 +81,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestCapitalization10()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("McKinley");
+        TextReader reader = new StringReader("McKinley");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "false", "minWordLength", "3", "forceFirstLetter", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Mckinley" });
@@ -92,7 +92,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestCapitalization11()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("McKinley");
+        TextReader reader = new StringReader("McKinley");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "false", "minWordLength", "3", "okPrefix", "McK", "forceFirstLetter", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "McKinley" });
@@ -103,7 +103,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestCapitalization12()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("1st 2nd third");
+        TextReader reader = new StringReader("1st 2nd third");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "false", "minWordLength", "3", "okPrefix", "McK", "forceFirstLetter", "false").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "1st", "2nd", "Third" });
@@ -111,7 +111,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestCapitalization13()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("the The the");
+        TextReader reader = new StringReader("the The the");
         TokenStream stream = KeywordMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "false", "minWordLength", "3", "okPrefix", "McK", "forceFirstLetter", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "The The the" });
@@ -119,7 +119,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestKeepIgnoreCase()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("kiTTEN");
+        TextReader reader = new StringReader("kiTTEN");
         TokenStream stream = KeywordMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "kitten", "keepIgnoreCase", "true", "onlyFirstWord", "true", "forceFirstLetter", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "KiTTEN" });
@@ -127,7 +127,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestKeepIgnoreCase2()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("kiTTEN");
+        TextReader reader = new StringReader("kiTTEN");
         TokenStream stream = KeywordMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "kitten", "keepIgnoreCase", "true", "onlyFirstWord", "true", "forceFirstLetter", "false").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "kiTTEN" });
@@ -135,7 +135,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
     public virtual void TestKeepIgnoreCase3()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("kiTTEN");
+        TextReader reader = new StringReader("kiTTEN");
         TokenStream stream = KeywordMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keepIgnoreCase", "true", "onlyFirstWord", "true", "forceFirstLetter", "false").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Kitten" });
@@ -148,7 +148,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestMinWordLength()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("helo testing");
+        TextReader reader = new StringReader("helo testing");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "onlyFirstWord", "true", "minWordLength", "5").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "helo", "Testing" });
@@ -160,7 +160,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestMaxWordCount()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("one two three four");
+        TextReader reader = new StringReader("one two three four");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "maxWordCount", "2").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "One", "Two", "Three", "Four" });
@@ -171,7 +171,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestMaxWordCount2()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("one two three four");
+        TextReader reader = new StringReader("one two three four");
         TokenStream stream = KeywordMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "maxWordCount", "2").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "one two three four" });
@@ -184,7 +184,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestMaxTokenLength()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("this is a test");
+        TextReader reader = new StringReader("this is a test");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "maxTokenLength", "2").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "this", "is", "A", "test" });
@@ -195,7 +195,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestForceFirstLetterWithKeep()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("kitten");
+        TextReader reader = new StringReader("kitten");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("Capitalization", "keep", "kitten", "forceFirstLetter", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Kitten" });
@@ -229,7 +229,7 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
         {
             ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                System.IO.TextReader reader = new System.IO.StringReader("foo foobar super-duper-trooper");
+                TextReader reader = new StringReader("foo foobar super-duper-trooper");
                 TokenStream stream = WhitespaceMockTokenizer(reader);
                 TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "false", arg, "-3", "okPrefix", "McK", "forceFirstLetter", "true").Create(stream);
             }));

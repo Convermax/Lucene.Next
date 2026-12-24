@@ -265,7 +265,7 @@ public class TieredMergePolicy : MergePolicy
         return sortedBySize;
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos infos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindMerges(MergeTrigger? mergeTrigger, SegmentInfos infos, MergeContext mergeContext)
     {
         ISet<SegmentCommitInfo> merging = mergeContext.GetMergingSegments();
         // Compute total index bytes & print details about the index
@@ -398,7 +398,7 @@ public class TieredMergePolicy : MergePolicy
         return DoFindMerges(sortedInfos, maxMergedSegmentBytes, mergeFactor, (int)(allowedSegCount), allowedDelCount, allowedDocCount, MERGE_TYPE.NATURAL, mergeContext, mergingBytes >= maxMergedSegmentBytes);
     }
 
-    private Lucene.Index.MergePolicy.MergeSpecification DoFindMerges(IList<SegmentSizeAndDocs> sortedEligibleInfos, long maxMergedSegmentBytes, int mergeFactor, int allowedSegCount, int allowedDelCount, int allowedDocCount, MERGE_TYPE mergeType, MergeContext mergeContext, bool maxMergeIsRunning)
+    private MergePolicy.MergeSpecification DoFindMerges(IList<SegmentSizeAndDocs> sortedEligibleInfos, long maxMergedSegmentBytes, int mergeFactor, int allowedSegCount, int allowedDelCount, int allowedDocCount, MERGE_TYPE mergeType, MergeContext mergeContext, bool maxMergeIsRunning)
     {
         IList<SegmentSizeAndDocs> sortedEligible = new List<SegmentSizeAndDocs>(sortedEligibleInfos);
         Dictionary<SegmentCommitInfo, SegmentSizeAndDocs> segInfosSizes = new Dictionary<SegmentCommitInfo, SegmentSizeAndDocs>();
@@ -418,7 +418,7 @@ public class TieredMergePolicy : MergePolicy
             return null;
         }
         HashSet<SegmentCommitInfo> toBeMerged = new HashSet<SegmentCommitInfo>();
-        Lucene.Index.MergePolicy.MergeSpecification spec = null;
+        MergePolicy.MergeSpecification spec = null;
         // Cycle to possibly select more than one merge:
         // The trigger point for total deleted documents in the index leads to a bunch of large segment
         // merges at the same time. So only put one large merge in the list of merges per cycle. We'll
@@ -568,10 +568,10 @@ public class TieredMergePolicy : MergePolicy
                 haveOneLargeMerge |= bestTooLarge;
                 if (spec == null)
                 {
-                    spec = new Lucene.Index.MergePolicy.MergeSpecification();
+                    spec = new MergePolicy.MergeSpecification();
                 }
 
-                Lucene.Index.MergePolicy.OneMerge merge = new Lucene.Index.MergePolicy.OneMerge(best);
+                MergePolicy.OneMerge merge = new MergePolicy.OneMerge(best);
                 spec.Add(merge);
                 if (Verbose(mergeContext))
                 {
@@ -674,7 +674,7 @@ public class TieredMergePolicy : MergePolicy
         }
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedMerges(SegmentInfos infos, int maxSegmentCount, IDictionary<SegmentCommitInfo, bool> segmentsToMerge, MergeContext mergeContext)
     {
         if (Verbose(mergeContext))
         {
@@ -813,18 +813,18 @@ public class TieredMergePolicy : MergePolicy
         // This is the special case of merging down to one segment
         if (maxSegmentCount == 1 && totalMergeBytes < maxMergeBytes)
         {
-            Lucene.Index.MergePolicy.MergeSpecification mergespec = new Lucene.Index.MergePolicy.MergeSpecification();
+            MergePolicy.MergeSpecification mergespec = new MergePolicy.MergeSpecification();
             IList<SegmentCommitInfo> allOfThem = new List<SegmentCommitInfo>();
             foreach (SegmentSizeAndDocs segSizeDocs in sortedSizeAndDocs)
             {
                 allOfThem.Add(segSizeDocs.segInfo);
             }
 
-            mergespec.Add(new Lucene.Index.MergePolicy.OneMerge(allOfThem));
+            mergespec.Add(new MergePolicy.OneMerge(allOfThem));
             return mergespec;
         }
 
-        Lucene.Index.MergePolicy.MergeSpecification spec = null;
+        MergePolicy.MergeSpecification spec = null;
         int index = startingSegmentCount - 1;
         int resultingSegments = startingSegmentCount;
         while (true)
@@ -863,7 +863,7 @@ public class TieredMergePolicy : MergePolicy
             // maximum allowed segment sized are permitted
             if (candidateSize > 1 && (forceMergeRunning == false || currentCandidateBytes > 0.7 * maxMergeBytes))
             {
-                Lucene.Index.MergePolicy.OneMerge merge = new Lucene.Index.MergePolicy.OneMerge(candidate);
+                MergePolicy.OneMerge merge = new MergePolicy.OneMerge(candidate);
                 if (Verbose(mergeContext))
                 {
                     Message("add merge=" + SegString(mergeContext, merge.segments), mergeContext);
@@ -871,7 +871,7 @@ public class TieredMergePolicy : MergePolicy
 
                 if (spec == null)
                 {
-                    spec = new Lucene.Index.MergePolicy.MergeSpecification();
+                    spec = new MergePolicy.MergeSpecification();
                 }
 
                 spec.Add(merge);
@@ -883,7 +883,7 @@ public class TieredMergePolicy : MergePolicy
         }
     }
 
-    public override Lucene.Index.MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos infos, MergeContext mergeContext)
+    public override MergePolicy.MergeSpecification FindForcedDeletesMerges(SegmentInfos infos, MergeContext mergeContext)
     {
         if (Verbose(mergeContext))
         {

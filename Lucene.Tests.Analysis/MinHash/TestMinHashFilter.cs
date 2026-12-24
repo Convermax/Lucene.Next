@@ -312,7 +312,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         tokenizer.SetEnableChecks(true);
         if (shingles != null)
         {
-            tokenizer.SetReader(new System.IO.StringReader(shingles));
+            tokenizer.SetReader(new StringReader(shingles));
         }
 
         return tokenizer;

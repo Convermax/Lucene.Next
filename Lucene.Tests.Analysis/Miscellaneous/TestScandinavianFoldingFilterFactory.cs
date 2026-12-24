@@ -6,7 +6,7 @@ public class TestScandinavianFoldingFilterFactory : BaseTokenStreamFactoryTestCa
 {
     public virtual void TestStemming()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("räksmörgås");
+        TextReader reader = new StringReader("räksmörgås");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("ScandinavianFolding").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "raksmorgas" });

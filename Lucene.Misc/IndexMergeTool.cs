@@ -16,7 +16,7 @@ public class IndexMergeTool
     {
         internal string mergedIndexPath;
         internal string[] indexPaths;
-        internal Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE);
+        internal IndexWriterConfig config = new IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE);
         internal int maxSegments = 0;
         internal static Options Parse(string[] args)
         {
@@ -83,14 +83,14 @@ public class IndexMergeTool
         }
 
         // Try to use hardlinks to source segments, if possible.
-        Lucene.Store.Directory mergedIndex = new HardlinkCopyDirectoryWrapper(FSDirectory.Open(new DirectoryInfo(options.mergedIndexPath)));
-        Lucene.Store.Directory[] indexes = new Lucene.Store.Directory[options.indexPaths.Length];
+        Directory mergedIndex = new HardlinkCopyDirectoryWrapper(FSDirectory.Open(new DirectoryInfo(options.mergedIndexPath)));
+        Directory[] indexes = new Directory[options.indexPaths.Length];
         for (int i = 0; i < indexes.Length; i++)
         {
             indexes[i] = FSDirectory.Open(new DirectoryInfo(options.indexPaths[i]));
         }
 
-        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mergedIndex, options.config);
+        IndexWriter writer = new IndexWriter(mergedIndex, options.config);
         JavaSystem.@out.Println("Merging...");
         writer.AddIndexes(indexes);
         if (options.maxSegments > 0)

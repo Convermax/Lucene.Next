@@ -20,7 +20,7 @@ public class TestGermanAnalyzer : BaseTokenStreamTestCase
         CharArraySet set = new CharArraySet(1, true);
         set.Add("fischen");
         Tokenizer @in = new LetterTokenizer();
-        @in.SetReader(new System.IO.StringReader("Fischen Trinken"));
+        @in.SetReader(new StringReader("Fischen Trinken"));
         GermanStemFilter filter = new GermanStemFilter(new SetKeywordMarkerFilter(new LowerCaseFilter(@in), set));
         AssertTokenStreamContents(filter, new string[] { "fischen", "trink" });
     }

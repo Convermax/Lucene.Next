@@ -1,7 +1,6 @@
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Snowball;
-using Version = Lucene.Util.Version;
 
 namespace Lucene.Analysis.Snowball;
 
@@ -20,7 +19,7 @@ public class TestSnowballPorterFilterFactory : BaseTokenStreamFactoryTestCase
             gold[i] = stemmer.GetCurrent();
         }
 
-        System.IO.TextReader reader = new System.IO.StringReader(text);
+        TextReader reader = new StringReader(text);
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("SnowballPorter", "language", "English").Create(stream);
         AssertTokenStreamContents(stream, gold);
@@ -31,7 +30,7 @@ public class TestSnowballPorterFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestProtected()
     {
-        System.IO.TextReader reader = new System.IO.StringReader("ridding of some stemming");
+        TextReader reader = new StringReader("ridding of some stemming");
         TokenStream stream = WhitespaceMockTokenizer(reader);
         stream = TokenFilterFactory("SnowballPorter", Version.LATEST, new StringMockResourceLoader("ridding"), "protected", "protwords.txt", "language", "English").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "ridding", "of", "some", "stem" });

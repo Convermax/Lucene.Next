@@ -12,7 +12,7 @@ public class TestSpanContainQuery : LuceneTestCase
 {
     internal IndexSearcher searcher;
     internal IndexReader reader;
-    internal Lucene.Store.Directory directory;
+    internal Directory directory;
     internal static readonly string field = "field";
     public override void SetUp()
     {
@@ -21,7 +21,7 @@ public class TestSpanContainQuery : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < docFields.Length; i++)
         {
-            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Document doc = new Document();
             doc.Add(NewTextField(field, docFields[i], Field.Store.YES));
             writer.AddDocument(doc);
         }

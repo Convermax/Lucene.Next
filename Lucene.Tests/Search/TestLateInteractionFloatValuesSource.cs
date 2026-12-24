@@ -37,16 +37,16 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
         int numSegments = Random().NextInt(2, 5);
         VectorSimilarityFunction vectorSimilarityFunction = Enum.GetValues<VectorSimilarityFunction>()[Random().NextInt(Enum.GetValues<VectorSimilarityFunction>().Length)];
         LateInteractionFloatValuesSource.ScoreFunction scoreFunction = Enum.GetValues<LateInteractionFloatValuesSource.ScoreFunction>()[Random().NextInt(Enum.GetValues<LateInteractionFloatValuesSource.ScoreFunction>().Length)];
-        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Directory dir = NewDirectory())
         {
             int id = 0;
-            using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+            using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
             {
                 for (int j = 0; j < numSegments; j++)
                 {
                     for (int i = 0; i < numDocs; i++)
                     {
-                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Document doc = new Document();
                         if (Random().NextInt(100) < 30)
                         {
                             // skip value for some docs to create sparse field
@@ -69,7 +69,7 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
                 // add a segment with no vectors
                 for (int i = 0; i < 10; i++)
                 {
-                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    Document doc = new Document();
                     doc.Add(new IntField("has_li_vector", 0, Field.Store.YES));
                     w.AddDocument(doc);
                 }

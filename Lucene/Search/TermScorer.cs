@@ -1,3 +1,4 @@
+using Lucene.Search.Similarities;
 using Lucene.Index;
 using Lucene.Util;
 using static Lucene.Search.Similarities.Similarity;
@@ -8,7 +9,7 @@ public sealed class TermScorer : Scorer
 {
     private readonly PostingsEnum postingsEnum;
     private readonly DocIdSetIterator iterator;
-    private readonly Lucene.Search.Similarities.Similarity.SimScorer scorer;
+    private readonly Similarity.SimScorer scorer;
     private readonly BulkSimScorer bulkScorer;
     private readonly NumericDocValues norms;
     private readonly ImpactsDISI impactsDisi;
@@ -17,7 +18,7 @@ public sealed class TermScorer : Scorer
     /// <summary>
     /// Construct a {@link TermScorer} that will iterate all documents.
     /// </summary>
-    public TermScorer(PostingsEnum postingsEnum, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms)
+    public TermScorer(PostingsEnum postingsEnum, Similarity.SimScorer scorer, NumericDocValues norms)
     {
         iterator = this.postingsEnum = postingsEnum;
         ImpactsEnum impactsEnum = new SlowImpactsEnum(postingsEnum);
@@ -32,7 +33,7 @@ public sealed class TermScorer : Scorer
     /// Construct a {@link TermScorer} that will use impacts to skip blocks of non-competitive
     /// documents.
     /// </summary>
-    public TermScorer(ImpactsEnum impactsEnum, Lucene.Search.Similarities.Similarity.SimScorer scorer, NumericDocValues norms, bool topLevelScoringClause)
+    public TermScorer(ImpactsEnum impactsEnum, Similarity.SimScorer scorer, NumericDocValues norms, bool topLevelScoringClause)
     {
         postingsEnum = impactsEnum;
         maxScoreCache = new MaxScoreCache(impactsEnum, scorer);
