@@ -634,7 +634,7 @@ public class TestFuzzyQuery : LuceneTestCase
             }
             else
             {
-                return term.CompareTo(other.term);
+                return string.CompareOrdinal(term, other.term);
             }
         }
     }

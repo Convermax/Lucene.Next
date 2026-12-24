@@ -269,7 +269,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
             {
                 if (!rolled)
                 {
-                    if (current.CompareTo(last) >= 0)
+                    if (string.CompareOrdinal(current, last) >= 0)
                     {
                     }
                     else if (current.Equals(first))

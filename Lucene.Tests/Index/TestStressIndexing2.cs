@@ -355,7 +355,7 @@ public class TestStressIndexing2 : LuceneTestCase
             {
                 VerifyEquals(r1.StoredFields().Document(id1), r2.StoredFields().Document(id2));
             }
-            catch (Exception t)
+            catch (Exception)
             {
                 JavaSystem.@out.Println("FAILED id=" + term + " id1=" + id1 + " id2=" + id2 + " term=" + term);
                 JavaSystem.@out.Println("  d1=" + r1.StoredFields().Document(id1));
@@ -368,7 +368,7 @@ public class TestStressIndexing2 : LuceneTestCase
                 // verify term vectors are equivalent
                 VerifyEquals(r1.TermVectors()[id1], r2.TermVectors()[id2]);
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 JavaSystem.@out.Println("FAILED id=" + term + " id1=" + id1 + " id2=" + id2);
                 Fields tv1 = r1.TermVectors()[id1];
@@ -449,7 +449,7 @@ public class TestStressIndexing2 : LuceneTestCase
                     }
                 }
 
-                throw e;
+                throw;
             }
         }
 

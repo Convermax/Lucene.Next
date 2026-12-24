@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text;
 
 namespace Lucene.Analysis.Compound.Hyphenation;
@@ -476,7 +477,7 @@ public class HyphenationTree : TernaryTree, PatternConsumer
 
     public override void PrintStats(Stream @out)
     {
-        @out.Println("Value space size = " + Convert.ToString(vspace.Length()));
+        @out.Println("Value space size = " + Convert.ToString(vspace.Length(), CultureInfo.InvariantCulture));
         base.PrintStats(@out);
     }
 }

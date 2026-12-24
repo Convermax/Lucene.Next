@@ -683,7 +683,7 @@ public class TernaryTree : ICloneable
     public virtual void PrintStats(Stream @out)
     {
         @out.Println("Number of keys = " + Convert.ToString(length, CultureInfo.InvariantCulture));
-        @out.Println("Node count = " + Convert.ToString(freenode));
+        @out.Println("Node count = " + Convert.ToString(freenode, CultureInfo.InvariantCulture));
         // System.out.println("Array length = " + Integer.toString(eq.length));
         @out.Println("Key Array length = " + Convert.ToString(kv.Length(), CultureInfo.InvariantCulture)); /*
      * for(int i=0; i<kv.length(); i++) if ( kv.get(i) != 0 )

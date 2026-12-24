@@ -746,7 +746,7 @@ public class TieredMergePolicy : MergePolicy
             if (segSizeDocs.delCount != 0)
             {
                 // This is forceMerge; all segments with deleted docs should be merged.
-                if (isOriginal != null && isOriginal)
+                if (isOriginal)
                 {
                     foundDeletes = true;
                 }
@@ -755,7 +755,7 @@ public class TieredMergePolicy : MergePolicy
             }
 
             // Let the scoring handle whether to merge large segments.
-            if (maxSegmentCount == int.MaxValue && isOriginal != null && isOriginal == false)
+            if (maxSegmentCount == int.MaxValue && isOriginal == false)
             {
                 //iter.Remove();
                 toRemove.Add(segSizeDocs);
@@ -783,7 +783,7 @@ public class TieredMergePolicy : MergePolicy
         if (foundDeletes == false)
         {
             SegmentCommitInfo infoZero = sortedSizeAndDocs[0].segInfo;
-            if ((maxSegmentCount != int.MaxValue && maxSegmentCount > 1 && sortedSizeAndDocs.Count <= maxSegmentCount) || (maxSegmentCount == 1 && sortedSizeAndDocs.Count == 1 && (segmentsToMerge[infoZero] != null || IsMerged(infos, infoZero, mergeContext))))
+            if ((maxSegmentCount != int.MaxValue && maxSegmentCount > 1 && sortedSizeAndDocs.Count <= maxSegmentCount) || (maxSegmentCount == 1 && sortedSizeAndDocs.Count == 1 && (segmentsToMerge.ContainsKey(infoZero) || IsMerged(infos, infoZero, mergeContext))))
             {
                 if (Verbose(mergeContext))
                 {

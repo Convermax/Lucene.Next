@@ -9,7 +9,6 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
     static ConditionalWeakTable<Thread, ThreadWrapper> threads = new ConditionalWeakTable<Thread, ThreadWrapper>();
     private Action<ThreadWrapper, Exception>? uncaughtExceptionHandler;
     private static Action<ThreadWrapper, Exception>? defaultUncaughtExceptionHandler;
-    private bool finished;
     private static int? interruptAfter = null;
 
     public ThreadWrapper(ThreadGroup group, Runnable r, string name, int stackSize)
@@ -83,10 +82,6 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
             else
                 Console.Error.WriteLine($"Exception in thread \"{GetName()}\" {ex}");
         }
-        finally
-        {
-            finished = true;
-        }
     }
 
     public void Interrupt()
@@ -129,7 +124,6 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
     {
         thread.Start();
     }
-    static int i = 0;
 
     public bool IsInterrupted { get; internal set; }
 
@@ -206,6 +200,10 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
     {
         return !(l == r);
     }
+
+    public override bool Equals(object? obj) => obj is ThreadWrapper other ? thread == other.thread : ReferenceEquals(thread, obj);
+
+    public override int GetHashCode() => thread.GetHashCode();
 
     public static implicit operator ThreadWrapper(Thread b) => ThreadWrapper.Create(b);
 

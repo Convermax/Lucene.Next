@@ -136,7 +136,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
             throw new InvalidOperationException("minSize>=0");
         if (minSize <= Size())
         {
-            T result = (T)Convert.ChangeType(this, typeof(T));
+            T result = (T)(object)this;
             return result;
         }
 
@@ -178,7 +178,7 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
         return (AbstractPagedMutable)Resize(newSize);
     }
 
-    public long this[long index]
+    public new long this[long index]
     {
         get
         {

@@ -204,7 +204,7 @@ public class TestBaseRangeFilter : LuceneTestCase
             string bb = Pad(b);
             string label = a + ":" + aa + " vs " + b + ":" + bb;
             AssertEquals("length of " + label, aa.Length, bb.Length);
-            AssertTrue("compare less than " + label, aa.CompareTo(bb) < 0);
+            AssertTrue("compare less than " + label, string.CompareOrdinal(aa, bb) < 0);
         }
     }
 }

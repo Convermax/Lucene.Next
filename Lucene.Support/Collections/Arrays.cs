@@ -481,8 +481,8 @@ public class Arrays
         if (fromIndex > toIndex)
             throw new ArgumentException($"fromIndex({fromIndex}) > toIndex({toIndex})");
         if (fromIndex < 0)
-            throw new IndexOutOfRangeException(fromIndex.ToString());
+            throw new IndexOutOfRangeException($"fromIndex({fromIndex})");
         if (toIndex > arrayLength)
-            throw new IndexOutOfRangeException(toIndex.ToString());
+            throw new IndexOutOfRangeException($"toIndex({toIndex})");
     }
 }

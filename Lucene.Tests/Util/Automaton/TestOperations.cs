@@ -131,7 +131,7 @@ public class TestOperations : LuceneTestCase
                     // a.writeDot("adot");
                     AssertTrue(Operations.Run(a, s));
                 }
-                catch (Exception t)
+                catch (Exception)
                 {
                     JavaSystem.@out.Println("regexp: " + re);
                     if (acc != null)
@@ -143,7 +143,7 @@ public class TestOperations : LuceneTestCase
                         }
                     }
 
-                    throw t;
+                    throw;
                 }
             }
         }

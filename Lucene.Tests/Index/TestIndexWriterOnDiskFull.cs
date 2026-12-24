@@ -137,7 +137,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                             {
                                 writer.Dispose();
                             }
-                            catch (ObjectDisposedException _)
+                            catch (ObjectDisposedException)
                             {
                             }
                         }
@@ -154,7 +154,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                             {
                                 writer.Dispose();
                             }
-                            catch (ObjectDisposedException _)
+                            catch (ObjectDisposedException)
                             {
                             }
                         }
@@ -413,39 +413,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                             done = true;
                         }
                     }
-                    catch (InvalidOperationException e)
-                    {
-                        success = false;
-                        err = e;
-                        if (VERBOSE)
-                        {
-                            JavaSystem.@out.Println("  hit Exception: " + e);
-                            e.PrintStackTrace(JavaSystem.@out);
-                        }
-
-                        if (1 == x && (e is MergePolicy.MergeException == false))
-                        {
-                            e.PrintStackTrace(JavaSystem.@out);
-                            Fail(methodName + " hit IOException after disk space was freed up");
-                        }
-                    }
-                    catch (IOException e)
-                    {
-                        success = false;
-                        err = e;
-                        if (VERBOSE)
-                        {
-                            JavaSystem.@out.Println("  hit Exception: " + e);
-                            e.PrintStackTrace(JavaSystem.@out);
-                        }
-
-                        if (1 == x && (e is MergePolicy.MergeException == false))
-                        {
-                            e.PrintStackTrace(JavaSystem.@out);
-                            Fail(methodName + " hit IOException after disk space was freed up");
-                        }
-                    }
-                    catch (MergePolicy.MergeException e)
+                    catch (Exception e) when (e is InvalidOperationException or IOException or MergePolicy.MergeException)
                     {
                         success = false;
                         err = e;

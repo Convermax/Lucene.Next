@@ -208,7 +208,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                 string v = sf.Document(d).Get("id");
                 if (prev != null)
                 {
-                    AssertTrue("output not index-sorted: " + prev + " then " + v, v.CompareTo(prev) >= 0);
+                    AssertTrue("output not index-sorted: " + prev + " then " + v, string.CompareOrdinal(v, prev) >= 0);
                 }
 
                 prev = v;
@@ -905,7 +905,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             {
                 w.MaybeMerge();
             }
-            catch (Exception _)
+            catch (Exception)
             {
                 // the injected failure may surface here
             }
@@ -919,7 +919,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             {
                 w.Rollback();
             }
-            catch (Exception _)
+            catch (Exception)
             {
                 // writer may already be tragically closed by the injected failure
             }
@@ -984,7 +984,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                     proceed.CountDown();
                     w.Rollback();
                 }
-                catch (Exception _)
+                catch (Exception)
                 {
                     // rollback races the merge; either ordering is acceptable
                 }
@@ -995,7 +995,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             {
                 w.MaybeMerge();
             }
-            catch (Exception _)
+            catch (Exception)
             {
                 // may surface the abort
             }
@@ -1005,7 +1005,7 @@ public class TestMultiOutputMerge : LuceneTestCase
             {
                 w.Dispose();
             }
-            catch (Exception _)
+            catch (Exception)
             {
             }
 
@@ -1885,14 +1885,14 @@ public class TestMultiOutputMerge : LuceneTestCase
                             min = value;
                         }
 
-                        AssertTrue("segment is not sorted at doc " + doc, max == null || value.CompareTo(max) >= 0);
+                        AssertTrue("segment is not sorted at doc " + doc, max == null || string.CompareOrdinal(value, max) >= 0);
                         max = value;
                     }
 
                     AssertNotNull("an output holds no documents", min);
                     if (previousMax != null)
                     {
-                        AssertTrue("key ranges overlap: " + previousMax + " then " + min, min.CompareTo(previousMax) > 0);
+                        AssertTrue("key ranges overlap: " + previousMax + " then " + min, string.CompareOrdinal(min, previousMax) > 0);
                     }
 
                     previousMax = max;
@@ -1947,7 +1947,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                     {
                         AssertTrue(tenants.AdvanceExact(doc));
                         string value = tenants.LookupOrd(tenants.OrdValue()).Utf8ToString();
-                        AssertTrue("segment is not sorted at doc " + doc, max == null || value.CompareTo(max) >= 0);
+                        AssertTrue("segment is not sorted at doc " + doc, max == null || string.CompareOrdinal(value, max) >= 0);
                         max = value;
                     }
                 }
@@ -2020,7 +2020,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                     {
                         AssertTrue(tenants.AdvanceExact(doc));
                         string value = tenants.LookupOrd(tenants.OrdValue()).Utf8ToString();
-                        while (next <= pclass.cuts.Length && value.CompareTo(pclass.cuts[next - 1]) >= 0)
+                        while (next <= pclass.cuts.Length && string.CompareOrdinal(value, pclass.cuts[next - 1]) >= 0)
                         {
                             boundaries[i][next++] = doc;
                         }

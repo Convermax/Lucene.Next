@@ -278,7 +278,7 @@ public class TestBooleanRewrites : LuceneTestCase
             {
                 AssertEquals(td1, td2);
             }
-            catch (InvalidOperationException e)
+            catch (InvalidOperationException)
             {
                 JavaSystem.@out.Println(query);
                 Query rewritten = query;
@@ -294,7 +294,7 @@ public class TestBooleanRewrites : LuceneTestCase
                     }
                 }
                 while (query != rewritten);
-                throw e;
+                throw;
             }
         }
 
@@ -354,7 +354,6 @@ public class TestBooleanRewrites : LuceneTestCase
                 return new RandomApproximationQuery(query, random);
             default:
                 throw new InvalidOperationException();
-                break;
         }
     }
 
@@ -381,7 +380,6 @@ public class TestBooleanRewrites : LuceneTestCase
                 return RandomBooleanQuery(random);
             default:
                 throw new InvalidOperationException();
-                break;
         }
     }
 

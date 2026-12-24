@@ -59,7 +59,7 @@ public class TestFieldScoreQuery : FunctionTestSetup
             string resID = s.StoredFields().Document(h[i].doc)[ID_FIELD];
             Log(i + ".   score=" + h[i].score + "  -  " + resID);
             Log(s.Explain(functionQuery, h[i].doc));
-            AssertTrue("res id " + resID + " should be < prev res id " + prevID, resID.CompareTo(prevID) < 0);
+            AssertTrue("res id " + resID + " should be < prev res id " + prevID, string.CompareOrdinal(resID, prevID) < 0);
             prevID = resID;
         }
 

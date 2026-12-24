@@ -134,7 +134,7 @@ public sealed class CJKBigramFilter : TokenFilter
             else if (DoNext())
             {
                 string type = typeAtt.Type();
-                if (type == doHan || type == doHiragana || type == doKatakana || type == doHangul)
+                if ((object)type == doHan || (object)type == doHiragana || (object)type == doKatakana || (object)type == doHangul)
                 {
                     if (offsetAtt.StartOffset() != lastEndOffset)
                     {

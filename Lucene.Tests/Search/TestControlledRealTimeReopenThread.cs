@@ -19,7 +19,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
     private IndexWriter genWriter;
     private ControlledRealTimeReopenThread<IndexSearcher> nrtDeletesThread;
     private ControlledRealTimeReopenThread<IndexSearcher> nrtNoDeletesThread;
-    private readonly ThreadLocal<long> lastGens = new ThreadLocal<long>();
+    private readonly ThreadLocal<long?> lastGens = new ThreadLocal<long?>();
     private bool warmCalled;
     public virtual void DoTestControlledRealTimeReopenThread()
     {
@@ -261,10 +261,10 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
 
     protected override void DoAfterIndexingThreadDone()
     {
-        long gen = lastGens.Value;
+        long? gen = lastGens.Value;
         if (gen != null)
         {
-            AddMaxGen(gen);
+            AddMaxGen(gen.Value);
         }
     }
 

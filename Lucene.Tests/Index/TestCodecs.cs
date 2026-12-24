@@ -60,7 +60,7 @@ public class TestCodecs : LuceneTestCase
 
         public virtual int CompareTo(FieldData other)
         {
-            return fieldInfo.name.CompareTo(other.fieldInfo.name);
+            return string.CompareOrdinal(fieldInfo.name, other.fieldInfo.name);
         }
     }
 
@@ -378,7 +378,7 @@ public class TestCodecs : LuceneTestCase
                     termsEnum.SeekExact(idx);
                     success = true;
                 }
-                catch (NotSupportedException _)
+                catch (NotSupportedException)
                 {
                 }
 
@@ -431,7 +431,7 @@ public class TestCodecs : LuceneTestCase
                         AssertEquals(field.terms[i].docs.Length, termsEnum.DocFreq());
                         AssertTrue(termsEnum.Term().BytesEquals(new BytesRef(field.terms[i].text2)));
                     }
-                    catch (NotSupportedException _)
+                    catch (NotSupportedException)
                     {
                     }
                 }

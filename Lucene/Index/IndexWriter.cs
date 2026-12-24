@@ -1702,7 +1702,6 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                                 case DocValuesType.SORTED_SET:
                                 default:
                                     throw new InvalidOperationException("type: " + update.type + " is not supported");
-                                    break;
                             }
                         }));
                         if (update.HasValue())
@@ -1721,7 +1720,6 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                                 case DocValuesType.SORTED_SET:
                                 default:
                                     throw new InvalidOperationException("type: " + update.type + " is not supported");
-                                    break;
                             }
                         }
                         else
@@ -2066,11 +2064,6 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             Field f = updates[i];
             DocValuesType dvType = f.FieldType().DocValuesType();
-            if (dvType == null)
-            {
-                throw new NullReferenceException("DocValuesType must not be null (field: \"" + f.Name() + "\")");
-            }
-
             if (dvType == DocValuesType.NONE)
             {
                 throw new ArgumentException("can only update NUMERIC or BINARY fields! field=" + f.Name());
@@ -2097,7 +2090,6 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 case DocValuesType.SORTED_SET:
                 default:
                     throw new ArgumentException("can only update NUMERIC, BINARY or SORTED_NUMERIC fields: field=" + f.Name() + ", type=" + dvType);
-                    break;
             }
         }
 
@@ -2492,8 +2484,6 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             MessageState();
             if (Asserts.Enabled && !(maxNumSegments == UNBOUNDED_MAX_MERGE_SEGMENTS || maxNumSegments > 0))
                 throw new InvalidOperationException("maxNumSegments==UNBOUNDED_MAX_MERGE_SEGMENTS||maxNumSegments>0");
-            if (Asserts.Enabled && !(trigger != null))
-                throw new InvalidOperationException("trigger!=null");
             if (merges.AreEnabled() == false)
             {
                 return null;
@@ -3323,7 +3313,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     }
                 }
             }
-            catch (Exception t)
+            catch (Exception)
             {
                 foreach (SegmentCommitInfo sipc in infos)
                 {
@@ -3343,7 +3333,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     ReserveDocs(totalMaxDoc);
                     seqNo = docWriter.GetNextSequenceNumber();
                 }
-                catch (Exception t)
+                catch (Exception)
                 {
                     foreach (SegmentCommitInfo sipc in infos)
                     {
@@ -3872,7 +3862,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 copiedFiles.Add(newFileName);
             }
         }
-        catch (Exception t)
+        catch (Exception)
         {
             // Safe: these files must exist
             DeleteNewFiles(copiedFiles);
@@ -5393,7 +5383,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                         // to the segmentInfos):
                         Release(mergedUpdates, false);
                     }
-                    catch (Exception t)
+                    catch (Exception)
                     {
                         mergedUpdates.DropChanges();
                         readerPool.Drop(info);
@@ -6061,7 +6051,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             config.GetCodec().SegmentInfoFormat().Write(directory, info.info, context);
         }
-        catch (Exception t)
+        catch (Exception)
         {
             // Safe: these files must exist
             DeleteNewFiles(info.Files());
@@ -6126,8 +6116,8 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         SegmentInfo si = new SegmentInfo(directoryOrig, Version.LATEST, null, NewSegmentName(), -1, false, hasBlocks, config.GetCodec(), Collections.EmptyMap<string, string>(), StringHelper.RandomId(), Collections.EmptyMap<string, string>(), config.GetIndexSort());
         Dictionary<string, string> details = new Dictionary<string, string>();
         details.Put("mergeMaxNumSegments", "" + merge.maxNumSegments);
-        details.Put("mergeFactor", Convert.ToString(merge.segments.Count));
-        details.Put("mergeOutputs", Convert.ToString(merge.GetOutputCount()));
+        details.Put("mergeFactor", Convert.ToString(merge.segments.Count, CultureInfo.InvariantCulture));
+        details.Put("mergeOutputs", Convert.ToString(merge.GetOutputCount(), CultureInfo.InvariantCulture));
         SetDiagnostics(si, SOURCE_MERGE, details);
         return new SegmentCommitInfo(si, 0, 0, -1L, -1L, -1L, StringHelper.RandomId());
     }
@@ -6625,7 +6615,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
             success = true;
         }
-        catch (Exception t)
+        catch (Exception)
         {
             throw;
         }
@@ -6883,7 +6873,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     filesToSync = toSync.Files(false);
                     directory.Sync(filesToSync);
                 }
-                catch (Exception t)
+                catch (Exception)
                 {
                     pendingCommitSet = false;
                     pendingCommit = null;
@@ -7153,7 +7143,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         {
             info.GetCodec().CompoundFormat().Write(directory, info, context);
         }
-        catch (Exception t)
+        catch (Exception)
         {
             // Safe: these files must exist
             deleteFiles(directory.GetCreatedFiles());
@@ -7191,7 +7181,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             {
                 files = info.Files();
             }
-            catch (InvalidOperationException _)
+            catch (InvalidOperationException)
             {
                 // OK
                 files = null;
@@ -7569,7 +7559,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     // deletes/updates:
                     delCount = updates.Apply(segStates);
                 }
-                catch (Exception t)
+                catch (Exception)
                 {
                     FinishApply(segStates, false, delFiles);
                     throw;

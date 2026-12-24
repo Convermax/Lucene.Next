@@ -80,7 +80,7 @@ public sealed class DocumentsWriterStallControl
     private void DecrWaiters()
     {
         numWaiting--;
-        if (Asserts.Enabled && !(waiting.Remove(Thread.CurrentThread) != null))
+        if (Asserts.Enabled && !waiting.Remove(Thread.CurrentThread))
             throw new InvalidOperationException("waiting.Remove(Thread.CurrentThread())!=null");
         if (Asserts.Enabled && !(numWaiting >= 0))
             throw new InvalidOperationException("numWaiting>=0");

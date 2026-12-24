@@ -150,7 +150,7 @@ public class MatcherAssert
 
         public static Matcher<string> StartsWith(string val)
         {
-            return new Matcher<String>(v => v.StartsWith(val));
+            return new Matcher<String>(v => v.StartsWith(val, StringComparison.Ordinal));
         }
 
         public static Matcher<int> GreaterThan(int val)

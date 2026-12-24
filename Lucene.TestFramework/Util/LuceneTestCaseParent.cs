@@ -684,7 +684,6 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                             break;
                         default:
                             throw new InvalidOperationException();
-                            break;
                     }
                 }
             }
@@ -1448,7 +1447,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             dir.OpenInput(fileName, IOContext.READONCE).Dispose();
             return true;
         }
-        catch (FileNotFoundException _)
+        catch (FileNotFoundException)
         {
             return false;
         }
@@ -2119,7 +2118,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         if (Rarely(r))
         {
             IndexWriter.IndexReaderWarmer curWarmer = c.GetMergedSegmentWarmer();
-            if (curWarmer == null || curWarmer is SimpleMergedSegmentWarmer)
+            if (curWarmer == null || curWarmer.Target is SimpleMergedSegmentWarmer)
             {
                 // change warmer parameters
                 if (r.NextBoolean())
@@ -2456,7 +2455,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             {
                 clazz = CommandLineUtil.LoadFSDirectoryClass(fsdirClass);
             }
-            catch (InvalidCastException _)
+            catch (InvalidCastException)
             {
                 // TEST_DIRECTORY is not a sub-class of FSDirectory, so draw one at random
                 fsdirClass = RandomPicks.RandomFrom(Random(), FS_DIRECTORIES);
@@ -2583,7 +2582,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 FileSystemInfo dir = CreateTempDir("index");
                 return pathCtor.NewInstance<Directory>(dir, lf);
             }
-            catch (NoSuchMethodException _)
+            catch (NoSuchMethodException)
             {
             }
 
@@ -2596,7 +2595,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 {
                     return clazz.GetConstructor(typeof(LockFactory)).NewInstance<Directory>(lf);
                 }
-                catch (NoSuchMethodException _)
+                catch (NoSuchMethodException)
                 {
                 }
             }
@@ -3004,7 +3003,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             return LuceneTestCaseParent.Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
         }
 
-        private readonly Random random;
+        private new readonly Random random;
         private readonly IndexReader r;
         private readonly ExecutorService ex;
         private readonly int maxDocPerSlice;
@@ -3028,7 +3027,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             return LuceneTestCaseParent.Slices(leaves, maxDocPerSlice, maxSegmentsPerSlice, concurrency);
         }
 
-        private readonly Random random;
+        private new readonly Random random;
         private readonly IndexReaderContext arg1;
         private readonly ExecutorService ex;
         private readonly int maxDocPerSlice;
