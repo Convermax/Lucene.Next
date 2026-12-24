@@ -122,6 +122,13 @@ internal sealed class CheckOut
         KeyNotFoundException => "KNFE",
         NotImplementedException => "NIE",
         OverflowException => "OVF",
+        BufferUnderflowException => "BUE",
+        BufferOverflowException => "BOE",
+        FileAlreadyExistsException => "FAEE",
+        FileNotFoundException => "FNFE",
+        AccessDeniedException => "ADE",
+        DataFormatException => "DFE",
+        IOException => "IOE",
         _ => "EX:" + ex.GetType().Name,
     };
 

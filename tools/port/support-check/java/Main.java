@@ -9,6 +9,7 @@ public final class Main {
     static {
         GROUPS.put("group1", Group1Collections::run);
         GROUPS.put("group2", Group2Numbers::run);
+        GROUPS.put("group3", Group3BuffersFiles::run);
     }
 
     public static void main(String[] args) {

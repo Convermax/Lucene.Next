@@ -1,5 +1,18 @@
+import java.io.FileNotFoundException;
+import java.io.IOException;
+import java.nio.BufferOverflowException;
+import java.nio.BufferUnderflowException;
+import java.nio.ReadOnlyBufferException;
+import java.nio.channels.ClosedChannelException;
+import java.nio.channels.NonReadableChannelException;
+import java.nio.channels.NonWritableChannelException;
+import java.nio.file.AccessDeniedException;
+import java.nio.file.DirectoryNotEmptyException;
+import java.nio.file.FileAlreadyExistsException;
+import java.nio.file.NoSuchFileException;
 import java.util.ConcurrentModificationException;
 import java.util.NoSuchElementException;
+import java.util.zip.DataFormatException;
 
 final class CheckOut {
     private long digest = 0xCBF29CE484222325L;
@@ -128,6 +141,18 @@ final class CheckOut {
         if (ex instanceof IllegalStateException) return "ISE";
         if (ex instanceof ConcurrentModificationException) return "CME";
         if (ex instanceof ClassCastException) return "CCE";
+        if (ex instanceof BufferUnderflowException) return "BUE";
+        if (ex instanceof BufferOverflowException) return "BOE";
+        if (ex instanceof ReadOnlyBufferException) return "ROBE";
+        if (ex instanceof FileAlreadyExistsException) return "FAEE";
+        if (ex instanceof NoSuchFileException || ex instanceof FileNotFoundException) return "FNFE";
+        if (ex instanceof AccessDeniedException) return "ADE";
+        if (ex instanceof DirectoryNotEmptyException) return "DNEE";
+        if (ex instanceof DataFormatException) return "DFE";
+        if (ex instanceof ClosedChannelException) return "CCE_CH";
+        if (ex instanceof NonReadableChannelException) return "NRCE";
+        if (ex instanceof NonWritableChannelException) return "NWCE";
+        if (ex instanceof IOException) return "IOE";
         return "EX:" + ex.getClass().getSimpleName();
     }
 

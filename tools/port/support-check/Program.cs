@@ -8,6 +8,7 @@ internal static class Program
     [
         ("group1", Group1Collections.Run),
         ("group2", Group2Numbers.Run),
+        ("group3", Group3BuffersFiles.Run),
     ];
 
     public static int Main(string[] args)
@@ -18,6 +19,11 @@ internal static class Program
         if (args.Length == 1 && args[0] == "--bench-arrays")
         {
             Group2Numbers.BenchArrays();
+            return 0;
+        }
+        if (args.Length == 1 && args[0] == "--bench-group3")
+        {
+            Group3BuffersFiles.BenchHotPaths();
             return 0;
         }
 

@@ -14,7 +14,7 @@ JAVA_OUT = HERE / "obj" / "java-cls"
 CSPROJ = HERE / "support-check.csproj"
 DLL = HERE / "bin" / "Release" / "net11.0" / "support-check.dll"
 
-ALL_GROUPS = ["group1", "group2"]
+ALL_GROUPS = ["group1", "group2", "group3"]
 DONE_RE = re.compile(r"^DONE (\S+) calls=(\d+)$")
 
 
