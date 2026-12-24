@@ -30,11 +30,11 @@ internal sealed class SimdVectorizationProvider : VectorizationProvider
 
     public override DocValuesRangeSupport GetDocValuesRangeSupport()
     {
-        return DefaultDocValuesRangeSupport.INSTANCE;
+        return SimdDocValuesRangeSupport.INSTANCE;
     }
 
     public override DocValuesBulkDecodeSupport GetDocValuesBulkDecodeSupport()
     {
-        return DefaultDocValuesBulkDecodeSupport.INSTANCE;
+        return SimdDocValuesBulkDecodeSupport.INSTANCE;
     }
 }
