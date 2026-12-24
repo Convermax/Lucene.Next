@@ -10,7 +10,7 @@ using static Lucene.Search.DocIdSetIterator;
 namespace Lucene.Tests.Index;
 
 /// <summary>
-/// Fuzzes the bulk methods of {@link BinaryDocValues}, {@link SortedDocValues} and {@link
+/// Fuzzes {@link BinaryDocValues}, and the bulk methods of {@link SortedDocValues} and {@link
 /// SortedSetDocValues}.
 /// </summary>
 internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
@@ -274,8 +274,10 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
             switch (outer.kind)
             {
                 case Kind.BINARY:
-                    CheckBulkValues();
-                    break;
+                    {
+                    }
+
+                    break; // no bulk methods to check
                 case Kind.SORTED:
                     CheckOrdinalRangeIntoBitSet();
                     break;
@@ -285,32 +287,6 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
                 // $CASES-OMITTED$
                 default:
                     throw new InvalidOperationException(outer.kind.ToString());
-            }
-        }
-
-        // reads the values of some docs at once, with offsets in the arrays of docs and values
-        private void CheckBulkValues()
-        {
-            for (int round = 0; round < 3; round++)
-            {
-                BinaryDocValues binary = reader.GetBinaryDocValues(FIELD);
-                if (binary == null)
-                {
-                    return;
-                }
-
-                Batch batch = RandomBatch();
-                BytesRef[] actual = new BytesRef[batch.valuesOffset + batch.size];
-                binary.BinaryValues(batch.size, batch.docs, batch.docsOffset, actual, batch.valuesOffset);
-                for (int i = 0; i < batch.size; i++)
-                {
-                    int doc = batch.docs[batch.docsOffset + i];
-                    if (IsLive(doc))
-                    {
-                        BytesRef expected = outer.HasValue(ids[doc]) ? outer.values[ids[doc]][0] : null;
-                        AssertEquals("bulk value of doc " + doc, expected, actual[batch.valuesOffset + i]);
-                    }
-                }
             }
         }
 
