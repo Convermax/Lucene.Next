@@ -1174,7 +1174,7 @@ id	kind	what	verdict	reviewed	version	note	title
 17157	pull	feature	no	2026-12-24	15ce9cdd	1-bit quantization for byte vector fields with new format options; not used here	Quantize BYTE vector fields to 1-bit codes and rescore with the raw bytes
 17159	pull	other	no	2026-12-24	5042316a	touches nothing we have, only .github, NOTICE.txt, build.gradle, gradle, licenses	Remove the s2-geometry dependency (local port of what's needed)
 17160	issue	build	no	2026-12-24	0 comments	Java ECJ javadoc linter	ECJ linter rejects Markdown links to URLs
-17162	pull	bug	take	2026-12-24	3f478762	Int overflow when a slice ends at 2^31 corrupts positions or payloads at flush (ByteSliceReader.cs:32,93); uschindler approved; not on 11x	Fix ByteSliceReader int overflow when a stream's last slice ends at 2^31
+17162	pull	bug	taken	2026-12-24	3f478762	only with 2 GB of postings in one writer thread, so there is no test	Fix ByteSliceReader int overflow when a stream's last slice ends at 2^31
 17163	issue	api	no	2026-12-24	0 comments	#17187 replaces LRUQueryCache constructors with a builder: public API change, comes through branch_11x if Java takes it	Add a builder-based config for LRUQueryCache
 17164	pull	bug	no	2026-12-24	786c906d	degenerate one-vector case of ScalarQuantizer; only the Lucene99 quantized format writes with it, and that writer is backward-codecs, not ported	Revert changes to ScalarQuantizer that break compatibility
 17165	issue	bug	no	2026-12-24	0 comments	#17166: leaks on error paths only; ours are a bundled-resource parser (RSLP) and MultiPassIndexSplitter, which we never run; rest not ported	Potential resource leakage in multiple methods

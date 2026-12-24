@@ -29,7 +29,8 @@ public sealed class ByteSliceReader : Lucene.Store.DataInput
         buffer = pool.GetBuffer(bufferUpto);
         upto = startIndex & ByteBlockPool.BYTE_BLOCK_MASK;
         int firstSize = ByteSlicePool.LEVEL_SIZE_ARRAY[0];
-        if (startIndex + firstSize >= endIndex)
+        // Ahead of Java: #17162, startIndex + firstSize can be more than an int holds
+        if (endIndex - startIndex <= firstSize)
         {
             // There is only this one slice to read
             limit = endIndex & ByteBlockPool.BYTE_BLOCK_MASK;
@@ -90,7 +91,8 @@ public sealed class ByteSliceReader : Lucene.Store.DataInput
         bufferOffset = bufferUpto * ByteBlockPool.BYTE_BLOCK_SIZE;
         buffer = pool.GetBuffer(bufferUpto);
         upto = nextIndex & ByteBlockPool.BYTE_BLOCK_MASK;
-        if (nextIndex + newSize >= endIndex)
+        // Ahead of Java: #17162, as above
+        if (endIndex - nextIndex <= newSize)
         {
             // We are advancing to the final slice
             if (Asserts.Enabled && !(endIndex - nextIndex > 0))
