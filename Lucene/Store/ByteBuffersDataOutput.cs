@@ -620,7 +620,11 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
             int step = Math.Min(end - i, MAX_CHARS_PER_WINDOW - 1);
             if (i + step < end && Char.IsHighSurrogate(s.CharAt(i + step - 1)))
             {
-                step++;
+                // Ahead of Java: #17204, only if it is a pair: otherwise the step may end in the middle of the next one
+                if (Char.IsLowSurrogate(s.CharAt(i + step)))
+                {
+                    step++;
+                }
             }
 
             int upTo = UnicodeUtil.UTF16toUTF8(s.ToCharArray(), i, step, buf);

@@ -1201,7 +1201,7 @@ id	kind	what	verdict	reviewed	version	note	title
 17195	commit	docs	no	2026-12-24	022ac7163bb	comments about #16660	Clarify block and field skipping in Lucene90 stored fields. (#17195)
 17196	pull	other	no	2026-12-24	dbdc3bbe	touches nothing we have, only sandbox	Fix SortedNumericDocValuesMultiRangeQuery matching docs without a value
 17200	pull	bug	wait	2026-12-24	c5c8e7b4	Test framework calls OnClose after a failed OnOpen (HandleTrackingFS.cs:35); trigger unexplained, no committer review yet	Fix HandleTrackingFS onClose called after failed onOpen
-17204	pull	bug	take	2026-12-24	8b27f0c6	WriteLongString splits a surrogate pair after an unpaired high surrogate at a 1023-char window edge; stored bytes exceed the length prefix. dweiss approved	Fix ByteBuffersDataOutput.writeLongString splitting a surrogate pair
+17204	pull	bug	taken	2026-12-24	8b27f0c6	a pair was split after an unpaired surrogate at the end of a window, and more bytes written than announced	Fix ByteBuffersDataOutput.writeLongString splitting a surrogate pair
 17206	pull	other	no	2026-12-24	00824417	touches nothing we have, only gradle, gradlew, gradlew.bat	deps(java): bump the java group with 3 updates
 17207	pull	other	no	2026-12-24	8618d4ff	touches nothing we have, only gradle	deps(java): bump org.eclipse.jgit:org.eclipse.jgit from 7.8.1.202611041320-r to 8.0.0.202612020050-r
 17208	pull	other	no	2026-12-24	cbc1ae78	touches nothing we have, only gradle	deps(java): bump com.github.luben:zstd-jni from 1.6.0-1 to 1.6.0-2

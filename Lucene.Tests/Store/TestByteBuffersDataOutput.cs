@@ -150,6 +150,38 @@ public sealed class TestByteBuffersDataOutput : BaseDataOutputTestCase<ByteBuffe
         DummyAssert.AssertArrayEquals(ArrayUtil.CopyOfSubArray(bytes, offset, offset + len), o.ToArrayCopy());
     }
 
+    public void TestWriteLongStringUnpairedHighSurrogateBeforePair()
+    {
+        string s = "a".Repeat(1022) + "\uD83D" + "\uD83D\uDE00" + "b".Repeat(2000);
+        AssertWriteStringMatchesBytesRef(s);
+    }
+
+    public void TestWriteLongStringRandomSurrogates()
+    {
+        Random r = Random();
+        char[] alphabet = new char[] { 'a', '\u00e9', '\u4e2d', '\uD83D', '\uDE00', '\uD800', '\uDFFF' };
+        char[] chars = new char[TestUtil.NextInt(r, 1025, 5000)];
+        for (int i = 0; i < chars.Length; i++)
+        {
+            chars[i] = alphabet[r.NextInt(alphabet.Length)];
+        }
+
+        AssertWriteStringMatchesBytesRef(new string(chars));
+    }
+
+    private static void AssertWriteStringMatchesBytesRef(string s)
+    {
+        BytesRef expected = new BytesRef(s);
+        ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
+        @out.WriteString(s);
+
+        ByteBuffersDataInput @in = @out.ToDataInput();
+        AssertEquals(expected.length, @in.ReadVInt());
+        byte[] actual = new byte[expected.length];
+        @in.ReadBytes(actual, 0, actual.Length);
+        AssertEquals(expected, new BytesRef(actual));
+    }
+
     public void TestCopyBytesOnHeap()
     {
         byte[] bytes = new byte[1024 * 8 + 10];
