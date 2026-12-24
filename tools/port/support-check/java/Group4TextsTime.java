@@ -291,6 +291,22 @@ final class Group4TextsTime {
         }
         out.digestLine("javaText");
 
+        out.line("jt.int", String.valueOf(5));
+        out.line("jt.intMin", Integer.toString(Integer.MIN_VALUE));
+        out.line("jt.long", Long.toString(1024L));
+        out.line("jt.longMin", Long.toString(Long.MIN_VALUE));
+        out.line("jt.longMax", Long.toString(Long.MAX_VALUE));
+        out.line("jt.short", String.valueOf((short) -123));
+        out.line("jt.byte", String.valueOf((byte) 5));
+        out.line("jt.sbyte", String.valueOf((byte) -5));
+        out.line("jt.char", String.valueOf('a'));
+        out.line("jt.charUni", String.valueOf('\u03B1'));
+        out.line("jt.bool", String.valueOf(true));
+        out.line("jt.boxedInt", String.valueOf((Object) 5));
+        out.line("jt.boxedChar", String.valueOf((Object) 'a'));
+        out.line("jt.null", String.valueOf((Object) null));
+        out.count(14);
+
         out.endSection("StringUtilsFormat");
     }
 

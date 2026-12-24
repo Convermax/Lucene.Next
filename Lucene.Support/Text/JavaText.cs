@@ -10,6 +10,8 @@ namespace Lucene.Support;
 public static class JavaText
 {
     public static string Format(bool value) => value ? "true" : "false";
+    public static string Format(char value) => char.ToString(value);
+    public static string Format(long value) => value.ToString(CultureInfo.InvariantCulture);
     public static string Format(float value) => float.IsFinite(value) ? Format(Shortest(value)) : Special(value);
     public static string Format(double value) => double.IsFinite(value) ? Format(Shortest(value)) : Special(value);
 

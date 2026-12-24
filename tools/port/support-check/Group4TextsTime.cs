@@ -329,6 +329,22 @@ internal static class Group4TextsTime
         }
         @out.DigestLine("javaText");
 
+        @out.Line("jt.int", JavaText.Format(5));
+        @out.Line("jt.intMin", JavaText.Format(int.MinValue));
+        @out.Line("jt.long", JavaText.Format(1024L));
+        @out.Line("jt.longMin", JavaText.Format(long.MinValue));
+        @out.Line("jt.longMax", JavaText.Format(long.MaxValue));
+        @out.Line("jt.short", JavaText.Format((short)-123));
+        @out.Line("jt.byte", JavaText.Format((byte)5));
+        @out.Line("jt.sbyte", JavaText.Format((sbyte)-5));
+        @out.Line("jt.char", JavaText.Format('a'));
+        @out.Line("jt.charUni", JavaText.Format('\u03B1'));
+        @out.Line("jt.bool", JavaText.Format(true));
+        @out.Line("jt.boxedInt", JavaText.Format((object)5));
+        @out.Line("jt.boxedChar", JavaText.Format((object)'a'));
+        @out.Line("jt.null", JavaText.Format(null));
+        @out.Count(14);
+
         @out.EndSection("StringUtilsFormat");
     }
 
