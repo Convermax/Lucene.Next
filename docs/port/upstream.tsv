@@ -1076,7 +1076,7 @@ id	kind	what	verdict	reviewed	version	note	title
 16853	pull	bug	no	2026-12-24	3112eaf9	Flexible query parser is not in our build (Flexible/** is excluded)	Fix misplaced escape chars in EscapeQuerySyntaxImpl.escapeIgnoringCase
 16859	pull	other	no	2026-12-24	12848d7f	touches nothing we have, only LICENSE.txt, NOTICE.txt, sandbox	[Sandbox] Hash table based postings format for much faster single & batch Primary Key ID field lookups
 16860	pull	other	no	2026-12-24	ffb07fd2	touches nothing we have, only sandbox	fix(sandbox): skip point tree histogram path on segments with deletes
-16861	issue	bug	take	2026-12-24	2 comments	#17180: SegmentCommitInfo.cs:283-294 reads the cache twice and can return -1 under concurrent invalidation; a few lines	SegmentCommitInfo.sizeInBytes() can return its -1 cache sentinel during concurrent invalidation
+16861	issue	bug	taken	2026-12-24	2 comments	by #17180	SegmentCommitInfo.sizeInBytes() can return its -1 cache sentinel during concurrent invalidation
 16863	pull	memory	wait	2026-12-24	0e6287cf	FieldInfos shares equal attribute maps only between neighbours; small gain with one segment, unreviewed, not measured	Share equal field attribute maps across all fields when reading FieldInfos
 16864	pull	memory	no	2026-12-24	3f1b30cd	Saves FieldInfo memory only with many fields and updated segments; msokolov doubts it is worth the upkeep	Reuse unchanged core FieldInfo instances when a segment has field updates
 16866	pull	speed	wait	2026-12-24	1d02b56f	reuses filter accept docs on optimistic kNN re-entry (AbstractKnnVectorQuery); matters for filtered multi-segment search; no committer review yet	Optimize KnnVectorsQuery to reuse kNN filter accept docs on optimistic re-entry and skip exactly-searched leaves
@@ -1188,7 +1188,7 @@ id	kind	what	verdict	reviewed	version	note	title
 17175	pull	speed	no	2026-12-24	1c9ceadf	Bulk paths for MultiCollector and CachingCollector, not reviewed	Bulk-aware Collectors (Part 1)
 17176	pull	other	no	2026-12-24	3a125e05	touches nothing we have, only benchmark-jmh	Fix packed int4 benchmarks for odd vector dimensions
 17178	pull	bug	wait	2026-12-24	acff5fd6	forceMerge(1) can loop with LogMergePolicy at a CFS size limit; TieredMergePolicy is not hit. Unreviewed, stops CFS-conversion rewrites	Stop MergePolicy#isMerged from re-merging clean segments on CFS mismatch
-17180	pull	bug	take	2026-12-24	1dfb90f2	SizeInBytes reads the cache twice and can return -1 if invalidated between (SegmentCommitInfo.cs:283-294); two-line fix	Fix SegmentCommitInfo.sizeInBytes() returning -1 during concurrent invalidation
+17180	pull	bug	taken	2026-12-24	1dfb90f2	the cached size was read twice, and may be set to -1 in between	Fix SegmentCommitInfo.sizeInBytes() returning -1 during concurrent invalidation
 17181	issue	test	no	2026-12-24	0 comments	Test-only handle exhaustion: many DV update generations on many unmerged segments keep files open by design; no fix proposed	Open file handles exceeding max in TestMixedDocValuesUpdates
 17185	pull	api	no	2026-12-24	04805009	Removes deprecated public Operations.Complement and Minus (a Lucene 12 change); RegExp rewrite is only needed for that removal	Remove deprecated complement() and minus() methods from Operations
 17187	pull	api	no	2026-12-24	9ae91cec	Replaces public LRUQueryCache constructors with a builder and drops cleanup API; not reviewed. Caching is off by default here	Add a builder-based config for LRUQueryCache

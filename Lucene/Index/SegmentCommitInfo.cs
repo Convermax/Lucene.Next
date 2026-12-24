@@ -280,7 +280,9 @@ public class SegmentCommitInfo
     /// </summary>
     public virtual long SizeInBytes()
     {
-        if (Volatile.Read(ref sizeInBytes) == -1)
+        // Ahead of Java: #17180, one read of the cached size, which others may set to -1 at any time
+        long size = Volatile.Read(ref sizeInBytes);
+        if (size == -1)
         {
             long sum = 0;
             foreach (string fileName in Files())
@@ -288,10 +290,11 @@ public class SegmentCommitInfo
                 sum += info.dir.FileLength(fileName);
             }
 
-            Volatile.Write(ref sizeInBytes, sum);
+            size = sum;
+            Volatile.Write(ref sizeInBytes, size);
         }
 
-        return Volatile.Read(ref sizeInBytes);
+        return size;
     }
 
     /// <summary>
