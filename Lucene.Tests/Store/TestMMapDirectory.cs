@@ -8,7 +8,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     protected override Directory GetDirectory(FileSystemInfo path)
     {
         MMapDirectory m = new MMapDirectory(path);
-        m.SetPreload(((_, _) => Random().NextBoolean()));
+        m.SetPreload((_, _) => Random().NextBoolean());
         return m;
     }
 
@@ -33,7 +33,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 IndexInput clone = @in.Clone();
                 byte[] accum = new byte[nInts * sizeof(int)];
                 CountDownLatch shotgun = new CountDownLatch(1);
-                ThreadWrapper t1 = new ThreadWrapper((() =>
+                ThreadWrapper t1 = new ThreadWrapper(() =>
                 {
                     try
                     {
@@ -55,7 +55,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                     {
                         throw new Exception(nameof(IOException), e);
                     }
-                }));
+                });
                 t1.Start();
                 shotgun.CountDown();
                 // this triggers "bad behaviour": closing input while other threads are running
@@ -76,9 +76,9 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
             using (IndexInput @in = mmapDir.OpenInput("bytes", IOContext.DEFAULT))
             {
-                AssertThrows(typeof(NullReferenceException), (() => @in.ReadBytes(null, 0, 1)));
-                AssertThrows(typeof(NullReferenceException), (() => @in.ReadFloats(null, 0, 1)));
-                AssertThrows(typeof(NullReferenceException), (() => @in.ReadLongs(null, 0, 1)));
+                AssertThrows(typeof(NullReferenceException), () => @in.ReadBytes(null, 0, 1));
+                AssertThrows(typeof(NullReferenceException), () => @in.ReadFloats(null, 0, 1));
+                AssertThrows(typeof(NullReferenceException), () => @in.ReadLongs(null, 0, 1));
             }
         }
     }
@@ -101,7 +101,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 @out.WriteBytes(bytes, 0, bytes.Length);
             }
 
-            dir.SetReadAdvice(((_, _) => Optional<ReadAdvice>.Of(ReadAdvice.NORMAL)));
+            dir.SetReadAdvice((_, _) => Optional<ReadAdvice>.Of(ReadAdvice.NORMAL));
             using (IndexInput @in = dir.OpenInput("test", IOContext.DEFAULT))
             {
                 byte[] readBytes = new byte[size];
@@ -269,21 +269,21 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                 AssertEquals(16L, @in.Slice("test", 0, @in.Length()).Length());
                 AssertEquals(15L, @in.Slice("test", 1, @in.Length() - 1).Length());
                 // ensure not accessible
-                Func<object> task1 = (() => @in.Slice("test", 0, @in.Length()));
-                var x = ExpectThrows<Exception>(ISE, (() => GetAndUnwrap(executor.Submit(task1))));
+                Func<object> task1 = () => @in.Slice("test", 0, @in.Length());
+                var x = ExpectThrows<Exception>(ISE, () => GetAndUnwrap(executor.Submit(task1)));
                 AssertTrue(x.GetMessage().Contains("confined"));
-                int offset = Random().NextInt((int)(@in.Length()));
-                int length = (int)(@in.Length()) - offset;
-                Func<object> task2 = (() => @in.Slice("test", offset, length));
-                x = ExpectThrows<Exception>(ISE, (() => GetAndUnwrap(executor.Submit(task2))));
+                int offset = Random().NextInt((int)@in.Length());
+                int length = (int)@in.Length() - offset;
+                Func<object> task2 = () => @in.Slice("test", offset, length);
+                x = ExpectThrows<Exception>(ISE, () => GetAndUnwrap(executor.Submit(task2)));
                 AssertTrue(x.GetMessage().Contains("confined"));
                 // slice.slice
                 var slice = @in.Slice("test", 0, @in.Length());
-                Func<object> task3 = (() => slice.Slice("test", 0, @in.Length()));
-                x = ExpectThrows<Exception>(ISE, (() => GetAndUnwrap(executor.Submit(task3))));
+                Func<object> task3 = () => slice.Slice("test", 0, @in.Length());
+                x = ExpectThrows<Exception>(ISE, () => GetAndUnwrap(executor.Submit(task3)));
                 AssertTrue(x.GetMessage().Contains("confined"));
                 // slice.clone
-                x = ExpectThrows<Exception>(ISE, (() => GetAndUnwrap(executor.Submit(() => slice.Clone()))));
+                x = ExpectThrows<Exception>(ISE, () => GetAndUnwrap(executor.Submit(() => slice.Clone())));
                 AssertTrue(x.GetMessage().Contains("confined"));
             }
         }
@@ -304,12 +304,12 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
     public virtual void TestArenas()
     {
-        Func<string> randomGenerationOrNone = (() => Random().NextBoolean() ? "_" + Random().NextInt(5) : "");
+        Func<string> randomGenerationOrNone = () => Random().NextBoolean() ? "_" + Random().NextInt(5) : "";
         // First, create a number of segment specific file name lists to test with
         var exts = ListUtils.Of(".si", ".cfs", ".cfe", ".dvd", ".dvm", ".nvd", ".nvm", ".fdt", ".vec", ".vex", ".vemf");
-        var names = IntStream.Range(0, 50).MapToObj(((i) => "_" + i + randomGenerationOrNone.Get())).FlatMap(((s) => exts.Stream().Map(((ext) => s + ext)))).Collect(Collectors.ToList<string>());
+        var names = IntStream.Range(0, 50).MapToObj((i) => "_" + i + randomGenerationOrNone.Get()).FlatMap((s) => exts.Stream().Map((ext) => s + ext)).Collect(Collectors.ToList<string>());
         // Second, create a number of non-segment file names
-        IntStream.Range(0, 50).MapToObj(((i) => "foo" + i)).ForEach(names.Add);
+        IntStream.Range(0, 50).MapToObj((i) => "foo" + i).ForEach(names.Add);
         Collections.Shuffle(names, Random());
         int size = 6;
         byte[] bytes = new byte[size];
@@ -326,11 +326,11 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
             int nThreads = 10;
             int perListSize = (names.Count() + nThreads) / nThreads;
-            IList<IList<string>> nameLists = IntStream.Range(0, nThreads).MapToObj(((i) => names.SubList(perListSize * i, Math.Min(perListSize * i + perListSize, names.Count)))).ToList();
+            IList<IList<string>> nameLists = IntStream.Range(0, nThreads).MapToObj((i) => names.SubList(perListSize * i, Math.Min(perListSize * i + perListSize, names.Count))).ToList();
             var threadFactory = new NamedThreadFactory("testArenas");
             using (var executor = Executors.NewFixedThreadPool(nThreads, threadFactory))
             {
-                var tasks = nameLists.Stream().Map(((l) => new Func<JavaVoid>(new IndicesOpenTask(l, dir).Call))).ToList();
+                var tasks = nameLists.Stream().Map((l) => new Func<JavaVoid>(new IndicesOpenTask(l, dir).Call)).ToList();
                 var futures = tasks.Stream().Map(t => executor.Submit(t)).ToList();
                 foreach (var future in futures)
                 {
@@ -372,7 +372,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
     // Opens more files in the same group than the ref counting limit.
     public virtual void TestArenasManySegmentFiles()
     {
-        var names = IntStream.Range(0, 1024).MapToObj(((i) => "_001.ext" + i)).ToList();
+        var names = IntStream.Range(0, 1024).MapToObj((i) => "_001.ext" + i).ToList();
         int size = 4;
         byte[] bytes = new byte[size];
         Random().NextBytes(bytes);
@@ -613,17 +613,17 @@ public class TestMMapDirectory : BaseDirectoryTestCase
             using (var @in = dir.OpenInput("test", IOContext.READONCE))
             {
                 @in.Prefetch(0, @in.Length());
-                ExpectThrows(IOOBE, (() => @in.Prefetch(1, @in.Length())));
-                ExpectThrows(IOOBE, (() => @in.Prefetch(@in.Length(), 1)));
+                ExpectThrows(IOOBE, () => @in.Prefetch(1, @in.Length()));
+                ExpectThrows(IOOBE, () => @in.Prefetch(@in.Length(), 1));
                 var slice1 = @in.Slice("slice-1", 1, @in.Length() - 1);
                 slice1.Prefetch(0, slice1.Length());
-                ExpectThrows(IOOBE, (() => slice1.Prefetch(1, slice1.Length())));
-                ExpectThrows(IOOBE, (() => slice1.Prefetch(slice1.Length(), 1)));
+                ExpectThrows(IOOBE, () => slice1.Prefetch(1, slice1.Length()));
+                ExpectThrows(IOOBE, () => slice1.Prefetch(slice1.Length(), 1));
                 // we sliced off all but one byte from the first complete memory segment
                 var slice2 = @in.Slice("slice-2", maxChunkSize - 1, @in.Length() - maxChunkSize + 1);
                 slice2.Prefetch(0, slice2.Length());
-                ExpectThrows(IOOBE, (() => slice2.Prefetch(1, slice2.Length())));
-                ExpectThrows(IOOBE, (() => slice2.Prefetch(slice2.Length(), 1)));
+                ExpectThrows(IOOBE, () => slice2.Prefetch(1, slice2.Length()));
+                ExpectThrows(IOOBE, () => slice2.Prefetch(slice2.Length(), 1));
             }
         }
     }

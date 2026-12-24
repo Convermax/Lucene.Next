@@ -29,7 +29,7 @@ public abstract class FilterIterator<T, InnerT> : JavaIteratorAdapter<T>, IPeeka
             throw new NoSuchElementException();
         }
 
-        if (Asserts.Enabled && !(nextIsSet))
+        if (Asserts.Enabled && !nextIsSet)
             throw new InvalidOperationException("nextIsSet");
         try
         {

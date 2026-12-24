@@ -60,7 +60,7 @@ internal sealed class DisjunctionMaxBulkScorer : BulkScorer
             throw new ArgumentException();
         }
         innerCollector = new AnonymousLeafCollector(this);
-        this.scorers = PriorityQueue<BulkScorerAndNext>.UsingComparator(scorers.Count, Comparator.ComparingInt<BulkScorerAndNext>(((b) => b.next)));
+        this.scorers = PriorityQueue<BulkScorerAndNext>.UsingComparator(scorers.Count, Comparator.ComparingInt<BulkScorerAndNext>((b) => b.next));
         this.scorers.AddAll(scorers.Stream().Map(v => new BulkScorerAndNext(v)));
     }
 

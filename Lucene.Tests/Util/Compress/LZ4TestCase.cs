@@ -64,7 +64,7 @@ public abstract class LZ4TestCase : LuceneTestCase
             int literalLen = token >>> 4;
             if (literalLen == 0x0F)
             {
-                while (compressed[off] == (byte)(0xFF))
+                while (compressed[off] == (byte)0xFF)
                 {
                     literalLen += 0xFF;
                     ++off;
@@ -91,7 +91,7 @@ public abstract class LZ4TestCase : LuceneTestCase
             int matchLen = token & 0x0F;
             if (matchLen == 0x0F)
             {
-                while (compressed[off] == (byte)(0xFF))
+                while (compressed[off] == (byte)0xFF)
                 {
                     matchLen += 0xFF;
                     ++off;
@@ -192,7 +192,7 @@ public abstract class LZ4TestCase : LuceneTestCase
         byte[] data = new byte[RandomNumbers.RandomIntBetween(Random(), 300, 1024)];
         for (int i = 0; i < data.Length; ++i)
         {
-            data[i] = (byte)(i);
+            data[i] = (byte)i;
         }
 
         DoTest(data, NewHashTable());
@@ -231,7 +231,7 @@ public abstract class LZ4TestCase : LuceneTestCase
         Random r = Random();
         for (int i = 0; i < b.Length; ++i)
         {
-            b[i] = (byte)((@base + r.NextInt(maxDelta)));
+            b[i] = (byte)(@base + r.NextInt(maxDelta));
         }
 
         DoTest(b, NewHashTable());

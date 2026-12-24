@@ -199,7 +199,7 @@ public class Rectangle : LatLonGeometry
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        Rectangle rectangle = (Rectangle)(o);
+        Rectangle rectangle = (Rectangle)o;
         if (DoubleUtils.Compare(rectangle.minLat, minLat) != 0)
             return false;
         if (DoubleUtils.Compare(rectangle.minLon, minLon) != 0)
@@ -214,13 +214,13 @@ public class Rectangle : LatLonGeometry
         int result;
         long temp;
         temp = DoubleUtils.DoubleToInt64Bits(minLat);
-        result = (int)((temp ^ (temp >>> 32)));
+        result = (int)(temp ^ (temp >>> 32));
         temp = DoubleUtils.DoubleToInt64Bits(minLon);
-        result = 31 * result + (int)((temp ^ (temp >>> 32)));
+        result = 31 * result + (int)(temp ^ (temp >>> 32));
         temp = DoubleUtils.DoubleToInt64Bits(maxLat);
-        result = 31 * result + (int)((temp ^ (temp >>> 32)));
+        result = 31 * result + (int)(temp ^ (temp >>> 32));
         temp = DoubleUtils.DoubleToInt64Bits(maxLon);
-        result = 31 * result + (int)((temp ^ (temp >>> 32)));
+        result = 31 * result + (int)(temp ^ (temp >>> 32));
         return result;
     }
 }

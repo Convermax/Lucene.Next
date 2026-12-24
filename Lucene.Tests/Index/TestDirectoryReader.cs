@@ -146,7 +146,7 @@ public class TestDirectoryReader : LuceneTestCase
         // add more documents
         writer = new IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
         // want to get some more segments here
-        int mergeFactor = ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).GetMergeFactor();
+        int mergeFactor = ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).GetMergeFactor();
         for (int i = 0; i < 5 * mergeFactor; i++)
         {
             doc = new Document();
@@ -265,7 +265,7 @@ public class TestDirectoryReader : LuceneTestCase
         IndexWriter writer = new IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         // want to get some more segments here
         // new termvector fields
-        int mergeFactor = ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).GetMergeFactor();
+        int mergeFactor = ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).GetMergeFactor();
         FieldType customType5 = new FieldType(TextField.TYPE_STORED);
         customType5.SetStoreTermVectors(true);
         FieldType customType6 = new FieldType(TextField.TYPE_STORED);
@@ -447,10 +447,10 @@ public class TestDirectoryReader : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(dirFile);
         // we will hit NoSuchFileException in MDW since we nuked it!
         dir.SetCheckIndexOnClose(false);
-        ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(FileNotFoundException), typeof(FileNotFoundException)), (() => DirectoryReader.Open(dir)));
+        ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(FileNotFoundException), typeof(FileNotFoundException)), () => DirectoryReader.Open(dir));
         IOUtils.Rm(dirFile);
         // Make sure we still get a CorruptIndexException (not NPE):
-        ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(FileNotFoundException), typeof(FileNotFoundException)), (() => DirectoryReader.Open(dir)));
+        ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(FileNotFoundException), typeof(FileNotFoundException)), () => DirectoryReader.Open(dir));
         dir.Dispose();
     }
 
@@ -579,8 +579,8 @@ public class TestDirectoryReader : LuceneTestCase
                 IEnumerator<IndexableField> itField2 = field2.GetEnumerator();
                 while (itField1.MoveNext())
                 {
-                    Field curField1 = (Field)(itField1.Current);
-                    Field curField2 = (Field)(itField2.Next());
+                    Field curField1 = (Field)itField1.Current;
+                    Field curField2 = (Field)itField2.Next();
                     AssertEquals("Different fields names for doc " + i + ".", curField1.Name(), curField2.Name());
                     AssertEquals("Different field values for doc " + i + ".", curField1.StringValue(), curField2.StringValue());
                 }
@@ -721,7 +721,7 @@ public class TestDirectoryReader : LuceneTestCase
     {
         FileSystemInfo tempDir = CreateTempDir("doesnotexist");
         Directory dir = NewFSDirectory(tempDir);
-        ExpectThrows<IndexNotFoundException>(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir)));
+        ExpectThrows<IndexNotFoundException>(typeof(IndexNotFoundException), () => DirectoryReader.Open(dir));
         dir.Dispose();
     }
 
@@ -732,7 +732,7 @@ public class TestDirectoryReader : LuceneTestCase
         ExecutorService executorService = Executors.NewFixedThreadPool(4, new NamedThreadFactory("TestDirectoryReader"));
         try
         {
-            ExpectThrows(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir, executorService)));
+            ExpectThrows(typeof(IndexNotFoundException), () => DirectoryReader.Open(dir, executorService));
         }
         finally
         {
@@ -823,7 +823,7 @@ public class TestDirectoryReader : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig().SetIndexDeletionPolicy(new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy())));
-        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
+        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
         writer.AddDocument(new Document());
         writer.Commit();
         sdp.Snapshot();
@@ -950,14 +950,14 @@ public class TestDirectoryReader : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
-        ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).SetMergeFactor(3);
+        ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).SetMergeFactor(3);
         writer.AddDocument(new Document());
         writer.Commit();
         writer.AddDocument(new Document());
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(writer);
         int[] closeCount = new int[1];
-        IndexReader.ClosedListener listener = ((_) => closeCount[0]++);
+        IndexReader.ClosedListener listener = (_) => closeCount[0]++;
         reader.GetReaderCacheHelper().AddClosedListener(listener);
         reader.Dispose();
         // Close the top reader, it's the only one that should be closed
@@ -979,7 +979,7 @@ public class TestDirectoryReader : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(writer);
         writer.Dispose();
         r.StoredFields().Document(0);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => r.StoredFields().Document(1)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => r.StoredFields().Document(1));
         r.Dispose();
         dir.Dispose();
     }
@@ -1099,7 +1099,7 @@ public class TestDirectoryReader : LuceneTestCase
             writer.AddDocument(doc);
             writer.Commit();
             IndexCommit commit = DirectoryReader.ListCommits(dir)[0];
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => DirectoryReader.Open(commit, -1, null)));
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () => DirectoryReader.Open(commit, -1, null));
             DirectoryReader.Open(commit, Random().NextInt(Version.LATEST.major + 1), null).Dispose();
         }
     }
@@ -1196,7 +1196,7 @@ public class TestDirectoryReader : LuceneTestCase
         Directory dir = NewDirectory();
         CreateMultiSegmentIndex(dir, 3);
         // Should work fine with null executor (fallback to sequential)
-        DirectoryReader reader = DirectoryReader.Open(dir, (ExecutorService)(null));
+        DirectoryReader reader = DirectoryReader.Open(dir, (ExecutorService)null);
         AssertNotNull(reader);
         AssertTrue(reader.NumDocs() > 0);
         reader.Dispose();
@@ -1210,10 +1210,10 @@ public class TestDirectoryReader : LuceneTestCase
         // Test with shutdown executor
         ExecutorService executor = Executors.NewFixedThreadPool(1, new NamedThreadFactory("TestDirectoryReader"));
         executor.Shutdown();
-        ExpectThrows(typeof(Exception), (() =>
+        ExpectThrows(typeof(Exception), () =>
         {
             DirectoryReader.Open(dir, executor);
-        }));
+        });
         dir.Dispose();
     }
 
@@ -1225,10 +1225,10 @@ public class TestDirectoryReader : LuceneTestCase
         ExecutorService executor = CreateExecutorServiceThatFailsOneTask();
         try
         {
-            ExpectThrows(typeof(Exception), (() =>
+            ExpectThrows(typeof(Exception), () =>
             {
                 DirectoryReader.Open(dir, executor);
-            }));
+            });
         }
         finally
         {

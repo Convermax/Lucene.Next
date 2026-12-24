@@ -25,7 +25,7 @@ public sealed class UTF32ToUTF8
     {
         for (int i = 0; i < 7; i++)
         {
-            MASKS[i + 1] = (byte)(((2 << i) - 1));
+            MASKS[i + 1] = (byte)((2 << i) - 1);
         }
     }
 
@@ -68,14 +68,14 @@ public sealed class UTF32ToUTF8
             if (code < 128)
             {
                 // 0xxxxxxx
-                bytes[0].value = (byte)(code);
+                bytes[0].value = (byte)code;
                 bytes[0].bits = 7;
                 len = 1;
             }
             else if (code < 2048)
             {
                 // 110yyyxx 10xxxxxx
-                bytes[0].value = (byte)(((6 << 5) | (code >> 6)));
+                bytes[0].value = (byte)((6 << 5) | (code >> 6));
                 bytes[0].bits = 5;
                 SetRest(code, 1);
                 len = 2;
@@ -83,7 +83,7 @@ public sealed class UTF32ToUTF8
             else if (code < 65536)
             {
                 // 1110yyyy 10yyyyxx 10xxxxxx
-                bytes[0].value = (byte)(((14 << 4) | (code >> 12)));
+                bytes[0].value = (byte)((14 << 4) | (code >> 12));
                 bytes[0].bits = 4;
                 SetRest(code, 2);
                 len = 3;
@@ -91,7 +91,7 @@ public sealed class UTF32ToUTF8
             else
             {
                 // 11110zzz 10zzyyyy 10yyyyxx 10xxxxxx
-                bytes[0].value = (byte)(((30 << 3) | (code >> 18)));
+                bytes[0].value = (byte)((30 << 3) | (code >> 18));
                 bytes[0].bits = 3;
                 SetRest(code, 3);
                 len = 4;
@@ -104,25 +104,25 @@ public sealed class UTF32ToUTF8
             if (code < 128)
             {
                 // 0xxxxxxx
-                bytes[0].value = (byte)(code);
+                bytes[0].value = (byte)code;
                 len = 1;
             }
             else if (code < 2048)
             {
                 // 110yyyxx 10xxxxxx
-                bytes[0].value = (byte)(((6 << 5) | (code >> 6)));
+                bytes[0].value = (byte)((6 << 5) | (code >> 6));
                 len = 2;
             }
             else if (code < 65536)
             {
                 // 1110yyyy 10yyyyxx 10xxxxxx
-                bytes[0].value = (byte)(((14 << 4) | (code >> 12)));
+                bytes[0].value = (byte)((14 << 4) | (code >> 12));
                 len = 3;
             }
             else
             {
                 // 11110zzz 10zzyyyy 10yyyyxx 10xxxxxx
-                bytes[0].value = (byte)(((30 << 3) | (code >> 18)));
+                bytes[0].value = (byte)((30 << 3) | (code >> 18));
                 len = 4;
             }
         }
@@ -131,7 +131,7 @@ public sealed class UTF32ToUTF8
         {
             for (int i = 0; i < numBytes; i++)
             {
-                bytes[numBytes - i].value = (byte)((128 | (code & MASKS[6])));
+                bytes[numBytes - i].value = (byte)(128 | (code & MASKS[6]));
                 bytes[numBytes - i].bits = 6;
                 code = code >> 6;
             }

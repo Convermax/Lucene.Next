@@ -116,7 +116,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
             if (currentUpto == currentValues.Length)
             {
                 currentValues = ArrayUtil.Grow(currentValues, currentValues.Length + 1);
-                iwBytesUsed.AddAndGet((currentValues.Length - currentUpto) * (long)(sizeof(int)));
+                iwBytesUsed.AddAndGet((currentValues.Length - currentUpto) * (long)sizeof(int));
             }
 
             currentValues[currentUpto] = hashID;
@@ -195,7 +195,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
         if (currentUpto == currentValues.Length)
         {
             currentValues = ArrayUtil.Grow(currentValues, currentValues.Length + 1);
-            iwBytesUsed.AddAndGet((currentValues.Length - currentUpto) * (long)(sizeof(int)));
+            iwBytesUsed.AddAndGet((currentValues.Length - currentUpto) * (long)sizeof(int));
         }
 
         currentValues[currentUpto] = termID;
@@ -359,7 +359,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
             int docID = docsWithField.NextDoc();
             if (docID != NO_MORE_DOCS)
             {
-                ordCount = (int)(ordCountsIter.Next());
+                ordCount = (int)ordCountsIter.Next();
                 if (Asserts.Enabled && !(ordCount > 0))
                     throw new InvalidOperationException("ordCount>0");
                 for (int i = 0; i < ordCount; i++)
@@ -501,7 +501,7 @@ internal class SortedSetDocValuesWriter : DocValuesWriter<SortedSetDocValues>
             if (Asserts.Enabled && !(docID >= 0))
                 throw new InvalidOperationException("docID>=0");
             ordUpto = ords.offsets[docID] - 1;
-            count = (int)(ords.docValueCounts[docID]);
+            count = (int)ords.docValueCounts[docID];
         }
     }
 

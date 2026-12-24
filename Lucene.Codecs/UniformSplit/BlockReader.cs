@@ -324,7 +324,7 @@ public class BlockReader : BaseTermsEnum, Accountable
                 ReadLineInBlock();
             }
 
-            if (Asserts.Enabled && !(blockLine.GetTermBytes().GetTerm().Equals(forcedTerm.Get())))
+            if (Asserts.Enabled && !blockLine.GetTermBytes().GetTerm().Equals(forcedTerm.Get()))
                 throw new InvalidOperationException("blockLine.GetTermBytes().GetTerm().Equals(forcedTerm.Get())");
         }
 

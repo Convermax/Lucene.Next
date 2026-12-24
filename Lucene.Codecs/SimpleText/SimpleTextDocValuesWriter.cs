@@ -61,7 +61,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
 
     public override void AddNumericField(FieldInfo field, DocValuesProducer valuesProducer)
     {
-        if (Asserts.Enabled && !(FieldSeen(field.name)))
+        if (Asserts.Enabled && !FieldSeen(field.name))
             throw new InvalidOperationException("FieldSeen(field.name)");
         if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.NUMERIC || field.HasNorms()))
             throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.NUMERIC||field.HasNorms()");
@@ -190,7 +190,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
 
     public override void AddBinaryField(FieldInfo field, DocValuesProducer valuesProducer)
     {
-        if (Asserts.Enabled && !(FieldSeen(field.name)))
+        if (Asserts.Enabled && !FieldSeen(field.name))
             throw new InvalidOperationException("FieldSeen(field.name)");
         if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.BINARY))
             throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.BINARY");
@@ -262,7 +262,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             // pad to fit
             for (int j = length; j < maxLength; j++)
             {
-                data.WriteByte((byte)(' '));
+                data.WriteByte((byte)' ');
             }
 
             SimpleTextUtil.WriteNewline(data);
@@ -285,7 +285,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
 
     public override void AddSortedField(FieldInfo field, DocValuesProducer valuesProducer)
     {
-        if (Asserts.Enabled && !(FieldSeen(field.name)))
+        if (Asserts.Enabled && !FieldSeen(field.name))
             throw new InvalidOperationException("FieldSeen(field.name)");
         if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SORTED))
             throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.SORTED");
@@ -387,7 +387,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             // pad to fit
             for (int i = value.length; i < maxLength; i++)
             {
-                data.WriteByte((byte)(' '));
+                data.WriteByte((byte)' ');
             }
 
             SimpleTextUtil.WriteNewline(data);
@@ -423,7 +423,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
 
     public override void AddSortedNumericField(FieldInfo field, DocValuesProducer valuesProducer)
     {
-        if (Asserts.Enabled && !(FieldSeen(field.name)))
+        if (Asserts.Enabled && !FieldSeen(field.name))
             throw new InvalidOperationException("FieldSeen(field.name)");
         if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SORTED_NUMERIC))
             throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.SORTED_NUMERIC");
@@ -573,7 +573,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
 
     public override void AddSortedSetField(FieldInfo field, DocValuesProducer valuesProducer)
     {
-        if (Asserts.Enabled && !(FieldSeen(field.name)))
+        if (Asserts.Enabled && !FieldSeen(field.name))
             throw new InvalidOperationException("FieldSeen(field.name)");
         if (Asserts.Enabled && !(field.GetDocValuesType() == DocValuesType.SORTED_SET))
             throw new InvalidOperationException("field.GetDocValuesType()==DocValuesType.SORTED_SET");
@@ -701,7 +701,7 @@ internal class SimpleTextDocValuesWriter : DocValuesConsumer
             // pad to fit
             for (int i = value.length; i < maxLength; i++)
             {
-                data.WriteByte((byte)(' '));
+                data.WriteByte((byte)' ');
             }
 
             SimpleTextUtil.WriteNewline(data);

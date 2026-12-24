@@ -126,7 +126,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         }
 
         bq.SetMinimumNumberShouldMatch(minShouldMatch);
-        BooleanWeight weight = (BooleanWeight)(searcher.CreateWeight(searcher.Rewrite(bq.Build()), ScoreMode.COMPLETE, 1));
+        BooleanWeight weight = (BooleanWeight)searcher.CreateWeight(searcher.Rewrite(bq.Build()), ScoreMode.COMPLETE, 1);
         switch (mode)
         {
             case Mode.DOC_VALUES:
@@ -365,25 +365,25 @@ public class TestMinShouldMatch2 : LuceneTestCase
         {
             this.dv = reader.GetSortedSetDocValues("dv");
             this.maxDoc = reader.MaxDoc();
-            BooleanQuery bq = (BooleanQuery)(weight.GetQuery());
+            BooleanQuery bq = (BooleanQuery)weight.GetQuery();
             this.minNrShouldMatch = bq.GetMinimumNumberShouldMatch();
-            this.sims = new Similarity.SimScorer[(int)(dv.GetValueCount())];
+            this.sims = new Similarity.SimScorer[(int)dv.GetValueCount()];
             foreach (BooleanClause clause in bq.Clauses())
             {
                 if (Asserts.Enabled && !(!clause.IsProhibited()))
                     throw new InvalidOperationException("!clause.IsProhibited()");
                 if (Asserts.Enabled && !(!clause.IsRequired()))
                     throw new InvalidOperationException("!clause.IsRequired()");
-                Term term = ((TermQuery)(clause.query)).GetTerm();
+                Term term = ((TermQuery)clause.query).GetTerm();
                 long ord = dv.LookupTerm(term.Bytes());
                 if (ord >= 0)
                 {
                     bool success = ords.Add(ord);
                     // no dups
-                    if (Asserts.Enabled && !(success))
+                    if (Asserts.Enabled && !success)
                         throw new InvalidOperationException("success");
                     TermStates ts = TermStates.Build(searcher, term, true);
-                    sims[(int)(ord)] = weight.similarity.Scorer(1F, searcher.FieldStats("field"), searcher.TermStats(term, ts.DocFreq(), ts.TotalTermFreq()));
+                    sims[(int)ord] = weight.similarity.Scorer(1F, searcher.FieldStats("field"), searcher.TermStats(term, ts.DocFreq(), ts.TotalTermFreq()));
                 }
             }
 
@@ -394,7 +394,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         {
             if (Asserts.Enabled && !(score != 0))
                 throw new InvalidOperationException(Convert.ToString(currentMatched));
-            return (float)(score);
+            return (float)score;
         }
 
         public override float GetMaxScore(int upTo)
@@ -445,7 +445,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
                         if (this.pclass.ords.Contains(ord))
                         {
                             this.pclass.currentMatched++;
-                            this.pclass.score += this.pclass.sims[(int)(ord)].Score(1, norm);
+                            this.pclass.score += this.pclass.sims[(int)ord].Score(1, norm);
                         }
                     }
 

@@ -111,10 +111,10 @@ public class TestRegExp : LuceneTestCase
         for (int i = 0; i < illegalChars.Length; i++)
         {
             string illegalExpression = "\\" + illegalChars.CharAt(i);
-            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 new RegExp(illegalExpression);
-            }));
+            });
             AssertThat(expected.GetMessage(), ContainsString("invalid character class"));
         }
     }
@@ -132,10 +132,10 @@ public class TestRegExp : LuceneTestCase
     public virtual void TestParseIllegalRepeatExp()
     {
         // out of order
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("a{99,11}");
-        }));
+        });
         AssertThat(expected.GetMessage(), ContainsString("out of order"));
     }
 
@@ -243,7 +243,7 @@ public class TestRegExp : LuceneTestCase
             case 14:
                 // Switch case of characters
                 StringBuilder switchedCase = new StringBuilder();
-                replacementPart.CodePoints().ForEach(((p) =>
+                replacementPart.CodePoints().ForEach((p) =>
                 {
                     int switchedP = p;
                     if (Character.IsLower(p))
@@ -260,7 +260,7 @@ public class TestRegExp : LuceneTestCase
                     {
                         caseSensitiveQuery = false;
                     }
-                }));
+                });
                 result.Append(switchedCase.ToString());
                 break;
             default:

@@ -72,7 +72,7 @@ public class TestSimpleTextDocValuesFormat : BaseDocValuesFormatTestCase
                             Fail("Doc values should not be this large");
                         }
 
-                        byte[] bytes = new byte[(int)(length)];
+                        byte[] bytes = new byte[(int)length];
                         input.ReadBytes(bytes, 0, bytes.Length);
                         BytesRef bytesRef = new BytesRef(bytes);
                         AssertNotEquals(bytesRef.ToString(), Term.ToString(bytesRef));

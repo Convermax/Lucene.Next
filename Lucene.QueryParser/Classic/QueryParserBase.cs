@@ -351,8 +351,8 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         {
             // We set REQUIRED if we're introduced by AND or +; PROHIBITED if
             // introduced by NOT or -; make sure not to set both.
-            prohibited = (mods == MOD_NOT);
-            required = (mods == MOD_REQ);
+            prohibited = mods == MOD_NOT;
+            required = mods == MOD_REQ;
             if (conj == CONJ_AND && !prohibited)
             {
                 required = true;
@@ -362,8 +362,8 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         {
             // We set PROHIBITED if we're introduced by NOT or -; We set REQUIRED
             // if not PROHIBITED and not introduced by OR
-            prohibited = (mods == MOD_NOT);
-            required = (!prohibited && conj != CONJ_OR);
+            prohibited = mods == MOD_NOT;
+            required = !prohibited && conj != CONJ_OR;
         }
 
         if (required && !prohibited)
@@ -797,7 +797,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         {
             throw new ParseException("Minimum similarity for a FuzzyQuery has to be between 0.0f and 1.0f !");
         }
-        else if (fms >= 1.0F && fms != (int)(fms))
+        else if (fms >= 1.0F && fms != (int)fms)
         {
             throw new ParseException("Fractional edit distances are not allowed!");
         }
@@ -814,7 +814,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         {
             try
             {
-                s = (int)(float.Parse(fuzzySlop.image.Substring(1), System.Globalization.CultureInfo.InvariantCulture));
+                s = (int)float.Parse(fuzzySlop.image.Substring(1), System.Globalization.CultureInfo.InvariantCulture);
             }
             catch (Exception)
             {
@@ -829,7 +829,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
     {
         if (boost != null)
         {
-            float f = (float)(1.0);
+            float f = (float)1.0;
             try
             {
                 f = float.Parse(boost.image, System.Globalization.CultureInfo.InvariantCulture);
@@ -879,7 +879,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
                 codePointMultiplier >>>= 4;
                 if (codePointMultiplier == 0)
                 {
-                    output[length++] = (char)(codePoint);
+                    output[length++] = (char)codePoint;
                     codePoint = 0;
                 }
             }

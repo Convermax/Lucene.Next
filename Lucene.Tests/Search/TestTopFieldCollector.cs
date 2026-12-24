@@ -201,7 +201,7 @@ public class TestTopFieldCollector : LuceneTestCase
                 scorer.score = 3;
                 if (totalHitsThreshold < 3)
                 {
-                    ExpectThrows(typeof(CollectionTerminatedException), (() => leafCollector2.Collect(0)));
+                    ExpectThrows(typeof(CollectionTerminatedException), () => leafCollector2.Collect(0));
                     TopDocs subTopDocs = collector.TopDocs();
                     AssertEquals(new TotalHits(3, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), subTopDocs.totalHits);
                     continue;
@@ -214,7 +214,7 @@ public class TestTopFieldCollector : LuceneTestCase
                 scorer.score = 4;
                 if (totalHitsThreshold == 3)
                 {
-                    ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), (() => leafCollector2.Collect(1)));
+                    ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), () => leafCollector2.Collect(1));
                     TopDocs subtopDocs = collector.TopDocs();
                     AssertEquals(new TotalHits(4, TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO), subtopDocs.totalHits);
                     continue;
@@ -521,7 +521,7 @@ public class TestTopFieldCollector : LuceneTestCase
             )
             {
                 ScoreDoc[] sortedByDoc = searcher.Search(query, 10).scoreDocs;
-                Arrays.Sort(sortedByDoc, Comparator.ComparingInt<ScoreDoc>(((sd) => sd.doc)));
+                Arrays.Sort(sortedByDoc, Comparator.ComparingInt<ScoreDoc>((sd) => sd.doc));
                 Sort sort = new Sort(new SortField("sort", SortField.Type.LONG, reverse));
                 ScoreDoc[] sortedByField = searcher.Search(query, 10, sort).scoreDocs;
                 ScoreDoc[] sortedByFieldClone = (ScoreDoc[])sortedByField.Clone();
@@ -529,8 +529,8 @@ public class TestTopFieldCollector : LuceneTestCase
                 for (int i = 0; i < sortedByFieldClone.Length; ++i)
                 {
                     AssertEquals(sortedByFieldClone[i].doc, sortedByField[i].doc);
-                    AssertSame(((FieldDoc)(sortedByFieldClone[i])).fields, ((FieldDoc)(sortedByField[i])).fields);
-                    AssertEquals(sortedByFieldClone[i].score, sortedByDoc[Arrays.BinarySearch(sortedByDoc, sortedByFieldClone[i], Comparator.ComparingInt<ScoreDoc>(((sd) => sd.doc)))].score, 0F);
+                    AssertSame(((FieldDoc)sortedByFieldClone[i]).fields, ((FieldDoc)sortedByField[i]).fields);
+                    AssertEquals(sortedByFieldClone[i].score, sortedByDoc[Arrays.BinarySearch(sortedByDoc, sortedByFieldClone[i], Comparator.ComparingInt<ScoreDoc>((sd) => sd.doc))].score, 0F);
                 }
             }
         }

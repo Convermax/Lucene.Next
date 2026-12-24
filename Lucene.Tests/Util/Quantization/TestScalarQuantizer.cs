@@ -71,9 +71,9 @@ public class TestScalarQuantizer : LuceneTestCase
             )
             {
                 FloatVectorValues floatVectorValues = FromFloats(floats);
-                ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => ScalarQuantizer.FromVectors(floatVectorValues, 0.9F, numVecs, bits)));
+                ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => ScalarQuantizer.FromVectors(floatVectorValues, 0.9F, numVecs, bits));
                 VectorSimilarityFunction actualFunction = function == VectorSimilarityFunction.COSINE ? VectorSimilarityFunction.DOT_PRODUCT : function;
-                ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => ScalarQuantizer.FromVectorsAutoInterval(floatVectorValues, actualFunction, numVecs, bits)));
+                ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => ScalarQuantizer.FromVectorsAutoInterval(floatVectorValues, actualFunction, numVecs, bits));
             }
         }
     }
@@ -85,7 +85,7 @@ public class TestScalarQuantizer : LuceneTestCase
         VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.DOT_PRODUCT;
         float[][] floats = RandomFloats(numVecs, dims);
         FloatVectorValues floatVectorValues = FromFloats(floats);
-        ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, 1, numVecs, (byte)(7));
+        ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, 1, numVecs, (byte)7);
         float[] dequantized = new float[dims];
         byte[] quantized = new byte[dims];
         byte[] requantized = new byte[dims];
@@ -124,7 +124,7 @@ public class TestScalarQuantizer : LuceneTestCase
         VectorSimilarityFunction similarityFunction = VectorSimilarityFunction.DOT_PRODUCT;
         float[][] floats = RandomFloats(numVecs, dims);
         FloatVectorValues floatVectorValues = FromFloats(floats);
-        ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, 1, numVecs, (byte)(8));
+        ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, 1, numVecs, (byte)8);
         float[] dequantized = new float[dims];
         byte[] quantized = new byte[dims];
         byte[] requantized = new byte[dims];
@@ -146,7 +146,7 @@ public class TestScalarQuantizer : LuceneTestCase
         float[] percs = new float[1000];
         for (int i = 0; i < 1000; i++)
         {
-            percs[i] = (float)(i);
+            percs[i] = (float)i;
         }
 
         ShuffleArray(percs);
@@ -178,22 +178,22 @@ public class TestScalarQuantizer : LuceneTestCase
         // Should not throw
         {
             TestSimpleFloatVectorValues floatVectorValues = FromFloatsWithRandomDeletions(floats, Random().NextInt(numVecs - 1) + 1);
-            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)(7), Math.Max(floatVectorValues.numLiveVectors - 1, SCRATCH_SIZE + 1));
+            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)7, Math.Max(floatVectorValues.numLiveVectors - 1, SCRATCH_SIZE + 1));
         }
 
         {
             TestSimpleFloatVectorValues floatVectorValues = FromFloatsWithRandomDeletions(floats, Random().NextInt(numVecs - 1) + 1);
-            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)(7), Math.Max(floatVectorValues.numLiveVectors - 1, SCRATCH_SIZE + 1));
+            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)7, Math.Max(floatVectorValues.numLiveVectors - 1, SCRATCH_SIZE + 1));
         }
 
         {
             TestSimpleFloatVectorValues floatVectorValues = FromFloatsWithRandomDeletions(floats, Random().NextInt(numVecs - 1) + 1);
-            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)(7), Math.Max(floatVectorValues.numLiveVectors - 1, SCRATCH_SIZE + 1));
+            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)7, Math.Max(floatVectorValues.numLiveVectors - 1, SCRATCH_SIZE + 1));
         }
 
         {
             TestSimpleFloatVectorValues floatVectorValues = FromFloatsWithRandomDeletions(floats, Random().NextInt(numVecs - 1) + 1);
-            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)(7), Math.Max(Random().NextInt(floatVectorValues.floats.Length - 1) + 1, SCRATCH_SIZE + 1));
+            ScalarQuantizer.FromVectors(floatVectorValues, 0.99F, floatVectorValues.numLiveVectors, (byte)7, Math.Max(Random().NextInt(floatVectorValues.floats.Length - 1) + 1, SCRATCH_SIZE + 1));
         }
     }
 
@@ -209,7 +209,7 @@ public class TestScalarQuantizer : LuceneTestCase
         }
 
         FloatVectorValues floatVectorValues = FromFloats(floats);
-        ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectorsAutoInterval(floatVectorValues, similarityFunction, numVecs, (byte)(4));
+        ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectorsAutoInterval(floatVectorValues, similarityFunction, numVecs, (byte)4);
         AssertNotNull(scalarQuantizer);
         float[] dequantized = new float[dims];
         byte[] quantized = new byte[dims];

@@ -465,7 +465,7 @@ public abstract class LeafReader : IndexReader
     public virtual LiveDocs GetLiveDocsWithDeletedIterator()
     {
         Bits bits = GetLiveDocs();
-        return bits is LiveDocs ? (LiveDocs)(bits) : null;
+        return bits is LiveDocs ? (LiveDocs)bits : null;
     }
 
     /// <summary>

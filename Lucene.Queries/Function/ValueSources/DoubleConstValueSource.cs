@@ -11,8 +11,8 @@ public class DoubleConstValueSource : ConstNumberSource
     public DoubleConstValueSource(double constant)
     {
         this.constant = constant;
-        this.fv = (float)(constant);
-        this.lv = (long)(constant);
+        this.fv = (float)constant;
+        this.lv = (long)constant;
     }
 
     public override string Description()
@@ -34,7 +34,7 @@ public class DoubleConstValueSource : ConstNumberSource
 
         public override int IntVal(int doc)
         {
-            return (int)(this.pclass.lv);
+            return (int)this.pclass.lv;
         }
 
         public override long LongVal(int doc)
@@ -72,7 +72,7 @@ public class DoubleConstValueSource : ConstNumberSource
     public override int GetHashCode()
     {
         long bits = BitConverter.DoubleToInt64Bits(constant);
-        return (int)((bits ^ (bits >>> 32)));
+        return (int)(bits ^ (bits >>> 32));
     }
 
     public override bool Equals(object o)
@@ -84,7 +84,7 @@ public class DoubleConstValueSource : ConstNumberSource
 
     public override int GetInt()
     {
-        return (int)(lv);
+        return (int)lv;
     }
 
     public override long GetLong()

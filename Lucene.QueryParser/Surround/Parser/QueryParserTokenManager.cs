@@ -823,7 +823,7 @@ public class QueryParserTokenManager : QueryParserConstants
 
     internal virtual void MoreLexicalActions()
     {
-        jjimageLen += (lengthOfMatch = jjmatchedPos + 1);
+        jjimageLen += lengthOfMatch = jjmatchedPos + 1;
         switch (jjmatchedKind)
         {
             default:

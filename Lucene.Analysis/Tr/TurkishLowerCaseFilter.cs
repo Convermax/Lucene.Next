@@ -29,7 +29,7 @@ public sealed class TurkishLowerCaseFilter : TokenFilter
             for (int i = 0; i < length;)
             {
                 int ch = Character.CodePointAt(buffer, i, length);
-                iOrAfter = (ch == LATIN_CAPITAL_LETTER_I || (iOrAfter && Character.GetType(ch) == UnicodeCategory.NonSpacingMark));
+                iOrAfter = ch == LATIN_CAPITAL_LETTER_I || (iOrAfter && Character.GetType(ch) == UnicodeCategory.NonSpacingMark);
                 if (iOrAfter)
                 {
                     // all the special I turkish handling happens here.

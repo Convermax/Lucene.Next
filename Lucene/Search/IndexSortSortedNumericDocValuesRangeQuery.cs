@@ -35,7 +35,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return true;
         if (o == null || !SameClassAs(o))
             return false;
-        IndexSortSortedNumericDocValuesRangeQuery that = (IndexSortSortedNumericDocValuesRangeQuery)(o);
+        IndexSortSortedNumericDocValuesRangeQuery that = (IndexSortSortedNumericDocValuesRangeQuery)o;
         return lowerValue == that.lowerValue && upperValue == that.upperValue && Objects.Equals(field, that.field) && Objects.Equals(fallbackQuery, that.fallbackQuery);
     }
 
@@ -230,7 +230,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         }
         while (pointTree.MoveToSibling());
         bool moved = pointTree.MoveToParent();
-        if (Asserts.Enabled && !(moved))
+        if (Asserts.Enabled && !moved)
             throw new InvalidOperationException("moved");
         return null;
     }
@@ -476,8 +476,8 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         byte[] queryUpperPoint;
         if (points.GetBytesPerDimension() == sizeof(int))
         {
-            queryLowerPoint = IntPoint.Pack((int)(lowerValue)).bytes;
-            queryUpperPoint = IntPoint.Pack((int)(upperValue)).bytes;
+            queryLowerPoint = IntPoint.Pack((int)lowerValue).bytes;
+            queryUpperPoint = IntPoint.Pack((int)upperValue).bytes;
         }
         else
         {
@@ -542,7 +542,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return IteratorAndCount.Empty();
         }
 
-        if ((points.GetDocCount() == context.Reader().MaxDoc()))
+        if (points.GetDocCount() == context.Reader().MaxDoc())
         {
             return IteratorAndCount.DenseRange(minDocId, maxDocId);
         }
@@ -675,10 +675,10 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
     private static ValueComparator LoadComparator(SortField sortField, SortField.Type type, long topValue, LeafReaderContext context)
     {
-        FieldComparator fieldComparator = (FieldComparator)(sortField.GetComparator(1, Pruning.NONE));
+        FieldComparator fieldComparator = (FieldComparator)sortField.GetComparator(1, Pruning.NONE);
         if (type == SortField.Type.INT)
         {
-            fieldComparator.SetTopValue((int)(topValue));
+            fieldComparator.SetTopValue((int)topValue);
         }
         else
         {
@@ -688,11 +688,11 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
         LeafFieldComparator leafFieldComparator = fieldComparator.GetLeafComparator(context);
         int direction = sortField.GetReverse() ? -1 : 1;
-        return ((doc) =>
+        return (doc) =>
         {
             int value = leafFieldComparator.CompareTop(doc);
             return direction * value;
-        });
+        };
     }
 
     private static SortField.Type GetSortFieldType(SortField sortField)

@@ -38,10 +38,10 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
         crashAfterCreateOutput.SetCrashAfterCreateOutput("pending_segments_2");
         indexWriter.AddDocument(GetDocument());
         // tries to write segments_2 but hits fake exc:
-        ExpectThrows<CrashingException>(typeof(CrashingException), (() =>
+        ExpectThrows<CrashingException>(typeof(CrashingException), () =>
         {
             indexWriter.Commit();
-        }));
+        });
         // writes segments_3
         indexWriter.Dispose();
         AssertFalse(SlowFileExists(realDirectory, "segments_2"));

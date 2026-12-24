@@ -102,7 +102,7 @@ public class FuzzySet : Accountable
         for (int i = 0; i < hashCount; i++)
         {
             // Bloom sizes are always base 2 and so can be ANDed for a fast modulo
-            int bloomPos = ((int)((lsb + i * msb))) & bloomSize;
+            int bloomPos = ((int)(lsb + i * msb)) & bloomSize;
             if (filter[bloomPos] == false)
             {
                 return ContainsResult.NO;
@@ -168,7 +168,7 @@ public class FuzzySet : Accountable
         for (int i = 0; i < hashCount; i++)
         {
             // Bitmasking using bloomSize is effectively a modulo operation.
-            int bloomPos = ((int)((lsb + i * msb))) & bloomSize;
+            int bloomPos = ((int)(lsb + i * msb)) & bloomSize;
             filter.Set(bloomPos);
         }
     }
@@ -188,7 +188,7 @@ public class FuzzySet : Accountable
         for (int i = 0; i < usableBitSetSizes.Length; i++)
         {
             int candidateBitsetSize = usableBitSetSizes[i];
-            float candidateSaturation = (float)(numBitsSet) / (float)(candidateBitsetSize);
+            float candidateSaturation = (float)numBitsSet / (float)candidateBitsetSize;
             if (candidateSaturation <= targetMaxSaturation)
             {
                 rightSizedBitSetSize = candidateBitsetSize;
@@ -232,7 +232,7 @@ public class FuzzySet : Accountable
         double hashCountAsDouble = hashCount;
         double saturation = numRecordedBitsAsDouble / setSizeAsDouble;
         double logInverseSaturation = Math.Log(1 - saturation) * -1;
-        return (int)((setSizeAsDouble * logInverseSaturation / hashCountAsDouble));
+        return (int)(setSizeAsDouble * logInverseSaturation / hashCountAsDouble);
     }
 
     public virtual float GetTargetMaxSaturation()
@@ -243,7 +243,7 @@ public class FuzzySet : Accountable
     public virtual float GetSaturation()
     {
         int numBitsSet = filter.Cardinality();
-        return (float)(numBitsSet) / (float)(bloomSize);
+        return (float)numBitsSet / (float)bloomSize;
     }
 
     public virtual long RamBytesUsed()

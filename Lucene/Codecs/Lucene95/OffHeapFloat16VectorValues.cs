@@ -176,7 +176,7 @@ public abstract class OffHeapFloat16VectorValues : Float16VectorValues, HasIndex
 
         public override int OrdToDoc(int ord)
         {
-            return (int)(ordToDoc[ord]);
+            return (int)ordToDoc[ord];
         }
 
         public override Bits GetAcceptOrds(Bits acceptDocs)

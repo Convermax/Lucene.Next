@@ -31,7 +31,7 @@ public class ScalarQuantizer
         if (Asserts.Enabled && !(bits > 0 && bits <= 8))
             throw new InvalidOperationException("bits>0&&bits<=8");
         this.bits = bits;
-        float divisor = (float)(((1 << bits) - 1));
+        float divisor = (float)((1 << bits) - 1);
         if (minQuantile == maxQuantile)
         {
             // avoid divide-by-zero with an arbitrary but plausible choice (leads to alpha = scale = 1)
@@ -98,7 +98,7 @@ public class ScalarQuantizer
             throw new InvalidOperationException("src.length==dest.length");
         for (int i = 0; i < src.Length; i++)
         {
-            dest[i] = (alpha * (uint)(src[i])) + minQuantile;
+            dest[i] = (alpha * (uint)src[i]) + minQuantile;
         }
     }
 
@@ -219,7 +219,7 @@ public class ScalarQuantizer
             // Note, we purposefully don't use the rest of the scratch state if we have fewer than
             // `SCRATCH_SIZE` vectors, mainly because if we are sampling so few vectors then we don't
             // want to be adversely affected by the extreme confidence intervals over small sample sizes
-            return new ScalarQuantizer((float)(lowerSum[0]) / count, (float)(upperSum[0]) / count, bits);
+            return new ScalarQuantizer((float)lowerSum[0] / count, (float)upperSum[0] / count, bits);
         }
 
         int[] vectorsToTake = ReservoirSampleIndices(totalVectorCount, quantizationSampleSize);
@@ -247,7 +247,7 @@ public class ScalarQuantizer
             }
         }
 
-        return new ScalarQuantizer((float)(lowerSum[0]) / count, (float)(upperSum[0]) / count, bits);
+        return new ScalarQuantizer((float)lowerSum[0] / count, (float)upperSum[0] / count, bits);
     }
 
     public static ScalarQuantizer FromVectorsAutoInterval(FloatVectorValues floatVectorValues, VectorSimilarityFunction function, int totalVectorCount, byte bits)
@@ -317,10 +317,10 @@ public class ScalarQuantizer
         }
 
         // Here we gather the upper and lower bounds for the quantile grid search
-        float al = (float)(lowerSum[1]) / count;
-        float bu = (float)(upperSum[1]) / count;
-        float au = (float)(lowerSum[0]) / count;
-        float bl = (float)(upperSum[0]) / count;
+        float al = (float)lowerSum[1] / count;
+        float bu = (float)upperSum[1] / count;
+        float au = (float)lowerSum[0] / count;
+        float bl = (float)upperSum[0] / count;
         if (float.IsNaN(al) || float.IsInfinity(al) || float.IsNaN(au) || float.IsInfinity(au) || float.IsNaN(bl) || float.IsInfinity(bl) || float.IsNaN(bu) || float.IsInfinity(bu))
         {
             throw new InvalidOperationException("Quantile calculation resulted in NaN or infinite values");
@@ -378,7 +378,7 @@ public class ScalarQuantizer
             float lower = lowerCandidates[i];
             if (float.IsNaN(lower) || float.IsInfinity(lower))
             {
-                if (Asserts.Enabled && !(false))
+                if (Asserts.Enabled && !false)
                     throw new InvalidOperationException("Lower candidate is NaN or infinite");
                 continue;
             }
@@ -388,7 +388,7 @@ public class ScalarQuantizer
                 float upper = upperCandidates[j];
                 if (float.IsNaN(upper) || float.IsInfinity(upper))
                 {
-                    if (Asserts.Enabled && !(false))
+                    if (Asserts.Enabled && !false)
                         throw new InvalidOperationException("Upper candidate is NaN or infinite");
                     continue;
                 }
@@ -419,7 +419,7 @@ public class ScalarQuantizer
                 float upper = upperCandidates[j];
                 if (float.IsNaN(lower) || float.IsInfinity(lower) || float.IsNaN(upper) || float.IsInfinity(upper))
                 {
-                    if (Asserts.Enabled && !(false))
+                    if (Asserts.Enabled && !false)
                         throw new InvalidOperationException("Lower or upper candidate is NaN or infinite");
                     continue;
                 }
@@ -519,7 +519,7 @@ public class ScalarQuantizer
             };
         }
 
-        int selectorIndex = (int)((arr.Length * (1F - confidenceInterval) / 2F + 0.5F));
+        int selectorIndex = (int)(arr.Length * (1F - confidenceInterval) / 2F + 0.5F);
         if (selectorIndex > 0)
         {
             Selector selector = new FloatSelector(arr);
@@ -595,7 +595,7 @@ public class ScalarQuantizer
 
         internal virtual float Var()
         {
-            return (float)((var / (n - 1)));
+            return (float)(var / (n - 1));
         }
     }
 

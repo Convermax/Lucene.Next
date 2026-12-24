@@ -165,10 +165,10 @@ public class TestMultiCollector : LuceneTestCase
         leafCollector.SetScorer(scorer);
         AssertFalse(setScorerCalled1.Get());
         AssertTrue(setScorerCalled2.Get());
-        ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), (() =>
+        ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), () =>
         {
             leafCollector.Collect(1);
-        }));
+        });
         setScorerCalled1.Set(false);
         setScorerCalled2.Set(false);
         leafCollector.SetScorer(scorer);
@@ -321,10 +321,10 @@ public class TestMultiCollector : LuceneTestCase
     public virtual void TestNullCollectors()
     {
         // Tests that the collector rejects all null collectors.
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             MultiCollector.Wrap(null, null);
-        }));
+        });
         // Tests that the collector handles some null collectors well. If it
         // doesn't, an NPE would be thrown.
         Collector c = MultiCollector.Wrap(new DummyCollector(), null, new DummyCollector());
@@ -384,7 +384,7 @@ public class TestMultiCollector : LuceneTestCase
         {
             while (expectedScorer.Equals(scorer.GetType()) == false && scorer is FilterScorable)
             {
-                scorer = ((FilterScorable)(scorer)).@in;
+                scorer = ((FilterScorable)scorer).@in;
             }
 
             AssertEquals(expectedScorer, scorer.GetType());
@@ -428,10 +428,10 @@ public class TestMultiCollector : LuceneTestCase
         LeafReaderContext ctx = reader.Leaves()[0];
         if (TEST_ASSERTS_ENABLED)
         {
-            ExpectThrows(typeof(XunitException), (() =>
+            ExpectThrows(typeof(XunitException), () =>
             {
                 Collector(ScoreMode.COMPLETE_NO_SCORES, typeof(ScoreCachingWrappingScorer)).GetLeafCollector(ctx).SetScorer(new SimpleScorable());
-            }));
+            });
         }
 
         // no collector needs scores => no caching
@@ -536,10 +536,10 @@ public class TestMultiCollector : LuceneTestCase
         AssertFalse("c1 should be removed already", c1.collectCalled);
         AssertTrue("c2's collect should be called", c2.collectCalled);
         c2.collectCalled = false;
-        ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), (() =>
+        ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), () =>
         {
             lc.Collect(2);
-        }));
+        });
         AssertFalse("c1 should be removed already", c1.collectCalled);
         AssertFalse("c2 should be removed already", c2.collectCalled);
         reader.Dispose();
@@ -588,10 +588,10 @@ public class TestMultiCollector : LuceneTestCase
         AssertFalse(c1.setScorerCalled);
         AssertTrue(c2.setScorerCalled);
         c2.setScorerCalled = false;
-        ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), (() =>
+        ExpectThrows<CollectionTerminatedException>(typeof(CollectionTerminatedException), () =>
         {
             lc.Collect(2);
-        }));
+        });
         lc.SetScorer(new SimpleScorable());
         AssertFalse(c1.setScorerCalled);
         AssertFalse(c2.setScorerCalled);

@@ -10,7 +10,7 @@ public abstract class DelegatingAnalyzerWrapper : AnalyzerWrapper
     protected DelegatingAnalyzerWrapper(ReuseStrategy fallbackStrategy) : base(new DelegatingReuseStrategy(fallbackStrategy))
     {
         // häckidy-hick-hack, because we cannot call super() with a reference to "this":
-        ((DelegatingReuseStrategy)(GetReuseStrategy())).wrapper = this;
+        ((DelegatingReuseStrategy)GetReuseStrategy()).wrapper = this;
     }
 
     protected override TokenStreamComponents WrapComponents(string fieldName, TokenStreamComponents components)

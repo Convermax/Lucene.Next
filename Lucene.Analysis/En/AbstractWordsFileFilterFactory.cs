@@ -24,7 +24,7 @@ public abstract class AbstractWordsFileFilterFactory : TokenFilterFactory, Resou
     public AbstractWordsFileFilterFactory(Dictionary<string, string> args) : base(args)
     {
         wordFiles = Get(args, "words");
-        format = Get(args, "format", (null == wordFiles ? null : FORMAT_WORDSET));
+        format = Get(args, "format", null == wordFiles ? null : FORMAT_WORDSET);
         ignoreCase = GetBoolean(args, "ignoreCase", false);
         if (!args.IsEmpty())
         {

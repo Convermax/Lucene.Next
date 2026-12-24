@@ -448,10 +448,10 @@ public class TestAutomaton : LuceneTestCase
         int s2 = a.CreateState();
         a.AddTransition(s1, s2, 'a');
         a.AddTransition(s2, s2, 'a');
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             a.AddTransition(s1, s2, 'b');
-        }));
+        });
     }
 
     public virtual void TestBuilderRandom()
@@ -811,7 +811,7 @@ public class TestAutomaton : LuceneTestCase
                 return a;
         }
 
-        if (Asserts.Enabled && !(false))
+        if (Asserts.Enabled && !false)
             throw new InvalidOperationException("false");
         return null;
     }
@@ -1541,7 +1541,7 @@ public class TestAutomaton : LuceneTestCase
             int numZeros = Random().NextInt(10);
             for (int i = 0; i < numZeros; i++)
             {
-                b.Append((byte)(0));
+                b.Append((byte)0);
             }
 
             BytesRef minTerm = b.Get();
@@ -1550,7 +1550,7 @@ public class TestAutomaton : LuceneTestCase
             numZeros = Random().NextInt(10);
             for (int i = 0; i < numZeros; i++)
             {
-                b.Append((byte)(0));
+                b.Append((byte)0);
             }
 
             BytesRef maxTerm = b.Get();
@@ -1585,12 +1585,12 @@ public class TestAutomaton : LuceneTestCase
             if (minInclusive == false)
             {
                 AssertFalse(Accepts(a, b.Get()));
-                b.Append((byte)(0));
+                b.Append((byte)0);
             }
 
             while (b.Length() < maxTerm.length)
             {
-                b.Append((byte)(0));
+                b.Append((byte)0);
                 bool expected;
                 if (b.Length() == maxTerm.length)
                 {
@@ -1846,18 +1846,18 @@ public class TestAutomaton : LuceneTestCase
     public virtual void TestDeterminizeTooMuchEffort()
     {
         // make sure determinize properly aborts, relatively quickly, for this regexp:
-        ExpectThrows<TooComplexToDeterminizeException>(typeof(TooComplexToDeterminizeException), (() =>
+        ExpectThrows<TooComplexToDeterminizeException>(typeof(TooComplexToDeterminizeException), () =>
         {
             Automaton a = new RegExp("(.*a){2000}").ToAutomaton();
             Operations.Determinize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        }));
+        });
         // ... and for its reversed form too:
-        ExpectThrows<TooComplexToDeterminizeException>(typeof(TooComplexToDeterminizeException), (() =>
+        ExpectThrows<TooComplexToDeterminizeException>(typeof(TooComplexToDeterminizeException), () =>
         {
             Automaton a = new RegExp("(.*a){2000}").ToAutomaton();
             a = Operations.Reverse(a);
             Operations.Determinize(a, Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
-        }));
+        });
     }
 
     public virtual void TestMakeCharSetEmpty()

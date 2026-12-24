@@ -90,13 +90,13 @@ internal abstract class SortedSkipperScorerSupplier : ScorerSupplier
         int maxDocID;
         if (sortField.GetReverse())
         {
-            minDocID = skipperMinDocIdExact ? skipperMinDocId : NextDoc(skipperMinDocId, ((l) => l <= maxOrd));
-            maxDocID = skipperMaxDocIdExact ? skipperMaxDocId : NextDoc(skipperMaxDocId, ((l) => l < minOrd));
+            minDocID = skipperMinDocIdExact ? skipperMinDocId : NextDoc(skipperMinDocId, (l) => l <= maxOrd);
+            maxDocID = skipperMaxDocIdExact ? skipperMaxDocId : NextDoc(skipperMaxDocId, (l) => l < minOrd);
         }
         else
         {
-            minDocID = skipperMinDocIdExact ? skipperMinDocId : NextDoc(skipperMinDocId, ((l) => l >= minOrd));
-            maxDocID = skipperMaxDocIdExact ? skipperMaxDocId : NextDoc(skipperMaxDocId, ((l) => l > maxOrd));
+            minDocID = skipperMinDocIdExact ? skipperMinDocId : NextDoc(skipperMinDocId, (l) => l >= minOrd);
+            maxDocID = skipperMaxDocIdExact ? skipperMaxDocId : NextDoc(skipperMaxDocId, (l) => l > maxOrd);
         }
 
         return new DocIdRange(minDocID, maxDocID);

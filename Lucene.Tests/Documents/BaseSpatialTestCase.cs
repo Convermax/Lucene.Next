@@ -297,7 +297,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             for (int docID = 0; docID < maxDoc; ++docID)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)(docIDToID.LongValue());
+                int id = (int)docIDToID.LongValue();
                 bool expected;
                 double minX = RectMinX(rect);
                 double maxX = RectMaxX(rect);
@@ -345,7 +345,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                     b.Append("  query=" + query + " docID=" + docID + "\n");
                     if (shapes[id] is object[])
                     {
-                        b.Append("  shape=" + Arrays.ToString((object[])(shapes[id])) + "\n");
+                        b.Append("  shape=" + Arrays.ToString((object[])shapes[id]) + "\n");
                     }
                     else
                     {
@@ -405,7 +405,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             for (int docID = 0; docID < maxDoc; ++docID)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)(docIDToID.LongValue());
+                int id = (int)docIDToID.LongValue();
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -437,7 +437,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                     b.Append("  query=" + query + " docID=" + docID + "\n");
                     if (shapes[id] is object[])
                     {
-                        b.Append("  shape=" + Arrays.ToString((object[])(shapes[id])) + "\n");
+                        b.Append("  shape=" + Arrays.ToString((object[])shapes[id]) + "\n");
                     }
                     else
                     {
@@ -497,7 +497,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             for (int docID = 0; docID < maxDoc; ++docID)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)(docIDToID.LongValue());
+                int id = (int)docIDToID.LongValue();
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -529,7 +529,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                     b.Append("  query=" + query + " docID=" + docID + "\n");
                     if (shapes[id] is object[])
                     {
-                        b.Append("  shape=" + Arrays.ToString((object[])(shapes[id])) + "\n");
+                        b.Append("  shape=" + Arrays.ToString((object[])shapes[id]) + "\n");
                     }
                     else
                     {
@@ -599,7 +599,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             for (int docID = 0; docID < maxDoc; ++docID)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)(docIDToID.LongValue());
+                int id = (int)docIDToID.LongValue();
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -631,7 +631,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                     b.Append("  query=" + query + " docID=" + docID + "\n");
                     if (shapes[id] is object[])
                     {
-                        b.Append("  shape=" + Arrays.ToString((object[])(shapes[id])) + "\n");
+                        b.Append("  shape=" + Arrays.ToString((object[])shapes[id]) + "\n");
                     }
                     else
                     {
@@ -691,7 +691,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             for (int docID = 0; docID < maxDoc; ++docID)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)(docIDToID.LongValue());
+                int id = (int)docIDToID.LongValue();
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -723,7 +723,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                     b.Append("  query=" + query + " docID=" + docID + "\n");
                     if (shapes[id] is object[])
                     {
-                        b.Append("  shape=" + Arrays.ToString((object[])(shapes[id])) + "\n");
+                        b.Append("  shape=" + Arrays.ToString((object[])shapes[id]) + "\n");
                     }
                     else
                     {

@@ -8,7 +8,7 @@ public class TestGermanNormalizationFilterFactory : BaseTokenStreamFactoryTestCa
     {
         TextReader reader = new StringReader("weißbier");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("GermanNormalization").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "weissbier" });
     }
@@ -18,10 +18,10 @@ public class TestGermanNormalizationFilterFactory : BaseTokenStreamFactoryTestCa
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("GermanNormalization", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 }

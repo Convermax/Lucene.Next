@@ -45,7 +45,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
         this.longs = longs;
         this.offset = offset;
         this.length = length;
-        if (Asserts.Enabled && !(IsValid()))
+        if (Asserts.Enabled && !IsValid())
             throw new InvalidOperationException("IsValid()");
     }
 
@@ -63,10 +63,10 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     {
         int prime = 31;
         int result = 0;
-        long end = (long)(offset) + length;
+        long end = (long)offset + length;
         for (int i = offset; i < end; i++)
         {
-            result = prime * result + (int)((longs[i] ^ (longs[i] >>> 32)));
+            result = prime * result + (int)(longs[i] ^ (longs[i] >>> 32));
         }
 
         return result;
@@ -104,7 +104,7 @@ public sealed class LongsRef : IComparable<LongsRef>, ICloneable
     {
         StringBuilder sb = new StringBuilder();
         sb.Append('[');
-        long end = (long)(offset) + length;
+        long end = (long)offset + length;
         for (int i = offset; i < end; i++)
         {
             if (i > offset)

@@ -726,7 +726,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
     {
         int numDocs = AtLeast(500);
         FixedBitSet docsWithField = new FixedBitSet(numDocs);
-        int numDocsWithField = Math.Max(1, (int)((density * numDocs)));
+        int numDocsWithField = Math.Max(1, (int)(density * numDocs));
         if (numDocsWithField == numDocs)
         {
             docsWithField.Set(0, numDocs);
@@ -978,7 +978,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         float density = CodecSupportsSparsity() == false || Random().NextBoolean() ? 1F : Random().NextFloat();
         int numDocs = AtLeast(500);
         FixedBitSet docsWithField = new FixedBitSet(numDocs);
-        int numDocsWithField = Math.Max(1, (int)((density * numDocs)));
+        int numDocsWithField = Math.Max(1, (int)(density * numDocs));
         if (numDocsWithField == numDocs)
         {
             docsWithField.Set(0, numDocs);

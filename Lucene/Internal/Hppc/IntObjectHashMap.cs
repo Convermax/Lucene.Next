@@ -86,9 +86,9 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         if (Asserts.Enabled && !(assigned < this.mask + 1))
             throw new InvalidOperationException("assigned<mask+1");
         int mask = this.mask;
-        if (((key) == 0))
+        if (key == 0)
         {
-            VType previousValue = hasEmptyKey ? (VType)(values[mask + 1]) : null;
+            VType previousValue = hasEmptyKey ? (VType)values[mask + 1] : null;
             hasEmptyKey = true;
             values[mask + 1] = value;
             return previousValue;
@@ -100,9 +100,9 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
-                    VType previousValue = (VType)(values[slot]);
+                    VType previousValue = (VType)values[slot];
                     values[slot] = value;
                     return previousValue;
                 }
@@ -165,7 +165,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     public virtual VType Remove(int key)
     {
         int mask = this.mask;
-        if (((key) == 0))
+        if (key == 0)
         {
             if (!hasEmptyKey)
             {
@@ -173,7 +173,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             }
 
             hasEmptyKey = false;
-            VType previousValue = (VType)(values[mask + 1]);
+            VType previousValue = (VType)values[mask + 1];
             values[mask + 1] = null;
             return previousValue;
         }
@@ -184,9 +184,9 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
-                    VType previousValue = (VType)(values[slot]);
+                    VType previousValue = (VType)values[slot];
                     ShiftConflictingKeys(slot);
                     return previousValue;
                 }
@@ -200,9 +200,9 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
 
     public virtual VType Get(int key)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
-            return hasEmptyKey ? (VType)(values[mask + 1]) : null;
+            return hasEmptyKey ? (VType)values[mask + 1] : null;
         }
         else
         {
@@ -212,9 +212,9 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
-                    return (VType)(values[slot]);
+                    return (VType)values[slot];
                 }
 
                 slot = (slot + 1) & mask;
@@ -226,9 +226,9 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
 
     public virtual VType GetOrDefault(int key, VType defaultValue)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
-            return hasEmptyKey ? (VType)(values[mask + 1]) : defaultValue;
+            return hasEmptyKey ? (VType)values[mask + 1] : defaultValue;
         }
         else
         {
@@ -238,9 +238,9 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
-                    return (VType)(values[slot]);
+                    return (VType)values[slot];
                 }
 
                 slot = (slot + 1) & mask;
@@ -252,7 +252,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
 
     public virtual bool ContainsKey(int key)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey;
         }
@@ -264,7 +264,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
                     return true;
                 }
@@ -279,7 +279,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     public virtual int IndexOf(int key)
     {
         int mask = this.mask;
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey ? mask + 1 : ~(mask + 1);
         }
@@ -290,7 +290,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
                     return slot;
                 }
@@ -315,7 +315,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             throw new InvalidOperationException("The index must point at an existing key.");
         if (Asserts.Enabled && !(index <= mask || (index == mask + 1 && hasEmptyKey)))
             throw new InvalidOperationException("index<=mask||(index==mask+1&&hasEmptyKey)");
-        return (VType)(values[index]);
+        return (VType)values[index];
     }
 
     public virtual VType IndexReplace(int index, VType newValue)
@@ -324,7 +324,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             throw new InvalidOperationException("The index must point at an existing key.");
         if (Asserts.Enabled && !(index <= mask || (index == mask + 1 && hasEmptyKey)))
             throw new InvalidOperationException("index<=mask||(index==mask+1&&hasEmptyKey)");
-        VType previousValue = (VType)(values[index]);
+        VType previousValue = (VType)values[index];
         values[index] = newValue;
         return previousValue;
     }
@@ -334,7 +334,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         if (Asserts.Enabled && !(index < 0))
             throw new InvalidOperationException("The index must not point at an existing key.");
         index = ~index;
-        if (((key) == 0))
+        if (key == 0)
         {
             if (Asserts.Enabled && !(index == mask + 1))
                 throw new InvalidOperationException("index==mask+1");
@@ -343,7 +343,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         }
         else
         {
-            if (Asserts.Enabled && !(((keys[index]) == 0)))
+            if (Asserts.Enabled && !(keys[index] == 0))
                 throw new InvalidOperationException("((keys[index])==0)");
             if (assigned == resizeAt)
             {
@@ -365,7 +365,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             throw new InvalidOperationException("The index must point at an existing key.");
         if (Asserts.Enabled && !(index <= mask || (index == mask + 1 && hasEmptyKey)))
             throw new InvalidOperationException("index<=mask||(index==mask+1&&hasEmptyKey)");
-        VType previousValue = (VType)(values[index]);
+        VType previousValue = (VType)values[index];
         if (index > mask)
         {
             if (Asserts.Enabled && !(index == mask + 1))
@@ -455,7 +455,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         if (expectedElements > resizeAt || keys == null)
         {
             int[] prevKeys = this.keys;
-            VType[] prevValues = (VType[])(this.values);
+            VType[] prevValues = (VType[])this.values;
             AllocateBuffers(MinBufferSize(expectedElements, loadFactor));
             if (prevKeys != null && !IsEmpty())
             {
@@ -525,7 +525,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
                 {
                     cursor.index = slot;
                     cursor.key = existing;
-                    cursor.value = (VType)(this.pclass.values[slot]);
+                    cursor.value = (VType)this.pclass.values[slot];
                     return cursor;
                 }
             }
@@ -534,7 +534,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             {
                 cursor.index = index;
                 cursor.key = 0;
-                cursor.value = (VType)(this.pclass.values[index++]);
+                cursor.value = (VType)this.pclass.values[index++];
                 return cursor;
             }
 
@@ -699,10 +699,10 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             {
                 index++;
                 slot = (slot + increment) & mask;
-                if (!((this.pclass.keys[slot]) == 0))
+                if (!(this.pclass.keys[slot] == 0))
                 {
                     cursor.index = slot;
-                    cursor.value = (VType)(this.pclass.values[slot]);
+                    cursor.value = (VType)this.pclass.values[slot];
                     return cursor;
                 }
             }
@@ -710,7 +710,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             if (index == mask + 1 && this.pclass.hasEmptyKey)
             {
                 cursor.index = index;
-                cursor.value = (VType)(this.pclass.values[index++]);
+                cursor.value = (VType)this.pclass.values[index++];
                 return cursor;
             }
 
@@ -725,7 +725,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         try
         {
             /*  */
-            IntObjectHashMap<VType> cloned = (IntObjectHashMap<VType>)(base.MemberwiseClone());
+            IntObjectHashMap<VType> cloned = (IntObjectHashMap<VType>)base.MemberwiseClone();
             cloned.keys = (int[])keys.Clone();
             cloned.values = (VType[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
@@ -791,7 +791,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     protected virtual int HashKey(int key)
     {
         // Handled as a special case (empty slot marker).
-        if (Asserts.Enabled && !(!((key) == 0)))
+        if (Asserts.Enabled && !(!(key == 0)))
             throw new InvalidOperationException("!((key)==0)");
         return BitMixer.MixPhi(key);
     }
@@ -815,7 +815,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             throw new InvalidOperationException("fromKeys.length==fromValues.length&&CheckPowerOfTwo(fromKeys.length-1)");
         // Rehash all stored key/value pairs into the new buffers.
         int[] keys = this.keys;
-        VType[] values = (VType[])(this.values);
+        VType[] values = (VType[])this.values;
         int mask = this.mask;
         int existing;
         // Copy the zero element's slot, then rehash everything else.
@@ -827,7 +827,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             if (!((existing = fromKeys[from]) == 0))
             {
                 int slot = HashKey(existing) & mask;
-                while (!((keys[slot]) == 0))
+                while (!(keys[slot] == 0))
                 {
                     slot = (slot + 1) & mask;
                 }
@@ -848,7 +848,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
             throw new InvalidOperationException("Integer.BitCount(arraySize)==1");
         // Ensure no change is done if we hit an OOM.
         int[] prevKeys = this.keys;
-        VType[] prevValues = (VType[])(this.values);
+        VType[] prevValues = (VType[])this.values;
         try
         {
             int emptyElementSlot = 1;
@@ -876,11 +876,11 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     /// </summary>
     protected virtual void AllocateThenInsertThenRehash(int slot, int pendingKey, VType pendingValue)
     {
-        if (Asserts.Enabled && !(assigned == resizeAt && ((keys[slot]) == 0) && !((pendingKey) == 0)))
+        if (Asserts.Enabled && !(assigned == resizeAt && (keys[slot] == 0) && !(pendingKey == 0)))
             throw new InvalidOperationException("assigned==resizeAt&&((keys[slot])==0)&&!((pendingKey)==0)");
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         int[] prevKeys = this.keys;
-        VType[] prevValues = (VType[])(this.values);
+        VType[] prevValues = (VType[])this.values;
         AllocateBuffers(NextBufferSize(mask + 1, Size(), loadFactor));
         if (Asserts.Enabled && !(this.keys.Length > prevKeys.Length))
             throw new InvalidOperationException("this.keys.length>prevKeys.length");
@@ -898,7 +898,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
     protected virtual void ShiftConflictingKeys(int gapSlot)
     {
         int[] keys = this.keys;
-        VType[] values = (VType[])(this.values);
+        VType[] values = (VType[])this.values;
         int mask = this.mask;
         // Perform shifts of conflicting keys to fill in the gap.
         int distance = 0;
@@ -906,7 +906,7 @@ public class IntObjectHashMap<VType> : IEnumerable<IntObjectHashMap<VType>.IntOb
         {
             int slot = (gapSlot + (++distance)) & mask;
             int existing = keys[slot];
-            if (((existing) == 0))
+            if (existing == 0)
             {
                 break;
             }

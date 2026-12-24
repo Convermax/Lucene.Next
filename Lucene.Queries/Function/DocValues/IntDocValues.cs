@@ -14,28 +14,28 @@ public abstract class IntDocValues : FunctionValues
 
     public override byte ByteVal(int doc)
     {
-        return (byte)(IntVal(doc));
+        return (byte)IntVal(doc);
     }
 
     public override short ShortVal(int doc)
     {
-        return (short)(IntVal(doc));
+        return (short)IntVal(doc);
     }
 
     public override float FloatVal(int doc)
     {
-        return (float)(IntVal(doc));
+        return (float)IntVal(doc);
     }
 
     public abstract override int IntVal(int doc);
     public override long LongVal(int doc)
     {
-        return (long)(IntVal(doc));
+        return (long)IntVal(doc);
     }
 
     public override double DoubleVal(int doc)
     {
-        return (double)(IntVal(doc));
+        return (double)IntVal(doc);
     }
 
     public override string StrVal(int doc)

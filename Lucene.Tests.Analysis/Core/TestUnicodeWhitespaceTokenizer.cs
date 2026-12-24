@@ -46,13 +46,13 @@ public class TestUnicodeWhitespaceTokenizer : BaseTokenStreamTestCase
     public virtual void TestParamsFactory()
     {
         // negative maxTokenLen
-        ArgumentException iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new WhitespaceTokenizerFactory(MakeArgs("rule", "unicode", "maxTokenLen", "-1"))));
+        ArgumentException iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new WhitespaceTokenizerFactory(MakeArgs("rule", "unicode", "maxTokenLen", "-1")));
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: -1", iae.GetMessage());
         // zero maxTokenLen
-        iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new WhitespaceTokenizerFactory(MakeArgs("rule", "unicode", "maxTokenLen", "0"))));
+        iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new WhitespaceTokenizerFactory(MakeArgs("rule", "unicode", "maxTokenLen", "0")));
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: 0", iae.GetMessage());
         // Added random param, should throw illegal error
-        iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new WhitespaceTokenizerFactory(MakeArgs("rule", "unicode", "maxTokenLen", "255", "randomParam", "rValue"))));
+        iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new WhitespaceTokenizerFactory(MakeArgs("rule", "unicode", "maxTokenLen", "255", "randomParam", "rValue")));
         AssertEquals("Unknown parameters: {randomParam=rValue}", iae.GetMessage());
         // tokeniser will split at 5, Token | izer, no matter what happens
         WhitespaceTokenizerFactory factory = new WhitespaceTokenizerFactory(MakeArgs("rule", "unicode", "maxTokenLen", "5"));

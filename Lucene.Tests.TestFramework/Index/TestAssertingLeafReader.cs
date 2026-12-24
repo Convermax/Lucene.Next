@@ -24,7 +24,7 @@ public class TestAssertingLeafReader : LuceneTestCase
         AssertEquals(1, r.Leaves().Count);
         AssertEquals(2, r.MaxDoc());
         AssertEquals(1, r.NumDocs());
-        r = new AssertingDirectoryReader((DirectoryReader)(r));
+        r = new AssertingDirectoryReader((DirectoryReader)r);
         IndexReader r2 = r;
         ThreadWrapper thread = new AnonymousThreadWrapper(r2);
         thread.Start();

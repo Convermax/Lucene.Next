@@ -33,7 +33,7 @@ internal class GeneratingSuggester
         JavaPriorityQueue<Weighted<Root<string>>> roots = new JavaPriorityQueue<Weighted<Root<string>>>(Comparator.ReverseOrder<Weighted<Root<string>>>());
         bool ignoreTitleCaseRoots = originalCase == WordCase.LOWER && !dictionary.HasLanguage("de");
         TrigramAutomaton automaton = new TrigramAutomaton(word);
-        ProcessSuggestibleWords(Math.Max(1, word.Length - MAX_ROOT_LENGTH_DIFF), word.Length + MAX_ROOT_LENGTH_DIFF, ((entry) =>
+        ProcessSuggestibleWords(Math.Max(1, word.Length - MAX_ROOT_LENGTH_DIFF), word.Length + MAX_ROOT_LENGTH_DIFF, (entry) =>
         {
             if (ignoreTitleCaseRoots && entry.HasTitleCase())
             {
@@ -66,7 +66,7 @@ internal class GeneratingSuggester
                     roots.Poll();
                 }
             }
-        }));
+        });
         return roots.ToArray().Order().ToList();
     }
 
@@ -138,7 +138,7 @@ internal class GeneratingSuggester
 
         char[] wordChars = root.word.ToCharArray();
         // suffixes
-        ProcessAffixes(false, misspelled, ((suffixLength, suffixId) =>
+        ProcessAffixes(false, misspelled, (suffixLength, suffixId) =>
         {
             int stripLength = AffixStripLength(suffixId);
             if (!HasCompatibleFlags(root, suffixId) || !CheckAffixCondition(suffixId, wordChars, 0, wordChars.Length - stripLength))
@@ -153,9 +153,9 @@ internal class GeneratingSuggester
             {
                 crossProducts.Add(withSuffix.ToCharArray());
             }
-        }));
+        });
         // cross-product prefixes
-        ProcessAffixes(true, misspelled, ((prefixLength, prefixId) =>
+        ProcessAffixes(true, misspelled, (prefixLength, prefixId) =>
         {
             if (!dictionary.HasFlag(root.entryId, dictionary.AffixData(prefixId, AFFIX_FLAG)) || !dictionary.IsCrossProduct(prefixId))
             {
@@ -172,7 +172,7 @@ internal class GeneratingSuggester
                     result.Add(prefix + new string(suffixed, stripLength, stemLength));
                 }
             }
-        }));
+        });
         // pure prefixes
         ProcessAffixes(true, misspelled, (prefixLength, prefixId) =>
         {
@@ -299,7 +299,7 @@ internal class GeneratingSuggester
                 break;
             }
 
-            if (prevSuggestions.Stream().NoneMatch(((s) => weighted.word.Contains(s.raw))) && result.Stream().NoneMatch(weighted.word.Contains) && speller.CheckWord(weighted.word))
+            if (prevSuggestions.Stream().NoneMatch((s) => weighted.word.Contains(s.raw)) && result.Stream().NoneMatch(weighted.word.Contains) && speller.CheckWord(weighted.word))
             {
                 result.Add(weighted.word);
                 if (result.Count >= dictionary.maxNGramSuggestions)

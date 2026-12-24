@@ -60,7 +60,7 @@ public class StableTflSimilarity : Similarity
     {
         for (int i = 0; i < 256; i++)
         {
-            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)(i));
+            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)i);
         }
     }
 
@@ -143,7 +143,7 @@ public class StableTflSimilarity : Similarity
     {
         if (k3 < 0)
         {
-            return (float)(queryTermFrequency);
+            return (float)queryTermFrequency;
         }
 
         return ((k3 + 1F) * queryTermFrequency) / (k3 + queryTermFrequency);
@@ -157,7 +157,7 @@ public class StableTflSimilarity : Similarity
     {
         // The probability that a term is present in a document with length docLength.
         double p = (1 - Math.Pow(1 - M * Math.Pow(2, -c * termLength), docLength));
-        return (float)(Math.Log(1 + (1 - p + 0.05D) / (p + 0.05D)));
+        return (float)Math.Log(1 + (1 - p + 0.05D) / (p + 0.05D));
     }
 
     /// <summary>
@@ -232,7 +232,7 @@ public class StableTflSimilarity : Similarity
             // composition via x -> 1 + x and x -> 1 - 1 / x.
             // Finally, we expand weight * (1 - 1 / (1 + freq / k1)) to
             // weight - weight / (1 + freq / k1), which runs slightly faster.
-            float weight = cache[((byte)(encodedNorm)) & 0xFF];
+            float weight = cache[((byte)encodedNorm) & 0xFF];
             return weight - weight / (1 + freq / k1);
         }
 
@@ -254,7 +254,7 @@ public class StableTflSimilarity : Similarity
                 // Scalar gather of the per-doc-length weight (boost * tr); this lookup can't vectorize.
                 for (int i = 0; i < size; ++i)
                 {
-                    weights[i] = this.pclass.cache[((byte)(norms[i])) & 0xFF];
+                    weights[i] = this.pclass.cache[((byte)norms[i]) & 0xFF];
                 }
 
                 // This loop auto-vectorizes. Kept bit-identical to score() so asBulkSimScorer() agrees.
@@ -277,13 +277,13 @@ public class StableTflSimilarity : Similarity
             subs.Add(Explanation.Match(boost, "boost"));
             subs.Add(ExplainTF(freq));
             subs.Add(ExplainTR(termLengths, norm));
-            float weight = cache[((byte)(norm)) & 0xFF];
+            float weight = cache[((byte)norm) & 0xFF];
             return Explanation.Match(weight - weight / (1F + freq.GetValue().FloatValue() / k1), "score(freq=" + freq.GetValue() + "), computed as boost * tr * tf from:", subs);
         }
 
         private Explanation ExplainTR(float termLength, long norm)
         {
-            float docLength = LENGTH_TABLE[((byte)(norm)) & 0xff];
+            float docLength = LENGTH_TABLE[((byte)norm) & 0xff];
             IList<Explanation> subs = new List<Explanation>(ExplainTrConstantFactors());
             subs.Add(Explanation.Match(termLength, "tl, term length"));
             subs.Add(Explanation.Match(docLength, "dl, document length"));
@@ -291,7 +291,7 @@ public class StableTflSimilarity : Similarity
             // The probability that a term is present in a document with length docLength.
             double p = (1 - Math.Pow(1 - M * Math.Pow(2, -c * termLength), docLength));
             Explanation probExplanation = Explanation.Match(p, "p, probability that the term appears in the doc, " + "computed as 1 - (1 - m * 2 ^ (-c * tl)) ^ dl from:", subs);
-            float tr = (float)(Math.Log(1 + (1 - p + 0.05D) / (p + 0.05D)));
+            float tr = (float)Math.Log(1 + (1 - p + 0.05D) / (p + 0.05D));
             return Explanation.Match(tr, "tr, term rarity, computed as log(1 + (1 - p + 0.05) / (p + 0.05)) from:", probExplanation);
         }
 

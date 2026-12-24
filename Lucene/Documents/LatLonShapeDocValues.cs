@@ -22,12 +22,12 @@ public sealed class LatLonShapeDocValues : ShapeDocValues
 
     public override Point GetCentroid()
     {
-        return (Point)(centroid);
+        return (Point)centroid;
     }
 
     public override Rectangle GetBoundingBox()
     {
-        return (Rectangle)(boundingBox);
+        return (Rectangle)boundingBox;
     }
 
     protected override Point ComputeCentroid()

@@ -59,10 +59,10 @@ public class TestTopDocsMerge : LuceneTestCase
             ArrayUtil.Swap(topDocs, 0, 1);
         }
 
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TopDocs.Merge(0, 2, topDocs);
-        }));
+        });
     }
 
     public virtual void TestPreAssignedShardIndex()
@@ -199,12 +199,12 @@ public class TestTopDocsMerge : LuceneTestCase
         {
             subSearchers = new ShardSearcher[1];
             docStarts = new int[1];
-            subSearchers[0] = new ShardSearcher((LeafReaderContext)(ctx), ctx);
+            subSearchers[0] = new ShardSearcher((LeafReaderContext)ctx, ctx);
             docStarts[0] = 0;
         }
         else
         {
-            CompositeReaderContext compCTX = (CompositeReaderContext)(ctx);
+            CompositeReaderContext compCTX = (CompositeReaderContext)ctx;
             int size = compCTX.Leaves().Count;
             subSearchers = new ShardSearcher[size];
             docStarts = new int[size];
@@ -390,7 +390,7 @@ public class TestTopDocsMerge : LuceneTestCase
                 }
                 else
                 {
-                    mergedHits = TopDocs.Merge(sort, from, size, (TopFieldDocs[])(shardHits));
+                    mergedHits = TopDocs.Merge(sort, from, size, (TopFieldDocs[])shardHits);
                 }
             }
             else
@@ -401,7 +401,7 @@ public class TestTopDocsMerge : LuceneTestCase
                 }
                 else
                 {
-                    mergedHits = TopDocs.Merge(sort, numHits, (TopFieldDocs[])(shardHits));
+                    mergedHits = TopDocs.Merge(sort, numHits, (TopFieldDocs[])shardHits);
                 }
             }
 

@@ -107,22 +107,22 @@ public class TestNumericComparator : LuceneTestCase
                         var sortField = new SortField("long_field_1", SortField.Type.LONG, false, long.MinValue);
                         var topDocs = indexSearcher.Search(MatchAllDocsQuery.INSTANCE, 3, new Sort(sortField));
                         AssertEquals(numDocs, topDocs.scoreDocs[0].doc);
-                        AssertEquals(long.MinValue, ((FieldDoc)(topDocs.scoreDocs[0])).fields.GetValue(0));
+                        AssertEquals(long.MinValue, ((FieldDoc)topDocs.scoreDocs[0]).fields.GetValue(0));
                         AssertEquals(0, topDocs.scoreDocs[1].doc);
-                        AssertEquals(0L, ((FieldDoc)(topDocs.scoreDocs[1])).fields.GetValue(0));
+                        AssertEquals(0L, ((FieldDoc)topDocs.scoreDocs[1]).fields.GetValue(0));
                         AssertEquals(1, topDocs.scoreDocs[2].doc);
-                        AssertEquals(1L, ((FieldDoc)(topDocs.scoreDocs[2])).fields.GetValue(0));
+                        AssertEquals(1L, ((FieldDoc)topDocs.scoreDocs[2]).fields.GetValue(0));
                     }
 
                     {
                         var sortField = new SortField("long_field_2", SortField.Type.LONG, false, long.MinValue);
                         var topDocs = indexSearcher.Search(MatchAllDocsQuery.INSTANCE, 3, new Sort(sortField));
                         AssertEquals(numDocs, topDocs.scoreDocs[0].doc);
-                        AssertEquals(long.MinValue, ((FieldDoc)(topDocs.scoreDocs[0])).fields.GetValue(0));
+                        AssertEquals(long.MinValue, ((FieldDoc)topDocs.scoreDocs[0]).fields.GetValue(0));
                         AssertEquals(0, topDocs.scoreDocs[1].doc);
-                        AssertEquals(0L, ((FieldDoc)(topDocs.scoreDocs[1])).fields.GetValue(0));
+                        AssertEquals(0L, ((FieldDoc)topDocs.scoreDocs[1]).fields.GetValue(0));
                         AssertEquals(1, topDocs.scoreDocs[2].doc);
-                        AssertEquals(1L, ((FieldDoc)(topDocs.scoreDocs[2])).fields.GetValue(0));
+                        AssertEquals(1L, ((FieldDoc)topDocs.scoreDocs[2]).fields.GetValue(0));
                     }
                 }
             }
@@ -166,11 +166,11 @@ public class TestNumericComparator : LuceneTestCase
                         AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
                         AssertEquals(numDocs, topDocs.totalHits.value);
                         AssertEquals(0, topDocs.scoreDocs[0].doc);
-                        AssertEquals(0L, ((FieldDoc)(topDocs.scoreDocs[0])).fields.GetValue(0));
+                        AssertEquals(0L, ((FieldDoc)topDocs.scoreDocs[0]).fields.GetValue(0));
                         AssertEquals(1, topDocs.scoreDocs[1].doc);
-                        AssertEquals(1L, ((FieldDoc)(topDocs.scoreDocs[1])).fields.GetValue(0));
+                        AssertEquals(1L, ((FieldDoc)topDocs.scoreDocs[1]).fields.GetValue(0));
                         AssertEquals(2, topDocs.scoreDocs[2].doc);
-                        AssertEquals(2L, ((FieldDoc)(topDocs.scoreDocs[2])).fields.GetValue(0));
+                        AssertEquals(2L, ((FieldDoc)topDocs.scoreDocs[2]).fields.GetValue(0));
                     }
                 }
             }
@@ -179,7 +179,7 @@ public class TestNumericComparator : LuceneTestCase
 
     private static void AssertLongField(string fieldName, bool reverse, int bottom, LeafReaderContext leafContext)
     {
-        var comparator1 = (LongComparator)(new SortField(fieldName, SortField.Type.LONG, reverse).GetComparator(1, Pruning.GREATER_THAN_OR_EQUAL_TO));
+        var comparator1 = (LongComparator)new SortField(fieldName, SortField.Type.LONG, reverse).GetComparator(1, Pruning.GREATER_THAN_OR_EQUAL_TO);
         comparator1.queueFull = true;
         comparator1.hitsThresholdReached = true;
         comparator1.bottom = bottom;
@@ -190,7 +190,7 @@ public class TestNumericComparator : LuceneTestCase
 
     private static void AssertIntField(string fieldName, bool reverse, int bottom, LeafReaderContext leafContext)
     {
-        var comparator1 = (IntComparator)(new SortField(fieldName, SortField.Type.INT, reverse).GetComparator(1, Pruning.GREATER_THAN_OR_EQUAL_TO));
+        var comparator1 = (IntComparator)new SortField(fieldName, SortField.Type.INT, reverse).GetComparator(1, Pruning.GREATER_THAN_OR_EQUAL_TO);
         comparator1.queueFull = true;
         comparator1.hitsThresholdReached = true;
         comparator1.bottom = bottom;
@@ -201,7 +201,7 @@ public class TestNumericComparator : LuceneTestCase
 
     private static void AssertFloatField(string fieldName, bool reverse, int bottom, LeafReaderContext leafContext)
     {
-        var comparator1 = (FloatComparator)(new SortField(fieldName, SortField.Type.FLOAT, reverse).GetComparator(1, Pruning.GREATER_THAN_OR_EQUAL_TO));
+        var comparator1 = (FloatComparator)new SortField(fieldName, SortField.Type.FLOAT, reverse).GetComparator(1, Pruning.GREATER_THAN_OR_EQUAL_TO);
         comparator1.queueFull = true;
         comparator1.hitsThresholdReached = true;
         comparator1.bottom = bottom;
@@ -212,7 +212,7 @@ public class TestNumericComparator : LuceneTestCase
 
     private static void AssertDoubleField(string fieldName, bool reverse, int bottom, LeafReaderContext leafContext)
     {
-        var comparator1 = (DoubleComparator)(new SortField(fieldName, SortField.Type.DOUBLE, reverse).GetComparator(1, Pruning.GREATER_THAN_OR_EQUAL_TO));
+        var comparator1 = (DoubleComparator)new SortField(fieldName, SortField.Type.DOUBLE, reverse).GetComparator(1, Pruning.GREATER_THAN_OR_EQUAL_TO);
         comparator1.queueFull = true;
         comparator1.hitsThresholdReached = true;
         comparator1.bottom = bottom;

@@ -150,7 +150,7 @@ public sealed class AnalysisSPILoader<S>
             throw new NoSuchFieldException("NAME");
         if (field.IsStatic && (field.IsInitOnly || field.IsLiteral) && Objects.Equals(field.DeclaringType, service) && Objects.Equals(field.FieldType, typeof(string)))
         {
-            return ((string)(field.GetValue(null)));
+            return (string)field.GetValue(null);
         }
 
         throw new InvalidOperationException("No SPI name defined.");
@@ -171,12 +171,12 @@ public sealed class AnalysisSPILoader<S>
             Exception cause = ite.GetCause();
             if (cause is Exception)
             {
-                throw (Exception)(cause);
+                throw (Exception)cause;
             }
 
             if (cause is Exception)
             {
-                throw (Exception)(cause);
+                throw (Exception)cause;
             }
 
             throw new Exception("Unexpected checked exception while calling constructor of " + clazz.GetName(), cause);

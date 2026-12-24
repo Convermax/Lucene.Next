@@ -69,7 +69,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
         Lucene90NormsProducer clone;
         try
         {
-            clone = (Lucene90NormsProducer)(base.MemberwiseClone());
+            clone = (Lucene90NormsProducer)base.MemberwiseClone();
         }
         catch (CloneNotSupportedException e)
         {
@@ -219,7 +219,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
 
         if (slice == null)
         {
-            slice = data.RandomAccessSlice(entry.normsOffset, entry.numDocsWithField * (long)(entry.bytesPerNorm));
+            slice = data.RandomAccessSlice(entry.normsOffset, entry.numDocsWithField * (long)entry.bytesPerNorm);
             if (merging)
             {
                 dataInputs.Put(field.number, slice);
@@ -466,7 +466,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
     {
         public override long LongValue()
         {
-            return slice.ReadShort(((long)(doc)) << 1);
+            return slice.ReadShort(((long)doc) << 1);
         }
 
         private readonly RandomAccessInput slice;
@@ -480,7 +480,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
     {
         public override long LongValue()
         {
-            return slice.ReadInt(((long)(doc)) << 2);
+            return slice.ReadInt(((long)doc) << 2);
         }
 
         private readonly RandomAccessInput slice;
@@ -494,7 +494,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
     {
         public override long LongValue()
         {
-            return slice.ReadLong(((long)(doc)) << 3);
+            return slice.ReadLong(((long)doc) << 3);
         }
 
         private readonly RandomAccessInput slice;
@@ -545,7 +545,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
     {
         public override long LongValue()
         {
-            return slice.ReadShort(((long)(disi.Index())) << 1);
+            return slice.ReadShort(((long)disi.Index()) << 1);
         }
 
         private new readonly IndexedDISI disi;
@@ -561,7 +561,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
     {
         public override long LongValue()
         {
-            return slice.ReadInt(((long)(disi.Index())) << 2);
+            return slice.ReadInt(((long)disi.Index()) << 2);
         }
 
         private new readonly IndexedDISI disi;
@@ -577,7 +577,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
     {
         public override long LongValue()
         {
-            return slice.ReadLong(((long)(disi.Index())) << 3);
+            return slice.ReadLong(((long)disi.Index()) << 3);
         }
 
         private new readonly IndexedDISI disi;

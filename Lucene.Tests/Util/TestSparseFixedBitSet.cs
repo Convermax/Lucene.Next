@@ -130,7 +130,7 @@ public class TestSparseFixedBitSet : BaseBitSetTestCase<SparseFixedBitSet>
         )
         {
             FixedBitSet expected = new FixedBitSet(numBits);
-            int numInitial = (int)((percentSet * numBits));
+            int numInitial = (int)(percentSet * numBits);
             for (int j = 0; j < numInitial; j++)
             {
                 expected.Set(random.NextInt(numBits));

@@ -24,7 +24,7 @@ public class TestRemoveDuplicatesTokenFilter : BaseTokenStreamTestCase
     public virtual void TestDups(string expected, params Token[] tokens)
     {
         IEnumerator<Token> toks = Arrays.AsList(tokens).GetEnumerator();
-        TokenStream ts = new RemoveDuplicatesTokenFilter((new AnonymousTokenStream(toks)));
+        TokenStream ts = new RemoveDuplicatesTokenFilter(new AnonymousTokenStream(toks));
         AssertTokenStreamContents(ts, expected.SplitRegex("\\s"));
     }
 

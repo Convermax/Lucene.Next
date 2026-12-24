@@ -6,38 +6,38 @@ public class TestBKDConfig : LuceneTestCase
 {
     public virtual void TestInvalidNumDims()
     {
-        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new BKDConfig(0, 0, 8, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE)));
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new BKDConfig(0, 0, 8, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE));
         AssertTrue(ex.GetMessage().Contains("numDims must be 1 .. " + BKDConfig.MAX_DIMS));
     }
 
     public virtual void TestInvalidNumIndexedDims()
     {
         {
-            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new BKDConfig(1, 0, 8, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE)));
+            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new BKDConfig(1, 0, 8, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE));
             AssertTrue(ex.GetMessage().Contains("numIndexDims must be 1 .. " + BKDConfig.MAX_INDEX_DIMS));
         }
 
         {
-            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new BKDConfig(1, 2, 8, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE)));
+            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new BKDConfig(1, 2, 8, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE));
             AssertTrue(ex.GetMessage().Contains("numIndexDims cannot exceed numDims"));
         }
     }
 
     public virtual void TestInvalidBytesPerDim()
     {
-        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new BKDConfig(1, 1, 0, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE)));
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new BKDConfig(1, 1, 0, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE));
         AssertTrue(ex.GetMessage().Contains("bytesPerDim must be > 0"));
     }
 
     public virtual void TestInvalidMaxPointsPerLeafNode()
     {
         {
-            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new BKDConfig(1, 1, 8, -1)));
+            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new BKDConfig(1, 1, 8, -1));
             AssertTrue(ex.GetMessage().Contains("maxPointsInLeafNode must be > 0"));
         }
 
         {
-            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new BKDConfig(1, 1, 8, ArrayUtil.MAX_ARRAY_LENGTH + 1)));
+            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new BKDConfig(1, 1, 8, ArrayUtil.MAX_ARRAY_LENGTH + 1));
             AssertTrue(ex.GetMessage().Contains("maxPointsInLeafNode must be <= ArrayUtil.MAX_ARRAY_LENGTH"));
         }
     }

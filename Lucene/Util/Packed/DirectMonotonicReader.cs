@@ -27,7 +27,7 @@ public sealed class DirectMonotonicReader : LongValues
                 numBlocks += 1;
             }
 
-            this.numBlocks = (int)(numBlocks);
+            this.numBlocks = (int)numBlocks;
             this.mins = new long[this.numBlocks];
             this.avgs = new float[this.numBlocks];
             this.bpvs = new byte[this.numBlocks];
@@ -114,10 +114,10 @@ public sealed class DirectMonotonicReader : LongValues
 
     public override long Get(long index)
     {
-        int block = (int)((index >>> blockShift));
+        int block = (int)(index >>> blockShift);
         long blockIndex = index & blockMask;
         long delta = readers[block][blockIndex];
-        return mins[block] + (long)((avgs[block] * blockIndex)) + delta;
+        return mins[block] + (long)(avgs[block] * blockIndex) + delta;
     }
 
     /// <summary>
@@ -127,7 +127,7 @@ public sealed class DirectMonotonicReader : LongValues
     {
         int block = checked((int)(index >>> blockShift));
         long blockIndex = index & blockMask;
-        long lowerBound = mins[block] + (long)((avgs[block] * blockIndex));
+        long lowerBound = mins[block] + (long)(avgs[block] * blockIndex);
         long upperBound = lowerBound + (1L << bpvs[block]) - 1;
         if (bpvs[block] == 64 || upperBound < lowerBound)
         {

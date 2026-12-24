@@ -22,7 +22,7 @@ public class Lucene90PointsWriter : PointsWriter
     /// </summary>
     public Lucene90PointsWriter(SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap, int version)
     {
-        if (Asserts.Enabled && !(writeState.fieldInfos.HasPointValues()))
+        if (Asserts.Enabled && !writeState.fieldInfos.HasPointValues())
             throw new InvalidOperationException("writeState.fieldInfos.HasPointValues()");
         this.writeState = writeState;
         this.maxPointsInLeafNode = maxPointsInLeafNode;
@@ -189,7 +189,7 @@ public class Lucene90PointsWriter : PointsWriter
                                 // we confirmed this up above
                                 if (Asserts.Enabled && !(reader is Lucene90PointsReader))
                                     throw new InvalidOperationException("readerisLucene90PointsReader");
-                                Lucene90PointsReader reader90 = (Lucene90PointsReader)(reader);
+                                Lucene90PointsReader reader90 = (Lucene90PointsReader)reader;
                                 FieldInfos readerFieldInfos = mergeState.fieldInfos[i];
                                 FieldInfo readerFieldInfo = readerFieldInfos.FieldInfo(fieldInfo.name);
                                 if (readerFieldInfo != null && readerFieldInfo.GetPointDimensionCount() > 0)

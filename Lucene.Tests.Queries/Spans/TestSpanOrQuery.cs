@@ -29,10 +29,10 @@ public class TestSpanOrQuery : LuceneTestCase
     {
         SpanTermQuery q1 = new SpanTermQuery(new Term("field1", "foo"));
         SpanTermQuery q2 = new SpanTermQuery(new Term("field2", "bar"));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new SpanOrQuery(q1, q2);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("must have same field"));
     }
 }

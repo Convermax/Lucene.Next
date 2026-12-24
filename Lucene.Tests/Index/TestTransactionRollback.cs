@@ -49,7 +49,7 @@ public class TestTransactionRollback : LuceneTestCase
             expectedLastRecordId -= 10;
             RollBackLast(expectedLastRecordId);
             JavaBitSet expecteds = new JavaBitSet(100);
-            expecteds.Set(1, (expectedLastRecordId + 1), true);
+            expecteds.Set(1, expectedLastRecordId + 1, true);
             CheckExpecteds(expecteds);
         }
     }

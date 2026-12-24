@@ -66,7 +66,7 @@ public class TestUniqueTermCount : LuceneTestCase
         for (int i = 0; i < num; i++)
         {
             sb.Append(' ');
-            char term = (char)(TestUtil.NextInt(Random(), 'a', 'z'));
+            char term = (char)TestUtil.NextInt(Random(), 'a', 'z');
             sb.Append(term);
             terms.Add("" + term);
         }

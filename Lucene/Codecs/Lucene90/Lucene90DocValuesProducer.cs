@@ -494,7 +494,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return null;
         }
 
-        if (Asserts.Enabled && !(CanTransformGcdBounds(minValue, maxValue, delta, bitsPerValue)))
+        if (Asserts.Enabled && !CanTransformGcdBounds(minValue, maxValue, delta, bitsPerValue))
             throw new InvalidOperationException("CanTransformGcdBounds(minValue,maxValue,delta,bitsPerValue)");
         long encodedMin = minValue <= delta ? 0 : MathUtils.CeilDiv(minValue - delta, mul);
         long encodedMax = maxValue == long.MaxValue ? long.MaxValue : MathUtils.FloorDiv(maxValue - delta, mul);
@@ -548,7 +548,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return -1;
         }
 
-        return (int)(cardinality);
+        return (int)cardinality;
     }
 
     private static bool SortedNumericMatchesRange(Lucene.Util.LongValues values, long start, long end, long minValue, long maxValue)
@@ -597,15 +597,15 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         int bytesPerValue = entry.bitsPerValue / (sizeof(byte) * 8);
-        long byteCountLong = (long)(size) * bytesPerValue;
+        long byteCountLong = (long)size * bytesPerValue;
         if (byteCountLong > int.MaxValue)
         {
             return null;
         }
 
-        int byteCount = (int)(byteCountLong);
+        int byteCount = (int)byteCountLong;
         int readByteCount = byteCount == 0 ? 0 : byteCount + PaddingBytesNeededForBulkDecode(entry.bitsPerValue);
-        long offset = byteCount == 0 ? 0 : (long)(docs[docsOffset]) * bytesPerValue;
+        long offset = byteCount == 0 ? 0 : (long)docs[docsOffset] * bytesPerValue;
         if (offset + readByteCount > slice.Length())
         {
             return null;
@@ -629,7 +629,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         for (int i = valuesOffset, end = valuesOffset + size; i < end; i++)
         {
-            values[i] = table[(int)(values[i])];
+            values[i] = table[(int)values[i]];
         }
     }
 
@@ -1067,7 +1067,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private byte[] bulkBytes = new byte[0];
         public override long LongValue()
         {
-            return table[(int)(values[doc])];
+            return table[(int)values[doc]];
         }
 
         public override void LongValues(int size, int[] docs, int docsOffset, long[] values, int valuesOffset, long defaultValue)
@@ -1246,7 +1246,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         public override long LongValue()
         {
-            return table[(int)(values[disi.Index()])];
+            return table[(int)values[disi.Index()]];
         }
 
         private new readonly IndexedDISI disi;
@@ -1382,7 +1382,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         public override long Get(long index)
         {
-            return table[(int)(values[index])];
+            return table[(int)values[index]];
         }
 
         private readonly long[] table;
@@ -1602,7 +1602,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         internal readonly BytesRef bytes;
         public override BytesRef BinaryValue()
         {
-            bytesSlice.ReadBytes((long)(doc) * length, bytes.bytes, 0, length);
+            bytesSlice.ReadBytes((long)doc * length, bytes.bytes, 0, length);
             return bytes;
         }
 
@@ -1624,7 +1624,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         public override BytesRef BinaryValue()
         {
             long startOffset = addresses[doc];
-            bytes.length = (int)((addresses[doc + 1L] - startOffset));
+            bytes.length = (int)(addresses[doc + 1L] - startOffset);
             bytesSlice.ReadBytes(startOffset, bytes.bytes, 0, bytes.length);
             return bytes;
         }
@@ -1644,7 +1644,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         internal readonly BytesRef bytes;
         public override BytesRef BinaryValue()
         {
-            bytesSlice.ReadBytes((long)(disi.Index()) * length, bytes.bytes, 0, length);
+            bytesSlice.ReadBytes((long)disi.Index() * length, bytes.bytes, 0, length);
             return bytes;
         }
 
@@ -1669,7 +1669,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             int index = disi.Index();
             long startOffset = addresses[index];
-            bytes.length = (int)((addresses[index + 1L] - startOffset));
+            bytes.length = (int)(addresses[index + 1L] - startOffset);
             bytesSlice.ReadBytes(startOffset, bytes.bytes, 0, bytes.length);
             return bytes;
         }
@@ -1735,7 +1735,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private int doc = -1;
         public override int OrdValue()
         {
-            return (int)(values[doc]);
+            return (int)values[doc];
         }
 
         public override bool AdvanceExact(int target)
@@ -1804,7 +1804,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         public override int OrdValue()
         {
-            return (int)(values[disi.Index()]);
+            return (int)values[disi.Index()];
         }
 
         public override bool AdvanceExact(int target)
@@ -1857,7 +1857,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         public override int OrdValue()
         {
-            return (int)(ords.LongValue());
+            return (int)ords.LongValue();
         }
 
         public override bool AdvanceExact(int target)
@@ -2047,7 +2047,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             else
             {
                 DataInput input = blockInput;
-                int token = (int)(uint)(input.ReadByte());
+                int token = (int)(uint)input.ReadByte();
                 int prefixLength = token & 0x0F;
                 int suffixLength = 1 + (token >>> 4);
                 if (prefixLength == 15)
@@ -2097,7 +2097,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             if (Asserts.Enabled && !(index >= 0 && index <= (entry.termsDictSize - 1) >>> entry.termsDictIndexShift))
                 throw new InvalidOperationException("index>=0&&index<=(entry.termsDictSize-1)>>>entry.termsDictIndexShift");
             long start = indexAddresses[index];
-            term.length = (int)((indexAddresses[index + 1] - start));
+            term.length = (int)(indexAddresses[index + 1] - start);
             indexBytes.ReadBytes(start, term.bytes, 0, term.length);
             return term;
         }
@@ -2357,7 +2357,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
             start = addresses[target];
             end = addresses[target + 1L];
-            count = (int)((end - start));
+            count = (int)(end - start);
             return doc = target;
         }
 
@@ -2365,7 +2365,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             start = addresses[target];
             end = addresses[target + 1L];
-            count = (int)((end - start));
+            count = (int)(end - start);
             doc = target;
             return true;
         }
@@ -2613,7 +2613,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 int index = disi.Index();
                 start = addresses[index];
                 end = addresses[index + 1L];
-                count = (int)((end - start));
+                count = (int)(end - start);
                 set = true;
             }
         }
@@ -2708,7 +2708,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         {
             curr = addresses[target];
             long end = addresses[target + 1L];
-            count = (int)((end - curr));
+            count = (int)(end - curr);
             doc = target;
             return true;
         }
@@ -2737,7 +2737,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
             curr = addresses[target];
             long end = addresses[target + 1L];
-            count = (int)((end - curr));
+            count = (int)(end - curr);
             return doc = target;
         }
 
@@ -2831,7 +2831,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 int index = disi.Index();
                 curr = addresses[index];
                 long end = addresses[index + 1L];
-                count = (int)((end - curr));
+                count = (int)(end - curr);
                 set = true;
             }
         }

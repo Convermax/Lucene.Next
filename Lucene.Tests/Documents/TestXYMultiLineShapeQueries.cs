@@ -24,7 +24,7 @@ public class TestXYMultiLineShapeQueries : BaseXYShapeTestCase
 
     protected override Field[] CreateIndexableFields(string name, object o)
     {
-        XYLine[] lines = (XYLine[])(o);
+        XYLine[] lines = (XYLine[])o;
         IList<Field> allFields = new List<Field>();
         foreach (XYLine line in lines)
         {
@@ -57,7 +57,7 @@ public class TestXYMultiLineShapeQueries : BaseXYShapeTestCase
 
         public override bool TestComponentQuery(Component2D query, object shape)
         {
-            XYLine[] lines = (XYLine[])(shape);
+            XYLine[] lines = (XYLine[])shape;
             foreach (XYLine l in lines)
             {
                 bool b = LINEVALIDATOR.TestComponentQuery(query, l);

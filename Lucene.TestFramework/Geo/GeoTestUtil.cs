@@ -42,9 +42,9 @@ public class GeoTestUtil
             throw new InvalidOperationException("low>=int.MinValue");
         if (Asserts.Enabled && !(high <= int.MaxValue))
             throw new InvalidOperationException("high<=int.MaxValue");
-        if (Asserts.Enabled && !(double.IsFinite(low)))
+        if (Asserts.Enabled && !double.IsFinite(low))
             throw new InvalidOperationException("Double.IsFinite(low)");
-        if (Asserts.Enabled && !(double.IsFinite(high)))
+        if (Asserts.Enabled && !double.IsFinite(high))
             throw new InvalidOperationException("Double.IsFinite(high)");
         if (Asserts.Enabled && !(high >= low))
             throw new InvalidOperationException("low=" + low + " high=" + high);
@@ -710,7 +710,7 @@ public class GeoTestUtil
         {
             if (o is Polygon[])
             {
-                flattened.AddAll(Arrays.AsList((Polygon[])(o)));
+                flattened.AddAll(Arrays.AsList((Polygon[])o));
             }
             else
             {
@@ -728,7 +728,7 @@ public class GeoTestUtil
             Rectangle r;
             if (o is Polygon)
             {
-                r = Rectangle.FromPolygon(new Polygon[] { (Polygon)(o) });
+                r = Rectangle.FromPolygon(new Polygon[] { (Polygon)o });
                 minLat = Math.Min(minLat, r.minLat);
                 maxLat = Math.Max(maxLat, r.maxLat);
                 minLon = Math.Min(minLon, r.minLon);
@@ -773,7 +773,7 @@ public class GeoTestUtil
             string opacity;
             if (o is Rectangle)
             {
-                gon = BoxPolygon((Rectangle)(o));
+                gon = BoxPolygon((Rectangle)o);
                 style = "fill:lightskyblue;stroke:black;stroke-width:0.2%;stroke-dasharray:0.5%,1%;";
                 opacity = "0.3";
             }
@@ -785,7 +785,7 @@ public class GeoTestUtil
             }
             else
             {
-                gon = (Polygon)(o);
+                gon = (Polygon)o;
                 style = "fill:lawngreen;stroke:black;stroke-width:0.3%;";
                 opacity = "0.5";
             }
@@ -932,7 +932,7 @@ public class GeoTestUtil
 
             StreamReader reader = new StreamReader(@is, Encoding.UTF8);
             StringBuilder builder = new StringBuilder();
-            reader.Lines().ForEach(((s) => builder.Append(s)));
+            reader.Lines().ForEach((s) => builder.Append(s));
             return builder.ToString();
         }
     }

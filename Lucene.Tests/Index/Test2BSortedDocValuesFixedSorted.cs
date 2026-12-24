@@ -18,7 +18,7 @@ public class Test2BSortedDocValuesFixedSorted : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BFixedSorted"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
@@ -30,8 +30,8 @@ public class Test2BSortedDocValuesFixedSorted : LuceneTestCase
         doc.Add(dvField);
         for (int i = 0; i < IndexWriter.MAX_DOCS; i++)
         {
-            bytes[0] = (byte)((i >> 8));
-            bytes[1] = (byte)(i);
+            bytes[0] = (byte)(i >> 8);
+            bytes[1] = (byte)i;
             w.AddDocument(doc);
             if (i % 100000 == 0)
             {
@@ -53,8 +53,8 @@ public class Test2BSortedDocValuesFixedSorted : LuceneTestCase
             for (int i = 0; i < reader.MaxDoc(); i++)
             {
                 AssertEquals(i, dv.NextDoc());
-                bytes[0] = (byte)((expectedValue >> 8));
-                bytes[1] = (byte)(expectedValue);
+                bytes[0] = (byte)(expectedValue >> 8);
+                bytes[1] = (byte)expectedValue;
                 BytesRef term = dv.LookupOrd(dv.OrdValue());
                 AssertEquals(data, term);
                 expectedValue++;

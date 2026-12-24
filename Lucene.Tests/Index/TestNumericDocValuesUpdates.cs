@@ -55,10 +55,10 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         TopFieldDocs td;
         td = searcher.Search(new TermQuery(new Term("id", "doc-1")), 1, new Sort(new SortField("val", SortField.Type.LONG)));
         AssertEquals("doc-1 missing?", 1, td.scoreDocs.Length);
-        AssertEquals("doc-1 value", 1111111111L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
+        AssertEquals("doc-1 value", 1111111111L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         td = searcher.Search(new TermQuery(new Term("id", "doc-2")), 1, new Sort(new SortField("val", SortField.Type.LONG)));
         AssertEquals("doc-2 missing?", 1, td.scoreDocs.Length);
-        AssertEquals("doc-2 value", 2222222222L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
+        AssertEquals("doc-2 value", 2222222222L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         IOUtils.Dispose(reader, writer, dir);
     }
 
@@ -118,7 +118,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             string id = "doc-" + expect.GetKey();
             TopFieldDocs td = searcher.Search(new TermQuery(new Term("id", id)), 1, new Sort(new SortField("val", SortField.Type.LONG)));
             AssertEquals(id + " missing?", 1, td.totalHits.value);
-            AssertEquals(id + " value", expect.GetValue(), ((FieldDoc)(td.scoreDocs.GetValue(0))).fields.GetValue(0));
+            AssertEquals(id + " value", expect.GetValue(), ((FieldDoc)td.scoreDocs.GetValue(0)).fields.GetValue(0));
         }
 
         IOUtils.Dispose(reader, writer, dir);
@@ -586,14 +586,14 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // in-memory document
         writer.AddDocument(doc);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", 17L);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             writer.UpdateNumericDocValue(new Term("key", "doc"), "foo", 17L);
-        }));
+        });
         writer.Dispose();
         dir.Dispose();
     }
@@ -928,7 +928,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                     JavaSystem.@out.Println("TEST: iter=" + iter + " update doc id=" + idToUpdate + " new value=" + value);
                 }
 
-                w.UpdateNumericDocValue(new Term("id", Convert.ToString(idToUpdate)), "number", (long)(value));
+                w.UpdateNumericDocValue(new Term("id", Convert.ToString(idToUpdate)), "number", (long)value);
                 docs[idToUpdate].value = value;
             }
 
@@ -1242,17 +1242,17 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         TopFieldDocs td;
         // doc0
         td = searcher.Search(new TermQuery(new Term("id", "doc0")), 1, new Sort(new SortField("ndv", SortField.Type.LONG)));
-        AssertEquals(5L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
+        AssertEquals(5L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         // doc1
         td = searcher.Search(new TermQuery(new Term("id", "doc1")), 1, new Sort(new SortField("ndv", SortField.Type.LONG), new SortField("foo", SortField.Type.LONG)));
-        AssertEquals(5L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
-        AssertEquals(3L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(1));
+        AssertEquals(5L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
+        AssertEquals(3L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(1));
         // doc2
         td = searcher.Search(new TermQuery(new Term("id", "doc2")), 1, new Sort(new SortField("ndv", SortField.Type.LONG)));
-        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
+        AssertEquals(0L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         // doc4
         td = searcher.Search(new TermQuery(new Term("id", "doc4")), 1, new Sort(new SortField("ndv", SortField.Type.LONG)));
-        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
+        AssertEquals(0L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
         reader.Dispose();
         dir.Dispose();
     }
@@ -1283,7 +1283,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv", 5L);
         // update docValues of "ndv2" field in the second segment
         // since global "ndv2" field is not docValues only field this NOT allowed
-        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv2", 10L)));
+        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => writer.UpdateNumericDocValue(new Term("id", "doc1"), "ndv2", 10L));
         string expectedErrMsg = "Can't update [NUMERIC] doc values; the field [ndv2] must be doc values only field, but is also indexed with postings.";
         AssertEquals(expectedErrMsg, exception.GetMessage());
         writer.Dispose();
@@ -1315,7 +1315,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         doc.Add(new NumericDocValuesField("f", 5));
         writer.AddDocument(doc);
         writer.Commit();
-        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.UpdateNumericDocValue(new Term("f", "mock-value"), "f", 17L)));
+        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => writer.UpdateNumericDocValue(new Term("f", "mock-value"), "f", 17L));
         string expectedErrMsg = "Can't update [NUMERIC] doc values; the field [f] must be doc values only field, but is also indexed with postings.";
         AssertEquals(expectedErrMsg, exception.GetMessage());
         writer.Dispose();

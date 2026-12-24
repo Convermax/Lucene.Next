@@ -58,7 +58,7 @@ public sealed class ConstantScoreQuery : Query
 
         if (rewritten.GetType() == typeof(BoostQuery))
         {
-            return new ConstantScoreQuery(((BoostQuery)(rewritten)).GetQuery());
+            return new ConstantScoreQuery(((BoostQuery)rewritten).GetQuery());
         }
 
         return base.Rewrite(indexSearcher);
@@ -264,7 +264,7 @@ public sealed class ConstantScoreQuery : Query
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && query.Equals(((ConstantScoreQuery)(other)).query);
+        return SameClassAs(other) && query.Equals(((ConstantScoreQuery)other).query);
     }
 
     public override int GetHashCode()

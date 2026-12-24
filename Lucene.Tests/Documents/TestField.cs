@@ -47,10 +47,10 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             field.NumericValue();
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("cannot convert to a single numeric value"));
         AssertEquals("DoublePoint <foo:6.0,7.0>", field.ToString());
     }
@@ -126,10 +126,10 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             field.NumericValue();
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("cannot convert to a single numeric value"));
         AssertEquals("FloatPoint <foo:6.0,7.0>", field.ToString());
     }
@@ -169,10 +169,10 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             field.NumericValue();
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("cannot convert to a single numeric value"));
         AssertEquals("IntPoint <foo:6,7>", field.ToString());
     }
@@ -373,10 +373,10 @@ public class TestField : LuceneTestCase
         TrySetShortValue(field);
         TrySetStringValue(field);
         TrySetTokenStreamValue(field);
-        InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             field.NumericValue();
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("cannot convert to a single numeric value"));
         AssertEquals("LongPoint <foo:6,7>", field.ToString());
     }
@@ -676,7 +676,7 @@ public class TestField : LuceneTestCase
             KnnByteVectorField field = new KnnByteVectorField("binary", b, VectorSimilarityFunction.EUCLIDEAN);
             AssertNull(field.BinaryValue());
             AssertArrayEquals(b, field.VectorValue());
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("bogus", new float[] { 1 }, (FieldType)(field.FieldType()))));
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloatVectorField("bogus", new float[] { 1 }, (FieldType)field.FieldType()));
             float[] vector = new float[]
             {
                 1,
@@ -696,7 +696,7 @@ public class TestField : LuceneTestCase
                 AssertNotNull(binary.VectorValue(0));
                 AssertArrayEquals(b, binary.VectorValue(0));
                 AssertEquals(NO_MORE_DOCS, iterator.NextDoc());
-                ExpectThrows<IOException>(typeof(IOException), (() => binary.VectorValue(1)));
+                ExpectThrows<IOException>(typeof(IOException), () => binary.VectorValue(1));
                 FloatVectorValues floatValues = r.Leaves()[0].Reader().GetFloatVectorValues("float");
                 AssertEquals(1, floatValues.Size());
                 KnnVectorValues.DocIndexIterator iterator1 = floatValues.GetEnumerator();
@@ -704,7 +704,7 @@ public class TestField : LuceneTestCase
                 AssertEquals(vector.Length, floatValues.VectorValue(0).Length);
                 AssertEquals(vector[0], floatValues.VectorValue(0)[0], 0);
                 AssertEquals(NO_MORE_DOCS, iterator1.NextDoc());
-                ExpectThrows<IOException>(typeof(IOException), (() => floatValues.VectorValue(1)));
+                ExpectThrows<IOException>(typeof(IOException), () => floatValues.VectorValue(1));
             }
         }
     }
@@ -712,16 +712,16 @@ public class TestField : LuceneTestCase
     public virtual void TestKnnFieldZeroVectors()
     {
         float[] v = new float[5];
-        ArgumentException zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("knnFloats", v, VectorSimilarityFunction.COSINE)));
+        ArgumentException zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloatVectorField("knnFloats", v, VectorSimilarityFunction.COSINE));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
         FieldType fieldType = KnnFloatVectorField.CreateFieldType(5, VectorSimilarityFunction.COSINE);
-        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("knnFloats", v, fieldType)));
+        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloatVectorField("knnFloats", v, fieldType));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
         byte[] bv = new byte[5];
-        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnByteVectorField("knnBytes", bv, VectorSimilarityFunction.COSINE)));
+        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnByteVectorField("knnBytes", bv, VectorSimilarityFunction.COSINE));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
         FieldType byteFieldType = KnnByteVectorField.CreateFieldType(5, VectorSimilarityFunction.COSINE);
-        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnByteVectorField("knnBytes", bv, byteFieldType)));
+        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnByteVectorField("knnBytes", bv, byteFieldType));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
     }
 
@@ -729,13 +729,13 @@ public class TestField : LuceneTestCase
     {
         // Float vector field: setVectorValue with zero vector on COSINE field should fail
         KnnFloatVectorField floatField = new KnnFloatVectorField("knnFloats", new float[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.COSINE);
-        ArgumentException zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => floatField.SetVectorValue(new float[5])));
+        ArgumentException zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => floatField.SetVectorValue(new float[5]));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
         // Non-zero setVectorValue should succeed
         floatField.SetVectorValue(new float[] { 5, 4, 3, 2, 1 });
         // Byte vector field: setVectorValue with zero vector on COSINE field should fail
         KnnByteVectorField byteField = new KnnByteVectorField("knnBytes", new byte[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.COSINE);
-        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => byteField.SetVectorValue(new byte[5])));
+        zeroError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => byteField.SetVectorValue(new byte[5]));
         AssertTrue(zeroError.GetMessage().Contains("zero vector not allowed"));
         // Non-zero setVectorValue should succeed
         byteField.SetVectorValue(new byte[] { 5, 4, 3, 2, 1 });
@@ -746,7 +746,7 @@ public class TestField : LuceneTestCase
         euclideanByteField.SetVectorValue(new byte[5]);
         // Float vector field: setVectorValue with NaN should fail
         KnnFloatVectorField nanField = new KnnFloatVectorField("knnFloatsNaN", new float[] { 1, 2, 3, 4, 5 }, VectorSimilarityFunction.EUCLIDEAN);
-        ArgumentException nanError = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => nanField.SetVectorValue(new float[] { 1, 2, Float.NaN, 4, 5 })));
+        ArgumentException nanError = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => nanField.SetVectorValue(new float[] { 1, 2, Float.NaN, 4, 5 }));
         AssertTrue(nanError.GetMessage().Contains("non-finite"));
     }
 
@@ -806,97 +806,97 @@ public class TestField : LuceneTestCase
 
     private void TrySetByteValue(Field f)
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
-            f.SetByteValue((byte)(10));
-        }));
+            f.SetByteValue((byte)10);
+        });
     }
 
     private void TrySetBytesValue(Field f)
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             f.SetBytesValue(new byte[] { 5, 5 });
-        }));
+        });
     }
 
     private void TrySetBytesRefValue(Field f)
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             f.SetBytesValue(NewBytesRef("bogus"));
-        }));
+        });
     }
 
     private void TrySetDoubleValue(Field f)
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             f.SetDoubleValue(double.MaxValue);
-        }));
+        });
     }
 
     private void TrySetIntValue(Field f)
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             f.SetIntValue(int.MaxValue);
-        }));
+        });
     }
 
     private void TrySetLongValue(Field f)
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             f.SetLongValue(long.MaxValue);
-        }));
+        });
     }
 
     private void TrySetFloatValue(Field f)
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             f.SetFloatValue(float.MaxValue);
-        }));
+        });
     }
 
     private void TrySetReaderValue(Field f)
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             f.SetReaderValue(new StringReader("BOO!"));
-        }));
+        });
     }
 
     private void TrySetShortValue(Field f)
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             f.SetShortValue(short.MaxValue);
-        }));
+        });
     }
 
     private void TrySetStringValue(Field f)
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             f.SetStringValue("BOO!");
-        }));
+        });
     }
 
     private void TrySetTokenStreamValue(Field f)
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             f.SetTokenStream(new CannedTokenStream(new Token("foo", 0, 3)));
-        }));
+        });
     }
 
     public virtual void TestDisabledField()
     {
         // neither indexed nor stored
         FieldType ft = new FieldType();
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Field("name", "", ft)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Field("name", "", ft));
     }
 
     public virtual void TestTokenizedBinaryField()
@@ -904,7 +904,7 @@ public class TestField : LuceneTestCase
         FieldType ft = new FieldType();
         ft.SetTokenized(true);
         ft.SetIndexOptions(IndexOptions.DOCS);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Field("name", new BytesRef(), ft)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Field("name", new BytesRef(), ft));
     }
 
     public virtual void TestOffsetsBinaryField()
@@ -912,7 +912,7 @@ public class TestField : LuceneTestCase
         FieldType ft = new FieldType();
         ft.SetTokenized(false);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Field("name", new BytesRef(), ft)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Field("name", new BytesRef(), ft));
     }
 
     public virtual void TestTermVectorsOffsetsBinaryField()
@@ -921,6 +921,6 @@ public class TestField : LuceneTestCase
         ft.SetTokenized(false);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorOffsets(true);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Field("name", new BytesRef(), ft)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Field("name", new BytesRef(), ft));
     }
 }

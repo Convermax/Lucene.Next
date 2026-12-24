@@ -72,7 +72,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
 
     private void ReadValue(int targetOrd)
     {
-        slice.Seek((long)(targetOrd) * byteSize);
+        slice.Seek((long)targetOrd * byteSize);
         slice.ReadBytes(byteBuffer.Array, byteBuffer.ArrayOffset, byteSize);
     }
 
@@ -175,7 +175,7 @@ public abstract class OffHeapByteVectorValues : ByteVectorValues, HasIndexSlice
 
         public override int OrdToDoc(int ord)
         {
-            return (int)(ordToDoc[ord]);
+            return (int)ordToDoc[ord];
         }
 
         public override DocIndexIterator GetEnumerator()

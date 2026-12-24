@@ -84,7 +84,7 @@ public abstract class DualFloatFunction : ValueSource
     {
         if (this.GetType() != o.GetType())
             return false;
-        DualFloatFunction other = (DualFloatFunction)(o);
+        DualFloatFunction other = (DualFloatFunction)o;
         return this.a.Equals(other.a) && this.b.Equals(other.b);
     }
 }

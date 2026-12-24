@@ -46,7 +46,7 @@ public class CorruptingIndexOutput : FilterIndexOutput
 
             tmpOut.CopyBytes(@in, byteToCorrupt);
             // Flip the 0th bit:
-            tmpOut.WriteByte((byte)((@in.ReadByte() ^ 1)));
+            tmpOut.WriteByte((byte)(@in.ReadByte() ^ 1));
             tmpOut.CopyBytes(@in, @in.Length() - byteToCorrupt - 1);
         }
 

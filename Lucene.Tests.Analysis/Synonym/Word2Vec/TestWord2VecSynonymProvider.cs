@@ -19,7 +19,7 @@ public class TestWord2VecSynonymProvider : LuceneTestCase
     [Fact]
     public virtual void GetSynonyms_nullToken_shouldThrowException()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => unit.GetSynonyms(null, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => unit.GetSynonyms(null, MAX_SYNONYMS_PER_TERM, MIN_ACCEPTED_SIMILARITY));
     }
 
     [Fact]

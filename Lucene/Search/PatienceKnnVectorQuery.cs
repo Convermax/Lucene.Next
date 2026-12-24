@@ -102,7 +102,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
 
     private static int DefaultPatience(AbstractKnnVectorQuery @delegate)
     {
-        return Math.Max(7, (int)((@delegate.k * 0.3)));
+        return Math.Max(7, (int)(@delegate.k * 0.3));
     }
 
     public override string ToString(string field)
@@ -141,7 +141,7 @@ public class PatienceKnnVectorQuery : AbstractKnnVectorQuery
             return false;
         if (!base.Equals(o))
             return false;
-        PatienceKnnVectorQuery that = (PatienceKnnVectorQuery)(o);
+        PatienceKnnVectorQuery that = (PatienceKnnVectorQuery)o;
         return saturationThreshold == that.saturationThreshold && patience == that.patience && Objects.Equals(@delegate, that.@delegate);
     }
 

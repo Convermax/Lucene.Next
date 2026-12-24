@@ -52,7 +52,7 @@ internal class VectorSimilarityCollector : AbstractKnnCollector
         else if (decay < DECAY_MAX_QUALITY)
         {
             // decay buffer towards score of current node
-            minCompetitiveSimilarity = (float)((similarity + ((double)(minCompetitiveSimilarity) - similarity) * decay));
+            minCompetitiveSimilarity = (float)(similarity + ((double)minCompetitiveSimilarity - similarity) * decay);
             return true;
         }
 

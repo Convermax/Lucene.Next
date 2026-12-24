@@ -30,7 +30,7 @@ public sealed class FieldMaskingSpanQuery : SpanQuery
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
-        SpanQuery rewritten = (SpanQuery)(maskedQuery.Rewrite(indexSearcher));
+        SpanQuery rewritten = (SpanQuery)maskedQuery.Rewrite(indexSearcher);
         if (rewritten != maskedQuery)
         {
             return new FieldMaskingSpanQuery(rewritten, field);
@@ -60,7 +60,7 @@ public sealed class FieldMaskingSpanQuery : SpanQuery
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((FieldMaskingSpanQuery)(other));
+        return SameClassAs(other) && EqualsTo((FieldMaskingSpanQuery)other);
     }
 
     private bool EqualsTo(FieldMaskingSpanQuery other)

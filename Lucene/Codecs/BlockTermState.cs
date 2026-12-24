@@ -32,7 +32,7 @@ public class BlockTermState : OrdTermState
     {
         if (Asserts.Enabled && !(_other is BlockTermState))
             throw new InvalidOperationException("can not copy from " + _other.GetType().GetName());
-        BlockTermState other = (BlockTermState)(_other);
+        BlockTermState other = (BlockTermState)_other;
         base.CopyFrom(_other);
         docFreq = other.docFreq;
         totalTermFreq = other.totalTermFreq;

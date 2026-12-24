@@ -154,11 +154,11 @@ public class TestFilterDirectoryReader : LuceneTestCase
         AssertNotEquals(reader.GetReaderCacheHelper(), wrapped.GetReaderCacheHelper());
         AssertNotEquals(reader.GetReaderCacheHelper().GetKey(), wrapped.GetReaderCacheHelper().GetKey());
         AtomicInt32 closeCalledCounter = new AtomicInt32(0);
-        wrapped.GetReaderCacheHelper().AddClosedListener(((key) =>
+        wrapped.GetReaderCacheHelper().AddClosedListener((key) =>
         {
             closeCalledCounter.IncrementAndGet();
             AssertSame(key, wrapped.GetReaderCacheHelper().GetKey());
-        }));
+        });
         reader.Dispose();
         AssertEquals(1, closeCalledCounter.Get());
         wrapped.Dispose();

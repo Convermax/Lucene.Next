@@ -285,7 +285,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                 }
             }
 
-            if (Asserts.Enabled && !(false))
+            if (Asserts.Enabled && !false)
                 throw new InvalidOperationException("merge thread " + currentThread + " was not found");
         }
     }
@@ -315,7 +315,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
         // Note: the rate limiter is only per thread. So, if there are multiple merge threads running
         // and throttling is required, each thread will be throttled independently.
         // The implication of this, is that the total IO rate could be higher than the target rate.
-        RateLimiter rateLimiter = ((MergeThread)(mergeThread)).rateLimiter;
+        RateLimiter rateLimiter = ((MergeThread)mergeThread).rateLimiter;
         return new AnonymousFilterDirectory(@in, rateLimiter);
     }
 
@@ -779,7 +779,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             // the merge call as well as the merge thread handling in the finally
             // block must be sync'd on CMS otherwise stalling decisions might cause
             // us to miss pending merges
-            if (Asserts.Enabled && !(mergeThreads.Contains(ThreadWrapper.Create(Thread.CurrentThread))))
+            if (Asserts.Enabled && !mergeThreads.Contains(ThreadWrapper.Create(Thread.CurrentThread)))
                 throw new InvalidOperationException("caller is not a merge thread");
             // Let CMS run new merges if necessary:
             try
@@ -1050,7 +1050,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
     private static double NsToSec(long ns)
     {
-        return ns / (double)(TimeUnit.SECONDS.ToNanos(1));
+        return ns / (double)TimeUnit.SECONDS.ToNanos(1);
     }
 
     private static double BytesToMB(long bytes)
@@ -1113,7 +1113,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
 
             if (isThreadAvailable)
             {
-                executor.Execute((() =>
+                executor.Execute(() =>
                 {
                     try
                     {
@@ -1134,7 +1134,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                         if (Asserts.Enabled && !(activeCount.Get() >= 0))
                             throw new InvalidOperationException("unexpected negative active count");
                     }
-                }));
+                });
             }
             else
             {

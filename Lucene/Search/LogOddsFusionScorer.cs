@@ -32,7 +32,7 @@ internal sealed class LogOddsFusionScorer : DisjunctionScorer
     {
         this.subScorers = subScorers;
         this.totalClauses = totalClauses;
-        this.scalingFactor = (float)(Math.Pow(totalClauses, alpha));
+        this.scalingFactor = (float)Math.Pow(totalClauses, alpha);
         this.signalWeights = signalWeights;
         this.logitMin = logitMin;
         this.logitMax = logitMax;
@@ -67,19 +67,19 @@ internal sealed class LogOddsFusionScorer : DisjunctionScorer
     internal static float Logit(float p)
     {
         float clamped = ClampProbability(p);
-        return (float)(Math.Log(clamped / (1F - clamped)));
+        return (float)Math.Log(clamped / (1F - clamped));
     }
 
     internal static float Sigmoid(float x)
     {
         if (x >= 0)
         {
-            return (float)((1.0 / (1.0 + Math.Exp(-x))));
+            return (float)(1.0 / (1.0 + Math.Exp(-x)));
         }
         else
         {
             double expX = Math.Exp(x);
-            return (float)((expX / (1.0 + expX)));
+            return (float)(expX / (1.0 + expX));
         }
     }
 
@@ -97,7 +97,7 @@ internal sealed class LogOddsFusionScorer : DisjunctionScorer
             return x;
         }
 
-        return (float)(MathUtils.Log1p(Math.Exp(x)));
+        return (float)MathUtils.Log1p(Math.Exp(x));
     }
 
     /// <summary>
@@ -143,11 +143,11 @@ internal sealed class LogOddsFusionScorer : DisjunctionScorer
         float scaledLogit = 0F;
         if (signalWeights != null)
         {
-            scaledLogit = (float)(logitSum) * scalingFactor;
+            scaledLogit = (float)logitSum * scalingFactor;
         }
         else
         {
-            scaledLogit = (float)((logitSum / totalClauses)) * scalingFactor;
+            scaledLogit = (float)(logitSum / totalClauses) * scalingFactor;
         }
 
         return Sigmoid(scaledLogit);
@@ -189,11 +189,11 @@ internal sealed class LogOddsFusionScorer : DisjunctionScorer
         float scaledLogit = 0F;
         if (signalWeights != null)
         {
-            scaledLogit = (float)(maxLogitSum) * scalingFactor;
+            scaledLogit = (float)maxLogitSum * scalingFactor;
         }
         else
         {
-            scaledLogit = (float)((maxLogitSum / totalClauses)) * scalingFactor;
+            scaledLogit = (float)(maxLogitSum / totalClauses) * scalingFactor;
         }
 
         return Sigmoid(scaledLogit);

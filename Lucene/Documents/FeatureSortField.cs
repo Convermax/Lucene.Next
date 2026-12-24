@@ -39,7 +39,7 @@ internal sealed class FeatureSortField : SortField
             return false;
         if (((object)this).GetType() != obj.GetType())
             return false;
-        FeatureSortField other = (FeatureSortField)(obj);
+        FeatureSortField other = (FeatureSortField)obj;
         return Objects.Equals(featureName, other.featureName);
     }
 

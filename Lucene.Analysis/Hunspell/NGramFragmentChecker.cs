@@ -75,7 +75,7 @@ public class NGramFragmentChecker : FragmentChecker
 
     private static NGramConsumer CollectHashes(JavaBitSet hashes)
     {
-        return ((word, start, end) => hashes.Set(Math.Abs(LowCollisionHash(word, start, end) % hashes.Count())));
+        return (word, start, end) => hashes.Set(Math.Abs(LowCollisionHash(word, start, end) % hashes.Count()));
     }
 
     /// <summary>

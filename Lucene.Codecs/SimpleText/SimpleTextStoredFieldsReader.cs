@@ -76,10 +76,10 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
             int fieldNumber = ParseIntAt(FIELD.length);
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldNumber);
             ReadLine();
-            if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), NAME)))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), NAME))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),NAME)");
             ReadLine();
-            if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), TYPE)))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), TYPE))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TYPE)");
             BytesRef type;
             if (EqualsAt(TYPE_STRING, scratch.Get(), TYPE.length))
@@ -118,7 +118,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
                     break;
                 case StoredFieldVisitor.Status.NO:
                     ReadLine();
-                    if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), VALUE)))
+                    if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), VALUE))
                         throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),VALUE)");
                     break;
                 case StoredFieldVisitor.Status.STOP:
@@ -130,7 +130,7 @@ public class SimpleTextStoredFieldsReader : StoredFieldsReader
     private void ReadField(BytesRef type, FieldInfo fieldInfo, StoredFieldVisitor visitor)
     {
         ReadLine();
-        if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), VALUE)))
+        if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), VALUE))
             throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),VALUE)");
         if (type == TYPE_STRING)
         {

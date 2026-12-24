@@ -260,10 +260,10 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         searcherManager.Dispose();
         awaitClose.CountDown();
         thread.Join();
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             searcherManager.Acquire();
-        }));
+        });
         AssertFalse(success.Get());
         AssertTrue(triedReopen.Get());
         AssertNull("" + exc[0], exc[0]);
@@ -380,10 +380,10 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         acquire = sm.Acquire();
         acquire.GetIndexReader().DecRef();
         sm.Release(acquire);
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             sm.Acquire();
-        }));
+        });
         // sm.close(); -- already closed
         writer.Dispose();
         dir.Dispose();
@@ -399,15 +399,15 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         // this should succeed;
         sm.Release(s);
         // this should fail
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             sm.Acquire();
-        }));
+        });
         // this should fail
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             sm.MaybeRefresh();
-        }));
+        });
         dir.Dispose();
     }
 
@@ -458,14 +458,14 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         w.Commit();
         IndexReader other = DirectoryReader.Open(dir);
         SearcherFactory theEvilOne = new AnonymousSearcherFactory2(other);
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             new SearcherManager(dir, theEvilOne);
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             new SearcherManager(w.w, random.NextBoolean(), false, theEvilOne);
-        }));
+        });
         w.Dispose();
         other.Dispose();
         dir.Dispose();

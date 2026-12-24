@@ -52,14 +52,14 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         // Create an empty collector to exercise topDocs() argument validation
         DiversifiedTopDocsCollector tdc = new HashedDocValuesDiversifiedCollector(numResults, 15, "artist");
         // start < 0 throws
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => tdc.TopDocs(-1)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => tdc.TopDocs(-1));
         AssertEquals("Expected value of starting position is between 0 and 0, got -1", expected.GetMessage());
         // start > pq.size() (pq is empty; any positive start is out of range)
         AssertEquals(0, tdc.TopDocs(numResults + 1).scoreDocs.Length);
         // start == pq.size() == 0
         AssertEquals(0, tdc.TopDocs(0).scoreDocs.Length);
         // howMany < 0
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => tdc.TopDocs(0, -1)));
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => tdc.TopDocs(0, -1));
         AssertEquals("Number of hits requested must be greater than 0 but value was -1", expected.GetMessage());
         // howMany == 0
         AssertEquals(0, tdc.TopDocs(0, 0).scoreDocs.Length);
@@ -484,7 +484,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
                 return false;
             }
 
-            return query.Equals(((DocValueScoreQuery)(obj)).query);
+            return query.Equals(((DocValueScoreQuery)obj).query);
         }
 
         public override int GetHashCode()
@@ -528,7 +528,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
             {
                 if (scoreFactors.AdvanceExact(DocID()))
                 {
-                    return FloatUtils.IntBitsToFloat((int)(scoreFactors.LongValue()));
+                    return FloatUtils.IntBitsToFloat((int)scoreFactors.LongValue());
                 }
 
                 return 0;

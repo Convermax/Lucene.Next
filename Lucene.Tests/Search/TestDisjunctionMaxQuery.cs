@@ -145,7 +145,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         QueryUtils.Check(Random(), dq, s);
         AssertTrue(s.GetTopReaderContext() is LeafReaderContext);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.COMPLETE, 1);
-        LeafReaderContext context = (LeafReaderContext)(s.GetTopReaderContext());
+        LeafReaderContext context = (LeafReaderContext)s.GetTopReaderContext();
         Scorer ds = dw.Scorer(context);
         bool skipOk = ds.GetEnumerator().Advance(3) != DocIdSetIterator.NO_MORE_DOCS;
         if (skipOk)
@@ -160,7 +160,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         AssertTrue(s.GetTopReaderContext() is LeafReaderContext);
         QueryUtils.Check(Random(), dq, s);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.COMPLETE, 1);
-        LeafReaderContext context = (LeafReaderContext)(s.GetTopReaderContext());
+        LeafReaderContext context = (LeafReaderContext)s.GetTopReaderContext();
         Scorer ds = dw.Scorer(context);
         AssertTrue("firsttime skipTo found no match", ds.GetEnumerator().Advance(3) != DocIdSetIterator.NO_MORE_DOCS);
         AssertEquals("found wrong docid", "d4", r.StoredFields().Document(ds.DocID())["id"]);
@@ -489,7 +489,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
             terms[i] = ((char)('a' + i)).ToString();
         }
 
-        string expected = Arrays.Stream(terms).Map(((term) => "test:" + term)).Collect(Collectors.Joining(" | ", "(", ")~1.0"));
+        string expected = Arrays.Stream(terms).Map((term) => "test:" + term).Collect(Collectors.Joining(" | ", "(", ")~1.0"));
         DisjunctionMaxQuery source = new DisjunctionMaxQuery(terms.Select(term => Tq("test", term)).ToList(), 1.0F);
         AssertEquals(expected, source.ToString(""));
         ICollection<Query> disjuncts = source.GetDisjuncts();
@@ -497,7 +497,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         int idx = 0;
         foreach (Query query in disjuncts)
         {
-            AssertEquals(terms[idx], ((TermQuery)(query)).GetTerm().Text());
+            AssertEquals(terms[idx], ((TermQuery)query).GetTerm().Text());
             idx++;
         }
     }
@@ -518,7 +518,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         Query sub2 = Tq("dek", "elephant");
         DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 0.0F);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.COMPLETE, 1);
-        LeafReaderContext context = (LeafReaderContext)(s.GetTopReaderContext());
+        LeafReaderContext context = (LeafReaderContext)s.GetTopReaderContext();
         Explanation explanation = dw.Explain(context, 1);
         AssertEquals("max of:", explanation.GetDescription());
         // Two matching sub queries should be included in the explanation details
@@ -532,7 +532,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         Query sub2 = Tq("def", "elephant");
         DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 0.0F);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.COMPLETE, 1);
-        LeafReaderContext context = (LeafReaderContext)(s.GetTopReaderContext());
+        LeafReaderContext context = (LeafReaderContext)s.GetTopReaderContext();
         Explanation explanation = dw.Explain(context, 1);
         AssertEquals("No matching clause", explanation.GetDescription());
         // Two non-matching sub queries should be included in the explanation details
@@ -547,7 +547,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
         Query sub2 = Tq("def", "elephant");
         DisjunctionMaxQuery dq = new DisjunctionMaxQuery(Arrays.AsList(sub1, sub2), 0.0F);
         Weight dw = s.CreateWeight(s.Rewrite(dq), ScoreMode.COMPLETE, 1);
-        LeafReaderContext context = (LeafReaderContext)(s.GetTopReaderContext());
+        LeafReaderContext context = (LeafReaderContext)s.GetTopReaderContext();
         Explanation explanation = dw.Explain(context, 1);
         AssertEquals("max of:", explanation.GetDescription());
         // Only the matching sub query (sub1) should be included in the explanation details

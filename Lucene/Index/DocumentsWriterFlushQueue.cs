@@ -52,7 +52,7 @@ internal sealed class DocumentsWriterFlushQueue
     {
         lock (this)
         {
-            if (Asserts.Enabled && !(ticket.hasSegment))
+            if (Asserts.Enabled && !ticket.hasSegment)
                 throw new InvalidOperationException("ticket.hasSegment");
             // the actual flush is done asynchronously and once done the FlushedSegment
             // is passed to the flush ticket
@@ -64,7 +64,7 @@ internal sealed class DocumentsWriterFlushQueue
     {
         lock (this)
         {
-            if (Asserts.Enabled && !(ticket.hasSegment))
+            if (Asserts.Enabled && !ticket.hasSegment)
                 throw new InvalidOperationException("ticket.hasSegment");
             // to free the queue we mark tickets as failed just to clean up the queue.
             ticket.SetFailed();
@@ -80,7 +80,7 @@ internal sealed class DocumentsWriterFlushQueue
 
     private void InnerPurge(IOConsumer<FlushTicket> consumer)
     {
-        if (Asserts.Enabled && !(purgeLock.IsHeldByCurrentThread()))
+        if (Asserts.Enabled && !purgeLock.IsHeldByCurrentThread())
             throw new InvalidOperationException("purgeLock.IsHeldByCurrentThread()");
         while (true)
         {

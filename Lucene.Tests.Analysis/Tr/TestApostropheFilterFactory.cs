@@ -11,7 +11,7 @@ public class TestApostropheFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("Türkiye'de 2003'te Van Gölü'nü gördüm");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("Apostrophe").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "Türkiye", "2003", "Van", "Gölü", "gördüm" });
     }
@@ -21,10 +21,10 @@ public class TestApostropheFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("Apostrophe", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameter(s):"));
     }
 }

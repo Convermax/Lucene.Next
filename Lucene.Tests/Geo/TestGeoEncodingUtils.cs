@@ -19,7 +19,7 @@ public class TestGeoEncodingUtils : LuceneTestCase
         for (int i = 0; i < RandomizedTest.RandomIntBetween(1000, 10000); i++)
         {
             int encoded = random.NextInt();
-            double min = MIN_LAT_INCL + (encoded - (long)(int.MinValue)) * LATITUDE_DECODE;
+            double min = MIN_LAT_INCL + (encoded - (long)int.MinValue) * LATITUDE_DECODE;
             double decoded = DecodeLatitude(encoded);
             // should exactly equal expected value
             AssertEquals(min, decoded, 0.0D);
@@ -70,7 +70,7 @@ public class TestGeoEncodingUtils : LuceneTestCase
         for (int i = 0; i < RandomizedTest.RandomIntBetween(1000, 10000); i++)
         {
             int encoded = random.NextInt();
-            double min = MIN_LON_INCL + (encoded - (long)(int.MinValue)) * LONGITUDE_DECODE;
+            double min = MIN_LON_INCL + (encoded - (long)int.MinValue) * LONGITUDE_DECODE;
             double decoded = DecodeLongitude(encoded);
             // should exactly equal expected value
             AssertEquals(min, decoded, 0.0D);

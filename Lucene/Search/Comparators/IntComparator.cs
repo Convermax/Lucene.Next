@@ -60,7 +60,7 @@ public class IntComparator : NumericComparator<int>
         {
             if (docValues.AdvanceExact(doc))
             {
-                return (int)(docValues.LongValue());
+                return (int)docValues.LongValue();
             }
             else
             {

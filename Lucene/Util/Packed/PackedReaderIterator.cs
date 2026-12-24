@@ -44,11 +44,11 @@ internal sealed class PackedReaderIterator : PackedInts.ReaderIteratorImpl
         if (nextValues.offset == nextValues.longs.Length)
         {
             long remainingBlocks = format.ByteCount(packedIntsVersion, remaining, bitsPerValue);
-            int blocksToRead = (int)(Math.Min(remainingBlocks, nextBlocks.Length));
+            int blocksToRead = (int)Math.Min(remainingBlocks, nextBlocks.Length);
             @in.ReadBytes(nextBlocks, 0, blocksToRead);
             if (blocksToRead < nextBlocks.Length)
             {
-                Arrays.Fill(nextBlocks, blocksToRead, nextBlocks.Length, (byte)(0));
+                Arrays.Fill(nextBlocks, blocksToRead, nextBlocks.Length, (byte)0);
             }
 
             bulkOperation.Decode(nextBlocks, 0, nextValues.longs, 0, iterations);

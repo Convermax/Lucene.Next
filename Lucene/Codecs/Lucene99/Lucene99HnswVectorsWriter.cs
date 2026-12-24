@@ -327,7 +327,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             preparedMergeScorers.Add(mergeScorerData);
         }
 
-        return (() =>
+        return () =>
         {
             // Bail out before the potentially heavy graph build if the merge was already aborted
             mergeState.CheckAborted();
@@ -368,7 +368,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
             {
                 WriteMeta(fieldInfo, vectorIndex.GetFilePointer(), 0L, totalVectorCount, null, null);
             }
-        });
+        };
     }
 
     /// <summary>
@@ -601,7 +601,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         {
             if (SIMILARITY_FUNCTIONS[i].Equals(func))
             {
-                return (byte)(i);
+                return (byte)i;
             }
         }
 
@@ -644,9 +644,9 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
         {
             return fieldInfo.GetVectorEncoding() switch
             {
-                VectorEncoding.BYTE => (FieldWriter)new FieldWriter<byte[]>(scorer, (FlatFieldVectorsWriter<byte[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
-                VectorEncoding.FLOAT16 => (FieldWriter)new FieldWriter<short[]>(scorer, (FlatFieldVectorsWriter<short[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
-                VectorEncoding.FLOAT32 => (FieldWriter)new FieldWriter<float[]>(scorer, (FlatFieldVectorsWriter<float[]>)(flatFieldVectorsWriter), fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold)
+                VectorEncoding.BYTE => (FieldWriter)new FieldWriter<byte[]>(scorer, (FlatFieldVectorsWriter<byte[]>)flatFieldVectorsWriter, fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
+                VectorEncoding.FLOAT16 => (FieldWriter)new FieldWriter<short[]>(scorer, (FlatFieldVectorsWriter<short[]>)flatFieldVectorsWriter, fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold),
+                VectorEncoding.FLOAT32 => (FieldWriter)new FieldWriter<float[]>(scorer, (FlatFieldVectorsWriter<float[]>)flatFieldVectorsWriter, fieldInfo, M, beamWidth, infoStream, tinySegmentsThreshold)
             };
         }
 
@@ -754,7 +754,7 @@ public sealed class Lucene99HnswVectorsWriter : KnnVectorsWriter
 
         public virtual OnHeapHnswGraph GetGraph()
         {
-            if (Asserts.Enabled && !(flatFieldVectorsWriter.IsFinished()))
+            if (Asserts.Enabled && !flatFieldVectorsWriter.IsFinished())
                 throw new InvalidOperationException("flatFieldVectorsWriter.IsFinished()");
             if (hnswGraphBuilder != null && node > 0)
             {

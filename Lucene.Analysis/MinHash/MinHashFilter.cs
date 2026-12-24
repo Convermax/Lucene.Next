@@ -118,7 +118,7 @@ public class MinHashFilter : TokenFilter
                     LongPair hash = new LongPair();
                     Murmurhash3_x64_128(bytes, 0, bytes.Length, 0, hash);
                     LongPair rehashed = CombineOrdered(hash, GetIntHash(i));
-                    minHashSets[i][(int)(((rehashed.val2 >>> 32) / bucketSize))].Add(rehashed);
+                    minHashSets[i][(int)((rehashed.val2 >>> 32) / bucketSize)].Add(rehashed);
                 }
 
                 endOffset = offsetAttribute.EndOffset();
@@ -270,32 +270,32 @@ public class MinHashFilter : TokenFilter
 
     private static char Long0(long x)
     {
-        return (char)((x >> 48));
+        return (char)(x >> 48);
     }
 
     private static char Long1(long x)
     {
-        return (char)((x >> 32));
+        return (char)(x >> 32);
     }
 
     private static char Long2(long x)
     {
-        return (char)((x >> 16));
+        return (char)(x >> 16);
     }
 
     private static char Long3(long x)
     {
-        return (char)((x));
+        return (char)x;
     }
 
     private static char Int0(int x)
     {
-        return (char)((x >> 16));
+        return (char)(x >> 16);
     }
 
     private static char Int1(int x)
     {
-        return (char)((x));
+        return (char)x;
     }
 
     internal static bool IsLessThanUnsigned(long n1, long n2)
@@ -394,14 +394,14 @@ public class MinHashFilter : TokenFilter
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            LongPair longPair = (LongPair)(o);
+            LongPair longPair = (LongPair)o;
             return val1 == longPair.val1 && val2 == longPair.val2;
         }
 
         public override int GetHashCode()
         {
-            int result = (int)((val1 ^ (val1 >>> 32)));
-            result = 31 * result + (int)((val2 ^ (val2 >>> 32)));
+            int result = (int)(val1 ^ (val1 >>> 32));
+            result = 31 * result + (int)(val2 ^ (val2 >>> 32));
             return result;
         }
     }
@@ -411,7 +411,7 @@ public class MinHashFilter : TokenFilter
     /// </summary>
     private static long GetLongLittleEndian(byte[] buf, int offset)
     {
-        return ((long)(buf[offset + 7]) << 56) | ((buf[offset + 6] & 0xffL) << 48) | ((buf[offset + 5] & 0xffL) << 40) | ((buf[offset + 4] & 0xffL) << 32) | ((buf[offset + 3] & 0xffL) << 24) | ((buf[offset + 2] & 0xffL) << 16) | ((buf[offset + 1] & 0xffL) << 8) | ((buf[offset] & 0xffL)); // no shift needed
+        return ((long)buf[offset + 7] << 56) | ((buf[offset + 6] & 0xffL) << 48) | ((buf[offset + 5] & 0xffL) << 40) | ((buf[offset + 4] & 0xffL) << 32) | ((buf[offset + 3] & 0xffL) << 24) | ((buf[offset + 2] & 0xffL) << 16) | ((buf[offset + 1] & 0xffL) << 8) | (buf[offset] & 0xffL); // no shift needed
     }
 
     /// <summary>
@@ -477,7 +477,7 @@ public class MinHashFilter : TokenFilter
                 h2 ^= k2;
                 goto case 8;
             case 8:
-                k1 = ((long)(key[roundedEnd + 7])) << 56;
+                k1 = ((long)key[roundedEnd + 7]) << 56;
                 goto case 7;
             case 7:
                 k1 |= (key[roundedEnd + 6] & 0xffL) << 48;

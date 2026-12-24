@@ -118,7 +118,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
             bool hasPayloads = terms.HasPayloads();
             if (Asserts.Enabled && !(!hasPayloads || hasPositions))
                 throw new InvalidOperationException("!hasPayloads||hasPositions");
-            int numTerms = (int)(terms.Size());
+            int numTerms = (int)terms.Size();
             if (numTerms == -1)
             {
                 // count manually. It is stupid, but needed, as Terms.size() is not a mandatory statistics
@@ -137,7 +137,7 @@ internal sealed class SortingTermVectorsConsumer : TermVectorsConsumer
             while (termsEnum.Next() != null)
             {
                 termCount++;
-                int freq = (int)(termsEnum.TotalTermFreq());
+                int freq = (int)termsEnum.TotalTermFreq();
                 writer.StartTerm(termsEnum.Term(), freq);
                 if (hasPositions || hasOffsets)
                 {

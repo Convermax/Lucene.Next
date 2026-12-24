@@ -67,9 +67,9 @@ public class AssertingScorer : Scorer
 
     public override void SetMinCompetitiveScore(float score)
     {
-        if (Asserts.Enabled && !(canScore))
+        if (Asserts.Enabled && !canScore)
             throw new InvalidOperationException("canScore");
-        if (Asserts.Enabled && !(canSetMinCompetitiveScore))
+        if (Asserts.Enabled && !canSetMinCompetitiveScore)
             throw new InvalidOperationException("canSetMinCompetitiveScore");
         if (Asserts.Enabled && !(!float.IsNaN(score)))
             throw new InvalidOperationException("Float.IsNaN(score)==false");
@@ -81,7 +81,7 @@ public class AssertingScorer : Scorer
 
     public override int AdvanceShallow(int target)
     {
-        if (Asserts.Enabled && !(canScore))
+        if (Asserts.Enabled && !canScore)
             throw new InvalidOperationException("canScore");
         if (Asserts.Enabled && !(target >= lastShallowTarget))
             throw new InvalidOperationException("called on decreasing targets: target = " + target + " < last target = " + lastShallowTarget);
@@ -97,7 +97,7 @@ public class AssertingScorer : Scorer
 
     public override float GetMaxScore(int upTo)
     {
-        if (Asserts.Enabled && !(canScore))
+        if (Asserts.Enabled && !canScore)
             throw new InvalidOperationException("canScore");
         if (Asserts.Enabled && !(upTo >= lastShallowTarget))
             throw new InvalidOperationException("uTo = " + upTo + " < last target = " + lastShallowTarget);
@@ -109,9 +109,9 @@ public class AssertingScorer : Scorer
 
     public override float Score()
     {
-        if (Asserts.Enabled && !(canScore))
+        if (Asserts.Enabled && !canScore)
             throw new InvalidOperationException("canScore");
-        if (Asserts.Enabled && !(Iterating()))
+        if (Asserts.Enabled && !Iterating())
             throw new InvalidOperationException(Convert.ToString(state));
         float score = @in.Score();
         if (Asserts.Enabled && !(!float.IsNaN(score)))

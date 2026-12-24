@@ -393,7 +393,7 @@ public class QueryUtils : JUnitAssert
                         iterator = scorer.GetEnumerator();
                     }
 
-                    int op = order[(opidx++) % order.Length];
+                    int op = order[opidx++ % order.Length];
                     // System.out.println(op==skip_op ?
                     // "skip("+(sdoc[0]+1)+")":"next()");
                     bool more = op == skip_op ? iterator.Advance(scorer.DocID() + 1) != DocIdSetIterator.NO_MORE_DOCS : iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS;
@@ -473,7 +473,7 @@ public class QueryUtils : JUnitAssert
         indexSearcher.SetSimilarity(s.GetSimilarity());
         Query rewritten = indexSearcher.Rewrite(q);
         Weight w = indexSearcher.CreateWeight(rewritten, ScoreMode.COMPLETE, 1);
-        LeafReaderContext ctx = (LeafReaderContext)(indexSearcher.GetTopReaderContext());
+        LeafReaderContext ctx = (LeafReaderContext)indexSearcher.GetTopReaderContext();
         Scorer scorer = w.Scorer(ctx);
         if (scorer != null)
         {
@@ -648,7 +648,7 @@ public class QueryUtils : JUnitAssert
         public void Collect(int doc)
         {
             // no more matches
-            if (Asserts.Enabled && !(false))
+            if (Asserts.Enabled && !false)
                 throw new InvalidOperationException("false");
         }
     }

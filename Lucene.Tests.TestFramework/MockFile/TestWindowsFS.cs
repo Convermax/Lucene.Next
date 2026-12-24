@@ -25,7 +25,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         file.Write(5);
         file.Dispose();
         Stream @is = Files.NewInputStream(dir.Resolve("stillopen"));
-        IOException e = ExpectThrows<IOException>(typeof(IOException), (() => Files.Delete(dir.Resolve("stillopen"))));
+        IOException e = ExpectThrows<IOException>(typeof(IOException), () => Files.Delete(dir.Resolve("stillopen")));
         AssertTrue(e.GetMessage().Contains("access denied"));
         @is.Dispose();
     }
@@ -40,7 +40,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         file.Write(5);
         file.Dispose();
         Stream @is = Files.NewInputStream(dir.Resolve("stillopen"));
-        IOException e = ExpectThrows<IOException>(typeof(IOException), (() => Files.DeleteIfExists(dir.Resolve("stillopen"))));
+        IOException e = ExpectThrows<IOException>(typeof(IOException), () => Files.DeleteIfExists(dir.Resolve("stillopen")));
         AssertTrue(e.GetMessage().Contains("access denied"));
         @is.Dispose();
     }
@@ -56,7 +56,7 @@ public class TestWindowsFS : MockFileSystemTestCase
         file.Write(5);
         file.Dispose();
         Stream @is = Files.NewInputStream(dir.Resolve("stillopen"));
-        IOException e = ExpectThrows<IOException>(typeof(IOException), (() => Files.Move(dir.Resolve("stillopen"), dir.Resolve("target"), StandardCopyOption.ATOMIC_MOVE)));
+        IOException e = ExpectThrows<IOException>(typeof(IOException), () => Files.Move(dir.Resolve("stillopen"), dir.Resolve("target"), StandardCopyOption.ATOMIC_MOVE));
         AssertTrue(e.GetMessage().Contains("access denied"));
         @is.Dispose();
     }
@@ -86,11 +86,11 @@ public class TestWindowsFS : MockFileSystemTestCase
                 }
                 catch (FileNotFoundException)
                 {
-                    AssertEquals("File handle leaked - file is closed but still registered", 0, ((WindowsFS)(dir.GetFileSystem().Provider())).openFiles.Count);
+                    AssertEquals("File handle leaked - file is closed but still registered", 0, ((WindowsFS)dir.GetFileSystem().Provider()).openFiles.Count);
                     AssertFalse("caught FNF on close", opened);
                 }
 
-                AssertEquals("File handle leaked - file is closed but still registered", 0, ((WindowsFS)(dir.GetFileSystem().Provider())).openFiles.Count);
+                AssertEquals("File handle leaked - file is closed but still registered", 0, ((WindowsFS)dir.GetFileSystem().Provider()).openFiles.Count);
                 Files.DeleteIfExists(file);
             }
         }
@@ -196,20 +196,20 @@ public class TestWindowsFS : MockFileSystemTestCase
             fileName = reservedNames[r.NextInt(reservedNames.Length)];
         }
 
-        ExpectThrows(typeof(InvalidPathException), fileName, (() => dir.Resolve(fileName)));
+        ExpectThrows(typeof(InvalidPathException), fileName, () => dir.Resolve(fileName));
         // some other basic tests
-        ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo:bar")));
-        ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo:bar:tar")));
-        ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo?bar")));
-        ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo<bar")));
+        ExpectThrows(typeof(InvalidPathException), () => dir.Resolve("foo:bar"));
+        ExpectThrows(typeof(InvalidPathException), () => dir.Resolve("foo:bar:tar"));
+        ExpectThrows(typeof(InvalidPathException), () => dir.Resolve("foo?bar"));
+        ExpectThrows(typeof(InvalidPathException), () => dir.Resolve("foo<bar"));
         if (!Constants.WINDOWS)
         {
             // we need to exclude that test on Windows, because the backslash is resolved before our code
             // checks the filename:
-            ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo\\bar")));
+            ExpectThrows(typeof(InvalidPathException), () => dir.Resolve("foo\\bar"));
         }
 
-        ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo*bar|tar")));
-        ExpectThrows(typeof(InvalidPathException), (() => dir.Resolve("foo|bar?tar")));
+        ExpectThrows(typeof(InvalidPathException), () => dir.Resolve("foo*bar|tar"));
+        ExpectThrows(typeof(InvalidPathException), () => dir.Resolve("foo|bar?tar"));
     }
 }

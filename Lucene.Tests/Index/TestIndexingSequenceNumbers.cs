@@ -491,7 +491,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 AssertEquals(1, hits.totalHits.value);
                 int hitDoc = hits.scoreDocs[0].doc;
                 AssertEquals(hitDoc, docValues.Advance(hitDoc));
-                int actualThreadID = (int)(docValues.LongValue());
+                int actualThreadID = (int)docValues.LongValue();
                 if (expectedThreadIDs[id] != actualThreadID)
                 {
                     JavaSystem.@out.Println("FAIL: commit=" + i + " (of " + commits.Count + ") id=" + id + " expectedThreadID=" + expectedThreadIDs[id] + " vs actualThreadID=" + actualThreadID + " commitSeqNo=" + commitSeqNo + " numThreads=" + numThreads + " reader=" + r + " commit=" + indexCommits[i]);

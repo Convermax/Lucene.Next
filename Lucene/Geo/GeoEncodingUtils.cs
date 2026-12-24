@@ -37,7 +37,7 @@ public sealed class GeoEncodingUtils
             latitude = MathUtils.NextDown(latitude);
         }
 
-        return (int)(Math.Floor(latitude / LAT_DECODE));
+        return (int)Math.Floor(latitude / LAT_DECODE);
     }
 
     /// <summary>
@@ -55,7 +55,7 @@ public sealed class GeoEncodingUtils
             latitude = MathUtils.NextDown(latitude);
         }
 
-        return (int)(Math.Ceiling(latitude / LAT_DECODE));
+        return (int)Math.Ceiling(latitude / LAT_DECODE);
     }
 
     /// <summary>
@@ -73,7 +73,7 @@ public sealed class GeoEncodingUtils
             longitude = MathUtils.NextDown(longitude);
         }
 
-        return (int)(Math.Floor(longitude / LON_DECODE));
+        return (int)Math.Floor(longitude / LON_DECODE);
     }
 
     /// <summary>
@@ -91,7 +91,7 @@ public sealed class GeoEncodingUtils
             longitude = MathUtils.NextDown(longitude);
         }
 
-        return (int)(Math.Ceiling(longitude / LON_DECODE));
+        return (int)Math.Ceiling(longitude / LON_DECODE);
     }
 
     /// <summary>
@@ -157,7 +157,7 @@ public sealed class GeoEncodingUtils
         Rectangle boundingBox = Rectangle.FromPointDistance(lat, lon, radiusMeters);
         double axisLat = Rectangle.AxisLat(lat, radiusMeters);
         double distanceSortKey = GeoUtils.DistanceQuerySortKey(radiusMeters);
-        Func<Rectangle, PointValues.Relation> boxToRelation = ((box) => GeoUtils.Relate(box.minLat, box.maxLat, box.minLon, box.maxLon, lat, lon, distanceSortKey, axisLat));
+        Func<Rectangle, PointValues.Relation> boxToRelation = (box) => GeoUtils.Relate(box.minLat, box.maxLat, box.minLon, box.maxLon, lat, lon, distanceSortKey, axisLat);
         Grid subBoxes = CreateSubBoxes(boundingBox.minLat, boundingBox.maxLat, boundingBox.minLon, boundingBox.maxLon, boxToRelation);
         return new DistancePredicate(subBoxes.latShift, subBoxes.lonShift, subBoxes.latBase, subBoxes.lonBase, subBoxes.maxLatDelta, subBoxes.maxLonDelta, subBoxes.relations, lat, lon, distanceSortKey);
     }
@@ -169,7 +169,7 @@ public sealed class GeoEncodingUtils
     /// <remarks>@lucene.internal</remarks>
     public static Component2DPredicate CreateComponentPredicate(Component2D tree)
     {
-        Func<Rectangle, PointValues.Relation> boxToRelation = ((box) => tree.Relate(box.minLon, box.maxLon, box.minLat, box.maxLat));
+        Func<Rectangle, PointValues.Relation> boxToRelation = (box) => tree.Relate(box.minLon, box.maxLon, box.minLat, box.maxLat);
         Grid subBoxes = CreateSubBoxes(tree.GetMinY(), tree.GetMaxY(), tree.GetMinX(), tree.GetMaxX(), boxToRelation);
         return new Component2DPredicate(subBoxes.latShift, subBoxes.lonShift, subBoxes.latBase, subBoxes.lonBase, subBoxes.maxLatDelta, subBoxes.maxLonDelta, subBoxes.relations, tree);
     }
@@ -190,18 +190,18 @@ public sealed class GeoEncodingUtils
         int latBase, lonBase;
         int maxLatDelta, maxLonDelta;
         {
-            long minLat2 = (long)(minLat) - int.MinValue;
-            long maxLat2 = (long)(maxLat) - int.MinValue;
+            long minLat2 = (long)minLat - int.MinValue;
+            long maxLat2 = (long)maxLat - int.MinValue;
             latShift = ComputeShift(minLat2, maxLat2);
-            latBase = (int)((minLat2 >>> latShift));
-            maxLatDelta = (int)((maxLat2 >>> latShift)) - latBase + 1;
+            latBase = (int)(minLat2 >>> latShift);
+            maxLatDelta = (int)(maxLat2 >>> latShift) - latBase + 1;
             if (Asserts.Enabled && !(maxLatDelta > 0))
                 throw new InvalidOperationException("maxLatDelta>0");
         }
 
         {
-            long minLon2 = (long)(minLon) - int.MinValue;
-            long maxLon2 = (long)(maxLon) - int.MinValue;
+            long minLon2 = (long)minLon - int.MinValue;
+            long maxLon2 = (long)maxLon - int.MinValue;
             if (shapeMaxLon < shapeMinLon)
             {
                 // crosses dateline
@@ -210,8 +210,8 @@ public sealed class GeoEncodingUtils
             }
 
             lonShift = ComputeShift(minLon2, maxLon2);
-            lonBase = (int)((minLon2 >>> lonShift));
-            maxLonDelta = (int)((maxLon2 >>> lonShift)) - lonBase + 1;
+            lonBase = (int)(minLon2 >>> lonShift);
+            maxLonDelta = (int)(maxLon2 >>> lonShift) - lonBase + 1;
             if (Asserts.Enabled && !(maxLonDelta > 0))
                 throw new InvalidOperationException("maxLonDelta>0");
         }
@@ -225,7 +225,7 @@ public sealed class GeoEncodingUtils
                 int boxMinLon = ((lonBase + j) << lonShift) + int.MinValue;
                 int boxMaxLat = boxMinLat + (1 << latShift) - 1;
                 int boxMaxLon = boxMinLon + (1 << lonShift) - 1;
-                relations[i * maxLonDelta + j] = (byte)(boxToRelation.Apply(new Rectangle(DecodeLatitude(boxMinLat), DecodeLatitude(boxMaxLat), DecodeLongitude(boxMinLon), DecodeLongitude(boxMaxLon))).Ordinal());
+                relations[i * maxLonDelta + j] = (byte)boxToRelation.Apply(new Rectangle(DecodeLatitude(boxMinLat), DecodeLatitude(boxMaxLat), DecodeLongitude(boxMinLon), DecodeLongitude(boxMaxLon))).Ordinal();
             }
         }
 

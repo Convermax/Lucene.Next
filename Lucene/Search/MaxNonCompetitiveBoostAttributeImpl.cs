@@ -34,7 +34,7 @@ public sealed class MaxNonCompetitiveBoostAttributeImpl : AttributeImpl, MaxNonC
 
     public override void CopyTo(AttributeImpl target)
     {
-        MaxNonCompetitiveBoostAttributeImpl t = (MaxNonCompetitiveBoostAttributeImpl)(target);
+        MaxNonCompetitiveBoostAttributeImpl t = (MaxNonCompetitiveBoostAttributeImpl)target;
         t.SetMaxNonCompetitiveBoost(maxNonCompetitiveBoost);
         t.SetCompetitiveTerm(competitiveTerm);
     }

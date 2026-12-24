@@ -92,7 +92,7 @@ public class PackedInts
         acceptableOverheadRatio = Math.Min(FASTEST, acceptableOverheadRatio);
         // in bits
         float acceptableOverheadPerValue = acceptableOverheadRatio * bitsPerValue;
-        int maxBitsPerValue = bitsPerValue + (int)(acceptableOverheadPerValue);
+        int maxBitsPerValue = bitsPerValue + (int)acceptableOverheadPerValue;
         int actualBitsPerValue = -1;
         // rounded number of bits per value are usually the fastest
         if (bitsPerValue <= 8 && maxBitsPerValue >= 8)
@@ -863,8 +863,8 @@ public class PackedInts
     /// </summary>
     internal static int NumBlocks(long size, int blockSize)
     {
-        int numBlocks = (int)((size / blockSize)) + (size % blockSize == 0 ? 0 : 1);
-        if ((long)(numBlocks) * blockSize < size)
+        int numBlocks = (int)(size / blockSize) + (size % blockSize == 0 ? 0 : 1);
+        if ((long)numBlocks * blockSize < size)
         {
             throw new ArgumentException("size is too large for this block size");
         }

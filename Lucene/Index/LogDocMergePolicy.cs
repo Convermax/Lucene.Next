@@ -45,6 +45,6 @@ public class LogDocMergePolicy : LogMergePolicy
     /// <remarks>@see#setMinMergeDocs *</remarks>
     public virtual int GetMinMergeDocs()
     {
-        return (int)(minMergeSize);
+        return (int)minMergeSize;
     }
 }

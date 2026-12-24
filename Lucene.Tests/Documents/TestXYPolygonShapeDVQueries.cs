@@ -12,7 +12,7 @@ public class TestXYPolygonShapeDVQueries : BaseXYShapeDocValueTestCase
 
     protected override Field[] CreateIndexableFields(string field, object shape)
     {
-        XYPolygon polygon = (XYPolygon)(shape);
+        XYPolygon polygon = (XYPolygon)shape;
         Field[] fields = new Field[1];
         fields[0] = XYShape.CreateDocValueField(FIELD_NAME, polygon);
         return fields;

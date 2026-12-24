@@ -24,10 +24,10 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         CharTermAttributeImpl t = new CharTermAttributeImpl();
         char[] content = "hello".ToCharArray();
         t.CopyBuffer(content, 0, content.Length);
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             t.SetLength(-1);
-        }));
+        });
     }
 
     public virtual void TestGrow()
@@ -196,14 +196,14 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         AssertEquals("4test", t.ToString());
         t.Append(CharBuffer.Wrap(t2), 1, 2);
         AssertEquals("4teste", t.ToString());
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             t.Append(CharBuffer.Wrap(t2), 1, 5);
-        }));
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        });
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             t.Append(CharBuffer.Wrap(t2), 1, 0);
-        }));
+        });
         t.Append((ICharSequence?)null);
         AssertEquals("4testenull", t.ToString());
     }
@@ -280,9 +280,9 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         t2.Append("test");
         t.Append(t2);
         AssertEquals("012345678901234567890123456789test", t.ToString());
-        t.Append((string)(null));
-        t.Append((StringBuilder)(null));
-        t.Append((CharTermAttribute)(null));
+        t.Append((string)null);
+        t.Append((StringBuilder)null);
+        t.Append((CharTermAttribute)null);
         AssertEquals("012345678901234567890123456789testnullnullnull", t.ToString());
     }
 
@@ -291,28 +291,28 @@ public class TestCharTermAttributeImpl : LuceneTestCase
         CharTermAttributeImpl t = new CharTermAttributeImpl();
         t.Append("test");
         AssertEquals("test", t.ToString());
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             t.CharAt(-1);
-        }));
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        });
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             t.CharAt(4);
-        }));
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        });
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             t.SubSequence(0, 5);
-        }));
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        });
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             t.SubSequence(5, 0);
-        }));
+        });
     }
 
     public static T AssertCloneIsEqual<T>(T att)
         where T : AttributeImpl
     {
-        T clone = (T)(att.Clone());
+        T clone = (T)att.Clone();
         AssertEquals("Clone must be equal", att, clone);
         AssertEquals("Clone's hashcode must be equal", att.GetHashCode(), clone.GetHashCode());
         return clone;
@@ -321,7 +321,7 @@ public class TestCharTermAttributeImpl : LuceneTestCase
     public static T AssertCopyIsEqual<T>(T att)
         where T : AttributeImpl
     {
-        T copy = (T)(att.GetType().GetConstructor().Invoke(null));
+        T copy = (T)att.GetType().GetConstructor().Invoke(null);
         att.CopyTo(copy);
         AssertEquals("Copied instance must be equal", att, copy);
         AssertEquals("Copied instance's hashcode must be equal", att.GetHashCode(), copy.GetHashCode());

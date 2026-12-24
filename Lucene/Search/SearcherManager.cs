@@ -138,7 +138,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
         IndexReader r = referenceToRefresh.GetIndexReader();
         if (Asserts.Enabled && !(r is DirectoryReader))
             throw new InvalidOperationException("searcher's IndexReader should be a DirectoryReader, but got " + r);
-        DirectoryReader dr = (DirectoryReader)(r);
+        DirectoryReader dr = (DirectoryReader)r;
         IndexCommit refreshCommit = refreshCommitSupplier.GetSearcherRefreshCommit(dr);
         IndexReader newReader = DirectoryReader.OpenIfChanged(dr, refreshCommit);
         if (newReader == null)
@@ -167,7 +167,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
     internal long GetSearcherCommitGeneration()
     {
         IndexSearcher s = Acquire();
-        long gen = ((DirectoryReader)(s.GetIndexReader())).GetIndexCommit().GetGeneration();
+        long gen = ((DirectoryReader)s.GetIndexReader()).GetIndexCommit().GetGeneration();
         Release(s);
         return gen;
     }
@@ -185,7 +185,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
             IndexReader r = searcher.GetIndexReader();
             if (Asserts.Enabled && !(r is DirectoryReader))
                 throw new InvalidOperationException("searcher's IndexReader should be a DirectoryReader, but got " + r);
-            return ((DirectoryReader)(r)).IsCurrent();
+            return ((DirectoryReader)r).IsCurrent();
         }
         finally
         {

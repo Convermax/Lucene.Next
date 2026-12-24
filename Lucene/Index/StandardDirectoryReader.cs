@@ -97,7 +97,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
                 if (Asserts.Enabled && !(info.info.dir == dir))
                     throw new InvalidOperationException("info.info.dir==dir");
                 SegmentReader reader = readerFunction(info);
-                if (reader.NumDocs() > 0 || writer.GetConfig().mergePolicy.KeepFullyDeletedSegment((() => reader)))
+                if (reader.NumDocs() > 0 || writer.GetConfig().mergePolicy.KeepFullyDeletedSegment(() => reader))
                 {
                     // Steal the ref:
                     readers.Add(reader);
@@ -155,7 +155,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
             {
                 SegmentCommitInfo commitInfo = sis.Info(i);
                 SegmentReader oldReader = GetOldSegmentReader(oldReaders, previousSegmentReaders.TryGetValue(commitInfo.info.name, out int oldReaderIndex) ? oldReaderIndex : (int?)null, commitInfo);
-                futures.Add(executor.Submit((() => CreateOrReuseSegmentReader(commitInfo, oldReader, sis.GetIndexCreatedVersionMajor()))));
+                futures.Add(executor.Submit(() => CreateOrReuseSegmentReader(commitInfo, oldReader, sis.GetIndexCreatedVersionMajor())));
             }
 
             Exception firstException = null;
@@ -181,9 +181,9 @@ public sealed class StandardDirectoryReader : DirectoryReader
                 DecRefWhileSuppressingException(firstException, readers);
                 // Unwrap IOExceptions
                 Exception cause = firstException.GetCause();
-                if (cause is ExecutionException && (cause).GetCause() is IOException)
+                if (cause is ExecutionException && cause.GetCause() is IOException)
                 {
-                    throw (IOException)((cause).GetCause());
+                    throw (IOException)cause.GetCause();
                 }
 
                 throw firstException;
@@ -221,7 +221,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
             // create a Map SegmentName->SegmentReader
             for (int i = 0, c = oldReaders.Count; i < c; i++)
             {
-                SegmentReader sr = (SegmentReader)(oldReaders[i]);
+                SegmentReader sr = (SegmentReader)oldReaders[i];
                 previousSegmentReaders.Put(sr.GetSegmentName(), i);
             }
         }
@@ -240,7 +240,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
         else
         {
             // there is an old reader for this segment - we'll try to reopen it
-            oldReader = (SegmentReader)(oldReaders[oldReaderIndex.IntValue()]);
+            oldReader = (SegmentReader)oldReaders[oldReaderIndex.IntValue()];
         }
 
         // Make a best effort to detect when the app illegally "rm -rf" their
@@ -349,12 +349,12 @@ public sealed class StandardDirectoryReader : DirectoryReader
 
     internal override DirectoryReader DoOpenIfChanged()
     {
-        return DoOpenIfChanged((IndexCommit)(null), null);
+        return DoOpenIfChanged((IndexCommit)null, null);
     }
 
     internal override DirectoryReader DoOpenIfChanged(ExecutorService executorService)
     {
-        return DoOpenIfChanged((IndexCommit)(null), executorService);
+        return DoOpenIfChanged((IndexCommit)null, executorService);
     }
 
     internal override DirectoryReader DoOpenIfChanged(IndexCommit commit)
@@ -661,7 +661,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
     {
         lock (readerClosedListeners)
         {
-            IOUtils.ApplyToAll(readerClosedListeners, ((l) => l(cacheHelper.GetKey())));
+            IOUtils.ApplyToAll(readerClosedListeners, (l) => l(cacheHelper.GetKey()));
         }
     }
 

@@ -14,7 +14,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
     {
         this.scorers = scorersList.ToArray();
         // Sort scorer by cost
-        Arrays.Sort(this.scorers, Comparator.ComparingLong<Scorer>(((s) => s.GetEnumerator().Cost())));
+        Arrays.Sort(this.scorers, Comparator.ComparingLong<Scorer>((s) => s.GetEnumerator().Cost()));
         this.scorables = Arrays.Stream(scorers).Map(ScorerUtil.LikelyTermScorer).ToArray();
         this.approximations = new DocIdSetIterator[scorers.Length];
         IList<TwoPhaseIterator> twoPhaseList = new List<TwoPhaseIterator>();
@@ -47,7 +47,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             return null;
         }
 
-        float matchCost = (float)(Arrays.Stream(twoPhases).MapToDouble(v => v.MatchCost()).Sum());
+        float matchCost = (float)Arrays.Stream(twoPhases).MapToDouble(v => v.MatchCost()).Sum();
         DocIdSetIterator approx = Approximation();
         return new AnonymousTwoPhaseIterator(approx, this, matchCost);
     }
@@ -225,7 +225,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             score += scorer.Score();
         }
 
-        return (float)(score);
+        return (float)score;
     }
 
     public override int AdvanceShallow(int target)
@@ -252,7 +252,7 @@ internal sealed class BlockMaxConjunctionScorer : Scorer
             sum += scorer.GetMaxScore(upTo);
         }
 
-        return (float)(sum);
+        return (float)sum;
     }
 
     public override void SetMinCompetitiveScore(float score)

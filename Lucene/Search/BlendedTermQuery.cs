@@ -156,7 +156,7 @@ public sealed class BlendedTermQuery : Query
                 return false;
             }
 
-            DisjunctionMaxRewrite that = (DisjunctionMaxRewrite)(obj);
+            DisjunctionMaxRewrite that = (DisjunctionMaxRewrite)obj;
             return tieBreakerMultiplier == that.tieBreakerMultiplier;
         }
 
@@ -217,7 +217,7 @@ public sealed class BlendedTermQuery : Query
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((BlendedTermQuery)(other));
+        return SameClassAs(other) && EqualsTo((BlendedTermQuery)other);
     }
 
     private bool EqualsTo(BlendedTermQuery other)
@@ -300,7 +300,7 @@ public sealed class BlendedTermQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        Term[] termsToVisit = Arrays.Stream(terms).Filter(((t) => visitor.AcceptField(t.Field()))).ToArray();
+        Term[] termsToVisit = Arrays.Stream(terms).Filter((t) => visitor.AcceptField(t.Field())).ToArray();
         if (termsToVisit.Length > 0)
         {
             QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);

@@ -45,7 +45,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
             0.9F,
             0.95F,
             0.99F,
-            (1 - 1F / (dims + 1)),
+            1 - 1F / (dims + 1),
             1F
         }
 
@@ -53,7 +53,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
         {
             float error = Math.Max((100 - confidenceInterval) * 0.01F, 0.01F);
             FloatVectorValues floatVectorValues = FromFloats(floats);
-            ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, confidenceInterval, numVecs, (byte)(7));
+            ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, confidenceInterval, numVecs, (byte)7);
             byte[][] quantized = new byte[floats.Length][];
             float[] offsets = QuantizeVectors(scalarQuantizer, floats, quantized, VectorSimilarityFunction.EUCLIDEAN);
             float[] query = ArrayUtil.CopyOfSubArray(floats[0], 0, dims);
@@ -72,7 +72,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
             0.9F,
             0.95F,
             0.99F,
-            (1 - 1F / (dims + 1)),
+            1 - 1F / (dims + 1),
             1F
         }
 
@@ -80,7 +80,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
         {
             float error = Math.Max((100 - confidenceInterval) * 0.01F, 0.01F);
             FloatVectorValues floatVectorValues = FromFloatsNormalized(floats, null);
-            ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, confidenceInterval, numVecs, (byte)(7));
+            ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, confidenceInterval, numVecs, (byte)7);
             byte[][] quantized = new byte[floats.Length][];
             float[] offsets = QuantizeVectorsNormalized(scalarQuantizer, floats, quantized, VectorSimilarityFunction.COSINE);
             float[] query = ArrayUtil.CopyOfSubArray(floats[0], 0, dims);
@@ -105,7 +105,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
             0.9F,
             0.95F,
             0.99F,
-            (1 - 1F / (dims + 1)),
+            1 - 1F / (dims + 1),
             1F
         }
 
@@ -113,7 +113,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
         {
             float error = Math.Max((100 - confidenceInterval) * 0.01F, 0.01F);
             FloatVectorValues floatVectorValues = FromFloats(floats);
-            ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, confidenceInterval, numVecs, (byte)(7));
+            ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, confidenceInterval, numVecs, (byte)7);
             byte[][] quantized = new byte[floats.Length][];
             float[] offsets = QuantizeVectors(scalarQuantizer, floats, quantized, VectorSimilarityFunction.DOT_PRODUCT);
             float[] query = RandomFloatArray(dims);
@@ -133,7 +133,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
             0.9F,
             0.95F,
             0.99F,
-            (1 - 1F / (dims + 1)),
+            1 - 1F / (dims + 1),
             1F
         }
 
@@ -141,7 +141,7 @@ public class TestScalarQuantizedVectorSimilarity : LuceneTestCase
         {
             float error = Math.Max((100 - confidenceInterval) * 0.5F, 0.5F);
             FloatVectorValues floatVectorValues = FromFloats(floats);
-            ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, confidenceInterval, numVecs, (byte)(7));
+            ScalarQuantizer scalarQuantizer = ScalarQuantizer.FromVectors(floatVectorValues, confidenceInterval, numVecs, (byte)7);
             byte[][] quantized = new byte[floats.Length][];
             float[] offsets = QuantizeVectors(scalarQuantizer, floats, quantized, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT);
             float[] query = RandomFloatArray(dims);

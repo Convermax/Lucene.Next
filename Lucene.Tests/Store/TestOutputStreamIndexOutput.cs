@@ -18,10 +18,10 @@ public class TestOutputStreamIndexOutput : LuceneTestCase
         IndexOutput @out = new OutputStreamIndexOutput("test" + offset, "test", bos, 12);
         for (int i = 0; i < offset; i++)
         {
-            @out.WriteByte((byte)(i));
+            @out.WriteByte((byte)i);
         }
 
-        @out.WriteShort((short)(12345));
+        @out.WriteShort((short)12345);
         @out.WriteInt(1234567890);
         @out.WriteLong(1234567890123456789L);
         AssertEquals(offset + 14, @out.GetFilePointer());

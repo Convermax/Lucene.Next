@@ -303,7 +303,7 @@ public class Field : IndexableField
 
     public virtual ICharSequence GetCharSequenceValue()
     {
-        return fieldsData is ICharSequence ? (ICharSequence)(fieldsData) : CharBuffer.Wrap(StringValue());
+        return fieldsData is ICharSequence ? (ICharSequence)fieldsData : CharBuffer.Wrap(StringValue());
     }
 
     /// <summary>
@@ -312,7 +312,7 @@ public class Field : IndexableField
     /// </summary>
     public virtual TextReader ReaderValue()
     {
-        return fieldsData is TextReader ? (TextReader)(fieldsData) : null;
+        return fieldsData is TextReader ? (TextReader)fieldsData : null;
     }
 
     /// <summary>
@@ -321,7 +321,7 @@ public class Field : IndexableField
     /// </summary>
     public virtual TokenStream TokenStreamValue()
     {
-        return fieldsData is TokenStream ? (TokenStream)(fieldsData) : null;
+        return fieldsData is TokenStream ? (TokenStream)fieldsData : null;
     }
 
     /// <summary>
@@ -578,7 +578,7 @@ public class Field : IndexableField
                     reuse = new StringTokenStream();
                 }
 
-                ((StringTokenStream)(reuse)).SetValue(StringValue());
+                ((StringTokenStream)reuse).SetValue(StringValue());
                 return reuse;
             }
             else if (BinaryValue() != null)
@@ -590,7 +590,7 @@ public class Field : IndexableField
                     reuse = new BinaryTokenStream();
                 }
 
-                ((BinaryTokenStream)(reuse)).SetValue(BinaryValue());
+                ((BinaryTokenStream)reuse).SetValue(BinaryValue());
                 return reuse;
             }
             else

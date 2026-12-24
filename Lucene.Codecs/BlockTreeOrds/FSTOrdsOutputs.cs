@@ -99,7 +99,7 @@ internal sealed class FSTOrdsOutputs : Outputs<FSTOrdsOutputs.Output>
         }
         else
         {
-            if (Asserts.Enabled && !(StringHelper.StartsWith(output.bytes, inc.bytes)))
+            if (Asserts.Enabled && !StringHelper.StartsWith(output.bytes, inc.bytes))
                 throw new InvalidOperationException("StringHelper.StartsWith(output.bytes,inc.bytes)");
             BytesRef suffix;
             if (inc.bytes.length == output.bytes.length)

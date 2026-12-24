@@ -55,9 +55,9 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
     private readonly LongObjectHashMap<PriorityQueue<ScoreDocKey>> perKeyQueues;
     protected int maxNumPerKey;
     private readonly Deque<PriorityQueue<ScoreDocKey>> sparePerKeyQueues = new Deque<PriorityQueue<ScoreDocKey>>();
-    public DiversifiedTopDocsCollector(int numHits, int maxHitsPerKey) : base(new PriorityQueueWithSlowRemove(numHits, ((a, b) => KEY_COMPARATOR.Compare(a, b) < 0)))
+    public DiversifiedTopDocsCollector(int numHits, int maxHitsPerKey) : base(new PriorityQueueWithSlowRemove(numHits, (a, b) => KEY_COMPARATOR.Compare(a, b) < 0))
     {
-        this.globalQueue = (PriorityQueueWithSlowRemove)(pq);
+        this.globalQueue = (PriorityQueueWithSlowRemove)pq;
         this.perKeyQueues = new LongObjectHashMap<PriorityQueue<ScoreDocKey>>();
         this.numHits = numHits;
         this.maxNumPerKey = maxHitsPerKey;
@@ -164,7 +164,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         ScoreDocKey perKeyLowest = q.Pop();
         // The least globally-competitive item should also always be the least
         // key-local item
-        if (Asserts.Enabled && !((globalOverflow == perKeyLowest)))
+        if (Asserts.Enabled && !(globalOverflow == perKeyLowest))
             throw new InvalidOperationException("(globalOverflow==perKeyLowest)");
         if (q.Count() == 0)
         {
@@ -220,7 +220,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
         }
     }
 
-    private static readonly IComparer<ScoreDocKey> KEY_COMPARATOR = FloatComparator.Comparing<ScoreDocKey>(((sd) => sd.score)).ThenComparing(Comparator.Comparing<ScoreDocKey, int>(((sd) => sd.doc), Comparator.ReverseOrder<int>()));
+    private static readonly IComparer<ScoreDocKey> KEY_COMPARATOR = FloatComparator.Comparing<ScoreDocKey>((sd) => sd.score).ThenComparing(Comparator.Comparing<ScoreDocKey, int>((sd) => sd.doc, Comparator.ReverseOrder<int>()));
     //
     /// <summary>
     /// An extension to ScoreDoc that includes a key used for grouping purposes

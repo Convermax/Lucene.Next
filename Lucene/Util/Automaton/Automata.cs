@@ -220,7 +220,7 @@ public sealed class Automata
             builder.AddTransition(s, AtLeast(builder, x, n + 1, initials, zeros && c == '0'), c);
             if (c < '9')
             {
-                builder.AddTransition(s, AnyOfRightLength(builder, x, n + 1), (char)((c + 1)), '9');
+                builder.AddTransition(s, AnyOfRightLength(builder, x, n + 1), (char)(c + 1), '9');
             }
         }
 
@@ -241,10 +241,10 @@ public sealed class Automata
         else
         {
             char c = x.CharAt(n);
-            builder.AddTransition(s, AtMost(builder, x, (char)(n) + 1), c);
+            builder.AddTransition(s, AtMost(builder, x, (char)n + 1), c);
             if (c > '0')
             {
-                builder.AddTransition(s, AnyOfRightLength(builder, x, n + 1), '0', (char)((c - 1)));
+                builder.AddTransition(s, AnyOfRightLength(builder, x, n + 1), '0', (char)(c - 1));
             }
         }
 
@@ -283,7 +283,7 @@ public sealed class Automata
                 builder.AddTransition(s, AtMost(builder, y, n + 1), cy);
                 if (cx + 1 < cy)
                 {
-                    builder.AddTransition(s, AnyOfRightLength(builder, x, n + 1), (char)((cx + 1)), (char)((cy - 1)));
+                    builder.AddTransition(s, AnyOfRightLength(builder, x, n + 1), (char)(cx + 1), (char)(cy - 1));
                 }
             }
         }
@@ -559,7 +559,7 @@ public sealed class Automata
         }
 
         a.FinishState();
-        if (Asserts.Enabled && !(a.IsDeterministic()))
+        if (Asserts.Enabled && !a.IsDeterministic())
             throw new InvalidOperationException(a.ToDot());
         return a;
     }
@@ -647,7 +647,7 @@ public sealed class Automata
 
         a.SetAccept(lastState, true);
         a.FinishState();
-        if (Asserts.Enabled && !(a.IsDeterministic()))
+        if (Asserts.Enabled && !a.IsDeterministic())
             throw new InvalidOperationException("a.IsDeterministic()");
         if (Asserts.Enabled && !(Operations.HasDeadStates(a) == false))
             throw new InvalidOperationException("Operations.HasDeadStates(a)==false");
@@ -676,7 +676,7 @@ public sealed class Automata
 
         a.SetAccept(lastState, true);
         a.FinishState();
-        if (Asserts.Enabled && !(a.IsDeterministic()))
+        if (Asserts.Enabled && !a.IsDeterministic())
             throw new InvalidOperationException("a.IsDeterministic()");
         if (Asserts.Enabled && !(Operations.HasDeadStates(a) == false))
             throw new InvalidOperationException("Operations.HasDeadStates(a)==false");
@@ -700,7 +700,7 @@ public sealed class Automata
 
         a.SetAccept(lastState, true);
         a.FinishState();
-        if (Asserts.Enabled && !(a.IsDeterministic()))
+        if (Asserts.Enabled && !a.IsDeterministic())
             throw new InvalidOperationException("a.IsDeterministic()");
         if (Asserts.Enabled && !(Operations.HasDeadStates(a) == false))
             throw new InvalidOperationException("Operations.HasDeadStates(a)==false");
@@ -803,10 +803,10 @@ public sealed class Automata
     private static int[] ToCaseInsensitiveChar(int codepoint)
     {
         IntArrayList list = new IntArrayList();
-        CaseExpansion.Expand(codepoint, ((int variant) =>
+        CaseExpansion.Expand(codepoint, (int variant) =>
         {
             list.Add(variant);
-        }));
+        });
         list.Sort();
         return list.ToArray();
     }

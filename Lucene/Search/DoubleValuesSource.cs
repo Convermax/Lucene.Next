@@ -145,7 +145,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            SortableLongDoubleValuesSource that = (SortableLongDoubleValuesSource)(o);
+            SortableLongDoubleValuesSource that = (SortableLongDoubleValuesSource)o;
             return Objects.Equals(inner, that.inner);
         }
 
@@ -183,7 +183,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
         {
             public override long LongValue()
             {
-                return (long)(@in.DoubleValue());
+                return (long)@in.DoubleValue();
             }
 
             public override bool AdvanceExact(int doc)
@@ -214,7 +214,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            LongDoubleValuesSource that = (LongDoubleValuesSource)(o);
+            LongDoubleValuesSource that = (LongDoubleValuesSource)o;
             return Objects.Equals(inner, that.inner);
         }
 
@@ -311,7 +311,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// </summary>
     public static DoubleValuesSource FromFloatField(string field)
     {
-        return FromField(field, ((v) => (double)(FloatUtils.IntBitsToFloat((int)(v)))), Monotonicity.INCREASING);
+        return FromField(field, (v) => (double)FloatUtils.IntBitsToFloat((int)v), Monotonicity.INCREASING);
     }
 
     /// <summary>
@@ -319,7 +319,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
     /// </summary>
     public static DoubleValuesSource FromLongField(string field)
     {
-        return FromField(field, ((v) => (double)(v)), Monotonicity.INCREASING);
+        return FromField(field, (v) => (double)v, Monotonicity.INCREASING);
     }
 
     /// <summary>
@@ -462,7 +462,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            ConstantValuesSource that = (ConstantValuesSource)(o);
+            ConstantValuesSource that = (ConstantValuesSource)o;
             return DoubleUtils.Compare(that.value, value) == 0;
         }
 
@@ -523,7 +523,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            FieldValuesSource that = (FieldValuesSource)(o);
+            FieldValuesSource that = (FieldValuesSource)o;
             return Objects.Equals(field, that.field) && Objects.Equals(decoder, that.decoder) && monotonicity == that.monotonicity;
         }
 
@@ -695,7 +695,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                 return this;
             }
 
-            return new DoubleValuesSortField(rewrittenSource, reverse, ((DoubleValuesComparatorSource)(GetComparatorSource())).missingValue);
+            return new DoubleValuesSortField(rewrittenSource, reverse, ((DoubleValuesComparatorSource)GetComparatorSource()).missingValue);
         }
     }
 
@@ -829,7 +829,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            QueryDoubleValuesSource that = (QueryDoubleValuesSource)(o);
+            QueryDoubleValuesSource that = (QueryDoubleValuesSource)o;
             return Objects.Equals(query, that.query);
         }
 
@@ -946,7 +946,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            WeightDoubleValuesSource that = (WeightDoubleValuesSource)(o);
+            WeightDoubleValuesSource that = (WeightDoubleValuesSource)o;
             return Objects.Equals(weight, that.weight);
         }
 

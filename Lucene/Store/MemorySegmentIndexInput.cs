@@ -29,7 +29,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
 
     public static MemorySegmentIndexInput NewInstance(string resourceDescription, Arena arena, MemorySegment[] segments, long length, int chunkSizePower, bool confined, Func<IOContext, ReadAdvice> toReadAdvice, ReadAdvice? readAdvice)
     {
-        if (Asserts.Enabled && !(Arrays.Stream(segments).Map(v => v.GetScope()).AllMatch(arena.Scope().Equals)))
+        if (Asserts.Enabled && !Arrays.Stream(segments).Map(v => v.GetScope()).AllMatch(arena.Scope().Equals))
             throw new InvalidOperationException("Arrays.Stream(segments).Map(MemorySegment.Scope()).AllMatch(arena.Scope().Equals())");
         PrefetchBackoff backoff = new PrefetchBackoff();
         if (segments.Length == 1)
@@ -171,7 +171,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             long curAvail = curSegment.ByteSize() - curPosition;
             while (len > curAvail)
             {
-                MemorySegment.Copy(curSegment, LAYOUT_BYTE, curPosition, b, offset, (int)(curAvail));
+                MemorySegment.Copy(curSegment, LAYOUT_BYTE, curPosition, b, offset, (int)curAvail);
                 len -= (int)curAvail;
                 offset += (int)curAvail;
                 curSegmentIndex++;
@@ -203,7 +203,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         try
         {
             MemorySegment.Copy(curSegment, LAYOUT_LE_INT, curPosition, dst, offset, length);
-            curPosition += sizeof(int) * (long)(length);
+            curPosition += sizeof(int) * (long)length;
         }
         catch (IndexOutOfRangeException)
         {
@@ -224,7 +224,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         try
         {
             MemorySegment.Copy(curSegment, LAYOUT_LE_LONG, curPosition, dst, offset, length);
-            curPosition += sizeof(long) * (long)(length);
+            curPosition += sizeof(long) * (long)length;
         }
         catch (IndexOutOfRangeException)
         {
@@ -245,7 +245,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         try
         {
             MemorySegment.Copy(curSegment, LAYOUT_LE_FLOAT, curPosition, dst, offset, length);
-            curPosition += sizeof(float) * (long)(length);
+            curPosition += sizeof(float) * (long)length;
         }
         catch (IndexOutOfRangeException)
         {
@@ -417,7 +417,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     public override long GetFilePointer()
     {
         EnsureOpen();
-        return (((long)(curSegmentIndex)) << chunkSizePower) + curPosition;
+        return (((long)curSegmentIndex) << chunkSizePower) + curPosition;
     }
 
     public override void Seek(long pos)
@@ -425,7 +425,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         EnsureOpen();
         // we use >> here to preserve negative, so we will catch AIOOBE,
         // in case pos + offset overflows.
-        int si = (int)((pos >> chunkSizePower));
+        int si = (int)(pos >> chunkSizePower);
         try
         {
             if (si != curSegmentIndex)
@@ -458,7 +458,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         }
 
         NativeAccess nativeAccess = NATIVE_ACCESS.Get();
-        return Advise(offset, length, ((segment) =>
+        return Advise(offset, length, (segment) =>
         {
             if (segment.IsLoaded())
             {
@@ -469,7 +469,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             backoff.OnMiss();
             nativeAccess.MadviseWillNeed(segment);
             return true;
-        }));
+        });
     }
 
     public override bool IsEfficientFor(IOContext context)
@@ -500,7 +500,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         NativeAccess nativeAccess = NATIVE_ACCESS.Get();
         try
         {
-            MemorySegment segment = segments[(int)((offset >> chunkSizePower))];
+            MemorySegment segment = segments[(int)(offset >> chunkSizePower)];
             offset &= chunkSizeMask;
             // Compute the intersection of the current segment and the region that should be advised.
             if (offset + length > segment.ByteSize())
@@ -570,7 +570,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     {
         try
         {
-            int si = (int)((pos >> chunkSizePower));
+            int si = (int)(pos >> chunkSizePower);
             return segments[si].Get(LAYOUT_BYTE, pos & chunkSizeMask);
         }
         catch (IndexOutOfRangeException)
@@ -591,12 +591,12 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
     {
         try
         {
-            int si = (int)((pos >> chunkSizePower));
+            int si = (int)(pos >> chunkSizePower);
             pos = pos & chunkSizeMask;
             long curAvail = segments[si].ByteSize() - pos;
             while (len > curAvail)
             {
-                MemorySegment.Copy(segments[si], LAYOUT_BYTE, pos, b, offset, (int)(curAvail));
+                MemorySegment.Copy(segments[si], LAYOUT_BYTE, pos, b, offset, (int)curAvail);
                 len -= (int)curAvail;
                 offset += (int)curAvail;
                 si++;
@@ -652,7 +652,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
 
     public virtual short ReadShort(long pos)
     {
-        int si = (int)((pos >> chunkSizePower));
+        int si = (int)(pos >> chunkSizePower);
         try
         {
             return segments[si].Get(LAYOUT_LE_SHORT, pos & chunkSizeMask);
@@ -675,7 +675,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
 
     public virtual int ReadInt(long pos)
     {
-        int si = (int)((pos >> chunkSizePower));
+        int si = (int)(pos >> chunkSizePower);
         try
         {
             return segments[si].Get(LAYOUT_LE_INT, pos & chunkSizeMask);
@@ -698,7 +698,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
 
     public virtual long ReadLong(long pos)
     {
-        int si = (int)((pos >> chunkSizePower));
+        int si = (int)(pos >> chunkSizePower);
         try
         {
             return segments[si].Get(LAYOUT_LE_LONG, pos & chunkSizeMask);
@@ -736,7 +736,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         }
         else
         {
-            clone = new MultiSegmentImpl(ToString(), null, segments, ((MultiSegmentImpl)(this)).offset, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
+            clone = new MultiSegmentImpl(ToString(), null, segments, ((MultiSegmentImpl)this).offset, length, chunkSizePower, confined, toReadAdvice, readAdvice, backoff);
         }
 
         try
@@ -792,11 +792,11 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         }
 
         MemorySegmentIndexInput slice = SliceWithAdvice(sliceDescription, offset, length, advice);
-        slice.Advise(0, slice.length, ((segment) =>
+        slice.Advise(0, slice.length, (segment) =>
         {
             nativeAccess.Madvise(segment, advice);
             return true;
-        }));
+        });
         return slice;
     }
 
@@ -816,8 +816,8 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
         else
         {
             long sliceEnd = offset + length;
-            int startIndex = (int)((offset >>> chunkSizePower));
-            int endIndex = (int)((sliceEnd >>> chunkSizePower));
+            int startIndex = (int)(offset >>> chunkSizePower);
+            int endIndex = (int)(sliceEnd >>> chunkSizePower);
             // we always allocate one more slice, the last one may be a 0 byte one after truncating with
             // asSlice():
             slices = ArrayUtil.CopyOfSubArray(segments, startIndex, endIndex + 1);
@@ -1095,7 +1095,7 @@ internal abstract class MemorySegmentIndexInput : IndexInput, MemorySegmentAcces
             }
 
             pos = pos + offset;
-            int si = (int)((pos >> chunkSizePower));
+            int si = (int)(pos >> chunkSizePower);
             MemorySegment seg = segments[si];
             long segOffset = pos & chunkSizeMask;
             if (CheckIndex(segOffset + len, seg.ByteSize() + 1))

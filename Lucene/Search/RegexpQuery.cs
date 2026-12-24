@@ -9,7 +9,7 @@ public class RegexpQuery : AutomatonQuery
     /// <summary>
     /// A provider that provides no named automata
     /// </summary>
-    public static readonly AutomatonProvider DEFAULT_PROVIDER = ((_) => null);
+    public static readonly AutomatonProvider DEFAULT_PROVIDER = (_) => null;
     /// <summary>
     /// Constructs a query for terms matching <code>term</code>.
     ///

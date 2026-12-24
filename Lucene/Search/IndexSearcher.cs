@@ -136,7 +136,7 @@ public class IndexSearcher
     /// </remarks>
     public IndexSearcher(IndexReaderContext context, Executor executor)
     {
-        if (Asserts.Enabled && !(context.isTopLevel))
+        if (Asserts.Enabled && !context.isTopLevel)
             throw new InvalidOperationException("IndexSearcher's ReaderContext must be topLevel for reader " + context.Reader());
         reader = context.Reader();
         this.taskExecutor = executor == null ? new TaskExecutor(WrapperUtils.Create((Runnable r) => r())) : new TaskExecutor(executor);
@@ -273,7 +273,7 @@ public class IndexSearcher
         // Make a copy so we can sort:
         IList<LeafReaderContext> sortedLeaves = new List<LeafReaderContext>(leaves);
         // Sort by maxDoc, descending:
-        sortedLeaves.Sort(Collections.ReverseOrder(Comparator.ComparingInt(((LeafReaderContext l) => l.Reader().MaxDoc()))));
+        sortedLeaves.Sort(Collections.ReverseOrder(Comparator.ComparingInt((LeafReaderContext l) => l.Reader().MaxDoc())));
         if (allowSegmentPartitions)
         {
             return SlicesWithSegmentPartitions(maxDocsPerSlice, maxSegmentsPerSlice, sortedLeaves);
@@ -462,7 +462,7 @@ public class IndexSearcher
                 {
                     return Math.Max(countTerm1, countTerm2); // Only apply optimization if the intersection is significantly smaller than the union
                 }
-                else if ((double)(Math.Min(countTerm1, countTerm2)) / Math.Max(countTerm1, countTerm2) < 0.1)
+                else if ((double)Math.Min(countTerm1, countTerm2) / Math.Max(countTerm1, countTerm2) < 0.1)
                 {
                     return countTerm1 + countTerm2 - Count(queries[2]);
                 }
@@ -658,7 +658,7 @@ public class IndexSearcher
             throw new ArgumentException("after must be a FieldDoc; got " + after);
         }
 
-        return SearchAfter((FieldDoc)(after), query, numHits, sort, doDocScores);
+        return SearchAfter((FieldDoc)after, query, numHits, sort, doDocScores);
     }
 
     private TopFieldDocs SearchAfter(FieldDoc after, Query query, int numHits, Sort sort, bool doDocScores)
@@ -707,7 +707,7 @@ public class IndexSearcher
         {
             // there are no segments, nothing to offload to the executor, but we do need to call reduce to
             // create some kind of empty result
-            if (Asserts.Enabled && !(leafContexts.IsEmpty()))
+            if (Asserts.Enabled && !leafContexts.IsEmpty())
                 throw new InvalidOperationException("leafContexts.IsEmpty()");
             return collectorManager.Reduce(Collections.SingletonList(firstCollector));
         }
@@ -731,11 +731,11 @@ public class IndexSearcher
             {
                 LeafReaderContextPartition[] leaves = leafSlices[i].partitions;
                 C collector = collectors[i];
-                listTasks.Add((() =>
+                listTasks.Add(() =>
                 {
                     Search(leaves, weight, collector);
                     return collector;
-                }));
+                });
             }
 
             IList<C> results = taskExecutor.InvokeAll(listTasks);
@@ -977,7 +977,7 @@ public class IndexSearcher
     /// <remarks>@lucene.experimental</remarks>
     public class LeafSlice
     {
-        private static readonly IComparer<LeafReaderContextPartition> COMPARATOR = Comparator.ComparingInt<LeafReaderContextPartition>(((l) => l.ctx.docBase)).ThenComparingInt(((l) => l.minDocId));
+        private static readonly IComparer<LeafReaderContextPartition> COMPARATOR = Comparator.ComparingInt<LeafReaderContextPartition>((l) => l.ctx.docBase).ThenComparingInt((l) => l.minDocId);
         /// <summary>
         /// The leaves that make up this slice.
         /// </summary>

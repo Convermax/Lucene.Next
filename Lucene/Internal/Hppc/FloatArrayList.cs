@@ -106,7 +106,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
 
     public virtual void Insert(int index, float e1)
     {
-        if (Asserts.Enabled && !((index >= 0 && index <= Size())))
+        if (Asserts.Enabled && !(index >= 0 && index <= Size()))
             throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Size() + "].");
         EnsureBufferSpace(1);
         Array.Copy(buffer, index, buffer, index + 1, elementsCount - index);
@@ -116,14 +116,14 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
 
     public virtual float Get(int index)
     {
-        if (Asserts.Enabled && !((index >= 0 && index < Size())))
+        if (Asserts.Enabled && !(index >= 0 && index < Size()))
             throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
         return buffer[index];
     }
 
     public virtual float Set(int index, float e1)
     {
-        if (Asserts.Enabled && !((index >= 0 && index < Size())))
+        if (Asserts.Enabled && !(index >= 0 && index < Size()))
             throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
         float v = buffer[index];
         buffer[index] = e1;
@@ -135,7 +135,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     /// </summary>
     public virtual float RemoveAt(int index)
     {
-        if (Asserts.Enabled && !((index >= 0 && index < Size())))
+        if (Asserts.Enabled && !(index >= 0 && index < Size()))
             throw new InvalidOperationException("Index " + index + " out of bounds [" + 0 + ", " + Size() + ").");
         float v = buffer[index];
         Array.Copy(buffer, index + 1, buffer, index, --elementsCount - index);
@@ -158,9 +158,9 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     /// </summary>
     public virtual void RemoveRange(int fromIndex, int toIndex)
     {
-        if (Asserts.Enabled && !((fromIndex >= 0 && fromIndex <= Size())))
+        if (Asserts.Enabled && !(fromIndex >= 0 && fromIndex <= Size()))
             throw new InvalidOperationException("Index " + fromIndex + " out of bounds [" + 0 + ", " + Size() + ").");
-        if (Asserts.Enabled && !((toIndex >= 0 && toIndex <= Size())))
+        if (Asserts.Enabled && !(toIndex >= 0 && toIndex <= Size()))
             throw new InvalidOperationException("Index " + toIndex + " out of bounds [" + 0 + ", " + Size() + "].");
         if (Asserts.Enabled && !(fromIndex <= toIndex))
             throw new InvalidOperationException("fromIndex must be <= toIndex: " + fromIndex + ", " + toIndex);
@@ -212,7 +212,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
         int to = 0;
         for (int from = 0; from < elementsCount; from++)
         {
-            if (((e) == (buffer[from])))
+            if (e == buffer[from])
             {
                 continue;
             }
@@ -239,7 +239,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     {
         for (int i = 0; i < elementsCount; i++)
         {
-            if (((e1) == (buffer[i])))
+            if (e1 == buffer[i])
             {
                 return i;
             }
@@ -252,7 +252,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     {
         for (int i = elementsCount - 1; i >= 0; i--)
         {
-            if (((e1) == (buffer[i])))
+            if (e1 == buffer[i])
             {
                 return i;
             }
@@ -370,7 +370,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
     {
         try
         {
-            FloatArrayList cloned = (FloatArrayList)(base.MemberwiseClone());
+            FloatArrayList cloned = (FloatArrayList)base.MemberwiseClone();
             cloned.buffer = (float[])buffer.Clone();
             return cloned;
         }
@@ -413,7 +413,7 @@ public class FloatArrayList : IEnumerable<FloatCursor>, ICloneable, Accountable
 
         for (int i = 0; i < max; i++)
         {
-            if (!((Get(i)) == (other[i])))
+            if (!(Get(i) == other[i]))
             {
                 return false;
             }

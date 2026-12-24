@@ -30,7 +30,7 @@ internal sealed class XYPointSortField : SortField
 
     public double GetMissingValueD()
     {
-        return (double)(base.GetMissingValue());
+        return (double)base.GetMissingValue();
     }
 
     public override int GetHashCode()
@@ -39,9 +39,9 @@ internal sealed class XYPointSortField : SortField
         int result = base.GetHashCode();
         long temp;
         temp = FloatUtils.FloatToIntBits(x);
-        result = prime * result + (int)((temp ^ (temp >>> 32)));
+        result = prime * result + (int)(temp ^ (temp >>> 32));
         temp = FloatUtils.FloatToIntBits(y);
-        result = prime * result + (int)((temp ^ (temp >>> 32)));
+        result = prime * result + (int)(temp ^ (temp >>> 32));
         return result;
     }
 
@@ -53,7 +53,7 @@ internal sealed class XYPointSortField : SortField
             return false;
         if (((object)this).GetType() != obj.GetType())
             return false;
-        XYPointSortField other = (XYPointSortField)(obj);
+        XYPointSortField other = (XYPointSortField)obj;
         if (x != other.x || y != other.y)
             return false;
         return true;

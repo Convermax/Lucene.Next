@@ -48,11 +48,11 @@ public class PayloadHelper
     /// <remarks>@see#encodeFloat(float)</remarks>
     public static float DecodeFloat(byte[] bytes, int offset)
     {
-        return (float)(BitUtil.VH_BE_FLOAT.Get(bytes, offset));
+        return (float)BitUtil.VH_BE_FLOAT.Get(bytes, offset);
     }
 
     public static int DecodeInt(byte[] bytes, int offset)
     {
-        return (int)(BitUtil.VH_BE_INT.Get(bytes, offset));
+        return (int)BitUtil.VH_BE_INT.Get(bytes, offset);
     }
 }

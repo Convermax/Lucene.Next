@@ -55,7 +55,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 
         FST.Arc<FSTOrdsOutputs.Output> arc = fr.index.GetFirstArc(arcs[0]);
         // Empty string prefix must have an output in the index!
-        if (Asserts.Enabled && !(arc.IsFinal()))
+        if (Asserts.Enabled && !arc.IsFinal())
             throw new InvalidOperationException("arc.IsFinal()");
         // Special pushFrame since it's the first one:
         OrdsIntersectTermsEnumFrame f = stack[0];
@@ -66,7 +66,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
         f.outputPrefix = arc.Output();
         f.Load(fr.rootCode);
         // for assert:
-        if (Asserts.Enabled && !(SetSavedStartTerm(startTerm)))
+        if (Asserts.Enabled && !SetSavedStartTerm(startTerm))
             throw new InvalidOperationException("SetSavedStartTerm(startTerm)");
         currentFrame = f;
         if (startTerm != null)
@@ -155,7 +155,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
 
         f.arc = arc;
         f.outputPrefix = output;
-        if (Asserts.Enabled && !(arc.IsFinal()))
+        if (Asserts.Enabled && !arc.IsFinal())
             throw new InvalidOperationException("arc.IsFinal()");
         f.Load(OrdsBlockTreeTermsWriter.FST_OUTPUTS.Add(output, arc.NextFinalOutput()));
         return f;
@@ -303,7 +303,7 @@ internal sealed class OrdsIntersectTermsEnum : BaseTermsEnum
             }
         }
 
-        if (Asserts.Enabled && !(false))
+        if (Asserts.Enabled && !false)
             throw new InvalidOperationException("false");
     }
 

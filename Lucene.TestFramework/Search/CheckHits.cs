@@ -457,7 +457,7 @@ public class CheckHits : JUnitAssert
                 }
                 else if (sumOf)
                 {
-                    combined = (float)(sum);
+                    combined = (float)sum;
                 }
                 else if (maxOf)
                 {
@@ -465,7 +465,7 @@ public class CheckHits : JUnitAssert
                 }
                 else if (maxTimesOthers)
                 {
-                    combined = (float)((max + x * (sum - max)));
+                    combined = (float)(max + x * (sum - max));
                 }
                 else
                 {

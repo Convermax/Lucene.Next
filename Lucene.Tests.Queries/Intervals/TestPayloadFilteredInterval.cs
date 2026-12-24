@@ -20,7 +20,7 @@ public class TestPayloadFilteredInterval : LuceneTestCase
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
         writer.Dispose();
-        IntervalsSource source = Intervals.Term("words", ((b) => b.Utf8ToString().EndsWith("5") == false));
+        IntervalsSource source = Intervals.Term("words", (b) => b.Utf8ToString().EndsWith("5") == false);
         AssertEquals("PAYLOAD_FILTERED(words)", source.ToString());
         IntervalIterator it = source.Intervals("field", reader.Leaves()[0]);
         AssertEquals(0, it.NextDoc());
@@ -52,8 +52,8 @@ public class TestPayloadFilteredInterval : LuceneTestCase
 
     public virtual void TestPayloadFilteredTermIntervalsSourceEquals()
     {
-        IntervalsSource interval = Intervals.Term("test", ((_) => true));
-        IntervalsSource sameInterval = Intervals.Term("test", ((_) => true));
+        IntervalsSource interval = Intervals.Term("test", (_) => true);
+        IntervalsSource sameInterval = Intervals.Term("test", (_) => true);
         IntervalsSource differentInterval = Intervals.Term("test");
         AssertTrue(interval.Equals(sameInterval));
         AssertFalse(interval.Equals(differentInterval));

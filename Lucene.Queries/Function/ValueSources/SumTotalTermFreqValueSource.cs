@@ -24,7 +24,7 @@ public class SumTotalTermFreqValueSource : ValueSource
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        return (FunctionValues)(context[this]);
+        return (FunctionValues)context[this];
     }
 
     public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
@@ -67,7 +67,7 @@ public class SumTotalTermFreqValueSource : ValueSource
     {
         if (this.GetType() != o.GetType())
             return false;
-        SumTotalTermFreqValueSource other = (SumTotalTermFreqValueSource)(o);
+        SumTotalTermFreqValueSource other = (SumTotalTermFreqValueSource)o;
         return this.indexedField.Equals(other.indexedField);
     }
 }

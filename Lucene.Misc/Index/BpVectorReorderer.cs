@@ -173,7 +173,7 @@ public class BpVectorReorderer : AbstractBPReorderer
             }
             else
             {
-                if (Asserts.Enabled && !(Sorted(ids)))
+                if (Asserts.Enabled && !Sorted(ids))
                     throw new InvalidOperationException("Sorted(ids)");
             }
 
@@ -261,11 +261,11 @@ public class BpVectorReorderer : AbstractBPReorderer
             {
                 case VectorSimilarityFunction.EUCLIDEAN:
                 case VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT:
-                    VectorScalarMul(1 / (float)(ids.length), centroid);
+                    VectorScalarMul(1 / (float)ids.length, centroid);
                     break;
                 case VectorSimilarityFunction.DOT_PRODUCT:
                 case VectorSimilarityFunction.COSINE:
-                    VectorScalarMul(1 / (float)(Math.Sqrt(VectorUtil.DotProduct(centroid, centroid))), centroid);
+                    VectorScalarMul(1 / (float)Math.Sqrt(VectorUtil.DotProduct(centroid, centroid)), centroid);
                     break;
             }
         }
@@ -283,7 +283,7 @@ public class BpVectorReorderer : AbstractBPReorderer
              */
             new ComputeBiasTask(ids.ints, biases, ids.offset, ids.offset + ids.length, leftCentroid, rightCentroid, threadLocal, executor, depth, vectorScore).Compute();
             VectorSubtract(leftCentroid, rightCentroid, scratch);
-            float scale = (float)(Math.Sqrt(VectorUtil.DotProduct(scratch, scratch)));
+            float scale = (float)Math.Sqrt(VectorUtil.DotProduct(scratch, scratch));
             float maxLeftBias = float.NegativeInfinity;
             for (int i = ids.offset; i < midPoint; ++i)
             {
@@ -423,10 +423,10 @@ public class BpVectorReorderer : AbstractBPReorderer
                 // we must normalize to the proper scale by accounting for the number of points contributing
                 // to each centroid
                 // left += scratch / size(left)
-                VectorScalarMul(1 / (float)(relativeMidpoint), scratch);
+                VectorScalarMul(1 / (float)relativeMidpoint, scratch);
                 VectorUtil.Add(leftCentroid, scratch);
                 // right -= scratch / size(right)
-                VectorScalarMul(-relativeMidpoint / (float)((ids.length - relativeMidpoint)), scratch);
+                VectorScalarMul(-relativeMidpoint / (float)(ids.length - relativeMidpoint), scratch);
                 VectorUtil.Add(rightCentroid, scratch);
             }
 
@@ -434,9 +434,9 @@ public class BpVectorReorderer : AbstractBPReorderer
             idArr[to] = fromId;
             if (count <= MAX_CENTROID_UPDATES)
             {
-                if (Asserts.Enabled && !(CentroidValid(leftCentroid, vectors, new IntsRef(idArr, ids.offset, midPoint - ids.offset), count)))
+                if (Asserts.Enabled && !CentroidValid(leftCentroid, vectors, new IntsRef(idArr, ids.offset, midPoint - ids.offset), count))
                     throw new InvalidOperationException("CentroidValid(leftCentroid,vectors,newIntsRef(idArr,ids.offset,midPoint-ids.offset),count)");
-                if (Asserts.Enabled && !(CentroidValid(rightCentroid, vectors, new IntsRef(ids.ints, midPoint, ids.length - midPoint + ids.offset), count)))
+                if (Asserts.Enabled && !CentroidValid(rightCentroid, vectors, new IntsRef(ids.ints, midPoint, ids.length - midPoint + ids.offset), count))
                     throw new InvalidOperationException("CentroidValid(rightCentroid,vectors,newIntsRef(ids.ints,midPoint,ids.length-midPoint+ids.offset),count)");
             }
         }
@@ -668,7 +668,7 @@ public class BpVectorReorderer : AbstractBPReorderer
         Executor executor;
         if (threadCount != 1)
         {
-            executor = new ForkJoinPool(threadCount, ((p) => new ForkJoinWorkerThread(p)), null, false);
+            executor = new ForkJoinPool(threadCount, (p) => new ForkJoinWorkerThread(p), null, false);
         }
         else
         {
@@ -691,7 +691,7 @@ public class BpVectorReorderer : AbstractBPReorderer
             {
                 foreach (LeafReaderContext ctx in reader.Leaves())
                 {
-                    CodecReader codecReader = (CodecReader)(ctx.Reader());
+                    CodecReader codecReader = (CodecReader)ctx.Reader();
                     writer.AddIndexes(SortingCodecReader.Wrap(codecReader, ComputeDocMap(codecReader, null, executor), null));
                 }
             }

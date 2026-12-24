@@ -101,65 +101,65 @@ public class TestFuzzyQuery : LuceneTestCase
         query = new FuzzyQuery(new Term("field", "aaaaa"), FuzzyQuery.defaultMaxEdits, 0);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(3, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], ("aaaaa"));
+        AssertEquals(storedFields.Document(hits[0].doc)["field"], "aaaaa");
         // default allows for up to two edits:
-        AssertEquals(storedFields.Document(hits[1].doc)["field"], ("aaaab"));
-        AssertEquals(storedFields.Document(hits[2].doc)["field"], ("aaabb"));
+        AssertEquals(storedFields.Document(hits[1].doc)["field"], "aaaab");
+        AssertEquals(storedFields.Document(hits[2].doc)["field"], "aaabb");
         // query similar to a word in the index:
         query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.defaultMaxEdits, 0);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(3, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], ("aaaaa"));
-        AssertEquals(storedFields.Document(hits[1].doc)["field"], ("aaaab"));
-        AssertEquals(storedFields.Document(hits[2].doc)["field"], ("aaabb"));
+        AssertEquals(storedFields.Document(hits[0].doc)["field"], "aaaaa");
+        AssertEquals(storedFields.Document(hits[1].doc)["field"], "aaaab");
+        AssertEquals(storedFields.Document(hits[2].doc)["field"], "aaabb");
         // now with prefix
         query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.defaultMaxEdits, 1);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(3, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], ("aaaaa"));
-        AssertEquals(storedFields.Document(hits[1].doc)["field"], ("aaaab"));
-        AssertEquals(storedFields.Document(hits[2].doc)["field"], ("aaabb"));
+        AssertEquals(storedFields.Document(hits[0].doc)["field"], "aaaaa");
+        AssertEquals(storedFields.Document(hits[1].doc)["field"], "aaaab");
+        AssertEquals(storedFields.Document(hits[2].doc)["field"], "aaabb");
         query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.defaultMaxEdits, 2);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(3, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], ("aaaaa"));
-        AssertEquals(storedFields.Document(hits[1].doc)["field"], ("aaaab"));
-        AssertEquals(storedFields.Document(hits[2].doc)["field"], ("aaabb"));
+        AssertEquals(storedFields.Document(hits[0].doc)["field"], "aaaaa");
+        AssertEquals(storedFields.Document(hits[1].doc)["field"], "aaaab");
+        AssertEquals(storedFields.Document(hits[2].doc)["field"], "aaabb");
         query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.defaultMaxEdits, 3);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(3, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], ("aaaaa"));
-        AssertEquals(storedFields.Document(hits[1].doc)["field"], ("aaaab"));
-        AssertEquals(storedFields.Document(hits[2].doc)["field"], ("aaabb"));
+        AssertEquals(storedFields.Document(hits[0].doc)["field"], "aaaaa");
+        AssertEquals(storedFields.Document(hits[1].doc)["field"], "aaaab");
+        AssertEquals(storedFields.Document(hits[2].doc)["field"], "aaabb");
         query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.defaultMaxEdits, 4);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(2, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], ("aaaaa"));
-        AssertEquals(storedFields.Document(hits[1].doc)["field"], ("aaaab"));
+        AssertEquals(storedFields.Document(hits[0].doc)["field"], "aaaaa");
+        AssertEquals(storedFields.Document(hits[1].doc)["field"], "aaaab");
         query = new FuzzyQuery(new Term("field", "aaaac"), FuzzyQuery.defaultMaxEdits, 5);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(0, hits.Length);
         query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.defaultMaxEdits, 0);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(1, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], ("ddddd"));
+        AssertEquals(storedFields.Document(hits[0].doc)["field"], "ddddd");
         // now with prefix
         query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.defaultMaxEdits, 1);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(1, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], ("ddddd"));
+        AssertEquals(storedFields.Document(hits[0].doc)["field"], "ddddd");
         query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.defaultMaxEdits, 2);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(1, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], ("ddddd"));
+        AssertEquals(storedFields.Document(hits[0].doc)["field"], "ddddd");
         query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.defaultMaxEdits, 3);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(1, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], ("ddddd"));
+        AssertEquals(storedFields.Document(hits[0].doc)["field"], "ddddd");
         query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.defaultMaxEdits, 4);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(1, hits.Length);
-        AssertEquals(storedFields.Document(hits[0].doc)["field"], ("ddddd"));
+        AssertEquals(storedFields.Document(hits[0].doc)["field"], "ddddd");
         query = new FuzzyQuery(new Term("field", "ddddX"), FuzzyQuery.defaultMaxEdits, 5);
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals(0, hits.Length);
@@ -439,40 +439,40 @@ public class TestFuzzyQuery : LuceneTestCase
         hits = searcher.Search(q, 10).scoreDocs;
         AssertEquals(1, hits.Length);
         AssertEquals("foobar", searcher.StoredFields().Document(hits[0].doc)["field"]);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new FuzzyQuery(new Term("field", "t"), 3);
-        }));
+        });
         reader.Dispose();
         index.Dispose();
     }
 
     public virtual void TestValidation()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new FuzzyQuery(new Term("field", "foo"), -1, 0, 1, false);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("maxEdits"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new FuzzyQuery(new Term("field", "foo"), LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE + 1, 0, 1, false);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("maxEdits must be between"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new FuzzyQuery(new Term("field", "foo"), 1, -1, 1, false);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("prefixLength cannot be negative"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new FuzzyQuery(new Term("field", "foo"), 1, 0, -1, false);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("maxExpansions must be positive"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new FuzzyQuery(new Term("field", "foo"), 1, 0, -1, false);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("maxExpansions must be positive"));
     }
 
@@ -489,7 +489,7 @@ public class TestFuzzyQuery : LuceneTestCase
         char[] chars = new char[termLength];
         for (int i = 0; i < termLength; i++)
         {
-            chars[i] = (char)(('a' + Random().NextInt(digits)));
+            chars[i] = (char)('a' + Random().NextInt(digits));
         }
 
         return new string(chars);
@@ -542,7 +542,7 @@ public class TestFuzzyQuery : LuceneTestCase
                 }
 
                 int ed = GetDistance(term, queryTerm);
-                float score = 1F - (float)(ed) / (float)(Math.Min(queryTerm.Length, term.Length));
+                float score = 1F - (float)ed / (float)Math.Min(queryTerm.Length, term.Length);
                 while (ed < 3)
                 {
                     expected[ed].Add(new TermAndScore(term, score));

@@ -152,7 +152,7 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
 
     public override PackedTokenAttributeImpl Clone()
     {
-        return (PackedTokenAttributeImpl)(base.Clone());
+        return (PackedTokenAttributeImpl)base.Clone();
     }
 
     public override bool Equals(object obj)
@@ -197,11 +197,11 @@ public class PackedTokenAttributeImpl : CharTermAttributeImpl, TypeAttribute, Po
         else
         {
             base.CopyTo(target);
-            ((OffsetAttribute)(target)).SetOffset(startOffset, endOffset);
-            ((PositionIncrementAttribute)(target)).SetPositionIncrement(positionIncrement);
-            ((PositionLengthAttribute)(target)).SetPositionLength(positionLength);
-            ((TypeAttribute)(target)).SetType(type);
-            ((TermFrequencyAttribute)(target)).SetTermFrequency(termFrequency);
+            ((OffsetAttribute)target).SetOffset(startOffset, endOffset);
+            ((PositionIncrementAttribute)target).SetPositionIncrement(positionIncrement);
+            ((PositionLengthAttribute)target).SetPositionLength(positionLength);
+            ((TypeAttribute)target).SetType(type);
+            ((TermFrequencyAttribute)target).SetTermFrequency(termFrequency);
         }
     }
 

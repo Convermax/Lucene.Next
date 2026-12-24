@@ -695,7 +695,7 @@ internal class IndicNormalizer
             {
                 if (decompositions[i][1] == ch1 && (decompositions[i][2] < 0 || decompositions[i][2] == ch2))
                 {
-                    text[pos] = (char)((sd.@base + decompositions[i][3]));
+                    text[pos] = (char)(sd.@base + decompositions[i][3]);
                     len = Delete(text, pos + 1, len);
                     if (decompositions[i][2] >= 0)
                         len = Delete(text, pos + 1, len);

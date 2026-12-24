@@ -106,7 +106,7 @@ public class KnnByteVectorQuery : AbstractKnnVectorQuery
             return true;
         if (base.Equals(o) == false)
             return false;
-        KnnByteVectorQuery that = (KnnByteVectorQuery)(o);
+        KnnByteVectorQuery that = (KnnByteVectorQuery)o;
         return Arrays.Equals(target, that.target);
     }
 

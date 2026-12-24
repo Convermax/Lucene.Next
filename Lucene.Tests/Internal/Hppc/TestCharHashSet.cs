@@ -5,7 +5,7 @@ namespace Lucene.Internal.Hppc;
 
 public class TestCharHashSet : LuceneTestCase
 {
-    private static readonly char EMPTY_KEY = (char)(0);
+    private static readonly char EMPTY_KEY = (char)0;
     private readonly char keyE = (char)0;
     private readonly char key1 = Cast(1);
     private readonly char key2 = Cast(2);
@@ -20,7 +20,7 @@ public class TestCharHashSet : LuceneTestCase
     /// </summary>
     private static char Cast(int v)
     {
-        return (char)(('a' + v));
+        return (char)('a' + v);
     }
 
     public TestCharHashSet()
@@ -51,10 +51,10 @@ public class TestCharHashSet : LuceneTestCase
         MatcherAssert.AssertThat(set.IndexGet(set.IndexOf(key1)), Is(EqualTo(key1)));
         if (TEST_ASSERTS_ENABLED)
         {
-            ExpectThrows(typeof(InvalidOperationException), (() =>
+            ExpectThrows(typeof(InvalidOperationException), () =>
             {
                 set.IndexGet(set.IndexOf(key2));
-            }));
+            });
         }
 
         MatcherAssert.AssertThat(set.IndexReplace(set.IndexOf(keyE), keyE), Is(EqualTo(keyE)));

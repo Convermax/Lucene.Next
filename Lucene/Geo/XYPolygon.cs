@@ -196,7 +196,7 @@ public sealed class XYPolygon : XYGeometry
             return false;
         if (GetType() != obj.GetType())
             return false;
-        XYPolygon other = (XYPolygon)(obj);
+        XYPolygon other = (XYPolygon)obj;
         if (!Arrays.Equals(holes, other.holes))
             return false;
         if (!Arrays.Equals(x, other.x))

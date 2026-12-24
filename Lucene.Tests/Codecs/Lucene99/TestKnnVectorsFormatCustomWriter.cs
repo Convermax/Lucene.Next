@@ -178,7 +178,7 @@ public class TestKnnVectorsFormatCustomWriter : BaseKnnVectorsFormatTestCase
 
         public override long RamBytesUsed()
         {
-            return SHALLOW_RAM_BYTES_USED + docsWithField.RamBytesUsed() + (long)(pages.Count) * (RamUsageEstimator.NUM_BYTES_OBJECT_REF + VECTORS_PER_PAGE * bytesPerVector);
+            return SHALLOW_RAM_BYTES_USED + docsWithField.RamBytesUsed() + (long)pages.Count * (RamUsageEstimator.NUM_BYTES_OBJECT_REF + VECTORS_PER_PAGE * bytesPerVector);
         }
 
         private sealed class FloatPaged : PagedFieldVectorsWriter<float[]>

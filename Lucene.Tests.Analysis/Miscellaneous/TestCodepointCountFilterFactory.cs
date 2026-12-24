@@ -8,7 +8,7 @@ public class TestCodepointCountFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("foo foobar super-duper-trooper");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("CodepointCount", "min", "4", "max", "10").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "foobar" }, new int[] { 2 });
     }
@@ -18,10 +18,10 @@ public class TestCodepointCountFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("CodepointCount", "min", "4", "max", "5", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 
@@ -30,13 +30,13 @@ public class TestCodepointCountFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestInvalidArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TextReader reader = new StringReader("foo foobar super-duper-trooper");
             TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-            ((Tokenizer)(stream)).SetReader(reader);
+            ((Tokenizer)stream).SetReader(reader);
             TokenFilterFactory("CodepointCount", CodepointCountFilterFactory.MIN_KEY, "5", CodepointCountFilterFactory.MAX_KEY, "4").Create(stream);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("maximum length must not be greater than minimum length"));
     }
 }

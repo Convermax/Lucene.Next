@@ -49,7 +49,7 @@ public class TestPForUtil : LuceneTestCase
             int bpv = TestUtil.NextInt(Random(), 0, maxBpv);
             for (int j = 0; j < ForUtil.BLOCK_SIZE; ++j)
             {
-                values[i * ForUtil.BLOCK_SIZE + j] = RandomNumbers.RandomIntBetween(Random(), 0, (int)(PackedInts.MaxValue(bpv)));
+                values[i * ForUtil.BLOCK_SIZE + j] = RandomNumbers.RandomIntBetween(Random(), 0, (int)PackedInts.MaxValue(bpv));
                 if (Random().NextInt(100) == 0)
                 {
                     int exceptionBpv;

@@ -67,7 +67,7 @@ public abstract class VectorSimilarityFunction : ValueSource
         if (o == null || GetType() != o.GetType())
             return false;
         // Ahead of Java: #16974, the function is a part of it
-        return similarityFunction == ((VectorSimilarityFunction)o).similarityFunction && Objects.Equals(vector1, ((VectorSimilarityFunction)(o)).vector1) && Objects.Equals(vector2, ((VectorSimilarityFunction)(o)).vector2);
+        return similarityFunction == ((VectorSimilarityFunction)o).similarityFunction && Objects.Equals(vector1, ((VectorSimilarityFunction)o).vector1) && Objects.Equals(vector2, ((VectorSimilarityFunction)o).vector2);
     }
 
     public override int GetHashCode()

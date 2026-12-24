@@ -212,20 +212,20 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             private bool finished;
             public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
             {
-                if (Asserts.Enabled && !(false))
+                if (Asserts.Enabled && !false)
                     throw new InvalidOperationException("This instance should only be used for merging");
             }
 
             public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
             {
-                if (Asserts.Enabled && !(false))
+                if (Asserts.Enabled && !false)
                     throw new InvalidOperationException("This instance should only be used for merging");
             }
 
             public override KnnVectorsReader GetMergeInstance()
             {
                 // merging from a merge instance it not allowed
-                if (Asserts.Enabled && !(false))
+                if (Asserts.Enabled && !false)
                     throw new InvalidOperationException("false");
                 return null;
             }
@@ -242,7 +242,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             public override void Dispose()
             {
                 // closing the merge instance it not allowed
-                if (Asserts.Enabled && !(false))
+                if (Asserts.Enabled && !false)
                     throw new InvalidOperationException("false");
             }
 
@@ -256,7 +256,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         public override void FinishMerge()
         {
             // can only finish merge on the merge instance
-            if (Asserts.Enabled && !(false))
+            if (Asserts.Enabled && !false)
                 throw new InvalidOperationException("false");
         }
 
@@ -283,7 +283,7 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
         {
             if (@delegate is HnswGraphProvider)
             {
-                return ((HnswGraphProvider)(@delegate)).GetGraph(field);
+                return ((HnswGraphProvider)@delegate).GetGraph(field);
             }
             else
             {

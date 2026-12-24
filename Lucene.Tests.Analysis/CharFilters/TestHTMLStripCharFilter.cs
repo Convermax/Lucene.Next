@@ -45,7 +45,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         int ch = -1;
         while ((ch = reader.Read()) != -1)
         {
-            builder.Append((char)(ch));
+            builder.Append((char)ch);
         }
 
         string str = builder.ToString();
@@ -64,7 +64,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         int ch = 0;
         while ((ch = reader.Read()) != -1)
         {
-            builder.Append((char)(ch));
+            builder.Append((char)ch);
         }
 
         // Compare trim()'d output to gold
@@ -100,7 +100,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         int ch = 0;
         while ((ch = reader.Read()) != -1)
         {
-            builder.Append((char)(ch));
+            builder.Append((char)ch);
         }
 
         string result = builder.ToString();
@@ -823,7 +823,7 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         {
             while ((ch = reader.Read()) != -1)
             {
-                builder.Append((char)(ch));
+                builder.Append((char)ch);
             }
         }
         catch (Exception e)

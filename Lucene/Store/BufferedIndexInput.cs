@@ -123,7 +123,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
                 ReadInternal(ByteBuffer.Wrap(b, offset, len));
                 bufferStart = after;
                 // trigger refill() on read
-                buffer.Limit = (0);
+                buffer.Limit = 0;
             }
         }
     }
@@ -171,7 +171,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         {
             int cnt = Math.Min(buffer.Remaining / sizeof(float), remainingDst);
             buffer.AsFloatBuffer().Get(dst, offset + len - remainingDst, cnt);
-            buffer.Position = (buffer.Position + sizeof(float) * cnt);
+            buffer.Position = buffer.Position + sizeof(float) * cnt;
             remainingDst -= cnt;
             if (remainingDst > 0)
             {
@@ -195,7 +195,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         {
             int cnt = Math.Min(buffer.Remaining / sizeof(long), remainingDst);
             buffer.AsLongBuffer().Get(dst, offset + len - remainingDst, cnt);
-            buffer.Position = (buffer.Position + sizeof(long) * cnt);
+            buffer.Position = buffer.Position + sizeof(long) * cnt;
             remainingDst -= cnt;
             if (remainingDst > 0)
             {
@@ -219,7 +219,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         {
             int cnt = Math.Min(buffer.Remaining / sizeof(int), remainingDst);
             buffer.AsIntBuffer().Get(dst, offset + len - remainingDst, cnt);
-            buffer.Position = (buffer.Position + sizeof(int) * cnt);
+            buffer.Position = buffer.Position + sizeof(int) * cnt;
             remainingDst -= cnt;
             if (remainingDst > 0)
             {
@@ -264,7 +264,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         }
 
         // trigger refill() on read
-        buffer.Limit = (0);
+        buffer.Limit = 0;
         SeekInternal(bufferStart);
         Refill();
         return pos - bufferStart;
@@ -273,7 +273,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     public virtual byte ReadByte(long pos)
     {
         long index = ResolvePositionInBuffer(pos, sizeof(byte));
-        return buffer.Get((int)(index));
+        return buffer.Get((int)index);
     }
 
     public virtual void ReadBytes(long pos, byte[] bytes, int offset, int len)
@@ -285,7 +285,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
             {
                 // to allow b to be null if len is 0...
                 long index = ResolvePositionInBuffer(pos, len);
-                buffer.Get((int)(index), bytes, offset, len);
+                buffer.Get((int)index, bytes, offset, len);
             }
         }
         else
@@ -293,33 +293,33 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
             while (len > bufferSize)
             {
                 long excindex = ResolvePositionInBuffer(pos, bufferSize);
-                buffer.Get((int)(excindex), bytes, offset, bufferSize);
+                buffer.Get((int)excindex, bytes, offset, bufferSize);
                 len -= bufferSize;
                 offset += bufferSize;
                 pos += bufferSize;
             }
 
             long index = ResolvePositionInBuffer(pos, len);
-            buffer.Get((int)(index), bytes, offset, len);
+            buffer.Get((int)index, bytes, offset, len);
         }
     }
 
     public virtual short ReadShort(long pos)
     {
         long index = ResolvePositionInBuffer(pos, sizeof(short));
-        return buffer.GetShort((int)(index));
+        return buffer.GetShort((int)index);
     }
 
     public virtual int ReadInt(long pos)
     {
         long index = ResolvePositionInBuffer(pos, sizeof(int));
-        return buffer.GetInt((int)(index));
+        return buffer.GetInt((int)index);
     }
 
     public virtual long ReadLong(long pos)
     {
         long index = ResolvePositionInBuffer(pos, sizeof(long));
-        return buffer.GetLong((int)(index));
+        return buffer.GetLong((int)index);
     }
 
     private void Refill()
@@ -328,7 +328,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         long end = start + bufferSize;
         if (end > Length())
             end = Length();
-        int newLength = (int)((end - start));
+        int newLength = (int)(end - start);
         if (newLength <= 0)
             throw new EndOfStreamException("read past EOF: " + this);
         if (buffer == EMPTY_BYTEBUFFER)
@@ -337,8 +337,8 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
             SeekInternal(bufferStart);
         }
 
-        buffer.Position = (0);
-        buffer.Limit = (newLength);
+        buffer.Position = 0;
+        buffer.Limit = newLength;
         bufferStart = start;
         ReadInternal(buffer);
         // Make sure sub classes don't mess up with the buffer.
@@ -365,12 +365,12 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     {
         if (pos >= bufferStart && pos < (bufferStart + buffer.Limit))
             // seek within buffer
-            buffer.Position = ((int)((pos - bufferStart)));
+            buffer.Position = (int)(pos - bufferStart);
         else
         {
             bufferStart = pos;
             // trigger refill() on read
-            buffer.Limit = (0);
+            buffer.Limit = 0;
             SeekInternal(pos);
         }
     }
@@ -383,7 +383,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
     protected abstract void SeekInternal(long pos);
     public override BufferedIndexInput Clone()
     {
-        BufferedIndexInput clone = (BufferedIndexInput)(base.Clone());
+        BufferedIndexInput clone = (BufferedIndexInput)base.Clone();
         clone.buffer = EMPTY_BYTEBUFFER;
         clone.bufferStart = GetFilePointer();
         return clone;
@@ -442,7 +442,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 
         public override SlicedIndexInput Clone()
         {
-            SlicedIndexInput clone = (SlicedIndexInput)(base.Clone());
+            SlicedIndexInput clone = (SlicedIndexInput)base.Clone();
             clone.@base = @base.Clone();
             clone.fileOffset = fileOffset;
             clone.length = length;
@@ -459,7 +459,7 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
 
             @base.Seek(fileOffset + start);
             @base.ReadBytes(b.Array, b.Position, b.Remaining);
-            b.Position = (b.Position + b.Remaining);
+            b.Position = b.Position + b.Remaining;
         }
 
         protected override void SeekInternal(long pos)

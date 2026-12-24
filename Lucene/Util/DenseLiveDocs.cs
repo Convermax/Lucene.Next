@@ -129,7 +129,7 @@ public sealed class DenseLiveDocs : LiveDocs
 
     public DocIdSetIterator DeletedDocsIterator()
     {
-        return new FilteredDocIdSetIterator(maxDoc, deletedCount, ((doc) => !liveDocs[doc]));
+        return new FilteredDocIdSetIterator(maxDoc, deletedCount, (doc) => !liveDocs[doc]);
     }
 
     public int DeletedCount()

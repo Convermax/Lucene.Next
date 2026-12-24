@@ -121,7 +121,7 @@ public class TestManyFields : LuceneTestCase
                 Document doc = new Document();
                 for (int i = 0; i < 10; i++)
                 {
-                    doc.Add(new Field("field" + (upto++), "content", ft));
+                    doc.Add(new Field("field" + upto++, "content", ft));
                 }
 
                 w.AddDocument(doc);
@@ -138,7 +138,7 @@ public class TestManyFields : LuceneTestCase
                 firstDocCount = docCount;
             }
 
-            AssertTrue("flushed after too few docs: first segment flushed at docCount=" + firstDocCount + ", but current segment flushed after docCount=" + docCount + "; iter=" + iter, ((float)(docCount)) / firstDocCount > 0.9);
+            AssertTrue("flushed after too few docs: first segment flushed at docCount=" + firstDocCount + ", but current segment flushed after docCount=" + docCount + "; iter=" + iter, ((float)docCount) / firstDocCount > 0.9);
             if (upto > 5000)
             {
                 // Start re-using field names after a while

@@ -24,7 +24,7 @@ internal class StoredFieldsInts
 
         if (allEqual)
         {
-            @out.WriteByte((byte)(0));
+            @out.WriteByte((byte)0);
             @out.WriteVInt(values[0]);
         }
         else
@@ -32,22 +32,22 @@ internal class StoredFieldsInts
             long max = 0;
             for (int i = 0; i < count; ++i)
             {
-                max |= (uint)(values[start + i]);
+                max |= (uint)values[start + i];
             }
 
             if (max <= 0xff)
             {
-                @out.WriteByte((byte)(8));
+                @out.WriteByte((byte)8);
                 WriteInts8(@out, count, values, start);
             }
             else if (max <= 0xffff)
             {
-                @out.WriteByte((byte)(16));
+                @out.WriteByte((byte)16);
                 WriteInts16(@out, count, values, start);
             }
             else
             {
-                @out.WriteByte((byte)(32));
+                @out.WriteByte((byte)32);
                 WriteInts32(@out, count, values, start);
             }
         }
@@ -61,14 +61,14 @@ internal class StoredFieldsInts
             int step = offset + k;
             for (int i = 0; i < 16; ++i)
             {
-                long l = ((long)(values[step + i]) << 56) | ((long)(values[step + 16 + i]) << 48) | ((long)(values[step + 32 + i]) << 40) | ((long)(values[step + 48 + i]) << 32) | ((long)(values[step + 64 + i]) << 24) | ((long)(values[step + 80 + i]) << 16) | ((long)(values[step + 96 + i]) << 8) | (long)(values[step + 112 + i]);
+                long l = ((long)values[step + i] << 56) | ((long)values[step + 16 + i] << 48) | ((long)values[step + 32 + i] << 40) | ((long)values[step + 48 + i] << 32) | ((long)values[step + 64 + i] << 24) | ((long)values[step + 80 + i] << 16) | ((long)values[step + 96 + i] << 8) | (long)values[step + 112 + i];
                 @out.WriteLong(l);
             }
         }
 
         for (; k < count; k++)
         {
-            @out.WriteByte((byte)(values[offset + k]));
+            @out.WriteByte((byte)values[offset + k]);
         }
     }
 
@@ -80,14 +80,14 @@ internal class StoredFieldsInts
             int step = offset + k;
             for (int i = 0; i < 32; ++i)
             {
-                long l = ((long)(values[step + i]) << 48) | ((long)(values[step + 32 + i]) << 32) | ((long)(values[step + 64 + i]) << 16) | (long)(values[step + 96 + i]);
+                long l = ((long)values[step + i] << 48) | ((long)values[step + 32 + i] << 32) | ((long)values[step + 64 + i] << 16) | (long)values[step + 96 + i];
                 @out.WriteLong(l);
             }
         }
 
         for (; k < count; k++)
         {
-            @out.WriteShort((short)(values[offset + k]));
+            @out.WriteShort((short)values[offset + k]);
         }
     }
 
@@ -99,7 +99,7 @@ internal class StoredFieldsInts
             int step = offset + k;
             for (int i = 0; i < 64; ++i)
             {
-                long l = ((long)(values[step + i]) << 32) | (long)(values[step + 64 + i]);
+                long l = ((long)values[step + i] << 32) | (long)values[step + 64 + i];
                 @out.WriteLong(l);
             }
         }
@@ -158,7 +158,7 @@ internal class StoredFieldsInts
 
         for (; k < count; k++)
         {
-            values[offset + k] = (uint)(@in.ReadByte());
+            values[offset + k] = (uint)@in.ReadByte();
         }
     }
 

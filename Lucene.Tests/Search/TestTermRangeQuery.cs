@@ -183,13 +183,13 @@ public class TestTermRangeQuery : LuceneTestCase
 
     private void CheckBooleanTerms(IndexSearcher searcher, TermRangeQuery query, params string[] terms)
     {
-        BooleanQuery bq = (BooleanQuery)(searcher.Rewrite(query));
+        BooleanQuery bq = (BooleanQuery)searcher.Rewrite(query);
         HashSet<string> allowedTerms = AsSet(terms);
         AssertEquals(allowedTerms.Count, bq.Clauses().Count);
         foreach (BooleanClause c in bq.Clauses())
         {
             AssertTrue(c.query is TermQuery);
-            TermQuery tq = (TermQuery)(c.query);
+            TermQuery tq = (TermQuery)c.query;
             string term = tq.GetTerm().Text();
             AssertTrue("invalid term: " + term, allowedTerms.Contains(term));
             // remove to fail on double terms

@@ -5,11 +5,11 @@ public sealed class TestObjectInputFilterFactory : BinaryOperator<ObjectInputFil
     /// <summary>
     /// An {@link ObjectInputFilter} that rejects any deserialization.
     /// </summary>
-    public static readonly ObjectInputFilter DENY_ALL_FILTER = ((_) => Status.REJECTED);
+    public static readonly ObjectInputFilter DENY_ALL_FILTER = (_) => Status.REJECTED;
     public ObjectInputFilter Apply(ObjectInputFilter curr, ObjectInputFilter next)
     {
         // if Gradle's deserializer is on the stack, return next filter (which is obviously null):
-        if (StackWalker.GetInstance().Walk(((s) => s.AnyMatch(f => TestObjectInputFilterFactory.IsGradleSerializerStackFrame(f)))))
+        if (StackWalker.GetInstance().Walk((s) => s.AnyMatch(f => TestObjectInputFilterFactory.IsGradleSerializerStackFrame(f))))
         {
             return next;
         }

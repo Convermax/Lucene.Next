@@ -151,7 +151,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
             {
                 top[numTop++] = currentSubs[i];
                 current = currentSubs[i].Term();
-                if (Asserts.Enabled && !(term.Equals(currentSubs[i].Term())))
+                if (Asserts.Enabled && !term.Equals(currentSubs[i].Term()))
                     throw new InvalidOperationException("term.Equals(currentSubs[i].Term())");
             }
         }
@@ -413,7 +413,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
     private sealed class TermMergeQueue : PriorityQueue<TermsEnumWithSlice>
     {
         internal readonly int[] stack;
-        internal TermMergeQueue(int size) : base(size, ((a, b) => a.CompareTermTo(b) < 0))
+        internal TermMergeQueue(int size) : base(size, (a, b) => a.CompareTermTo(b) < 0)
         {
             this.stack = new int[size];
         }
@@ -440,7 +440,7 @@ public sealed class MultiTermsEnum : BaseTermsEnum
                 int leftChild = index << 1;
                 for (int child = leftChild, end = Math.Min(size, leftChild + 1); child <= end; ++child)
                 {
-                    TermsEnumWithSlice te = (TermsEnumWithSlice)(GetHeapArray()[child]);
+                    TermsEnumWithSlice te = (TermsEnumWithSlice)GetHeapArray()[child];
                     if (te.CompareTermTo(tops[0]) == 0)
                     {
                         tops[numTop++] = te;

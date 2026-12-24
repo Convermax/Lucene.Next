@@ -205,7 +205,7 @@ public abstract class Viterbi<T, U>
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\n  extend @ pos=" + pos + " char=" + (char)(buffer[pos]) + " hex=" + Integer.ToHexString(buffer[pos]));
+                JavaSystem.@out.Println("\n  extend @ pos=" + pos + " char=" + (char)buffer[pos] + " hex=" + Integer.ToHexString(buffer[pos]));
             }
 
             if (VERBOSE)
@@ -636,7 +636,7 @@ public abstract class Viterbi
         internal WrappedPositionArray(Type clazz)
         {
             this.clazz = clazz;
-            positions = (U[])(Array.CreateInstance(clazz, 8));
+            positions = (U[])Array.CreateInstance(clazz, 8);
             for (int i = 0; i < positions.Length; i++)
             {
                 try
@@ -690,7 +690,7 @@ public abstract class Viterbi
                 {
                     // Position[] newPositions =
                     //    new Position[ArrayUtil.oversize(1 + count, RamUsageEstimator.NUM_BYTES_OBJECT_REF)];
-                    U[] newPositions = (U[])(Array.CreateInstance(clazz, ArrayUtil.Oversize(1 + count, RamUsageEstimator.NUM_BYTES_OBJECT_REF)));
+                    U[] newPositions = (U[])Array.CreateInstance(clazz, ArrayUtil.Oversize(1 + count, RamUsageEstimator.NUM_BYTES_OBJECT_REF));
                     // System.out.println("grow positions " + newPositions.length);
                     Array.Copy(positions, nextWrite, newPositions, 0, positions.Length - nextWrite);
                     Array.Copy(positions, 0, newPositions, positions.Length - nextWrite, nextWrite);
@@ -723,7 +723,7 @@ public abstract class Viterbi
                 count++;
             }
 
-            if (Asserts.Enabled && !(InBounds(pos)))
+            if (Asserts.Enabled && !InBounds(pos))
                 throw new InvalidOperationException("InBounds(pos)");
             int index = GetIndex(pos);
             if (Asserts.Enabled && !(positions[index].pos == pos))

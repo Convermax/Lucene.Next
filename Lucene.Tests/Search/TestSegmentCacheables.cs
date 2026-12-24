@@ -19,19 +19,19 @@ public class TestSegmentCacheables : LuceneTestCase
 
     public virtual void TestMultipleDocValuesDelegates()
     {
-        SegmentCacheable seg = ((_) => true);
-        SegmentCacheable non = ((_) => false);
-        SegmentCacheable dv1 = ((ctx) => DocValues.IsCacheable(ctx, "field1"));
-        SegmentCacheable dv2 = ((ctx) => DocValues.IsCacheable(ctx, "field2"));
-        SegmentCacheable dv3 = ((ctx) => DocValues.IsCacheable(ctx, "field3"));
-        SegmentCacheable dv34 = ((ctx) => DocValues.IsCacheable(ctx, "field3", "field4"));
-        SegmentCacheable dv12 = ((ctx) => DocValues.IsCacheable(ctx, "field1", "field2"));
-        SegmentCacheable seg_dv1 = ((ctx) => IsCacheable(ctx, seg, dv1));
-        SegmentCacheable dv2_dv34 = ((ctx) => IsCacheable(ctx, dv2, dv34));
-        SegmentCacheable dv2_non = ((ctx) => IsCacheable(ctx, dv2, non));
-        SegmentCacheable seg_dv1_dv2_dv34 = ((ctx) => IsCacheable(ctx, seg_dv1, dv2_dv34));
-        SegmentCacheable dv1_dv3 = ((ctx) => IsCacheable(ctx, dv1, dv3));
-        SegmentCacheable dv12_dv1_dv3 = ((ctx) => IsCacheable(ctx, dv12, dv1_dv3));
+        SegmentCacheable seg = (_) => true;
+        SegmentCacheable non = (_) => false;
+        SegmentCacheable dv1 = (ctx) => DocValues.IsCacheable(ctx, "field1");
+        SegmentCacheable dv2 = (ctx) => DocValues.IsCacheable(ctx, "field2");
+        SegmentCacheable dv3 = (ctx) => DocValues.IsCacheable(ctx, "field3");
+        SegmentCacheable dv34 = (ctx) => DocValues.IsCacheable(ctx, "field3", "field4");
+        SegmentCacheable dv12 = (ctx) => DocValues.IsCacheable(ctx, "field1", "field2");
+        SegmentCacheable seg_dv1 = (ctx) => IsCacheable(ctx, seg, dv1);
+        SegmentCacheable dv2_dv34 = (ctx) => IsCacheable(ctx, dv2, dv34);
+        SegmentCacheable dv2_non = (ctx) => IsCacheable(ctx, dv2, non);
+        SegmentCacheable seg_dv1_dv2_dv34 = (ctx) => IsCacheable(ctx, seg_dv1, dv2_dv34);
+        SegmentCacheable dv1_dv3 = (ctx) => IsCacheable(ctx, dv1, dv3);
+        SegmentCacheable dv12_dv1_dv3 = (ctx) => IsCacheable(ctx, dv12, dv1_dv3);
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         IndexWriter w = new IndexWriter(dir, iwc);

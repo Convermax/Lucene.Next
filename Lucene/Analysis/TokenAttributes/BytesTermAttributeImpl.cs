@@ -30,13 +30,13 @@ public class BytesTermAttributeImpl : AttributeImpl, BytesTermAttribute, TermToB
 
     public override void CopyTo(AttributeImpl target)
     {
-        BytesTermAttributeImpl other = (BytesTermAttributeImpl)(target);
+        BytesTermAttributeImpl other = (BytesTermAttributeImpl)target;
         other.bytes = bytes == null ? null : BytesRef.DeepCopyOf(bytes);
     }
 
     public override AttributeImpl Clone()
     {
-        BytesTermAttributeImpl c = (BytesTermAttributeImpl)(base.Clone());
+        BytesTermAttributeImpl c = (BytesTermAttributeImpl)base.Clone();
         CopyTo(c);
         return c;
     }

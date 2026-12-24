@@ -45,7 +45,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                     // This test intentionally produces exceptions
                     // in the threads that CMS launches; we don't
                     // want to pollute test output with these.
-                    ((ConcurrentMergeScheduler)(ms)).SetSuppressExceptions();
+                    ((ConcurrentMergeScheduler)ms).SetSuppressExceptions();
                 }
 
                 bool hitError = false;
@@ -305,16 +305,16 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
                         // want to pollute test output with these.
                         if (0 == x)
                         {
-                            ((ConcurrentMergeScheduler)(ms)).SetSuppressExceptions();
+                            ((ConcurrentMergeScheduler)ms).SetSuppressExceptions();
                         }
                         else
                         {
-                            ((ConcurrentMergeScheduler)(ms)).ClearSuppressExceptions();
+                            ((ConcurrentMergeScheduler)ms).ClearSuppressExceptions();
                         }
                     }
 
                     double rate = 0.05;
-                    double diskRatio = ((double)(diskFree)) / diskUsage;
+                    double diskRatio = ((double)diskFree) / diskUsage;
                     long thisDiskFree;
                     string testName = null;
                     if (0 == x)
@@ -597,17 +597,17 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         FailTwiceDuringMerge ftdm = new FailTwiceDuringMerge();
         ftdm.SetDoFail();
         dir.FailOn(ftdm);
-        ExpectThrows<IOException>(typeof(IOException), (() =>
+        ExpectThrows<IOException>(typeof(IOException), () =>
         {
             w.Commit();
-        }));
+        });
         AssertTrue(ftdm.didFail1 || ftdm.didFail2);
         TestUtil.CheckIndex(dir);
         ftdm.ClearDoFail();
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         dir.Dispose();
     }
 
@@ -637,10 +637,10 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         Document doc = new Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         doc.Add(NewField("field", "aaa bbb ccc ddd eee fff ggg hhh iii jjj", customType));
-        ExpectThrows<IOException>(typeof(IOException), (() =>
+        ExpectThrows<IOException>(typeof(IOException), () =>
         {
             writer.AddDocument(doc);
-        }));
+        });
         AssertTrue(writer.IsDeleterClosed());
         AssertTrue(writer.IsClosed());
         dir.Dispose();

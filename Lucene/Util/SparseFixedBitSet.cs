@@ -15,7 +15,7 @@ public class SparseFixedBitSet : BitSet, Bits
             ++blockCount;
         }
 
-        if (Asserts.Enabled && !(((long)(blockCount) << 12) >= length))
+        if (Asserts.Enabled && !(((long)blockCount << 12) >= length))
             throw new InvalidOperationException("((long)(blockCount)<<12)>=length");
         return blockCount;
     }
@@ -93,13 +93,13 @@ public class SparseFixedBitSet : BitSet, Bits
         int zeroLongs = totalLongs - nonZeroLongCount;
         // No need to guard against division by zero, it will return +Infinity and things will work as
         // expected
-        long estimate = (long)MathUtils.Round(totalLongs * Math.Log((double)(totalLongs) / zeroLongs));
-        return (int)(Math.Min(length, estimate));
+        long estimate = (long)MathUtils.Round(totalLongs * Math.Log((double)totalLongs / zeroLongs));
+        return (int)Math.Min(length, estimate);
     }
 
     public override bool Get(int i)
     {
-        if (Asserts.Enabled && !(Consistent(i)))
+        if (Asserts.Enabled && !Consistent(i))
             throw new InvalidOperationException("Consistent(i)");
         int i4096 = i >>> 12;
         long index = indices[i4096];
@@ -121,7 +121,7 @@ public class SparseFixedBitSet : BitSet, Bits
 
     public override bool GetAndSet(int i)
     {
-        if (Asserts.Enabled && !(Consistent(i)))
+        if (Asserts.Enabled && !Consistent(i))
             throw new InvalidOperationException("Consistent(i)");
         int i4096 = i >>> 12;
         long index = indices[i4096];
@@ -172,7 +172,7 @@ public class SparseFixedBitSet : BitSet, Bits
     /// </summary>
     public override void Set(int i)
     {
-        if (Asserts.Enabled && !(Consistent(i)))
+        if (Asserts.Enabled && !Consistent(i))
             throw new InvalidOperationException("Consistent(i)");
         int i4096 = i >>> 12;
         long index = indices[i4096];
@@ -289,7 +289,7 @@ public class SparseFixedBitSet : BitSet, Bits
     /// </summary>
     public override void Clear(int i)
     {
-        if (Asserts.Enabled && !(Consistent(i)))
+        if (Asserts.Enabled && !Consistent(i))
             throw new InvalidOperationException("Consistent(i)");
         int i4096 = i >>> 12;
         int i64 = i >>> 6;
@@ -719,7 +719,7 @@ public class SparseFixedBitSet : BitSet, Bits
             long[] cnewBits = ArrayUtil.CopyOfSubArray(bits, 0, nonZeroLongCount);
             this.bits[i4096] = cnewBits;
             // we may slightly overestimate size here, but keep it cheap
-            this.ramBytesUsed += SINGLE_ELEMENT_ARRAY_BYTES_USED + ((long)(cnewBits.Length) - 1L << 3);
+            this.ramBytesUsed += SINGLE_ELEMENT_ARRAY_BYTES_USED + ((long)cnewBits.Length - 1L << 3);
             this.nonZeroLongCount += nonZeroLongCount;
             return;
         }
@@ -736,7 +736,7 @@ public class SparseFixedBitSet : BitSet, Bits
         {
             newBits = new long[Oversize(requiredCapacity)];
             // we may slightly overestimate size here, but keep it cheap
-            this.ramBytesUsed += (long)((newBits.Length - currentBits.Length)) << 3;
+            this.ramBytesUsed += (long)(newBits.Length - currentBits.Length) << 3;
         }
 
         // we iterate backwards in order to not override data we might need on the next iteration if the

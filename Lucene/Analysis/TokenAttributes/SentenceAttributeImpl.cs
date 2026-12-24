@@ -39,7 +39,7 @@ public class SentenceAttributeImpl : AttributeImpl, SentenceAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        SentenceAttribute t = (SentenceAttribute)(target);
+        SentenceAttribute t = (SentenceAttribute)target;
         t.SetSentenceIndex(index);
     }
 

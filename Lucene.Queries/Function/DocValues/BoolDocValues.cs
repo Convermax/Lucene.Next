@@ -13,17 +13,17 @@ public abstract class BoolDocValues : FunctionValues
     public abstract override bool BoolVal(int doc);
     public override byte ByteVal(int doc)
     {
-        return BoolVal(doc) ? (byte)(1) : (byte)(0);
+        return BoolVal(doc) ? (byte)1 : (byte)0;
     }
 
     public override short ShortVal(int doc)
     {
-        return BoolVal(doc) ? (short)(1) : (short)(0);
+        return BoolVal(doc) ? (short)1 : (short)0;
     }
 
     public override float FloatVal(int doc)
     {
-        return BoolVal(doc) ? (float)(1) : (float)(0);
+        return BoolVal(doc) ? (float)1 : (float)0;
     }
 
     public override int IntVal(int doc)
@@ -33,12 +33,12 @@ public abstract class BoolDocValues : FunctionValues
 
     public override long LongVal(int doc)
     {
-        return BoolVal(doc) ? (long)(1) : (long)(0);
+        return BoolVal(doc) ? (long)1 : (long)0;
     }
 
     public override double DoubleVal(int doc)
     {
-        return BoolVal(doc) ? (double)(1) : (double)(0);
+        return BoolVal(doc) ? (double)1 : (double)0;
     }
 
     public override string StrVal(int doc)

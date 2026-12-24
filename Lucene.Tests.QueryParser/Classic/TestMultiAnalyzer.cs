@@ -249,7 +249,7 @@ public class TestMultiAnalyzer : BaseTokenStreamTestCase
 
         public override bool Equals(Query other)
         {
-            return SameClassAs(other) && Objects.Equals(q, ((DumbQueryWrapper)(other)).q);
+            return SameClassAs(other) && Objects.Equals(q, ((DumbQueryWrapper)other).q);
         }
 
         public override int GetHashCode()

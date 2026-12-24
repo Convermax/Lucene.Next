@@ -435,7 +435,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
             throw new InvalidOperationException("numDistinctFields>0");
         int bitsRequired = PackedInts.BitsRequired(fieldNums[numDistinctFields - 1]);
         int token = (Math.Min(numDistinctFields - 1, 0x07) << 5) | bitsRequired;
-        vectorsStream.WriteByte((byte)(token));
+        vectorsStream.WriteByte((byte)token);
         if (numDistinctFields - 1 >= 0x07)
         {
             vectorsStream.WriteVInt(numDistinctFields - 1 - 0x07);
@@ -675,7 +675,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
         float[] charsPerTerm = new float[fieldNums.Length];
         for (int i = 0; i < fieldNums.Length; ++i)
         {
-            charsPerTerm[i] = (sumPos[i] <= 0 || sumOffsets[i] <= 0) ? 0 : (float)(((double)(sumOffsets[i]) / sumPos[i]));
+            charsPerTerm[i] = (sumPos[i] <= 0 || sumOffsets[i] <= 0) ? 0 : (float)((double)sumOffsets[i] / sumPos[i]);
         }
 
         // start offsets
@@ -702,7 +702,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
                         {
                             int position = fd.hasPositions ? positionsBuf[fd.posStart + pos] : 0;
                             int startOffset = startOffsetsBuf[fd.offStart + pos];
-                            writer.Add(startOffset - previousOff - (int)((cpt * (position - previousPos))));
+                            writer.Add(startOffset - previousOff - (int)(cpt * (position - previousPos)));
                             previousPos = position;
                             previousOff = startOffset;
                             ++pos;
@@ -781,9 +781,9 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
 
     public override void AddProx(int numProx, DataInput positions, DataInput offsets)
     {
-        if (Asserts.Enabled && !((curField.hasPositions) == (positions != null)))
+        if (Asserts.Enabled && !(curField.hasPositions == (positions != null)))
             throw new InvalidOperationException("(curField.hasPositions)==(positions!=null)");
-        if (Asserts.Enabled && !((curField.hasOffsets) == (offsets != null)))
+        if (Asserts.Enabled && !(curField.hasOffsets == (offsets != null)))
             throw new InvalidOperationException("(curField.hasOffsets)==(offsets!=null)");
         if (curField.hasPositions)
         {
@@ -876,7 +876,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
 
     private void CopyChunks(MergeState mergeState, CompressingTermVectorsSub sub, int fromDocID, int toDocID)
     {
-        Lucene90CompressingTermVectorsReader reader = (Lucene90CompressingTermVectorsReader)(mergeState.termVectorsReaders[sub.readerIndex]);
+        Lucene90CompressingTermVectorsReader reader = (Lucene90CompressingTermVectorsReader)mergeState.termVectorsReaders[sub.readerIndex];
         if (Asserts.Enabled && !(reader.GetVersion() == VERSION_CURRENT))
             throw new InvalidOperationException("reader.GetVersion()==VERSION_CURRENT");
         if (Asserts.Enabled && !(reader.GetChunkSize() == chunkSize))

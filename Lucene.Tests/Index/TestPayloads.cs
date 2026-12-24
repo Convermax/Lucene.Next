@@ -259,14 +259,14 @@ public class TestPayloads : LuceneTestCase
 
     private Term[] GenerateTerms(string fieldName, int n)
     {
-        int maxDigits = (int)((Math.Log(n) / Math.Log(10)));
+        int maxDigits = (int)(Math.Log(n) / Math.Log(10));
         Term[] terms = new Term[n];
         StringBuilder sb = new StringBuilder();
         for (int i = 0; i < n; i++)
         {
             sb.SetLength(0);
             sb.Append("t");
-            int zeros = maxDigits - (int)((Math.Log(i) / Math.Log(10)));
+            int zeros = maxDigits - (int)(Math.Log(i) / Math.Log(10));
             for (int j = 0; j < zeros; j++)
             {
                 sb.Append("0");
@@ -583,7 +583,7 @@ public class TestPayloads : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
         Document doc = new Document();
         TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        ((Tokenizer)(ts)).SetReader(new StringReader("here we go"));
+        ((Tokenizer)ts).SetReader(new StringReader("here we go"));
         Field field = new Field("field", ts, TextField.TYPE_NOT_STORED);
         doc.Add(field);
         writer.AddDocument(doc);
@@ -594,7 +594,7 @@ public class TestPayloads : LuceneTestCase
         field.SetTokenStream(ts);
         writer.AddDocument(doc);
         ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        ((Tokenizer)(ts)).SetReader(new StringReader("another"));
+        ((Tokenizer)ts).SetReader(new StringReader("another"));
         field.SetTokenStream(ts);
         writer.AddDocument(doc);
         DirectoryReader reader = writer.GetReader();
@@ -619,7 +619,7 @@ public class TestPayloads : LuceneTestCase
         Document doc = new Document();
         TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
         Field field = new Field("field", ts, TextField.TYPE_NOT_STORED);
-        ((Tokenizer)(ts)).SetReader(new StringReader("here we go"));
+        ((Tokenizer)ts).SetReader(new StringReader("here we go"));
         field.SetTokenStream(ts);
         doc.Add(field);
         Token withPayload = new Token("withPayload", 0, 11);
@@ -629,7 +629,7 @@ public class TestPayloads : LuceneTestCase
         Field field2 = new Field("field", ts, TextField.TYPE_NOT_STORED);
         doc.Add(field2);
         ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        ((Tokenizer)(ts)).SetReader(new StringReader("nopayload"));
+        ((Tokenizer)ts).SetReader(new StringReader("nopayload"));
         Field field3 = new Field("field", ts, TextField.TYPE_NOT_STORED);
         doc.Add(field3);
         writer.AddDocument(doc);

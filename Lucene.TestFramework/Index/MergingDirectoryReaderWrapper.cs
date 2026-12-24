@@ -15,7 +15,7 @@ public sealed class MergingDirectoryReaderWrapper : FilterDirectoryReader
     {
         public override LeafReader Wrap(LeafReader reader)
         {
-            return new MergingCodecReader((CodecReader)(reader));
+            return new MergingCodecReader((CodecReader)reader);
         }
     }
 

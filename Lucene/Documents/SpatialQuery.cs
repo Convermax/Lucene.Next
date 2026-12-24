@@ -66,17 +66,17 @@ internal abstract class SpatialQuery : Query
         private Predicate<byte[]> ContainsPredicate()
         {
             Func<byte[], Component2D.WithinRelation> contains = Contains();
-            return ((bytes) => contains.Apply(bytes) == Component2D.WithinRelation.CANDIDATE);
+            return (bytes) => contains.Apply(bytes) == Component2D.WithinRelation.CANDIDATE;
         }
 
         internal Func<byte[], byte[], PointValues.Relation> GetInnerFunction(ShapeField.QueryRelation queryRelation)
         {
             if (queryRelation == QueryRelation.DISJOINT)
             {
-                return ((minPackedValue, maxPackedValue) => TransposeRelation(Relate(minPackedValue, maxPackedValue)));
+                return (minPackedValue, maxPackedValue) => TransposeRelation(Relate(minPackedValue, maxPackedValue));
             }
 
-            return ((minPackedValue, maxPackedValue) => Relate(minPackedValue, maxPackedValue));
+            return (minPackedValue, maxPackedValue) => Relate(minPackedValue, maxPackedValue);
         }
 
         internal Predicate<byte[]> GetLeafPredicate(ShapeField.QueryRelation queryRelation)
@@ -260,7 +260,7 @@ internal abstract class SpatialQuery : Query
     /// </summary>
     protected virtual bool EqualsTo(object o)
     {
-        return Objects.Equals(field, ((SpatialQuery)(o)).field) && this.queryRelation == ((SpatialQuery)(o)).queryRelation && Arrays.Equals(geometries, ((SpatialQuery)(o)).geometries);
+        return Objects.Equals(field, ((SpatialQuery)o).field) && this.queryRelation == ((SpatialQuery)o).queryRelation && Arrays.Equals(geometries, ((SpatialQuery)o).geometries);
     }
 
     /// <summary>

@@ -106,7 +106,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
     public abstract bool IsQueryParserException(Exception exception);
     public virtual Query GetQuery(string query)
     {
-        return GetQuery(query, (Analyzer)(null));
+        return GetQuery(query, (Analyzer)null);
     }
 
     public virtual void AssertQueryEquals(string query, Analyzer a, string result)
@@ -129,7 +129,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         if (query is MatchNoDocsQuery)
         {
         }
-        else if (query is BooleanQuery && ((BooleanQuery)(query)).Clauses().Count == 0)
+        else if (query is BooleanQuery && ((BooleanQuery)query).Clauses().Count == 0)
         {
         }
         else
@@ -216,7 +216,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
             if (ch < 0)
                 return false;
             ClearAttributes();
-            termAtt.SetEmpty().Append((char)(ch));
+            termAtt.SetEmpty().Append((char)ch);
             return true;
         }
     }
@@ -286,7 +286,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         {
             // Always true, since TestStandardQP overrides this method
             // LUCENE-7533
-            ((QueryParser)(qp)).SetSplitOnWhitespace(true);
+            ((QueryParser)qp).SetSplitOnWhitespace(true);
         }
 
         SetAutoGeneratePhraseQueries(qp, true);
@@ -391,13 +391,13 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertQueryEquals("term*germ^3", null, "(term*germ)^3.0");
         AssertTrue(GetQuery("term*") is PrefixQuery);
         AssertTrue(GetQuery("term*^2") is BoostQuery);
-        AssertTrue(((BoostQuery)(GetQuery("term*^2"))).GetQuery() is PrefixQuery);
+        AssertTrue(((BoostQuery)GetQuery("term*^2")).GetQuery() is PrefixQuery);
         AssertTrue(GetQuery("term~") is FuzzyQuery);
         AssertTrue(GetQuery("term~0.7") is FuzzyQuery);
-        FuzzyQuery fq = (FuzzyQuery)(GetQuery("term~0.7"));
+        FuzzyQuery fq = (FuzzyQuery)GetQuery("term~0.7");
         AssertEquals(1, fq.GetMaxEdits());
         AssertEquals(FuzzyQuery.defaultPrefixLength, fq.GetPrefixLength());
-        fq = (FuzzyQuery)(GetQuery("term~"));
+        fq = (FuzzyQuery)GetQuery("term~");
         AssertEquals(2, fq.GetMaxEdits());
         AssertEquals(FuzzyQuery.defaultPrefixLength, fq.GetPrefixLength());
         // value > 1, throws exception
@@ -426,15 +426,15 @@ public abstract class QueryParserTestBase : LuceneTestCase
         //  Range queries:
         AssertWildcardQueryEquals("[A TO C]", "[a TO c]");
         // Test suffix queries: first disallow
-        Exception ex = ExpectThrows<Exception>(typeof(Exception), (() =>
+        Exception ex = ExpectThrows<Exception>(typeof(Exception), () =>
         {
             AssertWildcardQueryEquals("*Term", "*term", false);
-        }));
+        });
         AssertTrue(IsQueryParserException(ex));
-        ex = ExpectThrows<Exception>(typeof(Exception), (() =>
+        ex = ExpectThrows<Exception>(typeof(Exception), () =>
         {
             AssertWildcardQueryEquals("?Term", "?term");
-        }));
+        });
         AssertTrue(IsQueryParserException(ex));
         // Test suffix queries: then allow
         AssertWildcardQueryEquals("*Term", "*term", true);
@@ -488,10 +488,10 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertQueryEquals("[ a TO z]", null, "[a TO z]");
         AssertQueryEquals("[ a TO z}", null, "[a TO z}");
         AssertQueryEquals("{ a TO z]", null, "{a TO z]");
-        AssertEquals(MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE, ((TermRangeQuery)(GetQuery("[ a TO z]"))).GetRewriteMethod());
+        AssertEquals(MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE, ((TermRangeQuery)GetQuery("[ a TO z]")).GetRewriteMethod());
         CommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true));
         qp.SetMultiTermRewriteMethod(MultiTermQuery.SCORING_BOOLEAN_REWRITE);
-        AssertEquals(MultiTermQuery.SCORING_BOOLEAN_REWRITE, ((TermRangeQuery)(GetQuery("[ a TO z]", qp))).GetRewriteMethod());
+        AssertEquals(MultiTermQuery.SCORING_BOOLEAN_REWRITE, ((TermRangeQuery)GetQuery("[ a TO z]", qp)).GetRewriteMethod());
         // test open ranges
         AssertQueryEquals("[ a TO * ]", null, "[a TO *]");
         AssertQueryEquals("[ * TO z ]", null, "[* TO z]");
@@ -564,17 +564,17 @@ public abstract class QueryParserTestBase : LuceneTestCase
     public void TestRangeQueryRequiresTOExceptions<T>(Type exceptionClass)
         where T : Exception
     {
-        ExpectThrows<T>(exceptionClass, (() => GetQuery("[A B}")));
-        ExpectThrows<T>(exceptionClass, (() => GetQuery("{A B]")));
-        ExpectThrows<T>(exceptionClass, (() => GetQuery("[A B]")));
-        ExpectThrows<T>(exceptionClass, (() => GetQuery("{TO B}")));
-        ExpectThrows<T>(exceptionClass, (() => GetQuery("[TO B}")));
-        ExpectThrows<T>(exceptionClass, (() => GetQuery("{TO B]")));
-        ExpectThrows<T>(exceptionClass, (() => GetQuery("[TO B]")));
-        ExpectThrows<T>(exceptionClass, (() => GetQuery("{A TO}")));
-        ExpectThrows<T>(exceptionClass, (() => GetQuery("[A TO}")));
-        ExpectThrows<T>(exceptionClass, (() => GetQuery("{A TO]")));
-        ExpectThrows<T>(exceptionClass, (() => GetQuery("[A TO]")));
+        ExpectThrows<T>(exceptionClass, () => GetQuery("[A B}"));
+        ExpectThrows<T>(exceptionClass, () => GetQuery("{A B]"));
+        ExpectThrows<T>(exceptionClass, () => GetQuery("[A B]"));
+        ExpectThrows<T>(exceptionClass, () => GetQuery("{TO B}"));
+        ExpectThrows<T>(exceptionClass, () => GetQuery("[TO B}"));
+        ExpectThrows<T>(exceptionClass, () => GetQuery("{TO B]"));
+        ExpectThrows<T>(exceptionClass, () => GetQuery("[TO B]"));
+        ExpectThrows<T>(exceptionClass, () => GetQuery("{A TO}"));
+        ExpectThrows<T>(exceptionClass, () => GetQuery("[A TO}"));
+        ExpectThrows<T>(exceptionClass, () => GetQuery("{A TO]"));
+        ExpectThrows<T>(exceptionClass, () => GetQuery("[A TO]"));
     }
 
     private string EscapeDateString(string s)
@@ -790,10 +790,10 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertNotNull(q);
         q = GetQuery("\"hello\"^2.0", qp);
         AssertNotNull(q);
-        AssertEquals(((BoostQuery)(q)).GetBoost(), (float)(2.0), (float)(0.5));
+        AssertEquals(((BoostQuery)q).GetBoost(), (float)2.0, (float)0.5);
         q = GetQuery("hello^2.0", qp);
         AssertNotNull(q);
-        AssertEquals(((BoostQuery)(q)).GetBoost(), (float)(2.0), (float)(0.5));
+        AssertEquals(((BoostQuery)q).GetBoost(), (float)2.0, (float)0.5);
         q = GetQuery("\"on\"^1.0", qp);
         AssertNotNull(q);
         Analyzer a2 = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, MockTokenFilter.ENGLISH_STOPSET);
@@ -924,10 +924,10 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertEquals(two.Build(), GetQuery("field:/foo/ field:/bar/", qp));
         AssertEquals(two.Build(), GetQuery("/foo/ /bar/", qp));
         qp.SetMultiTermRewriteMethod(MultiTermQuery.SCORING_BOOLEAN_REWRITE);
-        q = new RegexpQuery(new Term("field", "[a-z][123]"), RegExp.ALL, 0, ((_) => null), MultiTermQuery.SCORING_BOOLEAN_REWRITE);
+        q = new RegexpQuery(new Term("field", "[a-z][123]"), RegExp.ALL, 0, (_) => null, MultiTermQuery.SCORING_BOOLEAN_REWRITE);
         AssertTrue(GetQuery("/[A-Z][123]/^0.5", qp) is BoostQuery);
-        AssertTrue(((BoostQuery)(GetQuery("/[A-Z][123]/^0.5", qp))).GetQuery() is RegexpQuery);
-        AssertEquals(MultiTermQuery.SCORING_BOOLEAN_REWRITE, ((RegexpQuery)(((BoostQuery)(GetQuery("/[A-Z][123]/^0.5", qp))).GetQuery())).GetRewriteMethod());
+        AssertTrue(((BoostQuery)GetQuery("/[A-Z][123]/^0.5", qp)).GetQuery() is RegexpQuery);
+        AssertEquals(MultiTermQuery.SCORING_BOOLEAN_REWRITE, ((RegexpQuery)((BoostQuery)GetQuery("/[A-Z][123]/^0.5", qp)).GetQuery()).GetRewriteMethod());
         AssertEquals(new BoostQuery(q, 0.5F), GetQuery("/[A-Z][123]/^0.5", qp));
     }
 
@@ -940,7 +940,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertTrue("result is not a BooleanQuery", result is BooleanQuery || result is MatchNoDocsQuery);
         if (result is BooleanQuery)
         {
-            AssertEquals(0, ((BooleanQuery)(result)).Clauses().Count);
+            AssertEquals(0, ((BooleanQuery)result).Clauses().Count);
         }
 
         result = GetQuery("field:woo OR field:the", qp);
@@ -949,11 +949,11 @@ public abstract class QueryParserTestBase : LuceneTestCase
         result = GetQuery("(fieldX:xxxxx OR fieldy:xxxxxxxx)^2 AND (fieldx:the OR fieldy:foo)", qp);
         AssertNotNull("result is null and it shouldn't be", result);
         AssertTrue("result is not a BoostQuery", result is BoostQuery);
-        result = ((BoostQuery)(result)).GetQuery();
+        result = ((BoostQuery)result).GetQuery();
         AssertTrue("result is not a BooleanQuery", result is BooleanQuery);
         if (VERBOSE)
             JavaSystem.@out.Println("Result: " + result);
-        AssertTrue(((BooleanQuery)(result)).Clauses().Count + " does not equal: " + 2, ((BooleanQuery)(result)).Clauses().Count == 2);
+        AssertTrue(((BooleanQuery)result).Clauses().Count + " does not equal: " + 2, ((BooleanQuery)result).Clauses().Count == 2);
     }
 
     public virtual void TestPositionIncrement()
@@ -970,7 +970,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
             6,
             9
         };
-        PhraseQuery pq = (PhraseQuery)(GetQuery(qtxt, qp));
+        PhraseQuery pq = (PhraseQuery)GetQuery(qtxt, qp);
         // System.out.println("Query text: "+qtxt);
         // System.out.println("Result: "+pq);
         Term[] t = pq.GetTerms();
@@ -987,7 +987,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         CommonQueryParserConfiguration qp = GetParserConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false));
         AssertEquals(MatchAllDocsQuery.INSTANCE, GetQuery("*:*", qp));
         AssertEquals(MatchAllDocsQuery.INSTANCE, GetQuery("(*:*)", qp));
-        BooleanQuery bq = (BooleanQuery)(GetQuery("+*:* -*:*", qp));
+        BooleanQuery bq = (BooleanQuery)GetQuery("+*:* -*:*", qp);
         AssertEquals(2, bq.Clauses().Count);
         foreach (BooleanClause clause in bq)
         {
@@ -1116,7 +1116,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
 
     public virtual void TestDistanceAsEditsParsing()
     {
-        FuzzyQuery q = (FuzzyQuery)(GetQuery("foobar~2", new MockAnalyzer(Random())));
+        FuzzyQuery q = (FuzzyQuery)GetQuery("foobar~2", new MockAnalyzer(Random()));
         AssertEquals(2, q.GetMaxEdits());
     }
 
@@ -1125,7 +1125,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, MockTokenFilter.ENGLISH_STOPSET);
         CommonQueryParserConfiguration qp = GetParserConfig(analyzer);
         qp.SetEnablePositionIncrements(true);
-        PhraseQuery q = (PhraseQuery)(GetQuery("\"this hi this is a test is\"", qp));
+        PhraseQuery q = (PhraseQuery)GetQuery("\"this hi this is a test is\"", qp);
         AssertEquals("field:\"? hi ? ? ? test\"", q.ToString());
     }
 

@@ -29,7 +29,7 @@ public class SmallFloat
         int smallfloat = bits >> (24 - numMantissaBits);
         if (smallfloat <= fzero)
         {
-            return (bits <= 0) ? (byte)(0) : (byte)(1); // underflow is mapped to smallest non-zero number.
+            return (bits <= 0) ? (byte)0 : (byte)1; // underflow is mapped to smallest non-zero number.
         }
         else if (smallfloat >= fzero + 0x100)
         {
@@ -38,7 +38,7 @@ public class SmallFloat
         }
         else
         {
-            return (byte)((smallfloat - fzero));
+            return (byte)(smallfloat - fzero);
         }
     }
 
@@ -73,7 +73,7 @@ public class SmallFloat
         int smallfloat = bits >> (24 - 3);
         if (smallfloat <= ((63 - 15) << 3))
         {
-            return (bits <= 0) ? (byte)(0) : (byte)(1);
+            return (bits <= 0) ? (byte)0 : (byte)1;
         }
 
         if (smallfloat >= ((63 - 15) << 3) + 0x100)
@@ -81,7 +81,7 @@ public class SmallFloat
             return unchecked((byte)-1);
         }
 
-        return (byte)((smallfloat - ((63 - 15) << 3)));
+        return (byte)(smallfloat - ((63 - 15) << 3));
     }
 
     /// <summary>
@@ -166,11 +166,11 @@ public class SmallFloat
 
         if (i < NUM_FREE_VALUES)
         {
-            return (byte)(i);
+            return (byte)i;
         }
         else
         {
-            return (byte)((NUM_FREE_VALUES + LongToInt4(i - NUM_FREE_VALUES)));
+            return (byte)(NUM_FREE_VALUES + LongToInt4(i - NUM_FREE_VALUES));
         }
     }
 
@@ -179,7 +179,7 @@ public class SmallFloat
     /// </summary>
     public static int Byte4ToInt(byte b)
     {
-        int i = (int)(uint)(b);
+        int i = (int)(uint)b;
         if (i < NUM_FREE_VALUES)
         {
             return i;

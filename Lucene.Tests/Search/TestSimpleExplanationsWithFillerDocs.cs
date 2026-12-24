@@ -31,7 +31,7 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
     public static void ReplaceIndex()
     {
         EXTRA = Random().NextBoolean() ? null : "extra";
-        PRE_FILLER_DOCS = TestUtil.NextInt(Random(), 0, (NUM_FILLER_DOCS / 2));
+        PRE_FILLER_DOCS = TestUtil.NextInt(Random(), 0, NUM_FILLER_DOCS / 2);
         // free up what our super class created that we won't be using
         reader.Dispose();
         directory.Dispose();

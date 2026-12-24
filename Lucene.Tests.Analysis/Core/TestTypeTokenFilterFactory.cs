@@ -6,11 +6,11 @@ public class TestTypeTokenFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestInform()
     {
-        TypeTokenFilterFactory factory = (TypeTokenFilterFactory)(TokenFilterFactory("Type", "types", "stoptypes-1.txt"));
+        TypeTokenFilterFactory factory = (TypeTokenFilterFactory)TokenFilterFactory("Type", "types", "stoptypes-1.txt");
         HashSet<string> types = factory.GetStopTypes();
         AssertTrue("types is null and it shouldn't be", types != null);
         AssertTrue("types Size: " + types.Count + " is not: " + 2, types.Count == 2);
-        factory = (TypeTokenFilterFactory)(TokenFilterFactory("Type", "types", "stoptypes-1.txt, stoptypes-2.txt", "useWhitelist", "true"));
+        factory = (TypeTokenFilterFactory)TokenFilterFactory("Type", "types", "stoptypes-1.txt, stoptypes-2.txt", "useWhitelist", "true");
         types = factory.GetStopTypes();
         AssertTrue("types is null and it shouldn't be", types != null);
         AssertTrue("types Size: " + types.Count + " is not: " + 4, types.Count == 4);
@@ -33,10 +33,10 @@ public class TestTypeTokenFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestMissingTypesParameter()
     {
         // not supplying 'types' parameter should cause an IllegalArgumentException
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("Type");
-        }));
+        });
     }
 
     /// <summary>
@@ -44,10 +44,10 @@ public class TestTypeTokenFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("Type", "types", "stoptypes-1.txt", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 }

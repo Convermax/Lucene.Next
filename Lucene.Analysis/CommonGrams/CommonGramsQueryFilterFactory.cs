@@ -23,7 +23,7 @@ public class CommonGramsQueryFilterFactory : CommonGramsFilterFactory
     /// </summary>
     public override TokenFilter Create(TokenStream input)
     {
-        CommonGramsFilter commonGrams = (CommonGramsFilter)(base.Create(input));
+        CommonGramsFilter commonGrams = (CommonGramsFilter)base.Create(input);
         return new CommonGramsQueryFilter(commonGrams);
     }
 }

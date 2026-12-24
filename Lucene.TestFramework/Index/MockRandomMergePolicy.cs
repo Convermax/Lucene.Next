@@ -100,7 +100,7 @@ public class MockRandomMergePolicy : MergePolicy
             {
                 foreach (SegmentCommitInfo info in merge.segments)
                 {
-                    if (Asserts.Enabled && !(segmentsToMerge.ContainsKey(info)))
+                    if (Asserts.Enabled && !segmentsToMerge.ContainsKey(info))
                         throw new InvalidOperationException("segmentsToMerge.ContainsKey(info)");
                 }
             }
@@ -238,9 +238,9 @@ public class MockRandomMergePolicy : MergePolicy
             if (executor != null && r.NextBoolean())
             {
                 // submit random work to the executor
-                Runnable dummyRunnable = (() =>
+                Runnable dummyRunnable = () =>
                 {
-                });
+                };
                 FutureTask<JavaVoid> task = new FutureTask<JavaVoid>(dummyRunnable, null);
                 executor.Execute(task.Run);
                 try

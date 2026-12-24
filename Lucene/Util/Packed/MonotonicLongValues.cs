@@ -58,7 +58,7 @@ internal class MonotonicLongValues : DeltaPackedLongValues
 
         internal override void Pack(long[] values, int numValues, int block, float acceptableOverheadRatio)
         {
-            float average = numValues == 1 ? 0 : (float)((values[numValues - 1] - values[0])) / (numValues - 1);
+            float average = numValues == 1 ? 0 : (float)(values[numValues - 1] - values[0]) / (numValues - 1);
             for (int i = 0; i < numValues; ++i)
             {
                 values[i] -= Expected(0, average, i);

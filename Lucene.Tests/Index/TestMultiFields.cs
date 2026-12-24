@@ -181,7 +181,7 @@ public class TestMultiFields : LuceneTestCase
         w.AddDocument(d);
         IndexReader r = DirectoryReader.Open(w);
         w.Dispose();
-        PostingsEnum de = MultiTerms.GetTermPostingsEnum(r, "f", new BytesRef("j"), (int)(PostingsEnum.FREQS));
+        PostingsEnum de = MultiTerms.GetTermPostingsEnum(r, "f", new BytesRef("j"), (int)PostingsEnum.FREQS);
         AssertEquals(0, de.NextDoc());
         AssertEquals(1, de.NextDoc());
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, de.NextDoc());

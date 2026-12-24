@@ -50,7 +50,7 @@ public class TestIOUtils : LuceneTestCase
         IOUtils.CloseWhileSuppressingExceptions(ex, exceptionClose);
         AssertThat(ex.GetSuppressed(), ArrayContaining(InstanceOf(typeof(IOException))));
         Exception topErr = new OutOfMemoryException("Err");
-        Exception thrown = ExpectThrows(typeof(Exception), (() => IOUtils.CloseWhileSuppressingExceptions(topErr, exceptionClose, errorClose)));
+        Exception thrown = ExpectThrows(typeof(Exception), () => IOUtils.CloseWhileSuppressingExceptions(topErr, exceptionClose, errorClose));
         AssertThat(thrown, SameInstance(topErr));
         Exception[] suppressed = thrown.GetSuppressed();
         AssertEquals(2, suppressed.Length);
@@ -58,7 +58,7 @@ public class TestIOUtils : LuceneTestCase
         AssertTrue(suppressed.Any(e => e is IOError));
         // the IOError takes precedence, and is thrown in preference to the Exception
         Exception suppressedEx = new Exception("Ex");
-        thrown = ExpectThrows(typeof(IOError), (() => IOUtils.CloseWhileSuppressingExceptions(suppressedEx, exceptionClose, errorClose)));
+        thrown = ExpectThrows(typeof(IOError), () => IOUtils.CloseWhileSuppressingExceptions(suppressedEx, exceptionClose, errorClose));
         AssertThat(thrown.GetSuppressed(), ArrayContaining(suppressedEx));
         AssertThat(thrown.GetSuppressed()[0].GetSuppressed(), ArrayContaining(InstanceOf(typeof(IOException))));
     }
@@ -129,7 +129,7 @@ public class TestIOUtils : LuceneTestCase
         }
         else
         {
-            ExpectThrows<AccessDeniedException>(typeof(AccessDeniedException), (() => IOUtils.Fsync(wrapped, true)));
+            ExpectThrows<AccessDeniedException>(typeof(AccessDeniedException), () => IOUtils.Fsync(wrapped, true));
         }
     }
 
@@ -137,7 +137,7 @@ public class TestIOUtils : LuceneTestCase
     {
         FileSystemInfo dir = FilterPath.Unwrap(CreateTempDir()).ToRealPath();
         FileSystemInfo nonExistentDir = dir.Resolve("non-existent");
-        ExpectThrows<FileNotFoundException>(typeof(FileNotFoundException), (() => IOUtils.Fsync(nonExistentDir, true)));
+        ExpectThrows<FileNotFoundException>(typeof(FileNotFoundException), () => IOUtils.Fsync(nonExistentDir, true));
     }
 
     public virtual void TestFsyncFile()
@@ -158,11 +158,11 @@ public class TestIOUtils : LuceneTestCase
     public virtual void TestApplyToAll()
     {
         List<int> closed = new List<int>();
-        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), (() => IOUtils.ApplyToAll(Arrays.AsList(1, 2), ((i) =>
+        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), () => IOUtils.ApplyToAll(Arrays.AsList(1, 2), (i) =>
         {
             closed.Add(i);
             throw new Exception("" + i);
-        }))));
+        }));
         AssertEquals("1", runtimeException.GetMessage());
         AssertEquals(1, runtimeException.GetSuppressed().Length);
         AssertEquals("2", runtimeException.GetSuppressed()[0].GetMessage());

@@ -134,7 +134,7 @@ public class NamedMatches : Matches
                 return true;
             if (o == null || !SameClassAs(o))
                 return false;
-            NamedQuery that = (NamedQuery)(o);
+            NamedQuery that = (NamedQuery)o;
             return Objects.Equals(name, that.name) && Objects.Equals(@in, that.@in);
         }
 

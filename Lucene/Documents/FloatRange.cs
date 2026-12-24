@@ -61,7 +61,7 @@ public class FloatRange : Field
         }
         else
         {
-            bytes = ((BytesRef)(fieldsData)).bytes;
+            bytes = ((BytesRef)fieldsData).bytes;
         }
 
         VerifyAndEncode(min, max, bytes);
@@ -144,7 +144,7 @@ public class FloatRange : Field
     public virtual float GetMin(int dimension)
     {
         Objects.CheckIndex(dimension, type.PointDimensionCount() / 2);
-        return DecodeMin(((BytesRef)(fieldsData)).bytes, dimension);
+        return DecodeMin(((BytesRef)fieldsData).bytes, dimension);
     }
 
     /// <summary>
@@ -155,7 +155,7 @@ public class FloatRange : Field
     public virtual float GetMax(int dimension)
     {
         Objects.CheckIndex(dimension, type.PointDimensionCount() / 2);
-        return DecodeMax(((BytesRef)(fieldsData)).bytes, dimension);
+        return DecodeMax(((BytesRef)fieldsData).bytes, dimension);
     }
 
     /// <summary>
@@ -262,7 +262,7 @@ public class FloatRange : Field
         sb.Append(" <");
         sb.Append(name);
         sb.Append(':');
-        byte[] b = ((BytesRef)(fieldsData)).bytes;
+        byte[] b = ((BytesRef)fieldsData).bytes;
         ToString(b, 0);
         for (int d = 0; d < type.PointDimensionCount() / 2; ++d)
         {

@@ -153,7 +153,7 @@ public class TestGraphTokenFilter : BaseTokenStreamTestCase
         }
 
         GraphTokenFilter gts = new TestFilter(new CannedTokenStream(tokens));
-        Exception e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        Exception e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             gts.Reset();
             gts.IncrementBaseToken();
@@ -161,7 +161,7 @@ public class TestGraphTokenFilter : BaseTokenStreamTestCase
             {
                 gts.IncrementGraphToken();
             }
-        }));
+        });
         AssertEquals("Too many cached tokens (> 100)", e.GetMessage());
         gts.Reset();
         // after reset, the cache should be cleared and so we can read ahead once more
@@ -179,7 +179,7 @@ public class TestGraphTokenFilter : BaseTokenStreamTestCase
             tokens[i] = new Token("term" + i, i % 2, 2, 3);
         }
 
-        Exception e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        Exception e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             GraphTokenFilter graph = new TestFilter(new CannedTokenStream(tokens));
             graph.Reset();
@@ -196,7 +196,7 @@ public class TestGraphTokenFilter : BaseTokenStreamTestCase
                     graph.IncrementGraphToken();
                 }
             }
-        }));
+        });
         AssertEquals("Too many graph paths (> 1000)", e.GetMessage());
     }
 }

@@ -22,7 +22,7 @@ public class MaxDocValueSource : ValueSource
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        IndexSearcher searcher = (IndexSearcher)(context["searcher"]);
+        IndexSearcher searcher = (IndexSearcher)context["searcher"];
         return new DocFreqValueSource.ConstIntDocValues(searcher.GetIndexReader().MaxDoc(), this);
     }
 

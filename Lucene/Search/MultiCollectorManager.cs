@@ -18,7 +18,7 @@ public class MultiCollectorManager : CollectorManager<Collector, object[]>
             }
         }
 
-        this.collectorManagers = (CollectorManager<Collector, object>[])(collectorManagers);
+        this.collectorManagers = (CollectorManager<Collector, object>[])collectorManagers;
     }
 
     public virtual Collector NewCollector()

@@ -59,7 +59,7 @@ public class TermFrequencyAttributeImpl : AttributeImpl, TermFrequencyAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        TermFrequencyAttribute t = (TermFrequencyAttribute)(target);
+        TermFrequencyAttribute t = (TermFrequencyAttribute)target;
         t.SetTermFrequency(termFrequency);
     }
 

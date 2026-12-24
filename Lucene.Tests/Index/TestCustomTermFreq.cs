@@ -61,12 +61,12 @@ public class TestCustomTermFreq : LuceneTestCase
             w.AddDocument(doc);
             using (IndexReader r = DirectoryReader.Open(w))
             {
-                PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)(PostingsEnum.FREQS));
+                PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)PostingsEnum.FREQS);
                 AssertNotNull(postings);
                 AssertEquals(0, postings.NextDoc());
                 AssertEquals(128, postings.Freq());
                 AssertEquals(NO_MORE_DOCS, postings.NextDoc());
-                postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)(PostingsEnum.FREQS));
+                postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)PostingsEnum.FREQS);
                 AssertNotNull(postings);
                 AssertEquals(0, postings.NextDoc());
                 AssertEquals(42, postings.Freq());
@@ -84,9 +84,9 @@ public class TestCustomTermFreq : LuceneTestCase
             FieldType fieldType = GetTermDocFieldType();
             Field field = new Field("field", new CannedTermFreqs(new string[] { "foo", "foo" }, new int[] { 42, 128 }), fieldType);
             doc.Add(field);
-            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
             AssertEquals("Document update skipped due to duplicate termdoc term", e.GetMessage());
-            TermsHashPerField.DuplicateTermException dte = (TermsHashPerField.DuplicateTermException)(e.GetCause());
+            TermsHashPerField.DuplicateTermException dte = (TermsHashPerField.DuplicateTermException)e.GetCause();
             AssertEquals("field 'field' has duplicate term 'foo'", dte.GetMessage());
             // ensure IndexWriter remains open and doc was skipped
             field = new Field("field", new CannedTermFreqs(new string[] { "foo" }, new int[] { 42 }), fieldType);
@@ -131,14 +131,14 @@ public class TestCustomTermFreq : LuceneTestCase
         doc.Add(field);
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
-        PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)(PostingsEnum.FREQS));
+        PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)PostingsEnum.FREQS);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
         AssertEquals(128, postings.Freq());
         AssertEquals(1, postings.NextDoc());
         AssertEquals(50, postings.Freq());
         AssertEquals(NO_MORE_DOCS, postings.NextDoc());
-        postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)(PostingsEnum.FREQS));
+        postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)PostingsEnum.FREQS);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
         AssertEquals(42, postings.Freq());
@@ -161,12 +161,12 @@ public class TestCustomTermFreq : LuceneTestCase
             w.AddDocument(doc);
             using (IndexReader r = DirectoryReader.Open(w))
             {
-                PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)(PostingsEnum.FREQS));
+                PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)PostingsEnum.FREQS);
                 AssertNotNull(postings);
                 AssertEquals(0, postings.NextDoc());
                 AssertEquals(228, postings.Freq());
                 AssertEquals(NO_MORE_DOCS, postings.NextDoc());
-                postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)(PostingsEnum.FREQS));
+                postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)PostingsEnum.FREQS);
                 AssertNotNull(postings);
                 AssertEquals(0, postings.NextDoc());
                 AssertEquals(59, postings.Freq());
@@ -189,14 +189,14 @@ public class TestCustomTermFreq : LuceneTestCase
         doc.Add(field);
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
-        PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)(PostingsEnum.FREQS));
+        PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("bar"), (int)PostingsEnum.FREQS);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
         AssertEquals(228, postings.Freq());
         AssertEquals(1, postings.NextDoc());
         AssertEquals(140, postings.Freq());
         AssertEquals(NO_MORE_DOCS, postings.NextDoc());
-        postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)(PostingsEnum.FREQS));
+        postings = MultiTerms.GetTermPostingsEnum(r, "field", NewBytesRef("foo"), (int)PostingsEnum.FREQS);
         AssertNotNull(postings);
         AssertEquals(0, postings.NextDoc());
         AssertEquals(59, postings.Freq());
@@ -262,10 +262,10 @@ public class TestCustomTermFreq : LuceneTestCase
         FieldType fieldType = new FieldType(TextField.TYPE_NOT_STORED);
         Field field = new Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
         doc.Add(field);
-        Exception e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        Exception e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         AssertEquals("field \"field\": cannot index positions while using custom TermFrequencyAttribute", e.GetMessage());
         IOUtils.Dispose(w, dir);
     }
@@ -280,10 +280,10 @@ public class TestCustomTermFreq : LuceneTestCase
         fieldType.SetIndexOptions(IndexOptions.DOCS);
         Field field = new Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
         doc.Add(field);
-        Exception e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        Exception e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         AssertEquals("field \"field\": must index term freq while using custom TermFrequencyAttribute", e.GetMessage());
         IOUtils.Dispose(w, dir);
     }
@@ -301,10 +301,10 @@ public class TestCustomTermFreq : LuceneTestCase
         Document doc2 = new Document();
         Field field = new Field("field", new CannedTermFreqs(new string[] { "foo", "bar" }, new int[] { 3, int.MaxValue }), fieldType);
         doc2.Add(field);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc2);
-        }));
+        });
         IndexReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.NumDocs());
         IOUtils.Dispose(r, w, dir);
@@ -354,10 +354,10 @@ public class TestCustomTermFreq : LuceneTestCase
         fieldType.SetStoreTermVectorPositions(true);
         Field field = new Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
         doc.Add(field);
-        Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         AssertEquals("field \"field\": cannot index term vector positions while using custom TermFrequencyAttribute", e.GetMessage());
         IOUtils.Dispose(w, dir);
     }
@@ -372,10 +372,10 @@ public class TestCustomTermFreq : LuceneTestCase
         fieldType.SetStoreTermVectorOffsets(true);
         Field field = new Field("field", new CannedTermFreqs(new string[] { "foo", "bar", "foo", "bar" }, new int[] { 42, 128, 17, 100 }), fieldType);
         doc.Add(field);
-        Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         AssertEquals("field \"field\": cannot index term vector offsets while using custom TermFrequencyAttribute", e.GetMessage());
         IOUtils.Dispose(w, dir);
     }

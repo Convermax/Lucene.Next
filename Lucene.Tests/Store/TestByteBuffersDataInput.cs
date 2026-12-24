@@ -11,11 +11,11 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
         ByteBuffersDataInput o1 = @out.ToDataInput();
         AssertEquals(0, o1.Length());
-        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () =>
         {
             o1.ReadByte();
-        }));
-        @out.WriteByte((byte)(1));
+        });
+        @out.WriteByte((byte)1);
         ByteBuffersDataInput o2 = @out.ToDataInput();
         AssertEquals(1, o2.Length());
         AssertEquals(0, o2.Position());
@@ -24,10 +24,10 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         AssertEquals(1, o2.ReadByte());
         AssertEquals(1, o2.Position());
         AssertEquals(1, o2.ReadByte(0));
-        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () =>
         {
             o2.ReadByte();
-        }));
+        });
         AssertEquals(1, o2.Position());
     }
 
@@ -42,10 +42,10 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
             c(src);
         }
 
-        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () =>
         {
             src.ReadByte();
-        }));
+        });
     }
 
     public void TestRandomReadsOnSlices()
@@ -67,10 +67,10 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
                 c(src);
             }
 
-            LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
+            LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () =>
             {
                 src.ReadByte();
-            }));
+            });
         }
     }
 
@@ -79,15 +79,15 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
         ByteBuffersDataInput @in = dst.ToDataInput();
         @in.Seek(0);
-        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () =>
         {
             @in.Seek(1);
-        }));
+        });
         @in.Seek(0);
-        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () =>
         {
             @in.ReadByte();
-        }));
+        });
     }
 
     public void TestSeekAndSkip()
@@ -146,10 +146,10 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
 
             @in.Seek(@in.Length());
             AssertEquals(@in.Length(), @in.Position());
-            LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
+            LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () =>
             {
                 @in.ReadByte();
-            }));
+            });
         }
     }
 
@@ -159,7 +159,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
         AssertEquals(0, dst.ToDataInput().Slice(0, 0).Length());
         dst.WriteBytes(RandomBytesOfLength(Random(), 1024 * 8));
         ByteBuffersDataInput @in = dst.ToDataInput();
-        for (int offset = 0, max = (int)(dst.Size()); offset < max; offset++)
+        for (int offset = 0, max = (int)dst.Size(); offset < max; offset++)
         {
             AssertEquals(0, @in.Slice(offset, 0).Length());
             AssertEquals(1, @in.Slice(offset, 1).Length());
@@ -167,7 +167,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
             AssertEquals(window, @in.Slice(offset, window).Length());
         }
 
-        AssertEquals(0, @in.Slice((int)(dst.Size()), 0).Length());
+        AssertEquals(0, @in.Slice((int)dst.Size(), 0).Length());
     }
 
     //[Timeout(millis: 5000)]
@@ -175,16 +175,16 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
     {
         ByteBuffersDataOutput dst = new ByteBuffersDataOutput();
         dst.WriteBytes(new byte[10]);
-        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
+        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () =>
         {
             ByteBuffersDataInput @in = dst.ToDataInput();
             @in.ReadBytes(new byte[100], 0, 100);
-        }));
-        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
+        });
+        LuceneTestCase.ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () =>
         {
             ByteBuffersDataInput @in = dst.ToDataInput();
             @in.ReadBytes(ByteBuffer.Allocate(100), 100);
-        }));
+        });
     }
 
     public void TestEofOnRandomAccessReadPastBufferSize()
@@ -227,14 +227,14 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
             ByteBuffer bb = page.Duplicate();
             if (bb.Remaining > remaining)
             {
-                bb.Limit = (checked((int)(bb.Position + remaining)));
+                bb.Limit = checked((int)(bb.Position + remaining));
             }
 
             buffers.Add(bb);
             remaining -= bb.Remaining;
         }
 
-        buffers[0].Position = (shift);
+        buffers[0].Position = shift;
         ByteBuffersDataInput dst = new ByteBuffersDataInput(buffers);
         AssertEquals(simulatedLength, dst.Length());
         long max = dst.Length();
@@ -249,7 +249,7 @@ public sealed class TestByteBuffersDataInput : LuceneTestCase
             // Sanity check of the content against original pages.
             for (int i = 0; i < window; i++)
             {
-                byte expected = pageBytes[(int)(((shift + offset + i) % pageBytes.Length))];
+                byte expected = pageBytes[(int)((shift + offset + i) % pageBytes.Length)];
                 AssertEquals(expected, slice.ReadByte(i));
             }
         }

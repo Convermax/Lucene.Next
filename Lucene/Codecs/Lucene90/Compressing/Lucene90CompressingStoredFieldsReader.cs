@@ -289,7 +289,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         else
         {
             // positive double
-            long bits = ((long)(b)) << 56 | ((@in.ReadInt() & 0xFFFFFFFFL) << 24) | ((@in.ReadShort() & 0xFFFFL) << 8) | (@in.ReadByte() & 0xFFL);
+            long bits = ((long)b) << 56 | ((@in.ReadInt() & 0xFFFFFFFFL) << 24) | ((@in.ReadShort() & 0xFFFFL) << 8) | (@in.ReadByte() & 0xFFL);
             return BitConverter.Int64BitsToDouble(bits);
         }
     }
@@ -640,7 +640,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             state.Reset(docID);
         }
 
-        if (Asserts.Enabled && !(state.Contains(docID)))
+        if (Asserts.Enabled && !state.Contains(docID))
             throw new InvalidOperationException("state.Contains(docID)");
         return state.Document(docID);
     }
@@ -669,14 +669,14 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
         for (int fieldIDX = 0; fieldIDX < doc.numStoredFields; fieldIDX++)
         {
             long infoAndBits = doc.@in.ReadVLong();
-            int fieldNumber = (int)((infoAndBits >>> TYPE_BITS));
+            int fieldNumber = (int)(infoAndBits >>> TYPE_BITS);
             FieldInfo fieldInfo = fieldInfos.FieldInfo(fieldNumber);
             if (fieldInfo == null)
             {
                 throw new CorruptIndexException("Unknown field number: " + fieldNumber + ", docID=" + docID, fieldsStream);
             }
 
-            int bits = (int)((infoAndBits & TYPE_MASK));
+            int bits = (int)(infoAndBits & TYPE_MASK);
             if (Asserts.Enabled && !(bits <= NUMERIC_DOUBLE))
                 throw new InvalidOperationException("bits=" + Integer.ToHexString(bits));
 

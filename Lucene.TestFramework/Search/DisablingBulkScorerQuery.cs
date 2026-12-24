@@ -80,7 +80,7 @@ public class DisablingBulkScorerQuery : Query
 
     public override bool Equals(Query obj)
     {
-        return SameClassAs(obj) && query.Equals(((DisablingBulkScorerQuery)(obj)).query);
+        return SameClassAs(obj) && query.Equals(((DisablingBulkScorerQuery)obj).query);
     }
 
     public override int GetHashCode()

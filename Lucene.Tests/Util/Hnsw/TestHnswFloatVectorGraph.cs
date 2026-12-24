@@ -443,7 +443,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
 
     internal override MockVectorValues VectorValues(int size, int dimension, KnnVectorValues pregeneratedVectorValues, int pregeneratedOffset)
     {
-        MockVectorValues pvv = (MockVectorValues)(pregeneratedVectorValues);
+        MockVectorValues pvv = (MockVectorValues)pregeneratedVectorValues;
         float[][] vectors = new float[size][];
         float[][] randomVectors = CreateRandomFloatVectors(size - pvv.values.Length, dimension, Random());
         for (int i = 0; i < pregeneratedOffset; i++)

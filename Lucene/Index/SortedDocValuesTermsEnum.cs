@@ -60,7 +60,7 @@ internal class SortedDocValuesTermsEnum : BaseTermsEnum
     {
         if (Asserts.Enabled && !(ord >= 0 && ord < values.GetValueCount()))
             throw new InvalidOperationException("ord>=0&&ord<values.GetValueCount()");
-        currentOrd = (int)(ord);
+        currentOrd = (int)ord;
         scratch.CopyBytes(values.LookupOrd(currentOrd));
     }
 
@@ -110,7 +110,7 @@ internal class SortedDocValuesTermsEnum : BaseTermsEnum
     {
         if (Asserts.Enabled && !(state != null && state is OrdTermState))
             throw new InvalidOperationException("state!=null&&stateisOrdTermState");
-        this.SeekExact(((OrdTermState)(state)).ord);
+        this.SeekExact(((OrdTermState)state).ord);
     }
 
     public override TermState TermState()

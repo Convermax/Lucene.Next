@@ -18,7 +18,7 @@ public class TestPagedBytes : LuceneTestCase
             BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("testOverflow"));
             if (dir is MockDirectoryWrapper)
             {
-                ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+                ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
             }
 
             int blockBits = TestUtil.NextInt(random, 1, 20);
@@ -185,7 +185,7 @@ public class TestPagedBytes : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("testOverflow"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
         int blockBits = TestUtil.NextInt(Random(), 14, 28);
@@ -193,7 +193,7 @@ public class TestPagedBytes : LuceneTestCase
         byte[] arr = new byte[TestUtil.NextInt(Random(), blockSize / 2, blockSize * 2)];
         for (int i = 0; i < arr.Length; ++i)
         {
-            arr[i] = (byte)(i);
+            arr[i] = (byte)i;
         }
 
         long numBytes = (1L << 31) + TestUtil.NextInt(Random(), 1, blockSize * 3);
@@ -202,7 +202,7 @@ public class TestPagedBytes : LuceneTestCase
         for (long i = 0; i < numBytes;)
         {
             AssertEquals(i, @out.GetFilePointer());
-            int len = (int)(Math.Min(arr.Length, numBytes - i));
+            int len = (int)Math.Min(arr.Length, numBytes - i);
             @out.WriteBytes(arr, len);
             i += len;
         }
@@ -224,7 +224,7 @@ public class TestPagedBytes : LuceneTestCase
         {
             BytesRef b = new BytesRef();
             reader.FillSlice(b, offset, 1);
-            AssertEquals(arr[(int)((offset % arr.Length))], b.bytes[b.offset]);
+            AssertEquals(arr[(int)(offset % arr.Length)], b.bytes[b.offset]);
         }
 
         @in.Dispose();

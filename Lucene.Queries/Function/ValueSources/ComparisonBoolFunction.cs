@@ -70,7 +70,7 @@ public abstract class ComparisonBoolFunction : BoolFunction
     {
         if (this.GetType() != o.GetType())
             return false;
-        ComparisonBoolFunction other = (ComparisonBoolFunction)(o);
+        ComparisonBoolFunction other = (ComparisonBoolFunction)o;
         return Name().Equals(other.Name()) && lhs.Equals(other.lhs) && rhs.Equals(other.rhs);
     }
 

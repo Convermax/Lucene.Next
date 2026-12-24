@@ -80,9 +80,9 @@ public class TestLimitTokenPositionFilter : BaseTokenStreamTestCase
 
     public virtual void TestIllegalArguments()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows(typeof(ArgumentException), () =>
         {
             new LimitTokenPositionFilter(WhitespaceMockTokenizer("one two three four five"), 0);
-        }));
+        });
     }
 }

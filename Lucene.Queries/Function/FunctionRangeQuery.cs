@@ -57,7 +57,7 @@ public class FunctionRangeQuery : Query
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((FunctionRangeQuery)(other));
+        return SameClassAs(other) && EqualsTo((FunctionRangeQuery)other);
     }
 
     private bool EqualsTo(FunctionRangeQuery other)
@@ -97,7 +97,7 @@ public class FunctionRangeQuery : Query
             // note: by using ValueSourceScorer directly, we avoid calling scorer.advance(doc) and
             // checking if true, which can be slow since if that doc doesn't match, it has to linearly
             // find the next matching
-            ValueSourceScorer scorer = (ValueSourceScorer)(Scorer(context));
+            ValueSourceScorer scorer = (ValueSourceScorer)Scorer(context);
             if (scorer.Matches(doc))
             {
                 scorer.GetEnumerator().Advance(doc);

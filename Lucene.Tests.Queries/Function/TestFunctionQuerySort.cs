@@ -97,12 +97,12 @@ public class TestFunctionQuerySort : LuceneTestCase
 
         // Now get hits after hit #2 using IS.searchAfter()
         int afterIdx = 1;
-        FieldDoc afterHit = (FieldDoc)(hits.scoreDocs[afterIdx]);
+        FieldDoc afterHit = (FieldDoc)hits.scoreDocs[afterIdx];
         hits = searcher.SearchAfter(afterHit, q, reader.MaxDoc(), orderBy);
         // Expected # of hits: NUM_VALS - 2
         AssertEquals(NUM_VALS - (afterIdx + 1), hits.scoreDocs.Length);
         // Verify that hits are actually "after"
-        int afterValue = (int)((double)(afterHit.fields.GetValue(0)));
+        int afterValue = (int)(double)afterHit.fields.GetValue(0);
         foreach (ScoreDoc hit in hits.scoreDocs)
         {
             int val = int.Parse(reader.StoredFields().Document(hit.doc)["value"]);

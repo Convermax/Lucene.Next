@@ -57,7 +57,7 @@ public class NGramPhraseQuery : Query
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((NGramPhraseQuery)(other));
+        return SameClassAs(other) && EqualsTo((NGramPhraseQuery)other);
     }
 
     private bool EqualsTo(NGramPhraseQuery other)

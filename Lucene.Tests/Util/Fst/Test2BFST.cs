@@ -40,7 +40,7 @@ public class Test2BFST : LuceneTestCase
                     count++;
                     if (count % 100000 == 0)
                     {
-                        JavaSystem.@out.Println(count + ": " + fstCompiler.FstRamBytesUsed() + " RAM bytes used; " + fstCompiler.FstSizeInBytes() + " FST bytes; " + fstCompiler.GetNodeCount() + " nodes; took " + (long)(((JavaSystem.NanoTime() - startTime) / 1E9)) + " seconds");
+                        JavaSystem.@out.Println(count + ": " + fstCompiler.FstRamBytesUsed() + " RAM bytes used; " + fstCompiler.FstSizeInBytes() + " FST bytes; " + fstCompiler.GetNodeCount() + " nodes; took " + (long)((JavaSystem.NanoTime() - startTime) / 1E9) + " seconds");
                     }
 
                     if (fstCompiler.GetNodeCount() > int.MaxValue + 100L * 1024 * 1024)
@@ -62,7 +62,7 @@ public class Test2BFST : LuceneTestCase
                     {
                         if (i % 1000000 == 0)
                         {
-                            JavaSystem.@out.Println(i + "...: took " + (long)(((JavaSystem.NanoTime() - startTime) / 1E9)) + " seconds");
+                            JavaSystem.@out.Println(i + "...: took " + (long)((JavaSystem.NanoTime() - startTime) / 1E9) + " seconds");
                         }
 
                         for (int j = 10; j < ints2.Length; j++)
@@ -161,7 +161,7 @@ public class Test2BFST : LuceneTestCase
                     {
                         if (i % 1000000 == 0)
                         {
-                            JavaSystem.@out.Println(i + "...: took " + (long)(((JavaSystem.NanoTime() - startTime) / 1E9)) + " seconds");
+                            JavaSystem.@out.Println(i + "...: took " + (long)((JavaSystem.NanoTime() - startTime) / 1E9) + " seconds");
                         }
 
                         r.NextBytes(outputBytes);
@@ -252,7 +252,7 @@ public class Test2BFST : LuceneTestCase
                     {
                         if (i % 1000000 == 0)
                         {
-                            JavaSystem.@out.Println(i + "...: took " + (long)(((JavaSystem.NanoTime() - startTime) / 1E9)) + " seconds");
+                            JavaSystem.@out.Println(i + "...: took " + (long)((JavaSystem.NanoTime() - startTime) / 1E9) + " seconds");
                         }
 
                         AssertEquals(output, Util.Get(fst, input));

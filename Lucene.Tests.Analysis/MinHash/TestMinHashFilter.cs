@@ -33,7 +33,7 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
         LongPair hash2 = new LongPair();
         hash2.val1 = 2;
         hash2.val2 = 1;
-        if (Asserts.Enabled && !((hash1.CompareTo(hash2) > 0)))
+        if (Asserts.Enabled && !(hash1.CompareTo(hash2) > 0))
             throw new InvalidOperationException("(hash1.CompareTo(hash2)>0)");
     }
 
@@ -320,6 +320,6 @@ public class TestMinHashFilter : BaseTokenStreamTestCase
 
     private bool IsLessThan(LongPair hash1, LongPair hash2)
     {
-        return MinHashFilter.IsLessThanUnsigned(hash1.val2, hash2.val2) || hash1.val2 == hash2.val2 && (MinHashFilter.IsLessThanUnsigned(hash1.val1, hash2.val1));
+        return MinHashFilter.IsLessThanUnsigned(hash1.val2, hash2.val2) || hash1.val2 == hash2.val2 && MinHashFilter.IsLessThanUnsigned(hash1.val1, hash2.val1);
     }
 }

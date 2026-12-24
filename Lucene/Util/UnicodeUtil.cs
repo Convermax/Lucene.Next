@@ -45,19 +45,19 @@ public sealed class UnicodeUtil
         int end = offset + length;
         while (i < end)
         {
-            int code = (int)(source[i++]);
+            int code = (int)source[i++];
             if (code < 0x80)
-                @out[upto++] = (byte)(code);
+                @out[upto++] = (byte)code;
             else if (code < 0x800)
             {
-                @out[upto++] = (byte)((0xC0 | (code >> 6)));
-                @out[upto++] = (byte)((0x80 | (code & 0x3F)));
+                @out[upto++] = (byte)(0xC0 | (code >> 6));
+                @out[upto++] = (byte)(0x80 | (code & 0x3F));
             }
             else if (code < 0xD800 || code > 0xDFFF)
             {
-                @out[upto++] = (byte)((0xE0 | (code >> 12)));
-                @out[upto++] = (byte)((0x80 | ((code >> 6) & 0x3F)));
-                @out[upto++] = (byte)((0x80 | (code & 0x3F)));
+                @out[upto++] = (byte)(0xE0 | (code >> 12));
+                @out[upto++] = (byte)(0x80 | ((code >> 6) & 0x3F));
+                @out[upto++] = (byte)(0x80 | (code & 0x3F));
             }
             else
             {
@@ -65,25 +65,25 @@ public sealed class UnicodeUtil
                 // confirm valid high surrogate
                 if (code < 0xDC00 && i < end)
                 {
-                    int utf32 = (int)(source[i]);
+                    int utf32 = (int)source[i];
                     // confirm valid low surrogate and write pair
                     if (utf32 >= 0xDC00 && utf32 <= 0xDFFF)
                     {
                         utf32 = (code << 10) + utf32 + SURROGATE_OFFSET;
                         i++;
-                        @out[upto++] = (byte)((0xF0 | (utf32 >> 18)));
-                        @out[upto++] = (byte)((0x80 | ((utf32 >> 12) & 0x3F)));
-                        @out[upto++] = (byte)((0x80 | ((utf32 >> 6) & 0x3F)));
-                        @out[upto++] = (byte)((0x80 | (utf32 & 0x3F)));
+                        @out[upto++] = (byte)(0xF0 | (utf32 >> 18));
+                        @out[upto++] = (byte)(0x80 | ((utf32 >> 12) & 0x3F));
+                        @out[upto++] = (byte)(0x80 | ((utf32 >> 6) & 0x3F));
+                        @out[upto++] = (byte)(0x80 | (utf32 & 0x3F));
                         continue;
                     }
                 }
 
                 // replace unpaired surrogate or out-of-order low surrogate
                 // with substitution character
-                @out[upto++] = (byte)(0xEF);
-                @out[upto++] = (byte)(0xBF);
-                @out[upto++] = (byte)(0xBD);
+                @out[upto++] = (byte)0xEF;
+                @out[upto++] = (byte)0xBF;
+                @out[upto++] = (byte)0xBD;
             }
         }
 
@@ -456,13 +456,13 @@ public sealed class UnicodeUtil
                 {
                     if (cp < 0x010000)
                     {
-                        chars[w] = (char)(cp);
+                        chars[w] = (char)cp;
                         w++;
                     }
                     else
                     {
-                        chars[w] = (char)((LEAD_SURROGATE_OFFSET_ + (cp >> LEAD_SURROGATE_SHIFT_)));
-                        chars[w + 1] = (char)((TRAIL_SURROGATE_MIN_VALUE + (cp & TRAIL_SURROGATE_MASK_)));
+                        chars[w] = (char)(LEAD_SURROGATE_OFFSET_ + (cp >> LEAD_SURROGATE_SHIFT_));
+                        chars[w + 1] = (char)(TRAIL_SURROGATE_MIN_VALUE + (cp & TRAIL_SURROGATE_MASK_));
                         w += 2;
                     }
 
@@ -470,7 +470,7 @@ public sealed class UnicodeUtil
                 }
                 catch (IndexOutOfRangeException)
                 {
-                    int newlen = (int)((Math.Ceiling((double)(codePoints.Length) * (w + 2) / (r - offset + 1))));
+                    int newlen = (int)Math.Ceiling((double)codePoints.Length * (w + 2) / (r - offset + 1));
                     char[] temp = new char[newlen];
                     Array.Copy(chars, 0, temp, 0, w);
                     chars = temp;
@@ -546,15 +546,15 @@ public sealed class UnicodeUtil
             {
                 if (Asserts.Enabled && !(b < 0x80))
                     throw new InvalidOperationException("b<0x80");
-                @out[out_offset++] = (char)(b);
+                @out[out_offset++] = (char)b;
             }
             else if (b < 0xe0)
             {
-                @out[out_offset++] = (char)((((b & 0x1f) << 6) + (utf8[offset++] & 0x3f)));
+                @out[out_offset++] = (char)(((b & 0x1f) << 6) + (utf8[offset++] & 0x3f));
             }
             else if (b < 0xf0)
             {
-                @out[out_offset++] = (char)((((b & 0xf) << 12) + ((utf8[offset] & 0x3f) << 6) + (utf8[offset + 1] & 0x3f)));
+                @out[out_offset++] = (char)(((b & 0xf) << 12) + ((utf8[offset] & 0x3f) << 6) + (utf8[offset + 1] & 0x3f));
                 offset += 2;
             }
             else
@@ -565,13 +565,13 @@ public sealed class UnicodeUtil
                 offset += 3;
                 if (ch < UNI_MAX_BMP)
                 {
-                    @out[out_offset++] = (char)(ch);
+                    @out[out_offset++] = (char)ch;
                 }
                 else
                 {
                     int chHalf = ch - 0x0010000;
-                    @out[out_offset++] = (char)(((chHalf >> 10) + 0xD800));
-                    @out[out_offset++] = (char)(((chHalf & HALF_MASK) + 0xDC00));
+                    @out[out_offset++] = (char)((chHalf >> 10) + 0xD800);
+                    @out[out_offset++] = (char)((chHalf & HALF_MASK) + 0xDC00);
                 }
             }
         }

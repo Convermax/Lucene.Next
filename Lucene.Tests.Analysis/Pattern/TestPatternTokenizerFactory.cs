@@ -18,10 +18,10 @@ public class TestPatternTokenizerFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenizerFactory("Pattern", "pattern", "something", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 }

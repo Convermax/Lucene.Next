@@ -42,7 +42,7 @@ public class LatLonPoint : Field
         }
         else
         {
-            bytes = ((BytesRef)(fieldsData)).bytes;
+            bytes = ((BytesRef)fieldsData).bytes;
         }
 
         int latitudeEncoded = EncodeLatitude(latitude);
@@ -71,7 +71,7 @@ public class LatLonPoint : Field
         result.Append(" <");
         result.Append(name);
         result.Append(':');
-        byte[] bytes = ((BytesRef)(fieldsData)).bytes;
+        byte[] bytes = ((BytesRef)fieldsData).bytes;
         result.Append(JavaText.Format(DecodeLatitude(bytes, 0)));
         result.Append(',');
         result.Append(JavaText.Format(DecodeLongitude(bytes, sizeof(int))));

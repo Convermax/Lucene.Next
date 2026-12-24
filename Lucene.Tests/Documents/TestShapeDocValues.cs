@@ -24,7 +24,7 @@ public class TestShapeDocValues : LuceneTestCase
         Polygon p = GeoTestUtil.NextPolygon();
         if (Area(p) != 0)
         {
-            Rectangle expected = (Rectangle)(ComputeBoundingBox(p));
+            Rectangle expected = (Rectangle)ComputeBoundingBox(p);
             LatLonShapeDocValuesField dv = LatLonShape.CreateDocValueField(FIELD_NAME, p);
             AssertEquals(expected.minLat, dv.GetBoundingBox().minLat, TOLERANCE);
             AssertEquals(expected.maxLat, dv.GetBoundingBox().maxLat, TOLERANCE);
@@ -35,8 +35,8 @@ public class TestShapeDocValues : LuceneTestCase
 
     public virtual void TestXYPolygonBBox()
     {
-        XYPolygon p = (XYPolygon)(BaseXYShapeTestCase.ShapeType.POLYGON.NextShape());
-        XYRectangle expected = (XYRectangle)(ComputeBoundingBox(p));
+        XYPolygon p = (XYPolygon)BaseXYShapeTestCase.ShapeType.POLYGON.NextShape();
+        XYRectangle expected = (XYRectangle)ComputeBoundingBox(p);
         XYShapeDocValuesField dv = XYShape.CreateDocValueField(FIELD_NAME, p);
         AssertEquals(expected.minX, dv.GetBoundingBox().minX, TOLERANCE);
         AssertEquals(expected.maxX, dv.GetBoundingBox().maxX, TOLERANCE);
@@ -47,7 +47,7 @@ public class TestShapeDocValues : LuceneTestCase
     public virtual void TestLatLonPolygonCentroid()
     {
         Polygon p = GeoTestUtil.NextPolygon();
-        Point expected = (Point)(ComputeCentroid(p));
+        Point expected = (Point)ComputeCentroid(p);
         IList<ShapeField.DecodedTriangle> tess = GetTessellation(p);
         LatLonShapeDocValuesField dvField = LatLonShape.CreateDocValueField(FIELD_NAME, p);
         AssertEquals(tess.Count, dvField.NumberOfTerms());
@@ -58,8 +58,8 @@ public class TestShapeDocValues : LuceneTestCase
 
     public virtual void TestXYPolygonCentroid()
     {
-        XYPolygon p = (XYPolygon)(BaseXYShapeTestCase.ShapeType.POLYGON.NextShape());
-        XYPoint expected = (XYPoint)(ComputeCentroid(p));
+        XYPolygon p = (XYPolygon)BaseXYShapeTestCase.ShapeType.POLYGON.NextShape();
+        XYPoint expected = (XYPoint)ComputeCentroid(p);
         XYShapeDocValuesField dvField = XYShape.CreateDocValueField(FIELD_NAME, GetTessellation(p));
         AssertEquals(expected.GetX(), dvField.GetCentroid().GetX(), TOLERANCE);
         AssertEquals(expected.GetY(), dvField.GetCentroid().GetY(), TOLERANCE);
@@ -74,8 +74,8 @@ public class TestShapeDocValues : LuceneTestCase
         double numYPly = 0;
         double ax, bx, cx;
         double ay, by, cy;
-        IntFunction<double> decodeX = p is Polygon ? ((x) => GeoEncodingUtils.DecodeLongitude(x)) : ((x) => (double)(XYEncodingUtils.Decode(x)));
-        IntFunction<double> decodeY = p is Polygon ? ((y) => GeoEncodingUtils.DecodeLatitude(y)) : ((y) => (double)(XYEncodingUtils.Decode(y)));
+        IntFunction<double> decodeX = p is Polygon ? ((x) => GeoEncodingUtils.DecodeLongitude(x)) : ((x) => (double)XYEncodingUtils.Decode(x));
+        IntFunction<double> decodeY = p is Polygon ? ((y) => GeoEncodingUtils.DecodeLatitude(y)) : ((y) => (double)XYEncodingUtils.Decode(y));
         Func<double, double, Geometry> createPoint = p is Polygon ? ((x, y) => new Point(y, x)) : ((x, y) => new XYPoint(x.FloatValue(), y.FloatValue()));
         foreach (ShapeField.DecodedTriangle t in tess)
         {
@@ -103,8 +103,8 @@ public class TestShapeDocValues : LuceneTestCase
     private Geometry ComputeBoundingBox(Geometry p)
     {
         IList<ShapeField.DecodedTriangle> tess = GetTessellation(p);
-        IntFunction<double> decodeX = p is Polygon ? ((x) => GeoEncodingUtils.DecodeLongitude(x)) : ((x) => (double)(XYEncodingUtils.Decode(x)));
-        IntFunction<double> decodeY = p is Polygon ? ((y) => GeoEncodingUtils.DecodeLatitude(y)) : ((y) => (double)(XYEncodingUtils.Decode(y)));
+        IntFunction<double> decodeX = p is Polygon ? ((x) => GeoEncodingUtils.DecodeLongitude(x)) : ((x) => (double)XYEncodingUtils.Decode(x));
+        IntFunction<double> decodeY = p is Polygon ? ((y) => GeoEncodingUtils.DecodeLatitude(y)) : ((y) => (double)XYEncodingUtils.Decode(y));
         Func<double[], double[], Geometry> createRectangle = p is Polygon ? ((min, max) => new Rectangle(min[1], max[1], min[0], max[0])) : ((min, max) => new XYRectangle(min[0].FloatValue(), max[0].FloatValue(), min[1].FloatValue(), max[1].FloatValue()));
         double ax, bx, cx;
         double ay, by, cy;
@@ -132,7 +132,7 @@ public class TestShapeDocValues : LuceneTestCase
     public virtual void TestExplicitLatLonPolygonCentroid()
     {
         string mp = "POLYGON((-80 -10, -40 -10, -40 10, -80 10, -80 -10))";
-        Polygon p = (Polygon)(SimpleWKTShapeParser.Parse(mp));
+        Polygon p = (Polygon)SimpleWKTShapeParser.Parse(mp);
         IList<ShapeField.DecodedTriangle> tess = GetTessellation(p);
         LatLonShapeDocValuesField dvField = LatLonShape.CreateDocValueField(FIELD_NAME, tess);
         AssertEquals(0D, dvField.GetCentroid().GetLat(), 1E-7);
@@ -156,7 +156,7 @@ public class TestShapeDocValues : LuceneTestCase
             long pB = @out.Size();
             @out.WriteVInt(testInt);
             long pA = @out.Size();
-            AssertEquals(ShapeDocValues.VIntSize(testInt), (int)((pA - pB)));
+            AssertEquals(ShapeDocValues.VIntSize(testInt), (int)(pA - pB));
             // test variable long sizes
             long testLong = Random().NextLong(long.MaxValue);
             @out.WriteVLong(testLong);
@@ -176,11 +176,11 @@ public class TestShapeDocValues : LuceneTestCase
     {
         if (p is Polygon)
         {
-            return GetTessellation((Polygon)(p));
+            return GetTessellation((Polygon)p);
         }
         else if (p is XYPolygon)
         {
-            return GetTessellation((XYPolygon)(p));
+            return GetTessellation((XYPolygon)p);
         }
 
         throw new ArgumentException("invalid geometry type: " + p.GetType());

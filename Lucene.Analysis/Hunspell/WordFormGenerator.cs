@@ -64,7 +64,7 @@ public class WordFormGenerator
         char[] affixChars = new char[input.length];
         for (int i = 0; i < affixChars.Length; i++)
         {
-            affixChars[kind == AffixKind.PREFIX ? i : affixChars.Length - i - 1] = (char)(input.ints[input.offset + i]);
+            affixChars[kind == AffixKind.PREFIX ? i : affixChars.Length - i - 1] = (char)input.ints[input.offset + i];
         }
 
         return new string(affixChars);
@@ -307,7 +307,7 @@ public class WordFormGenerator
     ///     and generation by throwing an exception</param>
     public virtual void GenerateAllSimpleWords(Action<AffixedWord> consumer, Runnable checkCanceled)
     {
-        dictionary.words.ProcessAllWords(1, int.MaxValue, false, ((e) =>
+        dictionary.words.ProcessAllWords(1, int.MaxValue, false, (e) =>
         {
             string rootStr = e.Root().ToString();
             IntsRef forms = e.Forms();
@@ -324,7 +324,7 @@ public class WordFormGenerator
                     }
                 }
             }
-        }));
+        });
     }
 
     /// <summary>
@@ -393,7 +393,7 @@ public class WordFormGenerator
 
     private class WordCompressor
     {
-        private readonly IComparer<State> solutionFitness = Comparator.ComparingInt(((State s) => -s.potentialCoverage)).ThenComparingInt(((s) => s.stemToFlags.Count)).ThenComparingInt(((s) => s.underGenerated)).ThenComparingInt(((s) => s.overGenerated));
+        private readonly IComparer<State> solutionFitness = Comparator.ComparingInt((State s) => -s.potentialCoverage).ThenComparingInt((s) => s.stemToFlags.Count).ThenComparingInt((s) => s.underGenerated).ThenComparingInt((s) => s.overGenerated);
         private readonly HashSet<string> forbidden;
         private readonly Runnable checkCanceled;
         private readonly HashSet<string> wordSet;
@@ -409,13 +409,13 @@ public class WordFormGenerator
             foreach (string word in words)
             {
                 checkCanceled();
-                stemToPossibleFlags.ComputeIfAbsent(word, ((_) => new LinkedHashSet<FlagSet>()));
+                stemToPossibleFlags.ComputeIfAbsent(word, (_) => new LinkedHashSet<FlagSet>());
                 var processor = new AnonymousStemCandidateProcessor1(WordContext.SIMPLE_WORD, this, word);
                 processor.RegisterStem(word);
                 this.pclass.stemmer.RemoveAffixes(word.ToCharArray(), 0, word.Length, true, -1, -1, -1, processor);
             }
 
-            existingStems = stemsToForms.KeySet().Stream().Filter(((stem) => this.pclass.dictionary.LookupEntries(stem) != null)).Collect(Collectors.ToSet<string>());
+            existingStems = stemsToForms.KeySet().Stream().Filter((stem) => this.pclass.dictionary.LookupEntries(stem) != null).Collect(Collectors.ToSet<string>());
         }
 
         private sealed class AnonymousStemCandidateProcessor1 : Stemmer.StemCandidateProcessor
@@ -437,7 +437,7 @@ public class WordFormGenerator
                 if (this.pclass.forbidden.IsEmpty() || this.pclass.AllGenerated(swf).Stream().NoneMatch(this.pclass.forbidden.Contains))
                 {
                     RegisterStem(candidate);
-                    this.pclass.stemToPossibleFlags.ComputeIfAbsent(candidate, ((_) => new LinkedHashSet<FlagSet>())).Add(flagSet);
+                    this.pclass.stemToPossibleFlags.ComputeIfAbsent(candidate, (_) => new LinkedHashSet<FlagSet>()).Add(flagSet);
                 }
 
                 return true;
@@ -445,7 +445,7 @@ public class WordFormGenerator
 
             internal void RegisterStem(string stem)
             {
-                this.pclass.stemsToForms.ComputeIfAbsent(stem, ((_) => new LinkedHashSet<string>())).Add(word);
+                this.pclass.stemsToForms.ComputeIfAbsent(stem, (_) => new LinkedHashSet<string>()).Add(word);
             }
 
             private readonly WordCompressor pclass;
@@ -460,7 +460,7 @@ public class WordFormGenerator
 
         internal virtual EntrySuggestion Compress()
         {
-            IComparer<string> stemSorter = Comparator.Comparing(((string s) => existingStems.Contains(s))).ThenComparing(WrapperUtils.Create(((string s) => stemsToForms[s].Count))).Reversed();
+            IComparer<string> stemSorter = Comparator.Comparing((string s) => existingStems.Contains(s)).ThenComparing(WrapperUtils.Create((string s) => stemsToForms[s].Count)).Reversed();
             IList<string> sortedStems = stemsToForms.KeySet().Stream().Sorted(stemSorter).ToList();
             JavaPriorityQueue<State> queue = new JavaPriorityQueue<State>(solutionFitness);
             HashSet<Dictionary<string, HashSet<FlagSet>>> visited = new HashSet<Dictionary<string, HashSet<FlagSet>>>(StemToFlagsComparer.Instance);
@@ -581,8 +581,8 @@ public class WordFormGenerator
                     overGenerated++;
             }
 
-            int potentialCoverage = (int)(stemToFlags.KeySet().Stream().FlatMap(((s) => stemsToForms[s].Stream())).Distinct().Count());
-            return new State(stemToFlags, (int)(wordSet.Stream().Filter(((s) => !allGenerated.Contains(s))).Count()), overGenerated, potentialCoverage);
+            int potentialCoverage = (int)stemToFlags.KeySet().Stream().FlatMap((s) => stemsToForms[s].Stream()).Distinct().Count();
+            return new State(stemToFlags, (int)wordSet.Stream().Filter((s) => !allGenerated.Contains(s)).Count(), overGenerated, potentialCoverage);
         }
 
         private sealed class StemToFlagsComparer : IEqualityComparer<Dictionary<string, HashSet<FlagSet>>>
@@ -633,13 +633,13 @@ public class WordFormGenerator
 
         private IList<string> AllGenerated(StemWithFlags swc)
         {
-            Func<StemWithFlags, IList<string>> expandToWords = ((e) => Expand(e.stem, FlagSet.Flatten(e.flags)).Stream().Map(((w) => w.GetWord())).ToList());
+            Func<StemWithFlags, IList<string>> expandToWords = (e) => Expand(e.stem, FlagSet.Flatten(e.flags)).Stream().Map((w) => w.GetWord()).ToList();
             return expansionCache.ComputeIfAbsent(swc, expandToWords);
         }
 
         private Stream<string> AllGenerated(Dictionary<string, HashSet<FlagSet>> stemToFlags)
         {
-            return stemToFlags.EntrySet().Stream().FlatMap(((entry) => AllGenerated(new StemWithFlags(entry.GetKey(), entry.GetValue())).Stream()));
+            return stemToFlags.EntrySet().Stream().FlatMap((entry) => AllGenerated(new StemWithFlags(entry.GetKey(), entry.GetValue())).Stream());
         }
 
         private IList<AffixedWord> Expand(string stem, CharHashSet flagSet)
@@ -660,7 +660,7 @@ public class WordFormGenerator
         internal static CharHashSet Flatten(HashSet<FlagSet> flagSets)
         {
             CharHashSet set = new CharHashSet(flagSets.Count << 1);
-            flagSets.ForEach(((flagSet) => set.AddAll(flagSet.flags)));
+            flagSets.ForEach((flagSet) => set.AddAll(flagSet.flags));
             return set;
         }
 

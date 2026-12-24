@@ -259,7 +259,7 @@ public class TestCompiledAutomaton : LuceneTestCase
         AssertNotNull(ca.runAutomaton);
         long reported = ca.RamBytesUsed();
         long actual = RamUsageTester.RamUsed(ca);
-        AssertEquals((double)(actual), (double)(reported), (double)(actual) * 0.10);
+        AssertEquals((double)actual, (double)reported, (double)actual * 0.10);
     }
 
     private static Automaton MakeSimpleNfa(char ch)

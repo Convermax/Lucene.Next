@@ -29,7 +29,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
         AssertEquals(1, reader.Leaves().Count);
-        SegmentReader segmentReader = (SegmentReader)(reader.Leaves()[0].Reader());
+        SegmentReader segmentReader = (SegmentReader)reader.Leaves()[0].Reader();
         SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
         PendingSoftDeletes pendingSoftDeletes = NewPendingDeletes(segmentInfo);
         pendingSoftDeletes.OnNewReader(segmentReader, segmentInfo);
@@ -63,7 +63,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
         AssertEquals(1, reader.Leaves().Count);
-        SegmentReader segmentReader = (SegmentReader)(reader.Leaves()[0].Reader());
+        SegmentReader segmentReader = (SegmentReader)reader.Leaves()[0].Reader();
         SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
         PendingSoftDeletes pendingSoftDeletes = NewPendingDeletes(segmentInfo);
         pendingSoftDeletes.OnNewReader(segmentReader, segmentInfo);
@@ -85,7 +85,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         IOUtils.Dispose(reader);
         reader = DirectoryReader.Open(dir);
         AssertEquals(1, reader.Leaves().Count);
-        segmentReader = (SegmentReader)(reader.Leaves()[0].Reader());
+        segmentReader = (SegmentReader)reader.Leaves()[0].Reader();
         segmentInfo = segmentReader.GetSegmentInfo();
         pendingSoftDeletes = NewPendingDeletes(segmentInfo);
         pendingSoftDeletes.OnNewReader(segmentReader, segmentInfo);
@@ -116,7 +116,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(writer);
         AssertEquals(1, reader.Leaves().Count);
-        SegmentReader segmentReader = (SegmentReader)(reader.Leaves()[0].Reader());
+        SegmentReader segmentReader = (SegmentReader)reader.Leaves()[0].Reader();
         PendingSoftDeletes deletes = NewPendingDeletes(commitInfo);
         deletes.OnNewReader(segmentReader, commitInfo);
         reader.Dispose();
@@ -179,7 +179,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
         AssertEquals(1, reader.Leaves().Count);
-        SegmentReader segmentReader = (SegmentReader)(reader.Leaves()[0].Reader());
+        SegmentReader segmentReader = (SegmentReader)reader.Leaves()[0].Reader();
         SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
         PendingDeletes deletes = NewPendingDeletes(segmentInfo);
         deletes.OnNewReader(segmentReader, segmentInfo);
@@ -224,7 +224,7 @@ public class TestPendingSoftDeletes : TestPendingDeletes
         writer.Commit();
         DirectoryReader reader = DirectoryReader.Open(dir);
         AssertEquals(1, reader.Leaves().Count);
-        SegmentReader segmentReader = (SegmentReader)(reader.Leaves()[0].Reader());
+        SegmentReader segmentReader = (SegmentReader)reader.Leaves()[0].Reader();
         SegmentCommitInfo segmentInfo = segmentReader.GetSegmentInfo();
         PendingDeletes deletes = NewPendingDeletes(segmentInfo);
         deletes.OnNewReader(segmentReader, segmentInfo);

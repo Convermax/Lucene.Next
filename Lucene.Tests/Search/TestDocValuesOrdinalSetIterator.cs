@@ -162,11 +162,11 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         }
         else if (d < 256)
         {
-            return (int)((QUERY_MAX + 1));
+            return (int)(QUERY_MAX + 1);
         }
         else if (d < 512)
         {
-            return (int)((QUERY_MIN - 1));
+            return (int)(QUERY_MIN - 1);
         }
         else
         {
@@ -175,8 +175,8 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
                 // Include values in the ord set, values outside the range, and values in the range but not
                 // in the ord set.
                 0 => (int)QUERY_MAX,
-                1 => (int)((QUERY_MAX + 1)),
-                2 => (int)(GAP_ORD),
+                1 => (int)(QUERY_MAX + 1),
+                2 => (int)GAP_ORD,
                 _ => throw new InvalidOperationException()
             };
         }
@@ -216,7 +216,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
 
         public override int GetValueCount()
         {
-            return (int)((QUERY_MAX + 10));
+            return (int)(QUERY_MAX + 10);
         }
 
         public override bool AdvanceExact(int target)
@@ -286,7 +286,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         // Doc 514: (514/2)%3 = 2 → ordinal 15 (in [10,20] but NOT in set)
         // With forOrdinalRange this would match; with forOrdinalSet it must not.
         DocValuesRangeIterator iter = CreateSortedDocValuesIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(514);
         AssertFalse(iter.Matches());
     }
@@ -295,7 +295,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     {
         // Doc 0: ordinal 14 (in set) → match
         DocValuesRangeIterator iter = CreateSortedDocValuesIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(0);
         AssertTrue(iter.Matches());
     }
@@ -305,7 +305,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         SortedDocValues values = SortedDocValues();
         DocValuesSkipper skipper = DocValuesSkipper(QUERY_MIN, QUERY_MAX, true);
         DocValuesRangeIterator iter = DocValuesRangeIterator.ForOrdinalSet(values, skipper, FakeTermsEnum(MATCHING_ORDS));
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         // Block 0-63 is classified YES, but predicate is still checked
         approx.Advance(0);
         AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
@@ -318,7 +318,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     public virtual void TestSortedDocValuesApproximationSkips()
     {
         DocValuesRangeIterator iter = CreateSortedDocValuesIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         AssertEquals(512, approx.Advance(128));
         AssertEquals(1536, approx.Advance(1200));
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, approx.Advance(2048));
@@ -351,7 +351,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         SortedDocValues values = SortedDocValues();
         DocValuesSkipper skipper = DocValuesSkipper(QUERY_MIN, QUERY_MAX, true);
         DocValuesRangeIterator iter = DocValuesRangeIterator.ForOrdinalSet(values, skipper, FakeTermsEnum(contiguousOrds));
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         // YES block: predicate must not be consulted, so the doc values iterator is not advanced.
         approx.Advance(0);
         AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
@@ -391,7 +391,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         SortedDocValues values = SortedDocValues();
         DocValuesSkipper skipper = DocValuesSkipper(QUERY_MIN, QUERY_MAX, true);
         DocValuesRangeIterator iter = DocValuesRangeIterator.ForOrdinalSet(values, skipper, FakeTermsEnum(ordsWithDuplicate));
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         // Doc 0 → ord 14: outside the {10, 12} set, must not match. With a buggy contiguity check
         // it would be treated as the range [10, 12] and still reject 14 — so we also probe an ord
         // inside the false range (11) to make sure it is rejected.
@@ -404,7 +404,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     public virtual void TestSortedDocValuesDocIdRunEnd()
     {
         DocValuesRangeIterator iter = CreateSortedDocValuesIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         // YES block, match: docIDRunEnd returns docID to signal an empty run.
         approx.Advance(0);
         AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
@@ -625,7 +625,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         // Doc 514: case 2 → ords [9, 15]. Ordinal 15 is in [10,20] but NOT in set.
         // With forOrdinalRange this would match; with forOrdinalSet it must not.
         DocValuesRangeIterator iter = CreateSortedSetDocValuesIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(514);
         AssertFalse(iter.Matches());
     }
@@ -634,7 +634,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     {
         // Doc 512: case 1 → ords [10, 21]. Ordinal 10 is in set → match.
         DocValuesRangeIterator iter = CreateSortedSetDocValuesIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(512);
         AssertTrue(iter.Matches());
     }
@@ -643,7 +643,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     {
         // Doc 516: case 0 → ords [9, 21]. Neither ordinal is in the set.
         DocValuesRangeIterator iter = CreateSortedSetDocValuesIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(516);
         AssertFalse(iter.Matches());
     }
@@ -653,7 +653,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         SortedSetDocValues values = SortedSetDocValues();
         DocValuesSkipper skipper = DocValuesSkipper(QUERY_MIN, QUERY_MAX, true);
         DocValuesRangeIterator iter = DocValuesRangeIterator.ForOrdinalSet(values, skipper, FakeTermsEnum(MATCHING_ORDS));
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(0);
         AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
         // Ords [10, 20]: 10 is in set → match, but only because predicate was checked
@@ -665,35 +665,35 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     public virtual void TestSortedSetApproximationSkipsAboveRange()
     {
         DocValuesRangeIterator iter = CreateSortedSetDocValuesIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         AssertEquals(512, approx.Advance(128));
     }
 
     public virtual void TestSortedSetApproximationSkipsBelowRange()
     {
         DocValuesRangeIterator iter = CreateSortedSetDocValuesIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         AssertEquals(512, approx.Advance(300));
     }
 
     public virtual void TestSortedSetApproximationSkipsSparseNonMatching()
     {
         DocValuesRangeIterator iter = CreateSortedSetDocValuesIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         AssertEquals(1536, approx.Advance(1200));
     }
 
     public virtual void TestSortedSetApproximationExhausted()
     {
         DocValuesRangeIterator iter = CreateSortedSetDocValuesIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, approx.Advance(2048));
     }
 
     public virtual void TestSortedSetDocIdRunEnd()
     {
         DocValuesRangeIterator iter = CreateSortedSetDocValuesIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
 
         // YES block, match: docIDRunEnd returns docID to signal an empty run.
         approx.Advance(0);
@@ -756,7 +756,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         SortedSetDocValues values = SortedSetDocValues();
         DocValuesSkipper skipper = DocValuesSkipper(QUERY_MIN, QUERY_MAX, true);
         DocValuesRangeIterator iter = DocValuesRangeIterator.ForOrdinalSet(values, skipper, FakeTermsEnum(contiguousOrds));
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         // YES block: predicate must not be consulted, so the doc values iterator is not advanced.
         approx.Advance(0);
         AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
@@ -779,7 +779,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     public virtual void TestSortedSetYesIfPresent()
     {
         DocValuesRangeIterator iter = CreateSortedSetDocValuesIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         // Sparse region: even doc has value, odd doc does not
         approx.Advance(1088);
         AssertEquals(SkipBlockRangeIterator.Match.YES_IF_PRESENT, approx.GetMatch());

@@ -431,7 +431,7 @@ public abstract class PointRangeQuery : Query
                 // single-valued.
                 if (this.pclass.numDims == 1 && values.GetDocCount() == values.Size())
                 {
-                    return (int)(PointCount(values.GetPointTree(), this.pclass.Relate, this.Matches));
+                    return (int)PointCount(values.GetPointTree(), this.pclass.Relate, this.Matches);
                 }
             }
 
@@ -553,7 +553,7 @@ public abstract class PointRangeQuery : Query
 
     public override bool Equals(Query o)
     {
-        return SameClassAs(o) && EqualsTo((PointRangeQuery)(o));
+        return SameClassAs(o) && EqualsTo((PointRangeQuery)o);
     }
 
     private bool EqualsTo(PointRangeQuery other)

@@ -754,7 +754,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 }
             }
 
-            disjunction = PriorityQueue<PostingsEnumAndOrd>.UsingLessThan<PostingsEnumAndOrd>(size, ((a, b) => a.postings.DocID() < b.postings.DocID()));
+            disjunction = PriorityQueue<PostingsEnumAndOrd>.UsingLessThan<PostingsEnumAndOrd>(size, (a, b) => a.postings.DocID() < b.postings.DocID());
             disjunction.AddAll(postings);
         }
 

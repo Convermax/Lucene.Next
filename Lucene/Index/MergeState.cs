@@ -176,7 +176,7 @@ public class MergeState
             }
 
             int docBase = totalDocs;
-            docMaps[i] = ((docID) =>
+            docMaps[i] = (docID) =>
             {
                 if (liveDocs == null)
                 {
@@ -184,13 +184,13 @@ public class MergeState
                 }
                 else if (liveDocs[docID])
                 {
-                    return docBase + (int)(delDocMap[docID]);
+                    return docBase + (int)delDocMap[docID];
                 }
                 else
                 {
                     return -1;
                 }
-            });
+            };
             totalDocs += reader.NumDocs();
         }
 
@@ -223,7 +223,7 @@ public class MergeState
             long t1 = JavaSystem.NanoTime();
             if (infoStream.IsEnabled("SM"))
             {
-                infoStream.Message("SM", String.Format(Locale.ROOT, "{0:F2} msec to build merge sorted DocMaps", (t1 - t0) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
+                infoStream.Message("SM", String.Format(Locale.ROOT, "{0:F2} msec to build merge sorted DocMaps", (t1 - t0) / (double)TimeUnit.MILLISECONDS.ToNanos(1)));
             }
 
             return result;

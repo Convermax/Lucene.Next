@@ -12,7 +12,7 @@ public class MutableValueDouble : MutableValue
 
     public override void Copy(MutableValue source)
     {
-        MutableValueDouble s = (MutableValueDouble)(source);
+        MutableValueDouble s = (MutableValueDouble)source;
         value = s.value;
         exists = s.exists;
     }
@@ -29,7 +29,7 @@ public class MutableValueDouble : MutableValue
     {
         if (Asserts.Enabled && !(exists || 0.0D == value))
             throw new InvalidOperationException("exists||0.0D==value");
-        MutableValueDouble b = (MutableValueDouble)(other);
+        MutableValueDouble b = (MutableValueDouble)other;
         return value == b.value && exists == b.exists;
     }
 
@@ -37,7 +37,7 @@ public class MutableValueDouble : MutableValue
     {
         if (Asserts.Enabled && !(exists || 0.0D == value))
             throw new InvalidOperationException("exists||0.0D==value");
-        MutableValueDouble b = (MutableValueDouble)(other);
+        MutableValueDouble b = (MutableValueDouble)other;
         int c = DoubleUtils.Compare(value, b.value);
         if (c != 0)
             return c;
@@ -51,6 +51,6 @@ public class MutableValueDouble : MutableValue
         if (Asserts.Enabled && !(exists || 0.0D == value))
             throw new InvalidOperationException("exists||0.0D==value");
         long x = DoubleUtils.DoubleToInt64Bits(value);
-        return (int)(x) + (int)((x >>> 32));
+        return (int)x + (int)(x >>> 32);
     }
 }

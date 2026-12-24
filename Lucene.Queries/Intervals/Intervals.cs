@@ -597,7 +597,7 @@ public sealed class Intervals
     /// <exception cref = "IOException">If an I/O exception occurs.</exception>
     public static IntervalsSource AnalyzedText(TokenStream tokenStream, int maxGaps, bool ordered)
     {
-        CachingTokenFilter stream = tokenStream is CachingTokenFilter ? (CachingTokenFilter)(tokenStream) : new CachingTokenFilter(tokenStream);
+        CachingTokenFilter stream = tokenStream is CachingTokenFilter ? (CachingTokenFilter)tokenStream : new CachingTokenFilter(tokenStream);
         return IntervalBuilder.AnalyzeText(stream, maxGaps, ordered);
     }
 }

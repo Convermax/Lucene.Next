@@ -140,7 +140,7 @@ public sealed class ConstantScoreScorer : Scorer
     {
         if (scoreMode == ScoreMode.TOP_SCORES && minScore > score)
         {
-            ((DocIdSetIteratorWrapper)(approximation)).@delegate = DocIdSetIterator.Empty();
+            ((DocIdSetIteratorWrapper)approximation).@delegate = DocIdSetIterator.Empty();
         }
     }
 

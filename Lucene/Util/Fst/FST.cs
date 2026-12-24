@@ -392,10 +392,10 @@ public partial class FST
                 if (Asserts.Enabled && !(arc.NodeFlags() == ARCS_FOR_DIRECT_ADDRESSING))
                     throw new InvalidOperationException("arc.NodeFlags()==ARCS_FOR_DIRECT_ADDRESSING");
                 // First bit must be set.
-                if (Asserts.Enabled && !(IsBitSet(0, arc, @in)))
+                if (Asserts.Enabled && !IsBitSet(0, arc, @in))
                     throw new InvalidOperationException("IsBitSet(0,arc,@in)");
                 // Last bit must be set.
-                if (Asserts.Enabled && !(IsBitSet(arc.NumArcs() - 1, arc, @in)))
+                if (Asserts.Enabled && !IsBitSet(arc.NumArcs() - 1, arc, @in))
                     throw new InvalidOperationException("IsBitSet(arc.NumArcs()-1,arc,@in)");
                 // No bit set after the last arc.
                 if (Asserts.Enabled && !(NextBitSet(arc.NumArcs() - 1, arc, @in) == -1))
@@ -476,7 +476,7 @@ public partial class FST
         {
             // accepts empty string
             // 1 KB blocks:
-            ReadWriteDataOutput emptyBytes = (ReadWriteDataOutput)(FSTCompiler<T>.GetOnHeapReaderWriter(10));
+            ReadWriteDataOutput emptyBytes = (ReadWriteDataOutput)FSTCompiler<T>.GetOnHeapReaderWriter(10);
             int intnumBytes = metaIn.ReadVInt();
             emptyBytes.CopyBytes(metaIn, intnumBytes);
             emptyBytes.Freeze();
@@ -658,7 +658,7 @@ public sealed partial class FST<T> : FST, Accountable
             arc.nextFinalOutput = metadata.emptyOutput;
             if (metadata.emptyOutput != NO_OUTPUT)
             {
-                arc.flags = (byte)((arc.Flags() | BIT_ARC_HAS_FINAL_OUTPUT));
+                arc.flags = (byte)(arc.Flags() | BIT_ARC_HAS_FINAL_OUTPUT);
             }
         }
         else
@@ -685,7 +685,7 @@ public sealed partial class FST<T> : FST, Accountable
         if (!TargetHasArcs(follow))
         {
             // System.out.println("  end node");
-            if (Asserts.Enabled && !(follow.IsFinal()))
+            if (Asserts.Enabled && !follow.IsFinal())
                 throw new InvalidOperationException("follow.IsFinal()");
             arc.label = END_LABEL;
             arc.target = FINAL_END_NODE;
@@ -764,7 +764,7 @@ public sealed partial class FST<T> : FST, Accountable
                 ReadNextRealArc(arc, @in);
             }
 
-            if (Asserts.Enabled && !(arc.IsLast()))
+            if (Asserts.Enabled && !arc.IsLast())
                 throw new InvalidOperationException("arc.IsLast()");
         }
 
@@ -924,14 +924,14 @@ public sealed partial class FST<T> : FST, Accountable
             {
                 case ARCS_FOR_BINARY_SEARCH:
                     // Point to next arc, -1 to skip arc flags.
-                    @in.SetPosition(arc.PosArcsStart() - (1 + arc.ArcIdx()) * (long)(arc.BytesPerArc()) - 1);
+                    @in.SetPosition(arc.PosArcsStart() - (1 + arc.ArcIdx()) * (long)arc.BytesPerArc() - 1);
                     break;
                 case ARCS_FOR_DIRECT_ADDRESSING:
                     // Direct addressing node. The label is not stored but rather inferred
                     // based on first label and arc index in the range.
-                    if (Asserts.Enabled && !(Arc<T>.BitTable.AssertIsValid(arc, @in)))
+                    if (Asserts.Enabled && !Arc<T>.BitTable.AssertIsValid(arc, @in))
                         throw new InvalidOperationException("BitTable.AssertIsValid(arc,@in)");
-                    if (Asserts.Enabled && !(Arc<T>.BitTable.IsBitSet(arc.ArcIdx(), arc, @in)))
+                    if (Asserts.Enabled && !Arc<T>.BitTable.IsBitSet(arc.ArcIdx(), arc, @in))
                         throw new InvalidOperationException("BitTable.IsBitSet(arc.ArcIdx(),arc,@in)");
                     int nextIndex = Arc<T>.BitTable.NextBitSet(arc.ArcIdx(), arc, @in);
                     if (Asserts.Enabled && !(nextIndex != -1))
@@ -962,7 +962,7 @@ public sealed partial class FST<T> : FST, Accountable
             throw new InvalidOperationException("arc.NodeFlags()==ARCS_FOR_BINARY_SEARCH");
         if (Asserts.Enabled && !(idx >= 0 && idx < arc.NumArcs()))
             throw new InvalidOperationException("idx>=0&&idx<arc.NumArcs()");
-        @in.SetPosition(arc.PosArcsStart() - idx * (long)(arc.BytesPerArc()));
+        @in.SetPosition(arc.PosArcsStart() - idx * (long)arc.BytesPerArc());
         arc.arcIdx = idx;
         arc.flags = @in.ReadByte();
         return ReadArc(arc, @in);
@@ -976,7 +976,7 @@ public sealed partial class FST<T> : FST, Accountable
     {
         if (Asserts.Enabled && !(rangeIndex >= 0 && rangeIndex < arc.NumArcs()))
             throw new InvalidOperationException("rangeIndex>=0&&rangeIndex<arc.NumArcs()");
-        @in.SetPosition(arc.PosArcsStart() - rangeIndex * (long)(arc.BytesPerArc()));
+        @in.SetPosition(arc.PosArcsStart() - rangeIndex * (long)arc.BytesPerArc());
         arc.arcIdx = rangeIndex;
         arc.flags = @in.ReadByte();
         return ReadArc(arc, @in);
@@ -989,11 +989,11 @@ public sealed partial class FST<T> : FST, Accountable
     ///     offset is computed based on the presence bits of the direct addressing node.</param>
     public Arc<T> ReadArcByDirectAddressing(Arc<T> arc, FST.BytesReader @in, int rangeIndex)
     {
-        if (Asserts.Enabled && !(Arc<T>.BitTable.AssertIsValid(arc, @in)))
+        if (Asserts.Enabled && !Arc<T>.BitTable.AssertIsValid(arc, @in))
             throw new InvalidOperationException("BitTable.AssertIsValid(arc,@in)");
         if (Asserts.Enabled && !(rangeIndex >= 0 && rangeIndex < arc.NumArcs()))
             throw new InvalidOperationException("rangeIndex>=0&&rangeIndex<arc.NumArcs()");
-        if (Asserts.Enabled && !(Arc<T>.BitTable.IsBitSet(rangeIndex, arc, @in)))
+        if (Asserts.Enabled && !Arc<T>.BitTable.IsBitSet(rangeIndex, arc, @in))
             throw new InvalidOperationException("BitTable.IsBitSet(rangeIndex,arc,@in)");
         int presenceIndex = Arc<T>.BitTable.CountBitsUpTo(rangeIndex, arc, @in);
         return ReadArcByDirectAddressing(arc, @in, rangeIndex, presenceIndex);
@@ -1005,7 +1005,7 @@ public sealed partial class FST<T> : FST, Accountable
     /// </summary>
     private Arc<T> ReadArcByDirectAddressing(Arc<T> arc, FST.BytesReader @in, int rangeIndex, int presenceIndex)
     {
-        @in.SetPosition(arc.PosArcsStart() - presenceIndex * (long)(arc.BytesPerArc()));
+        @in.SetPosition(arc.PosArcsStart() - presenceIndex * (long)arc.BytesPerArc());
         arc.arcIdx = rangeIndex;
         arc.presenceIndex = presenceIndex;
         arc.flags = @in.ReadByte();
@@ -1019,7 +1019,7 @@ public sealed partial class FST<T> : FST, Accountable
     /// </summary>
     public Arc<T> ReadLastArcByDirectAddressing(Arc<T> arc, FST.BytesReader @in)
     {
-        if (Asserts.Enabled && !(Arc<T>.BitTable.AssertIsValid(arc, @in)))
+        if (Asserts.Enabled && !Arc<T>.BitTable.AssertIsValid(arc, @in))
             throw new InvalidOperationException("BitTable.AssertIsValid(arc,@in)");
         int presenceIndex = Arc<T>.BitTable.CountBits(arc, @in) - 1;
         return ReadArcByDirectAddressing(arc, @in, arc.NumArcs() - 1, presenceIndex);
@@ -1047,11 +1047,11 @@ public sealed partial class FST<T> : FST, Accountable
                 arc.arcIdx++;
                 if (Asserts.Enabled && !(arc.ArcIdx() >= 0 && arc.ArcIdx() < arc.NumArcs()))
                     throw new InvalidOperationException("arc.ArcIdx()>=0&&arc.ArcIdx()<arc.NumArcs()");
-                @in.SetPosition(arc.PosArcsStart() - arc.ArcIdx() * (long)(arc.BytesPerArc()));
+                @in.SetPosition(arc.PosArcsStart() - arc.ArcIdx() * (long)arc.BytesPerArc());
                 arc.flags = @in.ReadByte();
                 break;
             case ARCS_FOR_DIRECT_ADDRESSING:
-                if (Asserts.Enabled && !(Arc<T>.BitTable.AssertIsValid(arc, @in)))
+                if (Asserts.Enabled && !Arc<T>.BitTable.AssertIsValid(arc, @in))
                     throw new InvalidOperationException("BitTable.AssertIsValid(arc,@in)");
                 if (Asserts.Enabled && !(arc.ArcIdx() == -1 || Arc<T>.BitTable.IsBitSet(arc.ArcIdx(), arc, @in)))
                     throw new InvalidOperationException("arc.ArcIdx()==-1||BitTable.IsBitSet(arc.ArcIdx(),arc,@in)");
@@ -1133,7 +1133,7 @@ public sealed partial class FST<T> : FST, Accountable
                 else
                 {
                     int numArcs = arc.nodeFlags == ARCS_FOR_DIRECT_ADDRESSING ? Arc<T>.BitTable.CountBits(arc, @in) : arc.NumArcs();
-                    @in.SetPosition(arc.PosArcsStart() - arc.BytesPerArc() * (long)(numArcs));
+                    @in.SetPosition(arc.PosArcsStart() - arc.BytesPerArc() * (long)numArcs);
                 }
             }
 
@@ -1442,7 +1442,7 @@ public partial class FST
             if (emptyOutput != null)
             {
                 // Accepts empty string
-                metaOut.WriteByte((byte)(1));
+                metaOut.WriteByte((byte)1);
                 // Serialize empty-string output:
                 ByteBuffersDataOutput ros = new ByteBuffersDataOutput();
                 outputs.WriteFinalOutput(emptyOutput, ros);
@@ -1464,7 +1464,7 @@ public partial class FST
             }
             else
             {
-                metaOut.WriteByte((byte)(0));
+                metaOut.WriteByte((byte)0);
             }
 
             byte t;

@@ -48,7 +48,7 @@ public class LatLonDocValuesField : Field
     {
         int latitudeEncoded = EncodeLatitude(latitude);
         int longitudeEncoded = EncodeLongitude(longitude);
-        fieldsData = (((long)(latitudeEncoded)) << 32) | (longitudeEncoded & 0xFFFFFFFFL);
+        fieldsData = (((long)latitudeEncoded) << 32) | (longitudeEncoded & 0xFFFFFFFFL);
     }
 
     /// <summary>
@@ -71,10 +71,10 @@ public class LatLonDocValuesField : Field
         result.Append(" <");
         result.Append(name);
         result.Append(':');
-        long currentValue = (long)(fieldsData);
-        result.Append(JavaText.Format(DecodeLatitude((int)((currentValue >> 32)))));
+        long currentValue = (long)fieldsData;
+        result.Append(JavaText.Format(DecodeLatitude((int)(currentValue >> 32))));
         result.Append(',');
-        result.Append(JavaText.Format(DecodeLongitude((int)((currentValue & 0xFFFFFFFF)))));
+        result.Append(JavaText.Format(DecodeLongitude((int)(currentValue & 0xFFFFFFFF))));
         result.Append('>');
         return result.ToString();
     }

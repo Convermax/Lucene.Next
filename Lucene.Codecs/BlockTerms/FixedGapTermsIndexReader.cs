@@ -106,7 +106,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             {
                 long mid = (lo + hi) >>> 1;
                 long offset = fieldIndex.termOffsets[mid];
-                int length = (int)((fieldIndex.termOffsets[1 + mid] - offset));
+                int length = (int)(fieldIndex.termOffsets[1 + mid] - offset);
                 this.pclass.termBytesReader.FillSlice(term, fieldIndex.termBytesStart + offset, length);
                 int delta = target.CompareTo(term);
                 if (delta < 0)
@@ -134,7 +134,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             }
             {
                 long offset = fieldIndex.termOffsets[hi];
-                int length = (int)((fieldIndex.termOffsets[1 + hi] - offset));
+                int length = (int)(fieldIndex.termOffsets[1 + hi] - offset);
                 this.pclass.termBytesReader.FillSlice(term, fieldIndex.termBytesStart + offset, length);
                 ord = hi * this.pclass.indexInterval;
                 return fieldIndex.termsStart + fieldIndex.termsDictOffsets[hi];
@@ -151,7 +151,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
 
             ord += this.pclass.indexInterval;
             long offset = fieldIndex.termOffsets[idx];
-            int length = (int)((fieldIndex.termOffsets[1 + idx] - offset));
+            int length = (int)(fieldIndex.termOffsets[1 + idx] - offset);
             this.pclass.termBytesReader.FillSlice(term, fieldIndex.termBytesStart + offset, length);
             return fieldIndex.termsStart + fieldIndex.termsDictOffsets[idx];
         }
@@ -168,7 +168,7 @@ public class FixedGapTermsIndexReader : TermsIndexReaderBase
             if (Asserts.Enabled && !(idx < fieldIndex.numIndexTerms))
                 throw new InvalidOperationException("idx<fieldIndex.numIndexTerms");
             long offset = fieldIndex.termOffsets[idx];
-            int length = (int)((fieldIndex.termOffsets[1 + idx] - offset));
+            int length = (int)(fieldIndex.termOffsets[1 + idx] - offset);
             this.pclass.termBytesReader.FillSlice(term, fieldIndex.termBytesStart + offset, length);
             this.ord = idx * this.pclass.indexInterval;
             return fieldIndex.termsStart + fieldIndex.termsDictOffsets[idx];

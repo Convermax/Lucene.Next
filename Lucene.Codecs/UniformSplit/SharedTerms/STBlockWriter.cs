@@ -55,8 +55,8 @@ public class STBlockWriter : BlockWriter
     protected override void WriteBlockLine(bool isIncrementalEncodingSeed, BlockLine line, BlockLine previousLine)
     {
         blockLineWriter.WriteLine(blockLinesWriteBuffer, line, previousLine, checked((int)termStatesWriteBuffer.Size()), isIncrementalEncodingSeed);
-        ((STBlockLine.Serializer)(blockLineWriter)).WriteLineTermStates(termStatesWriteBuffer, (STBlockLine)(line), termStateSerializer);
-        ((STBlockLine)(line)).CollectFields(fieldsInBlock);
+        ((STBlockLine.Serializer)blockLineWriter).WriteLineTermStates(termStatesWriteBuffer, (STBlockLine)line, termStateSerializer);
+        ((STBlockLine)line).CollectFields(fieldsInBlock);
     }
 
     protected override void UpdateFieldMetadata(long blockStartFP)

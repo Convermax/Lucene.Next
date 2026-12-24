@@ -677,10 +677,10 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
         {
             AssertFalse(called);
             called = true;
-            stream.ForEach(((doc) =>
+            stream.ForEach((doc) =>
             {
                 AssertEquals(expected++, doc);
-            }));
+            });
         }
 
         public void Finish()
@@ -1072,10 +1072,10 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
         public void Collect(DocIdStream stream)
         {
-            stream.ForEach(((doc) =>
+            stream.ForEach((doc) =>
             {
                 AssertEquals(expected++, doc);
-            }));
+            });
         }
 
         public void Finish()
@@ -1203,10 +1203,10 @@ public class TestDenseConjunctionBulkScorer : LuceneTestCase
 
         public void Collect(DocIdStream stream)
         {
-            stream.ForEach(((doc) =>
+            stream.ForEach((doc) =>
             {
                 AssertEquals(expected++, doc);
-            }));
+            });
         }
 
         public void Finish()

@@ -100,7 +100,7 @@ public sealed class BytesRefFSTEnum<T> : FSTEnum<T>
 
     protected override void SetCurrentLabel(int label)
     {
-        current.bytes[upto] = (byte)(label);
+        current.bytes[upto] = (byte)label;
     }
 
     protected override void Grow()

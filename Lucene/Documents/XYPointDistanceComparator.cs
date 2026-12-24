@@ -53,7 +53,7 @@ internal class XYPointDistanceComparator : FieldComparator<double>, LeafFieldCom
         // boxes if comparator hits a worst case order (e.g. backwards distance order)
         if (bottom < float.MaxValue && (setBottomCounter < 1024 || (setBottomCounter & 0x3F) == 0x3F))
         {
-            XYRectangle rectangle = XYRectangle.FromPointDistance((float)(x), (float)(y), (float)(bottom));
+            XYRectangle rectangle = XYRectangle.FromPointDistance((float)x, (float)y, (float)bottom);
             // pre-encode our box to our integer encoding, so we don't have to decode
             // to double values for uncompetitive hits. This has some cost!
             this.minX = XYEncodingUtils.Encode(rectangle.minX);
@@ -109,13 +109,13 @@ internal class XYPointDistanceComparator : FieldComparator<double>, LeafFieldCom
         {
             long encoded = currentValues[i];
             // test bounding box
-            int xBits = (int)((encoded >> 32));
+            int xBits = (int)(encoded >> 32);
             if (xBits < minX || xBits > maxX)
             {
                 continue;
             }
 
-            int yBits = (int)((encoded & 0xFFFFFFFF));
+            int yBits = (int)(encoded & 0xFFFFFFFF);
             if (yBits < minY || yBits > maxY)
             {
                 continue;
@@ -182,8 +182,8 @@ internal class XYPointDistanceComparator : FieldComparator<double>, LeafFieldCom
             for (int i = 0; i < numValues; i++)
             {
                 long encoded = currentValues[i];
-                double docX = XYEncodingUtils.Decode((int)((encoded >> 32)));
-                double docY = XYEncodingUtils.Decode((int)((encoded & 0xFFFFFFFF)));
+                double docX = XYEncodingUtils.Decode((int)(encoded >> 32));
+                double docY = XYEncodingUtils.Decode((int)(encoded & 0xFFFFFFFF));
                 double diffX = x - docX;
                 double diffY = y - docY;
                 double distance = Math.Sqrt(diffX * diffX + diffY * diffY);

@@ -194,17 +194,17 @@ public class TestIndexSorting : LuceneTestCase
 
     public virtual void TestNumericAlreadySorted()
     {
-        AssertNeedsIndexSortMerge(new SortField("foo", SortField.Type.INT), ((doc) => doc.Add(new NumericDocValuesField("foo", 0))), ((doc) => doc.Add(new NumericDocValuesField("foo", Random().NextInt()))));
+        AssertNeedsIndexSortMerge(new SortField("foo", SortField.Type.INT), (doc) => doc.Add(new NumericDocValuesField("foo", 0)), (doc) => doc.Add(new NumericDocValuesField("foo", Random().NextInt())));
     }
 
     public virtual void TestStringAlreadySorted()
     {
-        AssertNeedsIndexSortMerge(new SortField("foo", SortField.Type.STRING), ((doc) => doc.Add(new SortedDocValuesField("foo", NewBytesRef("default")))), ((doc) => doc.Add(new SortedDocValuesField("foo", TestUtil.RandomBinaryTerm(Random())))));
+        AssertNeedsIndexSortMerge(new SortField("foo", SortField.Type.STRING), (doc) => doc.Add(new SortedDocValuesField("foo", NewBytesRef("default"))), (doc) => doc.Add(new SortedDocValuesField("foo", TestUtil.RandomBinaryTerm(Random()))));
     }
 
     public virtual void TestMultiValuedNumericAlreadySorted()
     {
-        AssertNeedsIndexSortMerge(new SortedNumericSortField("foo", SortField.Type.INT), ((doc) =>
+        AssertNeedsIndexSortMerge(new SortedNumericSortField("foo", SortField.Type.INT), (doc) =>
         {
             doc.Add(new SortedNumericDocValuesField("foo", int.MinValue));
             int num = Random().NextInt(5);
@@ -212,19 +212,19 @@ public class TestIndexSorting : LuceneTestCase
             {
                 doc.Add(new SortedNumericDocValuesField("foo", Random().NextInt()));
             }
-        }), ((doc) =>
+        }, (doc) =>
         {
             int num = Random().NextInt(5);
             for (int j = 0; j < num; j++)
             {
                 doc.Add(new SortedNumericDocValuesField("foo", Random().NextInt()));
             }
-        }));
+        });
     }
 
     public virtual void TestMultiValuedStringAlreadySorted()
     {
-        AssertNeedsIndexSortMerge(new SortedSetSortField("foo", false), ((doc) =>
+        AssertNeedsIndexSortMerge(new SortedSetSortField("foo", false), (doc) =>
         {
             doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("")));
             int num = Random().NextInt(5);
@@ -232,14 +232,14 @@ public class TestIndexSorting : LuceneTestCase
             {
                 doc.Add(new SortedSetDocValuesField("foo", TestUtil.RandomBinaryTerm(Random())));
             }
-        }), ((doc) =>
+        }, (doc) =>
         {
             int num = Random().NextInt(5);
             for (int j = 0; j < num; j++)
             {
                 doc.Add(new SortedSetDocValuesField("foo", TestUtil.RandomBinaryTerm(Random())));
             }
-        }));
+        });
     }
 
     public virtual void TestBasicString()
@@ -1534,11 +1534,11 @@ public class TestIndexSorting : LuceneTestCase
         AssertEquals(3, leaf.MaxDoc());
         NumericDocValues values = leaf.GetNumericDocValues("foo");
         AssertEquals(0, values.NextDoc());
-        AssertEquals(-1.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+        AssertEquals(-1.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
         AssertEquals(1, values.NextDoc());
-        AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+        AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
         AssertEquals(2, values.NextDoc());
-        AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+        AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -1621,16 +1621,16 @@ public class TestIndexSorting : LuceneTestCase
             if (reverse)
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
             }
             else
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
             }
 
             r.Dispose();
@@ -1739,16 +1739,16 @@ public class TestIndexSorting : LuceneTestCase
             if (reverse)
             {
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
                 AssertEquals(2, values.NextDoc());
-                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
             }
             else
             {
                 AssertEquals(0, values.NextDoc());
-                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(7.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
                 AssertEquals(1, values.NextDoc());
-                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)(values.LongValue())), 0.0F);
+                AssertEquals(18.0F, FloatUtils.IntBitsToFloat((int)values.LongValue()), 0.0F);
             }
 
             AssertEquals(NO_MORE_DOCS, values.NextDoc());
@@ -1858,7 +1858,7 @@ public class TestIndexSorting : LuceneTestCase
         DirectoryReader reader = DirectoryReader.Open(w);
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
-            SegmentReader leaf = (SegmentReader)(ctx.Reader());
+            SegmentReader leaf = (SegmentReader)ctx.Reader();
             SegmentInfo info = leaf.GetSegmentInfo().info;
             switch (info.GetDiagnostics()[IndexWriter.SOURCE])
             {
@@ -2102,9 +2102,9 @@ public class TestIndexSorting : LuceneTestCase
         doc.Add(new NumericDocValuesField("foo", Random().NextInt()));
         w.AddDocument(doc);
         w.Commit();
-        ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.UpdateDocValues(new Term("id", "0"), new NumericDocValuesField("foo", -1))));
+        ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.UpdateDocValues(new Term("id", "0"), new NumericDocValuesField("foo", -1)));
         AssertEquals(exc.GetMessage(), "cannot update docvalues field involved in the index sort, field=foo, sort=<long: \"foo\">");
-        exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.UpdateNumericDocValue(new Term("id", "0"), "foo", -1)));
+        exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.UpdateNumericDocValue(new Term("id", "0"), "foo", -1));
         AssertEquals(exc.GetMessage(), "cannot update docvalues field involved in the index sort, field=foo, sort=<long: \"foo\">");
         exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.UpdateBinaryDocValue(new Term("id", "0"), "foo", NewBytesRef("bar")));
         AssertEquals(exc.GetMessage(), "cannot update docvalues field involved in the index sort, field=foo, sort=<long: \"foo\">");
@@ -2301,15 +2301,15 @@ public class TestIndexSorting : LuceneTestCase
             w2.AddDocument(new Document());
             IndexReader reader = DirectoryReader.Open(w2);
             w2.Dispose();
-            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddIndexes(dir2)));
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddIndexes(dir2));
             MatcherAssert.AssertThat(expected.GetMessage(), ContainsString("cannot change index sort"));
             CodecReader[] codecReaders = new CodecReader[reader.Leaves().Count];
             for (int i = 0; i < codecReaders.Length; ++i)
             {
-                codecReaders[i] = (CodecReader)(reader.Leaves()[i].Reader());
+                codecReaders[i] = (CodecReader)reader.Leaves()[i].Reader();
             }
 
-            expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddIndexes(codecReaders)));
+            expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddIndexes(codecReaders));
             MatcherAssert.AssertThat(expected.GetMessage(), ContainsString("cannot change index sort"));
             reader.Dispose();
             dir2.Dispose();
@@ -2380,7 +2380,7 @@ public class TestIndexSorting : LuceneTestCase
             CodecReader[] codecReaders = new CodecReader[reader.Leaves().Count];
             for (int i = 0; i < codecReaders.Length; ++i)
             {
-                codecReaders[i] = (CodecReader)(reader.Leaves()[i].Reader());
+                codecReaders[i] = (CodecReader)reader.Leaves()[i].Reader();
             }
 
             w2.AddIndexes(codecReaders);
@@ -2439,7 +2439,7 @@ public class TestIndexSorting : LuceneTestCase
     public virtual void TestBadSort()
     {
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => iwc.SetIndexSort(Sort.RELEVANCE)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => iwc.SetIndexSort(Sort.RELEVANCE));
         AssertEquals("Cannot sort index with sort field <score>", expected.GetMessage());
     }
 
@@ -2457,7 +2457,7 @@ public class TestIndexSorting : LuceneTestCase
         w.Dispose();
         IndexWriterConfig iwc2 = new IndexWriterConfig(new MockAnalyzer(Random()));
         iwc2.SetIndexSort(new Sort(new SortField("bar", SortField.Type.LONG)));
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new IndexWriter(dir, iwc2)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new IndexWriter(dir, iwc2));
         string message = e.GetMessage();
         MatcherAssert.AssertThat(message, ContainsString("cannot change previous indexSort=<long: \"foo\">"));
         MatcherAssert.AssertThat(message, ContainsString("to new indexSort=<long: \"bar\">"));
@@ -2547,7 +2547,7 @@ public class TestIndexSorting : LuceneTestCase
             positions.SetId(id);
             doc.Add(new Field("positions", positions, POSITIONS_TYPE));
             doc.Add(new NumericDocValuesField("numeric", id));
-            string value = IntStream.Range(0, id).MapToObj(((_) => Convert.ToString(id))).Collect(Collectors.Joining(" "));
+            string value = IntStream.Range(0, id).MapToObj((_) => Convert.ToString(id)).Collect(Collectors.Joining(" "));
             TextField norms = new TextField("norms", value, Field.Store.NO);
             doc.Add(norms);
             doc.Add(new BinaryDocValuesField("binary", NewBytesRef(Convert.ToString(id))));
@@ -2581,7 +2581,7 @@ public class TestIndexSorting : LuceneTestCase
         RandomIndexWriter w1 = new RandomIndexWriter(random1, dir1, iwc1);
         foreach (Document doc in docs)
         {
-            ((PositionsTokenStream)(((Field)(doc.GetField("positions"))).TokenStreamValue())).SetId(int.Parse(doc["id"]));
+            ((PositionsTokenStream)((Field)doc.GetField("positions")).TokenStreamValue()).SetId(int.Parse(doc["id"]));
             w1.AddDocument(doc);
         }
 
@@ -2604,7 +2604,7 @@ public class TestIndexSorting : LuceneTestCase
         int commitAtCount = TestUtil.NextInt(Random(), 1, numDocs - 1);
         foreach (Document doc in docs)
         {
-            ((PositionsTokenStream)(((Field)(doc.GetField("positions"))).TokenStreamValue())).SetId(int.Parse(doc["id"]));
+            ((PositionsTokenStream)((Field)doc.GetField("positions")).TokenStreamValue()).SetId(int.Parse(doc["id"]));
             if (count++ == commitAtCount)
             {
                 // Ensure forceMerge really does merge
@@ -2850,7 +2850,7 @@ public class TestIndexSorting : LuceneTestCase
                 ScoreDoc hit1 = hits1.scoreDocs[i];
                 ScoreDoc hit2 = hits2.scoreDocs[i];
                 AssertEquals(storedFields1.Document(hit1.doc)["id"], storedFields2.Document(hit2.doc)["id"]);
-                AssertArrayEquals(((FieldDoc)(hit1)).fields, ((FieldDoc)(hit2)).fields);
+                AssertArrayEquals(((FieldDoc)hit1).fields, ((FieldDoc)hit2).fields);
             }
         }
 
@@ -2943,7 +2943,7 @@ public class TestIndexSorting : LuceneTestCase
         for (int docID = 0; docID < 128; docID++)
         {
             AssertTrue(denseValues.AdvanceExact(docID));
-            AssertEquals(127 - docID, (int)(denseValues.LongValue()));
+            AssertEquals(127 - docID, (int)denseValues.LongValue());
             if (docID >= 64)
             {
                 AssertTrue(denseValues.AdvanceExact(docID));
@@ -2951,7 +2951,7 @@ public class TestIndexSorting : LuceneTestCase
                 AssertTrue(sparseBinaryValues.AdvanceExact(docID));
                 AssertTrue(normsValues.AdvanceExact(docID));
                 AssertEquals(1, normsValues.LongValue());
-                AssertEquals(127 - docID, (int)(sparseValues.LongValue()));
+                AssertEquals(127 - docID, (int)sparseValues.LongValue());
                 AssertEquals(NewBytesRef(Convert.ToString(127 - docID)), sparseBinaryValues.BinaryValue());
             }
             else
@@ -2995,7 +2995,7 @@ public class TestIndexSorting : LuceneTestCase
             if (docID >= 64)
             {
                 AssertTrue(sparseValues.AdvanceExact(docID));
-                AssertEquals(docID - 64, (int)(sparseValues.LongValue()));
+                AssertEquals(docID - 64, (int)sparseValues.LongValue());
             }
             else
             {
@@ -3034,13 +3034,13 @@ public class TestIndexSorting : LuceneTestCase
                 IndexWriter w = new IndexWriter(dir, iwc);
                 Document doc = new Document();
                 doc.Add(dvs[j]);
-                ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
+                ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
                 MatcherAssert.AssertThat(exc.GetMessage(), ContainsString("expected field [field] to be "));
                 doc.Clear();
                 doc.Add(dvs[i]);
                 w.AddDocument(doc);
                 doc.Add(dvs[j]);
-                exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
+                exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
                 AssertEquals("Inconsistency of field data structures across documents for field [field] of doc [2]. doc values type: expected '" + dvs[i].FieldType().DocValuesType() + "', but it has '" + dvs[j].FieldType().DocValuesType() + "'.", exc.GetMessage());
                 w.Rollback();
                 IOUtils.Dispose(w);
@@ -3407,10 +3407,10 @@ public class TestIndexSorting : LuceneTestCase
             iwc.SetIndexSort(indexSort);
             using (IndexWriter writer = new IndexWriter(dir, iwc))
             {
-                ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+                ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
                 {
                     writer.AddDocuments(Arrays.AsList(new Document(), new Document()));
-                }));
+                });
                 AssertEquals("a parent field must be set in order to use document blocks with index sorting; see IndexWriterConfig#setParentField", ex.GetMessage());
             }
         }
@@ -3427,25 +3427,25 @@ public class TestIndexSorting : LuceneTestCase
             iwc.SetIndexSort(indexSort);
             using (IndexWriter writer = new IndexWriter(dir, iwc))
             {
-                IList<Action> runnabels = Arrays.AsList((() =>
+                IList<Action> runnabels = Arrays.AsList(() =>
                 {
-                    ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+                    ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
                     {
                         Document doc = new Document();
                         doc.Add(new NumericDocValuesField("parent", 0));
                         writer.AddDocuments(Arrays.AsList(doc, new Document()));
-                    }));
+                    });
                     AssertEquals("\"parent\" is a reserved field and should not be added to any document", ex.GetMessage());
-                }), (() =>
+                }, () =>
                 {
-                    ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+                    ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
                     {
                         Document doc = new Document();
                         doc.Add(new NumericDocValuesField("parent", 0));
                         writer.AddDocuments(Arrays.AsList(new Document(), doc));
-                    }));
+                    });
                     AssertEquals("\"parent\" is a reserved field and should not be added to any document", ex.GetMessage());
-                }));
+                });
                 Collections.Shuffle(runnabels, Random());
                 foreach (Action runnable in runnabels)
                 {
@@ -3638,7 +3638,7 @@ public class TestIndexSorting : LuceneTestCase
                         if (leaf.GetLiveDocs() == null || leaf.GetLiveDocs()[i])
                         {
                             AssertTrue(type.AdvanceExact(i));
-                            int typeValue = (int)(type.LongValue());
+                            int typeValue = (int)type.LongValue();
                             switch (typeValue)
                             {
                                 case 2:
@@ -3648,7 +3648,7 @@ public class TestIndexSorting : LuceneTestCase
                                     {
                                         // first child
                                         childId = leaf.StoredFields().Document(i)["id"];
-                                        totalPendingChildren = (int)(childOrd.LongValue()) - 1;
+                                        totalPendingChildren = (int)childOrd.LongValue() - 1;
                                     }
                                     else
                                     {
@@ -3719,7 +3719,7 @@ public class TestIndexSorting : LuceneTestCase
         using (Directory dir = NewDirectory())
         using (IndexWriter w = new IndexWriter(dir, iwc))
         {
-            Action<Document> addExtraFields = ((doc) =>
+            Action<Document> addExtraFields = (doc) =>
             {
                 int extraFields = Random().NextInt(100);
                 for (int i = 0; i < extraFields; i++)
@@ -3739,7 +3739,7 @@ public class TestIndexSorting : LuceneTestCase
                         doc.Add(new KeywordField("extra-posting-" + i, new BytesRef(Convert.ToString(i)), Field.Store.NO));
                     }
                 }
-            });
+            };
             // first segment
             {
                 Document doc = new Document();
@@ -3756,7 +3756,7 @@ public class TestIndexSorting : LuceneTestCase
                 doc.Add(new NumericDocValuesField("@timestamp", 2));
                 addExtraFields.Accept(doc);
                 doc.Add(new SortedDocValuesField("host.name", NewBytesRef("h1")));
-                ExpectThrows(typeof(ArgumentException), (() => w.AddDocument(doc)));
+                ExpectThrows(typeof(ArgumentException), () => w.AddDocument(doc));
                 w.Commit();
             }
 

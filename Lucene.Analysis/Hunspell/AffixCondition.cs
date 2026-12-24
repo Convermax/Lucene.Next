@@ -188,7 +188,7 @@ public interface AffixCondition
     {
         bool forSuffix = kind == AffixKind.SUFFIX;
         CharacterRunAutomaton automaton = new CharacterRunAutomaton(Operations.Determinize(new RegExp(EscapeDash(condition), RegExp.NONE).ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT));
-        return new DummyAffixCondition(((word, offset, length) => length >= charCount && automaton.Run(word, forSuffix ? offset + length - charCount : offset, charCount)));
+        return new DummyAffixCondition((word, offset, length) => length >= charCount && automaton.Run(word, forSuffix ? offset + length - charCount : offset, charCount));
     }
 
     public class DummyAffixCondition : AffixCondition

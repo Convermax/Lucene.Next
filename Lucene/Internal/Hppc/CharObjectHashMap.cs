@@ -9,7 +9,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     where VType : class
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(CharObjectHashMap<VType>));
-    private static readonly char EMPTY_KEY = (char)(0);
+    private static readonly char EMPTY_KEY = (char)0;
     /// <summary>
     /// The array holding keys.
     /// </summary>
@@ -87,9 +87,9 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         if (Asserts.Enabled && !(assigned < this.mask + 1))
             throw new InvalidOperationException("assigned<mask+1");
         int mask = this.mask;
-        if (((key) == 0))
+        if (key == 0)
         {
-            VType previousValue = hasEmptyKey ? (VType)(values[mask + 1]) : null;
+            VType previousValue = hasEmptyKey ? (VType)values[mask + 1] : null;
             hasEmptyKey = true;
             values[mask + 1] = value;
             return previousValue;
@@ -101,9 +101,9 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             char existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
-                    VType previousValue = (VType)(values[slot]);
+                    VType previousValue = (VType)values[slot];
                     values[slot] = value;
                     return previousValue;
                 }
@@ -166,7 +166,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     public virtual VType Remove(char key)
     {
         int mask = this.mask;
-        if (((key) == 0))
+        if (key == 0)
         {
             if (!hasEmptyKey)
             {
@@ -174,7 +174,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             }
 
             hasEmptyKey = false;
-            VType previousValue = (VType)(values[mask + 1]);
+            VType previousValue = (VType)values[mask + 1];
             values[mask + 1] = null;
             return previousValue;
         }
@@ -185,9 +185,9 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             char existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
-                    VType previousValue = (VType)(values[slot]);
+                    VType previousValue = (VType)values[slot];
                     ShiftConflictingKeys(slot);
                     return previousValue;
                 }
@@ -201,9 +201,9 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
 
     public virtual VType Get(char key)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
-            return hasEmptyKey ? (VType)(values[mask + 1]) : null;
+            return hasEmptyKey ? (VType)values[mask + 1] : null;
         }
         else
         {
@@ -213,9 +213,9 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             char existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
-                    return (VType)(values[slot]);
+                    return (VType)values[slot];
                 }
 
                 slot = (slot + 1) & mask;
@@ -227,9 +227,9 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
 
     public virtual VType GetOrDefault(char key, VType defaultValue)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
-            return hasEmptyKey ? (VType)(values[mask + 1]) : defaultValue;
+            return hasEmptyKey ? (VType)values[mask + 1] : defaultValue;
         }
         else
         {
@@ -239,9 +239,9 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             char existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
-                    return (VType)(values[slot]);
+                    return (VType)values[slot];
                 }
 
                 slot = (slot + 1) & mask;
@@ -253,7 +253,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
 
     public virtual bool ContainsKey(char key)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey;
         }
@@ -265,7 +265,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             char existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
                     return true;
                 }
@@ -280,7 +280,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     public virtual int IndexOf(char key)
     {
         int mask = this.mask;
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey ? mask + 1 : ~(mask + 1);
         }
@@ -291,7 +291,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             char existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
                     return slot;
                 }
@@ -316,7 +316,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             throw new InvalidOperationException("The index must point at an existing key.");
         if (Asserts.Enabled && !(index <= mask || (index == mask + 1 && hasEmptyKey)))
             throw new InvalidOperationException("index<=mask||(index==mask+1&&hasEmptyKey)");
-        return (VType)(values[index]);
+        return (VType)values[index];
     }
 
     public virtual VType IndexReplace(int index, VType newValue)
@@ -325,7 +325,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             throw new InvalidOperationException("The index must point at an existing key.");
         if (Asserts.Enabled && !(index <= mask || (index == mask + 1 && hasEmptyKey)))
             throw new InvalidOperationException("index<=mask||(index==mask+1&&hasEmptyKey)");
-        VType previousValue = (VType)(values[index]);
+        VType previousValue = (VType)values[index];
         values[index] = newValue;
         return previousValue;
     }
@@ -335,7 +335,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         if (Asserts.Enabled && !(index < 0))
             throw new InvalidOperationException("The index must not point at an existing key.");
         index = ~index;
-        if (((key) == 0))
+        if (key == 0)
         {
             if (Asserts.Enabled && !(index == mask + 1))
                 throw new InvalidOperationException("index==mask+1");
@@ -344,7 +344,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         }
         else
         {
-            if (Asserts.Enabled && !(((keys[index]) == 0)))
+            if (Asserts.Enabled && !(keys[index] == 0))
                 throw new InvalidOperationException("((keys[index])==0)");
             if (assigned == resizeAt)
             {
@@ -366,7 +366,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             throw new InvalidOperationException("The index must point at an existing key.");
         if (Asserts.Enabled && !(index <= mask || (index == mask + 1 && hasEmptyKey)))
             throw new InvalidOperationException("index<=mask||(index==mask+1&&hasEmptyKey)");
-        VType previousValue = (VType)(values[index]);
+        VType previousValue = (VType)values[index];
         if (index > mask)
         {
             if (Asserts.Enabled && !(index == mask + 1))
@@ -526,7 +526,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
                 {
                     cursor.index = slot;
                     cursor.key = existing;
-                    cursor.value = (VType)(this.pclass.values[slot]);
+                    cursor.value = (VType)this.pclass.values[slot];
                     return cursor;
                 }
             }
@@ -535,7 +535,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             {
                 cursor.index = index;
                 cursor.key = (char)0;
-                cursor.value = (VType)(this.pclass.values[index++]);
+                cursor.value = (VType)this.pclass.values[index++];
                 return cursor;
             }
 
@@ -701,10 +701,10 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             {
                 index++;
                 slot = (slot + increment) & mask;
-                if (!((this.pclass.keys[slot]) == 0))
+                if (!(this.pclass.keys[slot] == 0))
                 {
                     cursor.index = slot;
-                    cursor.value = (VType)(this.pclass.values[slot]);
+                    cursor.value = (VType)this.pclass.values[slot];
                     return cursor;
                 }
             }
@@ -712,7 +712,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             if (index == mask + 1 && this.pclass.hasEmptyKey)
             {
                 cursor.index = index;
-                cursor.value = (VType)(this.pclass.values[index++]);
+                cursor.value = (VType)this.pclass.values[index++];
                 return cursor;
             }
 
@@ -727,7 +727,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         try
         {
             /*  */
-            CharObjectHashMap<VType> cloned = (CharObjectHashMap<VType>)(base.MemberwiseClone());
+            CharObjectHashMap<VType> cloned = (CharObjectHashMap<VType>)base.MemberwiseClone();
             cloned.keys = (char[])keys.Clone();
             cloned.values = (VType?[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
@@ -793,7 +793,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     protected virtual int HashKey(char key)
     {
         // Handled as a special case (empty slot marker).
-        if (Asserts.Enabled && !(!((key) == 0)))
+        if (Asserts.Enabled && !(!(key == 0)))
             throw new InvalidOperationException("!((key)==0)");
         return BitMixer.MixPhi(key);
     }
@@ -829,7 +829,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
             if (!((existing = fromKeys[from]) == 0))
             {
                 int slot = HashKey(existing) & mask;
-                while (!((keys[slot]) == 0))
+                while (!(keys[slot] == 0))
                 {
                     slot = (slot + 1) & mask;
                 }
@@ -878,7 +878,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
     /// </summary>
     protected virtual void AllocateThenInsertThenRehash(int slot, char pendingKey, VType pendingValue)
     {
-        if (Asserts.Enabled && !(assigned == resizeAt && ((keys[slot]) == 0) && !((pendingKey) == 0)))
+        if (Asserts.Enabled && !(assigned == resizeAt && (keys[slot] == 0) && !(pendingKey == 0)))
             throw new InvalidOperationException("assigned==resizeAt&&((keys[slot])==0)&&!((pendingKey)==0)");
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         char[] prevKeys = this.keys;
@@ -908,7 +908,7 @@ public class CharObjectHashMap<VType> : IEnumerable<CharObjectHashMap<VType>.Cha
         {
             int slot = (gapSlot + (++distance)) & mask;
             char existing = keys[slot];
-            if (((existing) == 0))
+            if (existing == 0)
             {
                 break;
             }

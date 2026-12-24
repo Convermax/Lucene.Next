@@ -309,7 +309,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                 if (index % 2 == 0)
                 {
                     // refresh reader synchronized
-                    ReaderCouple c = (this.pclass.RefreshReader(r, test, index, true));
+                    ReaderCouple c = this.pclass.RefreshReader(r, test, index, true);
                     readersToClose.Add(c.newReader);
                     readersToClose.Add(c.refreshedReader);
                     readers.Add(c);
@@ -615,7 +615,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         {
             // we cannot use reader context here, as reader is
             // already closed and calling getTopReaderContext() throws AlreadyClosed!
-            IEnumerable<IndexReader> subReaders = ((CompositeReader)(reader)).GetSequentialSubReaders();
+            IEnumerable<IndexReader> subReaders = ((CompositeReader)reader).GetSequentialSubReaders();
             foreach (IndexReader r in subReaders)
             {
                 AssertReaderClosed(r, checkSubReaders);
@@ -749,10 +749,10 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         dir.FailOn(new AnonymousFailure());
         // Now reopen:
         // System.out.println("TEST: now reopen");
-        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), () =>
         {
             DirectoryReader.OpenIfChanged(r);
-        }));
+        });
         IndexSearcher s = NewSearcher(r);
         AssertEquals(1, s.Count(new TermQuery(new Term("id", "id"))));
         r.Dispose();
@@ -822,10 +822,10 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         w.UpdateNumericDocValue(new Term("id", "id"), "ndv", 17L);
         w.Commit();
         w.Dispose();
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DirectoryReader.OpenIfChanged(r);
-        }));
+        });
         r.Dispose();
         w.Dispose();
         dir.Dispose();
@@ -863,10 +863,10 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         w.AddDocument(doc);
         w.Commit();
         w.Dispose();
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DirectoryReader.OpenIfChanged(r);
-        }));
+        });
         r.Dispose();
         dir.Dispose();
     }
@@ -1064,10 +1064,10 @@ public class TestDirectoryReaderReopen : LuceneTestCase
         w.AddDocument(doc);
         // Writes another segments file, so openIfChanged sees that the index has in fact changed:
         w.Dispose();
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DirectoryReader.OpenIfChanged(r);
-        }));
+        });
     }
 
     public virtual void TestReuseUnchangedLeafReaderOnDVUpdate()
@@ -1418,7 +1418,7 @@ public class TestDirectoryReaderReopen : LuceneTestCase
                 if (index % 2 == 0)
                 {
                     // refresh reader synchronized
-                    ReaderCouple c = (this.pclass.RefreshReader(r, test, index, true));
+                    ReaderCouple c = this.pclass.RefreshReader(r, test, index, true);
                     readersToClose.Add(c.newReader);
                     readersToClose.Add(c.refreshedReader);
                     readers.Add(c);
@@ -1620,10 +1620,10 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             w.DeleteDocuments(new Term("id", "id"));
             w.Commit();
             dir.FailOn(new AnonymousFailure1());
-            ExpectThrows(typeof(FakeIOException), (() =>
+            ExpectThrows(typeof(FakeIOException), () =>
             {
                 DirectoryReader.OpenIfChanged(r, executorService);
-            }));
+            });
             IndexSearcher s = NewSearcher(r);
             AssertEquals(1, s.Count(new TermQuery(new Term("id", "id"))));
             r.Dispose();
@@ -1697,10 +1697,10 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             w.UpdateNumericDocValue(new Term("id", "id"), "ndv", 17L);
             w.Commit();
             w.Dispose();
-            ExpectThrows(typeof(InvalidOperationException), (() =>
+            ExpectThrows(typeof(InvalidOperationException), () =>
             {
                 DirectoryReader.OpenIfChanged(r, executorService);
-            }));
+            });
             r.Dispose();
             dir.Dispose();
         }
@@ -1743,10 +1743,10 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             w.AddDocument(doc);
             w.Commit();
             w.Dispose();
-            ExpectThrows(typeof(InvalidOperationException), (() =>
+            ExpectThrows(typeof(InvalidOperationException), () =>
             {
                 DirectoryReader.OpenIfChanged(r, executorService);
-            }));
+            });
             r.Dispose();
             dir.Dispose();
         }
@@ -1952,10 +1952,10 @@ public class TestDirectoryReaderReopen : LuceneTestCase
             w.DeleteDocuments(new Term("field", "value2"));
             w.AddDocument(doc);
             w.Dispose();
-            ExpectThrows(typeof(InvalidOperationException), (() =>
+            ExpectThrows(typeof(InvalidOperationException), () =>
             {
                 DirectoryReader.OpenIfChanged(r, executorService);
-            }));
+            });
             r.Dispose();
             dir.Dispose();
         }

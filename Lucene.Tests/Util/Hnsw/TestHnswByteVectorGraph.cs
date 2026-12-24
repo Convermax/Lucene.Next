@@ -49,7 +49,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
                 float v;
                 if (scaleSimple)
                 {
-                    if (Asserts.Enabled && !(FitsInByte(values[i][j])))
+                    if (Asserts.Enabled && !FitsInByte(values[i][j]))
                         throw new InvalidOperationException("FitsInByte(values[i][j])");
                     v = values[i][j];
                 }
@@ -58,7 +58,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
                     v = values[i][j] * 127;
                 }
 
-                bValues[i][j] = (byte)(int)(v);
+                bValues[i][j] = (byte)(int)v;
             }
         }
 
@@ -67,7 +67,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
 
     internal override MockByteVectorValues VectorValues(int size, int dimension, KnnVectorValues pregeneratedVectorValues, int pregeneratedOffset)
     {
-        MockByteVectorValues pvv = (MockByteVectorValues)(pregeneratedVectorValues);
+        MockByteVectorValues pvv = (MockByteVectorValues)pregeneratedVectorValues;
         byte[][] vectors = new byte[size][];
         byte[][] randomVectors = CreateRandomByteVectors(size - pvv.values.Length, dimension, Random());
         for (int i = 0; i < pregeneratedOffset; i++)

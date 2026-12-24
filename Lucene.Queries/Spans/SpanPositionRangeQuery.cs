@@ -56,7 +56,7 @@ public class SpanPositionRangeQuery : SpanPositionCheckQuery
             return false;
         }
 
-        SpanPositionRangeQuery other = (SpanPositionRangeQuery)(o);
+        SpanPositionRangeQuery other = (SpanPositionRangeQuery)o;
         return this.end == other.end && this.start == other.start;
     }
 

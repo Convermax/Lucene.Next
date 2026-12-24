@@ -126,7 +126,7 @@ public class TestScorerPerf : LuceneTestCase
 
         public override bool Equals(Query other)
         {
-            return SameClassAs(other) && docs.Equals(((BitSetQuery)(other)).docs);
+            return SameClassAs(other) && docs.Equals(((BitSetQuery)other).docs);
         }
 
         public override int GetHashCode()

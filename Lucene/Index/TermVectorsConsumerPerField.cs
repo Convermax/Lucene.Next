@@ -276,7 +276,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
 
     internal override void NewPostingsArray()
     {
-        termVectorsPostingsArray = (TermVectorsPostingsArray)(postingsArray);
+        termVectorsPostingsArray = (TermVectorsPostingsArray)postingsArray;
     }
 
     internal override ParallelPostingsArray CreatePostingsArray(int size)
@@ -308,7 +308,7 @@ internal sealed class TermVectorsConsumerPerField : TermsHashPerField
         {
             if (Asserts.Enabled && !(toArray is TermVectorsPostingsArray))
                 throw new InvalidOperationException("toArrayisTermVectorsPostingsArray");
-            TermVectorsPostingsArray to = (TermVectorsPostingsArray)(toArray);
+            TermVectorsPostingsArray to = (TermVectorsPostingsArray)toArray;
             base.CopyTo(toArray, numToCopy);
             Array.Copy(freqs, 0, to.freqs, 0, size);
             Array.Copy(lastOffsets, 0, to.lastOffsets, 0, size);

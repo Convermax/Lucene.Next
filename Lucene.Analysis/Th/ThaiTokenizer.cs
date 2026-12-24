@@ -90,7 +90,7 @@ public class ThaiTokenizer : SegmentingTokenizerBase
     /// <param name="factory">AttributeFactory to use</param>
     /// <param name="userDictionary">custom dictionary of words, or null for default dictionary only</param>
     /// <param name="bufferSize">internal buffer size in characters</param>
-    public ThaiTokenizer(AttributeFactory factory, CharArraySet userDictionary, int bufferSize) : base(factory, (BreakIterator)(sentenceProto.Clone()), bufferSize)
+    public ThaiTokenizer(AttributeFactory factory, CharArraySet userDictionary, int bufferSize) : base(factory, (BreakIterator)sentenceProto.Clone(), bufferSize)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
@@ -99,7 +99,7 @@ public class ThaiTokenizer : SegmentingTokenizerBase
             throw new NotSupportedException("This JRE does not have support for Thai segmentation");
         }
 
-        wordBreaker = (BreakIterator)(proto.Clone());
+        wordBreaker = (BreakIterator)proto.Clone();
         this.userDictionary = userDictionary;
         if (userDictionary != null && !userDictionary.IsEmpty())
         {

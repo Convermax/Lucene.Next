@@ -224,7 +224,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
         {
             if (Asserts.Enabled && !(sepLabel <= byte.MaxValue))
                 throw new InvalidOperationException("sepLabel<=byte.MaxValue");
-            this.sepLabel = (byte)(sepLabel);
+            this.sepLabel = (byte)sepLabel;
         }
 
         protected override BytesRef ChangeToken(BytesRef @in)
@@ -362,7 +362,7 @@ public sealed class ConcatenateGraphFilter : TokenStream
 
         public override void CopyTo(AttributeImpl target)
         {
-            BytesRefBuilderTermAttributeImpl other = (BytesRefBuilderTermAttributeImpl)(target);
+            BytesRefBuilderTermAttributeImpl other = (BytesRefBuilderTermAttributeImpl)target;
             other.bytes.CopyBytes(bytes);
         }
 

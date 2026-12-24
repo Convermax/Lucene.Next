@@ -35,7 +35,7 @@ internal class SpanishPluralStemmer
                     return len - 1;
                 }
 
-                if ((s[len - 4] == 'q' || (s[len - 4] == 'g') && s[len - 3] == 'u' && (s[len - 2] == 'i' || s[len - 2] == 'e')))
+                if (s[len - 4] == 'q' || (s[len - 4] == 'g') && s[len - 3] == 'u' && (s[len - 2] == 'i' || s[len - 2] == 'e'))
                 {
                     // maniquis,caquis, parques
                     return len - 1;
@@ -65,7 +65,7 @@ internal class SpanishPluralStemmer
                     return len - 2;
                 }
 
-                if ((s[len - 3] == 's' && s[len - 2] == 'e'))
+                if (s[len - 3] == 's' && s[len - 2] == 'e')
                 {
                     // reses
                     return len - 2;

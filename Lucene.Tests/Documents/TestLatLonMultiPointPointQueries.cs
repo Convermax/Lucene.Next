@@ -16,7 +16,7 @@ public class TestLatLonMultiPointPointQueries : BaseLatLonPointTestCase
         Point[] points = new Point[n];
         for (int i = 0; i < n; i++)
         {
-            points[i] = (Point)(ShapeType.POINT.NextShape());
+            points[i] = (Point)ShapeType.POINT.NextShape();
         }
 
         return points;
@@ -24,7 +24,7 @@ public class TestLatLonMultiPointPointQueries : BaseLatLonPointTestCase
 
     protected override Field[] CreateIndexableFields(string name, object o)
     {
-        Point[] points = (Point[])(o);
+        Point[] points = (Point[])o;
         Field[] fields = new Field[points.Length];
         for (int i = 0; i < points.Length; i++)
         {
@@ -56,7 +56,7 @@ public class TestLatLonMultiPointPointQueries : BaseLatLonPointTestCase
 
         public override bool TestComponentQuery(Component2D query, object shape)
         {
-            Point[] points = (Point[])(shape);
+            Point[] points = (Point[])shape;
             foreach (Point p in points)
             {
                 bool b = POINTVALIDATOR.TestComponentQuery(query, p);

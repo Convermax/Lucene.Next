@@ -56,7 +56,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
     {
         if (typeof(T) == typeof(Long) && output is long l)
         {
-            return (T)(object)(Long)(l);
+            return (T)(object)(Long)l;
         }
 
         return (T)output;
@@ -84,7 +84,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
         else
         {
-            IList<T> outputList = (IList<T>)(output);
+            IList<T> outputList = (IList<T>)output;
             IList<T> addedList = new OutputList(outputList.Count);
             foreach (T _output in outputList)
             {
@@ -111,7 +111,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
         else
         {
-            IList<T> outputList = (IList<T>)(output);
+            IList<T> outputList = (IList<T>)output;
             @out.WriteVInt(outputList.Count);
             foreach (T eachOutput in outputList)
             {
@@ -171,7 +171,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
         else
         {
-            IList<T> outputList = (IList<T>)(output);
+            IList<T> outputList = (IList<T>)output;
             StringBuilder b = new StringBuilder();
             b.Append('[');
             for (int i = 0; i < outputList.Count; i++)
@@ -198,7 +198,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
         else
         {
-            outputList.AddAll((IList<T>)(first));
+            outputList.AddAll((IList<T>)first);
         }
 
         if (!(second is IList<T>))
@@ -207,7 +207,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
         else
         {
-            outputList.AddAll((IList<T>)(second));
+            outputList.AddAll((IList<T>)second);
         }
 
         // System.out.println("MERGE: now " + outputList.size() + " first=" + outputToString(first) + "
@@ -231,7 +231,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         }
         else
         {
-            return (IList<T>)(output);
+            return (IList<T>)output;
         }
     }
 
@@ -242,7 +242,7 @@ public sealed class ListOfOutputs<T> : Outputs<object>
         if (output is IList<T>)
         {
             bytes += BASE_LIST_NUM_BYTES;
-            IList<T> outputList = (IList<T>)(output);
+            IList<T> outputList = (IList<T>)output;
             foreach (T _output in outputList)
             {
                 bytes += outputs.RamBytesUsed(_output);

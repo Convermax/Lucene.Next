@@ -68,7 +68,7 @@ internal class FeatureDoubleValuesSource : DoubleValuesSource
             return false;
         }
 
-        FeatureDoubleValuesSource other = (FeatureDoubleValuesSource)(obj);
+        FeatureDoubleValuesSource other = (FeatureDoubleValuesSource)obj;
         return Objects.Equals(field, other.field) && Objects.Equals(featureName, other.featureName);
     }
 

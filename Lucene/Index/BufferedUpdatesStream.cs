@@ -34,9 +34,9 @@ internal sealed class BufferedUpdatesStream : Accountable
              * since deletes are applied to the wrong segments.
              */
             packet.SetDelGen(nextGen++);
-            if (Asserts.Enabled && !(packet.Any()))
+            if (Asserts.Enabled && !packet.Any())
                 throw new InvalidOperationException("packet.Any()");
-            if (Asserts.Enabled && !(CheckDeleteStats()))
+            if (Asserts.Enabled && !CheckDeleteStats())
                 throw new InvalidOperationException("CheckDeleteStats()");
             updates.Add(packet);
             bytesUsed.AddAndGet(packet.bytesUsed);
@@ -45,7 +45,7 @@ internal sealed class BufferedUpdatesStream : Accountable
                 infoStream.Message("BD", String.Format(Locale.ROOT, "push new packet ({0}), packetCount={1}, bytesUsed={2:F3} MB", packet, updates.Count, bytesUsed.Get() / 1024.0 / 1024.0));
             }
 
-            if (Asserts.Enabled && !(CheckDeleteStats()))
+            if (Asserts.Enabled && !CheckDeleteStats())
                 throw new InvalidOperationException("CheckDeleteStats()");
             return packet.DelGen();
         }
@@ -231,7 +231,7 @@ internal sealed class BufferedUpdatesStream : Accountable
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "waitApply: done {0} packets; totalDelCount={1}; totBytesUsed={2}; took {3:F2} msec", packetCount, totalDelCount, bytesUsed.Get(), (JavaSystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "waitApply: done {0} packets; totalDelCount={1}; totBytesUsed={2}; took {3:F2} msec", packetCount, totalDelCount, bytesUsed.Get(), (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.MILLISECONDS.ToNanos(1)));
         }
     }
 

@@ -52,7 +52,7 @@ public class TestFieldType : LuceneTestCase
         FieldType ft = new FieldType();
         ft.PutAttribute("dummy", "d");
         ft.Freeze();
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => ft.PutAttribute("dummy", "a")));
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => ft.PutAttribute("dummy", "a"));
     }
 
     /// <summary>
@@ -105,7 +105,7 @@ public class TestFieldType : LuceneTestCase
                 else if (method.Equals(setDimensionsMethodB))
                 {
                     args[0] = 1 + Random().NextInt(PointValues.MAX_DIMENSIONS);
-                    args[1] = 1 + Math.Min((int)(args[0]) - 1, Random().NextInt(PointValues.MAX_INDEX_DIMENSIONS));
+                    args[1] = 1 + Math.Min((int)args[0] - 1, Random().NextInt(PointValues.MAX_INDEX_DIMENSIONS));
                     args[2] = 1 + Random().NextInt(PointValues.MAX_NUM_BYTES);
                 }
                 else

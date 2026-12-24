@@ -20,7 +20,7 @@ public class TestFilterCodecReader : LuceneTestCase
             w.AddDocument(new Document());
             using (DirectoryReader reader = DirectoryReader.Open(w))
             {
-                FilterCodecReader r = FilterCodecReader.WrapLiveDocs((CodecReader)(reader.GetSequentialSubReaders()[0]), null, 1);
+                FilterCodecReader r = FilterCodecReader.WrapLiveDocs((CodecReader)reader.GetSequentialSubReaders()[0], null, 1);
                 AssertSame(FilterCodecReader.Unwrap(r), reader.GetSequentialSubReaders()[0]);
                 AssertSame(r.GetDelegate(), reader.GetSequentialSubReaders()[0]);
             }

@@ -184,7 +184,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         {
             if (scorer is TermScorer)
             {
-                set.Add((Scorer)(scorer));
+                set.Add((Scorer)scorer);
             }
             else
             {
@@ -197,7 +197,7 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
 
         public virtual TopDocs TopDocs()
         {
-            return ((TopDocsCollector<ScoreDoc>)(@in)).TopDocs();
+            return ((TopDocsCollector<ScoreDoc>)@in).TopDocs();
         }
 
         public virtual int Freq(int doc)

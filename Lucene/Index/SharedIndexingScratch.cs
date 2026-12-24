@@ -48,7 +48,7 @@ internal sealed class SharedIndexingScratch
         if (intsScratchBuffer == null)
         {
             intsScratchBuffer = new int[INTS_SCRATCH_SIZE];
-            bytesUsed.AddAndGet((long)(INTS_SCRATCH_SIZE) * sizeof(int));
+            bytesUsed.AddAndGet((long)INTS_SCRATCH_SIZE * sizeof(int));
         }
 
         return intsScratchBuffer;

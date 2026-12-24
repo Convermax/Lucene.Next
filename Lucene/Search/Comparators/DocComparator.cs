@@ -19,7 +19,7 @@ public class DocComparator : FieldComparator<int>
     {
         this.docIDs = new int[numHits];
         // skipping functionality is enabled if we are sorting by _doc in asc order as a primary sort
-        this.enableSkipping = (reverse == false && pruning != Pruning.NONE);
+        this.enableSkipping = reverse == false && pruning != Pruning.NONE;
     }
 
     public override int Compare(int slot1, int slot2)

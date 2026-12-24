@@ -57,7 +57,7 @@ public class TestShardSearching : ShardSearchingTestBase
                 prevSearchState = priorSearches[Random().NextInt(priorSearches.Count)];
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: follow-on query age=" + ((JavaSystem.NanoTime() - prevSearchState.searchTimeNanos) / (double)(TimeUnit.SECONDS.ToNanos(1))));
+                    JavaSystem.@out.Println("\nTEST: follow-on query age=" + ((JavaSystem.NanoTime() - prevSearchState.searchTimeNanos) / (double)TimeUnit.SECONDS.ToNanos(1)));
                 }
 
                 try

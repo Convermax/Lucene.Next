@@ -176,11 +176,11 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             }
             else
             {
-                if (Asserts.Enabled && !(Sorted(docIDs)))
+                if (Asserts.Enabled && !Sorted(docIDs))
                     throw new InvalidOperationException("Sorted(docIDs)");
             }
 
-            if (Asserts.Enabled && !(AssertParentStructure()))
+            if (Asserts.Enabled && !AssertParentStructure())
                 throw new InvalidOperationException("AssertParentStructure()");
             int halfLength = docIDs.length / 2;
             if (halfLength < this.pclass.minPartitionSize)
@@ -231,7 +231,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                     }
                 }
 
-                if (Asserts.Enabled && !(parents[docIDs.ints[split - 1]]))
+                if (Asserts.Enabled && !parents[docIDs.ints[split - 1]])
                     throw new InvalidOperationException("parents[docIDs.ints[split-1]]");
                 left = new IntsRef(docIDs.ints, docIDs.offset, split - docIDs.offset);
                 right = new IntsRef(docIDs.ints, split, docIDs.offset + docIDs.length - split);
@@ -301,7 +301,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 {
                     int firstChild = docIDs.ints[i];
                     int numChildren = parents.NextSetBit(firstChild) - firstChild;
-                    if (Asserts.Enabled && !(parents[docIDs.ints[i + numChildren]]))
+                    if (Asserts.Enabled && !parents[docIDs.ints[i + numChildren]])
                         throw new InvalidOperationException("parents[docIDs.ints[i+numChildren]]");
                     double cumulativeBias = 0;
                     for (int j = 0; j <= numChildren; ++j)
@@ -312,7 +312,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                     // Give all docs from the same block the same bias, which is the sum of biases of all
                     // documents in the block. This helps ensure that the follow-up sort() call preserves the
                     // block structure.
-                    Arrays.Fill(biases, i, i + numChildren + 1, (float)(cumulativeBias));
+                    Arrays.Fill(biases, i, i + numChildren + 1, (float)cumulativeBias);
                     i += numChildren + 1;
                 }
             }
@@ -552,7 +552,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 }
             }
 
-            return (float)(bias);
+            return (float)bias;
         }
     }
 
@@ -587,7 +587,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
         internal void Seek(int docID)
         {
-            long startOffset = startOffsets.ReadLong((long)(docID) * sizeof(long));
+            long startOffset = startOffsets.ReadLong((long)docID * sizeof(long));
             endOffset = startOffsets.ReadLong((docID + 1L) * sizeof(long));
             terms.Seek(startOffset);
         }
@@ -626,8 +626,8 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
     private int WritePostings(CodecReader reader, ISet<string> fields, Directory tempDir, DataOutput postingsOut, int parallelism)
     {
-        int maxNumTerms = (int)(((ramBudgetMB * 1024 * 1024 - DocRAMRequirements(reader.MaxDoc())) / parallelism / TermRAMRequirementsPerThreadPerTerm()));
-        int maxDocFreq = (int)(((double)(this.maxDocFreq) * reader.MaxDoc()));
+        int maxNumTerms = (int)((ramBudgetMB * 1024 * 1024 - DocRAMRequirements(reader.MaxDoc())) / parallelism / TermRAMRequirementsPerThreadPerTerm());
+        int maxDocFreq = (int)((double)this.maxDocFreq * reader.MaxDoc());
         int numTerms = 0;
         foreach (string field in fields)
         {
@@ -670,7 +670,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 postings = iterator.Postings(postings, PostingsEnum.NONE);
                 for (int doc = postings.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = postings.NextDoc())
                 {
-                    postingsOut.WriteLong(((long)(ulong)(uint)(termID)) << 32 | (long)(ulong)(uint)(doc));
+                    postingsOut.WriteLong(((long)(ulong)(uint)termID) << 32 | (long)(ulong)(uint)doc);
                 }
             }
         }
@@ -717,8 +717,8 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
         public void Accept(long value)
         {
-            int doc = (int)(value);
-            int termID = (int)((value >>> 32));
+            int doc = (int)value;
+            int termID = (int)(value >>> 32);
             if (doc != prevDoc)
             {
                 if (bufferLen != 0)
@@ -962,7 +962,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         for (int i = 0; i < 256; ++i)
         {
             float f = FloatUtils.IntBitsToFloat(one | (i << (23 - 8)));
-            LOG2_TABLE[i] = (float)((Math.Log(f) / Math.Log(2)));
+            LOG2_TABLE[i] = (float)(Math.Log(f) / Math.Log(2));
         }
     }
 
@@ -1012,7 +1012,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
                 ints[1 + i] |= ints[encodedLen + i] << 16;
             }
 
-            @out.WriteByte((byte)(((len << 1) | 1)));
+            @out.WriteByte((byte)((len << 1) | 1));
             for (int i = 0; i < encodedLen; ++i)
             {
                 @out.WriteInt(ints[i]);
@@ -1020,7 +1020,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         }
         else
         {
-            @out.WriteByte((byte)((len << 1)));
+            @out.WriteByte((byte)(len << 1));
             for (int i = 0; i < len; ++i)
             {
                 @out.WriteInt(ints[i]);
@@ -1215,7 +1215,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
         {
             public void Accept(long value)
             {
-                int b = (int)(((value >>> shift) & 0xFF));
+                int b = (int)((value >>> shift) & 0xFF);
                 Bucket bucket = this.pclass.buckets[b];
                 bucket.AddEntry(value);
             }
@@ -1246,7 +1246,7 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
             {
                 using (IndexOutput output = directory.CreateTempOutput(fileName, "sort", IOContext.DEFAULT))
                 {
-                    Arrays.Stream(buckets).ForEach(((b) => b.Reset(output)));
+                    Arrays.Stream(buckets).ForEach((b) => b.Reset(output));
                     if (shift == 0)
                     {
                         Consume(sourceFileName, Consumer(shift));

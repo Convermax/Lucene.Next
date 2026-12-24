@@ -81,7 +81,7 @@ public class Suggester
 
     private Runnable HandleCustomTimeoutException(Runnable checkCanceled, LinkedHashSet<Suggestion> suggestions)
     {
-        return (() =>
+        return () =>
         {
             try
             {
@@ -96,7 +96,7 @@ public class Suggester
 
                 throw new SuggestionTimeoutException(e.GetMessage(), Postprocess(suggestions));
             }
-        });
+        };
     }
 
     /// <summary>
@@ -148,7 +148,7 @@ public class Suggester
             }
         }
 
-        if (word.Contains("-") && suggestions.Stream().NoneMatch(((s) => s.raw.Contains("-"))))
+        if (word.Contains("-") && suggestions.Stream().NoneMatch((s) => s.raw.Contains("-")))
         {
             foreach (string raw in ModifyChunksBetweenDashes(word, suggestionSpeller, checkCanceled))
             {
@@ -195,7 +195,7 @@ public class Suggester
         {
             if (context == COMPOUND_BEGIN && originalCase == null)
             {
-                return compoundCache.ComputeIfAbsent(new string(chars, offset, length), ((_) => Optional<Root<CharsRef>>.OfNullable(base.FindStem(chars, offset, length, null, context)))).OrElse(null);
+                return compoundCache.ComputeIfAbsent(new string(chars, offset, length), (_) => Optional<Root<CharsRef>>.OfNullable(base.FindStem(chars, offset, length, null, context))).OrElse(null);
             }
 
             return base.FindStem(chars, offset, length, originalCase, context);
@@ -249,7 +249,7 @@ public class Suggester
 
     private IList<string> Postprocess(ICollection<Suggestion> suggestions)
     {
-        return suggestions.Stream().FlatMap(((s) => Arrays.Stream(s.result))).Distinct().ToList();
+        return suggestions.Stream().FlatMap((s) => Arrays.Stream(s.result)).Distinct().ToList();
     }
 
     private IList<string> ModifyChunksBetweenDashes(string word, Hunspell speller, Runnable checkCanceled)

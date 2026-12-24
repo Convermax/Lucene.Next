@@ -91,10 +91,10 @@ public abstract class Axiomatic : SimilarityBase
         double f = freq.GetValue().DoubleValue();
         Explain(subs, stats, f, docLen);
         double score = Tf(stats, f, docLen) * Ln(stats, f, docLen) * Tfln(stats, f, docLen) * Idf(stats, f, docLen) - Gamma(stats, f, docLen);
-        Explanation explanation = Explanation.Match((float)(score), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed from:", subs);
+        Explanation explanation = Explanation.Match((float)score, "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed from:", subs);
         if (stats.boost != 1F)
         {
-            explanation = Explanation.Match((float)((score * stats.boost)), "Boosted score, computed as (score * boost) from:", explanation, Explanation.Match((float)(stats.boost), "Query boost"));
+            explanation = Explanation.Match((float)(score * stats.boost), "Boosted score, computed as (score * boost) from:", explanation, Explanation.Match((float)stats.boost, "Query boost"));
         }
 
         if (score < 0)
@@ -109,7 +109,7 @@ public abstract class Axiomatic : SimilarityBase
     {
         if (stats.GetBoost() != 1.0D)
         {
-            subs.Add(Explanation.Match((float)(stats.GetBoost()), "boost, query boost"));
+            subs.Add(Explanation.Match((float)stats.GetBoost(), "boost, query boost"));
         }
 
         subs.Add(Explanation.Match(this.k, "k, hyperparam for the primitive weighting function"));
@@ -119,7 +119,7 @@ public abstract class Axiomatic : SimilarityBase
         subs.Add(LnExplain(stats, freq, docLen));
         subs.Add(TflnExplain(stats, freq, docLen));
         subs.Add(IdfExplain(stats, freq, docLen));
-        subs.Add(Explanation.Match((float)(Gamma(stats, freq, docLen)), "gamma"));
+        subs.Add(Explanation.Match((float)Gamma(stats, freq, docLen), "gamma"));
         base.Explain(subs, stats, freq, docLen);
     }
 

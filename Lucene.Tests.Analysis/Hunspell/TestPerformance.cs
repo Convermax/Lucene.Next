@@ -91,21 +91,21 @@ public class TestPerformance : LuceneTestCase
         IList<string> words = LoadWords(code, wordCount, dictionary);
         IList<string> halfWords = words.SubList(0, words.Count / 2);
         Stemmer stemmer = new Stemmer(dictionary);
-        Hunspell speller = new Hunspell(dictionary, TimeoutPolicy.NO_TIMEOUT, (() =>
+        Hunspell speller = new Hunspell(dictionary, TimeoutPolicy.NO_TIMEOUT, () =>
         {
-        }));
+        });
         int cpus = Runtime.GetRuntime().AvailableProcessors();
         ExecutorService executor = Executors.NewFixedThreadPool(cpus, new NamedThreadFactory("hunspellStemming-"));
         try
         {
-            Measure("Stemming " + code, words.Count, ((blackHole) => StemWords(words, stemmer, blackHole)));
-            Measure("Multi-threaded stemming " + code, words.Count, ((blackHole) =>
+            Measure("Stemming " + code, words.Count, (blackHole) => StemWords(words, stemmer, blackHole));
+            Measure("Multi-threaded stemming " + code, words.Count, (blackHole) =>
             {
                 IList<Future<JavaVoid>> futures = new List<Future<JavaVoid>>();
                 for (int i = 0; i < cpus; i++)
                 {
                     Stemmer localStemmer = new Stemmer(dictionary);
-                    futures.Add(executor.Submit((() => StemWords(halfWords, localStemmer, blackHole))));
+                    futures.Add(executor.Submit(() => StemWords(halfWords, localStemmer, blackHole)));
                 }
 
                 try
@@ -119,14 +119,14 @@ public class TestPerformance : LuceneTestCase
                 {
                     throw new Exception(nameof(Exception), e);
                 }
-            }));
-            Measure("Spellchecking " + code, words.Count, ((blackHole) =>
+            });
+            Measure("Spellchecking " + code, words.Count, (blackHole) =>
             {
                 foreach (string word in words)
                 {
                     blackHole.Accept(speller.Spell(word));
                 }
-            }));
+            });
         }
         finally
         {
@@ -148,35 +148,35 @@ public class TestPerformance : LuceneTestCase
     private void CheckSuggestionPerformance(string code, int wordCount)
     {
         Dictionary dictionary = LoadDictionary(code);
-        Runnable checkCanceled = (() =>
+        Runnable checkCanceled = () =>
         {
-        });
+        };
         Suggester @base = new Suggester(dictionary);
         Suggester optimized = @base.WithSuggestibleEntryCache().WithFragmentChecker(FragmentChecker(dictionary, code));
         Hunspell speller = new Hunspell(dictionary, TimeoutPolicy.THROW_EXCEPTION, checkCanceled);
-        IList<string> words = LoadWords(code, wordCount, dictionary).Stream().Distinct().Filter(((w) => HasQuickSuggestions(speller, @base, optimized, w))).ToList();
+        IList<string> words = LoadWords(code, wordCount, dictionary).Stream().Distinct().Filter((w) => HasQuickSuggestions(speller, @base, optimized, w)).ToList();
         JavaSystem.@out.Println("Checking " + words.Count + " misspelled words");
-        Measure("Suggestions for " + code, words.Count, ((blackHole) =>
+        Measure("Suggestions for " + code, words.Count, (blackHole) =>
         {
             foreach (string word in words)
             {
                 blackHole.Accept(optimized.SuggestNoTimeout(word, checkCanceled));
             }
-        }));
+        });
         JavaSystem.@out.Println();
     }
 
     private static FragmentChecker.FragmentChecker FragmentChecker(Dictionary dictionary, string langCode)
     {
         long started = JavaSystem.NanoTime();
-        var trigram = NGramFragmentChecker.FromAllSimpleWords(3, dictionary, (() =>
+        var trigram = NGramFragmentChecker.FromAllSimpleWords(3, dictionary, () =>
         {
-        }));
+        });
         long elapsed = TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - started);
         JavaSystem.@out.Println("Populated " + trigram.HashCount() + " trigram hashes in " + elapsed + "ms");
         if ("de".Equals(langCode))
         {
-            return ((word, start, end) => word.CharAt(0) != '-' && word.CharAt(word.Length - 1) != '-' && trigram.HasImpossibleFragmentAround(word, start, end));
+            return (word, start, end) => word.CharAt(0) != '-' && word.CharAt(word.Length - 1) != '-' && trigram.HasImpossibleFragmentAround(word, start, end);
         }
 
         return trigram.HasImpossibleFragmentAround;
@@ -192,9 +192,9 @@ public class TestPerformance : LuceneTestCase
         IList<string> fromOptimized;
         try
         {
-            fromOptimized = optimized.SuggestWithTimeout(word, Hunspell.SUGGEST_TIME_LIMIT, (() =>
+            fromOptimized = optimized.SuggestWithTimeout(word, Hunspell.SUGGEST_TIME_LIMIT, () =>
             {
-            }));
+            });
         }
         catch (SuggestionTimeoutException)
         {
@@ -202,9 +202,9 @@ public class TestPerformance : LuceneTestCase
             return false;
         }
 
-        IList<string> fromBase = @base.SuggestNoTimeout(word, (() =>
+        IList<string> fromBase = @base.SuggestNoTimeout(word, () =>
         {
-        }));
+        });
         if (!Objects.Equals(fromBase, fromOptimized))
         {
             Fail("Optimization breaks suggestions: " + ("for '" + word + "', base=" + JavaText.Format(fromBase) + ", optimized=" + JavaText.Format(fromOptimized)));
@@ -215,11 +215,11 @@ public class TestPerformance : LuceneTestCase
 
     private DirectoryInfo FindAffFile(string code)
     {
-        return TestAllDictionaries.FindAllAffixFiles().Filter(((path) =>
+        return TestAllDictionaries.FindAllAffixFiles().Filter((path) =>
         {
             string parentName = path.GetParent().GetFileName().ToString();
             return code.Equals(Dictionary.ExtractLanguageCode(parentName));
-        })).FindFirst().OrElseThrow((() => new AssumptionViolatedException("Ignored, cannot find aff/dic for: " + code)));
+        }).FindFirst().OrElseThrow(() => new AssumptionViolatedException("Ignored, cannot find aff/dic for: " + code));
     }
 
     private IList<string> LoadWords(string code, int wordCount, Dictionary dictionary)
@@ -259,13 +259,13 @@ public class TestPerformance : LuceneTestCase
 
     private void Measure(string what, int wordCount, Iteration iteration)
     {
-        Action<object> consumer = ((o) =>
+        Action<object> consumer = (o) =>
         {
             if (o == null)
             {
                 throw new InvalidOperationException();
             }
-        });
+        };
         // warmup
         for (int i = 0; i < 2; i++)
         {

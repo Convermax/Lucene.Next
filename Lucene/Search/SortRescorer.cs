@@ -18,7 +18,7 @@ public class SortRescorer : Rescorer
     {
         // Copy ScoreDoc[] and sort by ascending docID:
         ScoreDoc[] hits = (ScoreDoc[])firstPassTopDocs.scoreDocs.Clone();
-        IComparer<ScoreDoc> docIdComparator = Comparator.ComparingInt<ScoreDoc>(((sd) => sd.doc));
+        IComparer<ScoreDoc> docIdComparator = Comparator.ComparingInt<ScoreDoc>((sd) => sd.doc);
         Arrays.Sort(hits, docIdComparator);
         IList<LeafReaderContext> leaves = searcher.GetIndexReader().Leaves();
         TopFieldCollector collector = new TopFieldCollectorManager(sort, topN, null, int.MaxValue).NewCollector();
@@ -78,7 +78,7 @@ public class SortRescorer : Rescorer
         // Add first pass:
         Explanation first = Explanation.Match(firstPassExplanation.GetValue(), "first pass score", firstPassExplanation);
         subs.Add(first);
-        FieldDoc fieldDoc = (FieldDoc)(hits.scoreDocs[0]);
+        FieldDoc fieldDoc = (FieldDoc)hits.scoreDocs[0];
         // Add sort values:
         SortField[] sortFields = sort.GetSort();
         for (int i = 0; i < sortFields.Length; i++)

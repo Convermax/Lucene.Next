@@ -132,7 +132,7 @@ public class QueryBuilder
     private BooleanQuery AddMinShouldMatchToBoolean(BooleanQuery query, float fraction)
     {
         BooleanQuery.Builder builder = new BooleanQuery.Builder();
-        builder.SetMinimumNumberShouldMatch((int)((fraction * query.Clauses().Count)));
+        builder.SetMinimumNumberShouldMatch((int)(fraction * query.Clauses().Count));
         foreach (BooleanClause clause in query)
         {
             builder.Add(clause);
@@ -573,12 +573,12 @@ public class QueryBuilder
             else
             {
                 IList<AttributeSource> attributes = graph.GetTerms(start);
-                TermAndBoost[] terms = attributes.Stream().Map(((s) =>
+                TermAndBoost[] terms = attributes.Stream().Map((s) =>
                 {
                     TermToBytesRefAttribute t = s.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute));
                     BoostAttribute b = s.AddAttribute<BoostAttribute>(typeof(BoostAttribute));
                     return new TermAndBoost(t.GetBytesRef(), b.GetBoost());
-                })).ToArray();
+                }).ToArray();
                 if (Asserts.Enabled && !(terms.Length > 0))
                     throw new InvalidOperationException("terms.length>0");
                 if (terms.Length == 1)

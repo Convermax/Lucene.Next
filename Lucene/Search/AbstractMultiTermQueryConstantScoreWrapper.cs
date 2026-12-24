@@ -32,7 +32,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && query.Equals(((AbstractMultiTermQueryConstantScoreWrapper<Q>)(other)).query);
+        return SameClassAs(other) && query.Equals(((AbstractMultiTermQueryConstantScoreWrapper<Q>)other).query);
     }
 
     public override int GetHashCode()
@@ -180,7 +180,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                 return null;
             }
 
-            return MatchesUtils.ForField(q.field, (() => DisjunctionMatchesIterator.FromTermsEnum(context, doc, q, q.field, q.GetTermsEnum(terms))));
+            return MatchesUtils.ForField(q.field, () => DisjunctionMatchesIterator.FromTermsEnum(context, doc, q, q.field, q.GetTermsEnum(terms)));
         }
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
@@ -240,7 +240,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                     cost = EstimateCost(terms, q.GetTermsCount());
                 }
 
-                weightOrIteratorSupplier = ((leadCost) =>
+                weightOrIteratorSupplier = (leadCost) =>
                 {
                     if (collectResult)
                     {
@@ -252,12 +252,12 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                         // Invoke rewriteInner logic to handle rewriting:
                         return RewriteInner(context, fieldDocCount, terms, termsEnum, collectedTerms, leadCost);
                     }
-                });
+                };
             }
             else
             {
                 cost = EstimateCost(terms, q.GetTermsCount());
-                weightOrIteratorSupplier = ((leadCost) =>
+                weightOrIteratorSupplier = (leadCost) =>
                 {
                     IList<TermAndState> collectedTerms = new List<TermAndState>();
                     if (CollectTerms(fieldDocCount, termsEnum, collectedTerms))
@@ -270,7 +270,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                         // Invoke rewriteInner logic to handle rewriting:
                         return RewriteInner(context, fieldDocCount, terms, termsEnum, collectedTerms, leadCost);
                     }
-                });
+                };
             }
 
             return new AnonymousScorerSupplier(this, weightOrIteratorSupplier, context, cost);
@@ -299,7 +299,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                 // So if our ScoreSupplier was non-null (i.e., thought there might be hits) but we now
                 // find that there are actually no hits, we need to return an empty Scorer as opposed
                 // to null:
-                return Objects.RequireNonNullElseGet(scorer, (() => new ConstantScoreScorer(this.pclass.Score(), this.pclass.scoreMode, DocIdSetIterator.Empty())));
+                return Objects.RequireNonNullElseGet(scorer, () => new ConstantScoreScorer(this.pclass.Score(), this.pclass.scoreMode, DocIdSetIterator.Empty()));
             }
 
             public override BulkScorer BulkScorer()
@@ -323,7 +323,7 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
                 // So if our ScoreSupplier was non-null (i.e., thought there might be hits) but we now
                 // find that there are actually no hits, we need to return an empty BulkScorer as opposed
                 // to null:
-                return Objects.RequireNonNullElseGet(bulkScorer, (() => new DefaultBulkScorer(new ConstantScoreScorer(this.pclass.Score(), this.pclass.scoreMode, DocIdSetIterator.Empty()))));
+                return Objects.RequireNonNullElseGet(bulkScorer, () => new DefaultBulkScorer(new ConstantScoreScorer(this.pclass.Score(), this.pclass.scoreMode, DocIdSetIterator.Empty())));
             }
 
             public override long Cost()

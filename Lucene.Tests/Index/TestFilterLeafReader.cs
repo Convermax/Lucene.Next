@@ -48,7 +48,7 @@ public class TestFilterLeafReader : LuceneTestCase
 
             public override PostingsEnum Postings(PostingsEnum reuse, int flags)
             {
-                return new TestPositions(base.Postings(reuse == null ? null : ((FilterPostingsEnum)(reuse)).@in, flags));
+                return new TestPositions(base.Postings(reuse == null ? null : ((FilterPostingsEnum)reuse).@in, flags));
             }
         }
 
@@ -153,7 +153,7 @@ public class TestFilterLeafReader : LuceneTestCase
         writer.Dispose();
         Directory target = NewDirectory();
         // We mess with the postings so this can fail:
-        ((BaseDirectoryWrapper)(target)).SetCrossCheckTermVectorsOnClose(false);
+        ((BaseDirectoryWrapper)target).SetCrossCheckTermVectorsOnClose(false);
         writer = new IndexWriter(target, NewIndexWriterConfig(new MockAnalyzer(Random())));
         using (LeafReader subreader = new TestReader(GetOnlyLeafReader(DirectoryReader.Open(directory))))
         {

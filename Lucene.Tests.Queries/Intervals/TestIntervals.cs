@@ -93,7 +93,7 @@ public class TestIntervals : LuceneTestCase
             {
                 ids.Advance(doc);
                 MatchesIterator mi = source.Matches(field, ctx, doc);
-                int id = (int)(ids.LongValue());
+                int id = (int)ids.LongValue();
                 if (intervals.DocID() == doc || (intervals.DocID() < doc && intervals.Advance(doc) == doc))
                 {
                     int i = 0, pos;
@@ -224,7 +224,7 @@ public class TestIntervals : LuceneTestCase
 
     public virtual void TestIntervalsOnFieldWithNoPositions()
     {
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Intervals.Term("wibble").Intervals("id", searcher.GetIndexReader().Leaves()[0])));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Intervals.Term("wibble").Intervals("id", searcher.GetIndexReader().Leaves()[0]));
         AssertEquals("Cannot create an IntervalIterator over field id because it has no indexed positions", e.GetMessage());
     }
 
@@ -369,7 +369,7 @@ public class TestIntervals : LuceneTestCase
         string[] terms = new string[size];
         for (int i = 0; i < size; i++)
         {
-            terms[i] = ((char)(('a' + i))).ToString();
+            terms[i] = ((char)('a' + i)).ToString();
         }
 
         string expected = Arrays.Stream(terms).Collect(Collectors.Joining(",", "or(", ")"));
@@ -717,13 +717,13 @@ public class TestIntervals : LuceneTestCase
         IntervalsSource noSuch = Intervals.Prefix(new BytesRef("qqq"));
         CheckIntervals(noSuch, "field1", 0, new int[][] { });
         IntervalsSource s = Intervals.Prefix(new BytesRef("p"), 1);
-        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
+        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
         {
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
             {
                 s.Intervals("field1", ctx);
             }
-        }));
+        });
         AssertEquals("Automaton [p*] expanded to too many terms (limit 1)", e.GetMessage());
         // doc 1 contains the terms "pease", "porridge" and "pot"
         e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () => GetMatches(s, 1, "field1"));
@@ -740,14 +740,14 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(mi, 2, 2, 15, 18);
         AssertMatch(mi, 10, 10, 63, 66);
         AssertMatch(mi, 17, 17, 97, 100);
-        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
+        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
         {
             IntervalsSource s = Intervals.Wildcard(new BytesRef("?ot"), 1);
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
             {
                 s.Intervals("field1", ctx);
             }
-        }));
+        });
         AssertEquals("Automaton [?ot] expanded to too many terms (limit 1)", e.GetMessage());
         CheckVisits(Intervals.Wildcard(new BytesRef("p??")), 1);
     }
@@ -761,14 +761,14 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(mi, 2, 2, 15, 18);
         AssertMatch(mi, 10, 10, 63, 66);
         AssertMatch(mi, 17, 17, 97, 100);
-        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
+        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
         {
             IntervalsSource s = Intervals.Regexp(new BytesRef(".ot"), 1);
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
             {
                 s.Intervals("field1", ctx);
             }
-        }));
+        });
         AssertEquals("Automaton [.ot] expanded to too many terms (limit 1)", e.GetMessage());
         CheckVisits(Intervals.Regexp(new BytesRef("p.*")), 1);
     }
@@ -784,14 +784,14 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(mi, 10, 10, 63, 66);
         AssertMatch(mi, 17, 17, 97, 100);
         // Check limits.
-        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
+        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
         {
             IntervalsSource s = Intervals.FuzzyTerm("kot", 1, FuzzyQuery.defaultPrefixLength, FuzzyQuery.defaultTranspositions, 1);
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
             {
                 s.Intervals("field1", ctx);
             }
-        }));
+        });
         AssertEquals("Automaton [kot~1] expanded to too many terms (limit 1)", e.GetMessage());
         CheckVisits(Intervals.FuzzyTerm("kot", FuzzyQuery.defaultMaxEdits), 1);
     }
@@ -805,14 +805,14 @@ public class TestIntervals : LuceneTestCase
         AssertMatch(mi, 1, 1, 4, 8);
         AssertMatch(mi, 3, 3, 15, 18);
         AssertMatch(mi, 4, 4, 19, 24);
-        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
+        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
         {
             IntervalsSource s = Intervals.Range(new BytesRef("cold"), new BytesRef("hot"), true, true, 1);
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
             {
                 s.Intervals("field1", ctx);
             }
-        }));
+        });
         AssertEquals("Automaton [{cold,hot}] expanded to too many terms (limit 1)", e.GetMessage());
         CheckVisits(source, 1);
     }
@@ -848,14 +848,14 @@ public class TestIntervals : LuceneTestCase
         Automaton automaton = Operations.Determinize(re.ToAutomaton(), Operations.DEFAULT_DETERMINIZE_WORK_LIMIT);
         IntervalsSource source = Intervals.Multiterm(new CompiledAutomaton(automaton), re.ToString());
         CheckIntervals(source, "field1", 5, new int[][] { new int[] { }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 7, 7 }, new[] { 0, 0, 1, 1, 3, 3, 4, 4, 6, 6, 7, 7 }, new[] { 0, 0 } });
-        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
+        IndexSearcher.TooManyClauses e = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
         {
             IntervalsSource s = Intervals.Multiterm(new CompiledAutomaton(automaton), 1, re.ToString());
             foreach (LeafReaderContext ctx in searcher.GetIndexReader().Leaves())
             {
                 s.Intervals("field1", ctx);
             }
-        }));
+        });
         AssertEquals("Automaton [p(.)*e] expanded to too many terms (limit 1)", e.GetMessage());
         CheckVisits(source, 1);
     }

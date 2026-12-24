@@ -32,7 +32,7 @@ internal class CachingMatchesIterator : FilterMatchesIterator, IntervalMatchesIt
                 if (count * 4 >= posAndOffsets.Length)
                 {
                     posAndOffsets = ArrayUtil.Grow(posAndOffsets, (count + 1) * 4);
-                    matchingQueries = ArrayUtil.Grow(matchingQueries, (count + 1));
+                    matchingQueries = ArrayUtil.Grow(matchingQueries, count + 1);
                 }
 
                 posAndOffsets[count * 4] = mi.StartPosition();
@@ -122,11 +122,11 @@ internal class CachingMatchesIterator : FilterMatchesIterator, IntervalMatchesIt
 
     public virtual int Gaps()
     {
-        return ((IntervalMatchesIterator)(@in)).Gaps();
+        return ((IntervalMatchesIterator)@in).Gaps();
     }
 
     public virtual int Width()
     {
-        return ((IntervalMatchesIterator)(@in)).Width();
+        return ((IntervalMatchesIterator)@in).Width();
     }
 }

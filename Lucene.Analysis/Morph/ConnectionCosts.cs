@@ -26,7 +26,7 @@ public abstract class ConnectionCosts
                 for (int i = 0; i < forwardSize; i++)
                 {
                     accum += @in.ReadZInt();
-                    tmpBuffer.PutShort((short)(accum));
+                    tmpBuffer.PutShort((short)accum);
                 }
             }
 

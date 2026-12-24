@@ -112,7 +112,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             throw new InvalidOperationException("Inconsistent vector dimension for field=\"" + info.name + "\"; " + dimension + " != " + fieldEntry.dimension);
         }
 
-        long numQuantizedVectorBytes = checked((fieldEntry.scalarEncoding.GetDocPackedLength(dimension) + (sizeof(float) * 3) + sizeof(int)) * (long)(fieldEntry.size));
+        long numQuantizedVectorBytes = checked((fieldEntry.scalarEncoding.GetDocPackedLength(dimension) + (sizeof(float) * 3) + sizeof(int)) * (long)fieldEntry.size);
         if (numQuantizedVectorBytes != fieldEntry.vectorDataLength)
         {
             throw new InvalidOperationException("vector data length " + fieldEntry.vectorDataLength + " not matching size = " + fieldEntry.size + " * (dims=" + dimension + " + 16" + ") = " + numQuantizedVectorBytes);
@@ -554,7 +554,7 @@ public class Lucene104ScalarQuantizedVectorsReader : FlatVectorsReader, Quantize
             if (size > 0)
             {
                 int wireNumber = input.ReadVInt();
-                scalarEncoding = ScalarEncodingUtils.FromWireNumber(wireNumber).OrElseThrow((() => new InvalidOperationException("Could not get ScalarEncoding from wire number: " + wireNumber)));
+                scalarEncoding = ScalarEncodingUtils.FromWireNumber(wireNumber).OrElseThrow(() => new InvalidOperationException("Could not get ScalarEncoding from wire number: " + wireNumber));
                 centroid = new float[dimension];
                 input.ReadFloats(centroid, 0, dimension);
                 centroidDP = FloatUtils.IntBitsToFloat(input.ReadInt());

@@ -26,7 +26,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
         Dictionary<IntervalsSource, int> counts = new LinkedHashMap<IntervalsSource, int>();
         foreach (IntervalsSource source in sources)
         {
-            counts.Compute(source, ((_, v) => v == null ? 1 : v + 1));
+            counts.Compute(source, (_, v) => v == null ? 1 : v + 1);
         }
 
         IList<IntervalsSource> deduplicated = new List<IntervalsSource>();

@@ -31,7 +31,7 @@ public class RandomApproximationQuery : Query
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && query.Equals(((RandomApproximationQuery)(other)).query);
+        return SameClassAs(other) && query.Equals(((RandomApproximationQuery)other).query);
     }
 
     public override int GetHashCode()

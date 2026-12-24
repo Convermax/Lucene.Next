@@ -85,7 +85,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
         if (Asserts.Enabled && !(assigned < this.mask + 1))
             throw new InvalidOperationException("assigned<mask+1");
         int mask = this.mask;
-        if (((key) == 0))
+        if (key == 0)
         {
             long previousValue = hasEmptyKey ? values[mask + 1] : 0L;
             hasEmptyKey = true;
@@ -99,7 +99,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((key) == (existing)))
+                if (key == existing)
                 {
                     long previousValue = values[slot];
                     values[slot] = value;
@@ -203,7 +203,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     public virtual long Remove(int key)
     {
         int mask = this.mask;
-        if (((key) == 0))
+        if (key == 0)
         {
             if (!hasEmptyKey)
             {
@@ -222,7 +222,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((key) == (existing)))
+                if (key == existing)
                 {
                     long previousValue = values[slot];
                     ShiftConflictingKeys(slot);
@@ -238,7 +238,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
     public virtual long Get(int key)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey ? values[mask + 1] : 0L;
         }
@@ -250,7 +250,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((key) == (existing)))
+                if (key == existing)
                 {
                     return values[slot];
                 }
@@ -264,7 +264,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
     public virtual long GetOrDefault(int key, long defaultValue)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey ? values[mask + 1] : defaultValue;
         }
@@ -276,7 +276,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((key) == (existing)))
+                if (key == existing)
                 {
                     return values[slot];
                 }
@@ -290,7 +290,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
 
     public virtual bool ContainsKey(int key)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey;
         }
@@ -302,7 +302,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((key) == (existing)))
+                if (key == existing)
                 {
                     return true;
                 }
@@ -317,7 +317,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     public virtual int IndexOf(int key)
     {
         int mask = this.mask;
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey ? mask + 1 : ~(mask + 1);
         }
@@ -328,7 +328,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((key) == (existing)))
+                if (key == existing)
                 {
                     return slot;
                 }
@@ -372,7 +372,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
         if (Asserts.Enabled && !(index < 0))
             throw new InvalidOperationException("The index must not point at an existing key.");
         index = ~index;
-        if (((key) == 0))
+        if (key == 0)
         {
             if (Asserts.Enabled && !(index == mask + 1))
                 throw new InvalidOperationException("index==mask+1");
@@ -381,7 +381,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
         }
         else
         {
-            if (Asserts.Enabled && !(((keys[index]) == 0)))
+            if (Asserts.Enabled && !(keys[index] == 0))
                 throw new InvalidOperationException("((keys[index])==0)");
             if (assigned == resizeAt)
             {
@@ -474,7 +474,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
         foreach (IntLongCursor c in other)
         {
             int key = c.key;
-            if (!ContainsKey(key) || !((c.value) == (Get(key))))
+            if (!ContainsKey(key) || !(c.value == Get(key)))
             {
                 return false;
             }
@@ -733,7 +733,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
             {
                 index++;
                 slot = (slot + increment) & mask;
-                if (!((this.pclass.keys[slot]) == 0))
+                if (!(this.pclass.keys[slot] == 0))
                 {
                     cursor.index = slot;
                     cursor.value = this.pclass.values[slot];
@@ -756,7 +756,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     {
         try
         {
-            IntLongHashMap cloned = (IntLongHashMap)(base.MemberwiseClone());
+            IntLongHashMap cloned = (IntLongHashMap)base.MemberwiseClone();
             cloned.keys = (int[])keys.Clone();
             cloned.values = (long[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
@@ -821,7 +821,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     protected virtual int HashKey(int key)
     {
         // Handled as a special case (empty slot marker).
-        if (Asserts.Enabled && !(!((key) == 0)))
+        if (Asserts.Enabled && !(!(key == 0)))
             throw new InvalidOperationException("!((key)==0)");
         return BitMixer.MixPhi(key);
     }
@@ -857,7 +857,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
             if (!((existing = fromKeys[from]) == 0))
             {
                 int slot = HashKey(existing) & mask;
-                while (!((keys[slot]) == 0))
+                while (!(keys[slot] == 0))
                 {
                     slot = (slot + 1) & mask;
                 }
@@ -906,7 +906,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
     /// </summary>
     protected virtual void AllocateThenInsertThenRehash(int slot, int pendingKey, long pendingValue)
     {
-        if (Asserts.Enabled && !(assigned == resizeAt && ((keys[slot]) == 0) && !((pendingKey) == 0)))
+        if (Asserts.Enabled && !(assigned == resizeAt && (keys[slot] == 0) && !(pendingKey == 0)))
             throw new InvalidOperationException("assigned==resizeAt&&((keys[slot])==0)&&!((pendingKey)==0)");
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         int[] prevKeys = this.keys;
@@ -936,7 +936,7 @@ public class IntLongHashMap : IEnumerable<IntLongHashMap.IntLongCursor>, Account
         {
             int slot = (gapSlot + (++distance)) & mask;
             int existing = keys[slot];
-            if (((existing) == 0))
+            if (existing == 0)
             {
                 break;
             }

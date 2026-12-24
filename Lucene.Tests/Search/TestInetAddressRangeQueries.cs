@@ -34,10 +34,10 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
             case 0:
                 return NetworkingUtils.GetByAddress(b);
             case 1:
-                Arrays.Fill(b, (byte)(0xff));
+                Arrays.Fill(b, (byte)0xff);
                 return NetworkingUtils.GetByAddress(b);
             case 2:
-                Arrays.Fill(b, (byte)(42));
+                Arrays.Fill(b, (byte)42);
                 return NetworkingUtils.GetByAddress(b);
             default:
                 Random().NextBytes(b);
@@ -71,7 +71,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
     /// </summary>
     protected override InetAddressRange NewRangeField(Range r)
     {
-        return new InetAddressRange(FIELD_NAME, ((IpRange)(r)).minAddress, ((IpRange)(r)).maxAddress);
+        return new InetAddressRange(FIELD_NAME, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
     }
 
     /// <summary>
@@ -79,7 +79,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
     /// </summary>
     protected override Query NewIntersectsQuery(Range r)
     {
-        return InetAddressRange.NewIntersectsQuery(FIELD_NAME, ((IpRange)(r)).minAddress, ((IpRange)(r)).maxAddress);
+        return InetAddressRange.NewIntersectsQuery(FIELD_NAME, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
     }
 
     /// <summary>
@@ -87,7 +87,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
     /// </summary>
     protected override Query NewContainsQuery(Range r)
     {
-        return InetAddressRange.NewContainsQuery(FIELD_NAME, ((IpRange)(r)).minAddress, ((IpRange)(r)).maxAddress);
+        return InetAddressRange.NewContainsQuery(FIELD_NAME, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
     }
 
     /// <summary>
@@ -95,7 +95,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
     /// </summary>
     protected override Query NewWithinQuery(Range r)
     {
-        return InetAddressRange.NewWithinQuery(FIELD_NAME, ((IpRange)(r)).minAddress, ((IpRange)(r)).maxAddress);
+        return InetAddressRange.NewWithinQuery(FIELD_NAME, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
     }
 
     /// <summary>
@@ -103,7 +103,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
     /// </summary>
     protected override Query NewCrossesQuery(Range r)
     {
-        return InetAddressRange.NewCrossesQuery(FIELD_NAME, ((IpRange)(r)).minAddress, ((IpRange)(r)).maxAddress);
+        return InetAddressRange.NewCrossesQuery(FIELD_NAME, ((IpRange)r).minAddress, ((IpRange)r).maxAddress);
     }
 
     /// <summary>
@@ -135,7 +135,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
 
         public override void SetMin(int dim, object val)
         {
-            IPAddress v = (IPAddress)(val);
+            IPAddress v = (IPAddress)val;
             byte[] e = InetAddressPoint.Encode(v);
             if (Arrays.CompareUnsigned(min, 0, e.Length, e, 0, e.Length) < 0)
             {
@@ -156,7 +156,7 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
 
         public override void SetMax(int dim, object val)
         {
-            IPAddress v = (IPAddress)(val);
+            IPAddress v = (IPAddress)val;
             byte[] e = InetAddressPoint.Encode(v);
             if (Arrays.CompareUnsigned(max, 0, e.Length, e, 0, e.Length) > 0)
             {
@@ -172,25 +172,25 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
 
         public override bool IsEqual(Range o)
         {
-            IpRange other = (IpRange)(o);
+            IpRange other = (IpRange)o;
             return Arrays.Equals(min, other.min) && Arrays.Equals(max, other.max);
         }
 
         protected override bool IsDisjoint(Range o)
         {
-            IpRange other = (IpRange)(o);
+            IpRange other = (IpRange)o;
             return Arrays.CompareUnsigned(min, 0, min.Length, other.max, 0, min.Length) > 0 || Arrays.CompareUnsigned(max, 0, max.Length, other.min, 0, max.Length) < 0;
         }
 
         protected override bool IsWithin(Range o)
         {
-            IpRange other = (IpRange)(o);
+            IpRange other = (IpRange)o;
             return Arrays.CompareUnsigned(min, 0, min.Length, other.min, 0, min.Length) >= 0 && Arrays.CompareUnsigned(max, 0, max.Length, other.max, 0, max.Length) <= 0;
         }
 
         protected override bool Contains(Range o)
         {
-            IpRange other = (IpRange)(o);
+            IpRange other = (IpRange)o;
             return Arrays.CompareUnsigned(min, 0, min.Length, other.min, 0, min.Length) <= 0 && Arrays.CompareUnsigned(max, 0, max.Length, other.max, 0, max.Length) >= 0;
         }
 

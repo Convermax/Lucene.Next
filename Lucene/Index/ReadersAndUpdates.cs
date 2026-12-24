@@ -116,8 +116,8 @@ internal sealed class ReadersAndUpdates
                 throw new ArgumentException("call finish first");
             }
 
-            IList<DocValuesFieldUpdates> fieldUpdates = pendingDVUpdates.ComputeIfAbsent(update.field, ((_) => new List<DocValuesFieldUpdates>()));
-            if (Asserts.Enabled && !(AssertNoDupGen(fieldUpdates, update)))
+            IList<DocValuesFieldUpdates> fieldUpdates = pendingDVUpdates.ComputeIfAbsent(update.field, (_) => new List<DocValuesFieldUpdates>());
+            if (Asserts.Enabled && !AssertNoDupGen(fieldUpdates, update))
                 throw new InvalidOperationException("AssertNoDupGen(fieldUpdates,update)");
             ramBytesUsed.AddAndGet(update.RamBytesUsed());
             fieldUpdates.Add(update);
@@ -445,7 +445,7 @@ internal sealed class ReadersAndUpdates
                     DocValuesConsumer fieldsConsumer = dvFormat.FieldsConsumer(state);
                     try
                     {
-                        Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier = ((info) =>
+                        Func<FieldInfo, DocValuesFieldUpdates.Iterator> updateSupplier = (info) =>
                         {
                             if (info != fieldInfo)
                             {
@@ -459,7 +459,7 @@ internal sealed class ReadersAndUpdates
                             }
 
                             return DocValuesFieldUpdates.MergedIterator(subs);
-                        });
+                        };
                         pendingDeletes.OnDocValuesUpdate(fieldInfo, updateSupplier.Apply(fieldInfo));
                         if (type == DocValuesType.BINARY)
                         {
@@ -1236,7 +1236,7 @@ internal sealed class ReadersAndUpdates
 
             if (infoStream.IsEnabled("BD"))
             {
-                infoStream.Message("BD", String.Format(Locale.ROOT, "done write field updates for seg={0}; took {1:F3}s; new files: {2}", info, (JavaSystem.NanoTime() - startTimeNS) / (double)(TimeUnit.SECONDS.ToNanos(1)), newDVFiles));
+                infoStream.Message("BD", String.Format(Locale.ROOT, "done write field updates for seg={0}; took {1:F3}s; new files: {2}", info, (JavaSystem.NanoTime() - startTimeNS) / (double)TimeUnit.SECONDS.ToNanos(1), newDVFiles));
             }
 
             return true;
@@ -1252,7 +1252,7 @@ internal sealed class ReadersAndUpdates
     {
         if (Asserts.Enabled && !(reader != null))
             throw new InvalidOperationException("reader!=null");
-        if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this)))
+        if (Asserts.Enabled && !ThreadingUtils.HoldsLock(this))
             throw new InvalidOperationException(Thread.CurrentThread.GetName());
         SegmentReader newReader = new SegmentReader(info, reader, pendingDeletes.GetLiveDocs(), pendingDeletes.GetHardLiveDocs(), pendingDeletes.NumDocs(), true);
         try
@@ -1343,7 +1343,7 @@ internal sealed class ReadersAndUpdates
                 reader = ReplaceWithNewReaderWithLatestLiveDocs(reader);
             }
 
-            if (Asserts.Enabled && !(pendingDeletes.VerifyDocCounts(reader)))
+            if (Asserts.Enabled && !pendingDeletes.VerifyDocCounts(reader))
                 throw new InvalidOperationException("pendingDeletes.VerifyDocCounts(reader)");
             MergePolicy.MergeReader mergeReader = new MergePolicy.MergeReader(reader, pendingDeletes.GetHardLiveDocs());
             readerConsumer(mergeReader);

@@ -58,7 +58,7 @@ public class HnswQueueSaturationCollector : KnnCollector.Decorator
 
     public virtual void NextCandidate()
     {
-        double queueSaturation = (double)(Math.Min(currentQueueSize, previousQueueSize)) / currentQueueSize;
+        double queueSaturation = (double)Math.Min(currentQueueSize, previousQueueSize) / currentQueueSize;
         previousQueueSize = currentQueueSize;
         if (queueSaturation >= saturationThreshold)
         {

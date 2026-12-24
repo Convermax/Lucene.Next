@@ -58,7 +58,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
     {
         BytesRef[] sortedTerms = terms.ToArray();
         // already sorted if we are a SortedSet with natural order
-        bool sorted = terms is SortedSet<BytesRef> && ((SortedSet<BytesRef>)(terms)).Comparer == null;
+        bool sorted = terms is SortedSet<BytesRef> && ((SortedSet<BytesRef>)terms).Comparer == null;
         if (sorted == false)
         {
             new AnonymousStringSorter(BytesRefComparator.NATURAL, sortedTerms).Sort(0, sortedTerms.Length);
@@ -161,7 +161,7 @@ public class TermInSetQuery : MultiTermQuery, Accountable
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((TermInSetQuery)(other));
+        return SameClassAs(other) && EqualsTo((TermInSetQuery)other);
     }
 
     private bool EqualsTo(TermInSetQuery other)

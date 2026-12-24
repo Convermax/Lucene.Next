@@ -9,15 +9,15 @@ public class TestFilesystemResourceLoader : LuceneTestCase
     private void AssertNotFound(ResourceLoader rl)
     {
         // the resource does not exist, should fail!
-        ExpectThrows<IOException>(typeof(IOException), (() =>
+        ExpectThrows<IOException>(typeof(IOException), () =>
         {
             IOUtils.CloseWhileHandlingException(rl.OpenResource("this-directory-really-really-really-should-not-exist/foo/bar.txt"));
-        }));
+        });
         // the class does not exist, should fail!
-        ExpectThrows<Exception>(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), () =>
         {
             rl.NewInstance<TokenFilterFactory>("Lucene.Analysis.FooBarFilterFactory", typeof(TokenFilterFactory));
-        }));
+        });
     }
 
     private void AssertClasspathDelegation(ResourceLoader rl)

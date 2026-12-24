@@ -10,10 +10,10 @@ public class TestXYLine : LuceneTestCase
     /// </summary>
     public virtual void TestLineNullXs()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYLine(null, new float[] { -66, -65, -65, -66, -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("x must not be null"));
     }
 
@@ -22,10 +22,10 @@ public class TestXYLine : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNullYs()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYLine(new float[] { 18, 18, 19, 19, 18 }, null);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("y must not be null"));
     }
 
@@ -34,10 +34,10 @@ public class TestXYLine : LuceneTestCase
     /// </summary>
     public virtual void TestLineEnoughPoints()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYLine(new float[] { 18 }, new float[] { -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("at least 2 line points required"));
     }
 
@@ -46,10 +46,10 @@ public class TestXYLine : LuceneTestCase
     /// </summary>
     public virtual void TestLinesBogus()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYLine(new float[] { 18, 18, 19, 19 }, new float[] { -66, -65, -65, -66, -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("must be equal length"));
     }
 
@@ -58,10 +58,10 @@ public class TestXYLine : LuceneTestCase
     /// </summary>
     public virtual void TestLineNaN()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYLine(new float[] { 18, 18, 19, float.NaN, 18 }, new float[] { -66, -65, -65, -66, -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value NaN"));
     }
 
@@ -70,10 +70,10 @@ public class TestXYLine : LuceneTestCase
     /// </summary>
     public virtual void TestLinePositiveInfinite()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYLine(new float[] { 18, 18, 19, 19, 18 }, new float[] { -66, float.PositiveInfinity, -65, -66, -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value Inf"));
     }
 
@@ -82,10 +82,10 @@ public class TestXYLine : LuceneTestCase
     /// </summary>
     public virtual void TestLineNegativeInfinite()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYLine(new float[] { 18, 18, 19, 19, 18 }, new float[] { -66, -65, -65, float.NegativeInfinity, -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value -Inf"));
     }
 

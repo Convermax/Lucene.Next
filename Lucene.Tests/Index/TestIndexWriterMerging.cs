@@ -71,7 +71,7 @@ public class TestIndexWriterMerging : LuceneTestCase
         for (int i = start; i < (start + numDocs); i++)
         {
             Document temp = new Document();
-            temp.Add(NewStringField("count", ("" + i), Field.Store.YES));
+            temp.Add(NewStringField("count", "" + i, Field.Store.YES));
             writer.AddDocument(temp);
         }
 
@@ -473,7 +473,7 @@ public class TestIndexWriterMerging : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new MyMergeScheduler()).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy());
-        LogMergePolicy lmp = (LogMergePolicy)(conf.GetMergePolicy());
+        LogMergePolicy lmp = (LogMergePolicy)conf.GetMergePolicy();
         lmp.SetMaxMergeDocs(20);
         lmp.SetMergeFactor(2);
         IndexWriter iw = new IndexWriter(dir, conf);
@@ -509,7 +509,7 @@ public class TestIndexWriterMerging : LuceneTestCase
             }
 
             IndexWriter writer = new IndexWriter(directory, conf);
-            ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).SetMergeFactor(100);
+            ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).SetMergeFactor(100);
             for (int iter = 0; iter < AtLeast(3); iter++)
             {
                 if (VERBOSE)
@@ -533,7 +533,7 @@ public class TestIndexWriterMerging : LuceneTestCase
                 writer.Commit();
                 // Force a bunch of merge threads to kick off so we
                 // stress out aborting them on close:
-                ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).SetMergeFactor(2);
+                ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).SetMergeFactor(2);
                 IndexWriter finalWriter = writer;
                 AtomicReference<Exception> failure = new AtomicReference<Exception>();
                 ThreadWrapper t1 = new AnonymousThreadWrapper(finalWriter, doc, failure);

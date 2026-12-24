@@ -72,7 +72,7 @@ public class TestDoc : LuceneTestCase
         {
             // We create unreferenced files (we don't even write
             // a segments file):
-            ((MockDirectoryWrapper)(directory)).SetAssertNoUnrefencedFilesOnClose(false);
+            ((MockDirectoryWrapper)directory).SetAssertNoUnrefencedFilesOnClose(false);
         }
 
         IndexWriter writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));
@@ -98,7 +98,7 @@ public class TestDoc : LuceneTestCase
         {
             // We create unreferenced files (we don't even write
             // a segments file):
-            ((MockDirectoryWrapper)(directory)).SetAssertNoUnrefencedFilesOnClose(false);
+            ((MockDirectoryWrapper)directory).SetAssertNoUnrefencedFilesOnClose(false);
         }
 
         writer = new IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)));

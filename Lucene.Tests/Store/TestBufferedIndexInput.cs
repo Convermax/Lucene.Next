@@ -89,7 +89,7 @@ public class TestBufferedIndexInput : LuceneTestCase
         }
         else if (left < size)
         {
-            size = (int)(left);
+            size = (int)left;
         }
 
         input.ReadBytes(buffer, offset, size);
@@ -107,30 +107,30 @@ public class TestBufferedIndexInput : LuceneTestCase
     {
         MyBufferedIndexInput input = new MyBufferedIndexInput(1024);
         // see that we can read all the bytes at one go:
-        CheckReadBytes(input, (int)(input.Length()), 0);
+        CheckReadBytes(input, (int)input.Length(), 0);
         // go back and see that we can't read more than that, for small and
         // large overflows:
-        int pos = (int)(input.Length()) - 10;
+        int pos = (int)input.Length() - 10;
         input.Seek(pos);
         CheckReadBytes(input, 10, pos);
         input.Seek(pos);
         // block read past end of file
-        ExpectThrows<IOException>(typeof(IOException), (() =>
+        ExpectThrows<IOException>(typeof(IOException), () =>
         {
             CheckReadBytes(input, 11, pos);
-        }));
+        });
         input.Seek(pos);
         // block read past end of file
-        ExpectThrows<IOException>(typeof(IOException), (() =>
+        ExpectThrows<IOException>(typeof(IOException), () =>
         {
             CheckReadBytes(input, 50, pos);
-        }));
+        });
         input.Seek(pos);
         // block read past end of file
-        ExpectThrows<IOException>(typeof(IOException), (() =>
+        ExpectThrows<IOException>(typeof(IOException), () =>
         {
             CheckReadBytes(input, 100000, pos);
-        }));
+        });
     }
 
     // Test that when reading backwards, we page backwards rather than refilling
@@ -233,7 +233,7 @@ public class TestBufferedIndexInput : LuceneTestCase
                 for (int idx = floatOffset; idx < bufferLength; idx++)
                 {
                     int offset = pos + idx * sizeof(float);
-                    bb.Position = (0); bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3));
+                    bb.Position = 0; bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3));
                     AssertEquals(FloatUtils.FloatToRawIntBits(bb.GetFloat(0)), FloatUtils.FloatToRawIntBits(floatBuffer[idx]));
                 }
             }
@@ -265,7 +265,7 @@ public class TestBufferedIndexInput : LuceneTestCase
                 for (int idx = intOffset; idx < bufferLength; idx++)
                 {
                     int offset = pos + idx * sizeof(int);
-                    bb.Position = (0); bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3));
+                    bb.Position = 0; bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3));
                     AssertEquals(bb.GetInt(0), intBuffer[idx]);
                 }
             }
@@ -297,7 +297,7 @@ public class TestBufferedIndexInput : LuceneTestCase
                 for (int idx = longOffset; idx < bufferLength; idx++)
                 {
                     int offset = pos + idx * sizeof(long);
-                    bb.Position = (0); bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3)).Put(Byten(offset + 4)).Put(Byten(offset + 5)).Put(Byten(offset + 6)).Put(Byten(offset + 7));
+                    bb.Position = 0; bb.Put(Byten(offset)).Put(Byten(offset + 1)).Put(Byten(offset + 2)).Put(Byten(offset + 3)).Put(Byten(offset + 4)).Put(Byten(offset + 5)).Put(Byten(offset + 6)).Put(Byten(offset + 7));
                     AssertEquals(bb.GetLong(0), longBuffer[idx]);
                 }
             }
@@ -308,7 +308,7 @@ public class TestBufferedIndexInput : LuceneTestCase
     // MyBufferedIndexInput reads this "file".
     private static byte Byten(long n)
     {
-        return (byte)((n * n % 256));
+        return (byte)(n * n % 256);
     }
 
     private class MyBufferedIndexInput : BufferedIndexInput

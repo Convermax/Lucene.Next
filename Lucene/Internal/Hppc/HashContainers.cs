@@ -32,7 +32,7 @@ internal class HashContainers
 
     internal static int NextBufferSize(int arraySize, int elements, double loadFactor)
     {
-        if (Asserts.Enabled && !(CheckPowerOfTwo(arraySize)))
+        if (Asserts.Enabled && !CheckPowerOfTwo(arraySize))
             throw new InvalidOperationException("CheckPowerOfTwo(arraySize)");
         if (arraySize == MAX_HASH_ARRAY_LENGTH)
         {
@@ -44,11 +44,11 @@ internal class HashContainers
 
     internal static int ExpandAtCount(int arraySize, double loadFactor)
     {
-        if (Asserts.Enabled && !(CheckPowerOfTwo(arraySize)))
+        if (Asserts.Enabled && !CheckPowerOfTwo(arraySize))
             throw new InvalidOperationException("CheckPowerOfTwo(arraySize)");
         // Take care of hash container invariant (there has to be at least one empty slot to ensure
         // the lookup loop finds either the element or an empty slot).
-        return Math.Min(arraySize - 1, (int)(Math.Ceiling(arraySize * loadFactor)));
+        return Math.Min(arraySize - 1, (int)Math.Ceiling(arraySize * loadFactor));
     }
 
     internal static bool CheckPowerOfTwo(int arraySize)
@@ -68,7 +68,7 @@ internal class HashContainers
             throw new ArgumentException("Number of elements must be >= 0: " + elements);
         }
 
-        long length = (long)(Math.Ceiling(elements / loadFactor));
+        long length = (long)Math.Ceiling(elements / loadFactor);
         if (length == elements)
         {
             length++;
@@ -80,7 +80,7 @@ internal class HashContainers
             throw new BufferAllocationException("Maximum array size exceeded for this load factor (elements: %d, load factor: %f)", elements, loadFactor);
         }
 
-        return (int)(length);
+        return (int)length;
     }
 
     internal static void CheckLoadFactor(double loadFactor, double minAllowedInclusive, double maxAllowedInclusive)

@@ -2,7 +2,7 @@ namespace Lucene.Analysis.Hunspell;
 
 public interface FragmentChecker
 {
-    public static FragmentChecker EVERYTHING_POSSIBLE = ((word, start, end) => false);
+    public static FragmentChecker EVERYTHING_POSSIBLE = (word, start, end) => false;
     /// <summary>
     /// Check if the given word range intersects any fragment which is impossible in the current
     /// language. For example, if the word is "aaax", and there are no "aaa" combinations in words

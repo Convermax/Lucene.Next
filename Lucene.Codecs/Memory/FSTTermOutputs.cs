@@ -185,17 +185,17 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
             if (data.bytes.Length < 32)
             {
                 bits |= (data.bytes.Length << 2);
-                @out.WriteByte((byte)(bits));
+                @out.WriteByte((byte)bits);
             }
             else
             {
-                @out.WriteByte((byte)(bits));
+                @out.WriteByte((byte)bits);
                 @out.WriteVInt(data.bytes.Length);
             }
         }
         else
         {
-            @out.WriteByte((byte)(bits));
+            @out.WriteByte((byte)bits);
         }
 
         if (bit0 > 0)
@@ -215,7 +215,7 @@ internal class FSTTermOutputs : Outputs<FSTTermOutputs.TermData>
                 }
                 else
                 {
-                    @out.WriteVInt((data.docFreq << 1));
+                    @out.WriteVInt(data.docFreq << 1);
                     @out.WriteVLong(data.totalTermFreq - data.docFreq);
                 }
             }

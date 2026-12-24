@@ -111,13 +111,13 @@ public class TestLongBitSet : LuceneTestCase
             int fromIndex, toIndex;
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
-            JavaBitSet aa = (JavaBitSet)(a.Clone());
+            JavaBitSet aa = (JavaBitSet)a.Clone();
             aa.Flip(fromIndex, toIndex);
             LongBitSet bb = b.Clone();
             bb.Flip(fromIndex, toIndex);
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
-            aa = (JavaBitSet)(a.Clone());
+            aa = (JavaBitSet)a.Clone();
             aa.Clear(fromIndex, toIndex);
             bb = b.Clone();
             bb.Clear(fromIndex, toIndex);
@@ -126,7 +126,7 @@ public class TestLongBitSet : LuceneTestCase
             DoPrevSetBit(aa, bb);
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
-            aa = (JavaBitSet)(a.Clone());
+            aa = (JavaBitSet)a.Clone();
             aa.Set(fromIndex, toIndex);
             bb = b.Clone();
             bb.Set(fromIndex, toIndex);
@@ -136,13 +136,13 @@ public class TestLongBitSet : LuceneTestCase
             if (b0 != null && b0.Length() <= b.Length())
             {
                 AssertEquals(a.Cardinality(), b.Cardinality());
-                JavaBitSet a_and = (JavaBitSet)(a.Clone());
+                JavaBitSet a_and = (JavaBitSet)a.Clone();
                 a_and.And(a0);
-                JavaBitSet a_or = (JavaBitSet)(a.Clone());
+                JavaBitSet a_or = (JavaBitSet)a.Clone();
                 a_or.Or(a0);
-                JavaBitSet a_xor = (JavaBitSet)(a.Clone());
+                JavaBitSet a_xor = (JavaBitSet)a.Clone();
                 a_xor.Xor(a0);
-                JavaBitSet a_andn = (JavaBitSet)(a.Clone());
+                JavaBitSet a_andn = (JavaBitSet)a.Clone();
                 a_andn.AndNot(a0);
                 LongBitSet b_and = b.Clone();
                 AssertEquals(b, b_and);
@@ -226,19 +226,19 @@ public class TestLongBitSet : LuceneTestCase
 
     public virtual void TestTooLarge()
     {
-        Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new LongBitSet(LongBitSet.MAX_NUM_BITS + 1);
-        }));
+        });
         AssertTrue(e.GetMessage().StartsWith("numBits must be 0 .. "));
     }
 
     public virtual void TestNegativeNumBits()
     {
-        Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new LongBitSet(-17);
-        }));
+        });
         AssertTrue(e.GetMessage().StartsWith("numBits must be 0 .. "));
     }
 
@@ -359,7 +359,7 @@ public class TestLongBitSet : LuceneTestCase
     [Monster("needs hundreds of MB of heap")]
     public virtual void TestHugeCapacity()
     {
-        long moreThanMaxInt = (long)(int.MaxValue) + 5;
+        long moreThanMaxInt = (long)int.MaxValue + 5;
         LongBitSet bits = new LongBitSet(42);
         AssertEquals(42, bits.Length());
         LongBitSet hugeBits = LongBitSet.EnsureCapacity(bits, moreThanMaxInt);
@@ -378,11 +378,11 @@ public class TestLongBitSet : LuceneTestCase
         AssertEquals(3, LongBitSet.Bits2words(129));
         // ...
         // == 1L << 31
-        AssertEquals(1 << (31 - 6), LongBitSet.Bits2words((long)(int.MaxValue) + 1));
-        AssertEquals((1 << (31 - 6)) + 1, LongBitSet.Bits2words((long)(int.MaxValue) + 2)); // == (1L << 31) + 1
+        AssertEquals(1 << (31 - 6), LongBitSet.Bits2words((long)int.MaxValue + 1));
+        AssertEquals((1 << (31 - 6)) + 1, LongBitSet.Bits2words((long)int.MaxValue + 2)); // == (1L << 31) + 1
         // ...
         AssertEquals(1 << (32 - 6), LongBitSet.Bits2words(1L << 32));
-        AssertEquals((1 << (32 - 6)) + 1, LongBitSet.Bits2words((1L << 32)) + 1);
+        AssertEquals((1 << (32 - 6)) + 1, LongBitSet.Bits2words(1L << 32) + 1);
         // ensure the claimed max num_bits doesn't throw exc; we can't enforce exact values here
         // because the value variees with JVM:
         AssertTrue(LongBitSet.Bits2words(LongBitSet.MAX_NUM_BITS) > 0);

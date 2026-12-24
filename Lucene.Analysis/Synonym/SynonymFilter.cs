@@ -243,7 +243,7 @@ public sealed class SynonymFilter : TokenFilter
                 else
                 {
                     // System.out.println("  input.incrToken");
-                    if (Asserts.Enabled && !(futureInputs[nextWrite].consumed))
+                    if (Asserts.Enabled && !futureInputs[nextWrite].consumed)
                         throw new InvalidOperationException("futureInputs[nextWrite].consumed");
                     // Not correct: a syn match whose output is longer
                     // than its input can set future inputs keepOrig
@@ -357,7 +357,7 @@ public sealed class SynonymFilter : TokenFilter
         }
         else
         {
-            if (Asserts.Enabled && !(finished))
+            if (Asserts.Enabled && !finished)
                 throw new InvalidOperationException("finished");
         } // System.out.println("  parse done inputSkipCount=" + inputSkipCount + " nextRead=" + nextRead
           // + " nextWrite=" + nextWrite);

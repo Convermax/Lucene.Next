@@ -70,7 +70,7 @@ public abstract class DictEntry
         string data = GetMorphologicalData();
         if (data.IsEmpty() || !data.Contains(key))
             return Collections.EmptyList<string>();
-        return Arrays.Stream(data.SplitJava(" ")).Filter(((s) => s.StartsWith(key, StringComparison.Ordinal))).Map(((s) => s.Substring(3))).ToList();
+        return Arrays.Stream(data.SplitJava(" ")).Filter((s) => s.StartsWith(key, StringComparison.Ordinal)).Map((s) => s.Substring(3)).ToList();
     }
 
     internal static DictEntry Create(string stem, string flags)

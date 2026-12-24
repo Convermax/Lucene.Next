@@ -115,7 +115,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
             }
             else
             {
-                int numValues = (multiValues) ? TestUtil.NextInt(Random(), 2, 100) : 1;
+                int numValues = multiValues ? TestUtil.NextInt(Random(), 2, 100) : 1;
                 for (int j = 0; j < numValues; j++)
                 {
                     do
@@ -152,7 +152,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         long docCount = points.EstimateDocCount(onePointMatchVisitor);
         if (multiValues)
         {
-            AssertEquals(docCount, (long)((docCount * (1D - Math.Pow((numDocs - pointCount) / points.Size(), points.Size() / docCount)))));
+            AssertEquals(docCount, (long)(docCount * (1D - Math.Pow((numDocs - pointCount) / points.Size(), points.Size() / docCount))));
         }
         else
         {
@@ -250,7 +250,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
             }
             else
             {
-                int numValues = (multiValues) ? TestUtil.NextInt(Random(), 2, 100) : 1;
+                int numValues = multiValues ? TestUtil.NextInt(Random(), 2, 100) : 1;
                 for (int j = 0; j < numValues; j++)
                 {
                     do
@@ -286,7 +286,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         long docCount = points.EstimateDocCount(onePointMatchVisitor);
         if (multiValues)
         {
-            AssertEquals(docCount, (long)((docCount * (1D - Math.Pow((numDocs - pointCount) / points.Size(), points.Size() / docCount)))));
+            AssertEquals(docCount, (long)(docCount * (1D - Math.Pow((numDocs - pointCount) / points.Size(), points.Size() / docCount))));
         }
         else
         {

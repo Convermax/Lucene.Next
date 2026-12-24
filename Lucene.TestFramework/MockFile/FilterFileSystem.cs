@@ -147,15 +147,15 @@ public class FilterFileSystem : FileSystem
     public override PathMatcher GetPathMatcher(string syntaxAndPattern)
     {
         PathMatcher matcher = @delegate.GetPathMatcher(syntaxAndPattern);
-        return ((path) =>
+        return (path) =>
         {
             if (path is FilterPath)
             {
-                return matcher(((FilterPath)(path)).@delegate);
+                return matcher(((FilterPath)path).@delegate);
             }
 
             return false;
-        });
+        };
     }
 
     public override UserPrincipalLookupService GetUserPrincipalLookupService()

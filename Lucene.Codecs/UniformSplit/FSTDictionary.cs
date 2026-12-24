@@ -58,7 +58,7 @@ public class FSTDictionary : IndexDictionary
         }
         else
         {
-            IndexInput indexInput = (IndexInput)(fstDataInput);
+            IndexInput indexInput = (IndexInput)fstDataInput;
             fst = FST.FromFSTReader(metadata, new OffHeapFSTStore<Long>(indexInput, indexInput.GetFilePointer(), metadata));
         }
 

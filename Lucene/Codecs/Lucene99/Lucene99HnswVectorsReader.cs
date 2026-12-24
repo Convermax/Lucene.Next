@@ -227,7 +227,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
     public override void Search(string field, float[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT32);
-        Search(fieldEntry, knnCollector, acceptDocs, (() => flatVectorsReader.GetRandomVectorScorer(field, target)));
+        Search(fieldEntry, knnCollector, acceptDocs, () => flatVectorsReader.GetRandomVectorScorer(field, target));
     }
 
     public override void Search(string field, byte[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
@@ -239,7 +239,7 @@ public sealed class Lucene99HnswVectorsReader : KnnVectorsReader, QuantizedVecto
     public override void Search(string field, short[] target, KnnCollector knnCollector, AcceptDocs acceptDocs)
     {
         FieldEntry fieldEntry = GetFieldEntry(field, VectorEncoding.FLOAT16);
-        Search(fieldEntry, knnCollector, acceptDocs, (() => flatVectorsReader.GetRandomVectorScorer(field, target)));
+        Search(fieldEntry, knnCollector, acceptDocs, () => flatVectorsReader.GetRandomVectorScorer(field, target));
     }
 
     private void Search(FieldEntry fieldEntry, KnnCollector knnCollector, AcceptDocs acceptDocs, IOSupplier<RandomVectorScorer> scorerSupplier)

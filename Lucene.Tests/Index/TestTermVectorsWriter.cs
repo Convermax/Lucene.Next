@@ -257,7 +257,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         TermsEnum termsEnum = r.TermVectors()[0].Terms("field").GetEnumerator();
         AssertNotNull(termsEnum.Next());
         PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.ALL);
-        AssertEquals(1, (int)(termsEnum.TotalTermFreq()));
+        AssertEquals(1, (int)termsEnum.TotalTermFreq());
         AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
         dpEnum.NextPosition();
         AssertEquals(1, dpEnum.StartOffset());
@@ -293,7 +293,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         TermsEnum termsEnum = r.TermVectors()[0].Terms("field").GetEnumerator();
         AssertNotNull(termsEnum.Next());
         PostingsEnum dpEnum = termsEnum.Postings(null, PostingsEnum.ALL);
-        AssertEquals(1, (int)(termsEnum.TotalTermFreq()));
+        AssertEquals(1, (int)termsEnum.TotalTermFreq());
         AssertTrue(dpEnum.NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
         dpEnum.NextPosition();
         AssertEquals(0, dpEnum.StartOffset());
@@ -548,7 +548,7 @@ public class TestTermVectorsWriter : LuceneTestCase
         doc.Add(new Field("field", "value1", ft1));
         doc.Add(new Field("field", "value2", ft2));
         // ensure broken doc hits exception
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => iw.AddDocument(doc)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => iw.AddDocument(doc));
         AssertNotNull(expected.GetMessage());
         MatcherAssert.AssertThat(expected.GetMessage(), AnyOf(StartsWith("all instances of a given field name must have the same term vectors settings"), StartsWith("Inconsistency of field data structures across documents for field [field]")));
         // ensure good docs are still ok
@@ -572,10 +572,10 @@ public class TestTermVectorsWriter : LuceneTestCase
         ft.SetStoreTermVectors(true);
         ft.Freeze();
         doc.Add(new Field("field", "value", ft));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             iw.AddDocument(doc);
-        }));
+        });
         IndexReader r = DirectoryReader.Open(iw);
         // Make sure the exc didn't lose our first document:
         AssertEquals(1, r.NumDocs());

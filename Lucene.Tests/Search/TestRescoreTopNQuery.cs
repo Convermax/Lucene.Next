@@ -26,7 +26,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
 
     public virtual void TestInvalidN()
     {
-        ExpectThrows(typeof(ArgumentException), (() => new RescoreTopNQuery(new TermQuery(new Term("test")), DoubleValuesSource.Constant(0), 0)));
+        ExpectThrows(typeof(ArgumentException), () => new RescoreTopNQuery(new TermQuery(new Term("test")), DoubleValuesSource.Constant(0), 0));
     }
 
     public virtual void TestInnerQueryMatchesNothing()
@@ -89,7 +89,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
             float[] targetVector = RandomFloatVector(VECTOR_DIMENSION, random);
             int k = 10;
             double oversample = random.NextFloat(1.5F, 3.0F);
-            KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(FIELD, targetVector, k + (int)((k * oversample)));
+            KnnFloatVectorQuery knnQuery = new KnnFloatVectorQuery(FIELD, targetVector, k + (int)(k * oversample));
             Query query = RescoreTopNQuery.CreateFullPrecisionRescorerQuery(knnQuery, targetVector, FIELD, k);
             TopDocs topDocs = searcher.Search(query, k);
             // Step 3: Verify that TopDocs scores match similarity with unquantized vectors
@@ -284,7 +284,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 int topN = 10;
                 IndexSearcher s = new IndexSearcher(reader);
                 TopDocs knnHits = s.Search(knnQuery, 5 * topN);
-                HashSet<int> knnHitDocs = Arrays.Stream(knnHits.scoreDocs).Map(((k) => k.doc)).Collect(Collectors.ToSet<int>());
+                HashSet<int> knnHitDocs = Arrays.Stream(knnHits.scoreDocs).Map((k) => k.doc).Collect(Collectors.ToSet<int>());
                 Query lateIQuery = RescoreTopNQuery.CreateLateInteractionQuery(knnQuery, topN, LATE_I_FIELD, lateIQueryVector, vectorSimilarityFunction);
                 TopDocs lateIHits = s.Search(lateIQuery, 3 * topN);
                 // total match-set for RescoreTopNQuery is topN

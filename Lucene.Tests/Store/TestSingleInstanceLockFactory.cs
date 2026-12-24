@@ -19,10 +19,10 @@ public class TestSingleInstanceLockFactory : BaseLockFactoryTestCase
         AssertTrue(dir.lockFactory is SingleInstanceLockFactory);
         IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())));
         // Create a 2nd IndexWriter.  This should fail.
-        ExpectThrows<IOException>(typeof(IOException), (() =>
+        ExpectThrows<IOException>(typeof(IOException), () =>
         {
             new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
-        }));
+        });
         writer.Dispose();
     }
 }

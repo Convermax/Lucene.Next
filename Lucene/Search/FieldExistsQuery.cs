@@ -73,7 +73,7 @@ public class FieldExistsQuery : Query
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && field.Equals(((FieldExistsQuery)(other)).field);
+        return SameClassAs(other) && field.Equals(((FieldExistsQuery)other).field);
     }
 
     public override int GetHashCode()
@@ -304,7 +304,7 @@ public class FieldExistsQuery : Query
 
     private int GetVectorValuesSize(FieldInfo fi, LeafReader reader)
     {
-        if (Asserts.Enabled && !(fi.name.Equals(field)))
+        if (Asserts.Enabled && !fi.name.Equals(field))
             throw new InvalidOperationException("fi.name.Equals(field)");
         return fi.GetVectorEncoding() switch
         {

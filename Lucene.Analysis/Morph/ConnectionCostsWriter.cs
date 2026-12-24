@@ -24,7 +24,7 @@ public sealed class ConnectionCostsWriter<T>
     public void Add(int forwardId, int backwardId, int cost)
     {
         int offset = (backwardId * forwardSize + forwardId) * 2;
-        costs.PutShort(offset, (short)(cost));
+        costs.PutShort(offset, (short)cost);
     }
 
     private string GetBaseFileName()
@@ -47,7 +47,7 @@ public sealed class ConnectionCostsWriter<T>
             for (int i = 0; i < costs.Limit / 2; i++)
             {
                 short cost = costs.GetShort(i * 2);
-                int delta = (int)(cost) - last;
+                int delta = (int)cost - last;
                 @out.WriteZInt(delta);
                 last = cost;
             }

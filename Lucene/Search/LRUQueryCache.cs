@@ -125,7 +125,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
             queryCacheKeyList.Add(this.lruQueryCachePartition[i].Keys());
         }
 
-        return queryCacheKeyList.Stream().FlatMap(((iterable) => StreamSupport.Stream(iterable.Spliterator(), false))).Collect<List<QueryCacheKey>>(Collectors.ToList<QueryCacheKey>());
+        return queryCacheKeyList.Stream().FlatMap((iterable) => StreamSupport.Stream(iterable.Spliterator(), false)).Collect<List<QueryCacheKey>>(Collectors.ToList<QueryCacheKey>());
     }
 
     /// <summary>
@@ -967,7 +967,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         /// </summary>
         private QueryRef AcquireQuery(Query query)
         {
-            if (Asserts.Enabled && !(writeLock.IsHeldByCurrentThread()))
+            if (Asserts.Enabled && !writeLock.IsHeldByCurrentThread())
                 throw new InvalidOperationException("writeLock.IsHeldByCurrentThread()");
             if (!uniqueQueries.TryGetValue(query, out QueryRef @ref))
             {
@@ -988,7 +988,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
         /// </summary>
         private QueryRef ReleaseQuery(Query query)
         {
-            if (Asserts.Enabled && !(writeLock.IsHeldByCurrentThread()))
+            if (Asserts.Enabled && !writeLock.IsHeldByCurrentThread())
                 throw new InvalidOperationException("writeLock.IsHeldByCurrentThread()");
             if (!uniqueQueries.TryGetValue(query, out QueryRef @ref))
             {
@@ -1163,7 +1163,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
         protected virtual void OnClear()
         {
-            if (Asserts.Enabled && !(writeLock.IsHeldByCurrentThread()))
+            if (Asserts.Enabled && !writeLock.IsHeldByCurrentThread())
                 throw new InvalidOperationException("writeLock.IsHeldByCurrentThread()");
             Interlocked.Exchange(ref this.ramBytesUsed, 0);
             Interlocked.Exchange(ref this.cacheSize, 0);
@@ -1269,7 +1269,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
         private void EvictIfNecessary()
         {
-            if (Asserts.Enabled && !(writeLock.IsHeldByCurrentThread()))
+            if (Asserts.Enabled && !writeLock.IsHeldByCurrentThread())
                 throw new InvalidOperationException("writeLock.IsHeldByCurrentThread()");
             // under a lock to make sure that mostRecentlyUsedCacheKeys and cache keep sync'ed
             if (RequiresEviction())
@@ -1399,7 +1399,7 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            QueryCacheKey queryCacheKey = (QueryCacheKey)(o);
+            QueryCacheKey queryCacheKey = (QueryCacheKey)o;
             if (!Objects.Equals(cacheKey, queryCacheKey.cacheKey))
                 return false;
             if (!Objects.Equals(query, queryCacheKey.query))

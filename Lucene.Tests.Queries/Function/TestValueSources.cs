@@ -485,7 +485,7 @@ public class TestValueSources : LuceneTestCase
             // no norm field (so agnostic to indexed similarity)
             searcher.SetSimilarity(new ClassicSimilarity());
             ValueSource vs = new TFValueSource("bogus", "bogus", "text", new BytesRef("test"));
-            AssertHits(new FunctionQuery(vs), new float[] { (float)(Math.Sqrt(3D)), (float)(Math.Sqrt(1D)) });
+            AssertHits(new FunctionQuery(vs), new float[] { (float)Math.Sqrt(3D), (float)Math.Sqrt(1D) });
             AssertAllExist(vs);
             vs = new TFValueSource("bogus", "bogus", "string", new BytesRef("bar"));
             AssertHits(new FunctionQuery(vs), new float[] { 0F, 1F });
@@ -574,8 +574,8 @@ public class TestValueSources : LuceneTestCase
         var topFieldDocs = searcher.Search(q, 1);
         AssertTrue(topFieldDocs.scoreDocs.Length > 0);
         // assert that the query has not cached a reference to the IndexSearcher
-        FunctionScoreQuery.MultiplicativeBoostValuesSource source1 = (FunctionScoreQuery.MultiplicativeBoostValuesSource)(q.GetSource());
-        ValueSource.WrappedDoubleValuesSource source2 = (ValueSource.WrappedDoubleValuesSource)(source1.boost);
+        FunctionScoreQuery.MultiplicativeBoostValuesSource source1 = (FunctionScoreQuery.MultiplicativeBoostValuesSource)q.GetSource();
+        ValueSource.WrappedDoubleValuesSource source2 = (ValueSource.WrappedDoubleValuesSource)source1.boost;
         AssertNull(source2.searcher);
     }
 
@@ -677,7 +677,7 @@ public class TestValueSources : LuceneTestCase
     {
         public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
         {
-            var scorer = (Scorable)(context["scorer"]);
+            var scorer = (Scorable)context["scorer"];
             AssertNotNull(scorer);
             return new AnonymousFloatDocValues(this, scorer);
         }
@@ -848,7 +848,7 @@ public class TestValueSources : LuceneTestCase
         {
             public override float FloatVal(int doc)
             {
-                return (float)(this.pclass.value);
+                return (float)this.pclass.value;
             }
 
             public override bool Exists(int doc)

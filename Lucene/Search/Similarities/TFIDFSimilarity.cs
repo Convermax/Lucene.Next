@@ -78,7 +78,7 @@ public abstract class TFIDFSimilarity : Similarity
             idf += idfExplain.GetValue().FloatValue();
         }
 
-        return Explanation.Match((float)(idf), "idf(), sum of:", subs);
+        return Explanation.Match((float)idf, "idf(), sum of:", subs);
     }
 
     /// <summary>
@@ -108,7 +108,7 @@ public abstract class TFIDFSimilarity : Similarity
     {
         for (int i = 0; i < 256; i++)
         {
-            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)(i));
+            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)i);
         }
     }
 
@@ -152,7 +152,7 @@ public abstract class TFIDFSimilarity : Similarity
         {
             // compute tf(f)*weight
             float raw = this.pclass.Tf(freq) * queryWeight;
-            float normValue = normTable[(int)((norm & 0xFF))];
+            float normValue = normTable[(int)(norm & 0xFF)];
             // normalize for field
             return raw * normValue;
         }
@@ -173,7 +173,7 @@ public abstract class TFIDFSimilarity : Similarity
             subs.Add(idf);
             Explanation tf = Explanation.Match(this.pclass.Tf(freq.GetValue().FloatValue()), "tf(freq=" + freq.GetValue() + "), with freq of:", freq);
             subs.Add(tf);
-            float norm = normTable[(int)((encodedNorm & 0xFF))];
+            float norm = normTable[(int)(encodedNorm & 0xFF)];
             Explanation fieldNorm = Explanation.Match(norm, "fieldNorm");
             subs.Add(fieldNorm);
             return Explanation.Match(queryWeight * tf.GetValue().FloatValue() * norm, "score(freq=" + freq.GetValue() + "), product of:", subs);

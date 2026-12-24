@@ -22,10 +22,10 @@ public class TestAnalyzerWrapper : LuceneTestCase
     {
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
-            return new TokenStreamComponents(((_) =>
+            return new TokenStreamComponents((_) =>
             {
                 sourceCalled.Set(true);
-            }), new CannedTokenStream());
+            }, new CannedTokenStream());
         }
 
         private readonly AtomicBoolean sourceCalled;

@@ -307,7 +307,7 @@ internal class ClassicTokenizerImpl
     public int Yychar()
     {
         // jflex supports > 2GB docs but not lucene
-        return (int)(yychar);
+        return (int)yychar;
     }
 
     /// <summary>

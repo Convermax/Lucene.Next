@@ -101,15 +101,15 @@ public class TestConjunctions : LuceneTestCase
         internal readonly AtomicBoolean setScorerCalled = new AtomicBoolean(false);
         public virtual void SetWeight(Weight weight)
         {
-            BooleanQuery query = (BooleanQuery)(weight.GetQuery());
+            BooleanQuery query = (BooleanQuery)weight.GetQuery();
             IList<BooleanClause> clauseList = query.Clauses();
             AssertEquals(2, clauseList.Count);
             HashSet<string> terms = new HashSet<string>();
             foreach (BooleanClause clause in clauseList)
             {
-                if (Asserts.Enabled && !((clause.query is TermQuery)))
+                if (Asserts.Enabled && !(clause.query is TermQuery))
                     throw new InvalidOperationException("(clause.Query()isTermQuery)");
-                Term term = ((TermQuery)(clause.query)).GetTerm();
+                Term term = ((TermQuery)clause.query).GetTerm();
                 AssertEquals("field", term.Field());
                 terms.Add(term.Text());
             }

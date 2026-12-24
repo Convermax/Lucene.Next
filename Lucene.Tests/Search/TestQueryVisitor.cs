@@ -92,7 +92,7 @@ public class TestQueryVisitor : LuceneTestCase
         {
             if (parent is BoostQuery)
             {
-                return new BoostedTermExtractor(boost * ((BoostQuery)(parent)).GetBoost(), termsToBoosts);
+                return new BoostedTermExtractor(boost * ((BoostQuery)parent).GetBoost(), termsToBoosts);
             }
 
             return base.GetSubVisitor(occur, parent);
@@ -132,7 +132,7 @@ public class TestQueryVisitor : LuceneTestCase
 
         private void CountQuery(Query q)
         {
-            queryCounts.Compute(q.GetType(), ((_, i) =>
+            queryCounts.Compute(q.GetType(), (_, i) =>
             {
                 if (i == null)
                 {
@@ -140,7 +140,7 @@ public class TestQueryVisitor : LuceneTestCase
                 }
 
                 return i + 1;
-            }));
+            });
         }
 
         public override void ConsumeTerms(Query query, params Term[] terms)

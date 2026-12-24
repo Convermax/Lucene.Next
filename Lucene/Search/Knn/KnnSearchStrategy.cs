@@ -62,7 +62,7 @@ public abstract class KnnSearchStrategy
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            Hnsw hnsw = (Hnsw)(o);
+            Hnsw hnsw = (Hnsw)o;
             return filteredSearchThreshold == hnsw.filteredSearchThreshold;
         }
 
@@ -135,7 +135,7 @@ public abstract class KnnSearchStrategy
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            Seeded seeded = (Seeded)(o);
+            Seeded seeded = (Seeded)o;
             return numberOfEntryPoints == seeded.numberOfEntryPoints && Objects.Equals(entryPoints, seeded.entryPoints) && Objects.Equals(originalStrategy, seeded.originalStrategy);
         }
 
@@ -165,7 +165,7 @@ public abstract class KnnSearchStrategy
 
         public override bool Equals(object obj)
         {
-            return base.Equals(obj) && Objects.Equals(collector, ((Patience)(obj)).collector);
+            return base.Equals(obj) && Objects.Equals(collector, ((Patience)obj).collector);
         }
 
         public override int GetHashCode()

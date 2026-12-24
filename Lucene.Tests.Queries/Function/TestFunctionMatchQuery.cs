@@ -26,7 +26,7 @@ public class TestFunctionMatchQuery : FunctionTestSetup
 
     public virtual void TestRangeMatching()
     {
-        FunctionMatchQuery fmq = new FunctionMatchQuery(@in, ((d) => d >= 2 && d < 4));
+        FunctionMatchQuery fmq = new FunctionMatchQuery(@in, (d) => d >= 2 && d < 4);
         TopDocs docs = searcher.Search(fmq, 10);
         AssertEquals(2, docs.totalHits.value);
         AssertEquals(9, docs.scoreDocs[0].doc);
@@ -36,7 +36,7 @@ public class TestFunctionMatchQuery : FunctionTestSetup
 
     public virtual void TestTwoPhaseIteratorMatchCost()
     {
-        Func<double, bool> predicate = ((_) => true);
+        Func<double, bool> predicate = (_) => true;
         // should use default match cost
         FunctionMatchQuery fmq = new FunctionMatchQuery(@in, predicate);
         AssertEquals(DEFAULT_MATCH_COST, GetMatchCost(fmq), 0.1);

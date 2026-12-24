@@ -8,7 +8,7 @@ public class TestNorwegianMinimalStemFilterFactory : BaseTokenStreamFactoryTestC
     {
         TextReader reader = new StringReader("eple eplet epler eplene eplets eplenes");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("NorwegianMinimalStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "epl", "epl", "epl", "epl", "epl", "epl" });
     }
@@ -20,7 +20,7 @@ public class TestNorwegianMinimalStemFilterFactory : BaseTokenStreamFactoryTestC
     {
         TextReader reader = new StringReader("eple eplet epler eplene eplets eplenes");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("NorwegianMinimalStem", "variant", "nb").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "epl", "epl", "epl", "epl", "epl", "epl" });
     }
@@ -32,7 +32,7 @@ public class TestNorwegianMinimalStemFilterFactory : BaseTokenStreamFactoryTestC
     {
         TextReader reader = new StringReader("gut guten gutar gutane gutens gutanes");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("NorwegianMinimalStem", "variant", "nn").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "gut", "gut", "gut", "gut", "gut", "gut" });
     }
@@ -42,10 +42,10 @@ public class TestNorwegianMinimalStemFilterFactory : BaseTokenStreamFactoryTestC
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("NorwegianMinimalStem", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 }

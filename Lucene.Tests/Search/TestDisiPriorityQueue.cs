@@ -22,7 +22,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
         AssertSame(w2, pq.Add(w2));
         AssertSame(w2, pq.Top());
         AssertEquals(2, pq.Size());
-        ExpectThrows(typeof(InvalidOperationException), (() => pq.Add(w3)));
+        ExpectThrows(typeof(InvalidOperationException), () => pq.Add(w3));
         w2.doc = 1;
         AssertSame(w2, pq.UpdateTop());
         DisiWrapper topList = pq.TopList();
@@ -78,7 +78,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
 
         while (pq.Count() > 0)
         {
-            Arrays.Sort(all, Comparator.ComparingInt<DisiWrapper>(((w) => w.doc)));
+            Arrays.Sort(all, Comparator.ComparingInt<DisiWrapper>((w) => w.doc));
             DisiWrapper top = pq.Top();
             AssertEquals(all[0].doc, top.doc);
             top.doc = top.iterator.NextDoc();
@@ -209,7 +209,7 @@ public class TestDisiPriorityQueue : LuceneTestCase
 
         public override bool Equals(Query other)
         {
-            return SameClassAs(other) && id == ((DummyQuery)(other)).id;
+            return SameClassAs(other) && id == ((DummyQuery)other).id;
         }
 
         public override int GetHashCode()

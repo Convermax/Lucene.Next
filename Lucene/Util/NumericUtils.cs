@@ -88,7 +88,7 @@ public sealed class NumericUtils
         int limit = start + (bytesPerDim & ~3);
         for (i = end - 1; i >= limit; i--)
         {
-            int diff = (int)((uint)(a[i]) - (uint)(b[i]) - borrow);
+            int diff = (int)((uint)a[i] - (uint)b[i] - borrow);
             if (diff < 0)
             {
                 borrow = 1;
@@ -98,13 +98,13 @@ public sealed class NumericUtils
                 borrow = 0;
             }
 
-            result[i - start] = (byte)(diff);
+            result[i - start] = (byte)diff;
         }
 
         for (i -= 3; i >= start; i -= 4)
         {
-            int aInt = (int)(BitUtil.VH_BE_INT.Get(a, i));
-            int bInt = (int)(BitUtil.VH_BE_INT.Get(b, i));
+            int aInt = (int)BitUtil.VH_BE_INT.Get(a, i);
+            int bInt = (int)BitUtil.VH_BE_INT.Get(b, i);
             long diff = (long)(uint)aInt - (uint)bInt - borrow;
             if (diff < 0)
             {
@@ -115,7 +115,7 @@ public sealed class NumericUtils
                 borrow = 0;
             }
 
-            BitUtil.VH_BE_INT.Set(result, i - start, (int)(diff));
+            BitUtil.VH_BE_INT.Set(result, i - start, (int)diff);
         }
 
         if (borrow != 0)
@@ -137,7 +137,7 @@ public sealed class NumericUtils
         int limit = start + (bytesPerDim & ~3);
         for (i = end - 1; i >= limit; i--)
         {
-            int digitSum = (int)((uint)(a[i]) + (uint)(b[i]) + carry);
+            int digitSum = (int)((uint)a[i] + (uint)b[i] + carry);
             if (digitSum >= 256)
             {
                 carry = 1;
@@ -147,13 +147,13 @@ public sealed class NumericUtils
                 carry = 0;
             }
 
-            result[i - start] = (byte)(digitSum);
+            result[i - start] = (byte)digitSum;
         }
 
         for (i -= 3; i >= start; i -= 4)
         {
-            int aInt = (int)(BitUtil.VH_BE_INT.Get(a, i));
-            int bInt = (int)(BitUtil.VH_BE_INT.Get(b, i));
+            int aInt = (int)BitUtil.VH_BE_INT.Get(a, i);
+            int bInt = (int)BitUtil.VH_BE_INT.Get(b, i);
             long digitSum = (long)(uint)aInt + (uint)bInt + carry;
             if (digitSum >= 0x100000000L)
             {
@@ -164,7 +164,7 @@ public sealed class NumericUtils
                 carry = 0;
             }
 
-            BitUtil.VH_BE_INT.Set(result, i - start, (int)(digitSum));
+            BitUtil.VH_BE_INT.Set(result, i - start, (int)digitSum);
         }
 
         if (carry != 0)
@@ -191,7 +191,7 @@ public sealed class NumericUtils
     /// <remarks>@see#intToSortableBytes(int, byte[], int)</remarks>
     public static int SortableBytesToInt(byte[] encoded, int offset)
     {
-        int x = (int)(BitUtil.VH_BE_INT.Get(encoded, offset));
+        int x = (int)BitUtil.VH_BE_INT.Get(encoded, offset);
         // Re-flip the sign bit to restore the original value:
         return unchecked((int)(x ^ unchecked((int)0x80000000)));
     }
@@ -214,7 +214,7 @@ public sealed class NumericUtils
     /// <remarks>@see#longToSortableBytes(long, byte[], int)</remarks>
     public static long SortableBytesToLong(byte[] encoded, int offset)
     {
-        long v = (long)(BitUtil.VH_BE_LONG.Get(encoded, offset));
+        long v = (long)BitUtil.VH_BE_LONG.Get(encoded, offset);
         // Flip the sign bit back
         v ^= unchecked((long)0x8000000000000000L);
         return v;
@@ -237,7 +237,7 @@ public sealed class NumericUtils
             if ((bigIntBytes[0] & 0x80) != 0)
             {
                 // sign extend
-                Arrays.Fill(fullBigIntBytes, 0, bigIntSize - bigIntBytes.Length, (byte)(0xff));
+                Arrays.Fill(fullBigIntBytes, 0, bigIntSize - bigIntBytes.Length, (byte)0xff);
             }
         }
         else if (bigIntBytes.Length == bigIntSize)
@@ -252,7 +252,7 @@ public sealed class NumericUtils
         // Flip the sign bit so negative bigints sort before positive bigints:
         fullBigIntBytes[0] ^= unchecked((byte)0x80);
         Array.Copy(fullBigIntBytes, 0, result, offset, bigIntSize);
-        if (Asserts.Enabled && !(SortableBytesToBigInt(result, offset, bigIntSize).Equals(bigInt)))
+        if (Asserts.Enabled && !SortableBytesToBigInt(result, offset, bigIntSize).Equals(bigInt))
             throw new InvalidOperationException("bigInt=" + bigInt + " converted=" + SortableBytesToBigInt(result, offset, bigIntSize));
     }
 

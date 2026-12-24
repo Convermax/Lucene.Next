@@ -78,15 +78,15 @@ public class TestLucene104PostingsFormat : BasePostingsFormatTestCase
         for (int i = 0; i < 25; i++)
         {
             Document doc = new Document();
-            doc.Add(NewStringField("field", Convert.ToString((char)((97 + i))), Field.Store.NO));
-            doc.Add(NewStringField("field", "z" + Convert.ToString((char)((97 + i))), Field.Store.NO));
+            doc.Add(NewStringField("field", Convert.ToString((char)(97 + i)), Field.Store.NO));
+            doc.Add(NewStringField("field", "z" + Convert.ToString((char)(97 + i)), Field.Store.NO));
             w.AddDocument(doc);
         }
 
         w.ForceMerge(1);
         DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.Leaves().Count);
-        FieldReader field = (FieldReader)(r.Leaves()[0].Reader().Terms("field"));
+        FieldReader field = (FieldReader)r.Leaves()[0].Reader().Terms("field");
         // We should see exactly two blocks: one root block (prefix empty string) and one block for z*
         // terms (prefix z):
         Stats stats = field.GetStats();

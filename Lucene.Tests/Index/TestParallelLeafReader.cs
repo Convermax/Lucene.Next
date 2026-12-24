@@ -102,10 +102,10 @@ public class TestParallelLeafReader : LuceneTestCase
         ParallelLeafReader pr = new ParallelLeafReader(true, new LeafReader[] { ir1 }, new LeafReader[] { ir1 });
         ir1.Dispose();
         // should already be closed because inner reader is closed!
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             pr.StoredFields().Document(0);
-        }));
+        });
         // noop:
         pr.Dispose();
         dir1.Dispose();
@@ -125,14 +125,14 @@ public class TestParallelLeafReader : LuceneTestCase
         LeafReader ir1 = GetOnlyLeafReader(DirectoryReader.Open(dir1));
         LeafReader ir2 = GetOnlyLeafReader(DirectoryReader.Open(dir2));
         // indexes don't have the same number of documents
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new ParallelLeafReader(ir1, ir2);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new ParallelLeafReader(Random().NextBoolean(), new LeafReader[] { ir1, ir2 }, new LeafReader[] { ir1, ir2 });
-        }));
+        });
         // check RefCounts
         AssertEquals(1, ir1.GetRefCount());
         AssertEquals(1, ir2.GetRefCount());
@@ -185,10 +185,10 @@ public class TestParallelLeafReader : LuceneTestCase
         AssertNotNull(pr.Terms("f4"));
         pr.Dispose();
         // no main readers
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new ParallelLeafReader(true, new LeafReader[0], new LeafReader[] { ir1 });
-        }));
+        });
         dir1.Dispose();
         dir2.Dispose();
     }
@@ -303,10 +303,10 @@ public class TestParallelLeafReader : LuceneTestCase
         w2.ForceMerge(1);
         w2.Dispose();
         IndexReader r2 = DirectoryReader.Open(dir2);
-        string message = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        string message = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new ParallelLeafReader(GetOnlyLeafReader(r1), GetOnlyLeafReader(r2));
-        })).GetMessage();
+        }).GetMessage();
         AssertEquals("cannot combine LeafReaders that have different index sorts: saw both sort=<int: \"foo\"> and <int: \"bar\">", message);
         IOUtils.Dispose(r1, dir1, r2, dir2);
     }

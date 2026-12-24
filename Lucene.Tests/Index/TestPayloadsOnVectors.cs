@@ -26,7 +26,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         customType.SetStoreTermVectorPayloads(true);
         customType.SetStoreTermVectorOffsets(Random().NextBoolean());
         TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        ((Tokenizer)(ts)).SetReader(new StringReader("here we go"));
+        ((Tokenizer)ts).SetReader(new StringReader("here we go"));
         Field field = new Field("field", ts, customType);
         doc.Add(field);
         writer.AddDocument(doc);
@@ -37,7 +37,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         field.SetTokenStream(ts);
         writer.AddDocument(doc);
         ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        ((Tokenizer)(ts)).SetReader(new StringReader("another"));
+        ((Tokenizer)ts).SetReader(new StringReader("another"));
         field.SetTokenStream(ts);
         writer.AddDocument(doc);
         DirectoryReader reader = writer.GetReader();
@@ -69,7 +69,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         customType.SetStoreTermVectorPayloads(true);
         customType.SetStoreTermVectorOffsets(Random().NextBoolean());
         TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        ((Tokenizer)(ts)).SetReader(new StringReader("here we go"));
+        ((Tokenizer)ts).SetReader(new StringReader("here we go"));
         Field field = new Field("field", ts, customType);
         doc.Add(field);
         Token withPayload = new Token("withPayload", 0, 11);
@@ -79,7 +79,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         Field field2 = new Field("field", ts, customType);
         doc.Add(field2);
         ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
-        ((Tokenizer)(ts)).SetReader(new StringReader("nopayload"));
+        ((Tokenizer)ts).SetReader(new StringReader("nopayload"));
         Field field3 = new Field("field", ts, customType);
         doc.Add(field3);
         writer.AddDocument(doc);
@@ -109,10 +109,10 @@ public class TestPayloadsOnVectors : LuceneTestCase
         customType.SetStoreTermVectorPayloads(true);
         customType.SetStoreTermVectorOffsets(Random().NextBoolean());
         doc.Add(new Field("field", "foo", customType));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             writer.AddDocument(doc);
-        }));
+        });
         writer.Dispose();
         dir.Dispose();
     }

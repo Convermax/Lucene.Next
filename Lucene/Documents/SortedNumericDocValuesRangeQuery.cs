@@ -17,7 +17,7 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return false;
         }
 
-        SortedNumericDocValuesRangeQuery that = (SortedNumericDocValuesRangeQuery)(obj);
+        SortedNumericDocValuesRangeQuery that = (SortedNumericDocValuesRangeQuery)obj;
         return Objects.Equals(field, that.field) && lowerValue == that.lowerValue && upperValue == that.upperValue;
     }
 

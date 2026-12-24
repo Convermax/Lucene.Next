@@ -122,12 +122,12 @@ public class TestFiniteStringsIterator : LuceneTestCase
 
     public virtual void TestWithCycle()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             Automaton a = new RegExp("abc.*", RegExp.NONE).ToAutomaton();
             FiniteStringsIterator iterator = new FiniteStringsIterator(a);
             GetFiniteStrings(iterator);
-        }));
+        });
     }
 
     public virtual void TestSingletonNoLimit()
@@ -204,7 +204,7 @@ public class TestFiniteStringsIterator : LuceneTestCase
         BytesRef br = new BytesRef(ints.length);
         for (int i = 0; i < ints.length; i++)
         {
-            br.bytes[i] = (byte)(ints.ints[i]);
+            br.bytes[i] = (byte)ints.ints[i];
         }
 
         br.length = ints.length;

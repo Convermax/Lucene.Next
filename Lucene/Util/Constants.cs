@@ -209,7 +209,7 @@ public sealed class Constants
     /// ReadAdvice#NORMAL} by default, unless set by system property {@code
     /// Lucene.store.defaultReadAdvice}.
     /// </summary>
-    public static readonly ReadAdvice DEFAULT_READADVICE = Optional<ReadAdvice>.OfNullable(GetSysProp("Lucene.store.defaultReadAdvice")).Map(((a) => Enum.Parse<ReadAdvice>(a.ToUpperCase(Locale.ROOT)))).OrElse(ReadAdvice.NORMAL);
+    public static readonly ReadAdvice DEFAULT_READADVICE = Optional<ReadAdvice>.OfNullable(GetSysProp("Lucene.store.defaultReadAdvice")).Map((a) => Enum.Parse<ReadAdvice>(a.ToUpperCase(Locale.ROOT))).OrElse(ReadAdvice.NORMAL);
     private static string GetSysProp(string property)
     {
         return JavaSystem.GetProperty(property);

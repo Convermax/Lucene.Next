@@ -97,7 +97,7 @@ public class TestSegmentMerger : LuceneTestCase
         while (termsEnum.Next() != null)
         {
             string term = termsEnum.Term().Utf8ToString();
-            int freq = (int)(termsEnum.TotalTermFreq());
+            int freq = (int)termsEnum.TotalTermFreq();
             // System.out.println("Term: " + term + " Freq: " + freq);
             AssertTrue(DocHelper.FIELD_2_TEXT.IndexOf(term) != -1);
             AssertTrue(DocHelper.FIELD_2_FREQS[i] == freq);

@@ -48,7 +48,7 @@ internal class SimpleGeoJSONPolygonParser
                     throw NewParseException("elements of coordinates array should be an array, but got: " + o.GetType());
                 }
 
-                polygons.Add(ParsePolygon((IList<object>)(o)));
+                polygons.Add(ParsePolygon((IList<object>)o));
             }
 
             return polygons.ToArray();
@@ -169,7 +169,7 @@ internal class SimpleGeoJSONPolygonParser
                     throw NewParseException("crs.properties.name should be a string, but saw: " + o);
                 }
 
-                string crs = (string)(o);
+                string crs = (string)o;
                 if (crs.StartsWith("urn:ogc:def:crs:OGC", StringComparison.Ordinal) == false || crs.EndsWith(":CRS84", StringComparison.Ordinal) == false)
                 {
                     upto = uptoStart;
@@ -185,7 +185,7 @@ internal class SimpleGeoJSONPolygonParser
                     throw NewParseException("type should be a string, but got: " + o);
                 }
 
-                string type = (string)(o);
+                string type = (string)o;
                 if (type.Equals("Polygon") && IsValidGeometryPath(path))
                 {
                     polyType = "Polygon";
@@ -217,7 +217,7 @@ internal class SimpleGeoJSONPolygonParser
                     throw NewParseException("only one Polygon or MultiPolygon is supported");
                 }
 
-                coordinates = (IList<object>)(o);
+                coordinates = (IList<object>)o;
             }
         }
 
@@ -241,7 +241,7 @@ internal class SimpleGeoJSONPolygonParser
             throw NewParseException("first element of polygon array must be an array [[lat, lon], [lat, lon] ...] but got: " + o);
         }
 
-        double[][] polyPoints = ParsePoints((IList<object>)(o));
+        double[][] polyPoints = ParsePoints((IList<object>)o);
         for (int i = 1; i < coordinates.Count; i++)
         {
             o = coordinates[i];
@@ -250,7 +250,7 @@ internal class SimpleGeoJSONPolygonParser
                 throw NewParseException("elements of coordinates array must be an array [[lat, lon], [lat, lon] ...] but got: " + o);
             }
 
-            double[][] holePoints = ParsePoints((IList<object>)(o));
+            double[][] holePoints = ParsePoints((IList<object>)o);
             holes.Add(new Polygon(holePoints[0], holePoints[1]));
         }
 
@@ -272,7 +272,7 @@ internal class SimpleGeoJSONPolygonParser
                 throw NewParseException("elements of coordinates array must [lat, lon] array, but got: " + point);
             }
 
-            IList<object> pointList = (IList<object>)(point);
+            IList<object> pointList = (IList<object>)point;
             if (pointList.Count != 2)
             {
                 throw NewParseException("elements of coordinates array must [lat, lon] array, but got wrong element count: " + JavaText.Format(pointList));
@@ -291,8 +291,8 @@ internal class SimpleGeoJSONPolygonParser
             }
 
             // lon, lat ordering in GeoJSON!
-            lons[i] = ((double)(pointList[0]));
-            lats[i] = ((double)(pointList[1]));
+            lons[i] = (double)pointList[0];
+            lats[i] = (double)pointList[1];
         }
 
         return new double[][]

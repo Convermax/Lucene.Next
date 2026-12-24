@@ -82,7 +82,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
         while ((value = iterator.Next()) != null)
         {
             bool hasValue = count != 3 || valueForThree;
-            AssertEquals("" + (count++), value.termValue.Utf8ToString());
+            AssertEquals("" + count++, value.termValue.Utf8ToString());
             AssertEquals("id", value.termField);
             AssertEquals(hasValue, value.hasValue);
             if (hasValue)
@@ -125,7 +125,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
         while ((value = iterator.Next()) != null)
         {
             bool hasValue = count != 3 || valueForThree;
-            AssertEquals("" + (count++), value.termValue.Utf8ToString());
+            AssertEquals("" + count++, value.termValue.Utf8ToString());
             AssertEquals("id", value.termField);
             AssertEquals(hasValue, value.hasValue);
             if (hasValue)
@@ -230,7 +230,7 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
 
         buffer.Finish();
         DocValuesUpdate.NumericDocValuesUpdate lastUpdate = randomUpdate;
-        bool termsSorted = lastUpdate.hasValue && updates.Stream().AllMatch(((update) => update.field.Equals(lastUpdate.field) && update.hasValue && update.GetValue() == lastUpdate.GetValue()));
+        bool termsSorted = lastUpdate.hasValue && updates.Stream().AllMatch((update) => update.field.Equals(lastUpdate.field) && update.hasValue && update.GetValue() == lastUpdate.GetValue());
         AssertBufferUpdates(buffer, updates, termsSorted);
     }
 
@@ -269,11 +269,11 @@ public class TestFieldUpdatesBuffer : LuceneTestCase
     {
         if (termSorted)
         {
-            updates.Sort(Comparator.Comparing<DocValuesUpdate.NumericDocValuesUpdate, BytesRef>(((u) => u.term.bytes)));
+            updates.Sort(Comparator.Comparing<DocValuesUpdate.NumericDocValuesUpdate, BytesRef>((u) => u.term.bytes));
             SortedDictionary<BytesRef, DocValuesUpdate.NumericDocValuesUpdate> byTerms = new TreeMap<BytesRef, DocValuesUpdate.NumericDocValuesUpdate>();
             foreach (DocValuesUpdate.NumericDocValuesUpdate update in updates)
             {
-                byTerms.Compute(update.term.bytes, ((_, v) => v != null && v.docIDUpTo >= update.docIDUpTo ? v : update));
+                byTerms.Compute(update.term.bytes, (_, v) => v != null && v.docIDUpTo >= update.docIDUpTo ? v : update);
             }
 
             updates = new List<DocValuesUpdate.NumericDocValuesUpdate>(byTerms.Values());

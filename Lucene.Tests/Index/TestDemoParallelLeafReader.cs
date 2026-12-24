@@ -55,7 +55,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             }
 
             w = new IndexWriter(indexDir, iwc);
-            w.GetConfig().SetMergedSegmentWarmer(((reader) =>
+            w.GetConfig().SetMergedSegmentWarmer((reader) =>
             {
                 // This will build the parallel index for the merged segment before the merge
                 // becomes visible, so reopen delay is only due to
@@ -67,7 +67,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 // building the parallel index, if necessary
                 // building the parallel index, if necessary
                 GetParallelLeafReader(reader, false, GetCurrentSchemaGen());
-            }));
+            });
             // start with empty commit:
             w.Commit();
             mgr = new ReaderManager(new ParallelLeafDirectoryReader(this, currentSchemaGen, DirectoryReader.Open(w)));
@@ -298,7 +298,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
             public override int GetHashCode()
             {
-                return (int)((segID.GetHashCode() * schemaGen));
+                return (int)(segID.GetHashCode() * schemaGen);
             }
 
             public override bool Equals(object _other)
@@ -360,7 +360,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         {
             if (Asserts.Enabled && !(leaf is SegmentReader))
                 throw new InvalidOperationException("leafisSegmentReader");
-            SegmentInfo info = ((SegmentReader)(leaf)).GetSegmentInfo().info;
+            SegmentInfo info = ((SegmentReader)leaf).GetSegmentInfo().info;
             long infoSchemaGen = GetSchemaGen(info);
             if (DEBUG)
                 JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: getParallelLeafReader: " + leaf + " infoSchemaGen=" + infoSchemaGen + " vs schemaGen=" + schemaGen + " doCache=" + doCache);
@@ -562,7 +562,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     LeafReader wrapped = this.pclass.GetCurrentReader(reader, schemaGen);
                     if (wrapped is ParallelLeafReader)
                     {
-                        parallelReaders.Add((ParallelLeafReader)(wrapped));
+                        parallelReaders.Add((ParallelLeafReader)wrapped);
                     }
 
                     return SlowCodecReaderWrapper.Wrap(wrapped);
@@ -1093,7 +1093,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             }
             else
             {
-                id = "" + (maxID++);
+                id = "" + maxID++;
                 updateID = null;
             }
 
@@ -1127,7 +1127,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
                 if (DEBUG)
                     reindexer.PrintRefCounts();
-                refreshEveryNumDocs = (int)((1.25 * refreshEveryNumDocs));
+                refreshEveryNumDocs = (int)(1.25 * refreshEveryNumDocs);
             }
 
             if (Random().NextInt(500) == 17)
@@ -1149,7 +1149,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST TOP: commit @ " + (i + 1) + " docs");
                 reindexer.Commit();
                 // reindexer.printRefCounts();
-                commitCloseNumDocs = (int)((1.25 * commitCloseNumDocs));
+                commitCloseNumDocs = (int)(1.25 * commitCloseNumDocs);
             }
 
             // Sometimes close & reopen writer/manager, to confirm the parallel segments persist:
@@ -1159,7 +1159,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST TOP: close writer @ " + (i + 1) + " docs");
                 reindexer.Dispose();
                 reindexer = null;
-                commitCloseNumDocs = (int)((1.25 * commitCloseNumDocs));
+                commitCloseNumDocs = (int)(1.25 * commitCloseNumDocs);
             }
         }
 
@@ -1204,7 +1204,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             }
             else
             {
-                id = "" + (maxID++);
+                id = "" + maxID++;
                 updateID = null;
             }
 
@@ -1229,7 +1229,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST TOP: got reader=" + r);
                 try
                 {
-                    CheckAllNumberDVs(r, "number", true, (int)(currentSchemaGen.Get()));
+                    CheckAllNumberDVs(r, "number", true, (int)currentSchemaGen.Get());
                 }
                 finally
                 {
@@ -1238,7 +1238,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
 
                 if (DEBUG)
                     reindexer.PrintRefCounts();
-                refreshEveryNumDocs = (int)((1.25 * refreshEveryNumDocs));
+                refreshEveryNumDocs = (int)(1.25 * refreshEveryNumDocs);
             }
 
             if (Random().NextInt(500) == 17)
@@ -1266,7 +1266,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST TOP: commit @ " + (i + 1) + " docs");
                 reindexer.Commit();
                 // reindexer.printRefCounts();
-                commitCloseNumDocs = (int)((1.25 * commitCloseNumDocs));
+                commitCloseNumDocs = (int)(1.25 * commitCloseNumDocs);
             }
 
             // Sometimes close & reopen writer/manager, to confirm the parallel segments persist:
@@ -1276,7 +1276,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST TOP: close writer @ " + (i + 1) + " docs");
                 reindexer.Dispose();
                 reindexer = null;
-                commitCloseNumDocs = (int)((1.25 * commitCloseNumDocs));
+                commitCloseNumDocs = (int)(1.25 * commitCloseNumDocs);
             }
         }
 
@@ -1426,7 +1426,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             }
             else
             {
-                id = "" + (maxID++);
+                id = "" + maxID++;
                 updateID = null;
             }
 
@@ -1461,7 +1461,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     reindexer.mgr.Release(r);
                 }
 
-                refreshEveryNumDocs = (int)((1.25 * refreshEveryNumDocs));
+                refreshEveryNumDocs = (int)(1.25 * refreshEveryNumDocs);
             }
 
             if (i > 0 && Random().NextInt(10) == 7)
@@ -1475,7 +1475,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 if (DEBUG)
                     JavaSystem.@out.Println("TEST: commit @ " + (i + 1) + " docs");
                 reindexer.Commit();
-                commitCloseNumDocs = (int)((1.25 * commitCloseNumDocs));
+                commitCloseNumDocs = (int)(1.25 * commitCloseNumDocs);
             }
 
             // Sometimes close & reopen writer/manager, to confirm the parallel segments persist:
@@ -1485,7 +1485,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     JavaSystem.@out.Println("TEST: close writer @ " + (i + 1) + " docs");
                 reindexer.Dispose();
                 reindexer = null;
-                commitCloseNumDocs = (int)((1.25 * commitCloseNumDocs));
+                commitCloseNumDocs = (int)(1.25 * commitCloseNumDocs);
             }
         }
 
@@ -1555,7 +1555,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         {
             long value = long.Parse(storedFields.Document(scoreDoc.doc)["text"].Split(" ")[1]);
             AssertTrue(value >= last);
-            AssertEquals(value, ((long)(((FieldDoc)(scoreDoc)).fields.GetValue(0))));
+            AssertEquals(value, (long)((FieldDoc)scoreDoc).fields.GetValue(0));
             last = value;
         }
     }
@@ -1583,7 +1583,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 AssertTrue(value <= max);
             }
 
-            Arrays.Sort(hits.scoreDocs, Comparator.ComparingInt<ScoreDoc>(((a) => a.doc)));
+            Arrays.Sort(hits.scoreDocs, Comparator.ComparingInt<ScoreDoc>((a) => a.doc));
             NumericDocValues numbers = MultiDocValues.GetNumericValues(s.GetIndexReader(), "number");
             foreach (ScoreDoc hit in hits.scoreDocs)
             {

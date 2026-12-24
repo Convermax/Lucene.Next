@@ -14,7 +14,7 @@ namespace Lucene.Tests.Index;
 public class RandomPostingsTester : JUnitAssert
 {
     private static readonly IndexPackageAccess INDEX_PACKAGE_ACCESS = TestSecrets.GetIndexPackageAccess();
-    private static readonly IntToLongFunction DOC_TO_NORM = ((doc) => 1 + (doc & 0x0f));
+    private static readonly IntToLongFunction DOC_TO_NORM = (doc) => 1 + (doc & 0x0f);
     /// <summary>
     /// Which features to test.
     /// </summary>
@@ -1151,7 +1151,7 @@ public class RandomPostingsTester : JUnitAssert
             }
             else
             {
-                docToNorm = ((_) => 1L);
+                docToNorm = (_) => 1L;
             }
 
             // First check impacts and block uptos
@@ -1210,7 +1210,7 @@ public class RandomPostingsTester : JUnitAssert
 
                 freq = impactsEnum.Freq();
                 long norm = docToNorm(doc);
-                int idx = impactsCopy.BinarySearch(new Impact(freq, norm), Comparator.Comparing<Impact, int>(((i) => i.freq)));
+                int idx = impactsCopy.BinarySearch(new Impact(freq, norm), Comparator.Comparing<Impact, int>((i) => i.freq));
                 if (idx < 0)
                 {
                     idx = -1 - idx;
@@ -1310,7 +1310,7 @@ public class RandomPostingsTester : JUnitAssert
 
                 freq = impactsEnum.Freq();
                 long norm = docToNorm(doc);
-                int idx = impactsCopy.BinarySearch(new Impact(freq, norm), Comparator.Comparing<Impact, int>(((i) => i.freq)));
+                int idx = impactsCopy.BinarySearch(new Impact(freq, norm), Comparator.Comparing<Impact, int>((i) => i.freq));
                 if (idx < 0)
                 {
                     idx = -1 - idx;
@@ -1419,7 +1419,7 @@ public class RandomPostingsTester : JUnitAssert
                 while (true)
                 {
                     int curDoc = pe1.DocID();
-                    int upTo = TestUtil.NextInt(random, curDoc, (int)(Math.Min(int.MaxValue, curDoc + 512L)));
+                    int upTo = TestUtil.NextInt(random, curDoc, (int)Math.Min(int.MaxValue, curDoc + 512L));
                     pe1.NextPostings(upTo, buffer);
                     AssertEquals(buffer.size == 0, curDoc >= upTo);
                     for (int i = 0; i < buffer.size; ++i)

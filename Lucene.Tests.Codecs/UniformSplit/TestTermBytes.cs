@@ -56,7 +56,7 @@ public class TestTermBytes : LuceneTestCase
     {
         IList<BytesRef> src = vocab.KeySet().Stream().Sorted().Map(v => new BytesRef(v)).ToList();
         IList<TermBytes> output = CompressPrefixes(src);
-        ValidateMapList(vocab, src.Stream().Map(v => v.Utf8ToString()).ToList(), output.Stream().Map(((e) => e.GetSuffixOffset() + CreateSuffixBytes(e).Utf8ToString())).ToList());
+        ValidateMapList(vocab, src.Stream().Map(v => v.Utf8ToString()).ToList(), output.Stream().Map((e) => e.GetSuffixOffset() + CreateSuffixBytes(e).Utf8ToString()).ToList());
     }
 
     private BytesRef CreateSuffixBytes(TermBytes termBytes)
@@ -75,7 +75,7 @@ public class TestTermBytes : LuceneTestCase
     {
         IList<BytesRef> src = vocab.KeySet().Stream().Sorted().Map(v => new BytesRef(v)).ToList();
         IList<TermBytes> output = CompressPrefixes(src);
-        ValidateMapList(vocab, src.Stream().Map(v => v.Utf8ToString()).ToList(), output.Stream().Map(((e) => new BytesRef(e.GetTerm().bytes, 0, e.GetMdpLength()).Utf8ToString())).ToList());
+        ValidateMapList(vocab, src.Stream().Map(v => v.Utf8ToString()).ToList(), output.Stream().Map((e) => new BytesRef(e.GetTerm().bytes, 0, e.GetMdpLength()).Utf8ToString()).ToList());
     }
 
     private void ValidateIncrementalDecoding(Dictionary<string, string> vocab)
@@ -139,6 +139,6 @@ public class TestTermBytes : LuceneTestCase
             throw new InvalidOperationException("insert at least one row");
         if (Asserts.Enabled && !(src[0].Length == 2))
             throw new InvalidOperationException("two columns are mandatory");
-        return Arrays.Stream(src).Collect(Collectors.ToMap<string[], string, string>(((kv) => kv[0]), ((kv) => kv[1])));
+        return Arrays.Stream(src).Collect(Collectors.ToMap<string[], string, string>((kv) => kv[0], (kv) => kv[1]));
     }
 }

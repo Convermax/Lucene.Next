@@ -104,7 +104,7 @@ public class TestRamUsageEstimator : LuceneTestCase
 
         long actual = RamUsed(bytes);
         long estimated = SizeOf(bytes);
-        AssertEquals((double)(actual), (double)(estimated), (double)(actual) * 0.1);
+        AssertEquals((double)actual, (double)estimated, (double)actual * 0.1);
     }
 
     public virtual void TestMap()
@@ -120,12 +120,12 @@ public class TestRamUsageEstimator : LuceneTestCase
         double errorFactor = COMPRESSED_REFS_ENABLED ? 0.2 : 0.3;
         long actual = RamUsed(map);
         long estimated = RamUsageEstimator.SizeOfObject(map);
-        AssertEquals((double)(actual), (double)(estimated), (double)(actual) * errorFactor);
+        AssertEquals((double)actual, (double)estimated, (double)actual * errorFactor);
         // test recursion
         map.Put("self", map);
         actual = RamUsed(map);
         estimated = RamUsageEstimator.SizeOfObject(map);
-        AssertEquals((double)(actual), (double)(estimated), (double)(actual) * errorFactor);
+        AssertEquals((double)actual, (double)estimated, (double)actual * errorFactor);
     }
 
     public virtual void TestAccountable()
@@ -146,12 +146,12 @@ public class TestRamUsageEstimator : LuceneTestCase
 
         long actual = RamUsed(list);
         long estimated = RamUsageEstimator.SizeOfObject(list);
-        AssertEquals((double)(actual), (double)(estimated), (double)(actual) * 0.1);
+        AssertEquals((double)actual, (double)estimated, (double)actual * 0.1);
         // test recursion
         list.Add(list);
         actual = RamUsed(list);
         estimated = RamUsageEstimator.SizeOfObject(list);
-        AssertEquals((double)(actual), (double)(estimated), (double)(actual) * 0.1);
+        AssertEquals((double)actual, (double)estimated, (double)actual * 0.1);
     }
 
     public virtual void TestQuery()
@@ -162,7 +162,7 @@ public class TestRamUsageEstimator : LuceneTestCase
         long estimated = RamUsageEstimator.SizeOfObject(bq);
         // sizeOfObject uses much lower default size estimate than we normally use
         // but the query-specific default is so large that the comparison becomes meaningless.
-        AssertEquals((double)(actual), (double)(estimated), (double)(actual) * 0.5);
+        AssertEquals((double)actual, (double)estimated, (double)actual * 0.5);
     }
 
     public virtual void TestReferenceSize()

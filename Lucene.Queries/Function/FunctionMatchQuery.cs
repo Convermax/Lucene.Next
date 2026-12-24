@@ -106,7 +106,7 @@ public sealed class FunctionMatchQuery : Query
             return true;
         if (o == null || !SameClassAs(o))
             return false;
-        FunctionMatchQuery that = (FunctionMatchQuery)(o);
+        FunctionMatchQuery that = (FunctionMatchQuery)o;
         return Objects.Equals(source, that.source) && Objects.Equals(filter, that.filter);
     }
 

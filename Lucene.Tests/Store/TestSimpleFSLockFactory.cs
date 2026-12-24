@@ -31,10 +31,10 @@ public class TestSimpleFSLockFactory : BaseLockFactoryTestCase
                 AssumeNoException("test requires the ability to delete a locked file", e);
             }
 
-            ExpectThrows<IOException>(typeof(IOException), (() =>
+            ExpectThrows<IOException>(typeof(IOException), () =>
             {
                 @lock.EnsureValid();
-            }));
+            });
             IOUtils.CloseWhileHandlingException(@lock);
         }
         finally

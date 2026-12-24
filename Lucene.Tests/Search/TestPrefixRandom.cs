@@ -87,7 +87,7 @@ public class TestPrefixRandom : LuceneTestCase
                 return false;
             }
 
-            DumbPrefixQuery that = (DumbPrefixQuery)(obj);
+            DumbPrefixQuery that = (DumbPrefixQuery)obj;
             return prefix.Equals(that.prefix);
         }
     }

@@ -83,7 +83,7 @@ public sealed class IntervalQuery : Query
             return true;
         if (o == null || !SameClassAs(o))
             return false;
-        IntervalQuery that = (IntervalQuery)(o);
+        IntervalQuery that = (IntervalQuery)o;
         return Objects.Equals(field, that.field) && Objects.Equals(intervalsSource, that.intervalsSource);
     }
 
@@ -103,7 +103,7 @@ public sealed class IntervalQuery : Query
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            IntervalScorer scorer = (IntervalScorer)(Scorer(context));
+            IntervalScorer scorer = (IntervalScorer)Scorer(context);
             if (scorer != null)
             {
                 int newDoc = scorer.GetEnumerator().Advance(doc);
@@ -119,7 +119,7 @@ public sealed class IntervalQuery : Query
 
         public override Matches Matches(LeafReaderContext context, int doc)
         {
-            return MatchesUtils.ForField(this.pclass.field, (() =>
+            return MatchesUtils.ForField(this.pclass.field, () =>
             {
                 MatchesIterator mi = this.pclass.intervalsSource.Matches(this.pclass.field, context, doc);
                 if (mi == null)
@@ -128,7 +128,7 @@ public sealed class IntervalQuery : Query
                 }
 
                 return new AnonymousFilterMatchesIterator(mi, this);
-            }));
+            });
         }
 
         private sealed class AnonymousFilterMatchesIterator : FilterMatchesIterator

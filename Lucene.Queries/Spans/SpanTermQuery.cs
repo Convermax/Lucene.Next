@@ -101,7 +101,7 @@ public class SpanTermQuery : SpanQuery
 
         public override Spans GetSpans(LeafReaderContext context, Postings requiredPostings)
         {
-            if (Asserts.Enabled && !(termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context))))
+            if (Asserts.Enabled && !termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context)))
                 throw new InvalidOperationException("The top-reader used to create Weight is not the same as the current reader's top-reader (" + ReaderUtil.GetTopLevelContext(context));
             IOSupplier<TermState> supplier = termStates[context];
             TermState state = supplier == null ? null : supplier();
@@ -151,7 +151,7 @@ public class SpanTermQuery : SpanQuery
         long totalTermFreq = termsEnum.TotalTermFreq();
         if (Asserts.Enabled && !(totalTermFreq > 0))
             throw new InvalidOperationException("totalTermFreq>0");
-        float expOccurrencesInMatchingDoc = totalTermFreq / (float)(docFreq);
+        float expOccurrencesInMatchingDoc = totalTermFreq / (float)docFreq;
         return TERM_POSNS_SEEK_OPS_PER_DOC + expOccurrencesInMatchingDoc * TERM_OPS_PER_POS;
     }
 
@@ -172,6 +172,6 @@ public class SpanTermQuery : SpanQuery
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && term.Equals(((SpanTermQuery)(other)).term);
+        return SameClassAs(other) && term.Equals(((SpanTermQuery)other).term);
     }
 }

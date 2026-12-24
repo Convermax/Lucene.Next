@@ -39,11 +39,11 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         int upto = 0;
         while ((value & ~0x7FL) != 0L)
         {
-            bytes.bytes[bytes.offset + upto++] = (byte)(((value & 0x7FL) | 0x80L));
+            bytes.bytes[bytes.offset + upto++] = (byte)((value & 0x7FL) | 0x80L);
             value >>>= 7;
         }
 
-        bytes.bytes[bytes.offset + upto++] = (byte)(value);
+        bytes.bytes[bytes.offset + upto++] = (byte)value;
         bytes.length = upto;
         //    System.err.println("[" + Thread.currentThread().getName() + "] value=" + orig + ", bytes="
         // + bytes);
@@ -491,14 +491,14 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         writer.Commit();
         // in-memory document
         writer.AddDocument(doc);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             writer.UpdateBinaryDocValue(new Term("key", "doc"), "bdv", ToBytes(17L));
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             writer.UpdateBinaryDocValue(new Term("key", "doc"), "foo", ToBytes(17L));
-        }));
+        });
         writer.Dispose();
         dir.Dispose();
     }
@@ -730,7 +730,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         int numIters = TEST_NIGHTLY ? AtLeast(1000) : AtLeast(100);
         for (int iter = 0; iter < numIters; iter++)
         {
-            BytesRef value = ToBytes((long)(Random().NextInt(valueRange)));
+            BytesRef value = ToBytes((long)Random().NextInt(valueRange));
             if (docs.IsEmpty() || Random().NextInt(3) == 1)
             {
                 int id = docs.Count;
@@ -1007,13 +1007,13 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         Document doc2 = new Document();
         doc2.Add(new StringField("id", "doc1", Field.Store.NO));
         doc2.Add(new StringField("bdv", "mock-value", Field.Store.NO));
-        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc2)));
+        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => writer.AddDocument(doc2));
         string expectedErrMsg = "cannot change field \"bdv\" from doc values type=BINARY to inconsistent doc values type=NONE";
         AssertEquals(expectedErrMsg, exception.GetMessage());
         doc2.Add(new BinaryDocValuesField("bdv", ToBytes(10L)));
         writer.AddDocument(doc2);
         // update doc values of bdv field in the second segment
-        exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.UpdateBinaryDocValue(new Term("id", "doc1"), "bdv", ToBytes(5L))));
+        exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => writer.UpdateBinaryDocValue(new Term("id", "doc1"), "bdv", ToBytes(5L)));
         expectedErrMsg = "Can't update [BINARY] doc values; the field [bdv] must be doc values only field, but is also indexed with postings.";
         AssertEquals(expectedErrMsg, exception.GetMessage());
         writer.Commit();
@@ -1043,7 +1043,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
         doc.Add(new BinaryDocValuesField("f", ToBytes(5L)));
         writer.AddDocument(doc);
         writer.Commit();
-        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.UpdateBinaryDocValue(new Term("f", "mock-value"), "f", ToBytes(17L))));
+        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => writer.UpdateBinaryDocValue(new Term("f", "mock-value"), "f", ToBytes(17L)));
         string expectedErrMsg = "Can't update [BINARY] doc values; the field [f] must be doc values only field, but is also indexed with postings.";
         AssertEquals(expectedErrMsg, exception.GetMessage());
         writer.Dispose();

@@ -90,10 +90,10 @@ public class TestCharArrayIterator : LuceneTestCase
         AssertEquals(ci.GetEndIndex(), ci.GetIndex());
         // setIndex()
         ci.SetText("test".ToCharArray(), 0, "test".Length);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             ci.SetIndex(5);
-        }));
+        });
         // clone()
         char[] text = "testing".ToCharArray();
         ci.SetText(text, 0, text.Length);

@@ -24,7 +24,7 @@ public sealed class OnHeapFSTStore : FSTReader
         if (numBytes > 1 << maxBlockBits)
         {
             // FST is big: we need multiple pages
-            dataOutput = (ReadWriteDataOutput)(FSTCompiler<object>.GetOnHeapReaderWriter(maxBlockBits));
+            dataOutput = (ReadWriteDataOutput)FSTCompiler<object>.GetOnHeapReaderWriter(maxBlockBits);
             dataOutput.CopyBytes(@in, numBytes);
             dataOutput.Freeze();
             bytesArray = null;
@@ -32,7 +32,7 @@ public sealed class OnHeapFSTStore : FSTReader
         else
         {
             // FST fits into a single block: use ByteArrayBytesStoreReader for less overhead
-            bytesArray = new byte[(int)(numBytes)];
+            bytesArray = new byte[(int)numBytes];
             @in.ReadBytes(bytesArray, 0, bytesArray.Length);
         }
     }

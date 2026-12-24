@@ -185,7 +185,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             int fromIndex, toIndex;
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
-            JavaBitSet aa = (JavaBitSet)(a.Clone());
+            JavaBitSet aa = (JavaBitSet)a.Clone();
             aa.Flip(fromIndex, toIndex);
             FixedBitSet bb = b.Clone();
             bb.Flip(fromIndex, toIndex);
@@ -193,7 +193,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             DoIterate(aa, bb);
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
-            aa = (JavaBitSet)(a.Clone());
+            aa = (JavaBitSet)a.Clone();
             aa.Clear(fromIndex, toIndex);
             bb = b.Clone();
             bb.Clear(fromIndex, toIndex);
@@ -203,7 +203,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             DoPrevSetBit(aa, bb);
             fromIndex = Random().NextInt(sz / 2);
             toIndex = fromIndex + Random().NextInt(sz - fromIndex);
-            aa = (JavaBitSet)(a.Clone());
+            aa = (JavaBitSet)a.Clone();
             aa.Set(fromIndex, toIndex);
             bb = b.Clone();
             bb.Set(fromIndex, toIndex);
@@ -214,13 +214,13 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             if (b0 != null && b0.Length() <= b.Length())
             {
                 AssertEquals(a.Cardinality(), b.Cardinality());
-                JavaBitSet a_and = (JavaBitSet)(a.Clone());
+                JavaBitSet a_and = (JavaBitSet)a.Clone();
                 a_and.And(a0);
-                JavaBitSet a_or = (JavaBitSet)(a.Clone());
+                JavaBitSet a_or = (JavaBitSet)a.Clone();
                 a_or.Or(a0);
-                JavaBitSet a_xor = (JavaBitSet)(a.Clone());
+                JavaBitSet a_xor = (JavaBitSet)a.Clone();
                 a_xor.Xor(a0);
-                JavaBitSet a_andn = (JavaBitSet)(a.Clone());
+                JavaBitSet a_andn = (JavaBitSet)a.Clone();
                 a_andn.AndNot(a0);
                 FixedBitSet b_and = b.Clone();
                 AssertEquals(b, b_and);
@@ -492,7 +492,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
         {
             // test DocBaseBitSetIterator
             FixedBitSet fixedBitSet2 = MakeFixedBitSet(bits2, numBits2);
-            int[] offsetBits = Arrays.Stream(bits1).Map(((i) => i - offset1)).ToArray();
+            int[] offsetBits = Arrays.Stream(bits1).Map((i) => i - offset1).ToArray();
             DocIdSetIterator disi = new DocBaseBitSetIterator(MakeFixedBitSet(offsetBits, numBits1 - offset1), count1, offset1);
             fixedBitSet2.AndNot(disi);
             DoGet(bitSet2, fixedBitSet2);
@@ -661,7 +661,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
                 {
                     0,
                     TestUtil.NextInt(Random(), 1, (sizeof(long) * 8) - 1),
-                    TestUtil.NextInt(Random(), (sizeof(long) * 8), 512)
+                    TestUtil.NextInt(Random(), sizeof(long) * 8, 512)
                 }
 
                 )
@@ -710,7 +710,7 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
                 {
                     0,
                     TestUtil.NextInt(Random(), 1, (sizeof(long) * 8) - 1),
-                    TestUtil.NextInt(Random(), (sizeof(long) * 8), 512)
+                    TestUtil.NextInt(Random(), sizeof(long) * 8, 512)
                 }
 
                 )
@@ -844,13 +844,13 @@ public class TestFixedBitSet : BaseBitSetTestCase<FixedBitSet>
             {
                 0
             };
-            bitSet.ForEach(from, to, @base, ((bit) =>
+            bitSet.ForEach(from, to, @base, (bit) =>
             {
                 if (index[0] < array.Length)
                 {
                     AssertEquals(bit, array[index[0]++]);
                 }
-            }));
+            });
             AssertEquals(size, index[0]);
         }
     }

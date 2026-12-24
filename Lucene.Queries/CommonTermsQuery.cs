@@ -82,7 +82,7 @@ public class CommonTermsQuery : Query
 
     public override void Visit(QueryVisitor visitor)
     {
-        Term[] selectedTerms = terms.Stream().Filter(((t) => visitor.AcceptField(t.Field()))).ToArray();
+        Term[] selectedTerms = terms.Stream().Filter((t) => visitor.AcceptField(t.Field())).ToArray();
         if (selectedTerms.Length > 0)
         {
             QueryVisitor v = visitor.GetSubVisitor(Occur.SHOULD, this);
@@ -104,7 +104,7 @@ public class CommonTermsQuery : Query
     {
         if (minNrShouldMatch >= 1.0F || minNrShouldMatch == 0.0F)
         {
-            return (int)(minNrShouldMatch);
+            return (int)minNrShouldMatch;
         }
 
         return (int)MathUtils.Round(minNrShouldMatch * numOptional);
@@ -123,7 +123,7 @@ public class CommonTermsQuery : Query
             }
             else
             {
-                if ((maxTermFrequency >= 1F && termStates.DocFreq() > maxTermFrequency) || (termStates.DocFreq() > (int)(Math.Ceiling(maxTermFrequency * (float)(maxDoc)))))
+                if ((maxTermFrequency >= 1F && termStates.DocFreq() > maxTermFrequency) || (termStates.DocFreq() > (int)Math.Ceiling(maxTermFrequency * (float)maxDoc)))
                 {
                     highFreqQueries.Add(NewTermQuery(queryTerms[i], termStates));
                 }
@@ -373,7 +373,7 @@ public class CommonTermsQuery : Query
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((CommonTermsQuery)(other));
+        return SameClassAs(other) && EqualsTo((CommonTermsQuery)other);
     }
 
     private bool EqualsTo(CommonTermsQuery other)

@@ -117,7 +117,7 @@ public class TernaryTree : ICloneable
                 // indicates branch is compressed
                 sc[p] = (char)0xFFFF;
                 // use 'lo' to hold pointer to key
-                lo[p] = (char)(kv.Alloc(len + 1));
+                lo[p] = (char)kv.Alloc(len + 1);
                 Strcpy(kv.GetArray(), lo[p], key, start);
             }
             else
@@ -220,7 +220,7 @@ public class TernaryTree : ICloneable
         int i, d, len = str.Length;
         for (i = 0; i < len; i++)
         {
-            d = (int)(str.CharAt(i)) - a[start + i];
+            d = (int)str.CharAt(i) - a[start + i];
             if (d != 0)
             {
                 return d;
@@ -440,10 +440,10 @@ public class TernaryTree : ICloneable
             {
                 k = kx.Alloc(Strlen(kv.GetArray(), lo[p]) + 1);
                 Strcpy(kx.GetArray(), k, kv.GetArray(), lo[p]);
-                map.Insert(kx.GetArray(), k, (char)(k));
+                map.Insert(kx.GetArray(), k, (char)k);
             }
 
-            lo[p] = (char)(k);
+            lo[p] = (char)k;
         }
         else
         {
@@ -638,7 +638,7 @@ public class TernaryTree : ICloneable
                         break;
                     }
 
-                    ns.Push(new Item((char)(cur), '\0'));
+                    ns.Push(new Item((char)cur, '\0'));
                     if (this.pclass.sc[cur] == 0)
                     {
                         leaf = true;

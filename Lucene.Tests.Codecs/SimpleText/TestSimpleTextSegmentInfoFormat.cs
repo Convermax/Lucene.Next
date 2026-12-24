@@ -39,7 +39,7 @@ public class TestSimpleTextSegmentInfoFormat : BaseSegmentInfoFormatTestCase
                 Fail("SegmentInfos should not be this large");
             }
 
-            byte[] bytes = new byte[(int)(length)];
+            byte[] bytes = new byte[(int)length];
             BytesRef bytesRef = new BytesRef(bytes);
             // If the following are equal, it means the bytes were not well-formed UTF8.
             AssertNotEquals(bytesRef.ToString(), Term.ToString(bytesRef));

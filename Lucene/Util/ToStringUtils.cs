@@ -31,7 +31,7 @@ public sealed class ToStringUtils
         char[] asHex = new char[16];
         for (int i = 16; --i >= 0; x >>>= 4)
         {
-            asHex[i] = HEX[(int)(x) & 0x0F];
+            asHex[i] = HEX[(int)x & 0x0F];
         }
 
         return "0x" + new string(asHex);

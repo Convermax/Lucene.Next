@@ -83,7 +83,7 @@ public class SortedNumericSelector
 
         public override long LongValue()
         {
-            return NumericUtils.SortableFloatBits((int)(@in.LongValue()));
+            return NumericUtils.SortableFloatBits((int)@in.LongValue());
         }
     }
 

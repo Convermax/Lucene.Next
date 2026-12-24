@@ -32,12 +32,12 @@ public class ConstValueSource : ConstNumberSource
 
         public override int IntVal(int doc)
         {
-            return (int)(this.pclass.constant);
+            return (int)this.pclass.constant;
         }
 
         public override long LongVal(int doc)
         {
-            return (long)(this.pclass.constant);
+            return (long)this.pclass.constant;
         }
 
         public override double DoubleVal(int doc)
@@ -81,12 +81,12 @@ public class ConstValueSource : ConstNumberSource
 
     public override int GetInt()
     {
-        return (int)(constant);
+        return (int)constant;
     }
 
     public override long GetLong()
     {
-        return (long)(constant);
+        return (long)constant;
     }
 
     public override float GetFloat()

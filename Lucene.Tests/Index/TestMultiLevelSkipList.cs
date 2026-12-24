@@ -79,7 +79,7 @@ public class TestMultiLevelSkipList : LuceneTestCase
         tp.NextPosition();
         BytesRef b = tp.GetPayload();
         AssertEquals(1, b.length);
-        AssertEquals("Wrong payload for the target " + target + ": " + b.bytes[b.offset], (byte)(target), b.bytes[b.offset]);
+        AssertEquals("Wrong payload for the target " + target + ": " + b.bytes[b.offset], (byte)target, b.bytes[b.offset]);
     }
 
     private class PayloadAnalyzer : Analyzer
@@ -107,7 +107,7 @@ public class TestMultiLevelSkipList : LuceneTestCase
             bool hasNext = input.IncrementToken();
             if (hasNext)
             {
-                payloadAtt.SetPayload(new BytesRef(new byte[] { (byte)(payloadCount.IncrementAndGet()) }));
+                payloadAtt.SetPayload(new BytesRef(new byte[] { (byte)payloadCount.IncrementAndGet() }));
             }
 
             return hasNext;

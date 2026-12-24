@@ -152,17 +152,17 @@ public class TestSortRandom : LuceneTestCase
                 StoredFields storedFields = s.StoredFields();
                 for (int hitIDX = 0; hitIDX < hits.scoreDocs.Length; hitIDX++)
                 {
-                    FieldDoc fd = (FieldDoc)(hits.scoreDocs[hitIDX]);
-                    BytesRef br = (BytesRef)(fd.fields.GetValue(0));
+                    FieldDoc fd = (FieldDoc)hits.scoreDocs[hitIDX];
+                    BytesRef br = (BytesRef)fd.fields.GetValue(0);
                     JavaSystem.@out.Println("    " + hitIDX + ": " + (br == null ? "<missing>" : br.Utf8ToString()) + " id=" + storedFields.Document(fd.doc)["id"]);
                 }
             }
 
             for (int hitIDX = 0; hitIDX < hits.scoreDocs.Length; hitIDX++)
             {
-                FieldDoc fd = (FieldDoc)(hits.scoreDocs[hitIDX]);
+                FieldDoc fd = (FieldDoc)hits.scoreDocs[hitIDX];
                 BytesRef br = expected[hitIDX];
-                BytesRef br2 = (BytesRef)(fd.fields.GetValue(0));
+                BytesRef br2 = (BytesRef)fd.fields.GetValue(0);
                 AssertEquals(br, br2);
             }
         }
@@ -240,7 +240,7 @@ public class TestSortRandom : LuceneTestCase
         {
             public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
             {
-                FixedBitSet bits = this.pclass.bitsets.ComputeIfAbsent(context, ((_) =>
+                FixedBitSet bits = this.pclass.bitsets.ComputeIfAbsent(context, (_) =>
                 {
                     Random random = new Random(context.docBase ^ this.pclass.seed);
                     int maxDoc = context.Reader().MaxDoc();
@@ -257,7 +257,7 @@ public class TestSortRandom : LuceneTestCase
                                 bitset.Set(docID);
                                 // System.out.println("  acc id=" + idSource.getInt(docID) + " docID=" +
                                 // docID);
-                                this.pclass.matchValues.Add(this.pclass.docValues[(int)(idSource.LongValue())]);
+                                this.pclass.matchValues.Add(this.pclass.docValues[(int)idSource.LongValue()]);
                             }
                         }
 
@@ -267,7 +267,7 @@ public class TestSortRandom : LuceneTestCase
                     {
                         throw new IOException(nameof(IOException), e);
                     }
-                }));
+                });
                 // The bitset is built for the whole segment, the first time each leaf is seen. Every
                 // partition iterates through its own set of doc ids, using a separate iterator backed by
                 // the shared bitset.

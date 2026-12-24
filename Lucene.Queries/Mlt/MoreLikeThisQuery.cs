@@ -38,7 +38,7 @@ public class MoreLikeThisQuery : Query
 
         mlt.SetMaxQueryTerms(maxQueryTerms);
         mlt.SetStopWords(stopWords);
-        BooleanQuery bq = (BooleanQuery)(mlt.Like(fieldName, new StringReader(likeText)));
+        BooleanQuery bq = (BooleanQuery)mlt.Like(fieldName, new StringReader(likeText));
         BooleanQuery.Builder newBq = new BooleanQuery.Builder();
         foreach (BooleanClause clause in bq)
         {
@@ -46,7 +46,7 @@ public class MoreLikeThisQuery : Query
         }
 
         // make at least half the terms match
-        newBq.SetMinimumNumberShouldMatch((int)((bq.Clauses().Count * percentTermsToMatch)));
+        newBq.SetMinimumNumberShouldMatch((int)(bq.Clauses().Count * percentTermsToMatch));
         return newBq.Build();
     }
 
@@ -153,7 +153,7 @@ public class MoreLikeThisQuery : Query
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((MoreLikeThisQuery)(other));
+        return SameClassAs(other) && EqualsTo((MoreLikeThisQuery)other);
     }
 
     private bool EqualsTo(MoreLikeThisQuery other)

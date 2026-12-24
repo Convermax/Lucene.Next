@@ -405,7 +405,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                     }
                 }
 
-                checkAt = (long)((checkAt * 1.25));
+                checkAt = (long)(checkAt * 1.25);
                 counter = 0;
             }
         }

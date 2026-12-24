@@ -207,7 +207,7 @@ public class LevenshteinAutomata
 
         a.FinishState();
         Automaton automaton = Operations.RemoveDeadStates(a);
-        if (Asserts.Enabled && !(automaton.IsDeterministic()))
+        if (Asserts.Enabled && !automaton.IsDeterministic())
             throw new InvalidOperationException("automaton.IsDeterministic()");
         return automaton;
     }
@@ -357,21 +357,21 @@ public class LevenshteinAutomata
         };
         protected virtual int Unpack(long[] data, int index, int bitsPerValue)
         {
-            long bitLoc = bitsPerValue * (long)(index);
-            int dataLoc = (int)((bitLoc >> 6));
-            int bitStart = (int)((bitLoc & 63));
+            long bitLoc = bitsPerValue * (long)index;
+            int dataLoc = (int)(bitLoc >> 6);
+            int bitStart = (int)(bitLoc & 63);
             // System.out.println("index=" + index + " dataLoc=" + dataLoc + " bitStart=" + bitStart + "
             // bitsPerV=" + bitsPerValue);
             if (bitStart + bitsPerValue <= 64)
             {
                 // not split
-                return (int)(((data[dataLoc] >> bitStart) & MASKS[bitsPerValue - 1]));
+                return (int)((data[dataLoc] >> bitStart) & MASKS[bitsPerValue - 1]);
             }
             else
             {
                 // split
                 int part = 64 - bitStart;
-                return (int)((((data[dataLoc] >> bitStart) & MASKS[part - 1]) + ((data[1 + dataLoc] & MASKS[bitsPerValue - part - 1]) << part)));
+                return (int)(((data[dataLoc] >> bitStart) & MASKS[part - 1]) + ((data[1 + dataLoc] & MASKS[bitsPerValue - part - 1]) << part));
             }
         }
     }

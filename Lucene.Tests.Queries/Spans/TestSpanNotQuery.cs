@@ -25,10 +25,10 @@ public class TestSpanNotQuery : LuceneTestCase
     {
         SpanTermQuery q1 = new SpanTermQuery(new Term("field1", "foo"));
         SpanTermQuery q2 = new SpanTermQuery(new Term("field2", "bar"));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new SpanNotQuery(q1, q2);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("must have same field"));
     }
 
@@ -44,10 +44,10 @@ public class TestSpanNotQuery : LuceneTestCase
         IndexSearcher @is = new IndexSearcher(ir);
         SpanTermQuery query = new SpanTermQuery(new Term("foo", "bar"));
         SpanTermQuery query2 = new SpanTermQuery(new Term("foo", "baz"));
-        InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             @is.Search(new SpanNotQuery(query, query2), 5);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("was indexed without position data"));
         ir.Dispose();
         dir.Dispose();

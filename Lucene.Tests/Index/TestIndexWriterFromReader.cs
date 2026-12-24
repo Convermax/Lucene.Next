@@ -64,10 +64,10 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.Rollback();
         IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new IndexWriter(dir, iwc);
-        }));
+        });
         AssertEquals("cannot use IndexWriterConfig.setIndexCommit() when index has no commit", expected.GetMessage());
         r.Dispose();
         dir.Dispose();
@@ -86,10 +86,10 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.Dispose();
         IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new IndexWriter(dir, iwc);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("the provided reader is stale: its prior commit file"));
         r.Dispose();
         dir.Dispose();
@@ -110,10 +110,10 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.Dispose();
         IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(r.GetIndexCommit());
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new IndexWriter(dir, iwc);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("the provided reader is stale: its prior commit file"));
         r.Dispose();
         dir.Dispose();
@@ -320,10 +320,10 @@ public class TestIndexWriterFromReader : LuceneTestCase
         IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
         iwc.SetIndexCommit(r.GetIndexCommit());
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new IndexWriter(dir, iwc);
-        }));
+        });
         AssertEquals("cannot use IndexWriterConfig.setIndexCommit() with OpenMode.CREATE", expected.GetMessage());
         IOUtils.Dispose(r, dir);
     }
@@ -341,10 +341,10 @@ public class TestIndexWriterFromReader : LuceneTestCase
         w.Dispose();
         IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetIndexCommit(commit);
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             new IndexWriter(dir, iwc);
-        }));
+        });
         IOUtils.Dispose(r, dir);
     }
 

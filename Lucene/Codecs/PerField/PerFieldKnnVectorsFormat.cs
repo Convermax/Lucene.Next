@@ -129,7 +129,7 @@ public abstract class PerFieldKnnVectorsFormat : KnnVectorsFormat
             else
             {
                 // we've already seen this format, so just grab its suffix
-                if (Asserts.Enabled && !(suffixes.ContainsKey(formatName)))
+                if (Asserts.Enabled && !suffixes.ContainsKey(formatName))
                     throw new InvalidOperationException("suffixes.ContainsKey(formatName)");
                 suffix = writerAndSuffix.suffix;
             }

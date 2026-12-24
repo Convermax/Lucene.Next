@@ -34,31 +34,31 @@ public class TestSpanExplanations : BaseSpanExplanationTestCase
 
     public virtual void TestSF1()
     {
-        SpanQuery q = Sf(("w1"), 1);
+        SpanQuery q = Sf("w1", 1);
         Qtest(q, new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestSF2()
     {
-        SpanQuery q = Sf(("w1"), 1);
+        SpanQuery q = Sf("w1", 1);
         Qtest(new BoostQuery(q, 1000), new int[] { 0, 1, 2, 3 });
     }
 
     public virtual void TestSF4()
     {
-        SpanQuery q = Sf(("xx"), 2);
+        SpanQuery q = Sf("xx", 2);
         Qtest(q, new int[] { 2 });
     }
 
     public virtual void TestSF5()
     {
-        SpanQuery q = Sf(("yy"), 2);
+        SpanQuery q = Sf("yy", 2);
         Qtest(q, new int[] { });
     }
 
     public virtual void TestSF6()
     {
-        SpanQuery q = Sf(("yy"), 4);
+        SpanQuery q = Sf("yy", 4);
         Qtest(new BoostQuery(q, 1000), new int[] { 2 });
     }
 

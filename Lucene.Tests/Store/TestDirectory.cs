@@ -14,7 +14,7 @@ public class TestDirectory : LuceneTestCase
         for (int i = 0; i < largeBuffer.Length; i++)
         {
             // automatically loops with modulo
-            largeBuffer[i] = (byte)(i);
+            largeBuffer[i] = (byte)i;
         }
 
         IList<FSDirectory> dirs0 = new List<FSDirectory>();
@@ -28,7 +28,7 @@ public class TestDirectory : LuceneTestCase
             string fname = "foo." + i;
             string lockname = "foo" + i + ".lck";
             IndexOutput @out = dir.CreateOutput(fname, NewIOContext(Random()));
-            @out.WriteByte((byte)(i));
+            @out.WriteByte((byte)i);
             @out.WriteBytes(largeBuffer, largeBuffer.Length);
             @out.Dispose();
             foreach (FSDirectory d2 in dirs)
@@ -37,14 +37,14 @@ public class TestDirectory : LuceneTestCase
                 AssertTrue(SlowFileExists(d2, fname));
                 AssertEquals(1 + largeBuffer.Length, d2.FileLength(fname));
                 IndexInput input = d2.OpenInput(fname, NewIOContext(Random()));
-                AssertEquals((byte)(i), input.ReadByte());
+                AssertEquals((byte)i, input.ReadByte());
                 // read array with buffering enabled
-                Arrays.Fill(largeReadBuffer, (byte)(0));
+                Arrays.Fill(largeReadBuffer, (byte)0);
                 input.ReadBytes(largeReadBuffer, 0, largeReadBuffer.Length, true);
                 AssertArrayEquals(largeBuffer, largeReadBuffer);
                 // read again without using buffer
                 input.Seek(1L);
-                Arrays.Fill(largeReadBuffer, (byte)(0));
+                Arrays.Fill(largeReadBuffer, (byte)0);
                 input.ReadBytes(largeReadBuffer, 0, largeReadBuffer.Length, false);
                 AssertArrayEquals(largeBuffer, largeReadBuffer);
                 input.Dispose();
@@ -60,7 +60,7 @@ public class TestDirectory : LuceneTestCase
             Lock @lock = dir.ObtainLock(lockname);
             foreach (Directory other in dirs)
             {
-                ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), (() => other.ObtainLock(lockname)));
+                ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), () => other.ObtainLock(lockname));
             }
 
             @lock.Dispose();
@@ -86,7 +86,7 @@ public class TestDirectory : LuceneTestCase
             IndexOutput @out = fsDir.CreateOutput("afile", NewIOContext(Random()));
             @out.Dispose();
             AssertTrue(SlowFileExists(fsDir, "afile"));
-            ExpectThrows<IOException>(typeof(IOException), (() => new NIOFSDirectory(path.Resolve("afile"))));
+            ExpectThrows<IOException>(typeof(IOException), () => new NIOFSDirectory(path.Resolve("afile")));
         }
     }
 

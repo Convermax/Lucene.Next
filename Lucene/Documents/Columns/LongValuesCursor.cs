@@ -90,7 +90,7 @@ public abstract class LongValuesCursor
     {
         for (int i = 0; i < length; i++)
         {
-            NumericUtils.IntToSortableBytes((int)(NextLong()), dst, offset + (i << 2));
+            NumericUtils.IntToSortableBytes((int)NextLong(), dst, offset + (i << 2));
         }
     }
 }

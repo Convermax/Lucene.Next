@@ -369,7 +369,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
                 VectorEncoding.FLOAT16 => sizeof(short),
                 VectorEncoding.FLOAT32 => sizeof(float)
             };
-            long vectorBytes = checked((long)(infoVectorDimension) * byteSize);
+            long vectorBytes = checked((long)infoVectorDimension * byteSize);
             long numBytes = checked(vectorBytes * size);
             if (numBytes != vectorDataLength)
             {

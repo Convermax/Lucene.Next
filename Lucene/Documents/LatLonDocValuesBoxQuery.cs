@@ -53,7 +53,7 @@ internal sealed class LatLonDocValuesBoxQuery : Query
             return false;
         }
 
-        LatLonDocValuesBoxQuery other = (LatLonDocValuesBoxQuery)(obj);
+        LatLonDocValuesBoxQuery other = (LatLonDocValuesBoxQuery)obj;
         return field.Equals(other.field) && crossesDateline == other.crossesDateline && minLatitude == other.minLatitude && maxLatitude == other.maxLatitude && minLongitude == other.minLongitude && maxLongitude == other.maxLongitude;
     }
 
@@ -89,14 +89,14 @@ internal sealed class LatLonDocValuesBoxQuery : Query
             for (int i = 0, count = values.DocValueCount(); i < count; ++i)
             {
                 long value = values.NextValue();
-                int lat = (int)((value >>> 32));
+                int lat = (int)(value >>> 32);
                 if (lat < this.pclass.minLatitude || lat > this.pclass.maxLatitude)
                 {
                     // not within latitude range
                     continue;
                 }
 
-                int lon = (int)((value & 0xFFFFFFFF));
+                int lon = (int)(value & 0xFFFFFFFF);
                 if (this.pclass.crossesDateline)
                 {
                     if (lon > this.pclass.maxLongitude && lon < this.pclass.minLongitude)

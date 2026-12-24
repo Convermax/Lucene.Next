@@ -644,7 +644,7 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         Stream<string> TLDs;
         using (Stream @is = GetType().GetResourceAsStream("TLDs.txt"))
         {
-            TLDs = Stream<string>.Of(new StreamReader(@is, Encoding.UTF8).ReadToEnd().Split("\n")).Filter(((line) => !line.Trim().StartsWith("#") && !line.IsBlank()));
+            TLDs = Stream<string>.Of(new StreamReader(@is, Encoding.UTF8).ReadToEnd().Split("\n")).Filter((line) => !line.Trim().StartsWith("#") && !line.IsBlank());
         }
 
         Analyzer analyzer = new AnonymousAnalyzer3();

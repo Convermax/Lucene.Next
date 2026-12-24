@@ -107,7 +107,7 @@ public abstract class MultiFloatFunction : ValueSource
     {
         if (this.GetType() != o.GetType())
             return false;
-        MultiFloatFunction other = (MultiFloatFunction)(o);
+        MultiFloatFunction other = (MultiFloatFunction)o;
         return this.Name().Equals(other.Name()) && Arrays.Equals(this.sources, other.sources);
     }
 }

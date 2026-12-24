@@ -77,7 +77,7 @@ public sealed class MultiBits : Bits
         }
         else
         {
-            if (Asserts.Enabled && !(CheckLength(reader, doc)))
+            if (Asserts.Enabled && !CheckLength(reader, doc))
                 throw new InvalidOperationException("CheckLength(reader,doc)");
             return bits[doc - starts[reader]];
         }

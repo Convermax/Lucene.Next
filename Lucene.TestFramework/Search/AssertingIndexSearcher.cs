@@ -47,7 +47,7 @@ public class AssertingIndexSearcher : IndexSearcher
             throw new InvalidOperationException("weightisAssertingWeight");
         AssertingCollector assertingCollector = AssertingCollector.Wrap(collector);
         base.Search(leaves, weight, assertingCollector);
-        if (Asserts.Enabled && !(assertingCollector.hasFinishedCollectingPreviousLeaf))
+        if (Asserts.Enabled && !assertingCollector.hasFinishedCollectingPreviousLeaf)
             throw new InvalidOperationException("assertingCollector.hasFinishedCollectingPreviousLeaf");
     }
 

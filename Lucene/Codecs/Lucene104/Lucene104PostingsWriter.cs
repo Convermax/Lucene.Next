@@ -345,11 +345,11 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             throw new InvalidOperationException("v>=0");
         if ((v & ~0x7FFFL) == 0)
         {
-            @out.WriteShort((short)(v));
+            @out.WriteShort((short)v);
         }
         else
         {
-            @out.WriteShort((short)((0x8000L | (v & 0x7FFFL))));
+            @out.WriteShort((short)(0x8000L | (v & 0x7FFFL)));
             @out.WriteVLong(v >> 15);
         }
     }
@@ -360,7 +360,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             throw new InvalidOperationException("docBufferUpto!=0");
         if (docBufferUpto < BLOCK_SIZE)
         {
-            if (Asserts.Enabled && !(finishTerm))
+            if (Asserts.Enabled && !finishTerm)
                 throw new InvalidOperationException("finishTerm");
             PostingsUtil.WriteVIntBlock(level0Output, docDeltaBuffer, freqBuffer, docBufferUpto, writeFreqs);
         }
@@ -388,7 +388,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 if (writePositions)
                 {
                     level0Output.WriteVLong(posOut.GetFilePointer() - level0LastPosFP);
-                    level0Output.WriteByte((byte)(posBufferUpto));
+                    level0Output.WriteByte((byte)posBufferUpto);
                     level0LastPosFP = posOut.GetFilePointer();
                     if (writeOffsets || writePayloads)
                     {
@@ -419,14 +419,14 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             if (Asserts.Enabled && !(docRange == Arrays.Stream(docDeltaBuffer).Sum()))
                 throw new InvalidOperationException("docRange==Arrays.Stream(docDeltaBuffer).Sum()");
             int numBitSetLongs = FixedBitSet.Bits2words(docRange);
-            int numBitsNextBitsPerValue = Math.Min((sizeof(int) * 8), bitsPerValue + 1) * BLOCK_SIZE;
+            int numBitsNextBitsPerValue = Math.Min(sizeof(int) * 8, bitsPerValue + 1) * BLOCK_SIZE;
             if (docRange == BLOCK_SIZE)
             {
-                level0Output.WriteByte((byte)(0));
+                level0Output.WriteByte((byte)0);
             }
             else if (numBitsNextBitsPerValue <= (numBitSetLongs * (sizeof(long) * 8)))
             {
-                level0Output.WriteByte((byte)(bitsPerValue));
+                level0Output.WriteByte((byte)bitsPerValue);
                 forUtil.Encode(docDeltaBuffer, bitsPerValue, level0Output);
             }
             else
@@ -446,7 +446,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
                 // longs, which fits on a byte.
                 if (Asserts.Enabled && !(numBitSetLongs <= BLOCK_SIZE / 2))
                     throw new InvalidOperationException("numBitSetLongs<=BLOCK_SIZE/2");
-                level0Output.WriteByte((byte)(-numBitSetLongs));
+                level0Output.WriteByte((byte)-numBitSetLongs);
                 for (int i = 0; i < numBitSetLongs; ++i)
                 {
                     level0Output.WriteLong(spareBitSet.GetBits()[i]);
@@ -515,7 +515,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             if (writePositions)
             {
                 scratchOutput.WriteVLong(posOut.GetFilePointer() - level1LastPosFP);
-                scratchOutput.WriteByte((byte)(posBufferUpto));
+                scratchOutput.WriteByte((byte)posBufferUpto);
                 level1LastPosFP = posOut.GetFilePointer();
                 if (writeOffsets || writePayloads)
                 {
@@ -534,8 +534,8 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             // Like impacts plus a few vlongs, still way under the max short value
             if (Asserts.Enabled && !(scratchOutput.Size() + sizeof(short) <= short.MaxValue))
                 throw new InvalidOperationException("scratchOutput.Count+sizeof(short)<=short.MaxValue");
-            docOut.WriteShort((short)((scratchOutput.Size() + sizeof(short))));
-            docOut.WriteShort((short)(numImpactBytes));
+            docOut.WriteShort((short)(scratchOutput.Size() + sizeof(short)));
+            docOut.WriteShort((short)numImpactBytes);
             scratchOutput.CopyTo(docOut);
             scratchOutput.Reset();
         }
@@ -582,7 +582,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
     /// </summary>
     public override void FinishTerm(BlockTermState _state)
     {
-        IntBlockTermState state = (IntBlockTermState)(_state);
+        IntBlockTermState state = (IntBlockTermState)_state;
         if (Asserts.Enabled && !(state.docFreq > 0))
             throw new InvalidOperationException("state.docFreq>0");
         // TODO: wasteful we are counting this (counting # docs
@@ -705,7 +705,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
 
     public override void EncodeTerm(DataOutput @out, FieldInfo fieldInfo, BlockTermState _state, bool absolute)
     {
-        IntBlockTermState state = (IntBlockTermState)(_state);
+        IntBlockTermState state = (IntBlockTermState)_state;
         if (absolute)
         {
             lastState = EMPTY_STATE;
@@ -720,7 +720,7 @@ public class Lucene104PostingsWriter : PushPostingsWriterBase
             // Furthermore some ID schemes like auto-increment IDs or Flake IDs are monotonic, so we
             // encode the delta
             // between consecutive doc IDs to save space.
-            long delta = (long)(state.singletonDocID) - lastState.singletonDocID;
+            long delta = (long)state.singletonDocID - lastState.singletonDocID;
             @out.WriteVLong((BitUtil.ZigZagEncode(delta) << 1) | 0x01L);
         }
         else

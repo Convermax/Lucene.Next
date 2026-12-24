@@ -172,7 +172,7 @@ public class TestCheckIndex : BaseTestCheckIndex
             "-threadCount",
             "0"
         };
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => CheckIndex.ParseOptions(args)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => CheckIndex.ParseOptions(args));
     }
 
     private float[] RandomVector(int dim)

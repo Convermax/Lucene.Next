@@ -473,7 +473,7 @@ public class SimpleQueryParser : QueryBuilder
                 }
 
                 // reset all of the state for reuse
-                state.top = AddClause((BooleanQuery)(state.top), branch, state.currentOperation.Value);
+                state.top = AddClause((BooleanQuery)state.top, branch, state.currentOperation.Value);
                 state.previousOperation = state.currentOperation.Value;
             }
 

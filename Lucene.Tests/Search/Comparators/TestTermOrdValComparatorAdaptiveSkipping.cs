@@ -25,7 +25,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         BytesRef z = new BytesRef("z");
         using (Directory dir = NewDirectory())
         {
-            BuildIndex(dir, ((i) => (i & 1) == 0 ? a : z));
+            BuildIndex(dir, (i) => (i & 1) == 0 ? a : z);
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 AssertTopNMatch(new IndexSearcher(reader));
@@ -44,7 +44,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         BytesRef z = new BytesRef("z");
         using (Directory dir = NewDirectory())
         {
-            BuildIndex(dir, ((i) => i < NUM_DOCS / 2 ? a : z));
+            BuildIndex(dir, (i) => i < NUM_DOCS / 2 ? a : z);
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 IndexSearcher searcher = new IndexSearcher(reader);
@@ -70,7 +70,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
 
         using (Directory dir = NewDirectory())
         {
-            BuildIndex(dir, ((_) => values[Random().NextInt(values.Length)]));
+            BuildIndex(dir, (_) => values[Random().NextInt(values.Length)]);
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 AssertTopNMatch(new IndexSearcher(reader));
@@ -88,7 +88,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         BytesRef z = new BytesRef("z");
         using (Directory dir = NewDirectory())
         {
-            BuildIndex(dir, ((i) => (i & 1) == 0 ? a : z));
+            BuildIndex(dir, (i) => (i & 1) == 0 ? a : z);
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 AssertEquals(1, reader.Leaves().Count);
@@ -97,7 +97,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
                 TermOrdValComparator comparator = new TermOrdValComparator(1, SORT_FIELD_SKIP, false, false, Pruning.GREATER_THAN);
                 LeafFieldComparator leafComp = comparator.GetLeafComparator(leafContext);
                 AssertTrue(leafComp is TermOrdValComparator.TermOrdValLeafComparator);
-                var typedLeafComp = (TermOrdValComparator.TermOrdValLeafComparator)(leafComp);
+                var typedLeafComp = (TermOrdValComparator.TermOrdValLeafComparator)leafComp;
                 leafComp.Copy(0, 0);
                 leafComp.SetBottom(0);
                 leafComp.SetHitsThresholdReached();
@@ -129,7 +129,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         BytesRef z = new BytesRef("z");
         using (Directory dir = NewDirectory())
         {
-            BuildIndex(dir, ((i) => i < NUM_DOCS / 2 ? a : z));
+            BuildIndex(dir, (i) => i < NUM_DOCS / 2 ? a : z);
             using (IndexReader reader = DirectoryReader.Open(dir))
             {
                 AssertEquals(1, reader.Leaves().Count);
@@ -138,7 +138,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
                 TermOrdValComparator comparator = new TermOrdValComparator(1, SORT_FIELD_SKIP, false, false, Pruning.GREATER_THAN);
                 LeafFieldComparator leafComp = comparator.GetLeafComparator(leafContext);
                 AssertTrue(leafComp is TermOrdValComparator.TermOrdValLeafComparator);
-                var typedLeafComp = (TermOrdValComparator.TermOrdValLeafComparator)(leafComp);
+                var typedLeafComp = (TermOrdValComparator.TermOrdValLeafComparator)leafComp;
                 leafComp.Copy(0, 0);
                 leafComp.SetBottom(0);
                 leafComp.SetHitsThresholdReached();
@@ -192,8 +192,8 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         AssertEquals("Top-N result count should match", withSkip.scoreDocs.Length, withoutSkip.scoreDocs.Length);
         for (int i = 0; i < withSkip.scoreDocs.Length; i++)
         {
-            FieldDoc skipDoc = (FieldDoc)(withSkip.scoreDocs[i]);
-            FieldDoc noSkipDoc = (FieldDoc)(withoutSkip.scoreDocs[i]);
+            FieldDoc skipDoc = (FieldDoc)withSkip.scoreDocs[i];
+            FieldDoc noSkipDoc = (FieldDoc)withoutSkip.scoreDocs[i];
             AssertEquals("Sort value at position " + i + " should match", skipDoc.fields.GetValue(0), noSkipDoc.fields.GetValue(0));
         }
     }

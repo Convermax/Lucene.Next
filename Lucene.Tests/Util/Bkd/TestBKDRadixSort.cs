@@ -105,7 +105,7 @@ public class TestBKDRadixSort : LuceneTestCase
             radixSelector.HeapRadixSort(points, start, end, splitDim, GetRandomCommonPrefix(config, points, start, end, splitDim));
             byte[] previous = new byte[config.PackedBytesLength()];
             int previousDocId = -1;
-            Arrays.Fill(previous, (byte)(0));
+            Arrays.Fill(previous, (byte)0);
             int dimOffset = splitDim * config.bytesPerDim;
             for (int j = start; j < end; j++)
             {
@@ -160,7 +160,7 @@ public class TestBKDRadixSort : LuceneTestCase
             }
         }
 
-        return (Random().NextBoolean()) ? commonPrefixLength : Random().NextInt(commonPrefixLength);
+        return Random().NextBoolean() ? commonPrefixLength : Random().NextInt(commonPrefixLength);
     }
 
     private BKDConfig GetRandomConfig()

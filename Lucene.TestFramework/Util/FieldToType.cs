@@ -24,11 +24,11 @@ internal class FieldToType : BeforeAfterCallback
     {
         if (value is string)
         {
-            return new Field(name, (string)(value), fieldType);
+            return new Field(name, (string)value, fieldType);
         }
         else if (value is BytesRef)
         {
-            return new Field(name, (BytesRef)(value), fieldType);
+            return new Field(name, (BytesRef)value, fieldType);
         }
         else
         {

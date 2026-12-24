@@ -37,7 +37,7 @@ public sealed class AssertingQuery : Query
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && @in.Equals(((AssertingQuery)(other)).@in);
+        return SameClassAs(other) && @in.Equals(((AssertingQuery)other).@in);
     }
 
     public override int GetHashCode()

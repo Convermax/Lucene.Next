@@ -103,7 +103,7 @@ public class SortedNumericSortField : SortField
         {
             if (Asserts.Enabled && !(sf is SortedNumericSortField))
                 throw new InvalidOperationException("sfisSortedNumericSortField");
-            ((SortedNumericSortField)(sf)).Serialize(@out);
+            ((SortedNumericSortField)sf).Serialize(@out);
         }
     }
 
@@ -135,16 +135,16 @@ public class SortedNumericSortField : SortField
             switch (type)
             {
                 case SortField.Type.INT:
-                    @out.WriteInt((int)(missingValue));
+                    @out.WriteInt((int)missingValue);
                     break;
                 case SortField.Type.LONG:
-                    @out.WriteLong((long)(missingValue));
+                    @out.WriteLong((long)missingValue);
                     break;
                 case SortField.Type.FLOAT:
-                    @out.WriteInt(NumericUtils.FloatToSortableInt((float)(missingValue)));
+                    @out.WriteInt(NumericUtils.FloatToSortableInt((float)missingValue));
                     break;
                 case SortField.Type.DOUBLE:
-                    @out.WriteLong(NumericUtils.DoubleToSortableLong((double)(missingValue)));
+                    @out.WriteLong(NumericUtils.DoubleToSortableLong((double)missingValue));
                     break;
                 case SortField.Type.CUSTOM:
                 case SortField.Type.DOC:
@@ -191,7 +191,7 @@ public class SortedNumericSortField : SortField
             return false;
         if (((object)this).GetType() != obj.GetType())
             return false;
-        SortedNumericSortField other = (SortedNumericSortField)(obj);
+        SortedNumericSortField other = (SortedNumericSortField)obj;
         if (selector != other.selector)
             return false;
         if (type != other.type)
@@ -227,16 +227,16 @@ public class SortedNumericSortField : SortField
         switch (type)
         {
             case SortField.Type.INT:
-                fieldComparator = new AnonymousIntComparator(numHits, GetField(), (int?)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
+                fieldComparator = new AnonymousIntComparator(numHits, GetField(), (int?)missingValue, reverse, isMinOrMax ? pruning : Pruning.NONE, this);
                 break;
             case SortField.Type.FLOAT:
-                fieldComparator = new AnonymousFloatComparator(numHits, GetField(), (float?)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
+                fieldComparator = new AnonymousFloatComparator(numHits, GetField(), (float?)missingValue, reverse, isMinOrMax ? pruning : Pruning.NONE, this);
                 break;
             case SortField.Type.LONG:
-                fieldComparator = new AnonymousLongComparator(numHits, GetField(), (long?)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
+                fieldComparator = new AnonymousLongComparator(numHits, GetField(), (long?)missingValue, reverse, isMinOrMax ? pruning : Pruning.NONE, this);
                 break;
             case SortField.Type.DOUBLE:
-                fieldComparator = new AnonymousDoubleComparator(numHits, GetField(), (double?)(missingValue), reverse, isMinOrMax ? pruning : Pruning.NONE, this);
+                fieldComparator = new AnonymousDoubleComparator(numHits, GetField(), (double?)missingValue, reverse, isMinOrMax ? pruning : Pruning.NONE, this);
                 break;
             case SortField.Type.CUSTOM:
             case SortField.Type.DOC:
@@ -381,13 +381,13 @@ public class SortedNumericSortField : SortField
         switch (type)
         {
             case SortField.Type.INT:
-                return new IndexSorter.IntSorter(Provider.NAME, (int?)(missingValue), reverse, this.GetValue);
+                return new IndexSorter.IntSorter(Provider.NAME, (int?)missingValue, reverse, this.GetValue);
             case SortField.Type.LONG:
-                return new IndexSorter.LongSorter(Provider.NAME, (long?)(missingValue), reverse, this.GetValue);
+                return new IndexSorter.LongSorter(Provider.NAME, (long?)missingValue, reverse, this.GetValue);
             case SortField.Type.DOUBLE:
-                return new IndexSorter.DoubleSorter(Provider.NAME, (double?)(missingValue), reverse, this.GetValue);
+                return new IndexSorter.DoubleSorter(Provider.NAME, (double?)missingValue, reverse, this.GetValue);
             case SortField.Type.FLOAT:
-                return new IndexSorter.FloatSorter(Provider.NAME, (float?)(missingValue), reverse, this.GetValue);
+                return new IndexSorter.FloatSorter(Provider.NAME, (float?)missingValue, reverse, this.GetValue);
             case SortField.Type.CUSTOM:
             case SortField.Type.DOC:
             case SortField.Type.REWRITEABLE:

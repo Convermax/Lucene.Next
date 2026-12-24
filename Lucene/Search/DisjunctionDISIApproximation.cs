@@ -27,7 +27,7 @@ public sealed class DisjunctionDISIApproximation : AbstractDocIdSetIterator
     {
         DisiWrapper[] wrappers = subIterators.ToArray();
         // Sort by descending cost.
-        Arrays.Sort(wrappers, Comparator.ComparingLong<DisiWrapper>(((w) => w.cost)).Reversed());
+        Arrays.Sort(wrappers, Comparator.ComparingLong<DisiWrapper>((w) => w.cost).Reversed());
         long reorderThreshold = leadCost + (leadCost >> 1);
         if (reorderThreshold < 0)
         {

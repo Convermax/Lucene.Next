@@ -16,7 +16,7 @@ public class PrefixCodedTerms : Accountable
 
     public virtual long RamBytesUsed()
     {
-        return content.Stream().MapToLong(((buf) => buf.Capacity)).Sum() + 2 * sizeof(long);
+        return content.Stream().MapToLong((buf) => buf.Capacity).Sum() + 2 * sizeof(long);
     }
 
     /// <summary>
@@ -200,7 +200,7 @@ public class PrefixCodedTerms : Accountable
             return false;
         }
 
-        PrefixCodedTerms other = (PrefixCodedTerms)(obj);
+        PrefixCodedTerms other = (PrefixCodedTerms)obj;
         return Size() == other.Size() && Enumerable.SequenceEqual(this.content, other.content);
     }
 }

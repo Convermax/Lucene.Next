@@ -33,7 +33,7 @@ internal class FloatVectorSimilarityValuesSource : VectorSimilarityValuesSource
             return true;
         if (obj == null || GetType() != obj.GetType())
             return false;
-        FloatVectorSimilarityValuesSource other = (FloatVectorSimilarityValuesSource)(obj);
+        FloatVectorSimilarityValuesSource other = (FloatVectorSimilarityValuesSource)obj;
         return Objects.Equals(fieldName, other.fieldName) && Arrays.Equals(queryVector, other.queryVector);
     }
 

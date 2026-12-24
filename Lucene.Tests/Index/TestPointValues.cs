@@ -37,7 +37,7 @@ public class TestPointValues : LuceneTestCase
         Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         doc.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
         AssertEquals("Inconsistency of field data structures across documents for field [dim] of doc [0]." + " point dimension: expected '1', but it has '2'.", expected.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -53,7 +53,7 @@ public class TestPointValues : LuceneTestCase
         w.AddDocument(doc);
         Document doc2 = new Document();
         doc2.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc2));
         AssertEquals("Inconsistency of field data structures across documents for field [dim] of doc [1]." + " point dimension: expected '1', but it has '2'.", expected.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -70,7 +70,7 @@ public class TestPointValues : LuceneTestCase
         w.Commit();
         Document doc2 = new Document();
         doc2.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc2));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=1, indexDimensionCount=1, numBytes=4 " + "to inconsistent dimensionCount=2, indexDimensionCount=2, numBytes=4", expected.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -89,7 +89,7 @@ public class TestPointValues : LuceneTestCase
         IndexWriter w2 = new IndexWriter(dir, iwc);
         Document doc2 = new Document();
         doc2.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddDocument(doc2)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddDocument(doc2));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=1, indexDimensionCount=1, numBytes=4 " + "to inconsistent dimensionCount=2, indexDimensionCount=2, numBytes=4", expected.GetMessage());
         w2.Dispose();
         dir.Dispose();
@@ -109,7 +109,7 @@ public class TestPointValues : LuceneTestCase
         doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
         w2.AddDocument(doc);
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes(dir)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddIndexes(dir));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=2, indexDimensionCount=2, numBytes=4 " + "to inconsistent dimensionCount=1, indexDimensionCount=1, numBytes=4", expected.GetMessage());
         IOUtils.Dispose(w2, dir, dir2);
     }
@@ -129,7 +129,7 @@ public class TestPointValues : LuceneTestCase
         doc.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
         w2.AddDocument(doc);
         DirectoryReader r = DirectoryReader.Open(dir);
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes((CodecReader)(GetOnlyLeafReader(r)))));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddIndexes((CodecReader)GetOnlyLeafReader(r)));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=2, indexDimensionCount=2, numBytes=4 " + "to inconsistent dimensionCount=1, indexDimensionCount=1, numBytes=4", expected.GetMessage());
         IOUtils.Dispose(r, w2, dir, dir2);
     }
@@ -150,7 +150,7 @@ public class TestPointValues : LuceneTestCase
         doc.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
         w2.AddDocument(doc);
         DirectoryReader r = DirectoryReader.Open(dir);
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TestUtil.AddIndexesSlowly(w2, r)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => TestUtil.AddIndexesSlowly(w2, r));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=2, indexDimensionCount=2, numBytes=4 " + "to inconsistent dimensionCount=1, indexDimensionCount=1, numBytes=4", expected.GetMessage());
         IOUtils.Dispose(r, w2, dir, dir2);
     }
@@ -163,7 +163,7 @@ public class TestPointValues : LuceneTestCase
         Document doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[4]));
         doc.Add(new BinaryPoint("dim", new byte[6]));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
         AssertEquals("Inconsistency of field data structures across documents for field [dim] of doc [0]." + " point num bytes: expected '4', but it has '6'.", expected.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -179,7 +179,7 @@ public class TestPointValues : LuceneTestCase
         w.AddDocument(doc);
         Document doc2 = new Document();
         doc2.Add(new BinaryPoint("dim", new byte[6]));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc2));
         AssertEquals("Inconsistency of field data structures across documents for field [dim] of doc [1]." + " point num bytes: expected '4', but it has '6'.", expected.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -196,7 +196,7 @@ public class TestPointValues : LuceneTestCase
         w.Commit();
         Document doc2 = new Document();
         doc2.Add(new BinaryPoint("dim", new byte[6]));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc2));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=1, indexDimensionCount=1, numBytes=4 " + "to inconsistent dimensionCount=1, indexDimensionCount=1, numBytes=6", expected.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -215,7 +215,7 @@ public class TestPointValues : LuceneTestCase
         IndexWriter w2 = new IndexWriter(dir, iwc);
         Document doc2 = new Document();
         doc2.Add(new BinaryPoint("dim", new byte[6]));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddDocument(doc2)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddDocument(doc2));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=1, indexDimensionCount=1, numBytes=4 " + "to inconsistent dimensionCount=1, indexDimensionCount=1, numBytes=6", expected.GetMessage());
         w2.Dispose();
         dir.Dispose();
@@ -236,7 +236,7 @@ public class TestPointValues : LuceneTestCase
         doc = new Document();
         doc.Add(new BinaryPoint("dim", new byte[6]));
         w2.AddDocument(doc);
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes(dir)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddIndexes(dir));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=1, indexDimensionCount=1, numBytes=6 " + "to inconsistent dimensionCount=1, indexDimensionCount=1, numBytes=4", expected.GetMessage());
         IOUtils.Dispose(w2, dir, dir2);
     }
@@ -257,7 +257,7 @@ public class TestPointValues : LuceneTestCase
         doc.Add(new BinaryPoint("dim", new byte[6]));
         w2.AddDocument(doc);
         DirectoryReader r = DirectoryReader.Open(dir);
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes((CodecReader)(GetOnlyLeafReader(r)))));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddIndexes((CodecReader)GetOnlyLeafReader(r)));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=1, indexDimensionCount=1, numBytes=6 " + "to inconsistent dimensionCount=1, indexDimensionCount=1, numBytes=4", expected.GetMessage());
         IOUtils.Dispose(r, w2, dir, dir2);
     }
@@ -278,7 +278,7 @@ public class TestPointValues : LuceneTestCase
         doc.Add(new BinaryPoint("dim", new byte[6]));
         w2.AddDocument(doc);
         DirectoryReader r = DirectoryReader.Open(dir);
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TestUtil.AddIndexesSlowly(w2, r)));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => TestUtil.AddIndexesSlowly(w2, r));
         AssertEquals("cannot change field \"dim\" from points dimensionCount=1, indexDimensionCount=1, numBytes=6 " + "to inconsistent dimensionCount=1, indexDimensionCount=1, numBytes=4", expected.GetMessage());
         IOUtils.Dispose(r, w2, dir, dir2);
     }
@@ -289,7 +289,7 @@ public class TestPointValues : LuceneTestCase
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
         IndexWriter w = new IndexWriter(dir, iwc);
         Document doc = new Document();
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => doc.Add(new BinaryPoint("dim", new byte[PointValues.MAX_NUM_BYTES + 1]))));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => doc.Add(new BinaryPoint("dim", new byte[PointValues.MAX_NUM_BYTES + 1])));
         Document doc2 = new Document();
         doc2.Add(new IntPoint("dim", 17));
         w.AddDocument(doc2);
@@ -309,7 +309,7 @@ public class TestPointValues : LuceneTestCase
             values[i] = new byte[4];
         }
 
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => doc.Add(new BinaryPoint("dim", values))));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => doc.Add(new BinaryPoint("dim", values)));
         Document doc2 = new Document();
         doc2.Add(new IntPoint("dim", 17));
         w.AddDocument(doc2);
@@ -366,28 +366,28 @@ public class TestPointValues : LuceneTestCase
     public virtual void TestInvalidIntPointUsage()
     {
         IntPoint field = new IntPoint("field", 17, 42);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetIntValue(14)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetIntValue(14));
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => field.NumericValue());
     }
 
     public virtual void TestInvalidLongPointUsage()
     {
         LongPoint field = new LongPoint("field", 17, 42);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetLongValue(14)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetLongValue(14));
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => field.NumericValue());
     }
 
     public virtual void TestInvalidFloatPointUsage()
     {
         FloatPoint field = new FloatPoint("field", 17, 42);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetFloatValue(14)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetFloatValue(14));
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => field.NumericValue());
     }
 
     public virtual void TestInvalidDoublePointUsage()
     {
         DoublePoint field = new DoublePoint("field", 17, 42);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetDoubleValue(14)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetDoubleValue(14));
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => field.NumericValue());
     }
 

@@ -56,7 +56,7 @@ internal class PointValuesWriter
         if (docIDs.Length == numPoints)
         {
             docIDs = ArrayUtil.Grow(docIDs, numPoints + 1);
-            iwBytesUsed.AddAndGet((docIDs.Length - numPoints) * (long)(sizeof(int)));
+            iwBytesUsed.AddAndGet((docIDs.Length - numPoints) * (long)sizeof(int));
         }
 
         long bytesRamBytesUsedBefore = bytes.RamBytesUsed();
@@ -158,7 +158,7 @@ internal class PointValuesWriter
         if (oldLength < numPoints + size)
         {
             docIDs = ArrayUtil.Grow(docIDs, numPoints + size);
-            iwBytesUsed.AddAndGet((docIDs.Length - oldLength) * (long)(sizeof(int)));
+            iwBytesUsed.AddAndGet((docIDs.Length - oldLength) * (long)sizeof(int));
         }
 
         for (int i = 0; i < size; i++)
@@ -252,13 +252,13 @@ internal class PointValuesWriter
 
         public override void GetValue(int i, BytesRef packedValue)
         {
-            long offset = (long)(this.pclass.packedBytesLength) * ords[i];
+            long offset = (long)this.pclass.packedBytesLength * ords[i];
             bytesReader.FillSlice(packedValue, offset, this.pclass.packedBytesLength);
         }
 
         public override byte GetByteAt(int i, int k)
         {
-            long offset = (long)(this.pclass.packedBytesLength) * ords[i] + k;
+            long offset = (long)this.pclass.packedBytesLength * ords[i] + k;
             return bytesReader.GetByte(offset);
         }
 

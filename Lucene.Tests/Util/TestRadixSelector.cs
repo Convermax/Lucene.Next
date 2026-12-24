@@ -106,7 +106,7 @@ public class TestRadixSelector : LuceneTestCase
             }
             else
             {
-                return (int)(uint)(b.bytes[b.offset + k]);
+                return (int)(uint)b.bytes[b.offset + k];
             }
         }
 

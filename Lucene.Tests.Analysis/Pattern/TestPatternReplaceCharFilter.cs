@@ -38,13 +38,13 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         StringBuilder output = new StringBuilder();
         for (int chr = cs.Read(); chr > 0; chr = cs.Read())
         {
-            output.Append((char)(chr));
+            output.Append((char)chr);
         }
 
         StringBuilder indexMatched = new StringBuilder();
         for (int i = 0; i < output.Length; i++)
         {
-            indexMatched.Append((cs.CorrectOffset(i) < 0 ? "-" : input.CharAt(cs.CorrectOffset(i))));
+            indexMatched.Append(cs.CorrectOffset(i) < 0 ? "-" : input.CharAt(cs.CorrectOffset(i)));
         }
 
         bool outputGood = expectedOutput.ContentEquals(output);

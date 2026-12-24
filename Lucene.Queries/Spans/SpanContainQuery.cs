@@ -87,13 +87,13 @@ public abstract class SpanContainQuery : SpanQuery, ICloneable
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
-        SpanQuery rewrittenBig = (SpanQuery)(big.Rewrite(indexSearcher));
-        SpanQuery rewrittenLittle = (SpanQuery)(little.Rewrite(indexSearcher));
+        SpanQuery rewrittenBig = (SpanQuery)big.Rewrite(indexSearcher);
+        SpanQuery rewrittenLittle = (SpanQuery)little.Rewrite(indexSearcher);
         if (big != rewrittenBig || little != rewrittenLittle)
         {
             try
             {
-                SpanContainQuery clone = (SpanContainQuery)(base.MemberwiseClone());
+                SpanContainQuery clone = (SpanContainQuery)base.MemberwiseClone();
                 clone.big = rewrittenBig;
                 clone.little = rewrittenLittle;
                 return clone;
@@ -119,7 +119,7 @@ public abstract class SpanContainQuery : SpanQuery, ICloneable
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((SpanContainQuery)(other));
+        return SameClassAs(other) && EqualsTo((SpanContainQuery)other);
     }
 
     private bool EqualsTo(SpanContainQuery other)

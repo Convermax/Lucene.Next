@@ -16,10 +16,10 @@ public class TestBytesRef : LuceneTestCase
     {
         byte[] bytes = new byte[]
         {
-            (byte)('a'),
-            (byte)('b'),
-            (byte)('c'),
-            (byte)('d')
+            (byte)'a',
+            (byte)'b',
+            (byte)'c',
+            (byte)'d'
         };
         BytesRef b = new BytesRef(bytes);
         AssertEquals(bytes, b.bytes);
@@ -48,9 +48,9 @@ public class TestBytesRef : LuceneTestCase
         BytesRef from = new BytesRef(new byte[] { 1, 2 });
         // now invalid
         from.offset += 1;
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             BytesRef.DeepCopyOf(from);
-        }));
+        });
     }
 }

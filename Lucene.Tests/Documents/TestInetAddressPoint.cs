@@ -111,7 +111,7 @@ public class TestInetAddressPoint : LuceneTestCase
         AssertEquals(IPAddress.Parse("1.2.4.0"), InetAddressPoint.NextUp(IPAddress.Parse("1.2.3.255")));
         AssertEquals(IPAddress.Parse("0.0.0.0"), InetAddressPoint.NextUp(IPAddress.Parse("::fffe:ffff:ffff")));
         AssertEquals(IPAddress.Parse("::1:0:0:0"), InetAddressPoint.NextUp(IPAddress.Parse("255.255.255.255")));
-        OverflowException e = ExpectThrows<OverflowException>(typeof(OverflowException), (() => InetAddressPoint.NextUp(IPAddress.Parse("ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff"))));
+        OverflowException e = ExpectThrows<OverflowException>(typeof(OverflowException), () => InetAddressPoint.NextUp(IPAddress.Parse("ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff")));
         AssertEquals("Overflow: there is no greater InetAddress than ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff", e.GetMessage());
     }
 
@@ -122,7 +122,7 @@ public class TestInetAddressPoint : LuceneTestCase
         AssertEquals(IPAddress.Parse("1.2.3.255"), InetAddressPoint.NextDown(IPAddress.Parse("1.2.4.0")));
         AssertEquals(IPAddress.Parse("::fffe:ffff:ffff"), InetAddressPoint.NextDown(IPAddress.Parse("0.0.0.0")));
         AssertEquals(IPAddress.Parse("255.255.255.255"), InetAddressPoint.NextDown(IPAddress.Parse("::1:0:0:0")));
-        OverflowException e = ExpectThrows<OverflowException>(typeof(OverflowException), (() => InetAddressPoint.NextDown(IPAddress.Parse("::"))));
+        OverflowException e = ExpectThrows<OverflowException>(typeof(OverflowException), () => InetAddressPoint.NextDown(IPAddress.Parse("::")));
         AssertEquals("Underflow: there is no smaller InetAddress than 0:0:0:0:0:0:0:0", e.GetMessage());
     }
 }

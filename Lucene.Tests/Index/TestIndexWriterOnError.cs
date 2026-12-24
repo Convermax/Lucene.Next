@@ -235,7 +235,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                 t.PrintStackTrace(log);
             }
 
-            return (Exception)(e);
+            return (Exception)e;
         }
         else
         {

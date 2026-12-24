@@ -55,7 +55,7 @@ public abstract class SimpleBoolFunction : BoolFunction
     {
         if (this.GetType() != o.GetType())
             return false;
-        SimpleBoolFunction other = (SimpleBoolFunction)(o);
+        SimpleBoolFunction other = (SimpleBoolFunction)o;
         return this.source.Equals(other.source);
     }
 

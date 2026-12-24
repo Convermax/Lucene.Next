@@ -139,7 +139,7 @@ public class RandomIndexWriter : IDisposable
         if (useSoftDeletes)
         {
             c.SetSoftDeletesField("___soft_deletes");
-            softDeletesRatio = 1.0D / (double)(1) + r.NextInt(10);
+            softDeletesRatio = 1.0D / (double)1 + r.NextInt(10);
         }
         else
         {
@@ -275,7 +275,7 @@ public class RandomIndexWriter : IDisposable
                 w.Commit();
             }
 
-            flushAt += TestUtil.NextInt(r, (int)((flushAtFactor * 10)), (int)((flushAtFactor * 1000)));
+            flushAt += TestUtil.NextInt(r, (int)(flushAtFactor * 10), (int)(flushAtFactor * 1000));
             if (flushAtFactor < 2E6)
             {
                 // gradually but exponentially increase time b/w flushes
@@ -430,7 +430,7 @@ public class RandomIndexWriter : IDisposable
         if (flushConcurrently)
         {
             IList<Exception> throwableList = new CopyOnWriteArrayList<Exception>();
-            ThreadWrapper thread = new ThreadWrapper((() =>
+            ThreadWrapper thread = new ThreadWrapper(() =>
             {
                 try
                 {
@@ -440,7 +440,7 @@ public class RandomIndexWriter : IDisposable
                 {
                     throwableList.Add(e);
                 }
-            }));
+            });
             thread.Start();
             try
             {
@@ -474,11 +474,11 @@ public class RandomIndexWriter : IDisposable
 
                 if (primary is IOException)
                 {
-                    throw (IOException)(primary);
+                    throw (IOException)primary;
                 }
                 else if (primary is Exception)
                 {
-                    throw (Exception)(primary);
+                    throw (Exception)primary;
                 }
                 else
                 {

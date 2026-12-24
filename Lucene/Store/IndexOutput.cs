@@ -65,10 +65,10 @@ public abstract class IndexOutput : DataOutput, IDisposable
     public long AlignFilePointer(int alignmentBytes)
     {
         long offset = GetFilePointer(), alignedOffset = AlignOffset(offset, alignmentBytes);
-        int count = (int)((alignedOffset - offset));
+        int count = (int)(alignedOffset - offset);
         for (int i = 0; i < count; i++)
         {
-            WriteByte((byte)(0));
+            WriteByte((byte)0);
         }
 
         return alignedOffset;

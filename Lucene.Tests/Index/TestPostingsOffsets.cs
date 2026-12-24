@@ -305,7 +305,7 @@ public class TestPostingsOffsets : LuceneTestCase
             for (int i = 0; i < sub.MaxDoc(); i++)
             {
                 AssertEquals(i, values.NextDoc());
-                docIDToID[i] = (int)(values.LongValue());
+                docIDToID[i] = (int)values.LongValue();
             }
 
             foreach (string term in terms)
@@ -391,34 +391,34 @@ public class TestPostingsOffsets : LuceneTestCase
     // NOTE: the next two tests aren't that good as we need an EvilToken...
     public virtual void TestNegativeOffsets()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             CheckTokens(new Token[] { MakeToken("foo", 1, -1, -1) });
-        }));
+        });
     }
 
     public virtual void TestIllegalOffsets()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             CheckTokens(new Token[] { MakeToken("foo", 1, 1, 0) });
-        }));
+        });
     }
 
     public virtual void TestIllegalOffsetsAcrossFieldInstances()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             CheckTokens(new Token[] { MakeToken("use", 1, 150, 160) }, new Token[] { MakeToken("use", 1, 50, 60) });
-        }));
+        });
     }
 
     public virtual void TestBackwardsOffsets()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             CheckTokens(new Token[] { MakeToken("foo", 1, 0, 3), MakeToken("foo", 1, 4, 7), MakeToken("foo", 0, 3, 6) });
-        }));
+        });
     }
 
     public virtual void TestStackedTokens()
@@ -434,14 +434,14 @@ public class TestPostingsOffsets : LuceneTestCase
         // add good document
         Document doc = new Document();
         iw.AddDocument(doc);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
             ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
             doc.Add(new Field("foo", "bar", ft));
             doc.Add(new Field("foo", "bar", ft));
             iw.AddDocument(doc);
-        }));
+        });
         iw.Commit();
         iw.Dispose();
         // make sure we see our good doc

@@ -21,11 +21,11 @@ public class TestForTooMuchCloning : LuceneTestCase
         TieredMergePolicy tmp = new TieredMergePolicy();
         tmp.SetSegmentsPerTier(2);
         AtomicInt32 segmentsMerged = new AtomicInt32();
-        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetMaxBufferedDocs(2).SetMergePolicy(new OneMergeWrappingMergePolicy(tmp, ((oneMerge) =>
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetMaxBufferedDocs(2).SetMergePolicy(new OneMergeWrappingMergePolicy(tmp, (oneMerge) =>
         {
             segmentsMerged.AddAndGet(oneMerge.segments.Count);
             return oneMerge;
-        }))));
+        })));
         int numDocs = 20;
         for (int docs = 0; docs < numDocs; docs++)
         {

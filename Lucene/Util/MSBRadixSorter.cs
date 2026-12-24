@@ -80,7 +80,7 @@ public abstract class MSBRadixSorter : Sorter
                     break;
                 }
 
-                pivot.Append((byte)(b));
+                pivot.Append((byte)b);
             }
         }
 
@@ -172,7 +172,7 @@ public abstract class MSBRadixSorter : Sorter
             return;
         }
 
-        if (Asserts.Enabled && !(AssertHistogram(commonPrefixLength, histogram)))
+        if (Asserts.Enabled && !AssertHistogram(commonPrefixLength, histogram))
             throw new InvalidOperationException("AssertHistogram(commonPrefixLength,histogram)");
         int[] startOffsets = histogram;
         int[] endOffsets = this.endOffsets;

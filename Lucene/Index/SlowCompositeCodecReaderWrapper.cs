@@ -301,7 +301,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 return this;
             }
 
-            return new DocValuesSub<T>((T)((sub.Copy())), docStart, ordStart);
+            return new DocValuesSub<T>((T)sub.Copy(), docStart, ordStart);
         }
     }
 
@@ -999,7 +999,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 DocValuesSub<FloatVectorValues> sub = subs[lastSubIndex];
                 if (Asserts.Enabled && !(sub.sub != null))
                     throw new InvalidOperationException("sub.sub!=null");
-                return (sub.sub).VectorValue(ord - sub.ordStart);
+                return sub.sub.VectorValue(ord - sub.ordStart);
             }
         }
 
@@ -1117,7 +1117,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 DocValuesSub<Float16VectorValues> sub = subs[lastSubIndex];
                 if (Asserts.Enabled && !(sub.sub != null))
                     throw new InvalidOperationException("sub.sub!=null");
-                return (sub.sub).VectorValue(ord - sub.ordStart);
+                return sub.sub.VectorValue(ord - sub.ordStart);
             }
         }
 

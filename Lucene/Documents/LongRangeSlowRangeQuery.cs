@@ -22,7 +22,7 @@ internal class LongRangeSlowRangeQuery : BinaryRangeFieldRangeQuery
             return false;
         }
 
-        LongRangeSlowRangeQuery that = (LongRangeSlowRangeQuery)(obj);
+        LongRangeSlowRangeQuery that = (LongRangeSlowRangeQuery)obj;
         return Objects.Equals(field, that.field) && Arrays.Equals(min, that.min) && Arrays.Equals(max, that.max);
     }
 

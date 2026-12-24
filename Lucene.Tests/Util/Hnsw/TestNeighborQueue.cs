@@ -108,7 +108,7 @@ public class TestNeighborQueue : LuceneTestCase
 
     public virtual void TestInvalidArguments()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new NeighborQueue(0, false)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new NeighborQueue(0, false));
     }
 
     public virtual void TestToString()

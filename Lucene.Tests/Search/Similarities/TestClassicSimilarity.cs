@@ -115,7 +115,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
     public virtual void TestSaneNormValues()
     {
         ClassicSimilarity sim = new ClassicSimilarity();
-        TFIDFSimilarity.TFIDFScorer stats = (TFIDFSimilarity.TFIDFScorer)(sim.Scorer(1F, indexSearcher.FieldStats("test")));
+        TFIDFSimilarity.TFIDFScorer stats = (TFIDFSimilarity.TFIDFScorer)sim.Scorer(1F, indexSearcher.FieldStats("test"));
         for (int i = 0; i < 256; i++)
         {
             float boost = stats.normTable[i];

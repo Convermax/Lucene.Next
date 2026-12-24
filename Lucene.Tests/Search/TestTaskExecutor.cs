@@ -23,20 +23,20 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
     public virtual void TestUnwrapIOExceptionFromExecutionException()
     {
         TaskExecutor taskExecutor = new TaskExecutor(executorService);
-        IOException ioException = ExpectThrows<IOException>(typeof(IOException), (() => taskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>((() =>
+        IOException ioException = ExpectThrows<IOException>(typeof(IOException), () => taskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>(() =>
         {
             throw new IOException("io exception");
-        })))));
+        })));
         AssertEquals("io exception", ioException.GetMessage());
     }
 
     public virtual void TestUnwrapRuntimeExceptionFromExecutionException()
     {
         TaskExecutor taskExecutor = new TaskExecutor(executorService);
-        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>((() =>
+        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), () => taskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>(() =>
         {
             throw new Exception("runtime");
-        })))));
+        })));
         AssertEquals("runtime", runtimeException.GetMessage());
         AssertNull(runtimeException.GetCause());
     }
@@ -44,10 +44,10 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
     public virtual void TestUnwrapErrorFromExecutionException()
     {
         TaskExecutor taskExecutor = new TaskExecutor(executorService);
-        OutOfMemoryException outOfMemoryError = ExpectThrows<OutOfMemoryException>(typeof(OutOfMemoryException), (() => taskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>((() =>
+        OutOfMemoryException outOfMemoryError = ExpectThrows<OutOfMemoryException>(typeof(OutOfMemoryException), () => taskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>(() =>
         {
             throw new OutOfMemoryException("oom");
-        })))));
+        })));
         AssertEquals("oom", outOfMemoryError.GetMessage());
         AssertNull(outOfMemoryError.GetCause());
     }
@@ -55,10 +55,10 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
     public virtual void TestUnwrappedExceptions()
     {
         TaskExecutor taskExecutor = new TaskExecutor(executorService);
-        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>((() =>
+        Exception runtimeException = ExpectThrows<Exception>(typeof(Exception), () => taskExecutor.InvokeAll(Collections.SingletonList<Callable<object>>(() =>
         {
             throw new Exception("exc");
-        })))));
+        })));
         AssertEquals("exc", runtimeException.GetMessage());
     }
 
@@ -66,11 +66,11 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
     {
         DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(executorService);
         DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(WrapperUtils.Create((Runnable v) => v()));
-        executorService.Submit<Func<object>>((() =>
+        executorService.Submit<Func<object>>(() =>
         {
             DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(executorService);
             return null;
-        })).Get();
+        }).Get();
     }
 
     private static void DoTestInvokeAllFromTaskDoesNotDeadlockSameSearcher(Executor executor)
@@ -114,13 +114,13 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
 
         public void SetScorer(Scorable scorer)
         {
-            searcher.GetTaskExecutor().InvokeAll(Collections.SingletonList<Callable<object>>((() =>
+            searcher.GetTaskExecutor().InvokeAll(Collections.SingletonList<Callable<object>>(() =>
             {
                 // make sure that we don't miss disabling concurrency one
                 // level deeper
-                searcher.GetTaskExecutor().InvokeAll(Collections.SingletonList<Callable<object>>((() => null)));
+                searcher.GetTaskExecutor().InvokeAll(Collections.SingletonList<Callable<object>>(() => null));
                 return null;
-            })));
+            }));
         }
 
         public void Collect(int doc)
@@ -172,11 +172,11 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
     {
         DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(executorService);
         DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(WrapperUtils.Create((Runnable v) => v()));
-        executorService.Submit<Func<object>>((() =>
+        executorService.Submit<Func<object>>(() =>
         {
             DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(executorService);
             return null;
-        })).Get();
+        }).Get();
     }
 
     private static void DoTestInvokeAllFromTaskDoesNotDeadlockMultipleSearchers(Executor executor)
@@ -227,7 +227,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             // TaskExecutor, the safeguard is shared among all the searchers that get
             // the same executor
             IndexSearcher indexSearcher = new IndexSearcher(reader, executor);
-            indexSearcher.GetTaskExecutor().InvokeAll(Collections.SingletonList<Callable<object>>((() => null)));
+            indexSearcher.GetTaskExecutor().InvokeAll(Collections.SingletonList<Callable<object>>(() => null));
         }
 
         public void Collect(int doc)
@@ -289,11 +289,11 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         }));
         AtomicInt32 tasksExecuted = new AtomicInt32(0);
         IList<Callable<JavaVoid>> callables = new List<Callable<JavaVoid>>();
-        callables.Add((() =>
+        callables.Add(() =>
         {
             tasksExecuted.IncrementAndGet();
             throw new Exception();
-        }));
+        });
         int tasksWithNormalExit = 99;
         for (int i = 0; i < tasksWithNormalExit; i++)
         {
@@ -303,7 +303,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             }));
         }
 
-        ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(callables)));
+        ExpectThrows<Exception>(typeof(Exception), () => taskExecutor.InvokeAll(callables));
         AssertEquals(1, tasksExecuted.Get());
         // the callables are technically all run, but the cancelled ones will be no-op
         AssertEquals(tasksWithNormalExit, tasksStarted.Get());
@@ -326,19 +326,19 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             // otherwise there may or may not be a suppressed exception
             CountDownLatch latchA = new CountDownLatch(1);
             CountDownLatch latchB = new CountDownLatch(1);
-            callables.Add((() =>
+            callables.Add(() =>
             {
                 latchA.CountDown();
                 latchB.Await();
                 throw new Exception("exception A");
-            }));
+            });
             callables.Add((Callable<JavaVoid>)(() =>
             {
                 latchB.CountDown();
                 latchA.Await();
                 throw new InvalidOperationException("exception B");
             }));
-            Exception exc = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(callables)));
+            Exception exc = ExpectThrows<Exception>(typeof(Exception), () => taskExecutor.InvokeAll(callables));
             Exception[] suppressed = exc.GetSuppressed();
             AssertEquals(1, suppressed.Length);
             if (exc.GetMessage().Equals("exception A"))
@@ -397,11 +397,11 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         Exception throwable;
         if (error)
         {
-            throwable = ExpectThrows<OutOfMemoryException>(typeof(OutOfMemoryException), (() => taskExecutor.InvokeAll(tasks)));
+            throwable = ExpectThrows<OutOfMemoryException>(typeof(OutOfMemoryException), () => taskExecutor.InvokeAll(tasks));
         }
         else
         {
-            throwable = ExpectThrows<Exception>(typeof(Exception), (() => taskExecutor.InvokeAll(tasks)));
+            throwable = ExpectThrows<Exception>(typeof(Exception), () => taskExecutor.InvokeAll(tasks));
         }
 
         AssertEquals(0, throwable.GetSuppressed().Length);
@@ -418,11 +418,11 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
             AtomicInt32 executedTasks = new AtomicInt32(0);
             for (int i = 0; i < taskCount; i++)
             {
-                callables.Add((() =>
+                callables.Add(() =>
                 {
                     executedTasks.IncrementAndGet();
                     return null;
-                }));
+                });
             }
 
             TaskExecutor taskExecutor = new TaskExecutor(threadPoolExecutor);

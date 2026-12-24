@@ -424,7 +424,7 @@ public abstract class Analyzer : IDisposable
     {
         public override TokenStreamComponents GetReusableComponents(Analyzer analyzer, string fieldName)
         {
-            return (TokenStreamComponents)(GetStoredValue(analyzer));
+            return (TokenStreamComponents)GetStoredValue(analyzer);
         }
 
         public override void SetReusableComponents(Analyzer analyzer, string fieldName, TokenStreamComponents components)
@@ -442,13 +442,13 @@ public abstract class Analyzer : IDisposable
     {
         public override TokenStreamComponents GetReusableComponents(Analyzer analyzer, string fieldName)
         {
-            Dictionary<string, TokenStreamComponents> componentsPerField = (Dictionary<string, TokenStreamComponents>)(GetStoredValue(analyzer));
+            Dictionary<string, TokenStreamComponents> componentsPerField = (Dictionary<string, TokenStreamComponents>)GetStoredValue(analyzer);
             return componentsPerField != null ? componentsPerField.GetValueOrDefault(fieldName) : null;
         }
 
         public override void SetReusableComponents(Analyzer analyzer, string fieldName, TokenStreamComponents components)
         {
-            Dictionary<string, TokenStreamComponents> componentsPerField = (Dictionary<string, TokenStreamComponents>)(GetStoredValue(analyzer));
+            Dictionary<string, TokenStreamComponents> componentsPerField = (Dictionary<string, TokenStreamComponents>)GetStoredValue(analyzer);
             if (componentsPerField == null)
             {
                 componentsPerField = new Dictionary<string, TokenStreamComponents>();

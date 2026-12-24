@@ -136,7 +136,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
         if (enableTestPoints)
         {
             // don't enable unless you need them.
-            if (Asserts.Enabled && !(infoStream.IsEnabled("TP")))
+            if (Asserts.Enabled && !infoStream.IsEnabled("TP"))
                 throw new InvalidOperationException("infoStream.IsEnabled(\"TP\")");
             infoStream.Message("TP", message);
         }
@@ -319,7 +319,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
         if (deleteNode != null)
         {
             seqNo = deleteQueue.Add(deleteNode, deleteSlice);
-            if (Asserts.Enabled && !(deleteSlice.IsTail(deleteNode)))
+            if (Asserts.Enabled && !deleteSlice.IsTail(deleteNode))
                 throw new InvalidOperationException("expected the delete term as the tail item");
             deleteSlice.Apply(pendingUpdates, docIdUpTo);
             return seqNo;
@@ -391,7 +391,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
         {
             // apply all deletes before we flush and release the delete slice
             deleteSlice.Apply(pendingUpdates, numDocsInRAM);
-            if (Asserts.Enabled && !(deleteSlice.IsEmpty()))
+            if (Asserts.Enabled && !deleteSlice.IsEmpty())
                 throw new InvalidOperationException("deleteSlice.IsEmpty()");
             deleteSlice.Reset();
         }
@@ -408,7 +408,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
             throw new InvalidOperationException("flushPending.Get()==true");
         if (Asserts.Enabled && !(numDocsInRAM > 0))
             throw new InvalidOperationException("numDocsInRAM>0");
-        if (Asserts.Enabled && !(deleteSlice.IsEmpty()))
+        if (Asserts.Enabled && !deleteSlice.IsEmpty())
             throw new InvalidOperationException("all deletes must be applied in prepareFlush");
         segmentInfo.SetMaxDoc(numDocsInRAM);
         SegmentWriteState flushState = new SegmentWriteState(infoStream, directory, segmentInfo, fieldInfos.Finish(), pendingUpdates, IOContext.Flush(new FlushInfo(numDocsInRAM, lastCommittedBytesUsed)));
@@ -507,7 +507,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
             SealFlushedSegment(fs, packableSortMap, flushNotifications);
             if (infoStream.IsEnabled("DWPT"))
             {
-                infoStream.Message("DWPT", "flush time " + ((JavaSystem.NanoTime() - t0) / (double)(TimeUnit.MILLISECONDS.ToNanos(1))) + " ms");
+                infoStream.Message("DWPT", "flush time " + ((JavaSystem.NanoTime() - t0) / (double)TimeUnit.MILLISECONDS.ToNanos(1)) + " ms");
             }
 
             return fs;
@@ -644,14 +644,14 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
 
     public long RamBytesUsed()
     {
-        if (Asserts.Enabled && !(@lock.IsHeldByCurrentThread()))
+        if (Asserts.Enabled && !@lock.IsHeldByCurrentThread())
             throw new InvalidOperationException("@lock.IsHeldByCurrentThread()");
-        return (deleteDocIDs.Length * (long)(sizeof(int))) + pendingUpdates.RamBytesUsed() + indexingChain.RamBytesUsed();
+        return (deleteDocIDs.Length * (long)sizeof(int)) + pendingUpdates.RamBytesUsed() + indexingChain.RamBytesUsed();
     }
 
     public ICollection<Accountable> GetChildResources()
     {
-        if (Asserts.Enabled && !(@lock.IsHeldByCurrentThread()))
+        if (Asserts.Enabled && !@lock.IsHeldByCurrentThread())
             throw new InvalidOperationException("@lock.IsHeldByCurrentThread()");
         return ListUtils.Of<Accountable>(pendingUpdates, indexingChain);
     }
@@ -697,7 +697,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     /// </summary>
     internal void CommitLastBytesUsed(long delta)
     {
-        if (Asserts.Enabled && !(IsHeldByCurrentThread()))
+        if (Asserts.Enabled && !IsHeldByCurrentThread())
             throw new InvalidOperationException("IsHeldByCurrentThread()");
         if (Asserts.Enabled && !(GetCommitLastBytesUsedDelta() == delta))
             throw new InvalidOperationException("delta has changed");
@@ -712,7 +712,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
     /// <remarks>@see#commitLastBytesUsed(long)</remarks>
     internal long GetCommitLastBytesUsedDelta()
     {
-        if (Asserts.Enabled && !(IsHeldByCurrentThread()))
+        if (Asserts.Enabled && !IsHeldByCurrentThread())
             throw new InvalidOperationException("IsHeldByCurrentThread()");
         long delta = RamBytesUsed() - Interlocked.Read(ref lastCommittedBytesUsed);
         return delta;

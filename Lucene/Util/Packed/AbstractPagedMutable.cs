@@ -56,12 +56,12 @@ public abstract class AbstractPagedMutable<T> : LongValues, Accountable, IWithSu
 
     internal int PageIndex(long index)
     {
-        return (int)((index >>> pageShift));
+        return (int)(index >>> pageShift);
     }
 
     internal int IndexInPage(long index)
     {
-        return (int)(index) & pageMask;
+        return (int)index & pageMask;
     }
 
     public override long Get(long index)

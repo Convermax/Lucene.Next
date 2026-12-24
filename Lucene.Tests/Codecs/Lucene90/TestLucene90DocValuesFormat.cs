@@ -68,7 +68,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestTermsEnumRandom(TestUtil.NextInt(Random(), 1025, 5121), (() => TestUtil.RandomSimpleString(Random(), 10, 10)));
+            DoTestTermsEnumRandom(TestUtil.NextInt(Random(), 1025, 5121), () => TestUtil.RandomSimpleString(Random(), 10, 10));
         }
     }
 
@@ -78,7 +78,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestTermsEnumRandom(TestUtil.NextInt(Random(), 1025, 5121), (() => TestUtil.RandomSimpleString(Random(), 1, 500)));
+            DoTestTermsEnumRandom(TestUtil.NextInt(Random(), 1025, 5121), () => TestUtil.RandomSimpleString(Random(), 1, 500));
         }
     }
 
@@ -88,7 +88,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestTermsEnumRandom(TestUtil.NextInt(Random(), 1025, 8121), (() => TestUtil.RandomSimpleString(Random(), 1, 500)));
+            DoTestTermsEnumRandom(TestUtil.NextInt(Random(), 1025, 8121), () => TestUtil.RandomSimpleString(Random(), 1, 500));
         }
     }
 
@@ -98,7 +98,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestTermsEnumRandom(TestUtil.NextInt(Random(), 1025, 5121), (() =>
+            DoTestTermsEnumRandom(TestUtil.NextInt(Random(), 1025, 5121), () =>
             {
                 char[] chars = new char[Random().NextInt(500)];
                 Arrays.Fill(chars, 'a');
@@ -108,7 +108,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
                 }
 
                 return new string(chars);
-            }));
+            });
         }
     }
 
@@ -409,7 +409,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         conf.SetMergeScheduler(new SerialMergeScheduler());
         // set to duel against a codec which has ordinals:
         PostingsFormat pf = TestUtil.GetPostingsFormatWithOrds(Random());
-        DocValuesFormat dv = ((PerFieldDocValuesFormat)(GetCodec().DocValuesFormat())).GetDocValuesFormatForField("random_field_name");
+        DocValuesFormat dv = ((PerFieldDocValuesFormat)GetCodec().DocValuesFormat()).GetDocValuesFormatForField("random_field_name");
         conf.SetCodec(new AnonymousAssertingCodec(pf, dv));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
         // index some docs
@@ -695,13 +695,13 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
     [Nightly]
     public virtual void TestSortedNumericBlocksOfVariousBitsPerValue()
     {
-        DoTestSortedNumericBlocksOfVariousBitsPerValue((() => TestUtil.NextInt(Random(), 1, 3)));
+        DoTestSortedNumericBlocksOfVariousBitsPerValue(() => TestUtil.NextInt(Random(), 1, 3));
     }
 
     [Nightly]
     public virtual void TestSparseSortedNumericBlocksOfVariousBitsPerValue()
     {
-        DoTestSortedNumericBlocksOfVariousBitsPerValue((() => TestUtil.NextInt(Random(), 0, 2)));
+        DoTestSortedNumericBlocksOfVariousBitsPerValue(() => TestUtil.NextInt(Random(), 0, 2));
     }
 
     [Nightly]
@@ -820,7 +820,7 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         for (int i = 0; i < numDocs; i++)
         {
             Document doc = new Document();
-            int valueCount = (int)(counts());
+            int valueCount = (int)counts();
             long[] valueArray = new long[valueCount];
             for (int j = 0; j < valueCount; j++)
             {
@@ -1166,17 +1166,17 @@ public class TestLucene90DocValuesFormat : BaseCompressingDocValuesFormatTestCas
         // for simplicity, we will generate sorted list of terms which are a) unique b) all greater than
         // the term that we want to use for the test
         char termA = 'A';
-        Func<int, string> stringSupplier = ((int n) =>
+        Func<int, string> stringSupplier = (int n) =>
         {
             if (Asserts.Enabled && !(n < 25 * 25))
                 throw new InvalidOperationException("n<25*25");
             char[] chars = new char[]
             {
-                (char)((termA + 1 + n / 25)),
-                (char)((termA + 1 + n % 25))
+                (char)(termA + 1 + n / 25),
+                (char)(termA + 1 + n % 25)
             };
             return new string(chars);
-        });
+        };
         SortedDocValuesField field = new SortedDocValuesField("field", new BytesRef(stringSupplier.Apply(0)));
         doc.Add(field);
         iwriter.AddDocument(doc);

@@ -31,7 +31,7 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
     private double delta;
     public static IEnumerable<object[]> ParametersFactory()
     {
-        return WrapperUtils.Create(() => IntStream.Of(VECTOR_SIZES).Boxed().Map(((i) => new object[] { i })).GetEnumerator());
+        return WrapperUtils.Create(() => IntStream.Of(VECTOR_SIZES).Boxed().Map((i) => new object[] { i }).GetEnumerator());
     }
 
     [Theory]
@@ -47,9 +47,9 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
             b[i] = Random().NextFloat();
         }
 
-        AssertFloatReturningProviders(((p) => p.DotProduct(a, b)));
-        AssertFloatReturningProviders(((p) => p.SquareDistance(a, b)));
-        AssertFloatReturningProviders(((p) => p.Cosine(a, b)));
+        AssertFloatReturningProviders((p) => p.DotProduct(a, b));
+        AssertFloatReturningProviders((p) => p.SquareDistance(a, b));
+        AssertFloatReturningProviders((p) => p.Cosine(a, b));
     }
 
     [Theory]
@@ -61,9 +61,9 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         var b = new byte[size];
         Random().NextBytes(a);
         Random().NextBytes(b);
-        AssertIntReturningProviders(((p) => p.DotProduct(a, b)));
-        AssertIntReturningProviders(((p) => p.SquareDistance(a, b)));
-        AssertFloatReturningProviders(((p) => p.Cosine(a, b)));
+        AssertIntReturningProviders((p) => p.DotProduct(a, b));
+        AssertIntReturningProviders((p) => p.SquareDistance(a, b));
+        AssertFloatReturningProviders((p) => p.Cosine(a, b));
     }
 
     [Theory]
@@ -75,24 +75,24 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         var b = new byte[size];
         Arrays.Fill(a, unchecked((byte)sbyte.MinValue));
         Arrays.Fill(b, unchecked((byte)sbyte.MinValue));
-        AssertIntReturningProviders(((p) => p.DotProduct(a, b)));
-        AssertIntReturningProviders(((p) => p.SquareDistance(a, b)));
-        AssertFloatReturningProviders(((p) => p.Cosine(a, b)));
+        AssertIntReturningProviders((p) => p.DotProduct(a, b));
+        AssertIntReturningProviders((p) => p.SquareDistance(a, b));
+        AssertFloatReturningProviders((p) => p.Cosine(a, b));
         Arrays.Fill(a, (byte)sbyte.MaxValue);
         Arrays.Fill(b, (byte)sbyte.MaxValue);
-        AssertIntReturningProviders(((p) => p.DotProduct(a, b)));
-        AssertIntReturningProviders(((p) => p.SquareDistance(a, b)));
-        AssertFloatReturningProviders(((p) => p.Cosine(a, b)));
+        AssertIntReturningProviders((p) => p.DotProduct(a, b));
+        AssertIntReturningProviders((p) => p.SquareDistance(a, b));
+        AssertFloatReturningProviders((p) => p.Cosine(a, b));
         Arrays.Fill(a, unchecked((byte)sbyte.MinValue));
         Arrays.Fill(b, (byte)sbyte.MaxValue);
-        AssertIntReturningProviders(((p) => p.DotProduct(a, b)));
-        AssertIntReturningProviders(((p) => p.SquareDistance(a, b)));
-        AssertFloatReturningProviders(((p) => p.Cosine(a, b)));
+        AssertIntReturningProviders((p) => p.DotProduct(a, b));
+        AssertIntReturningProviders((p) => p.SquareDistance(a, b));
+        AssertFloatReturningProviders((p) => p.Cosine(a, b));
         Arrays.Fill(a, (byte)sbyte.MaxValue);
         Arrays.Fill(b, unchecked((byte)sbyte.MinValue));
-        AssertIntReturningProviders(((p) => p.DotProduct(a, b)));
-        AssertIntReturningProviders(((p) => p.SquareDistance(a, b)));
-        AssertFloatReturningProviders(((p) => p.Cosine(a, b)));
+        AssertIntReturningProviders((p) => p.DotProduct(a, b));
+        AssertIntReturningProviders((p) => p.SquareDistance(a, b));
+        AssertFloatReturningProviders((p) => p.Cosine(a, b));
     }
 
     [Theory]
@@ -104,8 +104,8 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         var b = new byte[size];
         Random().NextBytes(a);
         Random().NextBytes(b);
-        AssertIntReturningProviders(((p) => p.Uint8DotProduct(a, b)));
-        AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
+        AssertIntReturningProviders((p) => p.Uint8DotProduct(a, b));
+        AssertIntReturningProviders((p) => p.Uint8SquareDistance(a, b));
     }
 
     [Theory]
@@ -117,20 +117,20 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         var b = new byte[size];
         Arrays.Fill(a, unchecked((byte)sbyte.MinValue));
         Arrays.Fill(b, unchecked((byte)sbyte.MinValue));
-        AssertIntReturningProviders(((p) => p.Uint8DotProduct(a, b)));
-        AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
+        AssertIntReturningProviders((p) => p.Uint8DotProduct(a, b));
+        AssertIntReturningProviders((p) => p.Uint8SquareDistance(a, b));
         Arrays.Fill(a, (byte)sbyte.MaxValue);
         Arrays.Fill(b, (byte)sbyte.MaxValue);
-        AssertIntReturningProviders(((p) => p.Uint8DotProduct(a, b)));
-        AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
+        AssertIntReturningProviders((p) => p.Uint8DotProduct(a, b));
+        AssertIntReturningProviders((p) => p.Uint8SquareDistance(a, b));
         Arrays.Fill(a, unchecked((byte)sbyte.MinValue));
         Arrays.Fill(b, (byte)sbyte.MaxValue);
-        AssertIntReturningProviders(((p) => p.Uint8DotProduct(a, b)));
-        AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
+        AssertIntReturningProviders((p) => p.Uint8DotProduct(a, b));
+        AssertIntReturningProviders((p) => p.Uint8SquareDistance(a, b));
         Arrays.Fill(a, (byte)sbyte.MaxValue);
         Arrays.Fill(b, unchecked((byte)sbyte.MinValue));
-        AssertIntReturningProviders(((p) => p.Uint8DotProduct(a, b)));
-        AssertIntReturningProviders(((p) => p.Uint8SquareDistance(a, b)));
+        AssertIntReturningProviders((p) => p.Uint8DotProduct(a, b));
+        AssertIntReturningProviders((p) => p.Uint8SquareDistance(a, b));
     }
 
     [Theory]
@@ -143,14 +143,14 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         var b = new byte[size];
         for (int i = 0; i < size; ++i)
         {
-            a[i] = (byte)(Random().NextInt(16));
-            b[i] = (byte)(Random().NextInt(16));
+            a[i] = (byte)Random().NextInt(16);
+            b[i] = (byte)Random().NextInt(16);
         }
 
-        AssertIntReturningProviders(((p) => p.Int4DotProduct(a, b)));
-        AssertIntReturningProviders(((p) => p.Int4DotProductSinglePacked(a, Pack(b))));
-        AssertIntReturningProviders(((p) => p.Int4DotProductSinglePacked(b, Pack(a))));
-        AssertIntReturningProviders(((p) => p.Int4DotProductBothPacked(Pack(a), Pack(b))));
+        AssertIntReturningProviders((p) => p.Int4DotProduct(a, b));
+        AssertIntReturningProviders((p) => p.Int4DotProductSinglePacked(a, Pack(b)));
+        AssertIntReturningProviders((p) => p.Int4DotProductSinglePacked(b, Pack(a)));
+        AssertIntReturningProviders((p) => p.Int4DotProductBothPacked(Pack(a), Pack(b)));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProduct(a, b));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(a, Pack(b)));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(b, Pack(a)));
@@ -194,10 +194,10 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         var b = new byte[size];
         Arrays.Fill(a, MAX_VALUE);
         Arrays.Fill(b, MAX_VALUE);
-        AssertIntReturningProviders(((p) => p.Int4DotProduct(a, b)));
-        AssertIntReturningProviders(((p) => p.Int4DotProductSinglePacked(a, Pack(b))));
-        AssertIntReturningProviders(((p) => p.Int4DotProductSinglePacked(b, Pack(a))));
-        AssertIntReturningProviders(((p) => p.Int4DotProductBothPacked(Pack(a), Pack(b))));
+        AssertIntReturningProviders((p) => p.Int4DotProduct(a, b));
+        AssertIntReturningProviders((p) => p.Int4DotProductSinglePacked(a, Pack(b)));
+        AssertIntReturningProviders((p) => p.Int4DotProductSinglePacked(b, Pack(a)));
+        AssertIntReturningProviders((p) => p.Int4DotProductBothPacked(Pack(a), Pack(b)));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProduct(a, b));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(a, Pack(b)));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(b, Pack(a)));
@@ -205,10 +205,10 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         byte MIN_VALUE = 0;
         Arrays.Fill(a, MIN_VALUE);
         Arrays.Fill(b, MIN_VALUE);
-        AssertIntReturningProviders(((p) => p.Int4DotProduct(a, b)));
-        AssertIntReturningProviders(((p) => p.Int4DotProductSinglePacked(a, Pack(b))));
-        AssertIntReturningProviders(((p) => p.Int4DotProductSinglePacked(b, Pack(a))));
-        AssertIntReturningProviders(((p) => p.Int4DotProductBothPacked(Pack(a), Pack(b))));
+        AssertIntReturningProviders((p) => p.Int4DotProduct(a, b));
+        AssertIntReturningProviders((p) => p.Int4DotProductSinglePacked(a, Pack(b)));
+        AssertIntReturningProviders((p) => p.Int4DotProductSinglePacked(b, Pack(a)));
+        AssertIntReturningProviders((p) => p.Int4DotProductBothPacked(Pack(a), Pack(b)));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProduct(a, b));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(a, Pack(b)));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().DotProduct(a, b), VectorUtilSupport().Int4DotProductSinglePacked(b, Pack(a)));
@@ -225,14 +225,14 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         var b = new byte[size];
         for (int i = 0; i < size; ++i)
         {
-            a[i] = (byte)(Random().NextInt(16));
-            b[i] = (byte)(Random().NextInt(16));
+            a[i] = (byte)Random().NextInt(16);
+            b[i] = (byte)Random().NextInt(16);
         }
 
-        AssertIntReturningProviders(((p) => p.Int4SquareDistance(a, b)));
-        AssertIntReturningProviders(((p) => p.Int4SquareDistanceSinglePacked(a, Pack(b))));
-        AssertIntReturningProviders(((p) => p.Int4SquareDistanceSinglePacked(b, Pack(a))));
-        AssertIntReturningProviders(((p) => p.Int4SquareDistanceBothPacked(Pack(a), Pack(b))));
+        AssertIntReturningProviders((p) => p.Int4SquareDistance(a, b));
+        AssertIntReturningProviders((p) => p.Int4SquareDistanceSinglePacked(a, Pack(b)));
+        AssertIntReturningProviders((p) => p.Int4SquareDistanceSinglePacked(b, Pack(a)));
+        AssertIntReturningProviders((p) => p.Int4SquareDistanceBothPacked(Pack(a), Pack(b)));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistance(a, b));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceSinglePacked(a, Pack(b)));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceSinglePacked(b, Pack(a)));
@@ -251,10 +251,10 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         byte MIN_VALUE = 0;
         var b = new byte[size];
         Arrays.Fill(b, MIN_VALUE);
-        AssertIntReturningProviders(((p) => p.Int4SquareDistance(a, b)));
-        AssertIntReturningProviders(((p) => p.Int4SquareDistanceSinglePacked(a, Pack(b))));
-        AssertIntReturningProviders(((p) => p.Int4SquareDistanceSinglePacked(b, Pack(a))));
-        AssertIntReturningProviders(((p) => p.Int4SquareDistanceBothPacked(Pack(a), Pack(b))));
+        AssertIntReturningProviders((p) => p.Int4SquareDistance(a, b));
+        AssertIntReturningProviders((p) => p.Int4SquareDistanceSinglePacked(a, Pack(b)));
+        AssertIntReturningProviders((p) => p.Int4SquareDistanceSinglePacked(b, Pack(a)));
+        AssertIntReturningProviders((p) => p.Int4SquareDistanceBothPacked(Pack(a), Pack(b)));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistance(a, b));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceSinglePacked(a, Pack(b)));
         AssertEquals(LUCENE_PROVIDER.GetVectorUtilSupport().SquareDistance(a, b), VectorUtilSupport().Int4SquareDistanceSinglePacked(b, Pack(a)));
@@ -270,7 +270,7 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         var int4Quantized = new byte[size * 4];
         Random().NextBytes(binaryQuantized);
         Random().NextBytes(int4Quantized);
-        AssertLongReturningProviders(((p) => p.Int4BitDotProduct(int4Quantized, binaryQuantized)));
+        AssertLongReturningProviders((p) => p.Int4BitDotProduct(int4Quantized, binaryQuantized));
     }
 
     [Theory]
@@ -282,10 +282,10 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         var int4Quantized = new byte[size * 4];
         Arrays.Fill(binaryQuantized, (byte)sbyte.MaxValue);
         Arrays.Fill(int4Quantized, (byte)sbyte.MaxValue);
-        AssertLongReturningProviders(((p) => p.Int4BitDotProduct(int4Quantized, binaryQuantized)));
+        AssertLongReturningProviders((p) => p.Int4BitDotProduct(int4Quantized, binaryQuantized));
         Arrays.Fill(binaryQuantized, unchecked((byte)sbyte.MinValue));
         Arrays.Fill(int4Quantized, unchecked((byte)sbyte.MinValue));
-        AssertLongReturningProviders(((p) => p.Int4BitDotProduct(int4Quantized, binaryQuantized)));
+        AssertLongReturningProviders((p) => p.Int4BitDotProduct(int4Quantized, binaryQuantized));
     }
 
     [Theory]
@@ -297,7 +297,7 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         var int4Quantized = new byte[size * 2];
         Random().NextBytes(dibitQuantized);
         Random().NextBytes(int4Quantized);
-        AssertLongReturningProviders(((p) => p.Int4DibitDotProduct(int4Quantized, dibitQuantized)));
+        AssertLongReturningProviders((p) => p.Int4DibitDotProduct(int4Quantized, dibitQuantized));
     }
 
     [Theory]
@@ -309,10 +309,10 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         var int4Quantized = new byte[size * 2];
         Arrays.Fill(dibitQuantized, (byte)sbyte.MaxValue);
         Arrays.Fill(int4Quantized, (byte)sbyte.MaxValue);
-        AssertLongReturningProviders(((p) => p.Int4DibitDotProduct(int4Quantized, dibitQuantized)));
+        AssertLongReturningProviders((p) => p.Int4DibitDotProduct(int4Quantized, dibitQuantized));
         Arrays.Fill(dibitQuantized, unchecked((byte)sbyte.MinValue));
         Arrays.Fill(int4Quantized, unchecked((byte)sbyte.MinValue));
-        AssertLongReturningProviders(((p) => p.Int4DibitDotProduct(int4Quantized, dibitQuantized)));
+        AssertLongReturningProviders((p) => p.Int4DibitDotProduct(int4Quantized, dibitQuantized));
     }
 
     internal static byte[] Pack(byte[] unpacked)
@@ -321,7 +321,7 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         var packed = new byte[len];
         for (int i = 0; i < len; i++)
         {
-            packed[i] = (byte)((unpacked[i] << 4 | unpacked[packed.Length + i]));
+            packed[i] = (byte)(unpacked[i] << 4 | unpacked[packed.Length + i]);
         }
 
         return packed;
@@ -336,7 +336,7 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         float min = r.NextFloat(-1, 1);
         float max = r.NextFloat(min, 1);
         // 8 bit quantization here
-        float divisor = (float)(((1 << 8) - 1));
+        float divisor = (float)((1 << 8) - 1);
         float scale = divisor / (max - min);
         float alpha = (max - min) / divisor;
         float[] vector = new float[size];
@@ -346,12 +346,12 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         }
 
         IList<byte[]> outputs = new List<byte[]>();
-        AssertFloatReturningProviders(((p) =>
+        AssertFloatReturningProviders((p) =>
         {
             byte[] output = new byte[size];
             outputs.Add(output);
             return p.MinMaxScalarQuantize(vector, output, scale, alpha, min, max);
-        }));
+        });
         // check the outputs are identical
         for (int o = 1; o < outputs.Count; o++)
         {
@@ -363,7 +363,7 @@ public class TestVectorUtilSupport : BaseVectorizationTestCase
         float newMin = min / 2;
         float newScale = divisor / (newMax - newMin);
         float newAlpha = (newMax - newMin) / divisor;
-        AssertFloatReturningProviders(((p) => p.RecalculateScalarQuantizationOffset(outputs.GetFirst(), alpha, min, newScale, newAlpha, newMin, newMax)));
+        AssertFloatReturningProviders((p) => p.RecalculateScalarQuantizationOffset(outputs.GetFirst(), alpha, min, newScale, newAlpha, newMin, newMax));
     }
 
     protected virtual VectorUtilSupport VectorUtilSupport()

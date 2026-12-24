@@ -43,7 +43,7 @@ public sealed class IntField : Field
     public override BytesRef BinaryValue()
     {
         var bytes = new byte[sizeof(int)];
-        NumericUtils.IntToSortableBytes((int)(fieldsData), bytes, 0);
+        NumericUtils.IntToSortableBytes((int)fieldsData, bytes, 0);
         return new BytesRef(bytes);
     }
 

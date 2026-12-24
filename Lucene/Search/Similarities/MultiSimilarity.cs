@@ -48,7 +48,7 @@ public class MultiSimilarity : Similarity
                 sum += subScorer.Score(freq, norm);
             }
 
-            return (float)(sum);
+            return (float)sum;
         }
 
         public override Explanation Explain(Explanation freq, long norm)

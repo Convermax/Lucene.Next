@@ -34,7 +34,7 @@ public class TestSortingCodecReader : LuceneTestCase
             {
                 CodecReader wrap = SortingCodecReader.Wrap(SlowCodecReaderWrapper.Wrap(ctx.Reader()), indexSort);
                 AssertTrue(wrap.ToString(), wrap.ToString().StartsWith("SortingCodecReader("));
-                SortingCodecReader sortingCodecReader = (SortingCodecReader)(wrap);
+                SortingCodecReader sortingCodecReader = (SortingCodecReader)wrap;
                 SortedSetDocValues sortedSetDocValues = sortingCodecReader.GetDocValuesReader().GetSortedSet(ctx.Reader().GetFieldInfos().FieldInfo("foo"));
                 sortedSetDocValues.NextDoc();
                 AssertEquals(sortedSetDocValues.DocValueCount(), 2);
@@ -210,7 +210,7 @@ public class TestSortingCodecReader : LuceneTestCase
                     doc.Add(new SortedSetDocValuesField("sorted_set_dv", new BytesRef(Convert.ToString(docId))));
                     if (dense || docId % 2 == 0)
                     {
-                        doc.Add(new KnnFloatVectorField("vector", new float[] { (float)(docId) }));
+                        doc.Add(new KnnFloatVectorField("vector", new float[] { (float)docId }));
                     }
 
                     doc.Add(new NumericDocValuesField("foo", Random().NextInt(20)));
@@ -272,7 +272,7 @@ public class TestSortingCodecReader : LuceneTestCase
                         SortedSetDocValues sorted_set_dv = leaf.GetSortedSetDocValues("sorted_set_dv");
                         SortedDocValues binary_sorted_dv = leaf.GetSortedDocValues("binary_sorted_dv");
                         FloatVectorValues vectorValues = leaf.GetFloatVectorValues("vector");
-                        KnnVectorsReader vectorsReader = ((CodecReader)(leaf)).GetVectorReader();
+                        KnnVectorsReader vectorsReader = ((CodecReader)leaf).GetVectorReader();
                         HnswGraph graph;
                         if (vectorsReader is HnswGraphProvider hnswGraphProvider)
                         {
@@ -331,7 +331,7 @@ public class TestSortingCodecReader : LuceneTestCase
                             {
                                 float[] vectorValue = vectorValues.VectorValue(valuesIterator.Index());
                                 AssertEquals(1, vectorValue.Length);
-                                AssertEquals((float)(ids.LongValue()), vectorValue[0], 0.001F);
+                                AssertEquals((float)ids.LongValue(), vectorValue[0], 0.001F);
                             }
 
                             Fields termVectors = leaf.TermVectors()[idNext];

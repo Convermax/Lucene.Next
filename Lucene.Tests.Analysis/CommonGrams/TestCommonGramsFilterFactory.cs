@@ -9,17 +9,17 @@ public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
     {
         ResourceLoader loader = new ClasspathResourceLoader(GetType());
         AssertTrue("loader is null and it shouldn't be", loader != null);
-        CommonGramsFilterFactory factory = (CommonGramsFilterFactory)(TokenFilterFactory("CommonGrams", Version.LATEST, loader, "words", "common-1.txt", "ignoreCase", "true"));
+        CommonGramsFilterFactory factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams", Version.LATEST, loader, "words", "common-1.txt", "ignoreCase", "true");
         CharArraySet words = factory.GetCommonWords();
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue("words Size: " + words.Count() + " is not: " + 2, words.Count() == 2);
         AssertTrue(factory.IsIgnoreCase() + " does not equal: " + true, factory.IsIgnoreCase() == true);
-        factory = (CommonGramsFilterFactory)(TokenFilterFactory("CommonGrams", Version.LATEST, loader, "words", "common-1.txt, common-2.txt", "ignoreCase", "true"));
+        factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams", Version.LATEST, loader, "words", "common-1.txt, common-2.txt", "ignoreCase", "true");
         words = factory.GetCommonWords();
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue("words Size: " + words.Count() + " is not: " + 4, words.Count() == 4);
         AssertTrue(factory.IsIgnoreCase() + " does not equal: " + true, factory.IsIgnoreCase() == true);
-        factory = (CommonGramsFilterFactory)(TokenFilterFactory("CommonGrams", Version.LATEST, loader, "words", "common-snowball.txt", "format", "snowball", "ignoreCase", "true"));
+        factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams", Version.LATEST, loader, "words", "common-snowball.txt", "format", "snowball", "ignoreCase", "true");
         words = factory.GetCommonWords();
         AssertEquals(8, words.Count);
         AssertTrue(words.Contains("he"));
@@ -37,7 +37,7 @@ public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestDefaults()
     {
-        CommonGramsFilterFactory factory = (CommonGramsFilterFactory)(TokenFilterFactory("CommonGrams"));
+        CommonGramsFilterFactory factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams");
         CharArraySet words = factory.GetCommonWords();
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue(words.Contains("the"));
@@ -53,7 +53,7 @@ public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
     public virtual void TestIgnoreCase()
     {
         ResourceLoader loader = new ClasspathResourceLoader(GetType());
-        CommonGramsFilterFactory factory = (CommonGramsFilterFactory)(TokenFilterFactory("CommonGrams", Version.LATEST, loader, "ignoreCase", "true"));
+        CommonGramsFilterFactory factory = (CommonGramsFilterFactory)TokenFilterFactory("CommonGrams", Version.LATEST, loader, "ignoreCase", "true");
         CharArraySet words = factory.GetCommonWords();
         AssertTrue("words is null and it shouldn't be", words != null);
         AssertTrue(words.Contains("the"));
@@ -69,10 +69,10 @@ public class TestCommonGramsFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("CommonGrams", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 }

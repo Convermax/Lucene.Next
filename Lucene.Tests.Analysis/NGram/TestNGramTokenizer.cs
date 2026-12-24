@@ -16,19 +16,19 @@ public class TestNGramTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestInvalidInput()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new NGramTokenizer(2, 1);
-        }));
+        });
     }
 
     public virtual void TestInvalidInput2()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             NGramTokenizer tok = new NGramTokenizer(0, 1);
             tok.SetReader(input);
-        }));
+        });
     }
 
     public virtual void TestUnigrams()

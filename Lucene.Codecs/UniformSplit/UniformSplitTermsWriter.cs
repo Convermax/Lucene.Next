@@ -15,7 +15,7 @@ public class UniformSplitTermsWriter : FieldsConsumer
     /// Default value for the maximum allowed delta variation of the block size (delta of the number of
     /// terms per block). The block size will be [target block size]+-[allowed delta].
     /// </summary>
-    public static readonly int DEFAULT_DELTA_NUM_LINES = (int)((DEFAULT_TARGET_NUM_BLOCK_LINES * 0.1));
+    public static readonly int DEFAULT_DELTA_NUM_LINES = (int)(DEFAULT_TARGET_NUM_BLOCK_LINES * 0.1);
     /// <summary>
     /// Upper limit of the block size (maximum number of terms per block).
     /// </summary>

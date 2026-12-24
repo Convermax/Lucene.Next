@@ -201,7 +201,7 @@ public interface IndexSorter
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
                 NumericDocValues values = valuesProvider(readers[readerIndex]);
-                providers[readerIndex] = ((docID) =>
+                providers[readerIndex] = (docID) =>
                 {
                     if (values.AdvanceExact(docID))
                     {
@@ -211,7 +211,7 @@ public interface IndexSorter
                     {
                         return missingValue;
                     }
-                });
+                };
             }
 
             return providers;
@@ -234,7 +234,7 @@ public interface IndexSorter
                     break;
                 }
 
-                values[docID] = (int)(dvs.LongValue());
+                values[docID] = (int)dvs.LongValue();
             }
 
             return (docID1, docID2) => reverseMul * values[docID1].CompareTo(values[docID2]);
@@ -282,7 +282,7 @@ public interface IndexSorter
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
                 NumericDocValues values = valuesProvider(readers[readerIndex]);
-                providers[readerIndex] = ((docID) =>
+                providers[readerIndex] = (docID) =>
                 {
                     if (values.AdvanceExact(docID))
                     {
@@ -292,7 +292,7 @@ public interface IndexSorter
                     {
                         return missingValue;
                     }
-                });
+                };
             }
 
             return providers;
@@ -354,11 +354,11 @@ public interface IndexSorter
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
                 NumericDocValues values = valuesProvider(readers[readerIndex]);
-                providers[readerIndex] = ((docID) =>
+                providers[readerIndex] = (docID) =>
                 {
-                    int valueBits = values.AdvanceExact(docID) ? (int)(values.LongValue()) : missValueBits;
+                    int valueBits = values.AdvanceExact(docID) ? (int)values.LongValue() : missValueBits;
                     return NumericUtils.SortableFloatBits(valueBits);
-                });
+                };
             }
 
             return providers;
@@ -381,10 +381,10 @@ public interface IndexSorter
                     break;
                 }
 
-                values[docID] = FloatUtils.IntBitsToFloat((int)(dvs.LongValue()));
+                values[docID] = FloatUtils.IntBitsToFloat((int)dvs.LongValue());
             }
 
-            return ((docID1, docID2) => reverseMul * FloatUtils.Compare(values[docID1], values[docID2]));
+            return (docID1, docID2) => reverseMul * FloatUtils.Compare(values[docID1], values[docID2]);
         }
 
         public string GetProviderName()
@@ -420,11 +420,11 @@ public interface IndexSorter
             for (int readerIndex = 0; readerIndex < readers.Count; readerIndex++)
             {
                 NumericDocValues values = valuesProvider(readers[readerIndex]);
-                providers[readerIndex] = ((docID) =>
+                providers[readerIndex] = (docID) =>
                 {
                     long valueBits = values.AdvanceExact(docID) ? values.LongValue() : missingValueBits;
                     return NumericUtils.SortableDoubleBits(valueBits);
-                });
+                };
             }
 
             return providers;
@@ -504,7 +504,7 @@ public interface IndexSorter
             {
                 SortedDocValues readerValues = values[readerIndex];
                 Util.LongValues globalOrds = ordinalMap.GetGlobalOrds(readerIndex);
-                providers[readerIndex] = ((docID) =>
+                providers[readerIndex] = (docID) =>
                 {
                     if (readerValues.AdvanceExact(docID))
                     {
@@ -515,7 +515,7 @@ public interface IndexSorter
                     {
                         return missingOrd;
                     }
-                });
+                };
             }
 
             return providers;
@@ -673,7 +673,7 @@ public interface IndexSorter
             byte[] data = blob;
             BytesRef ref1 = new BytesRef(data);
             BytesRef ref2 = new BytesRef(data);
-            return ((docID1, docID2) =>
+            return (docID1, docID2) =>
             {
                 BytesRef v1 = null;
                 BytesRef v2 = null;
@@ -692,7 +692,7 @@ public interface IndexSorter
                 }
 
                 return reverseMul * comparator.Compare(v1, v2);
-            });
+            };
         }
 
         public string GetProviderName()

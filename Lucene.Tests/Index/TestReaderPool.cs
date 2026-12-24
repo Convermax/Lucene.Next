@@ -12,9 +12,9 @@ public class TestReaderPool : LuceneTestCase
     {
         Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
-        StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
+        StandardDirectoryReader reader = (StandardDirectoryReader)DirectoryReader.Open(directory);
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
-        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), null, null, null, new IndexWriterConfig());
+        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, () => 0L, null, null, null, new IndexWriterConfig());
         SegmentCommitInfo commitInfo = RandomPicks.RandomFrom(Random(), segmentInfos.AsList());
         ReadersAndUpdates readersAndUpdates = pool.Get(commitInfo, true);
         AssertSame(readersAndUpdates, pool.Get(commitInfo, false));
@@ -33,9 +33,9 @@ public class TestReaderPool : LuceneTestCase
     {
         Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
-        StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
+        StandardDirectoryReader reader = (StandardDirectoryReader)DirectoryReader.Open(directory);
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
-        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), null, null, null, new IndexWriterConfig());
+        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, () => 0L, null, null, null, new IndexWriterConfig());
         SegmentCommitInfo commitInfo = RandomPicks.RandomFrom(Random(), segmentInfos.AsList());
         AssertFalse(pool.IsReaderPoolingEnabled());
         pool.Release(pool.Get(commitInfo, true), Random().NextBoolean());
@@ -72,9 +72,9 @@ public class TestReaderPool : LuceneTestCase
     {
         Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
-        StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
+        StandardDirectoryReader reader = (StandardDirectoryReader)DirectoryReader.Open(directory);
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
-        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), new NullInfoStream(), null, null, new IndexWriterConfig());
+        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, () => 0L, new NullInfoStream(), null, null, new IndexWriterConfig());
         int id = Random().NextInt(10);
         if (Random().NextBoolean())
         {
@@ -157,9 +157,9 @@ public class TestReaderPool : LuceneTestCase
     {
         Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
-        StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
+        StandardDirectoryReader reader = (StandardDirectoryReader)DirectoryReader.Open(directory);
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
-        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), new NullInfoStream(), null, null, new IndexWriterConfig());
+        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, () => 0L, new NullInfoStream(), null, null, new IndexWriterConfig());
         int id = Random().NextInt(10);
         if (Random().NextBoolean())
         {
@@ -214,9 +214,9 @@ public class TestReaderPool : LuceneTestCase
     {
         Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
-        StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
+        StandardDirectoryReader reader = (StandardDirectoryReader)DirectoryReader.Open(directory);
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
-        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), new NullInfoStream(), null, null, new IndexWriterConfig());
+        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, () => 0L, new NullInfoStream(), null, null, new IndexWriterConfig());
         if (Random().NextBoolean())
         {
             pool.EnableReaderPooling();
@@ -224,7 +224,7 @@ public class TestReaderPool : LuceneTestCase
 
         AtomicBoolean isDone = new AtomicBoolean();
         CountDownLatch latch = new CountDownLatch(1);
-        ThreadWrapper refresher = new ThreadWrapper((() =>
+        ThreadWrapper refresher = new ThreadWrapper(() =>
         {
             try
             {
@@ -244,7 +244,7 @@ public class TestReaderPool : LuceneTestCase
             {
                 throw new InvalidOperationException(nameof(Exception), ex);
             }
-        }));
+        });
         refresher.Start();
         MergePolicy mergePolicy = new AnonymousFilterMergePolicy(NewMergePolicy());
         latch.Await();
@@ -315,9 +315,9 @@ public class TestReaderPool : LuceneTestCase
     {
         Directory directory = NewDirectory();
         FieldInfos.FieldNumbers fieldNumbers = BuildIndex(directory);
-        StandardDirectoryReader reader = (StandardDirectoryReader)(DirectoryReader.Open(directory));
+        StandardDirectoryReader reader = (StandardDirectoryReader)DirectoryReader.Open(directory);
         SegmentInfos segmentInfos = reader.segmentInfos.Clone();
-        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, (() => 0L), new NullInfoStream(), null, null, new IndexWriterConfig());
+        ReaderPool pool = new ReaderPool(directory, directory, segmentInfos, fieldNumbers, () => 0L, new NullInfoStream(), null, null, new IndexWriterConfig());
         AssertEquals(0, pool.GetReadersByRam().Count);
         int ord = 0;
         foreach (SegmentCommitInfo commitInfo in segmentInfos)

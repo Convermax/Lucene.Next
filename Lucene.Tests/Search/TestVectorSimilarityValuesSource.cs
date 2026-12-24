@@ -214,8 +214,8 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
             20,
             30
         };
-        ExpectThrows(typeof(InvalidOperationException), (() => DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnByteField1")));
-        ExpectThrows(typeof(InvalidOperationException), (() => DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnFloatField1")));
+        ExpectThrows(typeof(InvalidOperationException), () => DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnByteField1"));
+        ExpectThrows(typeof(InvalidOperationException), () => DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], byteQueryVector, "knnFloatField1"));
         DoubleValues dv = DoubleValuesSource.SimilarityToQueryVector(searcher.reader.Leaves()[0], floatQueryVector, "knnFloatField1");
         AssertTrue(dv.AdvanceExact(0));
         AssertEquals(dv.DoubleValue(), VectorSimilarityFunction.EUCLIDEAN.Compare(new float[] { 1.0F, 2.0F, 3.0F }, floatQueryVector), 0.0);

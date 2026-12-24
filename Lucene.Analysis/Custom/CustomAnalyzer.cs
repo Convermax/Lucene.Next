@@ -467,7 +467,7 @@ public sealed class CustomAnalyzer : Analyzer
                 throw new ArgumentException("TokenFilterFactory " + name + " is not a ConditionalTokenFilterFactory");
             }
 
-            return When((Type)(clazz), @params);
+            return When((Type)clazz, @params);
         }
 
         /// <summary>

@@ -132,7 +132,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         iw.AddDocument(new Document());
         iw.Commit();
         // keep IW open... should not be able to obtain write lock
-        ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), (() => new CheckIndex(dir)));
+        ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), () => new CheckIndex(dir));
         iw.Dispose();
     }
 }

@@ -232,7 +232,7 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
         {
             // use a non-null offset to make sure MutablePointsReaderUtils does not ignore it
             this.packedValue = new BytesRef(packedValue.Length + 1);
-            this.packedValue.bytes[0] = (byte)(Random().NextInt(256));
+            this.packedValue.bytes[0] = (byte)Random().NextInt(256);
             this.packedValue.offset = 1;
             this.packedValue.length = packedValue.Length;
             Array.Copy(packedValue, 0, this.packedValue.bytes, 1, packedValue.Length);
@@ -246,7 +246,7 @@ public class TestMutablePointTreeReaderUtils : LuceneTestCase
                 return false;
             }
 
-            Point that = (Point)(obj);
+            Point that = (Point)obj;
             return packedValue.Equals(that.packedValue) && doc == that.doc;
         }
 

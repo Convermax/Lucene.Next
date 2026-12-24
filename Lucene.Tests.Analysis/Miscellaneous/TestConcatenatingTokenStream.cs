@@ -51,6 +51,6 @@ public class TestConcatenatingTokenStream : BaseTokenStreamTestCase
     {
         MockTokenizer first = new MockTokenizer(AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY, MockTokenizer.WHITESPACE, true);
         MockTokenizer second = new MockTokenizer(TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY, MockTokenizer.WHITESPACE, true);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new ConcatenatingTokenStream(first, second)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new ConcatenatingTokenStream(first, second));
     }
 }

@@ -256,7 +256,7 @@ internal class TermIntervalsSource : IntervalsSource
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        TermIntervalsSource that = (TermIntervalsSource)(o);
+        TermIntervalsSource that = (TermIntervalsSource)o;
         return Objects.Equals(term, that.term);
     }
 
@@ -300,7 +300,7 @@ internal class TermIntervalsSource : IntervalsSource
         if (Asserts.Enabled && !(docFreq > 0))
             throw new InvalidOperationException("docFreq>0");
         long totalTermFreq = termsEnum.TotalTermFreq();
-        float expOccurrencesInMatchingDoc = totalTermFreq / (float)(docFreq);
+        float expOccurrencesInMatchingDoc = totalTermFreq / (float)docFreq;
         return TERM_POSNS_SEEK_OPS_PER_DOC + expOccurrencesInMatchingDoc * TERM_OPS_PER_POS;
     }
 }

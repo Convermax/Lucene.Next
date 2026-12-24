@@ -60,7 +60,7 @@ public sealed class LowercaseAsciiCompression
         for (int i = 0; i < len; ++i)
         {
             int b = (@in[i] & 0xFF) + 1;
-            tmp[i] = (byte)(((b & 0x1F) | ((b & 0x40) >>> 1)));
+            tmp[i] = (byte)((b & 0x1F) | ((b & 0x40) >>> 1));
         }
 
         // 3. Now pack the bytes so that we record 4 ASCII chars in 3 bytes
@@ -102,15 +102,15 @@ public sealed class LowercaseAsciiCompression
                         // We record deltas between exceptions as bytes, so we need to create
                         // "artificial" exceptions if the delta between two of them is greater
                         // than the maximum unsigned byte value.
-                        @out.WriteByte((byte)(0xFF));
+                        @out.WriteByte((byte)0xFF);
                         previousExceptionIndex += 0xFF;
                         @out.WriteByte(@in[previousExceptionIndex]);
                         numExceptions2++;
                     }
 
-                    @out.WriteByte((byte)((i - previousExceptionIndex)));
+                    @out.WriteByte((byte)(i - previousExceptionIndex));
                     previousExceptionIndex = i;
-                    @out.WriteByte((byte)(b));
+                    @out.WriteByte((byte)b);
                     numExceptions2++;
                 }
             }
@@ -137,14 +137,14 @@ public sealed class LowercaseAsciiCompression
         // 2. Restore the leading 2 bits of each packed byte into whole bytes
         for (int i = 0; i < saved; ++i)
         {
-            @out[compressedLen + i] = (byte)((((@out[i] & 0xC0) >>> 2) | ((@out[saved + i] & 0xC0) >>> 4) | ((@out[(saved << 1) + i] & 0xC0) >>> 6)));
+            @out[compressedLen + i] = (byte)(((@out[i] & 0xC0) >>> 2) | ((@out[saved + i] & 0xC0) >>> 4) | ((@out[(saved << 1) + i] & 0xC0) >>> 6));
         }
 
         // 3. Move back to the original range. This loop gets auto-vectorized on JDK13+.
         for (int j = 0; j < len; ++j)
         {
             byte b = @out[j];
-            @out[j] = (byte)((((b & 0x1F) | 0x20 | ((b & 0x20) << 1)) - 1));
+            @out[j] = (byte)(((b & 0x1F) | 0x20 | ((b & 0x20) << 1)) - 1);
         }
 
         // 4. Restore exceptions

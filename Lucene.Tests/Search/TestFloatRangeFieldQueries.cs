@@ -47,27 +47,27 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
 
     protected override FloatRange NewRangeField(Range r)
     {
-        return new FloatRange(FIELD_NAME, ((FloatTestRange)(r)).min, ((FloatTestRange)(r)).max);
+        return new FloatRange(FIELD_NAME, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
     }
 
     protected override Query NewIntersectsQuery(Range r)
     {
-        return FloatRange.NewIntersectsQuery(FIELD_NAME, ((FloatTestRange)(r)).min, ((FloatTestRange)(r)).max);
+        return FloatRange.NewIntersectsQuery(FIELD_NAME, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
     }
 
     protected override Query NewContainsQuery(Range r)
     {
-        return FloatRange.NewContainsQuery(FIELD_NAME, ((FloatTestRange)(r)).min, ((FloatTestRange)(r)).max);
+        return FloatRange.NewContainsQuery(FIELD_NAME, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
     }
 
     protected override Query NewWithinQuery(Range r)
     {
-        return FloatRange.NewWithinQuery(FIELD_NAME, ((FloatTestRange)(r)).min, ((FloatTestRange)(r)).max);
+        return FloatRange.NewWithinQuery(FIELD_NAME, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
     }
 
     protected override Query NewCrossesQuery(Range r)
     {
-        return FloatRange.NewCrossesQuery(FIELD_NAME, ((FloatTestRange)(r)).min, ((FloatTestRange)(r)).max);
+        return FloatRange.NewCrossesQuery(FIELD_NAME, ((FloatTestRange)r).min, ((FloatTestRange)r).max);
     }
 
     /// <summary>
@@ -150,7 +150,7 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
 
         public override void SetMin(int dim, object val)
         {
-            float v = (float)(val);
+            float v = (float)val;
             if (min[dim] < v)
             {
                 max[dim] = v;
@@ -168,7 +168,7 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
 
         public override void SetMax(int dim, object val)
         {
-            float v = (float)(val);
+            float v = (float)val;
             if (max[dim] > v)
             {
                 min[dim] = v;
@@ -181,13 +181,13 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
 
         public override bool IsEqual(Range other)
         {
-            FloatTestRange o = (FloatTestRange)(other);
+            FloatTestRange o = (FloatTestRange)other;
             return Arrays.Equals(min, o.min) && Arrays.Equals(max, o.max);
         }
 
         protected override bool IsDisjoint(Range o)
         {
-            FloatTestRange other = (FloatTestRange)(o);
+            FloatTestRange other = (FloatTestRange)o;
             for (int d = 0; d < this.min.Length; ++d)
             {
                 if (this.min[d] > other.max[d] || this.max[d] < other.min[d])
@@ -202,7 +202,7 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
 
         protected override bool IsWithin(Range o)
         {
-            FloatTestRange other = (FloatTestRange)(o);
+            FloatTestRange other = (FloatTestRange)o;
             for (int d = 0; d < this.min.Length; ++d)
             {
                 if ((this.min[d] >= other.min[d] && this.max[d] <= other.max[d]) == false)
@@ -217,7 +217,7 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
 
         protected override bool Contains(Range o)
         {
-            FloatTestRange other = (FloatTestRange)(o);
+            FloatTestRange other = (FloatTestRange)o;
             for (int d = 0; d < this.min.Length; ++d)
             {
                 if ((this.min[d] <= other.min[d] && this.max[d] >= other.max[d]) == false)

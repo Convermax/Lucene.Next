@@ -54,7 +54,7 @@ public class TestTermsHashPerField : LuceneTestCase
 
         internal override void NewPostingsArray()
         {
-            freqProxPostingsArray = (FreqProxTermsWriterPerField.FreqProxPostingsArray)(postingsArray);
+            freqProxPostingsArray = (FreqProxTermsWriterPerField.FreqProxPostingsArray)postingsArray;
         }
 
         internal override ParallelPostingsArray CreatePostingsArray(int size)
@@ -134,22 +134,22 @@ public class TestTermsHashPerField : LuceneTestCase
         AssertEquals(6, addCalled.Get());
         ByteSliceReader reader = new ByteSliceReader();
         hash.InitReader(reader, 0, 0);
-        AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)(hash.postingsArray), 0, 0, 0, 1));
+        AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)hash.postingsArray, 0, 0, 0, 1));
         hash.InitReader(reader, 1, 0);
-        AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)(hash.postingsArray), 0, 1, 0, 1));
+        AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)hash.postingsArray, 0, 1, 0, 1));
         hash.InitReader(reader, 2, 0);
-        AssertFalse(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)(hash.postingsArray), 0, 2, 0, 1));
-        AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)(hash.postingsArray), 2, 2, 1, 3));
+        AssertFalse(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)hash.postingsArray, 0, 2, 0, 1));
+        AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)hash.postingsArray, 2, 2, 1, 3));
         hash.InitReader(reader, 3, 0);
-        AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)(hash.postingsArray), 0, 3, 1, 2));
+        AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)hash.postingsArray, 0, 3, 1, 2));
         hash.InitReader(reader, 4, 0);
-        AssertFalse(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)(hash.postingsArray), 0, 4, 1, 1));
-        AssertFalse(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)(hash.postingsArray), 1, 4, 2, 1));
-        AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)(hash.postingsArray), 2, 4, 3, 1));
+        AssertFalse(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)hash.postingsArray, 0, 4, 1, 1));
+        AssertFalse(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)hash.postingsArray, 1, 4, 2, 1));
+        AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)hash.postingsArray, 2, 4, 3, 1));
         hash.InitReader(reader, 5, 0);
-        AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)(hash.postingsArray), 0, 5, 2, 1));
+        AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)hash.postingsArray, 0, 5, 2, 1));
         hash.InitReader(reader, 6, 0);
-        AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)(hash.postingsArray), 0, 6, 3, 1));
+        AssertTrue(AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)hash.postingsArray, 0, 6, 3, 1));
     }
 
     public virtual void TestAddAndUpdateRandom()
@@ -189,7 +189,7 @@ public class TestTermsHashPerField : LuceneTestCase
             hash.Finish();
         }
 
-        IList<Posting> values = postingMap.Values().Stream().Filter(((x) => x.termId != -1)).Collect(Collectors.ToList<Posting>());
+        IList<Posting> values = postingMap.Values().Stream().Filter((x) => x.termId != -1).Collect(Collectors.ToList<Posting>());
         // term order doesn't matter
         Collections.Shuffle(values, Random());
         ByteSliceReader reader = new ByteSliceReader();
@@ -201,7 +201,7 @@ public class TestTermsHashPerField : LuceneTestCase
             foreach (KeyValuePair<int, int> entry in p.docAndFreq.EntrySet())
             {
                 AssertFalse("the reader must not be EOF here", eof);
-                eof = AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)(hash.postingsArray), prefDoc, p.termId, entry.GetKey(), entry.GetValue());
+                eof = AssertDocAndFreq(reader, (FreqProxTermsWriterPerField.FreqProxPostingsArray)hash.postingsArray, prefDoc, p.termId, entry.GetKey(), entry.GetValue());
                 prefDoc = entry.GetKey();
             }
 

@@ -186,7 +186,7 @@ public sealed class TermStates
             }
             else
             {
-                return (() => states[ctx.ord]);
+                return () => states[ctx.ord];
             }
         }
 
@@ -207,7 +207,7 @@ public sealed class TermStates
                 return null;
             }
 
-            IOSupplier<TermState> stateSupplier = (() =>
+            IOSupplier<TermState> stateSupplier = () =>
             {
                 if (this.states[ctx.ord] == null)
                 {
@@ -223,7 +223,7 @@ public sealed class TermStates
 
                 TermState termState = this.states[ctx.ord];
                 return termState == EMPTY_TERMSTATE ? null : termState;
-            });
+            };
             if (termExistsSupplier.DoDefer())
             {
                 return stateSupplier;

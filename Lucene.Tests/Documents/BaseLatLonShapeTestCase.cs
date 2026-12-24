@@ -33,7 +33,7 @@ public abstract class BaseLatLonShapeTestCase : BaseLatLonSpatialTestCase
 
     protected override Query NewDistanceQuery(string field, ShapeField.QueryRelation queryRelation, object circle)
     {
-        return LatLonShape.NewDistanceQuery(field, queryRelation, (Circle)(circle));
+        return LatLonShape.NewDistanceQuery(field, queryRelation, (Circle)circle);
     }
 
     public virtual void TestBoundingBoxQueriesEquivalence()

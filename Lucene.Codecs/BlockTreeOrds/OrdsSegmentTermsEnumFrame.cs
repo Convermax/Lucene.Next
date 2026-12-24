@@ -574,7 +574,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             return SeekStatus.END;
         }
 
-        if (Asserts.Enabled && !(PrefixMatches(target)))
+        if (Asserts.Enabled && !PrefixMatches(target))
             throw new InvalidOperationException("PrefixMatches(target)");
         // Loop over each entry (term or sub-block) in this block:
         do
@@ -643,7 +643,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             return SeekStatus.END;
         }
 
-        if (Asserts.Enabled && !(PrefixMatches(target)))
+        if (Asserts.Enabled && !PrefixMatches(target))
             throw new InvalidOperationException("PrefixMatches(target)");
         // Loop over each entry (term or sub-block) in this block:
         while (nextEnt < entCount)
@@ -699,7 +699,7 @@ internal sealed class OrdsSegmentTermsEnumFrame
             }
             else
             {
-                if (Asserts.Enabled && !(ste.termExists))
+                if (Asserts.Enabled && !ste.termExists)
                     throw new InvalidOperationException("ste.termExists");
                 FillTerm();
                 // if (DEBUG) System.out.println("        found!");

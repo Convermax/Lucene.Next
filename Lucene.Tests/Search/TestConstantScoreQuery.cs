@@ -52,7 +52,7 @@ public class TestConstantScoreQuery : LuceneTestCase
 
         public override bool Equals(Query other)
         {
-            return SameClassAs(other) && @in.Equals(((QueryWrapper)(other)).@in);
+            return SameClassAs(other) && @in.Equals(((QueryWrapper)other).@in);
         }
 
         public override int GetHashCode()
@@ -118,14 +118,14 @@ public class TestConstantScoreQuery : LuceneTestCase
         docs.Set(3);
         int[] collected = new int[2];
         int[] count = new int[1];
-        BulkScorer scorer = new ConstantScoreQuery.ConstantBulkScorer(new CollectOnceBulkScorer(((collector) => collector.Collect(new BitSetDocIdStream(docs, 0))), 2), null, 2F);
+        BulkScorer scorer = new ConstantScoreQuery.ConstantBulkScorer(new CollectOnceBulkScorer((collector) => collector.Collect(new BitSetDocIdStream(docs, 0)), 2), null, 2F);
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.Score(new StreamCollector(collected, count), null, 0, 8));
         AssertArrayEquals(new int[] { 1, 3 }, collected[..count[0]]);
     }
 
     public virtual void TestConstantBulkScorerForwardsCollectRange()
     {
-        BulkScorer scorer = new ConstantScoreQuery.ConstantBulkScorer(new CollectOnceBulkScorer(((collector) => collector.CollectRange(2, 5)), 3), null, 2F);
+        BulkScorer scorer = new ConstantScoreQuery.ConstantBulkScorer(new CollectOnceBulkScorer((collector) => collector.CollectRange(2, 5), 3), null, 2F);
         int[] range = new int[2];
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, scorer.Score(new RangeCollector(range), null, 0, 8));
         AssertArrayEquals(new int[] { 2, 5 }, range);

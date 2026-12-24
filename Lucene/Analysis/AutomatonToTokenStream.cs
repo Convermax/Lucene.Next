@@ -137,7 +137,7 @@ public class AutomatonToTokenStream
             }
 
             EdgeToken currentEdge = edgesByPos[currentPos][currentEdgeIndex];
-            charAttr.Append((char)(currentEdge.value));
+            charAttr.Append((char)currentEdge.value);
             incAttr.SetPositionIncrement(currentEdgeIndex == 0 ? 1 : 0);
             lenAttr.SetPositionLength(currentEdge.destination - currentPos);
             offAttr.SetOffset(currentPos, currentEdge.destination);

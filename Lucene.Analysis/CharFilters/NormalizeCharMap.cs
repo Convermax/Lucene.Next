@@ -27,7 +27,7 @@ public class NormalizeCharMap
                     {
                         if (Asserts.Enabled && !(scratchArc.Label() != FST.END_LABEL))
                             throw new InvalidOperationException("scratchArc.Label()!=FST.END_LABEL");
-                        cachedRootArcs.Put((char)(scratchArc.Label()), new FST.Arc<CharsRef>().CopyFrom(scratchArc));
+                        cachedRootArcs.Put((char)scratchArc.Label(), new FST.Arc<CharsRef>().CopyFrom(scratchArc));
                         if (scratchArc.IsLast())
                         {
                             break;

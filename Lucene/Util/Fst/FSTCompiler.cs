@@ -394,7 +394,7 @@ public partial class FSTCompiler<T> : FSTCompiler
         for (int arcIdx = 0; arcIdx < nodeIn.numArcs; arcIdx++)
         {
             FSTCompiler<T>.Arc<T> arc = nodeIn.arcs[arcIdx];
-            FSTCompiler<T>.CompiledNode target = (FSTCompiler<T>.CompiledNode)(arc.target);
+            FSTCompiler<T>.CompiledNode target = (FSTCompiler<T>.CompiledNode)arc.target;
             int flags = 0;
             if (arcIdx == lastArc)
             {
@@ -434,10 +434,10 @@ public partial class FSTCompiler<T> : FSTCompiler
                 flags += BIT_ARC_HAS_OUTPUT;
             }
 
-            scratchBytes.WriteByte((byte)(flags));
+            scratchBytes.WriteByte((byte)flags);
             long labelStart = scratchBytes.GetPosition();
             WriteLabel(scratchBytes, arc.label);
-            int numLabelBytes = (int)((scratchBytes.GetPosition() - labelStart));
+            int numLabelBytes = (int)(scratchBytes.GetPosition() - labelStart);
             if (arc.output != NO_OUTPUT)
             {
                 fst.outputs.Write(arc.output, scratchBytes); // System.out.println("    write output");
@@ -461,7 +461,7 @@ public partial class FSTCompiler<T> : FSTCompiler
             // and max byte size:
             if (doFixedLengthArcs)
             {
-                int numArcBytes = (int)((scratchBytes.GetPosition() - lastArcStart));
+                int numArcBytes = (int)(scratchBytes.GetPosition() - lastArcStart);
                 numBytesPerArc[arcIdx] = numArcBytes;
                 numLabelBytesPerArc[arcIdx] = numLabelBytes;
                 lastArcStart = scratchBytes.GetPosition();
@@ -514,9 +514,9 @@ public partial class FSTCompiler<T> : FSTCompiler
     /// </summary>
     private void WritePaddingByte()
     {
-        if (Asserts.Enabled && !(paddingBytePending))
+        if (Asserts.Enabled && !paddingBytePending)
             throw new InvalidOperationException("paddingBytePending");
-        dataOutput.WriteByte((byte)(0));
+        dataOutput.WriteByte((byte)0);
         paddingBytePending = false;
     }
 
@@ -528,13 +528,13 @@ public partial class FSTCompiler<T> : FSTCompiler
         {
             if (Asserts.Enabled && !(v <= 255))
                 throw new InvalidOperationException("v=" + v);
-            @out.WriteByte((byte)(v));
+            @out.WriteByte((byte)v);
         }
         else if (fst.metadata.inputType == FST.INPUT_TYPE.BYTE2)
         {
             if (Asserts.Enabled && !(v <= 65535))
                 throw new InvalidOperationException("v=" + v);
-            @out.WriteShort((short)(v));
+            @out.WriteShort((short)v);
         }
         else
         {
@@ -570,7 +570,7 @@ public partial class FSTCompiler<T> : FSTCompiler
         int sizeForDirectAddressing = FST.GetNumPresenceBytes(labelRange) + numLabelBytesPerArc[0] + maxBytesPerArcWithoutLabel * nodeIn.numArcs;
         // Determine the allowed oversize compared to binary search.
         // This is defined by a parameter of FST Builder (default 1: no oversize).
-        int allowedOversize = (int)((sizeForBinarySearch * GetDirectAddressingMaxOversizingFactor()));
+        int allowedOversize = (int)(sizeForBinarySearch * GetDirectAddressingMaxOversizingFactor());
         int expansionCost = sizeForDirectAddressing - allowedOversize;
         // Select direct addressing if either:
         // - Direct addressing size is smaller than binary search.
@@ -795,7 +795,7 @@ public partial class FSTCompiler<T> : FSTCompiler
 
         if (Asserts.Enabled && !(lastInput.Length() == 0 || input.CompareTo(lastInput.Get()) >= 0))
             throw new InvalidOperationException("inputs are added out of order lastInput=" + lastInput.Get() + " vs input=" + input);
-        if (Asserts.Enabled && !(ValidOutput(output)))
+        if (Asserts.Enabled && !ValidOutput(output))
             throw new InvalidOperationException("ValidOutput(output)");
         // System.out.println("\nadd: " + input);
         if (input.length == 0)
@@ -853,16 +853,16 @@ public partial class FSTCompiler<T> : FSTCompiler
             UnCompiledNode<T> node = frontier[idx];
             UnCompiledNode<T> parentNode = frontier[idx - 1];
             T lastOutput = parentNode.GetLastOutput(input.ints[input.offset + idx - 1]);
-            if (Asserts.Enabled && !(ValidOutput(lastOutput)))
+            if (Asserts.Enabled && !ValidOutput(lastOutput))
                 throw new InvalidOperationException("ValidOutput(lastOutput)");
             T commonOutputPrefix;
             if (lastOutput != NO_OUTPUT)
             {
                 commonOutputPrefix = fst.outputs.Common(output, lastOutput);
-                if (Asserts.Enabled && !(ValidOutput(commonOutputPrefix)))
+                if (Asserts.Enabled && !ValidOutput(commonOutputPrefix))
                     throw new InvalidOperationException("ValidOutput(commonOutputPrefix)");
                 T wordSuffix = fst.outputs.Subtract(lastOutput, commonOutputPrefix);
-                if (Asserts.Enabled && !(ValidOutput(wordSuffix)))
+                if (Asserts.Enabled && !ValidOutput(wordSuffix))
                     throw new InvalidOperationException("ValidOutput(wordSuffix)");
                 parentNode.SetLastOutput(input.ints[input.offset + idx - 1], commonOutputPrefix);
                 node.PrependOutput(wordSuffix);
@@ -873,7 +873,7 @@ public partial class FSTCompiler<T> : FSTCompiler
             }
 
             output = fst.outputs.Subtract(output, commonOutputPrefix);
-            if (Asserts.Enabled && !(ValidOutput(output)))
+            if (Asserts.Enabled && !ValidOutput(output))
                 throw new InvalidOperationException("ValidOutput(output)");
         }
 
@@ -1124,7 +1124,7 @@ public partial class FSTCompiler<T> : FSTCompiler
 
         internal void SetLastOutput(int labelToMatch, T newOutput)
         {
-            if (Asserts.Enabled && !(owner.ValidOutput(newOutput)))
+            if (Asserts.Enabled && !owner.ValidOutput(newOutput))
                 throw new InvalidOperationException("owner.ValidOutput(newOutput)");
             if (Asserts.Enabled && !(numArcs > 0))
                 throw new InvalidOperationException("numArcs>0");
@@ -1137,19 +1137,19 @@ public partial class FSTCompiler<T> : FSTCompiler
         // pushes an output prefix forward onto all arcs
         internal void PrependOutput(T outputPrefix)
         {
-            if (Asserts.Enabled && !(owner.ValidOutput(outputPrefix)))
+            if (Asserts.Enabled && !owner.ValidOutput(outputPrefix))
                 throw new InvalidOperationException("owner.ValidOutput(outputPrefix)");
             for (int arcIdx = 0; arcIdx < numArcs; arcIdx++)
             {
                 arcs[arcIdx].output = owner.fst.outputs.Add(outputPrefix, arcs[arcIdx].output);
-                if (Asserts.Enabled && !(owner.ValidOutput(arcs[arcIdx].output)))
+                if (Asserts.Enabled && !owner.ValidOutput(arcs[arcIdx].output))
                     throw new InvalidOperationException("owner.ValidOutput(arcs[arcIdx].output)");
             }
 
             if (isFinal)
             {
                 output = owner.fst.outputs.Add(outputPrefix, output);
-                if (Asserts.Enabled && !(owner.ValidOutput(output)))
+                if (Asserts.Enabled && !owner.ValidOutput(output))
                     throw new InvalidOperationException("owner.ValidOutput(output)");
             }
         }

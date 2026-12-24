@@ -103,8 +103,8 @@ public class PackedLongValues : LongValues, Accountable
     {
         if (Asserts.Enabled && !(index >= 0 && index < Size()))
             throw new InvalidOperationException("index>=0&&index<Size()");
-        int block = (int)((index >> pageShift));
-        int element = (int)((index & pageMask));
+        int block = (int)(index >> pageShift);
+        int element = (int)(index & pageMask);
         return Get(block, element);
     }
 
@@ -134,7 +134,7 @@ public class PackedLongValues : LongValues, Accountable
         internal Iterator(PackedLongValues pclass)
         {
             this.pclass = pclass;
-            currentValues = new long[(int)(Math.Min(this.pclass.size, this.pclass.pageMask + 1))];
+            currentValues = new long[(int)Math.Min(this.pclass.size, this.pclass.pageMask + 1)];
             vOff = pOff = 0;
             FillBlock();
         }
@@ -166,7 +166,7 @@ public class PackedLongValues : LongValues, Accountable
         /// </summary>
         public long Next()
         {
-            if (Asserts.Enabled && !(HasNext()))
+            if (Asserts.Enabled && !HasNext())
                 throw new InvalidOperationException("HasNext()");
             long result = currentValues[pOff++];
             if (pOff == currentCount)

@@ -215,8 +215,8 @@ public sealed class SpanNotQuery : SpanQuery
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
-        SpanQuery rewrittenInclude = (SpanQuery)(include.Rewrite(indexSearcher));
-        SpanQuery rewrittenExclude = (SpanQuery)(exclude.Rewrite(indexSearcher));
+        SpanQuery rewrittenInclude = (SpanQuery)include.Rewrite(indexSearcher);
+        SpanQuery rewrittenExclude = (SpanQuery)exclude.Rewrite(indexSearcher);
         if (rewrittenInclude != include || rewrittenExclude != exclude)
         {
             return new SpanNotQuery(rewrittenInclude, rewrittenExclude, pre, post);
@@ -239,7 +239,7 @@ public sealed class SpanNotQuery : SpanQuery
     /// </summary>
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((SpanNotQuery)(other));
+        return SameClassAs(other) && EqualsTo((SpanNotQuery)other);
     }
 
     private bool EqualsTo(SpanNotQuery other)

@@ -424,7 +424,7 @@ public class PhraseQuery : Query
                 return false;
             if (GetType() != obj.GetType())
                 return false;
-            PostingsAndFreq other = (PostingsAndFreq)(obj);
+            PostingsAndFreq other = (PostingsAndFreq)obj;
             if (position != other.position)
                 return false;
             if (terms == null)
@@ -462,7 +462,7 @@ public class PhraseQuery : Query
         if (Asserts.Enabled && !(docFreq > 0))
             throw new InvalidOperationException("docFreq>0");
         long totalTermFreq = termsEnum.TotalTermFreq();
-        float expOccurrencesInMatchingDoc = totalTermFreq / (float)(docFreq);
+        float expOccurrencesInMatchingDoc = totalTermFreq / (float)docFreq;
         return TERM_POSNS_SEEK_OPS_PER_DOC + expOccurrencesInMatchingDoc * TERM_OPS_PER_POS;
     }
 
@@ -542,7 +542,7 @@ public class PhraseQuery : Query
                 if (state == null)
                 {
                     /* term doesnt exist in this segment */
-                    if (Asserts.Enabled && !(TermNotInReader(reader, t)))
+                    if (Asserts.Enabled && !TermNotInReader(reader, t))
                         throw new InvalidOperationException("no termstate found but term exists in reader");
                     return null;
                 }
@@ -626,11 +626,11 @@ public class PhraseQuery : Query
             string s = pieces[pos];
             if (s == null)
             {
-                s = (terms[i]).Text();
+                s = terms[i].Text();
             }
             else
             {
-                s = s + "|" + (terms[i]).Text();
+                s = s + "|" + terms[i].Text();
             }
 
             pieces[pos] = s;
@@ -669,7 +669,7 @@ public class PhraseQuery : Query
     /// </summary>
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((PhraseQuery)(other));
+        return SameClassAs(other) && EqualsTo((PhraseQuery)other);
     }
 
     private bool EqualsTo(PhraseQuery other)

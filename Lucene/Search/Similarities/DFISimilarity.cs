@@ -45,13 +45,13 @@ public class DFISimilarity : SimilarityBase
         double expected = (stats.GetTotalTermFreq() + 1) * docLen / (stats.GetNumberOfFieldTokens() + 1);
         if (freq.GetValue().DoubleValue() <= expected)
         {
-            return Explanation.Match((float)(0), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), equals to 0");
+            return Explanation.Match((float)0, "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), equals to 0");
         }
 
-        Explanation explExpected = Explanation.Match((float)(expected), "expected, computed as (F + 1) * dl / (T + 1) from:", Explanation.Match(stats.GetTotalTermFreq(), "F, total number of occurrences of term across all docs"), Explanation.Match((float)(docLen), "dl, length of field"), Explanation.Match(stats.GetNumberOfFieldTokens(), "T, total number of tokens in the field"));
+        Explanation explExpected = Explanation.Match((float)expected, "expected, computed as (F + 1) * dl / (T + 1) from:", Explanation.Match(stats.GetTotalTermFreq(), "F, total number of occurrences of term across all docs"), Explanation.Match((float)docLen, "dl, length of field"), Explanation.Match(stats.GetNumberOfFieldTokens(), "T, total number of tokens in the field"));
         double measure = independence.Score(freq.GetValue().DoubleValue(), expected);
-        Explanation explMeasure = Explanation.Match((float)(measure), "measure, computed as independence.score(freq, expected) from:", freq, explExpected);
-        return Explanation.Match((float)(Score(stats, freq.GetValue().DoubleValue(), docLen)), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed as boost * log2(measure + 1) from:", Explanation.Match((float)(stats.GetBoost()), "boost, query boost"), explMeasure);
+        Explanation explMeasure = Explanation.Match((float)measure, "measure, computed as independence.score(freq, expected) from:", freq, explExpected);
+        return Explanation.Match((float)Score(stats, freq.GetValue().DoubleValue(), docLen), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed as boost * log2(measure + 1) from:", Explanation.Match((float)stats.GetBoost(), "boost, query boost"), explMeasure);
     }
 
     public override string ToString()

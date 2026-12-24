@@ -83,17 +83,17 @@ public class TestTruncateTokenFilter : BaseTokenStreamTestCase
 
     public virtual void TestLegacyNonPositiveLength()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows(typeof(ArgumentException), () =>
         {
             TruncateTokenFilter.TruncateAfterChars(WhitespaceMockTokenizer("param must be a positive number"), -48);
-        }));
+        });
     }
 
     public virtual void TestNonPositiveLength()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows(typeof(ArgumentException), () =>
         {
             TruncateTokenFilter.TruncateAfterCodePoints(WhitespaceMockTokenizer("param must be a positive number"), -48);
-        }));
+        });
     }
 }

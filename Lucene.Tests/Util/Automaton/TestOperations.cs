@@ -58,7 +58,7 @@ public class TestOperations : LuceneTestCase
     public virtual void TestCycledAutomaton()
     {
         Automaton a = GenerateRandomAutomaton(true);
-        ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TopoSortStates(a)));
+        ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => TopoSortStates(a));
         AssertTrue(exc.GetMessage().Contains("Input automaton has a cycle"));
     }
 
@@ -72,7 +72,7 @@ public class TestOperations : LuceneTestCase
         foreach (int state in sorted)
         {
             AssertEquals(-1, stateMap[state]);
-            stateMap[state] = (order++);
+            stateMap[state] = order++;
         }
 
         Transition transition = new Transition();
@@ -157,7 +157,7 @@ public class TestOperations : LuceneTestCase
         TestUtil.RandomFixedLengthUnicodeString(Random(), chars, 0, chars.Length);
         string bigString2 = new string(chars);
         Automaton a = Operations.Union(ListUtils.Of(Automata.MakeString(bigString1), Automata.MakeString(bigString2)));
-        ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => AutomatonTestUtil.IsFinite(a)));
+        ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => AutomatonTestUtil.IsFinite(a));
         AssertTrue(exc.GetMessage().Contains("input automaton is too large"));
     }
 

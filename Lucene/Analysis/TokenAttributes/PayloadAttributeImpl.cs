@@ -37,7 +37,7 @@ public class PayloadAttributeImpl : AttributeImpl, PayloadAttribute
 
     public override PayloadAttributeImpl Clone()
     {
-        PayloadAttributeImpl clone = (PayloadAttributeImpl)(base.Clone());
+        PayloadAttributeImpl clone = (PayloadAttributeImpl)base.Clone();
         if (payload != null)
         {
             clone.payload = BytesRef.DeepCopyOf(payload);
@@ -73,7 +73,7 @@ public class PayloadAttributeImpl : AttributeImpl, PayloadAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        PayloadAttribute t = (PayloadAttribute)(target);
+        PayloadAttribute t = (PayloadAttribute)target;
         t.SetPayload((payload == null) ? null : BytesRef.DeepCopyOf(payload));
     }
 

@@ -320,9 +320,9 @@ public class PatternParser
             }
             else
             {
-                if (((Hyphen)(item)).noBreak != null)
+                if (((Hyphen)item).noBreak != null)
                 {
-                    res.Append(((Hyphen)(item)).noBreak);
+                    res.Append(((Hyphen)item).noBreak);
                 }
             }
         }
@@ -359,7 +359,7 @@ public class PatternParser
     public virtual InputSource ResolveEntity(string? publicId, string? systemId)
     {
         // supply the internal hyphenation.dtd if possible
-        if ((systemId != null && new Regex("(?i).*\\bhyphenation\\.dtd\\b.*").IsMatch(systemId)) || ("hyphenation-info".Equals(publicId)))
+        if ((systemId != null && new Regex("(?i).*\\bhyphenation\\.dtd\\b.*").IsMatch(systemId)) || "hyphenation-info".Equals(publicId))
         {
             // System.out.println(this.getClass().getResource("hyphenation.dtd").toExternalForm());
             return new InputSource(typeof(PatternParser).GetResourceAsStream("hyphenation.dtd")!);

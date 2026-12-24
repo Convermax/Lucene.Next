@@ -157,7 +157,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
 
         if (indexCreatedVersionMajor < Version.MIN_SUPPORTED_MAJOR)
         {
-            throw new ArgumentException("indexCreatedVersionMajor may not be less than the minimum supported version: " + (Version.MIN_SUPPORTED_MAJOR) + ", but got: " + indexCreatedVersionMajor);
+            throw new ArgumentException("indexCreatedVersionMajor may not be less than the minimum supported version: " + Version.MIN_SUPPORTED_MAJOR + ", but got: " + indexCreatedVersionMajor);
         }
 
         this.createdVersionMajor = indexCreatedVersionMajor;
@@ -433,27 +433,27 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
 
     public override IndexWriterConfig SetMergePolicy(MergePolicy mergePolicy)
     {
-        return (IndexWriterConfig)(base.SetMergePolicy(mergePolicy));
+        return (IndexWriterConfig)base.SetMergePolicy(mergePolicy);
     }
 
     public override IndexWriterConfig SetMaxBufferedDocs(int maxBufferedDocs)
     {
-        return (IndexWriterConfig)(base.SetMaxBufferedDocs(maxBufferedDocs));
+        return (IndexWriterConfig)base.SetMaxBufferedDocs(maxBufferedDocs);
     }
 
     public override IndexWriterConfig SetMergedSegmentWarmer(IndexWriter.IndexReaderWarmer mergeSegmentWarmer)
     {
-        return (IndexWriterConfig)(base.SetMergedSegmentWarmer(mergeSegmentWarmer));
+        return (IndexWriterConfig)base.SetMergedSegmentWarmer(mergeSegmentWarmer);
     }
 
     public override IndexWriterConfig SetRAMBufferSizeMB(double ramBufferSizeMB)
     {
-        return (IndexWriterConfig)(base.SetRAMBufferSizeMB(ramBufferSizeMB));
+        return (IndexWriterConfig)base.SetRAMBufferSizeMB(ramBufferSizeMB);
     }
 
     public override IndexWriterConfig SetUseCompoundFile(bool useCompoundFile)
     {
-        return (IndexWriterConfig)(base.SetUseCompoundFile(useCompoundFile));
+        return (IndexWriterConfig)base.SetUseCompoundFile(useCompoundFile);
     }
 
     /// <summary>
@@ -528,7 +528,7 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
 
     public override IndexWriterConfig SetCheckPendingFlushUpdate(bool checkPendingFlushOnUpdate)
     {
-        return (IndexWriterConfig)(base.SetCheckPendingFlushUpdate(checkPendingFlushOnUpdate));
+        return (IndexWriterConfig)base.SetCheckPendingFlushUpdate(checkPendingFlushOnUpdate);
     }
 
     /// <summary>

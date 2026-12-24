@@ -41,26 +41,26 @@ public class TestDocValues : LuceneTestCase
         DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // errors
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetBinary(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetNumeric(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetSorted(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetSortedSet(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetSortedNumeric(r, "foo");
-        }));
+        });
         dr.Dispose();
         iw.Dispose();
         dir.Dispose();
@@ -82,18 +82,18 @@ public class TestDocValues : LuceneTestCase
         AssertNotNull(DocValues.GetNumeric(r, "foo"));
         AssertNotNull(DocValues.GetSortedNumeric(r, "foo"));
         // errors
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetBinary(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetSorted(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetSortedSet(r, "foo");
-        }));
+        });
         dr.Dispose();
         iw.Dispose();
         dir.Dispose();
@@ -114,22 +114,22 @@ public class TestDocValues : LuceneTestCase
         // ok
         AssertNotNull(DocValues.GetBinary(r, "foo"));
         // errors
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetNumeric(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetSorted(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetSortedSet(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetSortedNumeric(r, "foo");
-        }));
+        });
         dr.Dispose();
         iw.Dispose();
         dir.Dispose();
@@ -151,18 +151,18 @@ public class TestDocValues : LuceneTestCase
         AssertNotNull(DocValues.GetSorted(r, "foo"));
         AssertNotNull(DocValues.GetSortedSet(r, "foo"));
         // errors
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetBinary(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetNumeric(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetSortedNumeric(r, "foo");
-        }));
+        });
         dr.Dispose();
         iw.Dispose();
         dir.Dispose();
@@ -183,22 +183,22 @@ public class TestDocValues : LuceneTestCase
         // ok
         AssertNotNull(DocValues.GetSortedSet(r, "foo"));
         // errors
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetBinary(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetNumeric(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetSorted(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetSortedNumeric(r, "foo");
-        }));
+        });
         dr.Dispose();
         iw.Dispose();
         dir.Dispose();
@@ -219,22 +219,22 @@ public class TestDocValues : LuceneTestCase
         // ok
         AssertNotNull(DocValues.GetSortedNumeric(r, "foo"));
         // errors
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetBinary(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetNumeric(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetSorted(r, "foo");
-        }));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        });
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             DocValues.GetSortedSet(r, "foo");
-        }));
+        });
         dr.Dispose();
         iw.Dispose();
         dir.Dispose();
@@ -254,7 +254,7 @@ public class TestDocValues : LuceneTestCase
             doc.Add(new BinaryDocValuesField("foo", null));
         }
 
-        ArgumentException iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => iw.AddDocument(doc)));
+        ArgumentException iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => iw.AddDocument(doc));
         AssertEquals("field=\"foo\": null value not allowed", iae.GetMessage());
         IOUtils.Dispose(iw, dir);
     }

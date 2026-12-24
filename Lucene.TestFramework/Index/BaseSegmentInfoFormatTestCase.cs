@@ -74,10 +74,10 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
         AssertEquals(info.Files(), info2.Files());
         // files set should be immutable
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
         {
             info2.Files().Add("bogus");
-        }));
+        });
         dir.Dispose();
     }
 
@@ -98,10 +98,10 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
         AssertEquals(diagnostics, info2.GetDiagnostics());
         // diagnostics map should be immutable
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
         {
             info2.GetDiagnostics().Put("bogus", "bogus");
-        }));
+        });
         dir.Dispose();
     }
 
@@ -122,10 +122,10 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         SegmentInfo info2 = codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
         AssertEquals(attributes, info2.GetAttributes());
         // attributes map should be immutable
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
         {
             info2.GetAttributes().Put("bogus", "bogus");
-        }));
+        });
         dir.Dispose();
     }
 
@@ -267,10 +267,10 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
         fail.SetDoFail();
-        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), () =>
         {
             codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-        }));
+        });
         fail.ClearDoFail();
         dir.Dispose();
     }
@@ -300,10 +300,10 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         SegmentInfo info = new SegmentInfo(dir, GetVersions()[0], GetVersions()[0], "_123", 1, false, false, codec, Collections.EmptyMap<string, string>(), id, Collections.EmptyMap<string, string>(), null);
         info.SetFiles(Collections.EmptySet<string>());
         fail.SetDoFail();
-        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), () =>
         {
             codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
-        }));
+        });
         fail.ClearDoFail();
         dir.Dispose();
     }
@@ -334,10 +334,10 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         info.SetFiles(Collections.EmptySet<string>());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         fail.SetDoFail();
-        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), () =>
         {
             codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
-        }));
+        });
         fail.ClearDoFail();
         dir.Dispose();
     }
@@ -368,10 +368,10 @@ public abstract class BaseSegmentInfoFormatTestCase : BaseIndexFileFormatTestCas
         info.SetFiles(Collections.EmptySet<string>());
         codec.SegmentInfoFormat().Write(dir, info, IOContext.DEFAULT);
         fail.SetDoFail();
-        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), () =>
         {
             codec.SegmentInfoFormat().Read(dir, "_123", id, IOContext.DEFAULT);
-        }));
+        });
         fail.ClearDoFail();
         dir.Dispose();
     }

@@ -123,7 +123,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
 
         public override void CopyTo(AttributeImpl target)
         {
-            OffsetAttribute t = (OffsetAttribute)(target);
+            OffsetAttribute t = (OffsetAttribute)target;
             t.SetOffset(start, end);
         }
 
@@ -210,8 +210,8 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             startOffsetToTerms = new Dictionary<int, HashSet<int>>(len);
             for (int i = 0; i < len; ++i)
             {
-                positionToTerms.ComputeIfAbsent(positions[i], ((_) => new HashSet<int>(1))).Add(i);
-                startOffsetToTerms.ComputeIfAbsent(startOffsets[i], ((_) => new HashSet<int>(1))).Add(i);
+                positionToTerms.ComputeIfAbsent(positions[i], (_) => new HashSet<int>(1)).Add(i);
+                startOffsetToTerms.ComputeIfAbsent(startOffsets[i], (_) => new HashSet<int>(1)).Add(i);
             }
 
             freqs = new Dictionary<string, int>();
@@ -456,16 +456,16 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             AssertNotNull(postingsEnum);
             AssertEquals(0, postingsEnum.NextDoc());
             AssertEquals(0, postingsEnum.DocID());
-            AssertEquals(tk.freqs[termsEnum.Term().Utf8ToString()], (int)(postingsEnum.Freq()));
+            AssertEquals(tk.freqs[termsEnum.Term().Utf8ToString()], (int)postingsEnum.Freq());
             AssertEquals(PostingsEnum.NO_MORE_DOCS, postingsEnum.NextDoc());
-            this.docsEnum.Value = (postingsEnum);
+            this.docsEnum.Value = postingsEnum;
             PostingsEnum docsAndPositionsEnum = termsEnum.Postings(null);
             docsAndPositionsEnum = termsEnum.Postings(Random().NextBoolean() ? null : docsAndPositionsEnum, PostingsEnum.POSITIONS);
             if (terms.HasPositions() || terms.HasOffsets())
             {
                 AssertEquals(0, docsAndPositionsEnum.NextDoc());
                 int freq = docsAndPositionsEnum.Freq();
-                AssertEquals(tk.freqs[termsEnum.Term().Utf8ToString()], (int)(freq));
+                AssertEquals(tk.freqs[termsEnum.Term().Utf8ToString()], (int)freq);
                 for (int k = 0; k < freq; ++k)
                 {
                     int position = docsAndPositionsEnum.NextPosition();
@@ -536,7 +536,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 AssertEquals(PostingsEnum.NO_MORE_DOCS, docsAndPositionsEnum.NextDoc());
             }
 
-            this.docsEnum.Value = (docsAndPositionsEnum);
+            this.docsEnum.Value = docsAndPositionsEnum;
         }
 
         AssertNull(termsEnum.Next());
@@ -743,7 +743,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
             IList<string> liveDocIDs = new List<string>();
             IList<string> ids = new List<string>(docs.KeySet());
             Collections.Shuffle(ids, Random());
-            Runnable verifyTermVectors = (() =>
+            Runnable verifyTermVectors = () =>
             {
                 try
                 {
@@ -761,7 +761,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
                 {
                     throw new IOException(nameof(IOException), e);
                 }
-            });
+            };
             foreach (string id in ids)
             {
                 Document doc = AddId(docs[id].ToDocument(), id);

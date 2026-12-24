@@ -270,7 +270,7 @@ public class TestBKDRadixSelector : LuceneTestCase
             commonPrefixLength = config.bytesPerDim;
         }
 
-        return (Random().NextBoolean()) ? commonPrefixLength : commonPrefixLength == 0 ? 0 : Random().NextInt(commonPrefixLength);
+        return Random().NextBoolean() ? commonPrefixLength : commonPrefixLength == 0 ? 0 : Random().NextInt(commonPrefixLength);
     }
 
     private PointWriter GetRandomPointWriter(BKDConfig config, Directory dir, long numPoints)
@@ -303,7 +303,7 @@ public class TestBKDRadixSelector : LuceneTestCase
     private byte[] GetMin(BKDConfig config, BKDRadixSelector.PathSlice pathSlice, int dimension)
     {
         byte[] min = new byte[config.bytesPerDim];
-        Arrays.Fill(min, (byte)(0xff));
+        Arrays.Fill(min, (byte)0xff);
         using (PointReader reader = pathSlice.writer.GetReader(pathSlice.start, pathSlice.count))
         {
             byte[] value = new byte[config.bytesPerDim];
@@ -352,7 +352,7 @@ public class TestBKDRadixSelector : LuceneTestCase
     {
         int numDataDims = config.numDims - config.numIndexDims;
         byte[] min = new byte[numDataDims * config.bytesPerDim];
-        Arrays.Fill(min, (byte)(0xff));
+        Arrays.Fill(min, (byte)0xff);
         int offset = splitDim * config.bytesPerDim;
         using (PointReader reader = p.writer.GetReader(p.start, p.count))
         {
@@ -378,7 +378,7 @@ public class TestBKDRadixSelector : LuceneTestCase
     private byte[] GetMax(BKDConfig config, BKDRadixSelector.PathSlice p, int dimension)
     {
         byte[] max = new byte[config.bytesPerDim];
-        Arrays.Fill(max, (byte)(0));
+        Arrays.Fill(max, (byte)0);
         using (PointReader reader = p.writer.GetReader(p.start, p.count))
         {
             byte[] value = new byte[config.bytesPerDim];
@@ -401,7 +401,7 @@ public class TestBKDRadixSelector : LuceneTestCase
     {
         int numDataDims = config.numDims - config.numIndexDims;
         byte[] max = new byte[numDataDims * config.bytesPerDim];
-        Arrays.Fill(max, (byte)(0));
+        Arrays.Fill(max, (byte)0);
         int offset = splitDim * config.bytesPerDim;
         using (PointReader reader = p.writer.GetReader(p.start, p.count))
         {

@@ -157,7 +157,7 @@ public class TermRangeQuery : AutomatonQuery
             return false;
         if (!SameClassAs(obj))
             return false;
-        TermRangeQuery other = (TermRangeQuery)(obj);
+        TermRangeQuery other = (TermRangeQuery)obj;
         if (includeLower != other.includeLower)
             return false;
         if (includeUpper != other.includeUpper)

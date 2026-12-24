@@ -151,7 +151,7 @@ public sealed class TestSecrets
     private static void EnsureCallerForGetter()
     {
         var trace = new StackTrace();
-        bool validCaller = trace.GetFrames().Skip(2).Take(1).Select(v => v.GetMethod().DeclaringType).Any(((c) => c.FullName.StartsWith("Lucene.Tests.", StringComparison.Ordinal) || c.Equals("Lucene.Index.TestClassloadingDeadlock")));
+        bool validCaller = trace.GetFrames().Skip(2).Take(1).Select(v => v.GetMethod().DeclaringType).Any((c) => c.FullName.StartsWith("Lucene.Tests.", StringComparison.Ordinal) || c.Equals("Lucene.Index.TestClassloadingDeadlock"));
         if (!validCaller)
         {
             throw new IllegalCallerException("Lucene TestSecrets can only be used by the test-framework.");

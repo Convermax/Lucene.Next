@@ -196,7 +196,7 @@ public class RandomCodec : AssertingCodec
         // TODO: make it possible to specify min/max terms per
         // block via CL:
         int minItemsPerBlock = TestUtil.NextInt(random, 2, 100);
-        int maxItemsPerBlock = 2 * (Math.Max(2, minItemsPerBlock - 1)) + random.NextInt(100);
+        int maxItemsPerBlock = 2 * Math.Max(2, minItemsPerBlock - 1) + random.NextInt(100);
         int lowFreqCutoff = TestUtil.NextInt(random, 2, 100);
         maxPointsInLeafNode = TestUtil.NextInt(random, 16, 2048);
         maxMBSortInHeap = 5.0 + (3 * random.NextDouble());

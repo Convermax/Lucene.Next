@@ -17,10 +17,10 @@ public class TestAlbanianNormalizationFilterFactory : BaseTokenStreamFactoryTest
     /// <summary>Test that bogus arguments result in exception</summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("AlbanianNormalization", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 }

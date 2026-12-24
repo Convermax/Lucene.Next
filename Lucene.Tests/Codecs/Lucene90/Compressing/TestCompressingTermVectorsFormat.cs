@@ -85,7 +85,7 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         TermsEnum termsEnum = terms.GetEnumerator();
         AssertEquals(SeekStatus.FOUND, termsEnum.SeekCeil(new BytesRef("this")));
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => termsEnum.Ord());
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => termsEnum.SeekExact(0)));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => termsEnum.SeekExact(0));
         ir.Dispose();
         iw.Dispose();
         dir.Dispose();
@@ -119,8 +119,8 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
             // examine dirty counts:
             foreach (LeafReaderContext leaf in subir2.Leaves())
             {
-                CodecReader subsr = (CodecReader)(leaf.Reader());
-                Lucene90CompressingTermVectorsReader subreader = (Lucene90CompressingTermVectorsReader)(subsr.GetTermVectorsReader());
+                CodecReader subsr = (CodecReader)leaf.Reader();
+                Lucene90CompressingTermVectorsReader subreader = (Lucene90CompressingTermVectorsReader)subsr.GetTermVectorsReader();
                 AssertTrue(subreader.GetNumDirtyDocs() > 0);
                 AssertEquals(1, subreader.GetNumDirtyChunks());
             }
@@ -139,8 +139,8 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         AssertNotNull(ir2);
         ir.Dispose();
         ir = ir2;
-        CodecReader sr = (CodecReader)(GetOnlyLeafReader(ir));
-        Lucene90CompressingTermVectorsReader reader = (Lucene90CompressingTermVectorsReader)(sr.GetTermVectorsReader());
+        CodecReader sr = (CodecReader)GetOnlyLeafReader(ir);
+        Lucene90CompressingTermVectorsReader reader = (Lucene90CompressingTermVectorsReader)sr.GetTermVectorsReader();
         // at most 2: the 5 chunks from 5 doc segment will be collapsed into a single chunk
         AssertTrue(reader.GetNumDirtyChunks() <= 2);
         ir.Dispose();

@@ -67,7 +67,7 @@ public class TestBKD : LuceneTestCase
             int numDims = TestUtil.NextInt(Random(), 1, 5);
             int numIndexDims = TestUtil.NextInt(Random(), 1, numDims);
             int maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 100);
-            float maxMB = (float)(3.0) + (3 * Random().NextFloat());
+            float maxMB = (float)3.0 + (3 * Random().NextFloat());
             BKDConfig config = new BKDConfig(numDims, numIndexDims, 4, maxPointsInLeafNode);
             BKDWriter w = new BKDWriter(numDocs, dir, "tmp", config, maxMB, numDocs);
             if (VERBOSE)
@@ -194,7 +194,7 @@ public class TestBKD : LuceneTestCase
             int numBytesPerDim = TestUtil.NextInt(Random(), 2, 30);
             int numDims = TestUtil.NextInt(Random(), 1, 5);
             int maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 100);
-            float maxMB = (float)(3.0) + (3 * Random().NextFloat());
+            float maxMB = (float)3.0 + (3 * Random().NextFloat());
             BKDConfig config = new BKDConfig(numDims, numDims, numBytesPerDim, maxPointsInLeafNode);
             BKDWriter w = new BKDWriter(numDocs, dir, "tmp", config, maxMB, numDocs);
             BigInteger[][] docs = new BigInteger[numDocs][];
@@ -339,7 +339,7 @@ public class TestBKD : LuceneTestCase
                 }
             }
 
-            string[] files = Arrays.Stream(dir.ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).ToArray();
+            string[] files = Arrays.Stream(dir.ListAll()).Filter((file) => !ExtrasFS.IsExtra(file)).ToArray();
             AssertTrue("files=" + Arrays.ToString(files), files.Length == 0);
             dir.Dispose();
         }
@@ -365,10 +365,10 @@ public class TestBKD : LuceneTestCase
     {
         using (Directory dir = GetDirectory(0))
         {
-            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 new BKDWriter(1, dir, "bkd", new BKDConfig(1, 1, 16, 1000000), 0.001, 0);
-            }));
+            });
             AssertTrue(expected.GetMessage().Contains("either increase maxMBSortInHeap or decrease maxPointsInLeafNode"));
         }
     }
@@ -639,7 +639,7 @@ public class TestBKD : LuceneTestCase
     {
         using (Directory dir = GetDirectory(docValues.Length))
         {
-            double maxMB = (float)(3.0) + (3 * Random().NextDouble());
+            double maxMB = (float)3.0 + (3 * Random().NextDouble());
             Verify(dir, docValues, docIDs, numDataDims, numIndexDims, numBytesPerDim, maxPointsInLeafNode, maxMB);
         }
     }
@@ -728,7 +728,7 @@ public class TestBKD : LuceneTestCase
                     }
 
                     int curDocIDBase = lastDocIDBase;
-                    docMaps.Add(((docID1) => curDocIDBase + docID1));
+                    docMaps.Add((docID1) => curDocIDBase + docID1);
                     IORunnable finalizer = w.Finish(@out, @out, @out);
                     toMerge.Add(@out.GetFilePointer());
                     finalizer();
@@ -736,7 +736,7 @@ public class TestBKD : LuceneTestCase
                     segCount = 0;
                     seg++;
                     maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 1000);
-                    maxMB = (float)(3.0) + (3 * Random().NextDouble());
+                    maxMB = (float)3.0 + (3 * Random().NextDouble());
                     w = new BKDWriter(numValues, dir, "_" + seg, new BKDConfig(numDataDims, numIndexDims, numBytesPerDim, maxPointsInLeafNode), maxMB, docValues.Length);
                     lastDocIDBase = docID;
                 }
@@ -751,7 +751,7 @@ public class TestBKD : LuceneTestCase
                     toMerge.Add(@out.GetFilePointer());
                     subfinalizer();
                     int curDocIDBase = lastDocIDBase;
-                    docMaps.Add(((docID) => curDocIDBase + docID));
+                    docMaps.Add((docID) => curDocIDBase + docID);
                 }
 
                 @out.Dispose();
@@ -1114,10 +1114,10 @@ public class TestBKD : LuceneTestCase
         using (Directory dir0 = NewMockDirectory())
         {
             Directory dir = new AnonymousFilterDirectory(dir0);
-            CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
+            CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
             {
                 Verify(dir, docValues, null, numDims, numDims, numBytesPerDim, 50, 0.1);
-            }));
+            });
             AssertTrue(e.GetMessage().Contains("checksum failed (hardware problem?)"));
         }
     }
@@ -1176,10 +1176,10 @@ public class TestBKD : LuceneTestCase
         using (Directory dir0 = NewMockDirectory())
         {
             Directory dir = new AnonymousFilterDirectory1(dir0);
-            Exception t = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
+            Exception t = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
             {
                 Verify(dir, docValues, null, numDims, numDims, numBytesPerDim, 50, 0.1);
-            }));
+            });
             AssertCorruptionDetected(t);
         }
     }
@@ -1285,7 +1285,7 @@ public class TestBKD : LuceneTestCase
         int numValues = AtLeast(5000);
         int maxPointsInLeafNode = TestUtil.NextInt(Random(), 50, 500);
         int numBytesPerDim = TestUtil.NextInt(Random(), 1, 4);
-        double maxMB = (float)(3.0) + (3 * Random().NextDouble());
+        double maxMB = (float)3.0 + (3 * Random().NextDouble());
         int numIndexDims = TestUtil.NextInt(Random(), 1, 8);
         int numDataDims = TestUtil.NextInt(Random(), numIndexDims, 8);
         byte[] pointValue1 = new byte[numDataDims * numBytesPerDim];
@@ -1644,7 +1644,7 @@ public class TestBKD : LuceneTestCase
         Random().NextBytes(pointValue);
         MutablePointTree reader = new AnonymousMutablePointTree(pointValue, numPointsAdded);
         BKDWriter w = new BKDWriter(numValues, dir, "_temp", new BKDConfig(1, 1, numBytesPerDim, BKDConfig.DEFAULT_MAX_POINTS_IN_LEAF_NODE), BKDWriter.DEFAULT_MAX_MB_SORT_IN_HEAP, numValues);
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             try
             {
@@ -1658,7 +1658,7 @@ public class TestBKD : LuceneTestCase
                 w.Dispose();
                 dir.Dispose();
             }
-        }));
+        });
     }
 
     private sealed class AnonymousMutablePointTree : MutablePointTree
@@ -1730,10 +1730,10 @@ public class TestBKD : LuceneTestCase
         }
 
         Random().NextBytes(pointValue);
-        InvalidOperationException ex = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        InvalidOperationException ex = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             w.Add(pointValue, numValues);
-        }));
+        });
         AssertEquals("totalPointCount=10 was passed when we were created, but we just hit 11 values", ex.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -1756,10 +1756,10 @@ public class TestBKD : LuceneTestCase
         MutablePointTree val = new AnonymousMutablePointTree1(numValues, pointValue, numBytesPerDim, docId);
         using (IndexOutput @out = dir.CreateOutput("bkd", IOContext.DEFAULT))
         {
-            InvalidOperationException ex = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+            InvalidOperationException ex = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
             {
                 w.WriteField(@out, @out, @out, "", val);
-            }));
+            });
             AssertEquals("totalPointCount=10 was passed when we were created, but we just hit 11 values", ex.GetMessage());
             w.Dispose();
         }

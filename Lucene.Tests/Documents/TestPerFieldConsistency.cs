@@ -102,7 +102,7 @@ public class TestPerFieldConsistency : LuceneTestCase
             }
         }
 
-        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc)));
+        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => writer.AddDocument(doc));
         AssertTrue("'" + errorMsg + "' not found in '" + exception.GetMessage() + "'", exception.GetMessage().Contains(errorMsg));
     }
 
@@ -111,7 +111,7 @@ public class TestPerFieldConsistency : LuceneTestCase
         Document doc = new Document();
         doc.Add(existing);
         doc.Add(extra);
-        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc)));
+        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => writer.AddDocument(doc));
         AssertTrue("'" + errorMsg + "' not found in '" + exception.GetMessage() + "'", exception.GetMessage().Contains(errorMsg));
     }
 

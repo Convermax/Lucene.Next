@@ -67,13 +67,13 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             long v;
             if (o is ICollection<object>)
             {
-                ICollection<object> coll = (ICollection<object>)(o);
-                queue.AddAll((ICollection<object>)(o));
-                v = (long)(coll.Count) * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
+                ICollection<object> coll = (ICollection<object>)o;
+                queue.AddAll((ICollection<object>)o);
+                v = (long)coll.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
             }
             else if (o is Dictionary<object, object>)
             {
-                Dictionary<object, object> map = (Dictionary<object, object>)(o);
+                Dictionary<object, object> map = (Dictionary<object, object>)o;
                 queue.AddAll(map.KeySet());
                 queue.AddAll(map.Values());
                 v = 2L * map.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF;
@@ -789,7 +789,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         public override IndexInput Slice(string sliceDescription, long offset, long length)
         {
             IndexInput slice = @in.Slice(sliceDescription, offset, length);
-            return new ReadBytesIndexInputWrapper(slice, ((o) => readByte.Accept(checked((int)(offset + o)))));
+            return new ReadBytesIndexInputWrapper(slice, (o) => readByte.Accept(checked((int)(offset + o))));
         }
 
         public override byte ReadByte()
@@ -834,7 +834,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         public override IndexInput OpenInput(string name, IOContext context)
         {
             IndexInput @in = base.OpenInput(name, context);
-            FixedBitSet set = readBytes.ComputeIfAbsent(name, ((_) => new FixedBitSet(MathUtils.ToIntExact(@in.Length()))));
+            FixedBitSet set = readBytes.ComputeIfAbsent(name, (_) => new FixedBitSet(MathUtils.ToIntExact(@in.Length())));
             if (set.Length() != @in.Length())
             {
                 throw new InvalidOperationException();
@@ -846,7 +846,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         public override ChecksumIndexInput OpenChecksumInput(string name)
         {
             ChecksumIndexInput @in = base.OpenChecksumInput(name);
-            FixedBitSet set = readBytes.ComputeIfAbsent(name, ((_) => new FixedBitSet(MathUtils.ToIntExact(@in.Length()))));
+            FixedBitSet set = readBytes.ComputeIfAbsent(name, (_) => new FixedBitSet(MathUtils.ToIntExact(@in.Length())));
             if (set.Length() != @in.Length())
             {
                 throw new InvalidOperationException();

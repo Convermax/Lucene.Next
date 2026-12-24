@@ -72,7 +72,7 @@ public class TestTermVectorsReader : LuceneTestCase
             for (int j = 0; j < TERM_FREQ; j++)
             {
                 // positions are always sorted in increasing order
-                positions[i][j] = (int)((j * 10 + rnd.NextDouble() * 10));
+                positions[i][j] = (int)(j * 10 + rnd.NextDouble() * 10);
                 TestToken token = tokens[tokenUpto++] = new TestToken();
                 token.text = testTerms[i];
                 token.pos = positions[i][j];
@@ -202,7 +202,7 @@ public class TestTermVectorsReader : LuceneTestCase
         DirectoryReader reader = DirectoryReader.Open(dir);
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
-            SegmentReader sr = (SegmentReader)(ctx.Reader());
+            SegmentReader sr = (SegmentReader)ctx.Reader();
             AssertTrue(sr.GetFieldInfos().HasTermVectors());
         }
 
@@ -380,10 +380,10 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectorPayloads(true);
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         AssertEquals("cannot index term vector payloads without term vector positions (field=\"field\")", expected.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -400,10 +400,10 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectorOffsets(true);
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         AssertEquals("cannot index term vector offsets when term vectors are not indexed (field=\"field\")", expected.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -420,10 +420,10 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectorPositions(true);
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         AssertEquals("cannot index term vector positions when term vectors are not indexed (field=\"field\")", expected.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -440,10 +440,10 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectorPayloads(true);
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         AssertEquals("cannot index term vector payloads when term vectors are not indexed (field=\"field\")", expected.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -459,10 +459,10 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectors(true);
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         AssertEquals("cannot store term vectors for a field that is not indexed (field=\"field\")", expected.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -478,10 +478,10 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectorPositions(true);
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         AssertEquals("cannot store term vector positions for a field that is not indexed (field=\"field\")", expected.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -497,10 +497,10 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectorOffsets(true);
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         AssertEquals("cannot store term vector offsets for a field that is not indexed (field=\"field\")", expected.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -516,10 +516,10 @@ public class TestTermVectorsReader : LuceneTestCase
         ft.SetStoreTermVectorPayloads(true);
         Document doc = new Document();
         doc.Add(new Field("field", "value", ft));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         AssertEquals("cannot store term vector payloads for a field that is not indexed (field=\"field\")", expected.GetMessage());
         w.Dispose();
         dir.Dispose();

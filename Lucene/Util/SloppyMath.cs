@@ -73,7 +73,7 @@ public class SloppyMath
         }
 
         // index: possibly outside tables range.
-        int index = (int)((a * SIN_COS_INDEXER + 0.5));
+        int index = (int)(a * SIN_COS_INDEXER + 0.5);
         double delta = (a - index * SIN_COS_DELTA_HI) - index * SIN_COS_DELTA_LO;
         // Making sure index is within tables range.
         // Last value of each table is the same than first, so we ignore it (tabs size minus one) for
@@ -119,7 +119,7 @@ public class SloppyMath
 
         if (a <= ASIN_MAX_VALUE_FOR_TABS)
         {
-            int index = (int)((a * ASIN_INDEXER + 0.5));
+            int index = (int)(a * ASIN_INDEXER + 0.5);
             double delta = a - index * ASIN_DELTA;
             double result = asinTab[index] + delta * (asinDer1DivF1Tab[index] + delta * (asinDer2DivF2Tab[index] + delta * (asinDer3DivF3Tab[index] + delta * asinDer4DivF4Tab[index])));
             return negateResult ? -result : result;

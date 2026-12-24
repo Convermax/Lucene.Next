@@ -45,7 +45,7 @@ public class ConstKnnByteVectorValueSource : ValueSource
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        ConstKnnByteVectorValueSource other = (ConstKnnByteVectorValueSource)(o);
+        ConstKnnByteVectorValueSource other = (ConstKnnByteVectorValueSource)o;
         return Arrays.Equals(vector, other.vector);
     }
 

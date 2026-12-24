@@ -71,7 +71,7 @@ public class TestSimilarity : LuceneTestCase
         public override void Collect(int doc)
         {
             // System.out.println("Doc=" + doc + " score=" + score);
-            AssertEquals((float)(doc) + @base + 1, scorer.Score(), 0);
+            AssertEquals((float)doc + @base + 1, scorer.Score(), 0);
         }
 
         protected override void DoSetNextReader(LeafReaderContext context)
@@ -171,13 +171,13 @@ public class TestSimilarity : LuceneTestCase
     {
         using (Directory store = NewDirectory())
         {
-            Func<ICharSequence, int> termFreq = ((term) => term.ToString() switch
+            Func<ICharSequence, int> termFreq = (term) => term.ToString() switch
             {
                 "a" => 17,
                 "b" => int.MaxValue,
                 "d" => int.MaxValue,
                 _ => 1
-            });
+            };
             RandomIndexWriter writer = new RandomIndexWriter(Random(), store, NewIndexWriterConfig(new MockAnalyzer(Random(), termFreq)).SetSimilarity(new SimpleSimilarity()).SetMergePolicy(NewMergePolicy(Random(), false)));
             FieldType type = new FieldType(TextField.TYPE_STORED);
             type.SetIndexOptions(IndexOptions.DOCS_AND_CUSTOM_FREQS);
@@ -204,12 +204,12 @@ public class TestSimilarity : LuceneTestCase
                 bq.Add(new TermQuery(b), BooleanClause.Occur.SHOULD);
                 // BooleanScorer takes the sum of scores of disjunctive terms
                 // but loss of floating precision means MAX_VALUE + 17 == MAX_VALUE.
-                AssertResults(searcher, bq.Build(), new float[] { 17F, (float)(int.MaxValue) });
+                AssertResults(searcher, bq.Build(), new float[] { 17F, (float)int.MaxValue });
                 bq = new BooleanQuery.Builder();
                 bq.Add(new TermQuery(b), BooleanClause.Occur.SHOULD);
                 bq.Add(new TermQuery(d), BooleanClause.Occur.SHOULD);
                 // here we see we can sum max int value twice; there are no problems with overflow
-                AssertResults(searcher, bq.Build(), new float[] { -1, 2 * (float)(int.MaxValue) });
+                AssertResults(searcher, bq.Build(), new float[] { -1, 2 * (float)int.MaxValue });
             }
         }
     }

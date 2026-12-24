@@ -45,7 +45,7 @@ public class Test2BTerms : LuceneTestCase
             int shift = 32;
             for (int i = 0; i < 5; i++)
             {
-                bytes.bytes[i] = (byte)(((termCounter >> shift) & 0xFF));
+                bytes.bytes[i] = (byte)((termCounter >> shift) & 0xFF);
                 shift -= 8;
             }
 
@@ -115,14 +115,14 @@ public class Test2BTerms : LuceneTestCase
     public virtual void DoTest2BTerms()
     {
         JavaSystem.@out.Println("Starting Test2B");
-        long TERM_COUNT = ((long)(int.MaxValue)) + 100000000;
+        long TERM_COUNT = ((long)int.MaxValue) + 100000000;
         int TERMS_PER_DOC = TestUtil.NextInt(Random(), 100000, 1000000);
         IList<BytesRef> savedTerms = null;
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BTerms"));
         // MockDirectoryWrapper dir = newFSDirectory(new File("/p/lucene/indices/2bindex"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
         // don't double-checkindex
@@ -135,7 +135,7 @@ public class Test2BTerms : LuceneTestCase
             if (mp is LogByteSizeMergePolicy)
             {
                 // 1 petabyte:
-                ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
+                ((LogByteSizeMergePolicy)mp).SetMaxMergeMB(1024 * 1024 * 1024);
             }
 
             Document doc = new Document();
@@ -146,7 +146,7 @@ public class Test2BTerms : LuceneTestCase
             Field field = new Field("field", ts, customType);
             doc.Add(field);
             // w.setInfoStream(System.out);
-            int numDocs = (int)((TERM_COUNT / TERMS_PER_DOC));
+            int numDocs = (int)(TERM_COUNT / TERMS_PER_DOC);
             JavaSystem.@out.Println("TERMS_PER_DOC=" + TERMS_PER_DOC);
             JavaSystem.@out.Println("numDocs=" + numDocs);
             for (int i = 0; i < numDocs; i++)

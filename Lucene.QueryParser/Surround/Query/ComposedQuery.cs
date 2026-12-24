@@ -52,7 +52,7 @@ public abstract class ComposedQuery : SrndQuery
         IEnumerator<SrndQuery> sqi = GetSubQueriesIterator();
         while (sqi.MoveNext())
         {
-            luceneSubQueries.Add((sqi.Current).MakeLuceneQueryField(fn, qf));
+            luceneSubQueries.Add(sqi.Current.MakeLuceneQueryField(fn, qf));
         }
 
         return luceneSubQueries;
@@ -136,7 +136,7 @@ public abstract class ComposedQuery : SrndQuery
         IEnumerator<SrndQuery> sqi = GetSubQueriesIterator();
         while (sqi.MoveNext())
         {
-            if ((sqi.Current).IsFieldsSubQueryAcceptable())
+            if (sqi.Current.IsFieldsSubQueryAcceptable())
             {
                 return true;
             }

@@ -141,7 +141,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2, q3), 0.5F, weights);
         Query rewritten = searcher.Rewrite(loq);
         AssertTrue("should rewrite to LogOddsFusionQuery", rewritten is LogOddsFusionQuery);
-        LogOddsFusionQuery result = (LogOddsFusionQuery)(rewritten);
+        LogOddsFusionQuery result = (LogOddsFusionQuery)rewritten;
         AssertEquals(2, result.GetClauses().Count);
         float[] resultWeights = result.GetWeights();
         AssertNotNull(resultWeights);
@@ -176,7 +176,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(q1, q2, q3), 0.5F, weights, logitMin, logitMax);
         Query rewritten = searcher.Rewrite(loq);
         AssertTrue("should rewrite to LogOddsFusionQuery", rewritten is LogOddsFusionQuery);
-        LogOddsFusionQuery result = (LogOddsFusionQuery)(rewritten);
+        LogOddsFusionQuery result = (LogOddsFusionQuery)rewritten;
         AssertEquals(2, result.GetClauses().Count);
     }
 
@@ -206,9 +206,9 @@ public class TestLogOddsFusionQuery : LuceneTestCase
 
     public virtual void TestIllegalAlpha()
     {
-        ExpectThrows(typeof(ArgumentException), (() => new LogOddsFusionQuery(Collections.EmptyList<Query>(), -0.1F)));
-        ExpectThrows(typeof(ArgumentException), (() => new LogOddsFusionQuery(Collections.EmptyList<Query>(), 1.1F)));
-        ExpectThrows(typeof(ArgumentException), (() => new LogOddsFusionQuery(Collections.EmptyList<Query>(), Float.NaN)));
+        ExpectThrows(typeof(ArgumentException), () => new LogOddsFusionQuery(Collections.EmptyList<Query>(), -0.1F));
+        ExpectThrows(typeof(ArgumentException), () => new LogOddsFusionQuery(Collections.EmptyList<Query>(), 1.1F));
+        ExpectThrows(typeof(ArgumentException), () => new LogOddsFusionQuery(Collections.EmptyList<Query>(), Float.NaN));
     }
 
     public virtual void TestNonMatchingSubQueries()
@@ -392,8 +392,8 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         {
             Document filler = new Document();
             filler.Add(new TextField("body", "filler document about topic " + i, Field.Store.NO));
-            float y = (float)(Math.Sin(i * 0.1));
-            float z = (float)(Math.Cos(i * 0.1));
+            float y = (float)Math.Sin(i * 0.1);
+            float z = (float)Math.Cos(i * 0.1);
             filler.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.0F, y, z }), VectorSimilarityFunction.COSINE));
             writer.AddDocument(filler);
         }
@@ -746,7 +746,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         LogOddsFusionQuery loq = new LogOddsFusionQuery(Arrays.AsList(sub1, sub2), 0.5F, new float[] { 0.6F, 0.4F });
         Query rewritten = searcher.Rewrite(loq);
         AssertTrue("weighted rewrite should produce LogOddsFusionQuery", rewritten is LogOddsFusionQuery);
-        LogOddsFusionQuery rewrittenLoq = (LogOddsFusionQuery)(rewritten);
+        LogOddsFusionQuery rewrittenLoq = (LogOddsFusionQuery)rewritten;
         AssertNotNull("weights should be preserved", rewrittenLoq.GetWeights());
         AssertEquals(0.6F, rewrittenLoq.GetWeights()[0], 1E-6F);
         AssertEquals(0.4F, rewrittenLoq.GetWeights()[1], 1E-6F);
@@ -758,13 +758,13 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Query q2 = new TermQuery(new Term("body", "beta"));
         IList<Query> clauses = Arrays.AsList(q1, q2);
         // Wrong length
-        ExpectThrows(typeof(ArgumentException), (() => new LogOddsFusionQuery(clauses, 0.5F, new float[] { 1.0F })));
+        ExpectThrows(typeof(ArgumentException), () => new LogOddsFusionQuery(clauses, 0.5F, new float[] { 1.0F }));
         // Negative weight
-        ExpectThrows(typeof(ArgumentException), (() => new LogOddsFusionQuery(clauses, 0.5F, new float[] { -0.1F, 1.1F })));
+        ExpectThrows(typeof(ArgumentException), () => new LogOddsFusionQuery(clauses, 0.5F, new float[] { -0.1F, 1.1F }));
         // NaN weight
-        ExpectThrows(typeof(ArgumentException), (() => new LogOddsFusionQuery(clauses, 0.5F, new float[] { Float.NaN, 0.5F })));
+        ExpectThrows(typeof(ArgumentException), () => new LogOddsFusionQuery(clauses, 0.5F, new float[] { Float.NaN, 0.5F }));
         // Sum != 1.0
-        ExpectThrows(typeof(ArgumentException), (() => new LogOddsFusionQuery(clauses, 0.5F, new float[] { 0.3F, 0.3F })));
+        ExpectThrows(typeof(ArgumentException), () => new LogOddsFusionQuery(clauses, 0.5F, new float[] { 0.3F, 0.3F }));
     }
 
     public virtual void TestWeightedQueryUtils()
@@ -827,7 +827,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         float[] result = new float[v.Length];
         for (int i = 0; i < v.Length; i++)
         {
-            result[i] = (float)((v[i] / norm));
+            result[i] = (float)(v[i] / norm);
         }
 
         return result;

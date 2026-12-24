@@ -78,10 +78,10 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestFieldConstructorExceptions()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField(null, new float[1])));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", null)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", new float[1], (VectorSimilarityFunction?)(null))));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KnnFloatVectorField("f", new float[0])));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloatVectorField(null, new float[1]));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloatVectorField("f", null));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloatVectorField("f", new float[1], (VectorSimilarityFunction?)null));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KnnFloatVectorField("f", new float[0]));
     }
 
     public virtual void TestFieldSetValue()
@@ -90,8 +90,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         float[] v1 = new float[1];
         field.SetVectorValue(v1);
         AssertSame(v1, field.VectorValue());
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetVectorValue(new float[2])));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetVectorValue(null)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetVectorValue(new float[2]));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetVectorValue(null));
     }
 
     // Illegal schema change tests:
@@ -106,7 +106,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             w.AddDocument(doc);
             Document doc2 = new Document();
             doc2.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
-            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc2));
             string errMsg = "Inconsistency of field data structures across documents for field [f] of doc [1]." + " vector dimension: expected '4', but it has '6'.";
             AssertEquals(errMsg, expected.GetMessage());
         }
@@ -121,7 +121,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             w.Commit();
             Document doc2 = new Document();
             doc2.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
-            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc2));
             string errMsg = "cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=6, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT";
             AssertEquals(errMsg, expected.GetMessage());
         }
@@ -138,7 +138,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             w.AddDocument(doc);
             Document doc2 = new Document();
             doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
-            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc2));
             string errMsg = "Inconsistency of field data structures across documents for field [f] of doc [1]." + " vector similarity function: expected 'DOT_PRODUCT', but it has 'EUCLIDEAN'.";
             AssertEquals(errMsg, expected.GetMessage());
         }
@@ -153,7 +153,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             w.Commit();
             Document doc2 = new Document();
             doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
-            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc2)));
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc2));
             string errMsg = "cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN";
             AssertEquals(errMsg, expected.GetMessage());
         }
@@ -174,7 +174,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 Document doc2 = new Document();
                 doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.DOT_PRODUCT));
-                ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddDocument(doc2)));
+                ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddDocument(doc2));
                 AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=2, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
             }
         }
@@ -254,7 +254,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 for (int i = 0; i < 10; i++)
                 {
                     var doc = new Document();
-                    doc.Add(new KnnByteVectorField("field", new byte[] { (byte)(i), (byte)(i), (byte)(i), (byte)(i) }));
+                    doc.Add(new KnnByteVectorField("field", new byte[] { (byte)i, (byte)i, (byte)i, (byte)i }));
                     writer.AddDocument(doc);
                 }
 
@@ -262,7 +262,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 for (int i = 0; i < 10; i++)
                 {
                     var doc = new Document();
-                    doc.Add(new KnnByteVectorField("otherVector", new byte[] { (byte)(i), (byte)(i), (byte)(i), (byte)(i) }));
+                    doc.Add(new KnnByteVectorField("otherVector", new byte[] { (byte)i, (byte)i, (byte)i, (byte)i }));
                     writer.AddDocument(doc);
                 }
 
@@ -341,7 +341,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             int numDocs = AtLeast(100);
-            KnnFieldVectorsWriter<float[]> fieldWriter = (KnnFieldVectorsWriter<float[]>)(writer.AddField(new FieldInfo("fieldA", 0, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Map.Of<string, string>(), 0, 0, 0, dim, VectorEncoding.FLOAT32, VectorSimilarityFunction.DOT_PRODUCT, false, false)));
+            KnnFieldVectorsWriter<float[]> fieldWriter = (KnnFieldVectorsWriter<float[]>)writer.AddField(new FieldInfo("fieldA", 0, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Map.Of<string, string>(), 0, 0, 0, dim, VectorEncoding.FLOAT32, VectorSimilarityFunction.DOT_PRODUCT, false, false));
             for (int i = 0; i < numDocs; i++)
             {
                 fieldWriter.AddValue(i, RandomVector(dim));
@@ -349,7 +349,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
 
             long ramBytesUsed2 = writer.RamBytesUsed();
             AssertTrue(ramBytesUsed2 > ramBytesUsed);
-            AssertTrue(ramBytesUsed2 > (long)(dim) * numDocs * sizeof(float));
+            AssertTrue(ramBytesUsed2 > (long)dim * numDocs * sizeof(float));
         }
 
         dir.Dispose();
@@ -372,7 +372,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             int numDocs = AtLeast(100);
-            KnnFieldVectorsWriter<byte[]> fieldWriter = (KnnFieldVectorsWriter<byte[]>)(writer.AddField(new FieldInfo("fieldA", 0, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Map.Of<string, string>(), 0, 0, 0, dim, VectorEncoding.BYTE, VectorSimilarityFunction.DOT_PRODUCT, false, false)));
+            KnnFieldVectorsWriter<byte[]> fieldWriter = (KnnFieldVectorsWriter<byte[]>)writer.AddField(new FieldInfo("fieldA", 0, false, false, false, IndexOptions.NONE, DocValuesType.NONE, DocValuesSkipIndexType.NONE, -1, Map.Of<string, string>(), 0, 0, 0, dim, VectorEncoding.BYTE, VectorSimilarityFunction.DOT_PRODUCT, false, false));
             for (int i = 0; i < numDocs; i++)
             {
                 fieldWriter.AddValue(i, RandomVector8(dim));
@@ -381,7 +381,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             // Validate the field-level RAM accounting uses correct byte sizes.
             // The reported RAM must be at least the raw byte vector data.
             long fieldRamBytesUsed = fieldWriter.RamBytesUsed();
-            long rawByteVectorData = (long)(dim) * numDocs * sizeof(byte);
+            long rawByteVectorData = (long)dim * numDocs * sizeof(byte);
             AssertTrue("Expected field ramBytesUsed (" + fieldRamBytesUsed + ") >= raw byte vector data size (" + rawByteVectorData + ")", fieldRamBytesUsed >= rawByteVectorData);
         }
 
@@ -403,7 +403,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 Document doc2 = new Document();
                 doc2.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
-                ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddDocument(doc2)));
+                ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddDocument(doc2));
                 AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN", expected.GetMessage());
             }
         }
@@ -526,7 +526,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 Document doc = new Document();
                 doc.Add(new KnnFloatVectorField("f", new float[6], VectorSimilarityFunction.DOT_PRODUCT));
                 w2.AddDocument(doc);
-                ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes(new Directory[] { dir })));
+                ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddIndexes(new Directory[] { dir }));
                 AssertEquals("cannot change field \"f\" from vector dimension=6, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
             }
         }
@@ -549,7 +549,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 Document doc = new Document();
                 doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.EUCLIDEAN));
                 w2.AddDocument(doc);
-                ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes(dir)));
+                ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddIndexes(dir));
                 AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
             }
         }
@@ -574,7 +574,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 w2.AddDocument(doc);
                 using (DirectoryReader r = DirectoryReader.Open(dir))
                 {
-                    ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes(new CodecReader[] { (CodecReader)(GetOnlyLeafReader(r)) })));
+                    ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddIndexes(new CodecReader[] { (CodecReader)GetOnlyLeafReader(r) }));
                     AssertEquals("cannot change field \"f\" from vector dimension=6, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
                 }
             }
@@ -600,7 +600,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 w2.AddDocument(doc);
                 using (DirectoryReader r = DirectoryReader.Open(dir))
                 {
-                    ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w2.AddIndexes(new CodecReader[] { (CodecReader)(GetOnlyLeafReader(r)) })));
+                    ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w2.AddIndexes(new CodecReader[] { (CodecReader)GetOnlyLeafReader(r) }));
                     AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
                 }
             }
@@ -626,7 +626,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 w2.AddDocument(doc);
                 using (DirectoryReader r = DirectoryReader.Open(dir))
                 {
-                    ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TestUtil.AddIndexesSlowly(w2, r)));
+                    ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => TestUtil.AddIndexesSlowly(w2, r));
                     AssertEquals("cannot change field \"f\" from vector dimension=6, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
                 }
             }
@@ -652,7 +652,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 w2.AddDocument(doc);
                 using (DirectoryReader r = DirectoryReader.Open(dir))
                 {
-                    ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TestUtil.AddIndexesSlowly(w2, r)));
+                    ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => TestUtil.AddIndexesSlowly(w2, r));
                     AssertEquals("cannot change field \"f\" from vector dimension=4, vector encoding=FLOAT32, vector similarity function=EUCLIDEAN " + "to inconsistent vector dimension=4, vector encoding=FLOAT32, vector similarity function=DOT_PRODUCT", expected.GetMessage());
                 }
             }
@@ -667,7 +667,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             Document doc = new Document();
             doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
             doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
-            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
             AssertEquals("VectorValuesField \"f\" appears more than once in this document (only one value is allowed per field)", expected.GetMessage());
         }
     }
@@ -679,19 +679,19 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         {
             Document doc = new Document();
             doc.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DOT_PRODUCT));
-            Exception exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
+            Exception exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
             AssertTrue(exc.GetMessage().Contains("vector's dimensions must be <= [" + GetVectorsMaxDimensions("f") + "]"));
             Document doc2 = new Document();
             doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.DOT_PRODUCT));
             w.AddDocument(doc2);
             Document doc3 = new Document();
             doc3.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DOT_PRODUCT));
-            exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc3)));
+            exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc3));
             AssertTrue(exc.GetMessage().Contains("Inconsistency of field data structures across documents for field [f]") || exc.GetMessage().Contains("vector's dimensions must be <= [" + GetVectorsMaxDimensions("f") + "]"));
             w.Flush();
             Document doc4 = new Document();
             doc4.Add(new KnnFloatVectorField("f", new float[GetVectorsMaxDimensions("f") + 1], VectorSimilarityFunction.DOT_PRODUCT));
-            exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc4)));
+            exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc4));
             AssertTrue(exc.GetMessage().Contains("vector's dimensions must be <= [" + GetVectorsMaxDimensions("f") + "]"));
         }
     }
@@ -702,7 +702,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             Document doc = new Document();
-            Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => doc.Add(new KnnFloatVectorField("f", new float[0], VectorSimilarityFunction.EUCLIDEAN))));
+            Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => doc.Add(new KnnFloatVectorField("f", new float[0], VectorSimilarityFunction.EUCLIDEAN)));
             AssertEquals("cannot index an empty vector", e.GetMessage());
             Document doc2 = new Document();
             doc2.Add(new KnnFloatVectorField("f", new float[2], VectorSimilarityFunction.EUCLIDEAN));
@@ -761,8 +761,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
     public virtual void TestInvalidKnnVectorFieldUsage()
     {
         KnnFloatVectorField field = new KnnFloatVectorField("field", new float[2], VectorSimilarityFunction.EUCLIDEAN);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetIntValue(14)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => field.SetVectorValue(new float[1])));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetIntValue(14));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => field.SetVectorValue(new float[1]));
         AssertNull(field.NumericValue());
     }
 
@@ -1437,7 +1437,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         {
             Add(iw, fieldName, 1, 1, new float[] { -1, 0 });
             Add(iw, fieldName, 4, 4, new float[] { 0, 1 });
-            Add(iw, fieldName, 3, 3, (float[])(null));
+            Add(iw, fieldName, 3, 3, (float[])null);
             Add(iw, fieldName, 2, 2, new float[] { 1, 0 });
             iw.ForceMerge(1);
             using (IndexReader reader = DirectoryReader.Open(iw))
@@ -1469,7 +1469,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         {
             Add(iw, fieldName, 1, 1, new byte[] { unchecked((byte)-1), 0 });
             Add(iw, fieldName, 4, 4, new byte[] { 0, 1 });
-            Add(iw, fieldName, 3, 3, (byte[])(null));
+            Add(iw, fieldName, 3, 3, (byte[])null);
             Add(iw, fieldName, 2, 2, new byte[] { 1, 0 });
             iw.ForceMerge(1);
             using (IndexReader reader = DirectoryReader.Open(iw))
@@ -1856,7 +1856,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     // visit limit is a "best effort" limit given our bulk scoring logic; assert that we are
                     // within
                     // reasonable bounds
-                    AssertTrue(results.totalHits.value == visitedLimit || results.totalHits.value <= ((visitedLimit + size - 1) / size) * ((long)(size)));
+                    AssertTrue(results.totalHits.value == visitedLimit || results.totalHits.value <= ((visitedLimit + size - 1) / size) * ((long)size));
                     // check the limit is not hit when it clearly exceeds the number of vectors
                     k = vectorValues.Size();
                     visitedLimit = k + 30;
@@ -2088,7 +2088,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         byte[] b = new byte[dim];
         for (int i = 0; i < dim; i++)
         {
-            b[i] = (byte)(int)((v[i] * 127));
+            b[i] = (byte)(int)(v[i] * 127);
         }
 
         return b;
@@ -2409,7 +2409,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             dim++;
         }
 
-        float eps = (1F / (float)((1 << GetQuantizationBits())));
+        float eps = (1F / (float)(1 << GetQuantizationBits()));
         VectorSimilarityFunction similarityFunction = RandomSimilarity();
         IList<float[]> vectors = GetRandomFloatVector(numVectors, dim, similarityFunction == VectorSimilarityFunction.COSINE);
         using (BaseDirectoryWrapper dir = NewDirectory())
@@ -2573,7 +2573,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         w2.Commit();
         DirectoryReader reader = DirectoryReader.Open(w1);
         w1.Dispose();
-        w2.AddIndexes(new MismatchedCodecReader((CodecReader)(GetOnlyLeafReader(reader)), Random()));
+        w2.AddIndexes(new MismatchedCodecReader((CodecReader)GetOnlyLeafReader(reader), Random()));
         reader.Dispose();
         w2.ForceMerge(1);
         reader = DirectoryReader.Open(w2);
@@ -2691,8 +2691,8 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
             }
 
             int totalResults = testQueries.Length * topK;
-            AssertTrue("codec: " + GetCodec() + "Average recall for " + similarity + " should be at least " + (totalResults * min) + " / " + totalResults + ", got " + recalled, recalled >= (int)((totalResults * min)));
-            AssertTrue("Average recall for " + similarity + " should be no more than " + (totalResults * max) + " / " + totalResults + ", got " + recalled, recalled <= (int)((totalResults * max)));
+            AssertTrue("codec: " + GetCodec() + "Average recall for " + similarity + " should be at least " + (totalResults * min) + " / " + totalResults + ", got " + recalled, recalled >= (int)(totalResults * min));
+            AssertTrue("Average recall for " + similarity + " should be no more than " + (totalResults * max) + " / " + totalResults + ", got " + recalled, recalled <= (int)(totalResults * max));
         }
     }
 
@@ -2753,14 +2753,14 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         for (; i < line.Length; i++)
         {
             char c = line.CharAt(i);
-            vector[i % vector.Length] += c / ((float)((i + 1)) / vector.Length);
+            vector[i % vector.Length] += c / ((float)(i + 1) / vector.Length);
         }
 
         // keep encoding the line to repeatably fill the vector if the line is very short
         for (; i < vector.Length; i++)
         {
             char c = line.CharAt(i % line.Length);
-            vector[i % vector.Length] += c / ((float)((i + 1)) / vector.Length);
+            vector[i % vector.Length] += c / ((float)(i + 1) / vector.Length);
         }
 
         VectorUtil.L2normalize(vector, false);
@@ -2932,11 +2932,11 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
         Dictionary<string, long> map2 = Map.Of("b", 2L, "c", 5L, "d", 101L, "e", 6L);
         var r = KnnVectorsReader.MergeOffHeapByteSizeMaps(map1, map2);
         AssertEquals(r.Count, 5);
-        AssertEquals(0L, (long)(r["a"]));
-        AssertEquals(3L, (long)(r["b"]));
-        AssertEquals(105L, (long)(r["c"]));
-        AssertEquals(101L, (long)(r["d"]));
-        AssertEquals(6L, (long)(r["e"]));
+        AssertEquals(0L, (long)r["a"]);
+        AssertEquals(3L, (long)r["b"]);
+        AssertEquals(105L, (long)r["c"]);
+        AssertEquals(101L, (long)r["d"]);
+        AssertEquals(6L, (long)r["e"]);
     }
 
     private static Query BuildExactKnnQuery(string fieldName, float[] queryVector, int totalDocs)

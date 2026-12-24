@@ -44,7 +44,7 @@ public class TestVectorUtil : LuceneTestCase
             0,
             1
         };
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => VectorUtil.DotProduct(u, v)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => VectorUtil.DotProduct(u, v));
     }
 
     public virtual void TestSelfSquareDistance()
@@ -71,7 +71,7 @@ public class TestVectorUtil : LuceneTestCase
             0,
             1
         };
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => VectorUtil.SquareDistance(u, v)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => VectorUtil.SquareDistance(u, v));
     }
 
     public virtual void TestRandomSquareDistance()
@@ -122,7 +122,7 @@ public class TestVectorUtil : LuceneTestCase
             0,
             1
         };
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => VectorUtil.Cosine(u, v)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => VectorUtil.Cosine(u, v));
     }
 
     public virtual void TestNormalize()
@@ -142,7 +142,7 @@ public class TestVectorUtil : LuceneTestCase
             0,
             0
         };
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => VectorUtil.L2normalize(v)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => VectorUtil.L2normalize(v));
     }
 
     public virtual void TestCheckFiniteFloat16()
@@ -220,7 +220,7 @@ public class TestVectorUtil : LuceneTestCase
         for (int i = 0; i < v.Length; i++)
         {
             // what is (byte) -(-128)? 127?
-            u[i] = (byte)(-v[i]);
+            u[i] = (byte)-v[i];
         }
 
         return u;
@@ -242,7 +242,7 @@ public class TestVectorUtil : LuceneTestCase
         float l2 = 0;
         for (int i = 0; i < v.Length; i++)
         {
-            l2 += (uint)(v[i]) * (uint)(v[i]);
+            l2 += (uint)v[i] * (uint)v[i];
         }
 
         return l2;
@@ -361,11 +361,11 @@ public class TestVectorUtil : LuceneTestCase
     {
         // the dot product of two perpendicular vectors is 0
         byte[] a = new byte[2];
-        a[0] = (byte)(Random().NextInt(100));
-        a[1] = (byte)(Random().NextInt(100));
+        a[0] = (byte)Random().NextInt(100);
+        a[1] = (byte)Random().NextInt(100);
         byte[] b = new byte[2];
         b[0] = a[1];
-        b[1] = (byte)(-a[0]);
+        b[1] = (byte)-a[0];
         AssertEquals(0, VectorUtil.DotProduct(a, b), DELTA);
     }
 
@@ -447,7 +447,7 @@ public class TestVectorUtil : LuceneTestCase
         // the dot product of a vector with itself is always equal to 1
         byte[] v = RandomVectorBytes();
         // ensure the vector is non-zero so that cosine is defined
-        v[0] = (byte)((Random().NextInt(126) + 1));
+        v[0] = (byte)(Random().NextInt(126) + 1);
         AssertEquals(1.0F, VectorUtil.Cosine(v, v), DELTA);
     }
 
@@ -525,8 +525,8 @@ public class TestVectorUtil : LuceneTestCase
                     break;
                 if ((x & 0x01) != (y & 0x01))
                     res++;
-                x = (byte)(((x & 0xFF) >> 1));
-                y = (byte)(((y & 0xFF) >> 1));
+                x = (byte)((x & 0xFF) >> 1);
+                y = (byte)((y & 0xFF) >> 1);
             }
         }
 
@@ -618,7 +618,7 @@ public class TestVectorUtil : LuceneTestCase
             int size = RandomIntBetween(Random(), 1, 10);
             var d = new byte[size];
             var q = new byte[size * 4 - 1];
-            ExpectThrows(typeof(ArgumentException), (() => VectorUtil.Int4BitDotProduct(q, d)));
+            ExpectThrows(typeof(ArgumentException), () => VectorUtil.Int4BitDotProduct(q, d));
         }
     }
 
@@ -630,7 +630,7 @@ public class TestVectorUtil : LuceneTestCase
             int size = RandomIntBetween(Random(), 1, 10);
             var d = new byte[size];
             var q = new byte[size * 2 - 1];
-            ExpectThrows(typeof(ArgumentException), (() => VectorUtil.Int4DibitDotProduct(q, d)));
+            ExpectThrows(typeof(ArgumentException), () => VectorUtil.Int4DibitDotProduct(q, d));
         }
     }
 
@@ -1026,7 +1026,7 @@ public class TestVectorUtil : LuceneTestCase
         {
             for (int j = 0; j < 2; j++)
             {
-                res += ((long)(DibitPopcount(q, i * stripeSize, d, j * stripeSize, stripeSize))) << (i + j);
+                res += ((long)DibitPopcount(q, i * stripeSize, d, j * stripeSize, stripeSize)) << (i + j);
             }
         }
 

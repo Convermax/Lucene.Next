@@ -312,47 +312,47 @@ public class TestDocumentWriter : LuceneTestCase
 
     public virtual void TestRAMUsageStored()
     {
-        DoTestRAMUsage(((field) => new StoredField(field, new BytesRef("Lucene"))));
+        DoTestRAMUsage((field) => new StoredField(field, new BytesRef("Lucene")));
     }
 
     public virtual void TestRAMUsageIndexed()
     {
-        DoTestRAMUsage(((field) => new StringField(field, new BytesRef("Lucene"), Field.Store.NO)));
+        DoTestRAMUsage((field) => new StringField(field, new BytesRef("Lucene"), Field.Store.NO));
     }
 
     public virtual void TestRAMUsagePoint()
     {
-        DoTestRAMUsage(((field) => new IntPoint(field, 42)));
+        DoTestRAMUsage((field) => new IntPoint(field, 42));
     }
 
     public virtual void TestRAMUsageNumericDocValue()
     {
-        DoTestRAMUsage(((field) => new NumericDocValuesField(field, 42)));
+        DoTestRAMUsage((field) => new NumericDocValuesField(field, 42));
     }
 
     public virtual void TestRAMUsageSortedDocValue()
     {
-        DoTestRAMUsage(((field) => new SortedDocValuesField(field, new BytesRef("Lucene"))));
+        DoTestRAMUsage((field) => new SortedDocValuesField(field, new BytesRef("Lucene")));
     }
 
     public virtual void TestRAMUsageBinaryDocValue()
     {
-        DoTestRAMUsage(((field) => new BinaryDocValuesField(field, new BytesRef("Lucene"))));
+        DoTestRAMUsage((field) => new BinaryDocValuesField(field, new BytesRef("Lucene")));
     }
 
     public virtual void TestRAMUsageSortedNumericDocValue()
     {
-        DoTestRAMUsage(((field) => new SortedNumericDocValuesField(field, 42)));
+        DoTestRAMUsage((field) => new SortedNumericDocValuesField(field, 42));
     }
 
     public virtual void TestRAMUsageSortedSetDocValue()
     {
-        DoTestRAMUsage(((field) => new SortedSetDocValuesField(field, new BytesRef("Lucene"))));
+        DoTestRAMUsage((field) => new SortedSetDocValuesField(field, new BytesRef("Lucene")));
     }
 
     public virtual void TestRAMUsageVector()
     {
-        DoTestRAMUsage(((field) => new KnnFloatVectorField(field, new float[] { 1, 2, 3, 4 }, VectorSimilarityFunction.EUCLIDEAN)));
+        DoTestRAMUsage((field) => new KnnFloatVectorField(field, new float[] { 1, 2, 3, 4 }, VectorSimilarityFunction.EUCLIDEAN));
     }
 
     private record MockIndexableField(string field, BytesRef value, IndexableFieldType fieldType) : IndexableField
@@ -453,7 +453,7 @@ public class TestDocumentWriter : LuceneTestCase
                 MockIndexableField field = new MockIndexableField("field", new BytesRef("a"), ft);
                 Document doc = new Document();
                 doc.Add(field);
-                ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
+                ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
             }
         }
 
@@ -463,7 +463,7 @@ public class TestDocumentWriter : LuceneTestCase
             MockIndexableField field = new MockIndexableField("field", null, StringField.TYPE_NOT_STORED);
             Document doc = new Document();
             doc.Add(field);
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
         }
 
         IList<FieldType> legalFieldTypes = new List<FieldType>();

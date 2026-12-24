@@ -64,7 +64,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
 
         public CompositeReaderContext Build()
         {
-            return (CompositeReaderContext)(Build(null, reader, 0, 0));
+            return (CompositeReaderContext)Build(null, reader, 0, 0);
         }
 
         private IndexReaderContext Build(CompositeReaderContext parent, IndexReader reader, int ord, int docBase)
@@ -78,7 +78,7 @@ public sealed class CompositeReaderContext : IndexReaderContext
             }
             else
             {
-                CompositeReader cr = (CompositeReader)(reader);
+                CompositeReader cr = (CompositeReader)reader;
                 IReadOnlyList<IndexReader> sequentialSubReaders = cr.GetSequentialSubReaders();
                 List<IndexReaderContext> children = Arrays.AsList(new IndexReaderContext[sequentialSubReaders.Count]);
                 CompositeReaderContext newParent;

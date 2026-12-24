@@ -35,7 +35,7 @@ public class LateInteractionRescorer : DoubleValuesSourceRescorer
 
     protected override float Combine(float firstPassScore, bool valuePresent, double sourceValue)
     {
-        return valuePresent ? (float)(sourceValue) : 0F;
+        return valuePresent ? (float)sourceValue : 0F;
     }
 
     /// <summary>
@@ -63,7 +63,7 @@ public class LateInteractionRescorer : DoubleValuesSourceRescorer
 
         protected override float Combine(float firstPassScore, bool valuePresent, double sourceValue)
         {
-            return valuePresent ? (float)(sourceValue) : firstPassScore;
+            return valuePresent ? (float)sourceValue : firstPassScore;
         }
     }
 }

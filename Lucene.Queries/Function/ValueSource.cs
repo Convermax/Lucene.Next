@@ -66,7 +66,7 @@ public abstract class ValueSource : IEquatable<object>
                 scoresDocId = docId;
                 if (scores.AdvanceExact(docId))
                 {
-                    score = (float)(scores.DoubleValue());
+                    score = (float)scores.DoubleValue();
                 }
                 else
                 {
@@ -143,7 +143,7 @@ public abstract class ValueSource : IEquatable<object>
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            WrappedLongValuesSource that = (WrappedLongValuesSource)(o);
+            WrappedLongValuesSource that = (WrappedLongValuesSource)o;
             return Objects.Equals(@in, that.@in);
         }
 
@@ -245,7 +245,7 @@ public abstract class ValueSource : IEquatable<object>
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            WrappedDoubleValuesSource that = (WrappedDoubleValuesSource)(o);
+            WrappedDoubleValuesSource that = (WrappedDoubleValuesSource)o;
             return Objects.Equals(@in, that.@in);
         }
 
@@ -317,7 +317,7 @@ public abstract class ValueSource : IEquatable<object>
                     return 0;
                 }
 
-                return (float)(inner.DoubleValue());
+                return (float)inner.DoubleValue();
             }
 
             public override double DoubleVal(int doc)
@@ -356,7 +356,7 @@ public abstract class ValueSource : IEquatable<object>
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            FromDoubleValuesSourceClass that = (FromDoubleValuesSourceClass)(o);
+            FromDoubleValuesSourceClass that = (FromDoubleValuesSourceClass)o;
             return Objects.Equals(@in, that.@in);
         }
 

@@ -249,9 +249,9 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
         ignoreAfterMaxFailuresDelegate = new AtomicReference<TestRuleIgnoreAfterMaxFailures>(new TestRuleIgnoreAfterMaxFailures(maxFailures));
         ignoreAfterMaxFailures = TestRuleDelegate<TestRule>.Of(ignoreAfterMaxFailuresDelegate);
         TestRuleLimitSysouts.CheckCaptureStreams();
-        setupAndRestoreClassEnv = new SetupAndRestoreStaticEnv((() => RandomizedContext.Current().GetRandom()), (() => RandomizedContext.Current().GetTargetClass()));
+        setupAndRestoreClassEnv = new SetupAndRestoreStaticEnv(() => RandomizedContext.Current().GetRandom(), () => RandomizedContext.Current().GetTargetClass());
         suiteFailureMarker = new TestRuleMarkFailure();
-        tempFilesSupplier = new TemporaryFilesSupplier(suiteFailureMarker, () => LuceneTestCase.Random(), (() => RandomizedContext.Current().GetTargetClass()));
+        tempFilesSupplier = new TemporaryFilesSupplier(suiteFailureMarker, () => LuceneTestCase.Random(), () => RandomizedContext.Current().GetTargetClass());
         classRules = RuleChain.OuterRule(new TestRuleIgnoreTestSuites()).Around(new AnonymousTestRuleAdapter()).Around(ignoreAfterMaxFailures).Around(suiteFailureMarker).Around(new VerifyTestClassNamingConvention("org.apache.lucene", new Regex("(.+\\.)(Test)([^.]+)", RegexOptions.Compiled))).Around(new TestRuleAssertionsRequired()).Around(new TestRuleLimitSysouts(suiteFailureMarker))/*.Around(new CallbacksToRuleAdapter(tempFilesSupplier))*/.Around(new NoClassHooksShadowingRule()).Around(new AnonymousNoInstanceHooksOverridesRule()).Around(classNameRule = new TestRuleStoreClassName()).Around(new TestRuleRestoreSystemProperties("user.language", "user.timezone")).Around(new CallbacksToRuleAdapter(setupAndRestoreClassEnv)).Around(new CallbacksToRuleAdapter(fieldToType = new FieldToType())).Around(new CallbacksToRuleAdapter(new AnonymousBeforeAfterCallback()));
     }
 
@@ -312,18 +312,18 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
         protected override void Before()
         {
             int maxCalls = int.Parse(JavaSystem.GetProperty(SYSPROP_RANDOM_MAXCALLS, "0"));
-            Func<Random> supplier = (() => RandomizedContext.Current().GetRandom());
+            Func<Random> supplier = () => RandomizedContext.Current().GetRandom();
             if (maxCalls > 0)
             {
                 var prevSupplier = supplier;
-                supplier = (() => new MaxCallCountRandom(prevSupplier(), maxCalls));
+                supplier = () => new MaxCallCountRandom(prevSupplier(), maxCalls);
             }
 
             int maxAcquires = int.Parse(JavaSystem.GetProperty(SYSPROP_RANDOM_MAXACQUIRES, "0"));
             if (maxAcquires > 0)
             {
                 var prevSupplier = supplier;
-                supplier = (() =>
+                supplier = () =>
                 {
                     if (randomCalls.IncrementAndGet() > maxAcquires)
                     {
@@ -331,7 +331,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
                     }
 
                     return prevSupplier();
-                });
+                };
             }
 
             var finalizedSupplier = supplier;

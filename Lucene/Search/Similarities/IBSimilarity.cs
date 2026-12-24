@@ -53,7 +53,7 @@ public class IBSimilarity : SimilarityBase
     {
         if (stats.GetBoost() != 1.0D)
         {
-            subs.Add(Explanation.Match((float)(stats.GetBoost()), "boost, query boost"));
+            subs.Add(Explanation.Match((float)stats.GetBoost(), "boost, query boost"));
         }
 
         Explanation normExpl = normalization.Explain(stats, freq, docLen);
@@ -67,7 +67,7 @@ public class IBSimilarity : SimilarityBase
     {
         IList<Explanation> subs = new List<Explanation>();
         Explain(subs, stats, freq.GetValue().DoubleValue(), docLen);
-        return Explanation.Match((float)(Score(stats, freq.GetValue().DoubleValue(), docLen)), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed as boost * " + "distribution.score(stats, normalization.tfn(stats, freq," + " docLen), lambda.lambda(stats)) from:", subs);
+        return Explanation.Match((float)Score(stats, freq.GetValue().DoubleValue(), docLen), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed as boost * " + "distribution.score(stats, normalization.tfn(stats, freq," + " docLen), lambda.lambda(stats)) from:", subs);
     }
 
     /// <summary>

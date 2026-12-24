@@ -15,8 +15,8 @@ public class TestMultiCollectorManager : LuceneTestCase
         // Setup two collector managers, one that will only collect even doc ids and one that
         // only collects odd. Create some random doc ids and keep track of the ones that we
         // expect each collector manager to collect:
-        Predicate<int> evenPredicate = ((val) => val % 2 == 0);
-        Predicate<int> oddPredicate = ((val) => val % 2 == 1);
+        Predicate<int> evenPredicate = (val) => val % 2 == 0;
+        Predicate<int> oddPredicate = (val) => val % 2 == 1;
         SimpleCollectorManager cm1 = new SimpleCollectorManager(evenPredicate);
         SimpleCollectorManager cm2 = new SimpleCollectorManager(oddPredicate);
         for (int iter = 0; iter < 100; iter++)
@@ -27,17 +27,17 @@ public class TestMultiCollectorManager : LuceneTestCase
             IList<int> expectedOdd = expected.Stream().Filter(oddPredicate).ToList();
             // Test only wrapping one of the collector managers:
             MultiCollectorManager mcm = new MultiCollectorManager(cm1);
-            object[] results = (object[])(CollectAll(ctx, expected, mcm));
+            object[] results = (object[])CollectAll(ctx, expected, mcm);
             AssertEquals(1, results.Length);
-            IList<int> intResults = (IList<int>)(results[0]);
+            IList<int> intResults = (IList<int>)results[0];
             AssertArrayEquals(expectedEven.ToArray(), intResults.ToArray());
             // Test wrapping both collector managers:
             mcm = new MultiCollectorManager(cm1, cm2);
-            results = (object[])(CollectAll(ctx, expected, mcm));
+            results = (object[])CollectAll(ctx, expected, mcm);
             AssertEquals(2, results.Length);
-            intResults = (IList<int>)(results[0]);
+            intResults = (IList<int>)results[0];
             AssertArrayEquals(expectedEven.ToArray(), intResults.ToArray());
-            intResults = (IList<int>)(results[1]);
+            intResults = (IList<int>)results[1];
             AssertArrayEquals(expectedOdd.ToArray(), intResults.ToArray());
         }
 
@@ -47,8 +47,8 @@ public class TestMultiCollectorManager : LuceneTestCase
 
     public virtual void TestNullCollectorManagers()
     {
-        AssertThrows(typeof(ArgumentException), (() => new MultiCollectorManager(null, null)));
-        AssertThrows(typeof(ArgumentException), (() => new MultiCollectorManager(new SimpleCollectorManager(), null)));
+        AssertThrows(typeof(ArgumentException), () => new MultiCollectorManager(null, null));
+        AssertThrows(typeof(ArgumentException), () => new MultiCollectorManager(new SimpleCollectorManager(), null));
     }
 
     public virtual void TestCacheScoresIfNecessary()
@@ -103,15 +103,15 @@ public class TestMultiCollectorManager : LuceneTestCase
         SimpleCollectorManager cm1 = new SimpleCollectorManager();
         TerminatingCollectorManager cm2 = new TerminatingCollectorManager();
         MultiCollectorManager mcm = new MultiCollectorManager(cm1, cm2);
-        object[] results = (object[])(CollectAll(ctx, expected, mcm));
+        object[] results = (object[])CollectAll(ctx, expected, mcm);
         AssertEquals(2, results.Length);
-        IList<int> intResults = (IList<int>)(results[0]);
+        IList<int> intResults = (IList<int>)results[0];
         AssertArrayEquals(expected.ToArray(), intResults.ToArray());
         AssertNull(results[1]);
         // If we wrap multiple collector managers that throw CollectionTerminatedException, the
         // exception should be thrown by the MultiCollectorManager's collector:
         TerminatingCollectorManager cm3 = new TerminatingCollectorManager();
-        AssertThrows(typeof(CollectionTerminatedException), (() => CollectAll(ctx, expected, new MultiCollectorManager(cm2, cm3))));
+        AssertThrows(typeof(CollectionTerminatedException), () => CollectAll(ctx, expected, new MultiCollectorManager(cm2, cm3)));
         reader.Dispose();
         dir.Dispose();
     }
@@ -171,7 +171,7 @@ public class TestMultiCollectorManager : LuceneTestCase
         private readonly Predicate<int> predicate;
         internal SimpleCollectorManager()
         {
-            this.predicate = ((_) => true);
+            this.predicate = (_) => true;
         }
 
         internal SimpleCollectorManager(Predicate<int> predicate)
@@ -281,7 +281,7 @@ public class TestMultiCollectorManager : LuceneTestCase
         {
             while (expectedScorer.Equals(scorer.GetType()) == false && scorer is FilterScorable)
             {
-                scorer = ((FilterScorable)(scorer)).@in;
+                scorer = ((FilterScorable)scorer).@in;
             }
 
             AssertEquals(expectedScorer, scorer.GetType());

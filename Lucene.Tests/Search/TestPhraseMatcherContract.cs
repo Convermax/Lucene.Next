@@ -32,8 +32,8 @@ public class TestPhraseMatcherContract : LuceneTestCase
                 TermsEnum te2 = bodyTerms.GetEnumerator();
                 te2.SeekExact(t2.Bytes());
                 PostingsEnum pe2 = te2.Impacts(PostingsEnum.ALL);
-                postings[0] = new PhraseQuery.PostingsAndFreq(pe1, (ImpactsEnum)(pe1), 0, t1);
-                postings[1] = new PhraseQuery.PostingsAndFreq(pe2, (ImpactsEnum)(pe2), 1, t2);
+                postings[0] = new PhraseQuery.PostingsAndFreq(pe1, (ImpactsEnum)pe1, 0, t1);
+                postings[1] = new PhraseQuery.PostingsAndFreq(pe2, (ImpactsEnum)pe2, 1, t2);
                 IndexSearcher searcher = new IndexSearcher(reader);
                 FieldStats fieldStats = searcher.FieldStats("body");
                 AssertNotNull(fieldStats);
@@ -82,8 +82,8 @@ public class TestPhraseMatcherContract : LuceneTestCase
                 TermsEnum te2 = bodyTerms.GetEnumerator();
                 te2.SeekExact(t2.Bytes());
                 PostingsEnum pe2 = te2.Impacts(PostingsEnum.ALL);
-                postings[0] = new PhraseQuery.PostingsAndFreq(pe1, (ImpactsEnum)(pe1), 0, t1);
-                postings[1] = new PhraseQuery.PostingsAndFreq(pe2, (ImpactsEnum)(pe2), 1, t2);
+                postings[0] = new PhraseQuery.PostingsAndFreq(pe1, (ImpactsEnum)pe1, 0, t1);
+                postings[1] = new PhraseQuery.PostingsAndFreq(pe2, (ImpactsEnum)pe2, 1, t2);
                 IndexSearcher searcher = new IndexSearcher(reader);
                 FieldStats fieldStats = searcher.FieldStats("body");
                 AssertNotNull(fieldStats);

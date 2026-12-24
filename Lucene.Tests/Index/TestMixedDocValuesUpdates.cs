@@ -508,7 +508,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             Document subdoc = new Document();
             subdoc.Add(new StringField("id", "" + i, Field.Store.YES));
             subdoc.Add(new NumericDocValuesField("numericId", i));
-            subdoc.Add(new BinaryDocValuesField("binaryId", new BytesRef(new byte[] { (byte)(i) })));
+            subdoc.Add(new BinaryDocValuesField("binaryId", new BytesRef(new byte[] { (byte)i })));
             writer.AddDocument(subdoc);
             if (Random().NextBoolean())
             {
@@ -517,7 +517,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         }
 
         int doc = Random().NextInt(numDocs);
-        DoUpdate(new Term("id", "" + doc), writer, new NumericDocValuesField("numericId", doc + 1), new BinaryDocValuesField("binaryId", new BytesRef(new byte[] { (byte)((doc + 1)) })));
+        DoUpdate(new Term("id", "" + doc), writer, new NumericDocValuesField("numericId", doc + 1), new BinaryDocValuesField("binaryId", new BytesRef(new byte[] { (byte)(doc + 1) })));
         IndexReader reader = DirectoryReader.Open(writer);
         NumericDocValues numericIdValues = null;
         BinaryDocValues binaryIdValues = null;
@@ -542,7 +542,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         AssertNotNull(numericIdValues);
         AssertNotNull(binaryIdValues);
         AssertEquals(doc + 1, numericIdValues.LongValue());
-        AssertEquals(new BytesRef(new byte[] { (byte)((doc + 1)) }), binaryIdValues.BinaryValue());
+        AssertEquals(new BytesRef(new byte[] { (byte)(doc + 1) }), binaryIdValues.BinaryValue());
         IOUtils.Dispose(reader, writer, dir);
     }
 
@@ -569,7 +569,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         CyclicBarrier barrier = new CyclicBarrier(threads.Length + 1);
         for (int i = 0; i < threads.Length; i++)
         {
-            threads[i] = new ThreadWrapper((() =>
+            threads[i] = new ThreadWrapper(() =>
             {
                 RandomLongValues updateValues = RandomLongValues.Random(Random());
                 try
@@ -613,7 +613,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                 {
                     throw new InvalidOperationException(nameof(Exception), e);
                 }
-            }));
+            });
             threads[i].Start();
         }
 
@@ -684,7 +684,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         Document doc = new Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         doc.Add(new NumericDocValuesField("val", 5));
-        doc.Add(new BinaryDocValuesField("val-bin", new BytesRef(new byte[] { (byte)(5) })));
+        doc.Add(new BinaryDocValuesField("val-bin", new BytesRef(new byte[] { (byte)5 })));
         writer.AddDocument(doc);
         if (Random().NextBoolean())
         {
@@ -701,7 +701,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             AssertEquals(DocIdSetIterator.NO_MORE_DOCS, ndv.NextDoc());
             BinaryDocValues bdv = r.GetBinaryDocValues("val-bin");
             AssertEquals(0, bdv.NextDoc());
-            AssertEquals(new BytesRef(new byte[] { (byte)(5) }), bdv.BinaryValue());
+            AssertEquals(new BytesRef(new byte[] { (byte)5 }), bdv.BinaryValue());
             AssertEquals(DocIdSetIterator.NO_MORE_DOCS, bdv.NextDoc());
         }
 
@@ -812,9 +812,9 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             Document doc1 = new Document();
             doc1.Add(new StringField("id", "2", Field.Store.YES));
             doc1.Add(new BinaryDocValuesField("not_existing", new BytesRef()));
-            ArgumentException iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc1)));
+            ArgumentException iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => writer.AddDocument(doc1));
             AssertEquals("cannot change field \"not_existing\" from doc values type=NUMERIC to inconsistent doc values type=BINARY", iae.GetMessage());
-            iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.UpdateDocValues(new Term("id", "1"), new BinaryDocValuesField("not_existing", new BytesRef()))));
+            iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => writer.UpdateDocValues(new Term("id", "1"), new BinaryDocValuesField("not_existing", new BytesRef())));
             AssertEquals("Can't update [BINARY] doc values; the field [not_existing] has inconsistent doc values' type of [NUMERIC].", iae.GetMessage());
         }
     }
@@ -841,7 +841,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
                 writer.Commit();
             }
 
-            ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.UpdateDocValues(new Term("id", "1"), new NumericDocValuesField("id", 1))));
+            ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => writer.UpdateDocValues(new Term("id", "1"), new NumericDocValuesField("id", 1)));
             AssertEquals("Can't update [NUMERIC] doc values; the field [id] has inconsistent doc values' type of [NONE].", exception.GetMessage());
         }
     }

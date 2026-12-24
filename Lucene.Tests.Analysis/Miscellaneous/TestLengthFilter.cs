@@ -33,9 +33,9 @@ public class TestLengthFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestIllegalArguments()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows(typeof(ArgumentException), () =>
         {
             new LengthFilter(WhitespaceMockTokenizer("accept only valid arguments"), -4, -1);
-        }));
+        });
     }
 }

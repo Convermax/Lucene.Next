@@ -18,11 +18,11 @@ public class TestExpectThrows : LuceneTestCase
     public virtual void TestPass()
     {
         AtomicBoolean ran = new AtomicBoolean(false);
-        IOException returned = ExpectThrows<IOException>(typeof(IOException), (() =>
+        IOException returned = ExpectThrows<IOException>(typeof(IOException), () =>
         {
             ran.GetAndSet(true);
             throw new HuperDuperException();
-        }));
+        });
         AssertTrue(ran.Get());
         AssertNotNull(returned);
         AssertEquals(typeof(HuperDuperException), returned.GetType());
@@ -39,10 +39,10 @@ public class TestExpectThrows : LuceneTestCase
         XunitException caught = null;
         try
         {
-            ExpectThrows<IOException>(typeof(IOException), (() =>
+            ExpectThrows<IOException>(typeof(IOException), () =>
             {
                 ran.GetAndSet(true);
-            }));
+            });
             // NOTE: we don't use expectThrows to test expectThrows
             Fail("must not complete");
         }
@@ -66,11 +66,11 @@ public class TestExpectThrows : LuceneTestCase
         FailException caught = null;
         try
         {
-            ExpectThrows<IOException>(typeof(IOException), (() =>
+            ExpectThrows<IOException>(typeof(IOException), () =>
             {
                 ran.GetAndSet(true);
                 Fail("this failure should propagate");
-            }));
+            });
             // NOTE: we don't use expectThrows to test expectThrows
             Fail("must not complete");
         }
@@ -95,11 +95,11 @@ public class TestExpectThrows : LuceneTestCase
         TrueException caught = null;
         try
         {
-            ExpectThrows<IOException>(typeof(IOException), (() =>
+            ExpectThrows<IOException>(typeof(IOException), () =>
             {
                 ran.GetAndSet(true);
                 AssumeTrue("this assumption should propagate", false);
-            }));
+            });
             // NOTE: we don't use expectThrows to test expectThrows
             Fail("must not complete");
         }
@@ -124,11 +124,11 @@ public class TestExpectThrows : LuceneTestCase
         FailException returned = null;
         try
         {
-            returned = ExpectThrows<FailException>(typeof(FailException), (() =>
+            returned = ExpectThrows<FailException>(typeof(FailException), () =>
             {
                 ran.GetAndSet(true);
                 Fail("this failure should be returned, not propagated");
-            }));
+            });
         }
         catch (FailException caught)
         {
@@ -152,11 +152,11 @@ public class TestExpectThrows : LuceneTestCase
         TrueException returned = null;
         try
         {
-            returned = ExpectThrows<TrueException>(typeof(TrueException), (() =>
+            returned = ExpectThrows<TrueException>(typeof(TrueException), () =>
             {
                 ran.GetAndSet(true);
                 AssumeTrue("this assumption should be returned, not propagated", false);
-            }));
+            });
         }
         catch (TrueException caught)
         {

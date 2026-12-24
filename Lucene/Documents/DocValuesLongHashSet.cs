@@ -111,7 +111,7 @@ internal sealed class DocValuesLongHashSet : Accountable
     /// </summary>
     internal LongStream Stream()
     {
-        LongStream stream = Arrays.Stream(table).Filter(((v) => v != MISSING));
+        LongStream stream = Arrays.Stream(table).Filter((v) => v != MISSING);
         if (hasMissingValue)
         {
             stream = LongStream.Concat(LongStream.Of(MISSING), stream);

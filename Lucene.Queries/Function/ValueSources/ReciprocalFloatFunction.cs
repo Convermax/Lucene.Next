@@ -67,14 +67,14 @@ public class ReciprocalFloatFunction : ValueSource
     {
         int h = FloatUtils.FloatToIntBits(a) + FloatUtils.FloatToIntBits(m);
         h ^= (h << 13) | (h >>> 20);
-        return h + (FloatUtils.FloatToIntBits(b)) + source.GetHashCode();
+        return h + FloatUtils.FloatToIntBits(b) + source.GetHashCode();
     }
 
     public override bool Equals(object o)
     {
         if (typeof(ReciprocalFloatFunction) != o.GetType())
             return false;
-        ReciprocalFloatFunction other = (ReciprocalFloatFunction)(o);
+        ReciprocalFloatFunction other = (ReciprocalFloatFunction)o;
         return this.m == other.m && this.a == other.a && this.b == other.b && this.source.Equals(other.source);
     }
 }

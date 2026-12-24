@@ -175,7 +175,7 @@ internal class OffsetIntervalsSource : IntervalsSource
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        OffsetIntervalsSource that = (OffsetIntervalsSource)(o);
+        OffsetIntervalsSource that = (OffsetIntervalsSource)o;
         return before == that.before && Objects.Equals(@in, that.@in);
     }
 

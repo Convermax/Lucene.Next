@@ -33,7 +33,7 @@ internal class ByteVectorSimilarityValuesSource : VectorSimilarityValuesSource
             return true;
         if (obj == null || GetType() != obj.GetType())
             return false;
-        ByteVectorSimilarityValuesSource other = (ByteVectorSimilarityValuesSource)(obj);
+        ByteVectorSimilarityValuesSource other = (ByteVectorSimilarityValuesSource)obj;
         return Objects.Equals(fieldName, other.fieldName) && Arrays.Equals(queryVector, other.queryVector);
     }
 

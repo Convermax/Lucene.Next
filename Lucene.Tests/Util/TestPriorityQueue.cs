@@ -9,7 +9,7 @@ public class TestPriorityQueue : LuceneTestCase
 {
     private class IntegerQueue : PriorityQueue<int?>
     {
-        public IntegerQueue(int count) : base(count, ((a, b) => a < b))
+        public IntegerQueue(int count) : base(count, (a, b) => a < b)
         {
         }
 
@@ -21,7 +21,7 @@ public class TestPriorityQueue : LuceneTestCase
                 int parent = i >>> 1;
                 if (parent > 1)
                 {
-                    AssertThat((int)(heapArray[i]), GreaterThanOrEqualTo((int)(heapArray[parent])));
+                    AssertThat((int)heapArray[i], GreaterThanOrEqualTo((int)heapArray[parent]));
                 }
             }
         }
@@ -30,16 +30,16 @@ public class TestPriorityQueue : LuceneTestCase
     public virtual void TestZeroSizedQueue()
     {
         PriorityQueue<int?> pq = new IntegerQueue(0);
-        AssertEquals((object)(1), pq.InsertWithOverflow(1));
+        AssertEquals((object)1, pq.InsertWithOverflow(1));
         AssertEquals(0, pq.Count());
         // should fail, but passes and modifies the top...
         pq.Add(1);
-        AssertEquals((object)(1), pq.Top());
+        AssertEquals((object)1, pq.Top());
     }
 
     public virtual void TestNoExtraWorkOnEqualElements()
     {
-        PriorityQueue<Value> pq = new PriorityQueue<Value>(5, ((a, b) => a.value < b.value));
+        PriorityQueue<Value> pq = new PriorityQueue<Value>(5, (a, b) => a.value < b.value);
         // Make all elements equal but record insertion order.
         for (int i = 0; i < 100; i++)
         {
@@ -123,7 +123,7 @@ public class TestPriorityQueue : LuceneTestCase
         pq.InsertWithOverflow(7);
         pq.InsertWithOverflow(1);
         AssertEquals(3, pq.Count());
-        AssertEquals((int)(3), pq.Top());
+        AssertEquals((int)3, pq.Top());
     }
 
     public virtual void TestInsertWithOverflow()
@@ -184,7 +184,7 @@ public class TestPriorityQueue : LuceneTestCase
             }
         }
 
-        AssertThrows("Cannot add 11 elements to a queue with remaining capacity: 10", typeof(IndexOutOfRangeException), (() => pq.AddAll(elements.Stream().Map<int?>(s => s.HashCode()))));
+        AssertThrows("Cannot add 11 elements to a queue with remaining capacity: 10", typeof(IndexOutOfRangeException), () => pq.AddAll(elements.Stream().Map<int?>(s => s.HashCode())));
         // Partly added.
         AssertEquals(10, pq.Size());
         AssertTrue(AssertHeap(pq));
@@ -200,19 +200,19 @@ public class TestPriorityQueue : LuceneTestCase
             int right = left + 1;
             if (right < heapArray.Length)
             {
-                if ((int)(heapArray[i]) > (int)(heapArray[right]))
+                if ((int)heapArray[i] > (int)heapArray[right])
                 {
                     return false;
                 }
 
-                if ((int)(heapArray[i]) > (int)(heapArray[left]))
+                if ((int)heapArray[i] > (int)heapArray[left])
                 {
                     return false;
                 }
             }
             else if (left < heapArray.Length)
             {
-                if ((int)(heapArray[i]) > (int)(heapArray[left]))
+                if ((int)heapArray[i] > (int)heapArray[left])
                 {
                     return false;
                 }
@@ -271,7 +271,7 @@ public class TestPriorityQueue : LuceneTestCase
         }
 
         AssertEquals(11, pq.Size());
-        AssertThrows("Cannot add 11 elements to a queue with remaining capacity: 9", typeof(IndexOutOfRangeException), (() => pq.AddAll(list)));
+        AssertThrows("Cannot add 11 elements to a queue with remaining capacity: 9", typeof(IndexOutOfRangeException), () => pq.AddAll(list));
         // Partly added.
         AssertEquals(20, pq.Size());
         AssertTrue(AssertHeap(pq));
@@ -293,7 +293,7 @@ public class TestPriorityQueue : LuceneTestCase
         Dictionary<int, int> ints = new Dictionary<int, int>();
         for (int i = 0, iters = size * 2; i < iters; i++)
         {
-            int element = ints.ComputeIfAbsent(localRandom.NextInt(maxElement), ((k) => k));
+            int element = ints.ComputeIfAbsent(localRandom.NextInt(maxElement), (k) => k);
             // additions.
             var dropped = pq.InsertWithOverflow(element);
             reference.Enqueue(element, element);
@@ -320,10 +320,10 @@ public class TestPriorityQueue : LuceneTestCase
         IntegerQueue queue = new IntegerQueue(3);
         IPeekableEnumerator<int?> it = queue.GetEnumerator();
         AssertFalse(it.HasNext());
-        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
+        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), () =>
         {
             it.Next();
-        }));
+        });
     }
 
     public virtual void TestIteratorOne()
@@ -334,10 +334,10 @@ public class TestPriorityQueue : LuceneTestCase
         AssertTrue(it.MoveNext());
         AssertEquals(1, it.Current);
         AssertFalse(it.HasNext());
-        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
+        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), () =>
         {
             it.Next();
-        }));
+        });
     }
 
     public virtual void TestIteratorTwo()
@@ -351,10 +351,10 @@ public class TestPriorityQueue : LuceneTestCase
         AssertTrue(it.MoveNext());
         AssertEquals(2, it.Current);
         AssertFalse(it.HasNext());
-        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
+        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), () =>
         {
             it.Next();
-        }));
+        });
     }
 
     public virtual void TestIteratorRandom()
@@ -390,7 +390,7 @@ public class TestPriorityQueue : LuceneTestCase
 
     public virtual void TestMaxIntSize()
     {
-        ExpectThrows(typeof(ArgumentException), (() => new PriorityQueue<bool>(int.MaxValue, ((_, _) => true))));
+        ExpectThrows(typeof(ArgumentException), () => new PriorityQueue<bool>(int.MaxValue, (_, _) => true));
     }
 
     private void AssertOrderedWhenDrained(IntegerQueue pq, IList<int?> referenceDataList)

@@ -39,7 +39,7 @@ public class TestFactories : BaseTokenStreamTestCase
     private void DoTestTokenizer(string tokenizer)
     {
         Type factoryClazz = TokenizerFactory.LookupClass(tokenizer);
-        TokenizerFactory factory = (TokenizerFactory)(Initialize(factoryClazz));
+        TokenizerFactory factory = (TokenizerFactory)Initialize(factoryClazz);
         if (factory != null)
         {
             // we managed to fully create an instance. check a few more things:
@@ -57,7 +57,7 @@ public class TestFactories : BaseTokenStreamTestCase
     private void DoTestTokenFilter(string tokenfilter)
     {
         Type factoryClazz = TokenFilterFactory.LookupClass(tokenfilter);
-        TokenFilterFactory factory = (TokenFilterFactory)(Initialize(factoryClazz));
+        TokenFilterFactory factory = (TokenFilterFactory)Initialize(factoryClazz);
         if (factory != null)
         {
             // we managed to fully create an instance. check a few more things:
@@ -75,7 +75,7 @@ public class TestFactories : BaseTokenStreamTestCase
     private void DoTestCharFilter(string charfilter)
     {
         Type factoryClazz = CharFilterFactory.LookupClass(charfilter);
-        CharFilterFactory factory = (CharFilterFactory)(Initialize(factoryClazz));
+        CharFilterFactory factory = (CharFilterFactory)Initialize(factoryClazz);
         if (factory != null)
         {
             // we managed to fully create an instance. check a few more things:
@@ -133,7 +133,7 @@ public class TestFactories : BaseTokenStreamTestCase
         {
             try
             {
-                ((ResourceLoaderAware)(factory)).Inform(new StringMockResourceLoader(""));
+                ((ResourceLoaderAware)factory).Inform(new StringMockResourceLoader(""));
             }
             catch (IOException)
             {

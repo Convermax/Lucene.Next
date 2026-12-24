@@ -128,9 +128,9 @@ public class LazyDocument
                 this.pclass.FetchRealValues(name, fieldNum);
             }
 
-            if (Asserts.Enabled && !(HasBeenLoaded()))
+            if (Asserts.Enabled && !HasBeenLoaded())
                 throw new InvalidOperationException("field value was not lazy loaded");
-            if (Asserts.Enabled && !(realValue.Name().Equals(Name())))
+            if (Asserts.Enabled && !realValue.Name().Equals(Name()))
                 throw new InvalidOperationException("realvalue name != name: " + realValue.Name() + " != " + Name());
             return realValue;
         }

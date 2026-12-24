@@ -15,7 +15,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         b.Append(ShapeType.POINT + "(101.0 10.0)");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is double[]);
-        double[] point = (double[])(shape);
+        double[] point = (double[])shape;
         // lon
         AssertEquals(101D, point[0], 0D);
         // lat
@@ -42,7 +42,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         b.Append(ShapeType.MULTIPOINT + "(101.0 10.0, 180.0 90.0, -180.0 -90.0)");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is double[][]);
-        double[][] pts = (double[][])(shape);
+        double[][] pts = (double[][])shape;
         AssertEquals(3, pts.Length, 0);
         AssertEquals(101D, pts[0][0], 0);
         AssertEquals(10D, pts[0][1], 0);
@@ -72,7 +72,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         b.Append(ShapeType.LINESTRING + "(101.0 10.0, 180.0 90.0, -180.0 -90.0)");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Line);
-        Line line = (Line)(shape);
+        Line line = (Line)shape;
         AssertEquals(3, line.NumPoints(), 0);
         AssertEquals(101D, line.GetLon(0), 0);
         AssertEquals(10D, line.GetLat(0), 0);
@@ -103,7 +103,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         b.Append("(10.0 2.0, 11.0 2.0, 11.0 3.0, 10.0 3.0, 10.0 2.0))");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Line[]);
-        Line[] lines = (Line[])(shape);
+        Line[] lines = (Line[])shape;
         AssertEquals(2, lines.Length, 0);
     }
 
@@ -127,7 +127,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         b.Append(ShapeType.POLYGON + "((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0, 100.0 0.0))\n");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Polygon);
-        Polygon polygon = (Polygon)(shape);
+        Polygon polygon = (Polygon)shape;
         AssertEquals(new Polygon(new double[] { 0.0, 0.0, 1.0, 1.0, 0.0 }, new double[] { 100.0, 101.0, 101.0, 100.0, 100.0 }), polygon);
     }
 
@@ -143,7 +143,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         AssertTrue(shape is Polygon);
         Polygon hole = new Polygon(new double[] { 0.5, 0.75, 0.75, 0.5, 0.5 }, new double[] { 100.5, 100.5, 100.75, 100.75, 100.5 });
         Polygon expected = new Polygon(new double[] { 0.0, 0.0, 1.0, 1.0, 0.0 }, new double[] { 100.0, 101.0, 101.0, 100.0, 100.0 }, hole);
-        Polygon polygon = (Polygon)(shape);
+        Polygon polygon = (Polygon)shape;
         AssertEquals(expected, polygon);
     }
 
@@ -157,7 +157,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         b.Append("((10.0 2.0, 11.0 2.0, 11.0 3.0, 10.0 3.0, 10.0 2.0)))");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Polygon[]);
-        Polygon[] polygons = (Polygon[])(shape);
+        Polygon[] polygons = (Polygon[])shape;
         AssertEquals(2, polygons.Length);
         AssertEquals(new Polygon(new double[] { 0.0, 0.0, 1.0, 1.0, 0.0 }, new double[] { 100.0, 101.0, 101.0, 100.0, 100.0 }), polygons[0]);
         AssertEquals(new Polygon(new double[] { 2.0, 2.0, 3.0, 3.0, 2.0 }, new double[] { 10.0, 11.0, 11.0, 10.0, 10.0 }), polygons[1]);
@@ -170,10 +170,10 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
     {
         StringBuilder b = new StringBuilder();
         b.Append(ShapeType.POLYGON + "((100.0 0.0, 101.0 0.0, 101.0 1.0, 100.0 1.0))\n");
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             SimpleWKTShapeParser.Parse(b.ToString());
-        }));
+        });
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("first and last points of the polygon must be the same (it must close itself)"));
     }
 
@@ -186,7 +186,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         b.Append(ShapeType.ENVELOPE + "(-180.0, 180.0, 90.0, -90.0)");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is Rectangle);
-        Rectangle bbox = (Rectangle)(shape);
+        Rectangle bbox = (Rectangle)shape;
         AssertEquals(-180D, bbox.minLon, 0);
         AssertEquals(180D, bbox.maxLon, 0);
         AssertEquals(-90D, bbox.minLat, 0);
@@ -208,7 +208,7 @@ public class TestSimpleWKTShapeParsing : LuceneTestCase
         b.Append(")");
         object shape = SimpleWKTShapeParser.Parse(b.ToString());
         AssertTrue(shape is object[]);
-        object[] shapes = (object[])(shape);
+        object[] shapes = (object[])shape;
         AssertEquals(4, shapes.Length);
         AssertTrue(shapes[0] is Polygon[]);
         AssertTrue(shapes[1] is double[]);

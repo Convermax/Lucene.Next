@@ -62,14 +62,14 @@ public class DistanceQuery : ComposedQuery, DistanceSubQuery
         while (sqi.MoveNext())
         {
             SpanNearClauseFactory sncf = new SpanNearClauseFactory(reader, fieldName, qf);
-            ((DistanceSubQuery)(sqi.Current)).AddSpanQueries(sncf);
+            ((DistanceSubQuery)sqi.Current).AddSpanQueries(sncf);
             if (sncf.Size() == 0)
             {
                 /* distance operator requires all sub queries */
                 while (sqi.MoveNext())
                 {
                     /* produce evt. error messages but ignore results */
-                    ((DistanceSubQuery)(sqi.Current)).AddSpanQueries(sncf);
+                    ((DistanceSubQuery)sqi.Current).AddSpanQueries(sncf);
                     sncf.Clear();
                 }
 

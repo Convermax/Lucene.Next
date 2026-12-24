@@ -156,10 +156,10 @@ public sealed class ValidatingTokenFilter : TokenFilter
     {
         if (@in is TokenFilter)
         {
-            DumpValidatingTokenFilters(((TokenFilter)(@in)).Unwrap(), @out);
+            DumpValidatingTokenFilters(((TokenFilter)@in).Unwrap(), @out);
             if (@in is ValidatingTokenFilter)
             {
-                @out.Println(((ValidatingTokenFilter)(@in)).Dump());
+                @out.Println(((ValidatingTokenFilter)@in).Dump());
             }
         }
     }

@@ -416,9 +416,9 @@ public class TestSegmentToThreadMapping : LuceneTestCase
         w.Commit();
         IndexReader r = w.GetReader();
         w.Dispose();
-        IndexSearcher s = new AnonymousIndexSearcher(r, ((_) =>
+        IndexSearcher s = new AnonymousIndexSearcher(r, (_) =>
         {
-        }));
+        });
         IndexSearcher.LeafSlice[] slices = s.GetSlices();
         AssertNotNull(slices);
         foreach (IndexSearcher.LeafSlice leafSlice in slices)

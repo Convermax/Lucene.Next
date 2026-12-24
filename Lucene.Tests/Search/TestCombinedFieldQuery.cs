@@ -14,7 +14,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
     public virtual void TestInvalid()
     {
         CombinedFieldQuery.Builder builder = new CombinedFieldQuery.Builder("foo");
-        ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => builder.AddField("foo", 0.5F)));
+        ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => builder.AddField("foo", 0.5F));
         AssertEquals(exc.GetMessage(), "weight must be greater or equal to 1");
     }
 
@@ -153,7 +153,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         searcher.SetSimilarity(similarity);
-        CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)(boost1)).AddField("b", (float)(boost2)).Build();
+        CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)boost1).AddField("b", (float)boost2).Build();
         CollectorManager<TopScoreDocCollector, TopDocs> completeManager = new TopScoreDocCollectorManager(numHits, int.MaxValue);
         searcher.Search(query, completeManager);
         reader.Dispose();
@@ -187,7 +187,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         TopDocs topDocs = searcher.Search(query, collectorManager);
         AssertEquals(new TotalHits(2, TotalHits.Relation.EQUAL_TO), topDocs.totalHits);
         CombinedFieldQuery invalidQuery = new CombinedFieldQuery.Builder("value").AddField("b", 1.0F).AddField("c", 1.0F).Build();
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => searcher.Search(invalidQuery, collectorManager)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => searcher.Search(invalidQuery, collectorManager));
         AssertTrue(e.GetMessage().Contains("requires norms to be consistent across fields"));
         reader.Dispose();
         w.Dispose();
@@ -244,7 +244,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         searcher.SetSimilarity(similarity);
-        CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)(boost1)).AddField("b", (float)(boost2)).Build();
+        CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)boost1).AddField("b", (float)boost2).Build();
         CheckExpectedHits(searcher, numMatch, query, new TermQuery(new Term("ab", "foo")));
         reader.Dispose();
         w.Dispose();
@@ -281,7 +281,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         searcher.SetSimilarity(similarity);
-        CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)(boost)).Build();
+        CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)boost).Build();
         CheckExpectedHits(searcher, numMatch, query, new TermQuery(new Term("b", "foo")));
         reader.Dispose();
         w.Dispose();
@@ -326,7 +326,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         searcher.SetSimilarity(similarity);
-        CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)(boost1)).AddField("b", (float)(boost2)).Build();
+        CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)boost1).AddField("b", (float)boost2).Build();
         CheckExpectedHits(searcher, numMatch, query, new TermQuery(new Term("ab", "foo")));
         reader.Dispose();
         w.Dispose();
@@ -579,7 +579,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         IndexReader reader = GetOnlyLeafReader(w.GetReader());
         IndexSearcher searcher = NewSearcher(reader, false);
         searcher.SetSimilarity(similarity);
-        CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)(boost1)).AddField("b", (float)(boost2)).Build();
+        CombinedFieldQuery query = new CombinedFieldQuery.Builder("foo").AddField("a", (float)boost1).AddField("b", (float)boost2).Build();
         Weight weight = searcher.CreateWeight(query, ScoreMode.TOP_SCORES, 1F);
         LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
         Bits liveDocs = context.Reader().GetLiveDocs();
@@ -591,7 +591,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         while (true)
         {
             int curDoc = scorer2.GetEnumerator().DocID();
-            int upTo = TestUtil.NextInt(Random(), curDoc, (int)(Math.Min(int.MaxValue, curDoc + 512L)));
+            int upTo = TestUtil.NextInt(Random(), curDoc, (int)Math.Min(int.MaxValue, curDoc + 512L));
             scorer1.NextDocsAndScores(upTo, liveDocs, buffer);
             AssertEquals(buffer.size == 0, curDoc >= upTo);
             for (int i = 0; i < buffer.size; ++i)

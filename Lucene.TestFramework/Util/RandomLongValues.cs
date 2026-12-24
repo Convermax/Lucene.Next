@@ -100,7 +100,7 @@ public sealed class RandomLongValues
                 return OneOf(random, long.MinValue, long.MaxValue, long.MinValue + random.NextInt(1, 3), long.MaxValue - random.NextInt(1, 3));
             case Distribution.GCD:
                 {
-                    long gcd = (random.NextInt(4)) switch
+                    long gcd = random.NextInt(4) switch
                     {
                         0 => random.NextInt(2, 100),
                         1 => TestUtil.NextLong(random, 2, 1L << 20),
@@ -207,7 +207,7 @@ public sealed class RandomLongValues
 
     private static long RandomAnchor(Random random)
     {
-        return (random.NextInt(6)) switch
+        return random.NextInt(6) switch
         {
             0 => long.MinValue,
             1 => long.MinValue + random.NextInt(1000),
@@ -311,7 +311,7 @@ public sealed class RandomLongValues
 
     private long NextPointWithin()
     {
-        return (random.NextInt(5)) switch
+        return random.NextInt(5) switch
         {
             0 => bounds.Min(),
             1 => bounds.Max(),
@@ -322,7 +322,7 @@ public sealed class RandomLongValues
 
     private long NextAtOrBelow(long value)
     {
-        return (random.NextInt(4)) switch
+        return random.NextInt(4) switch
         {
             0 => value,
             1 => value == long.MinValue ? value : value - 1,
@@ -333,7 +333,7 @@ public sealed class RandomLongValues
 
     private long NextAtOrAbove(long value)
     {
-        return (random.NextInt(4)) switch
+        return random.NextInt(4) switch
         {
             0 => value,
             1 => value == long.MaxValue ? value : value + 1,

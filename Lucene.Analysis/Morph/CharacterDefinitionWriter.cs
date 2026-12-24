@@ -67,7 +67,7 @@ public sealed class CharacterDefinitionWriter<T>
             @out.WriteBytes(characterCategoryMap, 0, characterCategoryMap.Length);
             for (int i = 0; i < classCount; i++)
             {
-                byte b = (byte)(((invokeMap[i] ? 0x01 : 0x00) | (groupMap[i] ? 0x02 : 0x00)));
+                byte b = (byte)((invokeMap[i] ? 0x01 : 0x00) | (groupMap[i] ? 0x02 : 0x00));
                 @out.WriteByte(b);
             }
         }

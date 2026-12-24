@@ -66,7 +66,7 @@ public class SortedSetFieldSource : FieldCacheSource
             return false;
         if (GetType() != obj.GetType())
             return false;
-        SortedSetFieldSource other = (SortedSetFieldSource)(obj);
+        SortedSetFieldSource other = (SortedSetFieldSource)obj;
         if (selector != other.selector)
             return false;
         return true;

@@ -147,8 +147,8 @@ public class OptimizedScalarQuantizer
             int points = (1 << bits[i]);
             // Linearly scale the interval to the standard deviation of the vector, ensuring we are within
             // the min/max bounds
-            intervalScratch[0] = (float)(Clamp(MINIMUM_MSE_GRID[bits[i] - 1][0] * vecStd + vecMean, min, max));
-            intervalScratch[1] = (float)(Clamp(MINIMUM_MSE_GRID[bits[i] - 1][1] * vecStd + vecMean, min, max));
+            intervalScratch[0] = (float)Clamp(MINIMUM_MSE_GRID[bits[i] - 1][0] * vecStd + vecMean, min, max);
+            intervalScratch[1] = (float)Clamp(MINIMUM_MSE_GRID[bits[i] - 1][1] * vecStd + vecMean, min, max);
             OptimizeIntervals(intervalScratch, vector, norm2, points);
             float nSteps = ((1 << bits[i]) - 1);
             float a = intervalScratch[0];
@@ -158,10 +158,10 @@ public class OptimizedScalarQuantizer
             // Now we have the optimized intervals, quantize the vector
             for (int h = 0; h < vector.Length; h++)
             {
-                float xi = (float)(Clamp(vector[h], a, b));
+                float xi = (float)Clamp(vector[h], a, b);
                 int assignment = (int)MathUtils.Round((xi - a) / step);
                 sumQuery += assignment;
-                destinations[i][h] = (byte)(assignment);
+                destinations[i][h] = (byte)assignment;
             }
 
             results[i] = new QuantizationResult(intervalScratch[0], intervalScratch[1], similarityFunction == EUCLIDEAN ? norm2 : centroidDot, sumQuery);
@@ -216,8 +216,8 @@ public class OptimizedScalarQuantizer
         double vecStd = Math.Sqrt(vecVar);
         // Linearly scale the interval to the standard deviation of the vector, ensuring we are within
         // the min/max bounds
-        intervalScratch[0] = (float)(Clamp(MINIMUM_MSE_GRID[bits - 1][0] * vecStd + vecMean, min, max));
-        intervalScratch[1] = (float)(Clamp(MINIMUM_MSE_GRID[bits - 1][1] * vecStd + vecMean, min, max));
+        intervalScratch[0] = (float)Clamp(MINIMUM_MSE_GRID[bits - 1][0] * vecStd + vecMean, min, max);
+        intervalScratch[1] = (float)Clamp(MINIMUM_MSE_GRID[bits - 1][1] * vecStd + vecMean, min, max);
         OptimizeIntervals(intervalScratch, vector, norm2, points);
         float nSteps = ((1 << bits) - 1);
         // Now we have the optimized intervals, quantize the vector
@@ -227,10 +227,10 @@ public class OptimizedScalarQuantizer
         int sumQuery = 0;
         for (int h = 0; h < vector.Length; h++)
         {
-            float xi = (float)(Clamp(vector[h], a, b));
+            float xi = (float)Clamp(vector[h], a, b);
             int assignment = (int)MathUtils.Round((xi - a) / step);
             sumQuery += assignment;
-            destination[h] = (byte)(assignment);
+            destination[h] = (byte)assignment;
         }
 
         return new QuantizationResult(intervalScratch[0], intervalScratch[1], similarityFunction == EUCLIDEAN ? norm2 : centroidDot, sumQuery);
@@ -255,8 +255,8 @@ public class OptimizedScalarQuantizer
         double step = (upperInterval - lowerInterval) / nSteps;
         for (int h = 0; h < quantized.Length; h++)
         {
-            double xi = (double)((quantized[h] & 0xFF)) * step + lowerInterval;
-            dequantized[h] = (float)((xi + centroid[h]));
+            double xi = (double)(quantized[h] & 0xFF) * step + lowerInterval;
+            dequantized[h] = (float)(xi + centroid[h]);
         }
 
         return dequantized;
@@ -367,10 +367,10 @@ public class OptimizedScalarQuantizer
                 return;
             }
 
-            float aOpt = (float)(((m2 * dax - m1 * dbx) / det));
-            float bOpt = (float)(((m0 * dbx - m1 * dax) / det));
+            float aOpt = (float)((m2 * dax - m1 * dbx) / det);
+            float bOpt = (float)((m0 * dbx - m1 * dax) / det);
             // If there is no change in the interval, we can stop
-            if ((Math.Abs(initInterval[0] - aOpt) < 1E-8 && Math.Abs(initInterval[1] - bOpt) < 1E-8))
+            if (Math.Abs(initInterval[0] - aOpt) < 1E-8 && Math.Abs(initInterval[1] - bOpt) < 1E-8)
             {
                 return;
             }
@@ -434,10 +434,10 @@ public class OptimizedScalarQuantizer
             }
 
             int index = ((i + 7) / 8) - 1;
-            quantQueryByte[index] = (byte)(lowerByte);
-            quantQueryByte[index + quantQueryByte.Length / 4] = (byte)(lowerMiddleByte);
-            quantQueryByte[index + quantQueryByte.Length / 2] = (byte)(upperMiddleByte);
-            quantQueryByte[index + 3 * quantQueryByte.Length / 4] = (byte)(upperByte);
+            quantQueryByte[index] = (byte)lowerByte;
+            quantQueryByte[index + quantQueryByte.Length / 4] = (byte)lowerMiddleByte;
+            quantQueryByte[index + quantQueryByte.Length / 2] = (byte)upperMiddleByte;
+            quantQueryByte[index + 3 * quantQueryByte.Length / 4] = (byte)upperByte;
         }
     }
 
@@ -455,7 +455,7 @@ public class OptimizedScalarQuantizer
             {
                 if (Asserts.Enabled && !(vector[i] == 0 || vector[i] == 1))
                     throw new InvalidOperationException("vector[i]==0||vector[i]==1");
-                result |= (byte)(((vector[i] & 1) << j));
+                result |= (byte)((vector[i] & 1) << j);
                 ++i;
             }
 
@@ -479,7 +479,7 @@ public class OptimizedScalarQuantizer
             byte packedByte = packed[packedIndex];
             for (int j = 7; j >= 0 && vectorIndex < vector.Length; j--)
             {
-                vector[vectorIndex] = (byte)(((packedByte >> j) & 1));
+                vector[vectorIndex] = (byte)((packedByte >> j) & 1);
                 vectorIndex++;
             }
         }
@@ -500,8 +500,8 @@ public class OptimizedScalarQuantizer
         {
             int lowerByteL = (vector[i] & 1) << 7 | (vector[i + 1] & 1) << 6 | (vector[i + 2] & 1) << 5 | (vector[i + 3] & 1) << 4 | (vector[i + 4] & 1) << 3 | (vector[i + 5] & 1) << 2 | (vector[i + 6] & 1) << 1 | (vector[i + 7] & 1);
             int upperByteL = ((vector[i] >> 1) & 1) << 7 | ((vector[i + 1] >> 1) & 1) << 6 | ((vector[i + 2] >> 1) & 1) << 5 | ((vector[i + 3] >> 1) & 1) << 4 | ((vector[i + 4] >> 1) & 1) << 3 | ((vector[i + 5] >> 1) & 1) << 2 | ((vector[i + 6] >> 1) & 1) << 1 | ((vector[i + 7] >> 1) & 1);
-            packed[index] = (byte)(lowerByteL);
-            packed[index + packed.Length / 2] = (byte)(upperByteL);
+            packed[index] = (byte)lowerByteL;
+            packed[index + packed.Length / 2] = (byte)upperByteL;
         }
 
         if (i == vector.Length)
@@ -519,8 +519,8 @@ public class OptimizedScalarQuantizer
             upperByte |= ((vector[i] >> 1) & 1) << j;
         }
 
-        packed[index] = (byte)(lowerByte);
-        packed[index + packed.Length / 2] = (byte)(upperByte);
+        packed[index] = (byte)lowerByte;
+        packed[index + packed.Length / 2] = (byte)upperByte;
     }
 
     /// <summary>
@@ -539,14 +539,14 @@ public class OptimizedScalarQuantizer
         {
             byte lowerByte = packed[index];
             byte upperByte = packed[index + stripeSize];
-            vector[i] = (byte)((((lowerByte >> 7) & 1) | (((upperByte >> 7) & 1) << 1)));
-            vector[i + 1] = (byte)((((lowerByte >> 6) & 1) | (((upperByte >> 6) & 1) << 1)));
-            vector[i + 2] = (byte)((((lowerByte >> 5) & 1) | (((upperByte >> 5) & 1) << 1)));
-            vector[i + 3] = (byte)((((lowerByte >> 4) & 1) | (((upperByte >> 4) & 1) << 1)));
-            vector[i + 4] = (byte)((((lowerByte >> 3) & 1) | (((upperByte >> 3) & 1) << 1)));
-            vector[i + 5] = (byte)((((lowerByte >> 2) & 1) | (((upperByte >> 2) & 1) << 1)));
-            vector[i + 6] = (byte)((((lowerByte >> 1) & 1) | (((upperByte >> 1) & 1) << 1)));
-            vector[i + 7] = (byte)(((lowerByte & 1) | ((upperByte & 1) << 1)));
+            vector[i] = (byte)(((lowerByte >> 7) & 1) | (((upperByte >> 7) & 1) << 1));
+            vector[i + 1] = (byte)(((lowerByte >> 6) & 1) | (((upperByte >> 6) & 1) << 1));
+            vector[i + 2] = (byte)(((lowerByte >> 5) & 1) | (((upperByte >> 5) & 1) << 1));
+            vector[i + 3] = (byte)(((lowerByte >> 4) & 1) | (((upperByte >> 4) & 1) << 1));
+            vector[i + 4] = (byte)(((lowerByte >> 3) & 1) | (((upperByte >> 3) & 1) << 1));
+            vector[i + 5] = (byte)(((lowerByte >> 2) & 1) | (((upperByte >> 2) & 1) << 1));
+            vector[i + 6] = (byte)(((lowerByte >> 1) & 1) | (((upperByte >> 1) & 1) << 1));
+            vector[i + 7] = (byte)((lowerByte & 1) | ((upperByte & 1) << 1));
         }
 
         if (i < vector.Length)
@@ -555,7 +555,7 @@ public class OptimizedScalarQuantizer
             byte upperByte = packed[index + stripeSize];
             for (int j = 7; i < vector.Length; j--, i++)
             {
-                vector[i] = (byte)((((lowerByte >> j) & 1) | (((upperByte >> j) & 1) << 1)));
+                vector[i] = (byte)(((lowerByte >> j) & 1) | (((upperByte >> j) & 1) << 1));
             }
         }
     }

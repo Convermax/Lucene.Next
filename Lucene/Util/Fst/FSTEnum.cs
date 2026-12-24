@@ -253,7 +253,7 @@ public abstract class FSTEnum<T>
         {
             // Dead end
             fst.ReadArcByIndex(arc, @in, idx - 1);
-            if (Asserts.Enabled && !(arc.IsLast()))
+            if (Asserts.Enabled && !arc.IsLast())
                 throw new InvalidOperationException("arc.IsLast()");
             // Dead end (target is after the last arc);
             // rollback to last fork then push
@@ -409,7 +409,7 @@ public abstract class FSTEnum<T>
             fst.ReadLastArcByContinuous(arc, @in);
             if (Asserts.Enabled && !(arc.Label() < targetLabel))
                 throw new InvalidOperationException("arc.Label()<targetLabel");
-            if (Asserts.Enabled && !(arc.IsLast()))
+            if (Asserts.Enabled && !arc.IsLast())
                 throw new InvalidOperationException("arc.IsLast()");
             PushLast();
             return null;
@@ -447,7 +447,7 @@ public abstract class FSTEnum<T>
             fst.ReadLastArcByDirectAddressing(arc, @in);
             if (Asserts.Enabled && !(arc.Label() < targetLabel))
                 throw new InvalidOperationException("arc.Label()<targetLabel");
-            if (Asserts.Enabled && !(arc.IsLast()))
+            if (Asserts.Enabled && !arc.IsLast())
                 throw new InvalidOperationException("arc.IsLast()");
             PushLast();
             return null;

@@ -33,7 +33,7 @@ public class FloatFieldSource : FieldCacheSource
         {
             if (Exists(doc))
             {
-                return FloatUtils.IntBitsToFloat((int)(arr.LongValue()));
+                return FloatUtils.IntBitsToFloat((int)arr.LongValue());
             }
             else
             {
@@ -74,7 +74,7 @@ public class FloatFieldSource : FieldCacheSource
     {
         if (o.GetType() != typeof(FloatFieldSource))
             return false;
-        FloatFieldSource other = (FloatFieldSource)(o);
+        FloatFieldSource other = (FloatFieldSource)o;
         return base.Equals(other);
     }
 

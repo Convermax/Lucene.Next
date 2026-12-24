@@ -51,7 +51,7 @@ public class IndriAndScorer : IndriDisjunctionScorer
         }
         else
         {
-            return (float)((score / boostSum));
+            return (float)(score / boostSum);
         }
     }
 }

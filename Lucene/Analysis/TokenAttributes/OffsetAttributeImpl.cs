@@ -66,7 +66,7 @@ public class OffsetAttributeImpl : AttributeImpl, OffsetAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        OffsetAttribute t = (OffsetAttribute)(target);
+        OffsetAttribute t = (OffsetAttribute)target;
         t.SetOffset(startOffset, endOffset);
     }
 

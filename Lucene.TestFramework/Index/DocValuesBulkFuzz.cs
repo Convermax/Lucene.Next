@@ -266,7 +266,7 @@ internal abstract class DocValuesBulkFuzz
         internal int RandomJump()
         {
             Random random = LuceneTestCase.Random();
-            return (random.NextInt(4)) switch
+            return random.NextInt(4) switch
             {
                 0 => 0,
                 1 => random.NextInt(4),

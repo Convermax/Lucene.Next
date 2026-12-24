@@ -175,7 +175,7 @@ public sealed class Lucene104PostingsFormat : PostingsFormat
         public override void CopyFrom(TermState _other)
         {
             base.CopyFrom(_other);
-            IntBlockTermState other = (IntBlockTermState)(_other);
+            IntBlockTermState other = (IntBlockTermState)_other;
             docStartFP = other.docStartFP;
             posStartFP = other.posStartFP;
             payStartFP = other.payStartFP;

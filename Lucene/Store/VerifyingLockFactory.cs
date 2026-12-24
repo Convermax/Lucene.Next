@@ -14,7 +14,7 @@ public sealed class VerifyingLockFactory : LockFactory
         {
             this.pclass = pclass;
             this.@lock = @lock;
-            Verify((byte)(MSG_LOCK_ACQUIRED));
+            Verify((byte)MSG_LOCK_ACQUIRED);
         }
 
         public override void EnsureValid()
@@ -27,7 +27,7 @@ public sealed class VerifyingLockFactory : LockFactory
             using (Lock l = @lock)
             {
                 l.EnsureValid();
-                Verify((byte)(MSG_LOCK_RELEASED));
+                Verify((byte)MSG_LOCK_RELEASED);
             }
         }
 

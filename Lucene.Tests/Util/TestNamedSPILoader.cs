@@ -15,10 +15,10 @@ public class TestNamedSPILoader : LuceneTestCase
     // we want an exception if it's not found.
     public virtual void TestBogusLookup()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             Codec.ForName("dskfdskfsdfksdfdsf");
-        }));
+        });
     }
 
     public virtual void TestAvailableServices()

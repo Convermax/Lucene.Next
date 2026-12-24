@@ -12,7 +12,7 @@ public class Test2BPagedBytes : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("test2BPagedBytes"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
         PagedBytes pb = new PagedBytes(15);

@@ -43,7 +43,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
 
                 r.Dispose();
                 writer.Commit();
-                HashSet<string> subopenDeletedFiles = ((MockDirectoryWrapper)(dir)).GetOpenDeletedFiles();
+                HashSet<string> subopenDeletedFiles = ((MockDirectoryWrapper)dir).GetOpenDeletedFiles();
                 if (subopenDeletedFiles.Count > 0)
                 {
                     JavaSystem.@out.Println("OBD files: " + JavaText.Format(subopenDeletedFiles));
@@ -75,7 +75,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
         r.Dispose();
         // System.out.println("numDocs=" + r.numDocs() + " openDelFileCount=" +
         // dir.openDeleteFileCount());
-        HashSet<string> openDeletedFiles = ((MockDirectoryWrapper)(dir)).GetOpenDeletedFiles();
+        HashSet<string> openDeletedFiles = ((MockDirectoryWrapper)dir).GetOpenDeletedFiles();
         if (openDeletedFiles.Count > 0)
         {
             JavaSystem.@out.Println("OBD files: " + JavaText.Format(openDeletedFiles));
@@ -90,7 +90,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
         if (Asserts.Enabled && !(@in is MockDirectoryWrapper))
             throw new InvalidOperationException("@inisMockDirectoryWrapper");
         if (!useNonNrtReaders)
-            ((MockDirectoryWrapper)(@in)).SetAssertNoDeleteOpenFile(true);
+            ((MockDirectoryWrapper)@in).SetAssertNoDeleteOpenFile(true);
         return @in;
     }
 

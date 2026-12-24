@@ -5,18 +5,18 @@ namespace Lucene.Store;
 
 public sealed class ByteBuffersDirectory : BaseDirectory
 {
-    public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_MANY_BUFFERS = ((fileName, output) =>
+    public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_MANY_BUFFERS = (fileName, output) =>
     {
         ByteBuffersDataInput dataInput = output.ToDataInput();
         string inputName = String.Format(Locale.ROOT, "{0} (file={1}, buffers={2})", nameof(ByteBuffersIndexInput), fileName, dataInput.ToString());
         return new ByteBuffersIndexInput(dataInput, inputName);
-    });
-    public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_ONE_BUFFER = ((fileName, output) =>
+    };
+    public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_ONE_BUFFER = (fileName, output) =>
     {
         ByteBuffersDataInput dataInput = new ByteBuffersDataInput(Arrays.AsList(ByteBuffer.Wrap(output.ToArrayCopy()).Order(ByteOrder.LittleEndian)));
         string inputName = String.Format(Locale.ROOT, "{0} (file={1}, buffers={2})", nameof(ByteBuffersIndexInput), fileName, dataInput.ToString());
         return new ByteBuffersIndexInput(dataInput, inputName);
-    });
+    };
     public static readonly Func<string, ByteBuffersDataOutput, IndexInput> OUTPUT_AS_BYTE_ARRAY = OUTPUT_AS_ONE_BUFFER;
     private readonly Func<string, string> tempFileName = new AnonymousFunc().Apply;
     private sealed class AnonymousFunc
@@ -205,11 +205,11 @@ public sealed class ByteBuffersDirectory : BaseDirectory
 
             string clazzName = nameof(ByteBuffersDirectory);
             string outputName = String.Format(Locale.ROOT, "{0} output (file={1})", clazzName, fileName);
-            return new ByteBuffersIndexOutput(this.pclass.bbOutputSupplier(), outputName, fileName, new CRC32(), ((output) =>
+            return new ByteBuffersIndexOutput(this.pclass.bbOutputSupplier(), outputName, fileName, new CRC32(), (output) =>
             {
                 content = outputToInput.Apply(fileName, output);
                 Volatile.Write(ref cachedLength, output.Size());
-            }));
+            });
         }
 
         private readonly ByteBuffersDirectory pclass;

@@ -17,7 +17,7 @@ public class OrdTermState : TermState
     {
         if (Asserts.Enabled && !(other is OrdTermState))
             throw new InvalidOperationException("can not copy from " + other.GetType().GetName());
-        this.ord = ((OrdTermState)(other)).ord;
+        this.ord = ((OrdTermState)other).ord;
     }
 
     public override string ToString()

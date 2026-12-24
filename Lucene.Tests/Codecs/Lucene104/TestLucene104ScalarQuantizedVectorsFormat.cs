@@ -267,7 +267,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
                     LeafReader r = GetOnlyLeafReader(reader);
                     FloatVectorValues vectorValues = r.GetFloatVectorValues(fieldName);
                     AssertEquals(vectorValues.Size(), numVectors);
-                    QuantizedByteVectorValues qvectorValues = ((Lucene104ScalarQuantizedVectorsReader.ScalarQuantizedVectorValues)(vectorValues)).GetQuantizedVectorValues();
+                    QuantizedByteVectorValues qvectorValues = ((Lucene104ScalarQuantizedVectorsReader.ScalarQuantizedVectorValues)vectorValues).GetQuantizedVectorValues();
                     float[] centroid = qvectorValues.GetCentroid();
                     AssertEquals(centroid.Length, dims);
                     OptimizedScalarQuantizer quantizer = new OptimizedScalarQuantizer(similarityFunction);

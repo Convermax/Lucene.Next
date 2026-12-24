@@ -92,7 +92,7 @@ public class TestOmitPositions : LuceneTestCase
         Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
-        LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
+        LogMergePolicy lmp = (LogMergePolicy)writer.GetConfig().GetMergePolicy();
         lmp.SetMergeFactor(2);
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         Document d = new Document();

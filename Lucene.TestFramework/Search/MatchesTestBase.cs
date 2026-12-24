@@ -366,7 +366,7 @@ public abstract class MatchesTestBase : LuceneTestCase
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            TermMatch termMatch = (TermMatch)(o);
+            TermMatch termMatch = (TermMatch)o;
             return position == termMatch.position && startOffset == termMatch.startOffset && endOffset == termMatch.endOffset;
         }
 

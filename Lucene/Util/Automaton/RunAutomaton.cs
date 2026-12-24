@@ -92,7 +92,7 @@ public abstract class RunAutomaton : Accountable
     /// </summary>
     private bool ComputeMatchAllSuffix(int state)
     {
-        if (Asserts.Enabled && !(automaton.IsAccept(state)))
+        if (Asserts.Enabled && !automaton.IsAccept(state))
             throw new InvalidOperationException("automaton.IsAccept(state)");
         Transition transition = new Transition();
         int numTransitions = automaton.GetNumTransitions(state);
@@ -136,7 +136,7 @@ public abstract class RunAutomaton : Accountable
                     int min = points[j];
                     int max;
                     if (j + 1 < points.Length)
-                        max = (points[j + 1] - 1);
+                        max = points[j + 1] - 1;
                     else
                         max = alphabetSize;
                     b.Append(" ");
@@ -265,7 +265,7 @@ public abstract class RunAutomaton : Accountable
             return false;
         if (GetType() != obj.GetType())
             return false;
-        RunAutomaton other = (RunAutomaton)(obj);
+        RunAutomaton other = (RunAutomaton)obj;
         if (alphabetSize != other.alphabetSize)
             return false;
         if (size != other.size)

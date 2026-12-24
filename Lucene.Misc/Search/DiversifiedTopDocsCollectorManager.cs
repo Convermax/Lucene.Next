@@ -35,7 +35,7 @@ public abstract class DiversifiedTopDocsCollectorManager<C> : CollectorManager<C
             totalHits += topDocs.totalHits.value;
             foreach (ScoreDoc sd in topDocs.scoreDocs)
             {
-                allDocs.Add((ScoreDocKey)(sd));
+                allDocs.Add((ScoreDocKey)sd);
             }
         }
 

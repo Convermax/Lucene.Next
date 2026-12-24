@@ -78,7 +78,7 @@ public class IndexRearranger
                 int foundLeaf = -1;
                 foreach (LeafReaderContext context in reader.Leaves())
                 {
-                    SegmentReader sr = (SegmentReader)(context.Reader());
+                    SegmentReader sr = (SegmentReader)context.Reader();
                     int docFound = ds.GetFilteredDocs(sr).NextSetBit(0);
                     if (docFound != DocIdSetIterator.NO_MORE_DOCS)
                     {
@@ -113,10 +113,10 @@ public class IndexRearranger
         List<Future<JavaVoid>> futures = new List<Future<JavaVoid>>();
         foreach (DocumentSelector selector in selectors)
         {
-            Action addSegment = (() =>
+            Action addSegment = () =>
             {
                 AddOneSegment(writer, reader, selector);
-            });
+            };
             futures.Add(executor.Submit(addSegment));
         }
 
@@ -131,7 +131,7 @@ public class IndexRearranger
         CodecReader[] readers = new CodecReader[reader.Leaves().Count];
         foreach (LeafReaderContext context in reader.Leaves())
         {
-            readers[context.ord] = new DocSelectorFilteredCodecReader((CodecReader)(context.Reader()), selector);
+            readers[context.ord] = new DocSelectorFilteredCodecReader((CodecReader)context.Reader(), selector);
         }
 
         writer.AddIndexes(readers);
@@ -148,10 +148,10 @@ public class IndexRearranger
         List<Future<JavaVoid>> futures = new List<Future<JavaVoid>>();
         foreach (LeafReaderContext context in reader.Leaves())
         {
-            Action applyDeletesToSegment = (() =>
+            Action applyDeletesToSegment = () =>
             {
-                ApplyDeletesToOneSegment(writer, (CodecReader)(context.Reader()), selector);
-            });
+                ApplyDeletesToOneSegment(writer, (CodecReader)context.Reader(), selector);
+            };
             futures.Add(executor.Submit(applyDeletesToSegment));
         }
 

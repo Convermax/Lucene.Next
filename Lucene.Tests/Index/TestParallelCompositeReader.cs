@@ -173,14 +173,14 @@ public class TestParallelCompositeReader : LuceneTestCase
         AssertEquals(1, psub.GetRefCount());
         ir1.Dispose();
         AssertEquals("refCount of synthetic subreader should be unchanged", 1, psub.GetRefCount());
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             psub.StoredFields().Document(0);
-        }));
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        });
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             pr.StoredFields().Document(0);
-        }));
+        });
         // noop:
         pr.Dispose();
         AssertEquals(0, psub.GetRefCount());
@@ -199,14 +199,14 @@ public class TestParallelCompositeReader : LuceneTestCase
         w2.AddDocument(d3);
         w2.Dispose();
         DirectoryReader ir1 = DirectoryReader.Open(dir1), ir2 = DirectoryReader.Open(dir2);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new ParallelCompositeReader(ir1, ir2);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new ParallelCompositeReader(Random().NextBoolean(), ir1, ir2);
-        }));
+        });
         AssertEquals(1, ir1.GetRefCount());
         AssertEquals(1, ir2.GetRefCount());
         ir1.Dispose();
@@ -227,14 +227,14 @@ public class TestParallelCompositeReader : LuceneTestCase
             ir1,
             ir2
         };
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new ParallelCompositeReader(readers);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new ParallelCompositeReader(Random().NextBoolean(), readers, readers);
-        }));
+        });
         AssertEquals(1, ir1.GetRefCount());
         AssertEquals(1, ir2.GetRefCount());
         ir1.Dispose();
@@ -288,10 +288,10 @@ public class TestParallelCompositeReader : LuceneTestCase
         AssertNotNull(MultiTerms.GetTerms(pr, "f4"));
         pr.Dispose();
         // no main readers
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new ParallelCompositeReader(true, new CompositeReader[0], new CompositeReader[] { ir1 });
-        }));
+        });
         dir1.Dispose();
         dir2.Dispose();
     }

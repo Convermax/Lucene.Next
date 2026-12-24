@@ -8,7 +8,7 @@ public class TestLengthFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("foo foobar super-duper-trooper");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("Length", LengthFilterFactory.MIN_KEY, "4", LengthFilterFactory.MAX_KEY, "10").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "foobar" }, new int[] { 2 });
     }
@@ -18,10 +18,10 @@ public class TestLengthFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("Length", LengthFilterFactory.MIN_KEY, "4", LengthFilterFactory.MAX_KEY, "5", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 
@@ -30,13 +30,13 @@ public class TestLengthFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestInvalidArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TextReader reader = new StringReader("foo foobar super-duper-trooper");
             TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-            ((Tokenizer)(stream)).SetReader(reader);
+            ((Tokenizer)stream).SetReader(reader);
             TokenFilterFactory("Length", LengthFilterFactory.MIN_KEY, "5", LengthFilterFactory.MAX_KEY, "4").Create(stream);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("maximum length must not be greater than minimum length"));
     }
 }

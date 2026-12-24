@@ -57,7 +57,7 @@ public class TestBoolean2 : LuceneTestCase
         // in some runs, test immediate adjacency of matches - in others, force a full bucket gap
         // between docs
         NUM_FILLER_DOCS = Random().NextBoolean() ? 0 : BooleanScorer.SIZE;
-        PRE_FILLER_DOCS = TestUtil.NextInt(Random(), 0, (NUM_FILLER_DOCS / 2));
+        PRE_FILLER_DOCS = TestUtil.NextInt(Random(), 0, NUM_FILLER_DOCS / 2);
         if (VERBOSE)
         {
             JavaSystem.@out.Println("TEST: NUM_FILLER_DOCS=" + NUM_FILLER_DOCS + " PRE_FILLER_DOCS=" + PRE_FILLER_DOCS);

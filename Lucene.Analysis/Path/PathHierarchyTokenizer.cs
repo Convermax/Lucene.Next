@@ -120,7 +120,7 @@ public class PathHierarchyTokenizer : Tokenizer
                 skipped++;
                 if (skipped > skip)
                 {
-                    termAtt.Append(c == delimiter ? replacement : (char)(c));
+                    termAtt.Append(c == delimiter ? replacement : (char)c);
                     length++;
                 }
                 else
@@ -153,7 +153,7 @@ public class PathHierarchyTokenizer : Tokenizer
                 {
                     if (skipped > skip)
                     {
-                        termAtt.Append((char)(c));
+                        termAtt.Append((char)c);
                         length++;
                     }
                     else

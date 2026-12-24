@@ -92,25 +92,25 @@ public class TestCapitalizationFilter : BaseTokenStreamTestCase
     /// </summary>
     public virtual void TestIllegalArguments()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows(typeof(ArgumentException), () =>
         {
             new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, -1, DEFAULT_MAX_WORD_COUNT, DEFAULT_MAX_TOKEN_LENGTH);
-        }));
+        });
     }
 
     public virtual void TestIllegalArguments1()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows(typeof(ArgumentException), () =>
         {
             new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, 0, -10, DEFAULT_MAX_TOKEN_LENGTH);
-        }));
+        });
     }
 
     public virtual void TestIllegalArguments2()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows(typeof(ArgumentException), () =>
         {
             new CapitalizationFilter(WhitespaceMockTokenizer("accept only valid arguments"), true, null, true, null, 0, DEFAULT_MAX_WORD_COUNT, -50);
-        }));
+        });
     }
 }

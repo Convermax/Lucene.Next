@@ -39,7 +39,7 @@ public class MultiValuedIntFieldSource : IntFieldSource
     {
         if (o.GetType() != typeof(MultiValuedIntFieldSource))
             return false;
-        MultiValuedIntFieldSource other = (MultiValuedIntFieldSource)(o);
+        MultiValuedIntFieldSource other = (MultiValuedIntFieldSource)o;
         if (this.selector != other.selector)
             return false;
         return this.field.Equals(other.field);

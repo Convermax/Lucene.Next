@@ -43,7 +43,7 @@ public abstract class MultiLevelSkipListWriter
             this.numberOfSkipLevels = 1;
         }
 
-        this.windowLength = checked((int)(skipInterval * (long)(skipMultiplier)));
+        this.windowLength = checked((int)(skipInterval * (long)skipMultiplier));
     }
 
     /// <summary>

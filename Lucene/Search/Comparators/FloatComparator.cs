@@ -60,7 +60,7 @@ public class FloatComparator : NumericComparator<float>
         {
             if (docValues.AdvanceExact(doc))
             {
-                return FloatUtils.IntBitsToFloat((int)(docValues.LongValue()));
+                return FloatUtils.IntBitsToFloat((int)docValues.LongValue());
             }
             else
             {

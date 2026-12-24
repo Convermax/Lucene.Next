@@ -76,7 +76,7 @@ public class SegmentWriteState
         this.directory = directory;
         this.segmentInfo = segmentInfo;
         this.fieldInfos = fieldInfos;
-        if (Asserts.Enabled && !(AssertSegmentSuffix(segmentSuffix)))
+        if (Asserts.Enabled && !AssertSegmentSuffix(segmentSuffix))
             throw new InvalidOperationException("AssertSegmentSuffix(segmentSuffix)");
         this.segmentSuffix = segmentSuffix;
         this.context = context;

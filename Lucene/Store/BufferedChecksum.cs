@@ -34,7 +34,7 @@ public class BufferedChecksum : Checksum
             Flush();
         }
 
-        buffer[upto++] = (byte)(b);
+        buffer[upto++] = (byte)b;
     }
 
     public override void Update(byte[] b, int off, int len)

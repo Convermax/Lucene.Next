@@ -112,13 +112,13 @@ internal sealed class LongColumnAdapter : ColumnFieldAdapter
         switch (storedType)
         {
             case INTEGER:
-                reusableStoredValue.SetIntValue((int)(raw));
+                reusableStoredValue.SetIntValue((int)raw);
                 break;
             case LONG:
                 reusableStoredValue.SetLongValue(raw);
                 break;
             case FLOAT:
-                reusableStoredValue.SetFloatValue(NumericUtils.SortableIntToFloat((int)(raw)));
+                reusableStoredValue.SetFloatValue(NumericUtils.SortableIntToFloat((int)raw));
                 break;
             case DOUBLE:
                 reusableStoredValue.SetDoubleValue(NumericUtils.SortableLongToDouble(raw));

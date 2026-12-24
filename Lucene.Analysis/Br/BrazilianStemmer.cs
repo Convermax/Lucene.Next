@@ -132,7 +132,7 @@ internal class BrazilianStemmer
         // find 1st non-vowel
         for (; j < i; j++)
         {
-            if (!(IsVowel(value.CharAt(j))))
+            if (!IsVowel(value.CharAt(j)))
             {
                 break;
             }

@@ -166,7 +166,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
 
             bytes.offset = offsetInBytesRef;
             bytes.length = length;
-            if (Asserts.Enabled && !(bytes.IsValid()))
+            if (Asserts.Enabled && !bytes.IsValid())
                 throw new InvalidOperationException("bytes.IsValid()");
         }
 
@@ -198,7 +198,7 @@ public sealed class LZ4WithPresetDictCompressionMode : CompressionMode
 
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
-            int len = (int)((buffersInput.Length() - buffersInput.Position()));
+            int len = (int)(buffersInput.Length() - buffersInput.Position());
             int dictLength = Math.Min(LZ4.MAX_DISTANCE, len / (NUM_SUB_BLOCKS * DICT_SIZE_FACTOR));
             int blockLength = (len - dictLength + NUM_SUB_BLOCKS - 1) / NUM_SUB_BLOCKS;
             buffer = ArrayUtil.GrowNoCopy(buffer, dictLength + blockLength);

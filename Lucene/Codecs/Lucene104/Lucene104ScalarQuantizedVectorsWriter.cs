@@ -886,7 +886,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
 
     internal static int CalculateCentroid(MergeState mergeState, FieldInfo fieldInfo, float[] centroid, TaskExecutor executor, int workers)
     {
-        if (Asserts.Enabled && !(fieldInfo.GetVectorEncoding().IsFloatingPoint()))
+        if (Asserts.Enabled && !fieldInfo.GetVectorEncoding().IsFloatingPoint())
             throw new InvalidOperationException("fieldInfo.GetVectorEncoding().IsFloatingPoint()");
         // clear out the centroid
         Arrays.Fill(centroid, 0);
@@ -1124,7 +1124,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
                 return;
             }
 
-            if (Asserts.Enabled && !(flatFieldVectorsWriter.IsFinished()))
+            if (Asserts.Enabled && !flatFieldVectorsWriter.IsFinished())
                 throw new InvalidOperationException("flatFieldVectorsWriter.IsFinished()");
             finished = true;
         }
@@ -1149,7 +1149,7 @@ public class Lucene104ScalarQuantizedVectorsWriter : FlatVectorsWriter
             if (fieldInfo.GetVectorSimilarityFunction() == COSINE)
             {
                 float dp = VectorUtil.DotProduct(vector, vector);
-                float divisor = (float)(Math.Sqrt(dp));
+                float divisor = (float)Math.Sqrt(dp);
                 magnitudes.Add(divisor);
                 for (int i = 0; i < vector.Length; i++)
                 {

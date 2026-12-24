@@ -19,7 +19,7 @@ public class TestIndexSplitter : LuceneTestCase
         // so the unreferenced files are expected.
         if (fsDir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(fsDir)).SetAssertNoUnrefencedFilesOnClose(false);
+            ((MockDirectoryWrapper)fsDir).SetAssertNoUnrefencedFilesOnClose(false);
         }
 
         MergePolicy mergePolicy = new LogByteSizeMergePolicy();

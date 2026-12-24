@@ -191,8 +191,8 @@ public sealed class GroupVIntUtil
             int n2Minus1 = NumBytes(values[readPos + 1]) - 1;
             int n3Minus1 = NumBytes(values[readPos + 2]) - 1;
             int n4Minus1 = NumBytes(values[readPos + 3]) - 1;
-            int flag = (n1Minus1 << 6) | (n2Minus1 << 4) | (n3Minus1 << 2) | (n4Minus1);
-            scratch[writePos++] = (byte)(flag);
+            int flag = (n1Minus1 << 6) | (n2Minus1 << 4) | (n3Minus1 << 2) | n4Minus1;
+            scratch[writePos++] = (byte)flag;
             BitUtil.VH_LE_INT.Set(scratch, writePos, values[readPos++]);
             writePos += n1Minus1 + 1;
             BitUtil.VH_LE_INT.Set(scratch, writePos, values[readPos++]);

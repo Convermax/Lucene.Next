@@ -133,7 +133,7 @@ public sealed class SynonymGraphFilter : TokenFilter
                 return false;
             }
 
-            if (Asserts.Enabled && !(liveToken))
+            if (Asserts.Enabled && !liveToken)
                 throw new InvalidOperationException("liveToken");
             liveToken = false; // NOTE: no need to change posInc since it's relative, i.e. whatever
                                // node our output is upto will just increase by the incoming posInc.
@@ -487,7 +487,7 @@ public sealed class SynonymGraphFilter : TokenFilter
     /// </summary>
     private void Capture()
     {
-        if (Asserts.Enabled && !(liveToken))
+        if (Asserts.Enabled && !liveToken)
             throw new InvalidOperationException("liveToken");
         liveToken = false;
         BufferedInputToken token = lookahead[lookaheadNextWrite];

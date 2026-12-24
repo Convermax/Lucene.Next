@@ -9,7 +9,7 @@ public abstract class SrndQuery : ICloneable
     {
     }
 
-    private float weight = (float)(1.0);
+    private float weight = (float)1.0;
     private bool weighted = false;
     public virtual void SetWeight(float w)
     {
@@ -73,7 +73,7 @@ public abstract class SrndQuery : ICloneable
     {
         try
         {
-            return (SrndQuery)(base.MemberwiseClone());
+            return (SrndQuery)base.MemberwiseClone();
         }
         catch (CloneNotSupportedException cns)
         {

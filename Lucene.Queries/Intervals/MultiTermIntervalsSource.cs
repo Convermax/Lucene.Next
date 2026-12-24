@@ -172,7 +172,7 @@ internal class MultiTermIntervalsSource : IntervalsSource
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        MultiTermIntervalsSource that = (MultiTermIntervalsSource)(o);
+        MultiTermIntervalsSource that = (MultiTermIntervalsSource)o;
         return maxExpansions == that.maxExpansions && Objects.Equals(automaton, that.automaton) && Objects.Equals(pattern, that.pattern);
     }
 

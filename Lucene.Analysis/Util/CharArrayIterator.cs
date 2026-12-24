@@ -108,7 +108,7 @@ public abstract class CharArrayIterator : CharacterIterator
     {
         try
         {
-            return (CharArrayIterator)(base.Clone());
+            return (CharArrayIterator)base.Clone();
         }
         catch (CloneNotSupportedException e)
         {

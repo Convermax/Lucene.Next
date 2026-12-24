@@ -130,7 +130,7 @@ internal sealed class ConstantScoreBulkScorer : BulkScorer
         {
             int windowBase = doc;
             int windowMax = MathUtil.UnsignedMin(max, windowBase + DenseConjunctionBulkScorer.WINDOW_SIZE);
-            if (Asserts.Enabled && !(windowMatches.ScanIsEmpty()))
+            if (Asserts.Enabled && !windowMatches.ScanIsEmpty())
                 throw new InvalidOperationException("windowMatches.ScanIsEmpty()");
             if (twoPhase == null)
             {

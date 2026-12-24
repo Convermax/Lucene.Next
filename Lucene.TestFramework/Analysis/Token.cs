@@ -131,7 +131,7 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.F
 
     public override Token Clone()
     {
-        Token t = (Token)(base.Clone());
+        Token t = (Token)base.Clone();
         if (payload != null)
         {
             t.payload = BytesRef.DeepCopyOf(payload);
@@ -153,15 +153,15 @@ public class Token : PackedTokenAttributeImpl, Lucene.Analysis.TokenAttributes.F
     private void CopyToWithoutPayloadClone(AttributeImpl target)
     {
         base.CopyTo(target);
-        ((Lucene.Analysis.TokenAttributes.FlagsAttribute)(target)).SetFlags(flags);
-        ((PayloadAttribute)(target)).SetPayload(payload);
+        ((Lucene.Analysis.TokenAttributes.FlagsAttribute)target).SetFlags(flags);
+        ((PayloadAttribute)target).SetPayload(payload);
     }
 
     public override void CopyTo(AttributeImpl target)
     {
         base.CopyTo(target);
-        ((Lucene.Analysis.TokenAttributes.FlagsAttribute)(target)).SetFlags(flags);
-        ((PayloadAttribute)(target)).SetPayload((payload == null) ? null : BytesRef.DeepCopyOf(payload));
+        ((Lucene.Analysis.TokenAttributes.FlagsAttribute)target).SetFlags(flags);
+        ((PayloadAttribute)target).SetPayload((payload == null) ? null : BytesRef.DeepCopyOf(payload));
     }
 
     public override void ReflectWith(AttributeReflector reflector)

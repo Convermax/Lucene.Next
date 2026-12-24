@@ -60,7 +60,7 @@ public class TestLowercaseAsciiCompression : LuceneTestCase
 
     public virtual void TestFarAwayExceptions()
     {
-        string s = "01W" + IntStream.Range(0, 300).MapToObj(((_) => "a")).Collect(Collectors.Joining()) + "W.";
+        string s = "01W" + IntStream.Range(0, 300).MapToObj((_) => "a").Collect(Collectors.Joining()) + "W.";
         AssertTrue(DoTestCompress(s.GetBytes(Encoding.UTF8)));
     }
 
@@ -73,7 +73,7 @@ public class TestLowercaseAsciiCompression : LuceneTestCase
             byte[] bytes = new byte[len + random.NextInt(10)];
             for (int i = 0; i < bytes.Length; ++i)
             {
-                bytes[i] = (byte)(TestUtil.NextInt(random, ' ', '~'));
+                bytes[i] = (byte)TestUtil.NextInt(random, ' ', '~');
             }
 
             DoTestCompress(bytes, len);
@@ -93,7 +93,7 @@ public class TestLowercaseAsciiCompression : LuceneTestCase
                 int b = random.NextInt(32);
                 b = b | 0x20 | ((b & 0x20) << 1);
                 b -= 1;
-                bytes[i] = (byte)(b);
+                bytes[i] = (byte)b;
             }
 
             AssertTrue(DoTestCompress(bytes, len));
@@ -116,12 +116,12 @@ public class TestLowercaseAsciiCompression : LuceneTestCase
                     int b = random.NextInt(32);
                     b = b | 0x20 | ((b & 0x20) << 1);
                     b -= 1;
-                    bytes[i] = (byte)(b);
+                    bytes[i] = (byte)b;
                 }
                 else
                 {
                     exceptions++;
-                    bytes[i] = (byte)(random.NextInt(256));
+                    bytes[i] = (byte)random.NextInt(256);
                 }
             }
 

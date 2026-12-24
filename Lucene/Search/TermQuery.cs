@@ -79,7 +79,7 @@ public class TermQuery : Query
                 return null;
             }
 
-            return MatchesUtils.ForField(this.pclass.term.Field(), (() =>
+            return MatchesUtils.ForField(this.pclass.term.Field(), () =>
             {
                 PostingsEnum pe = te.Postings(null, PostingsEnum.OFFSETS);
                 if (pe.Advance(doc) != doc)
@@ -88,7 +88,7 @@ public class TermQuery : Query
                 }
 
                 return new TermMatchesIterator(GetQuery(), pe);
-            }));
+            });
         }
 
         public override string ToString()
@@ -202,14 +202,14 @@ public class TermQuery : Query
         {
             if (Asserts.Enabled && !(termStates != null))
                 throw new InvalidOperationException("termStates!=null");
-            if (Asserts.Enabled && !(termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context))))
+            if (Asserts.Enabled && !termStates.WasBuiltFor(ReaderUtil.GetTopLevelContext(context)))
                 throw new InvalidOperationException("The top-reader used to create Weight is not the same as the current reader's top-reader (" + ReaderUtil.GetTopLevelContext(context));
             IOSupplier<TermState> supplier = termStates[context];
             TermState state = supplier == null ? null : supplier();
             if (state == null)
             {
                 // term is not present in that reader
-                if (Asserts.Enabled && !(TermNotInReader(context.Reader(), this.pclass.term)))
+                if (Asserts.Enabled && !TermNotInReader(context.Reader(), this.pclass.term))
                     throw new InvalidOperationException("no termstate found but term exists in reader term=" + this.pclass.term);
                 return null;
             }
@@ -235,7 +235,7 @@ public class TermQuery : Query
                 int newDoc = scorer.GetEnumerator().Advance(doc);
                 if (newDoc == doc)
                 {
-                    float freq = ((TermScorer)(scorer)).Freq();
+                    float freq = ((TermScorer)scorer).Freq();
                     NumericDocValues norms = context.Reader().GetNormValues(this.pclass.term.Field());
                     long norm = 1L;
                     if (norms != null && norms.AdvanceExact(doc))
@@ -361,7 +361,7 @@ public class TermQuery : Query
     /// </summary>
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((TermQuery)(other));
+        return SameClassAs(other) && EqualsTo((TermQuery)other);
     }
 
     private bool EqualsTo(TermQuery other)

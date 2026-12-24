@@ -48,10 +48,10 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         string testFile = "a => b => c";
         Analyzer analyzer = new MockAnalyzer(Random());
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             parser.Parse(new StringReader(testFile));
-        }));
+        });
         analyzer.Dispose();
     }
 
@@ -63,10 +63,10 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         string testFile = "a => 1";
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, false);
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             parser.Parse(new StringReader(testFile));
-        }));
+        });
         analyzer.Dispose();
     }
 
@@ -78,10 +78,10 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         string testFile = "1 => a";
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, false);
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             parser.Parse(new StringReader(testFile));
-        }));
+        });
         analyzer.Dispose();
     }
 
@@ -93,10 +93,10 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         string testFile = "testola => the test";
         Analyzer analyzer = new EnglishAnalyzer();
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             parser.Parse(new StringReader(testFile));
-        }));
+        });
         analyzer.Dispose();
     }
 
@@ -108,10 +108,10 @@ public class TestSolrSynonymParser : BaseSynonymParserTestCase
         string testFile = "the test => testola";
         Analyzer analyzer = new EnglishAnalyzer();
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             parser.Parse(new StringReader(testFile));
-        }));
+        });
         analyzer.Dispose();
     }
 

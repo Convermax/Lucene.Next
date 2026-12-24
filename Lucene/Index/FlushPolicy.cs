@@ -39,7 +39,7 @@ internal abstract class FlushPolicy
             throw new InvalidOperationException("perThread.GetNumDocsInRAM()>0");
         // the dwpt which needs to be flushed eventually
         DocumentsWriterPerThread maxRamUsingWriter = control.FindLargestNonPendingWriter();
-        if (Asserts.Enabled && !(AssertMessage("set largest ram consuming thread pending on lower watermark")))
+        if (Asserts.Enabled && !AssertMessage("set largest ram consuming thread pending on lower watermark"))
             throw new InvalidOperationException("AssertMessage(\"set largest ram consuming thread pending on lower watermark\")");
         return maxRamUsingWriter;
     }

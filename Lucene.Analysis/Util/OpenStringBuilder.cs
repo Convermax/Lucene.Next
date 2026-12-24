@@ -97,7 +97,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
 
     public virtual void UnsafeWrite(int b)
     {
-        UnsafeWrite((char)(b));
+        UnsafeWrite((char)b);
     }
 
     public virtual void UnsafeWrite(char[] b, int off, int len)
@@ -131,7 +131,7 @@ public class OpenStringBuilder : IAppendable, ICharSequence
 
     public virtual void Write(int b)
     {
-        Write((char)(b));
+        Write((char)b);
     }
 
     public void Write(char[] b)

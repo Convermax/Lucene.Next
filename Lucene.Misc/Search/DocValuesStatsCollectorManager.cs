@@ -25,7 +25,7 @@ public class DocValuesStatsCollectorManager<T, S> : CollectorManager<DocValuesSt
         S merged = statsSupplier.Get();
         foreach (DocValuesStatsCollector collector in collectors)
         {
-            S stats = (S)(collector.GetStats());
+            S stats = (S)collector.GetStats();
             merged.Merge(stats);
         }
 

@@ -177,7 +177,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
         Query[] queries = new Query[3];
         for (int i = 0; i < clauses.Count; i++)
         {
-            TermQuery termQuery = (TermQuery)(clauses[i].query);
+            TermQuery termQuery = (TermQuery)clauses[i].query;
             // Optimization will count term query several times so use cache to avoid multiple terms
             // dictionary lookups
             if (termQuery.GetTermStates() == null)
@@ -805,7 +805,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
     /// </summary>
     public override bool Equals(Query o)
     {
-        return SameClassAs(o) && EqualsTo((BooleanQuery)(o));
+        return SameClassAs(o) && EqualsTo((BooleanQuery)o);
     }
 
     private bool EqualsTo(BooleanQuery other)
@@ -859,7 +859,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             bool hasBoosted = false;
             while (query is BoostQuery)
             {
-                BoostQuery bq = (BoostQuery)(query);
+                BoostQuery bq = (BoostQuery)query;
                 boost *= bq.GetBoost();
                 query = bq.GetQuery();
                 hasBoosted = true;
@@ -886,7 +886,7 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
             // Only apply similarity-based query term weighting when all occurrences have the
             // default boost of 1.0 (the common case from query parsers). When explicit boosts
             // are present (e.g. programmatic BoostQuery), preserve the original linear sum.
-            float boost = boostedClauses.Contains(query) ? (float)(boostSum) : similarity.ComputeQueryTermWeight(checked((int)MathUtils.Round(boostSum)));
+            float boost = boostedClauses.Contains(query) ? (float)boostSum : similarity.ComputeQueryTermWeight(checked((int)MathUtils.Round(boostSum)));
             if (boost != 1F)
             {
                 query = new BoostQuery(query, boost);

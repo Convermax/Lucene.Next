@@ -100,10 +100,10 @@ public class TestSpanWithinQuery : LuceneTestCase
     {
         SpanQuery big = new SpanTermQuery(new Term("field1", "one"));
         SpanQuery little = new SpanTermQuery(new Term("field2", "two"));
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows(typeof(ArgumentException), () =>
         {
             new SpanWithinQuery(big, little);
-        }));
+        });
     }
 
     public virtual void TestToString()

@@ -147,7 +147,7 @@ internal class RandomLuceneQueryGenerator
 
     private Query RandomIndexedKeywordLeaf(FieldSpec f)
     {
-        return (random.NextInt(3)) switch
+        return random.NextInt(3) switch
         {
             0 => new TermQuery(new Term(f.name, RandomTerm(f))),
             1 => RandomTermInSet(f),
@@ -184,7 +184,7 @@ internal class RandomLuceneQueryGenerator
 
     private Query RandomDvKeywordLeaf(FieldSpec f)
     {
-        return (random.NextInt(3)) switch
+        return random.NextInt(3) switch
         {
             0 => SortedSetDocValuesField.NewSlowExactQuery(f.name, RandomTerm(f)),
             1 => RandomDvKeywordRangeLeaf(f),

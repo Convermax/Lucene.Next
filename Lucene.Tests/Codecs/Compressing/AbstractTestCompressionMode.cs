@@ -21,7 +21,7 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
         byte[] arr = new byte[length];
         for (int i = 0; i < arr.Length; ++i)
         {
-            arr[i] = (byte)(RandomNumbers.RandomIntBetween(random, 0, max));
+            arr[i] = (byte)RandomNumbers.RandomIntBetween(random, 0, max);
         }
 
         return arr;
@@ -138,7 +138,7 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
 
     public virtual void TestShortSequence()
     {
-        Test(new byte[] { (byte)(Random().NextInt(256)) });
+        Test(new byte[] { (byte)Random().NextInt(256) });
     }
 
     public virtual void TestIncompressible()
@@ -146,7 +146,7 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
         byte[] decompressed = new byte[RandomNumbers.RandomIntBetween(Random(), 20, 256)];
         for (int i = 0; i < decompressed.Length; ++i)
         {
-            decompressed[i] = (byte)(i);
+            decompressed[i] = (byte)i;
         }
 
         Test(decompressed);
@@ -155,7 +155,7 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
     public virtual void TestConstant()
     {
         byte[] decompressed = new byte[TestUtil.NextInt(Random(), 1, 10000)];
-        Arrays.Fill(decompressed, (byte)(Random().NextInt()));
+        Arrays.Fill(decompressed, (byte)Random().NextInt());
         Test(decompressed);
     }
 
@@ -165,7 +165,7 @@ public abstract class AbstractTestCompressionMode : LuceneTestCase
         byte[] decompressed = new byte[1 << 24];
         for (int i = 0; i < decompressed.Length; ++i)
         {
-            decompressed[i] = (byte)((i & 0x0F));
+            decompressed[i] = (byte)(i & 0x0F);
         }
 
         Test(decompressed);

@@ -171,7 +171,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         long remainder = @in.Length();
         while (remainder > 0)
         {
-            int len = (int)(Math.Min(b.Length, remainder));
+            int len = (int)Math.Min(b.Length, remainder);
             @in.ReadBytes(b, 0, len);
             @out.WriteBytes(b, len);
             remainder -= len;
@@ -361,7 +361,7 @@ public class TestIndexFileDeleter : LuceneTestCase
         if (ms is ConcurrentMergeScheduler)
         {
             ConcurrentMergeScheduler suppressFakeFail = new AnonymousConcurrentMergeScheduler();
-            ConcurrentMergeScheduler cms = (ConcurrentMergeScheduler)(ms);
+            ConcurrentMergeScheduler cms = (ConcurrentMergeScheduler)ms;
             suppressFakeFail.SetMaxMergesAndThreads(cms.GetMaxMergeCount(), cms.GetMaxThreadCount());
             iwc.SetMergeScheduler(suppressFakeFail);
         }

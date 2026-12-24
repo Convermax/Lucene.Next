@@ -6,23 +6,23 @@ public class TestMappingCharFilterFactory : BaseTokenStreamFactoryTestCase
 {
     public virtual void TestParseString()
     {
-        MappingCharFilterFactory f = (MappingCharFilterFactory)(CharFilterFactory("Mapping"));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        MappingCharFilterFactory f = (MappingCharFilterFactory)CharFilterFactory("Mapping");
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             f.ParseString("\\");
-        }));
+        });
         AssertEquals("unexpected escaped characters", "\\\"\n\t\r\b\f", f.ParseString("\\\\\\\"\\n\\t\\r\\b\\f"));
         AssertEquals("unexpected escaped characters", "A", f.ParseString("\\u0041"));
         AssertEquals("unexpected escaped characters", "AB", f.ParseString("\\u0041\\u0042"));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             f.ParseString("\\u000");
-        }));
+        });
         // invalid hex number
-        ExpectThrows<FormatException>(typeof(FormatException), (() =>
+        ExpectThrows<FormatException>(typeof(FormatException), () =>
         {
             f.ParseString("\\u123x");
-        }));
+        });
     }
 
     /// <summary>
@@ -30,10 +30,10 @@ public class TestMappingCharFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             CharFilterFactory("Mapping", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 }

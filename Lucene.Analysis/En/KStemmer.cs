@@ -1752,7 +1752,7 @@ internal class KStemmer
             return false;
         if (word.CharAt(i) != word.CharAt(i - 1))
             return false;
-        return (IsCons(i));
+        return IsCons(i);
     }
 
     private bool VowelInStem()

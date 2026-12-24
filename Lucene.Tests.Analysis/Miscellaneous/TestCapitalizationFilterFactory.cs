@@ -206,10 +206,10 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("Capitalization", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 
@@ -227,12 +227,12 @@ public class TestCapitalizationFilterFactory : BaseTokenStreamFactoryTestCase
 
         )
         {
-            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 TextReader reader = new StringReader("foo foobar super-duper-trooper");
                 TokenStream stream = WhitespaceMockTokenizer(reader);
                 TokenFilterFactory("Capitalization", "keep", "and the it BIG", "onlyFirstWord", "false", arg, "-3", "okPrefix", "McK", "forceFirstLetter", "true").Create(stream);
-            }));
+            });
             AssertTrue(expected.GetMessage().Contains(arg + " must be greater than or equal to zero") || expected.GetMessage().Contains(arg + " must be greater than zero"));
         }
     }

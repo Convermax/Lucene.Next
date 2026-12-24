@@ -15,7 +15,7 @@ public class TestFixedLengthBytesRefArray : LuceneTestCase
                 0,
                 0,
                 0,
-                (byte)((10 - i))
+                (byte)(10 - i)
             };
             a.Append(new BytesRef(bytes));
         }

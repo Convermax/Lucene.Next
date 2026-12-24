@@ -41,7 +41,7 @@ public sealed class BayesianScoreQuery : Query
         this.baseRate = baseRate;
         if (baseRate > 0)
         {
-            this.logitBaseRate = (float)(Math.Log(baseRate / (1.0 - baseRate)));
+            this.logitBaseRate = (float)Math.Log(baseRate / (1.0 - baseRate));
         }
         else
         {
@@ -95,12 +95,12 @@ public sealed class BayesianScoreQuery : Query
     {
         if (x >= 0)
         {
-            return (float)((1.0 / (1.0 + Math.Exp(-x))));
+            return (float)(1.0 / (1.0 + Math.Exp(-x)));
         }
         else
         {
             double expX = Math.Exp(x);
-            return (float)((expX / (1.0 + expX)));
+            return (float)(expX / (1.0 + expX));
         }
     }
 
@@ -149,7 +149,7 @@ public sealed class BayesianScoreQuery : Query
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((BayesianScoreQuery)(other));
+        return SameClassAs(other) && EqualsTo((BayesianScoreQuery)other);
     }
 
     private bool EqualsTo(BayesianScoreQuery other)
@@ -285,7 +285,7 @@ public sealed class BayesianScoreQuery : Query
             if (minScore > 0F && minScore < 1F)
             {
                 float clamped = Math.Max(1E-7F, Math.Min(1F - 1E-7F, minScore));
-                float logitMin = (float)(Math.Log(clamped / (1F - clamped)));
+                float logitMin = (float)Math.Log(clamped / (1F - clamped));
                 float innerMin = (logitMin - this.pclass.logitBaseRate) / this.pclass.alpha + this.pclass.beta;
                 @in.SetMinCompetitiveScore(Math.Max(0F, innerMin));
             }

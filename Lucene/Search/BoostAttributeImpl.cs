@@ -22,7 +22,7 @@ public sealed class BoostAttributeImpl : AttributeImpl, BoostAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        ((BoostAttribute)(target)).SetBoost(boost);
+        ((BoostAttribute)target).SetBoost(boost);
     }
 
     public override void ReflectWith(AttributeReflector reflector)

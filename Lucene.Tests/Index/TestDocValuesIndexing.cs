@@ -57,10 +57,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         // Index doc values are single-valued so we should not
         // be able to add same field more than once:
         doc.Add(f);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         DirectoryReader r = w.GetReader();
         w.Dispose();
         NumericDocValues values = DocValues.GetNumeric(GetOnlyLeafReader(r), "field");
@@ -80,10 +80,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         // Index doc values are single-valued so we should not
         // be able to add same field more than once:
         doc.Add(new BinaryDocValuesField("field", NewBytesRef("blah")));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         DirectoryReader r = w.GetReader();
         w.Dispose();
         NumericDocValues values = DocValues.GetNumeric(GetOnlyLeafReader(r), "field");
@@ -103,10 +103,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         // Index doc values are single-valued so we should not
         // be able to add same field more than once:
         doc.Add(new SortedDocValuesField("field", NewBytesRef("hello")));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         DirectoryReader r = w.GetReader();
         NumericDocValues values = DocValues.GetNumeric(GetOnlyLeafReader(r), "field");
         AssertEquals(0, values.NextDoc());
@@ -192,10 +192,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         Document doc = new Document();
         doc.Add(new NumericDocValuesField("foo", 0));
         doc.Add(new SortedDocValuesField("foo", NewBytesRef("hello")));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         IndexReader ir = DirectoryReader.Open(w);
         AssertEquals(1, ir.NumDocs());
         ir.Dispose();
@@ -213,10 +213,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         w.AddDocument(doc);
         Document doc2 = new Document();
         doc2.Add(new SortedDocValuesField("foo", NewBytesRef("hello")));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc2);
-        }));
+        });
         IndexReader ir = DirectoryReader.Open(w);
         AssertEquals(1, ir.NumDocs());
         ir.Dispose();
@@ -236,10 +236,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo!")));
         iwriter.AddDocument(doc);
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("bar!")));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             iwriter.AddDocument(doc);
-        }));
+        });
         IndexReader ir = DirectoryReader.Open(iwriter);
         AssertEquals(1, ir.NumDocs());
         ir.Dispose();
@@ -259,10 +259,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         doc.Add(new BinaryDocValuesField("dv", NewBytesRef("foo!")));
         iwriter.AddDocument(doc);
         doc.Add(new BinaryDocValuesField("dv", NewBytesRef("bar!")));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             iwriter.AddDocument(doc);
-        }));
+        });
         IndexReader ir = DirectoryReader.Open(iwriter);
         AssertEquals(1, ir.NumDocs());
         ir.Dispose();
@@ -282,10 +282,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         doc.Add(new NumericDocValuesField("dv", 1));
         iwriter.AddDocument(doc);
         doc.Add(new NumericDocValuesField("dv", 2));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             iwriter.AddDocument(doc);
-        }));
+        });
         IndexReader ir = DirectoryReader.Open(iwriter);
         AssertEquals(1, ir.NumDocs());
         ir.Dispose();
@@ -309,10 +309,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         BytesRef b = NewBytesRef(bytes);
         Random().NextBytes(bytes);
         hugeDoc.Add(new SortedDocValuesField("dv", b));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             iwriter.AddDocument(hugeDoc);
-        }));
+        });
         IndexReader ir = DirectoryReader.Open(iwriter);
         AssertEquals(1, ir.NumDocs());
         ir.Dispose();
@@ -336,10 +336,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         BytesRef b = NewBytesRef(bytes);
         Random().NextBytes(bytes);
         hugeDoc.Add(new SortedSetDocValuesField("dv", b));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             iwriter.AddDocument(hugeDoc);
-        }));
+        });
         IndexReader ir = DirectoryReader.Open(iwriter);
         AssertEquals(1, ir.NumDocs());
         ir.Dispose();
@@ -358,10 +358,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         w.Commit();
         Document doc2 = new Document();
         doc2.Add(new SortedDocValuesField("foo", NewBytesRef("hello")));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc2);
-        }));
+        });
         w.Dispose();
         dir.Dispose();
     }
@@ -411,10 +411,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         IndexWriter w2 = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         Document doc2 = new Document();
         doc2.Add(new SortedDocValuesField("foo", NewBytesRef("hello")));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w2.AddDocument(doc2);
-        }));
+        });
         w2.Dispose();
         dir.Dispose();
     }
@@ -434,10 +434,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         // NOTE: this case follows a different code path inside
         // DefaultIndexingChain/FieldInfos, because the field (foo)
         // is first added without DocValues:
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w2.AddDocument(doc2);
-        }));
+        });
         w2.ForceMerge(1);
         w2.Dispose();
         dir.Dispose();
@@ -458,10 +458,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         // NOTE: this case follows a different code path inside
         // DefaultIndexingChain/FieldInfos, because the field (foo)
         // is first added without DocValues:
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w2.AddDocument(doc2);
-        }));
+        });
         // Also add another document so there is a segment to write here:
         w2.AddDocument(new Document());
         w2.ForceMerge(1);
@@ -559,15 +559,15 @@ public class TestDocValuesIndexing : LuceneTestCase
         doc.Add(new SortedDocValuesField("foo", NewBytesRef("hello")));
         w2.AddDocument(doc);
         w2.Dispose();
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddIndexes(new Directory[] { dir2 });
-        }));
+        });
         DirectoryReader r = DirectoryReader.Open(dir2);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TestUtil.AddIndexesSlowly(w, r);
-        }));
+        });
         r.Dispose();
         dir2.Dispose();
         w.Dispose();
@@ -584,10 +584,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         writer.AddDocument(doc);
         Document doc2 = new Document();
         doc2.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             writer.AddDocument(doc2);
-        }));
+        });
         IndexReader ir = DirectoryReader.Open(writer);
         AssertEquals(1, ir.NumDocs());
         ir.Dispose();
@@ -608,10 +608,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         IndexWriter writer2 = new IndexWriter(dir, conf);
         Document doc2 = new Document();
         doc2.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             writer2.AddDocument(doc2);
-        }));
+        });
         writer2.Dispose();
         dir.Dispose();
     }
@@ -702,10 +702,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         doc = new Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
         writer2.AddDocument(doc);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             writer2.AddIndexes(dir);
-        }));
+        });
         writer2.Dispose();
         dir.Dispose();
         dir2.Dispose();
@@ -727,10 +727,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
         writer2.AddDocument(doc);
         DirectoryReader reader = DirectoryReader.Open(dir);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TestUtil.AddIndexesSlowly(writer2, reader);
-        }));
+        });
         reader.Dispose();
         writer2.Dispose();
         dir.Dispose();
@@ -752,10 +752,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         writer2.AddIndexes(dir);
         Document doc2 = new Document();
         doc2.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             writer2.AddDocument(doc2);
-        }));
+        });
         writer2.Dispose();
         dir2.Dispose();
         dir.Dispose();
@@ -778,10 +778,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         reader.Dispose();
         Document doc2 = new Document();
         doc2.Add(new SortedDocValuesField("dv", NewBytesRef("foo")));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             writer2.AddDocument(doc2);
-        }));
+        });
         writer2.Dispose();
         dir2.Dispose();
         dir.Dispose();
@@ -802,10 +802,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         writer.Commit();
         Document doc2 = new Document();
         doc2.Add(new BinaryDocValuesField("f", NewBytesRef("mock")));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             writer.AddDocument(doc2);
-        }));
+        });
         writer.Rollback();
         dir.Dispose();
     }
@@ -822,10 +822,10 @@ public class TestDocValuesIndexing : LuceneTestCase
         ft.Freeze();
         Field field = new AnonymousLuceneDocumentField("test", new BytesRef("value"), ft);
         doc.Add(field);
-        ExpectThrows<Exception>(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         w.AddDocument(new Document());
         w.Dispose();
         dir.Dispose();

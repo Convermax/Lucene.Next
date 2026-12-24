@@ -25,7 +25,7 @@ public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
 
     protected override Field[] CreateIndexableFields(string name, object o)
     {
-        XYPoint[] points = (XYPoint[])(o);
+        XYPoint[] points = (XYPoint[])o;
         IList<Field> allFields = new List<Field>();
         foreach (XYPoint point in points)
         {
@@ -58,7 +58,7 @@ public class TestXYMultiPointShapeQueries : BaseXYShapeTestCase
 
         public override bool TestComponentQuery(Component2D query, object shape)
         {
-            XYPoint[] points = (XYPoint[])(shape);
+            XYPoint[] points = (XYPoint[])shape;
             foreach (XYPoint p in points)
             {
                 bool b = POINTVALIDATOR.TestComponentQuery(query, p);

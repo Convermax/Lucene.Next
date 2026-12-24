@@ -300,7 +300,7 @@ public class CompiledAutomaton : Accountable
         // System.out.println("  floorLabel=" + (char) floorLabel);
         term.Grow(1 + idx);
         // if (DEBUG) System.out.println("  add floorLabel=" + (char) floorLabel + " idx=" + idx);
-        term.SetByteAt(idx, (byte)(floorLabel));
+        term.SetByteAt(idx, (byte)floorLabel);
         state = transition.dest;
         // System.out.println("  dest: " + state);
         idx++;
@@ -311,7 +311,7 @@ public class CompiledAutomaton : Accountable
             if (numTransitions == 0)
             {
                 // System.out.println("state=" + state + " 0 trans");
-                if (Asserts.Enabled && !(runAutomaton.IsAccept(state)))
+                if (Asserts.Enabled && !runAutomaton.IsAccept(state))
                     throw new InvalidOperationException("runAutomaton.IsAccept(state)");
                 term.SetLength(idx);
                 // if (DEBUG) System.out.println("  return " + term.utf8ToString());
@@ -327,7 +327,7 @@ public class CompiledAutomaton : Accountable
                 // if (DEBUG) System.out.println("  push maxLabel=" + (char) lastTransition.max + " idx=" +
                 // idx);
                 // System.out.println("  add trans dest=" + scratch.dest + " label=" + (char) scratch.max);
-                term.SetByteAt(idx, (byte)(transition.max));
+                term.SetByteAt(idx, (byte)transition.max);
                 state = transition.dest;
                 idx++;
             }
@@ -374,7 +374,7 @@ public class CompiledAutomaton : Accountable
                 case AUTOMATON_TYPE.NONE:
                     break;
                 case AUTOMATON_TYPE.ALL:
-                    visitor.ConsumeTermsMatching(parent, field, (() => new ByteRunAutomaton(Automata.MakeAnyString())));
+                    visitor.ConsumeTermsMatching(parent, field, () => new ByteRunAutomaton(Automata.MakeAnyString()));
                     break;
                 case AUTOMATON_TYPE.SINGLE:
                     visitor.ConsumeTerms(parent, new Term(field, term));
@@ -418,7 +418,7 @@ public class CompiledAutomaton : Accountable
                 {
                     // Input string is accepted
                     output.Grow(1 + idx);
-                    output.SetByteAt(idx, (byte)(label));
+                    output.SetByteAt(idx, (byte)label);
                     output.SetLength(input.length);
                     // if (DEBUG) System.out.println("  input is accepted; return term=" +
                     // output.utf8ToString());
@@ -439,7 +439,7 @@ public class CompiledAutomaton : Accountable
                     int numTransitions = automaton.GetNumTransitions(state);
                     if (numTransitions == 0)
                     {
-                        if (Asserts.Enabled && !(runAutomaton.IsAccept(state)))
+                        if (Asserts.Enabled && !runAutomaton.IsAccept(state))
                             throw new InvalidOperationException("runAutomaton.IsAccept(state)");
                         output.SetLength(idx);
                         // if (DEBUG) System.out.println("  return " + output.utf8ToString());
@@ -486,7 +486,7 @@ public class CompiledAutomaton : Accountable
             else
             {
                 output.Grow(1 + idx);
-                output.SetByteAt(idx, (byte)(label));
+                output.SetByteAt(idx, (byte)label);
                 stack.Add(state);
                 state = nextState;
                 idx++;
@@ -565,7 +565,7 @@ public class CompiledAutomaton : Accountable
             return false;
         if (GetType() != obj.GetType())
             return false;
-        CompiledAutomaton other = (CompiledAutomaton)(obj);
+        CompiledAutomaton other = (CompiledAutomaton)obj;
         if (type != other.type)
             return false;
         if (type == AUTOMATON_TYPE.SINGLE)

@@ -107,7 +107,7 @@ public sealed class RollingCharBuffer
     {
         if (Asserts.Enabled && !(length > 0))
             throw new InvalidOperationException("length>0");
-        if (Asserts.Enabled && !(InBounds(posStart)))
+        if (Asserts.Enabled && !InBounds(posStart))
             throw new InvalidOperationException("posStart=" + posStart + " length=" + length);
         int startIndex = GetIndex(posStart);
         int endIndex = GetIndex(posStart + length);

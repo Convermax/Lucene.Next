@@ -86,7 +86,7 @@ public class SweetSpotSimilarity : ClassicSimilarity
         int l = ln_min;
         int h = ln_max;
         float s = ln_steep;
-        return (float)((1.0F / Math.Sqrt((s * (float)((Math.Abs(numTerms - l) + Math.Abs(numTerms - h) - (h - l)))) + 1.0F)));
+        return (float)(1.0F / Math.Sqrt((s * (float)(Math.Abs(numTerms - l) + Math.Abs(numTerms - h) - (h - l))) + 1.0F));
     }
 
     /// <summary>
@@ -113,7 +113,7 @@ public class SweetSpotSimilarity : ClassicSimilarity
     {
         if (0.0F == freq)
             return 0.0F;
-        return (freq <= tf_min) ? tf_base : (float)(Math.Sqrt(freq + (tf_base * tf_base) - tf_min));
+        return (freq <= tf_min) ? tf_base : (float)Math.Sqrt(freq + (tf_base * tf_base) - tf_min);
     }
 
     /// <summary>
@@ -136,8 +136,8 @@ public class SweetSpotSimilarity : ClassicSimilarity
         float max = tf_hyper_max;
         double @base = tf_hyper_base;
         float xoffset = tf_hyper_xoffset;
-        double x = (double)((freq - xoffset));
-        float result = min + (float)(((max - min) / 2.0F * (((Math.Pow(@base, x) - Math.Pow(@base, -x)) / (Math.Pow(@base, x) + Math.Pow(@base, -x))) + 1.0D)));
+        double x = (double)(freq - xoffset);
+        float result = min + (float)((max - min) / 2.0F * (((Math.Pow(@base, x) - Math.Pow(@base, -x)) / (Math.Pow(@base, x) + Math.Pow(@base, -x))) + 1.0D));
         return float.IsNaN(result) ? max : result;
     }
 

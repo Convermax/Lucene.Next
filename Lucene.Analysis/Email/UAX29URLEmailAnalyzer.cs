@@ -64,11 +64,11 @@ public sealed class UAX29URLEmailAnalyzer : StopwordAnalyzerBase
         src.SetMaxTokenLength(maxTokenLength);
         TokenStream tok = new LowerCaseFilter(src);
         tok = new StopFilter(tok, stopwords);
-        return new TokenStreamComponents(((r) =>
+        return new TokenStreamComponents((r) =>
         {
             src.SetMaxTokenLength(this.maxTokenLength);
             src.SetReader(r);
-        }), tok);
+        }, tok);
     }
 
     public override TokenStream Normalize(string fieldName, TokenStream @in)

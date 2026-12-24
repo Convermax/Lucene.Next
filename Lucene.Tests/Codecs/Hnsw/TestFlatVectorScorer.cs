@@ -16,7 +16,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     public static IEnumerable<object[]> ParametersFactory()
     {
         var scorers = ListUtils.Of(DefaultFlatVectorScorer.INSTANCE, new Lucene99ScalarQuantizedVectorScorer(new DefaultFlatVectorScorer()), FlatVectorScorerUtil.GetLucene99FlatVectorsScorer(), MaybePanamaOrNativeProvider().GetLucene99FlatVectorsScorer());
-        var dirs = ListUtils.Of<Func<Directory>>((() => TestFlatVectorScorer.NewDirectory()), (() => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"))), (() => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"), 1024)));
+        var dirs = ListUtils.Of<Func<Directory>>(() => TestFlatVectorScorer.NewDirectory(), () => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-")), () => new MMapDirectory(CreateTempDir(count.GetAndIncrement() + "-"), 1024));
         IList<object[]> objs = new List<object[]>();
         foreach (var scorer in scorers)
         {
@@ -151,7 +151,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
                 foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
                     var vectorValues = ByteVectorValues(4, 1, @in, sim, flatVectorsScorer);
-                    ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => flatVectorsScorer.GetRandomVectorScorer(sim, vectorValues, new byte[5])));
+                    ExpectThrows<ArgumentException>(typeof(ArgumentException), () => flatVectorsScorer.GetRandomVectorScorer(sim, vectorValues, new byte[5]));
                 }
             }
         }
@@ -175,7 +175,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
                 foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
                     var vectorValues = FloatVectorValues(4, 1, @in, sim, flatVectorsScorer);
-                    ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => flatVectorsScorer.GetRandomVectorScorer(sim, vectorValues, new float[5])));
+                    ExpectThrows<ArgumentException>(typeof(ArgumentException), () => flatVectorsScorer.GetRandomVectorScorer(sim, vectorValues, new float[5]));
                 }
             }
         }
@@ -201,7 +201,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
-                if (Asserts.Enabled && !(@in.Length() == (long)(dims) * size * sizeof(byte)))
+                if (Asserts.Enabled && !(@in.Length() == (long)dims * size * sizeof(byte)))
                     throw new InvalidOperationException("@in.Length()==(long)(dims)*size*sizeof(byte)");
                 foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
@@ -235,7 +235,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
 
             using (IndexInput @in = dir.OpenInput(fileName, IOContext.DEFAULT))
             {
-                if (Asserts.Enabled && !(@in.Length() == (long)(dims) * size * sizeof(float)))
+                if (Asserts.Enabled && !(@in.Length() == (long)dims * size * sizeof(float)))
                     throw new InvalidOperationException("@in.Length()==(long)(dims)*size*sizeof(float)");
                 foreach (var sim in ListUtils.Of(COSINE, DOT_PRODUCT, EUCLIDEAN, MAXIMUM_INNER_PRODUCT))
                 {
@@ -425,7 +425,7 @@ public class TestFlatVectorScorer : BaseVectorizationTestCase
     {
         IList<int> list = IntStream.Range(0, size).Boxed().Collect(Collectors.ToList<int>());
         Collections.Shuffle(list, Random());
-        return list.Stream().MapToInt(((i) => i)).ToArray();
+        return list.Stream().MapToInt((i) => i).ToArray();
     }
 
     public static void AssertThat<T>(T actual, Matcher<T> matcher)

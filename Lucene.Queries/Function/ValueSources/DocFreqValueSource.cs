@@ -32,7 +32,7 @@ public class DocFreqValueSource : ValueSource
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        IndexSearcher searcher = (IndexSearcher)(context["searcher"]);
+        IndexSearcher searcher = (IndexSearcher)context["searcher"];
         int docfreq = searcher.GetIndexReader().DocFreq(new Term(indexedField, indexedBytes));
         return new ConstIntDocValues(docfreq, this);
     }
@@ -51,7 +51,7 @@ public class DocFreqValueSource : ValueSource
     {
         if (this.GetType() != o.GetType())
             return false;
-        DocFreqValueSource other = (DocFreqValueSource)(o);
+        DocFreqValueSource other = (DocFreqValueSource)o;
         return this.indexedField.Equals(other.indexedField) && this.indexedBytes.Equals(other.indexedBytes);
     }
 
@@ -114,10 +114,10 @@ public class DocFreqValueSource : ValueSource
         internal readonly ValueSource parent;
         internal ConstDoubleDocValues(double val, ValueSource parent) : base(parent)
         {
-            ival = (int)(val);
-            fval = (float)(val);
+            ival = (int)val;
+            fval = (float)val;
             dval = val;
-            lval = (long)(val);
+            lval = (long)val;
             sval = Convert.ToString(val, CultureInfo.InvariantCulture);
             this.parent = parent;
         }

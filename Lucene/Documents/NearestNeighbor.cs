@@ -48,7 +48,7 @@ internal class NearestNeighbor
 
     private class NearestHitQueue : PriorityQueue<NearestHit>
     {
-        internal NearestHitQueue(int maxSize) : base(maxSize, ((a, b) =>
+        internal NearestHitQueue(int maxSize) : base(maxSize, (a, b) =>
         {
             // Keep the worst hit (highest distance) at the top so it can be evicted when a
             // better hit arrives.
@@ -60,7 +60,7 @@ internal class NearestNeighbor
 
             // tie-break by higher docID (higher docID = worse)
             return a.docID > b.docID;
-        }))
+        })
         {
         }
     }

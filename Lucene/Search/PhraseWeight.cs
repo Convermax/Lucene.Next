@@ -89,7 +89,7 @@ public abstract class PhraseWeight : Weight
 
     public override Matches Matches(LeafReaderContext context, int doc)
     {
-        return MatchesUtils.ForField(field, (() =>
+        return MatchesUtils.ForField(field, () =>
         {
             PhraseMatcher matcher = GetPhraseMatcher(context, stats, true);
             if (matcher == null || matcher.Approximation().Advance(doc) != doc)
@@ -104,7 +104,7 @@ public abstract class PhraseWeight : Weight
             }
 
             return new AnonymousMatchesIterator(this, matcher);
-        }));
+        });
     }
 
     private sealed class AnonymousMatchesIterator : MatchesIterator

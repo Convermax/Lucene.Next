@@ -34,7 +34,7 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
             return false;
         }
 
-        BinaryRangeFieldRangeQuery that = (BinaryRangeFieldRangeQuery)(obj);
+        BinaryRangeFieldRangeQuery that = (BinaryRangeFieldRangeQuery)obj;
         return Objects.Equals(field, that.field) && Arrays.Equals(queryPackedValue, that.queryPackedValue);
     }
 

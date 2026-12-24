@@ -33,7 +33,7 @@ public sealed class FloatField : Field
 
     public FloatField(string name, float value, FieldType type) : base(name, type)
     {
-        fieldsData = (long)(NumericUtils.FloatToSortableInt(value));
+        fieldsData = (long)NumericUtils.FloatToSortableInt(value);
         if (type.IsStored)
         {
             storedValue = new StoredValue(value);

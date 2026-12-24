@@ -100,10 +100,10 @@ public class TestIndexSearcher : LuceneTestCase
         IndexReader r = w.GetReader();
         w.Dispose();
         IndexSearcher s = new IndexSearcher(r);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             s.SearchAfter(new ScoreDoc(r.MaxDoc(), 0.54F), MatchAllDocsQuery.INSTANCE, 10);
-        }));
+        });
         IOUtils.Dispose(r, dir);
     }
 
@@ -309,7 +309,7 @@ public class TestIndexSearcher : LuceneTestCase
     public virtual void TestSegmentPartitionsSameSlice()
     {
         IndexSearcher indexSearcher = new AnonymousIndexSearcher2(reader, WrapperUtils.Create((Runnable v) => v()));
-        AssumeTrue("Needs at least 2 docs in the same segment", indexSearcher.leafContexts.Stream().AllMatch(((ctx) => ctx.Reader().MaxDoc() > 1)));
+        AssumeTrue("Needs at least 2 docs in the same segment", indexSearcher.leafContexts.Stream().AllMatch((ctx) => ctx.Reader().MaxDoc() > 1));
         InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => indexSearcher.GetSlices());
         AssertEquals("The same slice targets multiple leaf partitions of the same leaf reader context. A physical segment should rather get partitioned to be searched concurrently from as many slices as the number of leaf partitions it is split into.", e.GetMessage());
     }

@@ -45,7 +45,7 @@ public class TestNorms : LuceneTestCase
         {
             Document doc = new Document();
             int boost = TestUtil.NextInt(random, 1, 255);
-            string value = IntStream.Range(0, boost).MapToObj(((_) => Convert.ToString(boost))).Collect(Collectors.Joining(" "));
+            string value = IntStream.Range(0, boost).MapToObj((_) => Convert.ToString(boost)).Collect(Collectors.Joining(" "));
             Field f = new TextField(BYTE_TEST_FIELD, value, Field.Store.YES);
             doc.Add(f);
             writer.AddDocument(doc);

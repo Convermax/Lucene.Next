@@ -126,7 +126,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
             else*/
             if (csq is CharTermAttribute)
             {
-                Array.Copy(((CharTermAttribute)(csq)).Buffer, start, termBuffer, termLength, len);
+                Array.Copy(((CharTermAttribute)csq).Buffer, start, termBuffer, termLength, len);
             }
             else if (csq is CharBuffer)
             {
@@ -215,7 +215,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
 
     public override CharTermAttributeImpl Clone()
     {
-        CharTermAttributeImpl t = (CharTermAttributeImpl)(base.Clone());
+        CharTermAttributeImpl t = (CharTermAttributeImpl)base.Clone();
         // Do a deep clone
         t.termBuffer = new char[this.termLength];
         Array.Copy(this.termBuffer, 0, t.termBuffer, 0, this.termLength);
@@ -264,7 +264,7 @@ public class CharTermAttributeImpl : AttributeImpl, CharTermAttribute, TermToByt
 
     public override void CopyTo(AttributeImpl target)
     {
-        CharTermAttribute t = (CharTermAttribute)(target);
+        CharTermAttribute t = (CharTermAttribute)target;
         t.CopyBuffer(termBuffer, 0, termLength);
     }
 

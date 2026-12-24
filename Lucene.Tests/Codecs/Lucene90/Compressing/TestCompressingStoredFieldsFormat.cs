@@ -80,7 +80,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         // round-trip small integer values
         for (int i = short.MinValue; i < short.MaxValue; i++)
         {
-            float f = (float)(i);
+            float f = (float)i;
             Lucene90CompressingStoredFieldsWriter.WriteZFloat(@out, f);
             @in.Reset(buffer, 0, @out.GetPosition());
             float g = Lucene90CompressingStoredFieldsReader.ReadZFloat(@in);
@@ -141,7 +141,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         // round-trip small integer values
         for (int i = short.MinValue; i < short.MaxValue; i++)
         {
-            double x = (double)(i);
+            double x = (double)i;
             Lucene90CompressingStoredFieldsWriter.WriteZDouble(@out, x);
             @in.Reset(buffer, 0, @out.GetPosition());
             double y = Lucene90CompressingStoredFieldsReader.ReadZDouble(@in);
@@ -195,7 +195,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         // same with floats
         for (int i = 0; i < 100000; i++)
         {
-            double x = (double)((r.NextFloat() * (Random().NextInt(100) - 50)));
+            double x = (double)(r.NextFloat() * (Random().NextInt(100) - 50));
             Lucene90CompressingStoredFieldsWriter.WriteZDouble(@out, x);
             AssertTrue("length=" + @out.GetPosition() + ", d=" + x, @out.GetPosition() <= 5);
             @in.Reset(buffer, 0, @out.GetPosition());
@@ -224,7 +224,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
 
             )
             {
-                long l1 = (long)(i) * mul;
+                long l1 = (long)i * mul;
                 Lucene90CompressingStoredFieldsWriter.WriteTLong(@out, l1);
                 @in.Reset(buffer, 0, @out.GetPosition());
                 long l2 = Lucene90CompressingStoredFieldsReader.ReadTLong(@in);
@@ -297,8 +297,8 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
             // examine dirty counts:
             foreach (LeafReaderContext leaf in subir2.Leaves())
             {
-                CodecReader subsr = (CodecReader)(leaf.Reader());
-                Lucene90CompressingStoredFieldsReader subreader = (Lucene90CompressingStoredFieldsReader)(subsr.GetFieldsReader());
+                CodecReader subsr = (CodecReader)leaf.Reader();
+                Lucene90CompressingStoredFieldsReader subreader = (Lucene90CompressingStoredFieldsReader)subsr.GetFieldsReader();
                 AssertTrue(subreader.GetNumDirtyDocs() > 0);
                 // can't be gte the number of docs per chunk
                 AssertTrue(subreader.GetNumDirtyDocs() < 100);
@@ -317,8 +317,8 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         AssertNotNull(ir2);
         ir.Dispose();
         ir = ir2;
-        CodecReader sr = (CodecReader)(GetOnlyLeafReader(ir));
-        Lucene90CompressingStoredFieldsReader reader = (Lucene90CompressingStoredFieldsReader)(sr.GetFieldsReader());
+        CodecReader sr = (CodecReader)GetOnlyLeafReader(ir);
+        Lucene90CompressingStoredFieldsReader reader = (Lucene90CompressingStoredFieldsReader)sr.GetFieldsReader();
         // at most 2: the 5 chunks from 5 doc segment will be collapsed into a single chunk
         AssertTrue(reader.GetNumDirtyChunks() <= 2);
         ir.Dispose();

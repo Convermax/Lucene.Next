@@ -28,7 +28,7 @@ public sealed class DelimitedBoostTokenFilter : TokenFilter
             {
                 if (buffer[i] == delimiter)
                 {
-                    float boost = float.Parse(new string(buffer, i + 1, (length - (i + 1))), CultureInfo.InvariantCulture);
+                    float boost = float.Parse(new string(buffer, i + 1, length - (i + 1)), CultureInfo.InvariantCulture);
                     boostAtt.SetBoost(boost);
                     termAtt.SetLength(i);
                     return true;

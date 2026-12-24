@@ -34,14 +34,14 @@ public sealed class LongBitSet : Accountable
                 arr = ArrayUtil.Grow(arr, numWords + 1);
             }
 
-            return new LongBitSet(arr, (long)(arr.Length) << 6);
+            return new LongBitSet(arr, (long)arr.Length << 6);
         }
     }
 
     /// <summary>
     /// The maximum {@code numBits} supported.
     /// </summary>
-    public static readonly long MAX_NUM_BITS = 64 * (long)(ArrayUtil.MAX_ARRAY_LENGTH);
+    public static readonly long MAX_NUM_BITS = 64 * (long)ArrayUtil.MAX_ARRAY_LENGTH;
     /// <summary>
     /// Returns the number of 64 bit words it would take to hold numBits
     /// </summary>
@@ -54,7 +54,7 @@ public sealed class LongBitSet : Accountable
 
         // I.e.: get the word-offset of the last bit and add one (make sure to use >> so 0
         // returns 0!)
-        return (int)(((numBits - 1) >> 6)) + 1;
+        return (int)((numBits - 1) >> 6) + 1;
     }
 
     /// <summary>
@@ -86,7 +86,7 @@ public sealed class LongBitSet : Accountable
 
         this.numBits = numBits;
         this.bits = storedBits;
-        if (Asserts.Enabled && !(VerifyGhostBitsClear()))
+        if (Asserts.Enabled && !VerifyGhostBitsClear())
             throw new InvalidOperationException("VerifyGhostBitsClear()");
     }
 
@@ -146,7 +146,7 @@ public sealed class LongBitSet : Accountable
         if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
         // div 64
-        int i = (int)((index >> 6));
+        int i = (int)(index >> 6);
         // signed shift will keep a negative index and force an
         // array-index-out-of-bounds-exception, removing the need for an explicit check.
         long bitmask = 1L << (int)index;
@@ -158,7 +158,7 @@ public sealed class LongBitSet : Accountable
         if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + " numBits=" + numBits);
         // div 64
-        int wordNum = (int)((index >> 6));
+        int wordNum = (int)(index >> 6);
         long bitmask = 1L << (int)index;
         bits[wordNum] |= bitmask;
     }
@@ -168,7 +168,7 @@ public sealed class LongBitSet : Accountable
         if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
         // div 64
-        int wordNum = (int)((index >> 6));
+        int wordNum = (int)(index >> 6);
         long bitmask = 1L << (int)index;
         bool val = (bits[wordNum] & bitmask) != 0;
         bits[wordNum] |= bitmask;
@@ -179,7 +179,7 @@ public sealed class LongBitSet : Accountable
     {
         if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
-        int wordNum = (int)((index >> 6));
+        int wordNum = (int)(index >> 6);
         long bitmask = 1L << (int)index;
         bits[wordNum] &= ~bitmask;
     }
@@ -189,7 +189,7 @@ public sealed class LongBitSet : Accountable
         if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
         // div 64
-        int wordNum = (int)((index >> 6));
+        int wordNum = (int)(index >> 6);
         long bitmask = 1L << (int)index;
         bool val = (bits[wordNum] & bitmask) != 0;
         bits[wordNum] &= ~bitmask;
@@ -205,7 +205,7 @@ public sealed class LongBitSet : Accountable
         // Depends on the ghost bits being clear!
         if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + ", numBits=" + numBits);
-        int i = (int)((index >> 6));
+        int i = (int)(index >> 6);
         // skip all the bits to the right of index
         long word = bits[i] >> (int)index;
         if (word != 0)
@@ -233,9 +233,9 @@ public sealed class LongBitSet : Accountable
     {
         if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + " numBits=" + numBits);
-        int i = (int)((index >> 6));
+        int i = (int)(index >> 6);
         // index within the word
-        int subIndex = (int)((index & 0x3f));
+        int subIndex = (int)(index & 0x3f);
         // skip all the bits to the left of index
         long word = (bits[i] << (63 - subIndex));
         if (word != 0)
@@ -366,8 +366,8 @@ public sealed class LongBitSet : Accountable
             return;
         }
 
-        int startWord = (int)((startIndex >> 6));
-        int endWord = (int)(((endIndex - 1) >> 6));
+        int startWord = (int)(startIndex >> 6);
+        int endWord = (int)((endIndex - 1) >> 6);
         long startmask = -1L << (int)startIndex;
         // 64-(endIndex&0x3f) is the same as -endIndex since only the lowest 6 bits are used
         long endmask = -1L >>> (int)-endIndex;
@@ -394,7 +394,7 @@ public sealed class LongBitSet : Accountable
         if (Asserts.Enabled && !(index >= 0 && index < numBits))
             throw new InvalidOperationException("index=" + index + " numBits=" + numBits);
         // div 64
-        int wordNum = (int)((index >> 6));
+        int wordNum = (int)(index >> 6);
         // mod 64 is implicit
         long bitmask = 1L << (int)index;
         bits[wordNum] ^= bitmask;
@@ -416,8 +416,8 @@ public sealed class LongBitSet : Accountable
             return;
         }
 
-        int startWord = (int)((startIndex >> 6));
-        int endWord = (int)(((endIndex - 1) >> 6));
+        int startWord = (int)(startIndex >> 6);
+        int endWord = (int)((endIndex - 1) >> 6);
         long startmask = -1L << (int)startIndex;
         // 64-(endIndex&0x3f) is the same as -endIndex since only the lowest 6 bits are used
         long endmask = -1L >>> (int)-endIndex;
@@ -448,8 +448,8 @@ public sealed class LongBitSet : Accountable
             return;
         }
 
-        int startWord = (int)((startIndex >> 6));
-        int endWord = (int)(((endIndex - 1) >> 6));
+        int startWord = (int)(startIndex >> 6);
+        int endWord = (int)((endIndex - 1) >> 6);
         long startmask = -1L << (int)startIndex;
         long endmask = -1L >>> (int)-endIndex;
         // invert masks since we are clearing
@@ -510,7 +510,7 @@ public sealed class LongBitSet : Accountable
 
         // fold leftmost bits into right and add a constant to prevent
         // empty sets from returning 0, which is too common.
-        return (int)(((h >> 32) ^ h)) + unchecked((int)0x98761234);
+        return (int)((h >> 32) ^ h) + unchecked((int)0x98761234);
     }
 
     public long RamBytesUsed()

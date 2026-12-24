@@ -106,7 +106,7 @@ public class TestBpVectorReorderer : LuceneTestCase
         int concurrency = Random().NextInt(7) + 1;
         // The default ForkJoinPool implementation uses a thread factory that removes all permissions on
         // threads, so we need to create our own to avoid tests failing with FS-based directories.
-        ForkJoinPool pool = new ForkJoinPool(concurrency, ((p) => new ForkJoinWorkerThread(p)), null, Random().NextBoolean());
+        ForkJoinPool pool = new ForkJoinPool(concurrency, (p) => new ForkJoinWorkerThread(p), null, Random().NextBoolean());
         try
         {
             DoTestEuclideanLinear(pool);
@@ -261,7 +261,7 @@ public class TestBpVectorReorderer : LuceneTestCase
         int concurrency = Random().NextInt(7) + 1;
         // The default ForkJoinPool implementation uses a thread factory that removes all permissions on
         // threads, so we need to create our own to avoid tests failing with FS-based directories.
-        ForkJoinPool pool = new ForkJoinPool(concurrency, ((p) => new ForkJoinWorkerThread(p)), null, Random().NextBoolean());
+        ForkJoinPool pool = new ForkJoinPool(concurrency, (p) => new ForkJoinWorkerThread(p), null, Random().NextBoolean());
         try
         {
             DoTestDotProductCircular(new TaskExecutor(pool));
@@ -280,7 +280,7 @@ public class TestBpVectorReorderer : LuceneTestCase
         double t = Random().NextDouble();
         for (int i = 0; i < n; i++)
         {
-            vectors.Add(new float[] { (float)(Math.Cos(t)), (float)(Math.Sin(t)) });
+            vectors.Add(new float[] { (float)Math.Cos(t), (float)Math.Sin(t) });
             t += Random().NextDouble();
         }
 

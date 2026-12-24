@@ -125,9 +125,9 @@ public sealed class SoftDeletesDirectoryReaderWrapper : FilterDirectoryReader
 
         int numDeletes = reader.NumDeletedDocs() + numSoftDeletes;
         int numDocs = reader.MaxDoc() - numDeletes;
-        if (Asserts.Enabled && !(AssertDocCounts(numDocs, numSoftDeletes, reader)))
+        if (Asserts.Enabled && !AssertDocCounts(numDocs, numSoftDeletes, reader))
             throw new InvalidOperationException("AssertDocCounts(numDocs,numSoftDeletes,reader)");
-        return reader is CodecReader ? new SoftDeletesFilterCodecReader((CodecReader)(reader), bits, numDocs) : new SoftDeletesFilterLeafReader(reader, bits, numDocs);
+        return reader is CodecReader ? new SoftDeletesFilterCodecReader((CodecReader)reader, bits, numDocs) : new SoftDeletesFilterLeafReader(reader, bits, numDocs);
     }
 
     private static bool AssertDocCounts(int expectedNumDocs, int numSoftDeletes, LeafReader reader)

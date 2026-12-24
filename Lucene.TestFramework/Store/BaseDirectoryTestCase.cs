@@ -75,10 +75,10 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             AssertThat(dir.ListAll(), HasItemInArray(file));
             dir.DeleteFile("foo.txt");
             AssertThat(dir.ListAll(), Not(HasItemInArray(file)));
-            ExpectThrowsAnyOf(Arrays.AsList(typeof(FileNotFoundException), typeof(FileNotFoundException)), (() =>
+            ExpectThrowsAnyOf(Arrays.AsList(typeof(FileNotFoundException), typeof(FileNotFoundException)), () =>
             {
                 dir.DeleteFile("foo.txt");
-            }));
+            });
         }
     }
 
@@ -87,11 +87,11 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         using (Directory dir = GetDirectory(CreateTempDir("testByte")))
         {
             IndexOutput output = dir.CreateOutput("byte", NewIOContext(Random()));
-            output.WriteByte((byte)(128));
+            output.WriteByte((byte)128);
             output.Dispose();
             IndexInput input = dir.OpenInput("byte", NewIOContext(Random()));
             AssertEquals(1, input.Length());
-            AssertEquals((byte)(128), input.ReadByte());
+            AssertEquals((byte)128, input.ReadByte());
             input.Dispose();
         }
     }
@@ -101,11 +101,11 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         using (Directory dir = GetDirectory(CreateTempDir("testShort")))
         {
             IndexOutput output = dir.CreateOutput("short", NewIOContext(Random()));
-            output.WriteShort((short)(-20));
+            output.WriteShort((short)-20);
             output.Dispose();
             IndexInput input = dir.OpenInput("short", NewIOContext(Random()));
             AssertEquals(2, input.Length());
-            AssertEquals((short)(-20), input.ReadShort());
+            AssertEquals((short)-20, input.ReadShort());
             input.Dispose();
         }
     }
@@ -166,7 +166,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         {
             using (IndexOutput @out = dir.CreateOutput("littleEndianLongs", NewIOContext(Random())))
             {
-                @out.WriteByte((byte)(2));
+                @out.WriteByte((byte)2);
                 @out.WriteLong(3L);
                 @out.WriteLong(long.MaxValue);
                 @out.WriteLong(-3L);
@@ -200,7 +200,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             using (IndexInput input = dir.OpenInput("littleEndianLongs", NewIOContext(Random())))
             {
                 input.Seek(offset);
-                ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() => input.ReadLongs(new long[length], 0, length)));
+                ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () => input.ReadLongs(new long[length], 0, length));
             }
         }
     }
@@ -236,7 +236,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             {
                 for (int i = 0; i < padding; i++)
                 {
-                    @out.WriteByte((byte)(2));
+                    @out.WriteByte((byte)2);
                 }
 
                 @out.WriteInt(3);
@@ -276,7 +276,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             using (IndexInput input = dir.OpenInput("Ints", NewIOContext(Random())))
             {
                 input.Seek(offset);
-                ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() => input.ReadInts(new int[length], 0, length)));
+                ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () => input.ReadInts(new int[length], 0, length));
             }
         }
     }
@@ -312,7 +312,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             {
                 for (int i = 0; i < padding; i++)
                 {
-                    @out.WriteByte((byte)(2));
+                    @out.WriteByte((byte)2);
                 }
 
                 @out.WriteInt(FloatUtils.FloatToIntBits(3F));
@@ -352,7 +352,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             using (IndexInput input = dir.OpenInput("Floats", NewIOContext(Random())))
             {
                 input.Seek(offset);
-                ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() => input.ReadFloats(new float[length], 0, length)));
+                ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () => input.ReadFloats(new float[length], 0, length));
             }
         }
     }
@@ -454,7 +454,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                     longs[i] = Random().NextBoolean() ? long.MinValue : long.MaxValue;
                     break;
                 case 2:
-                    longs[i] = (Random().NextBoolean() ? -1 : 1) * (long)(Random().NextInt(1024));
+                    longs[i] = (Random().NextBoolean() ? -1 : 1) * (long)Random().NextInt(1024);
                     break;
                 default:
                     throw new InvalidOperationException();
@@ -494,24 +494,24 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             ISet<string> set1 = input.ReadSetOfStrings();
             AssertEquals(AsSet("test1", "test2"), set1);
             // set should be immutable
-            ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
+            ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
             {
                 set1.Add("bogus");
-            }));
+            });
             ISet<string> set2 = input.ReadSetOfStrings();
             AssertEquals(Collections.EmptySet<string>(), set2);
             // set should be immutable
-            ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
+            ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
             {
                 set2.Add("bogus");
-            }));
+            });
             ISet<string> set3 = input.ReadSetOfStrings();
             AssertEquals(Collections.Singleton("test3"), set3);
             // set should be immutable
-            ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
+            ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
             {
                 set3.Add("bogus");
-            }));
+            });
             AssertEquals(input.Length(), input.GetFilePointer());
             input.Dispose();
         }
@@ -533,24 +533,24 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             IDictionary<string, string> map1 = input.ReadMapOfStrings();
             AssertEquals(m, map1);
             // map should be immutable
-            ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
+            ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
             {
                 map1.Put("bogus1", "bogus2");
-            }));
+            });
             IDictionary<string, string> map2 = input.ReadMapOfStrings();
             AssertEquals(Collections.EmptyMap<string, string>(), map2);
             // map should be immutable
-            ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
+            ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
             {
                 map2.Put("bogus1", "bogus2");
-            }));
+            });
             IDictionary<string, string> map3 = input.ReadMapOfStrings();
             AssertEquals(Collections.SingletonMap("key", "value"), map3);
             // map should be immutable
-            ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
+            ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
             {
                 map3.Put("bogus1", "bogus2");
-            }));
+            });
             AssertEquals(input.Length(), input.GetFilePointer());
             input.Dispose();
         }
@@ -583,10 +583,10 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
     {
         Directory dir = GetDirectory(CreateTempDir("testDetectClose"));
         dir.Dispose();
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             dir.CreateOutput("test", NewIOContext(Random()));
-        }));
+        });
     }
 
     public virtual void TestThreadSafetyInListAll()
@@ -596,17 +596,17 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             if (dir is BaseDirectoryWrapper)
             {
                 // we are not making a real index, just writing, reading files.
-                ((BaseDirectoryWrapper)(dir)).SetCheckIndexOnClose(false);
+                ((BaseDirectoryWrapper)dir).SetCheckIndexOnClose(false);
             }
 
             if (dir is MockDirectoryWrapper)
             {
                 // makes this test really slow
-                ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+                ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
             }
 
             AtomicBoolean stop = new AtomicBoolean();
-            ThreadWrapper writer = new ThreadWrapper((() =>
+            ThreadWrapper writer = new ThreadWrapper(() =>
             {
                 try
                 {
@@ -633,15 +633,15 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 {
                     stop.Set(true);
                 }
-            }));
-            ThreadWrapper reader = new ThreadWrapper((() =>
+            });
+            ThreadWrapper reader = new ThreadWrapper(() =>
             {
                 try
                 {
                     Random rnd = new Random(RandomizedTest.RandomInt());
                     while (!stop.Get())
                     {
-                        string[] files = Arrays.Stream(dir.ListAll()).Filter(((name) => !ExtrasFS.IsExtra(name))).ToArray();
+                        string[] files = Arrays.Stream(dir.ListAll()).Filter((name) => !ExtrasFS.IsExtra(name)).ToArray();
                         if (files.Length > 0)
                         {
                             do
@@ -672,7 +672,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 {
                     throw;
                 }
-            }));
+            });
             reader.Start();
             writer.Start();
             writer.Join();
@@ -739,15 +739,15 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             o.Dispose();
             IndexInput i = dir.OpenInput("out", NewIOContext(Random()));
             // Seeking past EOF should always throw EOFException
-            ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() => i.Seek(len + RandomizedTest.RandomIntBetween(1, 2048))));
+            ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () => i.Seek(len + RandomizedTest.RandomIntBetween(1, 2048)));
             // Seeking exactly to EOF should never throw any exception.
             i.Seek(len);
             // But any read following the seek(len) should throw an EOFException.
             ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () => i.ReadByte());
-            ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
+            ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () =>
             {
                 i.ReadBytes(new byte[1], 0, 1);
-            }));
+            });
             i.Dispose();
         }
     }
@@ -762,23 +762,23 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             o.WriteBytes(b, 0, len);
             o.Dispose();
             IndexInput i = dir.OpenInput("out", NewIOContext(Random()));
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 i.Slice("slice1", 0, len + 1);
-            }));
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            });
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 i.Slice("slice2", -1, len);
-            }));
+            });
             IndexInput slice = i.Slice("slice3", 4, len / 2);
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 slice.Slice("slice3sub", 1, len / 2);
-            }));
-            ExpectThrows(typeof(ArgumentException), (() =>
+            });
+            ExpectThrows(typeof(ArgumentException), () =>
             {
                 i.Slice("slice4", long.MaxValue - 1, 10);
-            }));
+            });
             i.Dispose();
         }
     }
@@ -790,10 +790,10 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         IOUtils.Rm(tempDir);
         using (Directory dir = GetDirectory(tempDir))
         {
-            ExpectThrowsAnyOf<FileNotFoundException>(Arrays.AsList(typeof(FileNotFoundException), typeof(IndexNotFoundException)), (() =>
+            ExpectThrowsAnyOf<FileNotFoundException>(Arrays.AsList(typeof(FileNotFoundException), typeof(IndexNotFoundException)), () =>
             {
                 DirectoryReader.Open(dir);
-            }));
+            });
         }
     }
 
@@ -874,7 +874,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
 
     private static byte Value(int idx)
     {
-        return (byte)(((idx % 256) * (1 + (idx / 256))));
+        return (byte)((idx % 256) * (1 + (idx / 256)));
     }
 
     // LUCENE-3541
@@ -895,10 +895,10 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             // now make N copies of the remaining bytes
             int threads = 10;
             CyclicBarrier start = new CyclicBarrier(threads);
-            ThreadWrapper[] copies = IntStream.Range(0, threads).MapToObj(((i) =>
+            ThreadWrapper[] copies = IntStream.Range(0, threads).MapToObj((i) =>
             {
                 IndexInput src = input.Clone();
-                ThreadWrapper t = new ThreadWrapper((() =>
+                ThreadWrapper t = new ThreadWrapper(() =>
                 {
                     try
                     {
@@ -911,10 +911,10 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                     {
                         throw new Exception(nameof(Exception), e);
                     }
-                }));
+                });
                 t.Start();
                 return t;
-            })).ToArray();
+            }).ToArray();
             foreach (ThreadWrapper t in copies)
             {
                 t.Join();
@@ -960,10 +960,10 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             Files.Delete(path.Resolve("afile"));
             int fileCount = fsdir.ListAll().Length;
             // fsync it
-            ExpectThrowsAnyOf<FileNotFoundException>(Arrays.AsList(typeof(FileNotFoundException), typeof(FileNotFoundException)), (() =>
+            ExpectThrowsAnyOf<FileNotFoundException>(Arrays.AsList(typeof(FileNotFoundException), typeof(FileNotFoundException)), () =>
             {
                 fsdir.Sync(Collections.Singleton("afile"));
-            }));
+            });
             // no new files created
             AssertEquals(fileCount, fsdir.ListAll().Length);
         }
@@ -1101,7 +1101,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             short[] shorts = new short[num];
             for (int i = 0; i < shorts.Length; i++)
             {
-                shorts[i] = (short)(Random().NextInt());
+                shorts[i] = (short)Random().NextInt();
                 output.WriteShort(shorts[i]);
             }
 
@@ -1277,9 +1277,9 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                         // seek to a random spot in between, read some, seek back and read the rest
                         long seek = TestUtil.NextLong(Random(), 0, slice2.Length());
                         slice2.Seek(seek);
-                        slice2.ReadBytes(data, (int)((i + j + seek)), (int)((num - i - j - seek)));
+                        slice2.ReadBytes(data, (int)(i + j + seek), (int)(num - i - j - seek));
                         slice2.Seek(0);
-                        slice2.ReadBytes(data, i + j, (int)(seek));
+                        slice2.ReadBytes(data, i + j, (int)seek);
                     }
 
                     AssertArrayEquals(bytes, data);
@@ -1373,7 +1373,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                 @in.Dispose();
             }
 
-            HashSet<string> files = Arrays.Stream(dir.ListAll()).Filter(((file) => !ExtrasFS.IsExtra(file))).Collect(Collectors.ToSet<string>());
+            HashSet<string> files = Arrays.Stream(dir.ListAll()).Filter((file) => !ExtrasFS.IsExtra(file)).Collect(Collectors.ToSet<string>());
             AssertThat(files.ToList(), ContainsInAnyOrder(names.ToArray()));
         }
     }
@@ -1390,14 +1390,14 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             }
 
             // Try to create an existing file should fail.
-            ExpectThrows<FileAlreadyExistsException>(typeof(FileAlreadyExistsException), (() =>
+            ExpectThrows<FileAlreadyExistsException>(typeof(FileAlreadyExistsException), () =>
             {
                 using (IndexOutput @out = dir.CreateOutput(name, IOContext.DEFAULT))
                 {
                     if (Asserts.Enabled && !(@out != null))
                         throw new InvalidOperationException("@out!=null");
                 }
-            }));
+            });
             // Delete file and try to recreate it.
             dir.DeleteFile(name);
             dir.CreateOutput(name, IOContext.DEFAULT).Dispose();
@@ -1412,7 +1412,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             {
                 for (int i = 0; i < 1024; ++i)
                 {
-                    @out.WriteByte((byte)(0));
+                    @out.WriteByte((byte)0);
                 }
             }
 
@@ -1434,7 +1434,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             {
                 for (int i = 0; i < 1024; ++i)
                 {
-                    @out.WriteByte((byte)(0));
+                    @out.WriteByte((byte)0);
                 }
             }
 
@@ -1442,10 +1442,10 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             {
                 @in.Seek(100);
                 AssertEquals(100, @in.GetFilePointer());
-                ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() =>
+                ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () =>
                 {
                     @in.Seek(1025);
-                }));
+                });
             }
         }
     }
@@ -1457,7 +1457,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         using (Directory dir = GetDirectory(AddVirusChecker(CreateTempDir())))
         {
             AssumeTrue("we can only install VirusCheckingFS on an FSDirectory", dir is FSDirectory);
-            FSDirectory fsDir = (FSDirectory)(dir);
+            FSDirectory fsDir = (FSDirectory)dir;
             // Keep trying until virus checker refuses to delete:
             string fileName;
             while (true)
@@ -1483,25 +1483,25 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             // Make sure listAll does NOT include the file:
             AssertThat(fsDir.ListAll(), Not(HasItemInArray(fileName)));
             // Make sure fileLength claims it's deleted:
-            ExpectThrows<FileNotFoundException>(typeof(FileNotFoundException), (() =>
+            ExpectThrows<FileNotFoundException>(typeof(FileNotFoundException), () =>
             {
                 fsDir.FileLength(fileName);
-            }));
+            });
             // Make sure rename fails:
-            ExpectThrows<FileNotFoundException>(typeof(FileNotFoundException), (() =>
+            ExpectThrows<FileNotFoundException>(typeof(FileNotFoundException), () =>
             {
                 fsDir.Rename(fileName, "file2");
-            }));
+            });
             // Make sure delete fails:
-            ExpectThrows<FileNotFoundException>(typeof(FileNotFoundException), (() =>
+            ExpectThrows<FileNotFoundException>(typeof(FileNotFoundException), () =>
             {
                 fsDir.DeleteFile(fileName);
-            }));
+            });
             // Make sure we cannot open it for reading:
-            ExpectThrowsAnyOf<FileNotFoundException>(Arrays.AsList(typeof(FileNotFoundException), typeof(FileNotFoundException)), (() =>
+            ExpectThrowsAnyOf<FileNotFoundException>(Arrays.AsList(typeof(FileNotFoundException), typeof(FileNotFoundException)), () =>
             {
                 fsDir.OpenInput(fileName, IOContext.DEFAULT);
-            }));
+            });
         }
     }
 
@@ -1549,8 +1549,8 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
         using (Directory dir = GetDirectory(CreateTempDir("testDataTypes")))
         {
             IndexOutput @out = dir.CreateOutput("test", IOContext.DEFAULT);
-            @out.WriteByte((byte)(43));
-            @out.WriteShort((short)(12345));
+            @out.WriteByte((byte)43);
+            @out.WriteShort((short)12345);
             @out.WriteInt(1234567890);
             @out.WriteGroupVInts(values, 4);
             @out.WriteLong(1234567890123456789L);
@@ -1592,7 +1592,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
             numValuesArray[iter] = TestUtil.NextInt(Random(), 1, maxNumValues);
             for (int j = 0; j < numValuesArray[iter]; j++)
             {
-                values[j] = RandomNumbers.RandomIntBetween(Random(), 0, (int)(PackedInts.MaxValue(bpv)));
+                values[j] = RandomNumbers.RandomIntBetween(Random(), 0, (int)PackedInts.MaxValue(bpv));
                 vIntOut.WriteVInt(values[j]);
             }
 
@@ -1656,7 +1656,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
 
                 for (int i = 0; i < 10000; ++i)
                 {
-                    int offset = TestUtil.NextInt(Random(), 0, (int)(@in.Length()) - 1);
+                    int offset = TestUtil.NextInt(Random(), 0, (int)@in.Length() - 1);
                     if (Random().NextBoolean())
                     {
                         long prefetchLength = TestUtil.NextLong(Random(), 1, @in.Length() - offset);
@@ -1673,12 +1673,12 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                         case 1:
                             if (@in.Length() - offset >= sizeof(long))
                             {
-                                AssertEquals((long)(BitUtil.VH_LE_LONG.Get(arr, startOffset + offset)), @in.ReadLong());
+                                AssertEquals((long)BitUtil.VH_LE_LONG.Get(arr, startOffset + offset), @in.ReadLong());
                             }
 
                             break;
                         default:
-                            int readLength = TestUtil.NextInt(Random(), 1, (int)(Math.Min(temp.Length, @in.Length() - offset)));
+                            int readLength = TestUtil.NextInt(Random(), 1, (int)Math.Min(temp.Length, @in.Length() - offset));
                             @in.ReadBytes(temp, 0, readLength);
                             AssertArrayEquals(ArrayUtil.CopyOfSubArray(arr, startOffset + offset, startOffset + offset + readLength), ArrayUtil.CopyOfSubArray(temp, 0, readLength));
                             break;
@@ -1748,7 +1748,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                     if (wrappers.Stream().AnyMatch(w => typeof(NRTCachingDirectory).IsAssignableFrom(w)))
                     {
                     }
-                    else if (wrappers.Stream().AnyMatch(((clz) => clz.GetName().Contains("DirectIO"))))
+                    else if (wrappers.Stream().AnyMatch((clz) => clz.GetName().Contains("DirectIO")))
                     {
                     }
                     else

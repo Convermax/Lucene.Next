@@ -15,7 +15,7 @@ public class NearSpansOrdered : ConjunctionSpans
 
     internal override bool TwoPhaseCurrentDocMatches()
     {
-        if (Asserts.Enabled && !(Unpositioned()))
+        if (Asserts.Enabled && !Unpositioned())
             throw new InvalidOperationException("Unpositioned()");
         oneExhaustedInCurrentDoc = false;
         while (subSpans[0].NextStartPosition() != NO_MORE_POSITIONS && !oneExhaustedInCurrentDoc)
@@ -100,7 +100,7 @@ public class NearSpansOrdered : ConjunctionSpans
     {
         if (spans is SpanNearQuery.GapSpans)
         {
-            return ((SpanNearQuery.GapSpans)(spans)).SkipToPosition(position);
+            return ((SpanNearQuery.GapSpans)spans).SkipToPosition(position);
         }
 
         while (spans.StartPosition() < position)

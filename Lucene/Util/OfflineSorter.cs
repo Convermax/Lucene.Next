@@ -53,7 +53,7 @@ public class OfflineSorter
                 throw new ArgumentException(MIN_BUFFER_SIZE_MSG + ": " + bytes);
             }
 
-            this.bytes = (int)(bytes);
+            this.bytes = (int)bytes;
         }
 
         // internal for testing
@@ -158,7 +158,7 @@ public class OfflineSorter
 
         public override string ToString()
         {
-            return String.Format(Locale.ROOT, "time={0:F2} sec. total ({1:F2} reading, {2:F2} sorting, {3:F2} merging), lines={4}, temp files={5}, merges={6}, soft ram limit={7:F2} MB", totalTimeMS / 1000.0D, readTimeMS / 1000.0D, sortTimeMS.Get() / 1000.0D, mergeTimeMS.Get() / 1000.0D, lineCount, tempMergeFiles, mergeRounds, (double)(bufferSize) / MB);
+            return String.Format(Locale.ROOT, "time={0:F2} sec. total ({1:F2} reading, {2:F2} sorting, {3:F2} merging), lines={4}, temp files={5}, merges={6}, soft ram limit={7:F2} MB", totalTimeMS / 1000.0D, readTimeMS / 1000.0D, sortTimeMS.Get() / 1000.0D, mergeTimeMS.Get() / 1000.0D, lineCount, tempMergeFiles, mergeRounds, (double)bufferSize / MB);
         }
 
         private readonly OfflineSorter pclass;
@@ -277,7 +277,7 @@ public class OfflineSorter
                             partitionsInRAM.Release();
                         }
 
-                        if (Asserts.Enabled && !(part.exhausted))
+                        if (Asserts.Enabled && !part.exhausted)
                             throw new InvalidOperationException("part.exhausted");
                         break;
                     }
@@ -587,7 +587,7 @@ public class OfflineSorter
                 throw new ArgumentException("len must be <= " + short.MaxValue + "; got " + len);
             }
 
-            @out.WriteShort((short)(len));
+            @out.WriteShort((short)len);
             @out.WriteBytes(bytes, off, len);
         }
 
@@ -750,7 +750,7 @@ public class OfflineSorter
                 totalCount += this.pclass.GetPartition(segment).count;
             }
 
-            PriorityQueue<FileAndTop> queue = PriorityQueue<FileAndTop>.UsingComparator(segmentsToMerge.Count, Comparator.Comparing<FileAndTop, BytesRef>(((ft) => ft.current), this.pclass.comparator));
+            PriorityQueue<FileAndTop> queue = PriorityQueue<FileAndTop>.UsingComparator(segmentsToMerge.Count, Comparator.Comparing<FileAndTop, BytesRef>((ft) => ft.current, this.pclass.comparator));
             OfflineSorter.ByteSequencesReader[] streams = new OfflineSorter.ByteSequencesReader[segmentsToMerge.Count];
             string newSegmentName = null;
             long startMS = JavaSystem.CurrentTimeMillis();

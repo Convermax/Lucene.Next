@@ -11,7 +11,7 @@ internal sealed class LatLonShapeDocValuesQuery : BaseShapeDocValuesQuery
 
     protected override Component2D CreateComponent2D(params Geometry[] geometries)
     {
-        return LatLonGeometry.Create((LatLonGeometry[])(geometries));
+        return LatLonGeometry.Create((LatLonGeometry[])geometries);
     }
 
     protected override ShapeDocValues GetShapeDocValues(BytesRef binaryValue)

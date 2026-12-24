@@ -347,7 +347,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             // compute how many levels we need to write for the current accumulator
             int levels = GetLevels(index, totalAccumulators);
             // write the number of levels
-            skipIndex.WriteByte((byte)(levels));
+            skipIndex.WriteByte((byte)levels);
             // write intervals in reverse order. This is done so we don't
             // need to read all of them in case of slipping
             for (int level = levels - 1; level >= 0; level--)
@@ -494,9 +494,9 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             // docsWithFieldLength
             meta.WriteLong(0L);
             // jumpTableEntryCount
-            meta.WriteShort((short)(-1));
+            meta.WriteShort((short)-1);
             // denseRankPower
-            meta.WriteByte(unchecked((byte)(-1)));
+            meta.WriteByte(unchecked((byte)-1));
         }
         else if (numDocsWithValue == maxDoc)
         {
@@ -506,9 +506,9 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             // docsWithFieldLength
             meta.WriteLong(0L);
             // jumpTableEntryCount
-            meta.WriteShort((short)(-1));
+            meta.WriteShort((short)-1);
             // denseRankPower
-            meta.WriteByte(unchecked((byte)(-1)));
+            meta.WriteByte(unchecked((byte)-1));
         }
         else
         {
@@ -556,7 +556,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             {
                 uniqueValues = null;
                 // we do blocks if that appears to save 10+% storage
-                doBlocks = minMax.spaceInBits > 0 && (double)(blockMinMax.spaceInBits) / minMax.spaceInBits <= 0.9;
+                doBlocks = minMax.spaceInBits > 0 && (double)blockMinMax.spaceInBits / minMax.spaceInBits <= 0.9;
                 if (doBlocks)
                 {
                     numBitsPerValue = 0xFF;
@@ -577,7 +577,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             }
         }
 
-        meta.WriteByte((byte)(numBitsPerValue));
+        meta.WriteByte((byte)numBitsPerValue);
         meta.WriteLong(min);
         meta.WriteLong(gcd);
         long startOffset = data.GetFilePointer();
@@ -683,7 +683,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
 
         if (min == max)
         {
-            data.WriteByte((byte)(0));
+            data.WriteByte((byte)0);
             data.WriteLong(min);
         }
         else
@@ -699,7 +699,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             }
 
             w.Finish();
-            data.WriteByte((byte)(bitsPerValue));
+            data.WriteByte((byte)bitsPerValue);
             data.WriteLong(min);
             data.WriteInt(checked((int)buffer.Size()));
             buffer.CopyTo(data);
@@ -738,9 +738,9 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             // docsWithFieldLength
             meta.WriteLong(0L);
             // jumpTableEntryCount
-            meta.WriteShort((short)(-1));
+            meta.WriteShort((short)-1);
             // denseRankPower
-            meta.WriteByte(unchecked((byte)(-1)));
+            meta.WriteByte(unchecked((byte)-1));
         }
         else if (numDocsWithField == maxDoc)
         {
@@ -749,9 +749,9 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
             // docsWithFieldLength
             meta.WriteLong(0L);
             // jumpTableEntryCount
-            meta.WriteShort((short)(-1));
+            meta.WriteShort((short)-1);
             // denseRankPower
-            meta.WriteByte(unchecked((byte)(-1)));
+            meta.WriteByte(unchecked((byte)-1));
         }
         else
         {
@@ -801,7 +801,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         if (addTypeByte)
         {
             // multiValued (0 = singleValued)
-            meta.WriteByte((byte)(0));
+            meta.WriteByte((byte)0);
         }
 
         WriteValues(field, producer, true, valuesFromSkipper);
@@ -922,7 +922,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
                     throw new InvalidOperationException("suffixLength>0");
                 // Will write (suffixLength + 1 byte + 2 vint) bytes. Grow the buffer in need.
                 bufferedOutput = MaybeGrowBuffer(bufferedOutput, suffixLength + 11);
-                bufferedOutput.WriteByte((byte)((Math.Min(prefixLength, 15) | (Math.Min(15, suffixLength - 1) << 4))));
+                bufferedOutput.WriteByte((byte)(Math.Min(prefixLength, 15) | (Math.Min(15, suffixLength - 1) << 4)));
                 if (prefixLength >= 15)
                 {
                     bufferedOutput.WriteVInt(prefixLength - 15);
@@ -1053,7 +1053,7 @@ internal sealed class Lucene90DocValuesConsumer : DocValuesConsumer
         if (ords)
         {
             // multiValued (1 = multiValued)
-            meta.WriteByte((byte)(1));
+            meta.WriteByte((byte)1);
         }
 
         long[] stats = WriteValues(field, valuesProducer, ords, valuesFromSkipper);

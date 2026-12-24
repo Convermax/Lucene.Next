@@ -64,7 +64,7 @@ public sealed class SerbianNormalizationRegularFilter : TokenFilter
                         buffer = termAtt.ResizeBuffer(1 + length);
                         if (i < length)
                         {
-                            Array.Copy(buffer, i, buffer, i + 1, (length - i));
+                            Array.Copy(buffer, i, buffer, i + 1, length - i);
                         }
 
                         buffer[i] = 'l';
@@ -81,7 +81,7 @@ public sealed class SerbianNormalizationRegularFilter : TokenFilter
                         buffer = termAtt.ResizeBuffer(1 + length);
                         if (i < length)
                         {
-                            Array.Copy(buffer, i, buffer, i + 1, (length - i));
+                            Array.Copy(buffer, i, buffer, i + 1, length - i);
                         }
 
                         buffer[i] = 'n';
@@ -125,7 +125,7 @@ public sealed class SerbianNormalizationRegularFilter : TokenFilter
                         buffer = termAtt.ResizeBuffer(1 + length);
                         if (i < length)
                         {
-                            Array.Copy(buffer, i, buffer, i + 1, (length - i));
+                            Array.Copy(buffer, i, buffer, i + 1, length - i);
                         }
 
                         buffer[i] = 'd';

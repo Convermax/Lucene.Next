@@ -95,7 +95,7 @@ public abstract class DocValuesSkipper
         }
 
         // check if the current interval intersects the provided range
-        while (MinDocID(0) != DocIdSetIterator.NO_MORE_DOCS && ((MinValue(0) > maxValue || MaxValue(0) < minValue)))
+        while (MinDocID(0) != DocIdSetIterator.NO_MORE_DOCS && (MinValue(0) > maxValue || MaxValue(0) < minValue))
         {
             int maxDocID = MaxDocID(0);
             int nextLevel = 1;

@@ -16,19 +16,19 @@ public class TestCollectorManager : LuceneTestCase
         // Setup two collectors, one that will only collect even doc ids and one that
         // only collects odd. Create some random doc ids and keep track of the ones that we
         // expect each collector manager to collect:
-        Predicate<int> evenPredicate = ((val) => val % 2 == 0);
-        Predicate<int> oddPredicate = ((val) => val % 2 == 1);
+        Predicate<int> evenPredicate = (val) => val % 2 == 0;
+        Predicate<int> oddPredicate = (val) => val % 2 == 1;
         CompositeCollectorManager cm = new CompositeCollectorManager(Arrays.AsList(evenPredicate, oddPredicate));
         for (int iter = 0; iter < 100; iter++)
         {
             int docs = RandomNumbers.RandomIntBetween(Random(), 1000, 10000);
             ICollection<int> expected = GenerateDocIds(docs, Random());
-            IntStream expectedEven = expected.Stream().Filter(evenPredicate).MapToInt(((i) => i));
-            IntStream expectedOdd = expected.Stream().Filter(oddPredicate).MapToInt(((i) => i));
+            IntStream expectedEven = expected.Stream().Filter(evenPredicate).MapToInt((i) => i);
+            IntStream expectedOdd = expected.Stream().Filter(oddPredicate).MapToInt((i) => i);
             // Test only wrapping one of the collector managers:
             object result = CollectAll(ctx, expected, cm);
             MatcherAssert.AssertThat(result, InstanceOf(typeof(IList<int>)));
-            IntStream intResults = ((IList<int>)(result)).Stream().MapToInt(((i) => i));
+            IntStream intResults = ((IList<int>)result).Stream().MapToInt((i) => i);
             AssertArrayEquals(IntStream.Concat(expectedEven, expectedOdd).Sorted().ToArray(), intResults.Sorted().ToArray());
         }
 
@@ -38,7 +38,7 @@ public class TestCollectorManager : LuceneTestCase
 
     public virtual void TestEmptyCollectors()
     {
-        AssertThrows(typeof(ArgumentException), (() => new CompositeCollectorManager(Collections.EmptyList<Predicate<int>>()).NewCollector()));
+        AssertThrows(typeof(ArgumentException), () => new CompositeCollectorManager(Collections.EmptyList<Predicate<int>>()).NewCollector());
     }
 
     private static DirectoryReader Reader(Directory dir)
@@ -103,9 +103,9 @@ public class TestCollectorManager : LuceneTestCase
             IList<int> all = new List<int>();
             foreach (Collector m in collectors)
             {
-                foreach (Collector c in ((MultiCollector)(m)).GetCollectors())
+                foreach (Collector c in ((MultiCollector)m).GetCollectors())
                 {
-                    all.AddAll(((SimpleListCollector)(c)).collected);
+                    all.AddAll(((SimpleListCollector)c).collected);
                 }
             }
 

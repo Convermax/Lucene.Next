@@ -14,7 +14,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("test");
         TokenStream stream = TokenizerFactory("NGram").Create();
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "t", "te", "e", "es", "s", "st", "t" });
     }
 
@@ -25,7 +25,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("test");
         TokenStream stream = TokenizerFactory("NGram", "minGramSize", "2", "maxGramSize", "3").Create();
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "te", "tes", "es", "est", "st" });
     }
 
@@ -93,7 +93,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("test");
         TokenStream stream = TokenizerFactory("EdgeNGram").Create();
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "t" });
     }
 
@@ -104,7 +104,7 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("test");
         TokenStream stream = TokenizerFactory("EdgeNGram", "minGramSize", "1", "maxGramSize", "2").Create();
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         AssertTokenStreamContents(stream, new string[] { "t", "te" });
     }
 
@@ -171,25 +171,25 @@ public class TestNGramFilters : BaseTokenStreamFactoryTestCase
     public virtual void TestBogusArguments()
     {
         ArgumentException expected = null;
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenizerFactory("NGram", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenizerFactory("EdgeNGram", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("NGram", "minGramSize", "2", "maxGramSize", "5", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("EdgeNGram", "minGramSize", "2", "maxGramSize", "5", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 }

@@ -63,7 +63,7 @@ public class TestAutomatonToTokenStream : BaseTokenStreamTestCase
         builder.AddTransition(middle, start, '1');
         builder.SetAccept(accept, true);
         Automaton cycleGraph = builder.Finish();
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => AutomatonToTokenStream.ToTokenStream(cycleGraph)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => AutomatonToTokenStream.ToTokenStream(cycleGraph));
     }
 
     public virtual void TestGraphWithNonStartCycle()
@@ -77,6 +77,6 @@ public class TestAutomatonToTokenStream : BaseTokenStreamTestCase
         builder.AddTransition(accept, middle, 'c');
         builder.SetAccept(accept, true);
         Automaton cycleGraph = builder.Finish();
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => AutomatonToTokenStream.ToTokenStream(cycleGraph)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => AutomatonToTokenStream.ToTokenStream(cycleGraph));
     }
 }

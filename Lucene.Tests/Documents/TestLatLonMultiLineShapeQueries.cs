@@ -24,7 +24,7 @@ public class TestLatLonMultiLineShapeQueries : BaseLatLonShapeTestCase
 
     protected override Field[] CreateIndexableFields(string name, object o)
     {
-        Line[] lines = (Line[])(o);
+        Line[] lines = (Line[])o;
         IList<Field> allFields = new List<Field>();
         foreach (Line line in lines)
         {
@@ -57,7 +57,7 @@ public class TestLatLonMultiLineShapeQueries : BaseLatLonShapeTestCase
 
         public override bool TestComponentQuery(Component2D query, object shape)
         {
-            Line[] lines = (Line[])(shape);
+            Line[] lines = (Line[])shape;
             foreach (Line l in lines)
             {
                 bool b = LINEVALIDATOR.TestComponentQuery(query, l);

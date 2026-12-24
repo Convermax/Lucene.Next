@@ -176,14 +176,14 @@ public class TestBooleanScorer : LuceneTestCase
         // no scores -> constant-score term scorer
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE_NO_SCORES, 1);
         ScorerSupplier ss = weight.ScorerSupplier(ctx);
-        BulkScorer scorer = ((BooleanScorerSupplier)(ss)).BooleanScorer();
+        BulkScorer scorer = ((BooleanScorerSupplier)ss).BooleanScorer();
         // term scorer
         AssertThat(scorer, InstanceOf(typeof(ConstantScoreBulkScorer)));
         // scores -> term scorer too
         query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Build();
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE, 1);
         ss = weight.ScorerSupplier(ctx);
-        scorer = ((BooleanScorerSupplier)(ss)).BooleanScorer();
+        scorer = ((BooleanScorerSupplier)ss).BooleanScorer();
         // term scorer
         AssertThat(scorer, InstanceOf(typeof(BatchScoreBulkScorer)));
         w.Dispose();
@@ -277,7 +277,7 @@ public class TestBooleanScorer : LuceneTestCase
         Query filterQuery = new TermQuery(new Term("filter", "yes"));
         Query query = new BooleanQuery.Builder().Add(filterQuery, Occur.FILTER).Add(new TermQuery(new Term("optional", "a")), Occur.SHOULD).Add(new TermQuery(new Term("optional", "b")), Occur.SHOULD).SetMinimumNumberShouldMatch(1).Build();
         IndexSearcher searcher = new IndexSearcher(reader);
-        LRUQueryCache queryCache = new LRUQueryCache(16, 1 << 25, ((context) => context.Reader() != null), 1F);
+        LRUQueryCache queryCache = new LRUQueryCache(16, 1 << 25, (context) => context.Reader() != null, 1F);
         searcher.SetQueryCache(queryCache);
         searcher.SetQueryCachingPolicy(new CacheOnly(filterQuery));
         LeafReaderContext context = reader.Leaves()[0];
@@ -335,7 +335,7 @@ public class TestBooleanScorer : LuceneTestCase
         Query filterQuery = new TermQuery(new Term("filter", "yes"));
         Query query = new BooleanQuery.Builder().Add(filterQuery, Occur.FILTER).Add(new PhraseQuery("optional", "quick", "brown"), Occur.SHOULD).Add(new PhraseQuery("optional", "lazy", "dog"), Occur.SHOULD).SetMinimumNumberShouldMatch(1).Build();
         IndexSearcher searcher = new IndexSearcher(reader);
-        LRUQueryCache queryCache = new LRUQueryCache(16, 1 << 25, ((context) => context.Reader() != null), 1F);
+        LRUQueryCache queryCache = new LRUQueryCache(16, 1 << 25, (context) => context.Reader() != null, 1F);
         searcher.SetQueryCache(queryCache);
         searcher.SetQueryCachingPolicy(new CacheOnly(filterQuery));
         LeafReaderContext context = reader.Leaves()[0];
@@ -545,7 +545,7 @@ public class TestBooleanScorer : LuceneTestCase
 
     public virtual void TestConstantScoreBulkScorerRejectsScoreModeThatNeedsScores()
     {
-        ExpectThrows(typeof(ArgumentException), (() => new ConstantScoreBulkScorer(1F, ScoreMode.COMPLETE, new CountingDocIdSetIterator(new int[] { 1 }))));
+        ExpectThrows(typeof(ArgumentException), () => new ConstantScoreBulkScorer(1F, ScoreMode.COMPLETE, new CountingDocIdSetIterator(new int[] { 1 })));
     }
 
     public virtual void TestConstantScoreScorerSupplierBulkCollectsTwoPhaseWithMatcher()
@@ -602,7 +602,7 @@ public class TestBooleanScorer : LuceneTestCase
 
         public void Collect(DocIdStream stream)
         {
-            stream.ForEach(((doc) => collected[count[0]++] = doc));
+            stream.ForEach((doc) => collected[count[0]++] = doc);
         }
 
         private readonly int[] collected;
@@ -738,22 +738,22 @@ public class TestBooleanScorer : LuceneTestCase
         Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST_NOT).Build();
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE, 1);
         ScorerSupplier ss = weight.ScorerSupplier(ctx);
-        BulkScorer scorer = ((BooleanScorerSupplier)(ss)).BooleanScorer();
+        BulkScorer scorer = ((BooleanScorerSupplier)ss).BooleanScorer();
         AssertThat(scorer, InstanceOf(typeof(ReqExclBulkScorer)));
         query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Add(MatchAllDocsQuery.INSTANCE, Occur.SHOULD).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST_NOT).Build();
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE, 1);
         ss = weight.ScorerSupplier(ctx);
-        scorer = ((BooleanScorerSupplier)(ss)).BooleanScorer();
+        scorer = ((BooleanScorerSupplier)ss).BooleanScorer();
         AssertThat(scorer, InstanceOf(typeof(ReqExclBulkScorer)));
         query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "baz")), Occur.MUST).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST_NOT).Build();
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE, 1);
         ss = weight.ScorerSupplier(ctx);
-        scorer = ((BooleanScorerSupplier)(ss)).BooleanScorer();
+        scorer = ((BooleanScorerSupplier)ss).BooleanScorer();
         AssertThat(scorer, InstanceOf(typeof(ReqExclBulkScorer)));
         query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "baz")), Occur.FILTER).Add(new TermQuery(new Term("foo", "bar")), Occur.MUST_NOT).Build();
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE, 1);
         ss = weight.ScorerSupplier(ctx);
-        scorer = ((BooleanScorerSupplier)(ss)).BooleanScorer();
+        scorer = ((BooleanScorerSupplier)ss).BooleanScorer();
         AssertThat(scorer, InstanceOf(typeof(ReqExclBulkScorer)));
         w.Dispose();
         reader.Dispose();
@@ -978,7 +978,7 @@ public class TestBooleanScorer : LuceneTestCase
             Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.FILTER).Build();
             Query rewrite = searcher.Rewrite(query);
             AssertThat(rewrite, InstanceOf(typeof(BoostQuery)));
-            AssertThat(((BoostQuery)(rewrite)).GetQuery(), InstanceOf(typeof(ConstantScoreQuery)));
+            AssertThat(((BoostQuery)rewrite).GetQuery(), InstanceOf(typeof(ConstantScoreQuery)));
         }
 
         Query[] queries = new Query[]
@@ -1083,7 +1083,7 @@ public class TestBooleanScorer : LuceneTestCase
         Query query = new BooleanQuery.Builder().Add(new TermQuery(new Term("foo", "bar")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "baz")), Occur.SHOULD).Add(new TermQuery(new Term("foo", "qux")), Occur.SHOULD).SetMinimumNumberShouldMatch(2).Build();
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1);
         ScorerSupplier ss = weight.ScorerSupplier(ctx);
-        AssertNull("TOP_SCORES + minShouldMatch > 1 must skip BooleanScorer and fall back to BS2/WAND", ((BooleanScorerSupplier)(ss)).BooleanScorer());
+        AssertNull("TOP_SCORES + minShouldMatch > 1 must skip BooleanScorer and fall back to BS2/WAND", ((BooleanScorerSupplier)ss).BooleanScorer());
         // Sanity: bulkScorer() itself returns a non-null BS2 (DefaultBulkScorer
         // wrapping WANDScorer).
         AssertTrue(ss.BulkScorer() is DefaultBulkScorer);
@@ -1091,7 +1091,7 @@ public class TestBooleanScorer : LuceneTestCase
         // matches are dense.
         weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.COMPLETE, 1);
         ss = weight.ScorerSupplier(ctx);
-        AssertTrue("COMPLETE + minShouldMatch > 1 (dense) should still use BooleanScorer", ((BooleanScorerSupplier)(ss)).BooleanScorer() is BooleanScorer);
+        AssertTrue("COMPLETE + minShouldMatch > 1 (dense) should still use BooleanScorer", ((BooleanScorerSupplier)ss).BooleanScorer() is BooleanScorer);
         reader.Dispose();
         w.Dispose();
         dir.Dispose();

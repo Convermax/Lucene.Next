@@ -20,7 +20,7 @@ public class Test2BPositions : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BPositions"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
@@ -29,7 +29,7 @@ public class Test2BPositions : LuceneTestCase
         if (mp is LogByteSizeMergePolicy)
         {
             // 1 petabyte:
-            ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
+            ((LogByteSizeMergePolicy)mp).SetMaxMergeMB(1024 * 1024 * 1024);
         }
 
         Document doc = new Document();

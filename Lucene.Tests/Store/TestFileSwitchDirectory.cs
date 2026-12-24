@@ -81,7 +81,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         FileSystemInfo primDir = CreateTempDir("foo");
         FileSystemInfo secondDir = CreateTempDir("bar");
         Directory dir = NewFSSwitchDirectory(primDir, secondDir, Collections.EmptySet<string>());
-        ExpectThrows<IndexNotFoundException>(typeof(IndexNotFoundException), (() => DirectoryReader.Open(dir)));
+        ExpectThrows<IndexNotFoundException>(typeof(IndexNotFoundException), () => DirectoryReader.Open(dir));
         dir.Dispose();
     }
 
@@ -96,11 +96,11 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
                 name = @out.GetName();
             }
 
-            AssertEquals(1, Arrays.Stream(directory.ListAll()).Filter(((f) => f.Equals(name))).Count());
-            AssertEquals(0, Arrays.Stream(directory.ListAll()).Filter(((f) => f.Equals("foo.cfs"))).Count());
+            AssertEquals(1, Arrays.Stream(directory.ListAll()).Filter((f) => f.Equals(name)).Count());
+            AssertEquals(0, Arrays.Stream(directory.ListAll()).Filter((f) => f.Equals("foo.cfs")).Count());
             directory.Rename(name, "foo.cfs");
-            AssertEquals(1, Arrays.Stream(directory.ListAll()).Filter(((f) => f.Equals("foo.cfs"))).Count());
-            AssertEquals(0, Arrays.Stream(directory.ListAll()).Filter(((f) => f.Equals(name))).Count());
+            AssertEquals(1, Arrays.Stream(directory.ListAll()).Filter((f) => f.Equals("foo.cfs")).Count());
+            AssertEquals(0, Arrays.Stream(directory.ListAll()).Filter((f) => f.Equals(name)).Count());
         }
 
         using (Directory directory = NewFSSwitchDirectory(Collections.Singleton("bar")))
@@ -112,7 +112,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
                 brokenName = @out.GetName();
             }
 
-            AtomicMoveNotSupportedException exception = ExpectThrows<AtomicMoveNotSupportedException>(typeof(AtomicMoveNotSupportedException), (() => directory.Rename(brokenName, "foo.bar")));
+            AtomicMoveNotSupportedException exception = ExpectThrows<AtomicMoveNotSupportedException>(typeof(AtomicMoveNotSupportedException), () => directory.Rename(brokenName, "foo.bar"));
             AssertEquals("foo_bar_0.tmp -> foo.bar: source and dest are in different directories", exception.GetMessage());
         }
     }
@@ -162,7 +162,7 @@ public class TestFileSwitchDirectory : BaseDirectoryTestCase
         using (FileSwitchDirectory dir = new FileSwitchDirectory(Collections.Singleton("tim"), new NIOFSDirectory(indexPath), new NIOFSDirectory(indexPath), true))
         {
             dir.CreateOutput("foo.tim", IOContext.DEFAULT).Dispose();
-            Func<string[], long> stripExtra = ((array) => Arrays.Stream(array).Filter(((f) => f.StartsWith("extra") == false)).Count());
+            Func<string[], long> stripExtra = (array) => Arrays.Stream(array).Filter((f) => f.StartsWith("extra") == false).Count();
             using (IndexInput indexInput = dir.OpenInput("foo.tim", IOContext.DEFAULT))
             {
                 if (Asserts.Enabled && !(indexInput != null))

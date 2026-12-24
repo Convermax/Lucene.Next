@@ -72,7 +72,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
         {
             public override double DoubleValue()
             {
-                return (double)(v.LongValue());
+                return (double)v.LongValue();
             }
 
             public override bool AdvanceExact(int doc)
@@ -113,7 +113,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            DoubleLongValuesSource that = (DoubleLongValuesSource)(o);
+            DoubleLongValuesSource that = (DoubleLongValuesSource)o;
             return Objects.Equals(inner, that.inner);
         }
 
@@ -204,7 +204,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            ConstantLongValuesSource that = (ConstantLongValuesSource)(o);
+            ConstantLongValuesSource that = (ConstantLongValuesSource)o;
             return value == that.value;
         }
 
@@ -241,7 +241,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            FieldValuesSource that = (FieldValuesSource)(o);
+            FieldValuesSource that = (FieldValuesSource)o;
             return Objects.Equals(field, that.field);
         }
 
@@ -307,7 +307,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
                 return this;
             }
 
-            return new LongValuesSortField(rewrittenSource, reverse, ((LongValuesComparatorSource)(GetComparatorSource())).missingValue);
+            return new LongValuesSortField(rewrittenSource, reverse, ((LongValuesComparatorSource)GetComparatorSource()).missingValue);
         }
     }
 

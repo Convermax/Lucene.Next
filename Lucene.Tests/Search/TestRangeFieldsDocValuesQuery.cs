@@ -396,7 +396,7 @@ public class TestRangeFieldsDocValuesQuery : LuceneTestCase
         AssertEquals(0, r.totalHits.value);
         // test on field of wrong type
         Query q2 = LongRangeDocValuesField.NewSlowIntersectsQuery("foo", new long[] { 20 }, new long[] { 27 });
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => searcher.Search(q2, 10)));
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => searcher.Search(q2, 10));
         reader.Dispose();
         dir.Dispose();
     }

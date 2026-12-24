@@ -50,7 +50,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
         public override bool Equals(object other)
         {
-            return (other is CheckClearAttributesAttributeImpl && ((CheckClearAttributesAttributeImpl)(other)).clearCalled == this.clearCalled);
+            return (other is CheckClearAttributesAttributeImpl && ((CheckClearAttributesAttributeImpl)other).clearCalled == this.clearCalled);
         }
 
         public override int GetHashCode()
@@ -676,7 +676,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         Directory dir = null;
         RandomIndexWriter iw = null;
         string postingsFormat = TestUtil.GetPostingsFormat("dummy");
-        bool codecOk = iterations * maxWordLength < 100000 && !(postingsFormat.Equals("SimpleText"));
+        bool codecOk = iterations * maxWordLength < 100000 && !postingsFormat.Equals("SimpleText");
         if (Rarely(random) && codecOk)
         {
             dir = NewFSDirectory(CreateTempDir("bttc"));
@@ -857,7 +857,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             }
             else if (c >= 0x20 && c < 0x80)
             {
-                sb.Append((char)(c));
+                sb.Append((char)c);
             }
             else
             {
@@ -1221,7 +1221,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         HashSet<string> actualStrings = new HashSet<string>();
         foreach (IntsRef ir in actualStringPaths)
         {
-            actualStrings.Add(Lucene.Util.Fst.Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)(TokenStreamToAutomaton.POS_SEP), ' '));
+            actualStrings.Add(Lucene.Util.Fst.Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)TokenStreamToAutomaton.POS_SEP, ' '));
         }
 
         foreach (string s in actualStrings)
@@ -1260,7 +1260,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         HashSet<string> paths = new HashSet<string>();
         foreach (IntsRef ir in actualStringPaths)
         {
-            paths.Add(Lucene.Util.Fst.Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)(TokenStreamToAutomaton.POS_SEP), ' '));
+            paths.Add(Lucene.Util.Fst.Util.ToBytesRef(ir, scratchBytesRefBuilder).Utf8ToString().Replace((char)TokenStreamToAutomaton.POS_SEP, ' '));
         }
 
         return paths;

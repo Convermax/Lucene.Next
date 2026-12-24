@@ -37,7 +37,7 @@ public sealed class CompetitiveImpactAccumulator
     {
         Arrays.Fill(maxFreqs, 0);
         otherFreqNormPairs.Clear();
-        if (Asserts.Enabled && !(AssertConsistent()))
+        if (Asserts.Enabled && !AssertConsistent())
             throw new InvalidOperationException("AssertConsistent()");
     }
 
@@ -49,7 +49,7 @@ public sealed class CompetitiveImpactAccumulator
     {
         if (norm >= byte.MinValue && norm <= byte.MaxValue)
         {
-            int index = (int)(uint)((byte)(norm));
+            int index = (int)(uint)(byte)norm;
             maxFreqs[index] = Math.Max(maxFreqs[index], freq);
         }
         else
@@ -57,7 +57,7 @@ public sealed class CompetitiveImpactAccumulator
             Add(new Impact(freq, norm), otherFreqNormPairs);
         }
 
-        if (Asserts.Enabled && !(AssertConsistent()))
+        if (Asserts.Enabled && !AssertConsistent())
             throw new InvalidOperationException("AssertConsistent()");
     }
 
@@ -78,7 +78,7 @@ public sealed class CompetitiveImpactAccumulator
             Add(entry, otherFreqNormPairs);
         }
 
-        if (Asserts.Enabled && !(AssertConsistent()))
+        if (Asserts.Enabled && !AssertConsistent())
             throw new InvalidOperationException("AssertConsistent()");
     }
 
@@ -92,7 +92,7 @@ public sealed class CompetitiveImpactAccumulator
         Array.Copy(otherMaxFreqs, 0, maxFreqs, 0, maxFreqs.Length);
         otherFreqNormPairs.Clear();
         otherFreqNormPairs.AddAll(acc.otherFreqNormPairs);
-        if (Asserts.Enabled && !(AssertConsistent()))
+        if (Asserts.Enabled && !AssertConsistent())
             throw new InvalidOperationException("AssertConsistent()");
     }
 
@@ -108,7 +108,7 @@ public sealed class CompetitiveImpactAccumulator
             int maxFreq = maxFreqs[i];
             if (maxFreq > maxFreqForLowerNorms)
             {
-                impacts.Add(new Impact(maxFreq, (byte)(i)));
+                impacts.Add(new Impact(maxFreq, (byte)i));
                 maxFreqForLowerNorms = maxFreq;
             }
         }

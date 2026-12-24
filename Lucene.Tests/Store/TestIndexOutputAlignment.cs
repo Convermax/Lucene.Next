@@ -35,13 +35,13 @@ public class TestIndexOutputAlignment : LuceneTestCase
         AssertInvalidAlignment(6);
         AssertInvalidAlignment(43);
         AssertInvalidAlignment(int.MinValue);
-        AssertThrows(typeof(ArgumentException), (() => IndexOutput.AlignOffset(-1L, 1)));
-        AssertThrows(typeof(OverflowException), (() => IndexOutput.AlignOffset(long.MaxValue, 2)));
+        AssertThrows(typeof(ArgumentException), () => IndexOutput.AlignOffset(-1L, 1));
+        AssertThrows(typeof(OverflowException), () => IndexOutput.AlignOffset(long.MaxValue, 2));
     }
 
     private static void AssertInvalidAlignment(int size)
     {
-        AssertThrows(typeof(ArgumentException), (() => IndexOutput.AlignOffset(1L, size)));
+        AssertThrows(typeof(ArgumentException), () => IndexOutput.AlignOffset(1L, size));
     }
 
     public virtual void TestOutputAlignment()

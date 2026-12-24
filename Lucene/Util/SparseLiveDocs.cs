@@ -113,7 +113,7 @@ public sealed class SparseLiveDocs : LiveDocs
 
     public DocIdSetIterator LiveDocsIterator()
     {
-        return new FilteredDocIdSetIterator(maxDoc, maxDoc - deletedCount, ((doc) => !deletedDocs[doc]));
+        return new FilteredDocIdSetIterator(maxDoc, maxDoc - deletedCount, (doc) => !deletedDocs[doc]);
     }
 
     public DocIdSetIterator DeletedDocsIterator()

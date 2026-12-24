@@ -250,7 +250,7 @@ internal class Circle2D : Component2D
             this.centerY = centerY;
             this.rectangle = XYRectangle.FromPointDistance(centerX, centerY, radius);
             // product performed with doubles
-            this.radiusSquared = (double)(radius) * radius;
+            this.radiusSquared = (double)radius * radius;
         }
 
         public virtual PointValues.Relation Relate(double minX, double maxX, double minY, double maxY)

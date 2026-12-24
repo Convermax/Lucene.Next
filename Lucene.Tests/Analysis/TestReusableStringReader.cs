@@ -29,7 +29,7 @@ public class TestReusableStringReader : LuceneTestCase
         AssertEquals("foo", new string(buf, 1, 3));
         AssertEquals(2, reader.Read(buf, 2, 2));
         AssertEquals("ba", new string(buf, 2, 2));
-        AssertEquals('r', (char)(reader.Read()));
+        AssertEquals('r', (char)reader.Read());
         //intentionally changed to 0 to make compatible with .NET
         AssertEquals(0, reader.Read(buf));
         reader.Dispose();
@@ -38,7 +38,7 @@ public class TestReusableStringReader : LuceneTestCase
         int ch;
         while ((ch = reader.Read()) != -1)
         {
-            sb.Append((char)(ch));
+            sb.Append((char)ch);
         }
 
         reader.Dispose();

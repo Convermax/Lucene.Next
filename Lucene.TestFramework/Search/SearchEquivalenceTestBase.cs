@@ -106,12 +106,12 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
     /// </summary>
     internal static char RandomChar()
     {
-        char c = (char)(TestUtil.NextInt(Random(), 'a', 'z'));
+        char c = (char)TestUtil.NextInt(Random(), 'a', 'z');
         if (Random().NextBoolean())
         {
             // bias towards earlier chars, so that chars have a ~ zipfian distribution with earlier chars
             // having a higher frequency
-            c = (char)(TestUtil.NextInt(Random(), 'a', c));
+            c = (char)TestUtil.NextInt(Random(), 'a', c);
         }
 
         return c;

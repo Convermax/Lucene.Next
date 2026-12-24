@@ -153,15 +153,15 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         Document doc2 = storedFields.Document(0);
         IEnumerator<IndexableField> it = doc2.GetFields().GetEnumerator();
         AssertTrue(it.MoveNext());
-        Field f = (Field)(it.Current);
+        Field f = (Field)it.Current;
         AssertEquals(f.Name(), "zzz");
         AssertEquals(f.StringValue(), "a b c");
         AssertTrue(it.MoveNext());
-        f = (Field)(it.Current);
+        f = (Field)it.Current;
         AssertEquals(f.Name(), "aaa");
         AssertEquals(f.StringValue(), "a b c");
         AssertTrue(it.MoveNext());
-        f = (Field)(it.Current);
+        f = (Field)it.Current;
         AssertEquals(f.Name(), "zzz");
         AssertEquals(f.StringValue(), "1 2 3");
         AssertFalse(it.MoveNext());
@@ -177,7 +177,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         byte[] b = new byte[50];
         for (int i = 0; i < 50; i++)
-            b[i] = (byte)((i + 77));
+            b[i] = (byte)(i + 77);
         Document doc = new Document();
         Field f = new StoredField("binary", b, 10, 17);
         byte[] bx = f.BinaryValue().bytes;
@@ -270,11 +270,11 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             for (int docID = 0; docID < sub.NumDocs(); docID++)
             {
                 Document doc = storedFields.Document(docID);
-                Field f = (Field)(doc.GetField("nf"));
+                Field f = (Field)doc.GetField("nf");
                 AssertTrue("got f=" + f, f is StoredField);
                 AssertEquals(docID, ids.NextDoc());
-                AssertEquals(answers[(int)(ids.LongValue())], f.NumericValue());
-                AssertEquals(typeAnswers[(int)(ids.LongValue())], f.NumericValue().GetUnderlyingType());
+                AssertEquals(answers[(int)ids.LongValue()], f.NumericValue());
+                AssertEquals(typeAnswers[(int)ids.LongValue()], f.NumericValue().GetUnderlyingType());
             }
         }
 
@@ -488,7 +488,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         byte[] result = new byte[length];
         for (int i = 0; i < length; ++i)
         {
-            result[i] = (byte)(Random().NextInt(max));
+            result[i] = (byte)Random().NextInt(max);
         }
 
         return result;
@@ -752,7 +752,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConf);
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(dir)).SetThrottling(Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(Throttling.NEVER);
         }
 
         // emptyDoc
@@ -935,7 +935,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
         FieldType storeType = new FieldType(TextField.TYPE_STORED);
         storeType.SetStored(true);
-        Func<string, Document> documentFactory = ((id) =>
+        Func<string, Document> documentFactory = (id) =>
         {
             Document doc = new Document();
             doc.Add(new StringField("id", id, Random().NextBoolean() ? Field.Store.YES : Field.Store.NO));
@@ -959,7 +959,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             }
 
             return doc;
-        });
+        };
         Dictionary<string, Document> docs = new Dictionary<string, Document>();
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; i++)
@@ -974,7 +974,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         iwc.SetIndexSort(new Sort(sortFields));
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
         IList<string> addedIds = new List<string>();
-        Runnable verifyStoreFields = (() =>
+        Runnable verifyStoreFields = () =>
         {
             if (addedIds.IsEmpty())
             {
@@ -998,7 +998,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
                         TopDocs hits = searcher.Search(new TermQuery(new Term("id", testID)), 1);
                         AssertEquals(1, hits.totalHits.value);
-                        IList<IndexableField> expectedFields = docs[testID].GetFields().Stream().Filter(((f) => f.FieldType().IsStored)).ToList();
+                        IList<IndexableField> expectedFields = docs[testID].GetFields().Stream().Filter((f) => f.FieldType().IsStored).ToList();
                         Document actualDoc = actualStoredFields.Document(hits.scoreDocs[0].doc);
                         AssertEquals(expectedFields.Count, actualDoc.GetFields().Count);
                         foreach (IndexableField expectedField in expectedFields)
@@ -1014,7 +1014,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             {
                 throw new IOException(nameof(IOException), e);
             }
-        });
+        };
         IList<string> ids = new List<string>(docs.KeySet());
         Collections.Shuffle(ids, Random());
         foreach (string id in ids)

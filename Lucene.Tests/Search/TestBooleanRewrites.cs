@@ -16,7 +16,7 @@ public class TestBooleanRewrites : LuceneTestCase
         string FIELD = "content";
         string VALUE = "foo";
         Directory dir = NewDirectory();
-        (new RandomIndexWriter(Random(), dir)).Dispose();
+        new RandomIndexWriter(Random(), dir).Dispose();
         IndexReader r = DirectoryReader.Open(dir);
         TermQuery expected = new TermQuery(new Term(FIELD, VALUE));
         int numLayers = AtLeast(3);
@@ -49,7 +49,7 @@ public class TestBooleanRewrites : LuceneTestCase
         // Single clauses rewrite to a term query
         Query rewritten1 = query1.Build().Rewrite(searcher);
         AssertTrue(rewritten1 is BoostQuery);
-        AssertEquals(0F, ((BoostQuery)(rewritten1)).GetBoost(), 0F);
+        AssertEquals(0F, ((BoostQuery)rewritten1).GetBoost(), 0F);
         // When there are two clauses, we cannot rewrite, but if one of them creates
         // a null scorer we will end up with a single filter scorer and will need to
         // make sure to set score=0
@@ -159,7 +159,7 @@ public class TestBooleanRewrites : LuceneTestCase
     public virtual void TestDeeplyNestedBooleanRewriteShouldClauses()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        Func<int, TermQuery> termQueryFunction = ((i) => new TermQuery(new Term("layer[" + i + "]", "foo")));
+        Func<int, TermQuery> termQueryFunction = (i) => new TermQuery(new Term("layer[" + i + "]", "foo"));
         int depth = TestUtil.NextInt(Random(), 10, 30);
         TestRewriteQuery rewriteQueryExpected = new TestRewriteQuery();
         TestRewriteQuery rewriteQuery = new TestRewriteQuery();
@@ -189,7 +189,7 @@ public class TestBooleanRewrites : LuceneTestCase
     public virtual void TestDeeplyNestedBooleanRewrite()
     {
         IndexSearcher searcher = NewSearcher(new MultiReader());
-        Func<int, TermQuery> termQueryFunction = ((i) => new TermQuery(new Term("layer[" + i + "]", "foo")));
+        Func<int, TermQuery> termQueryFunction = (i) => new TermQuery(new Term("layer[" + i + "]", "foo"));
         int depth = TestUtil.NextInt(Random(), 10, 30);
         TestRewriteQuery rewriteQueryExpected = new TestRewriteQuery();
         TestRewriteQuery rewriteQuery = new TestRewriteQuery();
@@ -256,7 +256,7 @@ public class TestBooleanRewrites : LuceneTestCase
             StringBuilder text = new StringBuilder();
             for (int j = 0; j < numTerms; ++j)
             {
-                text.Append((char)(('a' + Random().NextInt(4)))).Append(' ');
+                text.Append((char)('a' + Random().NextInt(4))).Append(' ');
             }
 
             f.SetStringValue(text.ToString());
@@ -387,8 +387,8 @@ public class TestBooleanRewrites : LuceneTestCase
     {
         AssertEquals(td1.totalHits.value, td2.totalHits.value);
         AssertEquals(td1.scoreDocs.Length, td2.scoreDocs.Length);
-        Dictionary<int, float> expectedScores = Arrays.Stream(td1.scoreDocs).Collect(Collectors.ToMap(((ScoreDoc sd) => sd.doc), ((sd) => sd.score)));
-        HashSet<int> actualResultSet = Arrays.Stream(td2.scoreDocs).Map(((sd) => sd.doc)).Collect(Collectors.ToSet<int>());
+        Dictionary<int, float> expectedScores = Arrays.Stream(td1.scoreDocs).Collect(Collectors.ToMap((ScoreDoc sd) => sd.doc, (sd) => sd.score));
+        HashSet<int> actualResultSet = Arrays.Stream(td2.scoreDocs).Map((sd) => sd.doc).Collect(Collectors.ToSet<int>());
         AssertEquals("Set of matching documents differs", expectedScores.KeySet(), actualResultSet);
         foreach (ScoreDoc scoreDoc in td2.scoreDocs)
         {

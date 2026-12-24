@@ -38,7 +38,7 @@ public sealed class BlockPackedWriter : AbstractBlockPackedWriter
         }
 
         int token = (bitsRequired << BPV_SHIFT) | (min == 0 ? MIN_VALUE_EQUALS_0 : 0);
-        @out.WriteByte((byte)(token));
+        @out.WriteByte((byte)token);
         if (min != 0)
         {
             WriteVLong(@out, ZigZagEncode(min) - 1);

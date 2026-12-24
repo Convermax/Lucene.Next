@@ -45,7 +45,7 @@ public sealed class LongPoint : Field
             throw new InvalidOperationException("this field (name=" + name + ") uses " + type.PointDimensionCount() + " dimensions; cannot convert to a single numeric value");
         }
 
-        BytesRef bytes = (BytesRef)(fieldsData);
+        BytesRef bytes = (BytesRef)fieldsData;
         if (Asserts.Enabled && !(bytes.length == sizeof(long)))
             throw new InvalidOperationException("bytes.length==sizeof(long) ");
         return DecodeDimension(bytes.bytes, bytes.offset);
@@ -119,7 +119,7 @@ public sealed class LongPoint : Field
         result.Append(" <");
         result.Append(name);
         result.Append(':');
-        BytesRef bytes = (BytesRef)(fieldsData);
+        BytesRef bytes = (BytesRef)fieldsData;
         for (int dim = 0; dim < type.PointDimensionCount(); dim++)
         {
             if (dim > 0)

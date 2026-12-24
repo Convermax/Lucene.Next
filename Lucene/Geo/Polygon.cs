@@ -201,7 +201,7 @@ public sealed class Polygon : LatLonGeometry
             return false;
         if (GetType() != obj.GetType())
             return false;
-        Polygon other = (Polygon)(obj);
+        Polygon other = (Polygon)obj;
         if (!Arrays.Equals(holes, other.holes))
             return false;
         if (!Arrays.Equals(polyLats, other.polyLats))

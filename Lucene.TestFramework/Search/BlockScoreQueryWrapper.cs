@@ -29,7 +29,7 @@ public sealed class BlockScoreQueryWrapper : Query
             return false;
         }
 
-        BlockScoreQueryWrapper that = (BlockScoreQueryWrapper)(obj);
+        BlockScoreQueryWrapper that = (BlockScoreQueryWrapper)obj;
         return Objects.Equals(query, that.query) && blockLength == that.blockLength;
     }
 

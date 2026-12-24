@@ -43,7 +43,7 @@ public sealed class LongField : Field
     public override BytesRef BinaryValue()
     {
         var bytes = new byte[sizeof(long)];
-        NumericUtils.LongToSortableBytes((long)(fieldsData), bytes, 0);
+        NumericUtils.LongToSortableBytes((long)fieldsData, bytes, 0);
         return new BytesRef(bytes);
     }
 

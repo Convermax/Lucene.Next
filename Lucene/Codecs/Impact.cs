@@ -35,7 +35,7 @@ public sealed class Impact
     {
         if (obj == null || GetType() != obj.GetType())
             return false;
-        Impact other = (Impact)(obj);
+        Impact other = (Impact)obj;
         return freq == other.freq && norm == other.norm;
     }
 }

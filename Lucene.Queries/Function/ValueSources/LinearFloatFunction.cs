@@ -71,7 +71,7 @@ public class LinearFloatFunction : ValueSource
     {
         if (typeof(LinearFloatFunction) != o.GetType())
             return false;
-        LinearFloatFunction other = (LinearFloatFunction)(o);
+        LinearFloatFunction other = (LinearFloatFunction)o;
         return this.slope == other.slope && this.intercept == other.intercept && this.source.Equals(other.source);
     }
 }

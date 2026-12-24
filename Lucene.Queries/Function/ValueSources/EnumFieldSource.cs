@@ -106,7 +106,7 @@ public class EnumFieldSource : FieldCacheSource
         {
             if (Exists(doc))
             {
-                return (int)(arr.LongValue());
+                return (int)arr.LongValue();
             }
             else
             {
@@ -183,7 +183,7 @@ public class EnumFieldSource : FieldCacheSource
             return false;
         if (!base.Equals(o))
             return false;
-        EnumFieldSource that = (EnumFieldSource)(o);
+        EnumFieldSource that = (EnumFieldSource)o;
         if (!Objects.Equals(enumIntToStringMap, that.enumIntToStringMap))
             return false;
         if (!Objects.Equals(enumStringToIntMap, that.enumStringToIntMap))

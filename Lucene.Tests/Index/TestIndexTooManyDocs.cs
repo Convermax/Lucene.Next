@@ -30,7 +30,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
             {
                 if (i >= 2)
                 {
-                    threads[i] = new ThreadWrapper((() =>
+                    threads[i] = new ThreadWrapper(() =>
                     {
                         latch.CountDown();
                         try
@@ -73,11 +73,11 @@ public class TestIndexTooManyDocs : LuceneTestCase
                         {
                             indexingDone.CountDown();
                         }
-                    }));
+                    });
                 }
                 else
                 {
-                    threads[i] = new ThreadWrapper((() =>
+                    threads[i] = new ThreadWrapper(() =>
                     {
                         try
                         {
@@ -100,7 +100,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
                         {
                             throw new InvalidOperationException(nameof(Exception), e);
                         }
-                    }));
+                    });
                 }
 
                 threads[i].Start();

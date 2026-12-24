@@ -56,7 +56,7 @@ public sealed class MutablePointTreeReaderUtils
         {
             if (k < config.PackedBytesLength())
             {
-                return (int)(uint)(reader.GetByteAt(i, k));
+                return (int)(uint)reader.GetByteAt(i, k);
             }
             else
             {
@@ -239,11 +239,11 @@ public sealed class MutablePointTreeReaderUtils
         {
             if (k < dimCmpBytes)
             {
-                return (int)(uint)(reader.GetByteAt(i, dimOffset + k));
+                return (int)(uint)reader.GetByteAt(i, dimOffset + k);
             }
             else if (k < dataCmpBytes)
             {
-                return (int)(uint)(reader.GetByteAt(i, config.PackedIndexBytesLength() + k - dimCmpBytes));
+                return (int)(uint)reader.GetByteAt(i, config.PackedIndexBytesLength() + k - dimCmpBytes);
             }
             else
             {

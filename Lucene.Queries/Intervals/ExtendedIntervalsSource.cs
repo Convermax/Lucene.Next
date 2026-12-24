@@ -135,7 +135,7 @@ internal class ExtendedIntervalsSource : IntervalsSource
             return Collections.SingletonList<IntervalsSource>(this);
         }
 
-        return inner.Stream().Map(((s) => (IntervalsSource)new ExtendedIntervalsSource(s, before, after))).Collect(Collectors.ToSet<IntervalsSource>());
+        return inner.Stream().Map((s) => (IntervalsSource)new ExtendedIntervalsSource(s, before, after)).Collect(Collectors.ToSet<IntervalsSource>());
     }
 
     public override bool Equals(object o)
@@ -144,7 +144,7 @@ internal class ExtendedIntervalsSource : IntervalsSource
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        ExtendedIntervalsSource that = (ExtendedIntervalsSource)(o);
+        ExtendedIntervalsSource that = (ExtendedIntervalsSource)o;
         return before == that.before && after == that.after && Objects.Equals(source, that.source);
     }
 

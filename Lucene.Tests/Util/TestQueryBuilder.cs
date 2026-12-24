@@ -214,7 +214,7 @@ public class TestQueryBuilder : LuceneTestCase
             if (ch < 0)
                 return false;
             ClearAttributes();
-            termAtt.SetEmpty().Append((char)(ch));
+            termAtt.SetEmpty().Append((char)ch);
             return true;
         }
     }
@@ -442,17 +442,17 @@ public class TestQueryBuilder : LuceneTestCase
         QueryBuilder qb = new QueryBuilder(null);
         using (TokenStream ts = new CannedBinaryTokenStream(tokens))
         {
-            ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() => qb.AnalyzeGraphBoolean("", ts, BooleanClause.Occur.MUST)));
+            ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () => qb.AnalyzeGraphBoolean("", ts, BooleanClause.Occur.MUST));
         }
 
         using (TokenStream ts = new CannedBinaryTokenStream(tokens))
         {
-            ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() => qb.AnalyzeGraphBoolean("", ts, BooleanClause.Occur.SHOULD)));
+            ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () => qb.AnalyzeGraphBoolean("", ts, BooleanClause.Occur.SHOULD));
         }
 
         using (TokenStream ts = new CannedBinaryTokenStream(tokens))
         {
-            ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() => qb.AnalyzeGraphPhrase(ts, "", 0)));
+            ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () => qb.AnalyzeGraphPhrase(ts, "", 0));
         }
     }
 

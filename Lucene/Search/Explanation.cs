@@ -135,7 +135,7 @@ public sealed class Explanation
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        Explanation that = (Explanation)(o);
+        Explanation that = (Explanation)o;
         return match == that.match && Objects.Equals(value, that.value) && Objects.Equals(description, that.description) && Objects.Equals(details, that.details);
     }
 

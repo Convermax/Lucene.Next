@@ -44,7 +44,7 @@ public sealed class TrimFilter : TokenFilter
         {
             if (start < end)
             {
-                termAtt.CopyBuffer(termBuffer, start, (end - start));
+                termAtt.CopyBuffer(termBuffer, start, end - start);
             }
             else
             {

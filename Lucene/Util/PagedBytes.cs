@@ -59,8 +59,8 @@ public sealed class PagedBytes : Accountable
                 return;
             }
 
-            int index = (int)((start >> blockBits));
-            int offset = (int)((start & blockMask));
+            int index = (int)(start >> blockBits);
+            int offset = (int)(start & blockMask);
             if (blockSize - offset >= length)
             {
                 // Within block
@@ -83,8 +83,8 @@ public sealed class PagedBytes : Accountable
         /// <remarks>@lucene.internal</remarks>
         public byte GetByte(long o)
         {
-            int index = (int)((o >> blockBits));
-            int offset = (int)((o & blockMask));
+            int index = (int)(o >> blockBits);
+            int offset = (int)(o & blockMask);
             return blocks[index][offset];
         }
 
@@ -97,8 +97,8 @@ public sealed class PagedBytes : Accountable
          // TODO: this really needs to be refactored into fieldcacheimpl
         public void Fill(BytesRef b, long start)
         {
-            int index = (int)((start >> blockBits));
-            int offset = (int)((start & blockMask));
+            int index = (int)(start >> blockBits);
+            int offset = (int)(start & blockMask);
             byte[] block = b.bytes = blocks[index];
             if ((block[offset] & 128) == 0)
             {
@@ -107,7 +107,7 @@ public sealed class PagedBytes : Accountable
             }
             else
             {
-                b.length = ((short)(BitUtil.VH_BE_SHORT.Get(block, offset))) & 0x7FFF;
+                b.length = ((short)BitUtil.VH_BE_SHORT.Get(block, offset)) & 0x7FFF;
                 b.offset = offset + 2;
                 if (Asserts.Enabled && !(b.length > 0))
                     throw new InvalidOperationException("b.length>0");
@@ -181,7 +181,7 @@ public sealed class PagedBytes : Accountable
             }
             else
             {
-                @in.ReadBytes(currentBlock, upto, (int)(byteCount), false);
+                @in.ReadBytes(currentBlock, upto, (int)byteCount, false);
                 upto += (int)byteCount;
                 break;
             }
@@ -256,7 +256,7 @@ public sealed class PagedBytes : Accountable
         }
         else
         {
-            return (numBlocks * ((long)(blockSize))) + upto;
+            return (numBlocks * ((long)blockSize)) + upto;
         }
     }
 
@@ -307,11 +307,11 @@ public sealed class PagedBytes : Accountable
         long pointer = GetPointer();
         if (bytes.length < 128)
         {
-            currentBlock[upto++] = (byte)(bytes.length);
+            currentBlock[upto++] = (byte)bytes.length;
         }
         else
         {
-            BitUtil.VH_BE_SHORT.Set(currentBlock, upto, (short)((bytes.length | 0x8000)));
+            BitUtil.VH_BE_SHORT.Set(currentBlock, upto, (short)(bytes.length | 0x8000));
             upto += 2;
         }
 
@@ -347,7 +347,7 @@ public sealed class PagedBytes : Accountable
         /// </summary>
         public long GetPosition()
         {
-            return (long)(currentBlockIndex) * this.pclass.blockSize + currentBlockUpto;
+            return (long)currentBlockIndex * this.pclass.blockSize + currentBlockUpto;
         }
 
         /// <summary>
@@ -355,9 +355,9 @@ public sealed class PagedBytes : Accountable
         /// </summary>
         public void SetPosition(long pos)
         {
-            currentBlockIndex = (int)((pos >> this.pclass.blockBits));
+            currentBlockIndex = (int)(pos >> this.pclass.blockBits);
             currentBlock = this.pclass.blocks[currentBlockIndex];
-            currentBlockUpto = (int)((pos & this.pclass.blockMask));
+            currentBlockUpto = (int)(pos & this.pclass.blockMask);
         }
 
         public override byte ReadByte()

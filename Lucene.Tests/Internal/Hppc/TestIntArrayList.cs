@@ -363,10 +363,10 @@ public class TestIntArrayList : LuceneTestCase
         AssertEquals(key1, IntArrayList.From(key1, key2, key3).Stream().Min().OrElseThrow());
         AssertEquals(key3, IntArrayList.From(key2, key1, key3).Stream().Max().OrElseThrow());
         AssertEquals(0, IntArrayList.From(key1, key2, -key3).Stream().Sum());
-        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() =>
+        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), () =>
         {
             IntArrayList.From().Stream().Min().OrElseThrow();
-        }));
+        });
     }
 
     public virtual void TestSort()

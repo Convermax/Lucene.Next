@@ -223,7 +223,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                     //  System.out.println("    write floorLeadByte=" +
                     // Integer.toHexString(sub.floorLeadByte&0xff));
                     // }
-                    scratchBytes.WriteByte((byte)(sub.floorLeadByte));
+                    scratchBytes.WriteByte((byte)sub.floorLeadByte);
                     // System.out.println("  write floor byte=" + (byte) sub.floorLeadByte + " ordShift=" +
                     // sumTotalTermCount);
                     scratchBytes.WriteVLong(sumTotalTermCount - lastSumTotalTermCount);
@@ -358,7 +358,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 int suffixLeadLabel;
                 if (ent.isTerm)
                 {
-                    PendingTerm term = (PendingTerm)(ent);
+                    PendingTerm term = (PendingTerm)ent;
                     if (term.termBytes.Length == prefixLength)
                     {
                         // Suffix is 0, i.e. prefix 'foo' and term is
@@ -375,7 +375,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 }
                 else
                 {
-                    PendingBlock block = (PendingBlock)(ent);
+                    PendingBlock block = (PendingBlock)ent;
                     if (Asserts.Enabled && !(block.prefix.length > prefixLength))
                         throw new InvalidOperationException("block.prefix.length>prefixLength");
                     suffixLeadLabel = block.prefix.bytes[block.prefix.offset + prefixLength] & 0xff;
@@ -476,10 +476,10 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 for (int i = start; i < end; i++)
                 {
                     PendingEntry ent = pending[i];
-                    if (Asserts.Enabled && !(ent.isTerm))
+                    if (Asserts.Enabled && !ent.isTerm)
                         throw new InvalidOperationException("i=" + i);
-                    PendingTerm term = (PendingTerm)(ent);
-                    if (Asserts.Enabled && !(StringHelper.StartsWith(term.termBytes, prefix)))
+                    PendingTerm term = (PendingTerm)ent;
+                    if (Asserts.Enabled && !StringHelper.StartsWith(term.termBytes, prefix))
                         throw new InvalidOperationException(term + " prefix=" + prefix);
                     BlockTermState state = term.state;
                     int suffix = term.termBytes.Length - prefixLength;
@@ -522,8 +522,8 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                     PendingEntry ent = pending[i];
                     if (ent.isTerm)
                     {
-                        PendingTerm term = (PendingTerm)(ent);
-                        if (Asserts.Enabled && !(StringHelper.StartsWith(term.termBytes, prefix)))
+                        PendingTerm term = (PendingTerm)ent;
+                        if (Asserts.Enabled && !StringHelper.StartsWith(term.termBytes, prefix))
                             throw new InvalidOperationException(term + " prefix=" + prefix);
                         BlockTermState state = term.state;
                         int suffix = term.termBytes.Length - prefixLength;
@@ -564,8 +564,8 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                     }
                     else
                     {
-                        PendingBlock block = (PendingBlock)(ent);
-                        if (Asserts.Enabled && !(StringHelper.StartsWith(block.prefix, prefix)))
+                        PendingBlock block = (PendingBlock)ent;
+                        if (Asserts.Enabled && !StringHelper.StartsWith(block.prefix, prefix))
                             throw new InvalidOperationException("StringHelper.StartsWith(block.prefix,prefix)");
                         int suffix = block.prefix.length - prefixLength;
                         if (Asserts.Enabled && !(suffix > 0))
@@ -593,21 +593,21 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
             // this would take more space but would enable binary
             // search on lookup
             // Write suffixes byte[] blob to terms dict output:
-            @out.WriteVInt((int)((suffixWriter.Size() << 1)) | (isLeafBlock ? 1 : 0));
+            @out.WriteVInt((int)(suffixWriter.Size() << 1) | (isLeafBlock ? 1 : 0));
             suffixWriter.CopyTo(this.pclass.@out);
             suffixWriter.Reset();
             this.pclass.// Write term stats byte[] blob
-            @out.WriteVInt((int)(statsWriter.Size()));
+            @out.WriteVInt((int)statsWriter.Size());
             statsWriter.CopyTo(this.pclass.@out);
             statsWriter.Reset();
             this.pclass.// Write term meta data byte[] blob
-            @out.WriteVInt((int)(metaWriter.Size()));
+            @out.WriteVInt((int)metaWriter.Size());
             metaWriter.CopyTo(this.pclass.@out);
             metaWriter.Reset();
             if (hasFloorLeadLabel)
             {
                 // We already allocated to length+1 above:
-                prefix.bytes[prefix.length++] = (byte)(floorLeadLabel);
+                prefix.bytes[prefix.length++] = (byte)floorLeadLabel;
             }
 
             return new PendingBlock(prefix, startFP, hasTerms, totalTermCount, isFloor, floorLeadLabel, subIndices);
@@ -704,7 +704,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 // We better have one final "root" block:
                 if (Asserts.Enabled && !(pending.Count == 1 && !pending[0].isTerm))
                     throw new InvalidOperationException("pending.size()=" + pending.Count + " pending=" + JavaText.Format(pending));
-                PendingBlock root = (PendingBlock)(pending[0]);
+                PendingBlock root = (PendingBlock)pending[0];
                 if (Asserts.Enabled && !(root.prefix.length == 0))
                     throw new InvalidOperationException("root.prefix.length==0");
                 if (Asserts.Enabled && !(root.index.GetEmptyOutput() != null))
@@ -718,7 +718,7 @@ public sealed class OrdsBlockTreeTermsWriter : FieldsConsumer
                 if (Asserts.Enabled && !(lastPendingTerm != null))
                     throw new InvalidOperationException("lastPendingTerm!=null");
                 BytesRef maxTerm = new BytesRef(lastPendingTerm.termBytes);
-                this.pclass.fields.Add(new FieldMetaData(fieldInfo, ((PendingBlock)(pending[0])).index.GetEmptyOutput(), numTerms, indexStartFP, sumTotalTermFreq, sumDocFreq, docsSeen.Cardinality(), minTerm, maxTerm));
+                this.pclass.fields.Add(new FieldMetaData(fieldInfo, ((PendingBlock)pending[0]).index.GetEmptyOutput(), numTerms, indexStartFP, sumTotalTermFreq, sumDocFreq, docsSeen.Cardinality(), minTerm, maxTerm));
             }
             else
             {

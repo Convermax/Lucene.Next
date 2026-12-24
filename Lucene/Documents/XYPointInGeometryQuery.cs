@@ -216,7 +216,7 @@ internal sealed class XYPointInGeometryQuery : Query
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((XYPointInGeometryQuery)(other));
+        return SameClassAs(other) && EqualsTo((XYPointInGeometryQuery)other);
     }
 
     private bool EqualsTo(XYPointInGeometryQuery other)

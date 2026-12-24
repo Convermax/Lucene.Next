@@ -42,7 +42,7 @@ public class BytesRefBlockPool : Accountable
         else
         {
             // length is 2 bytes
-            term.length = ((short)(BitUtil.VH_BE_SHORT.Get(bytes, pos))) & 0x7FFF;
+            term.length = ((short)BitUtil.VH_BE_SHORT.Get(bytes, pos)) & 0x7FFF;
             term.offset = pos + 2;
         }
 
@@ -79,7 +79,7 @@ public class BytesRefBlockPool : Accountable
         if (length < 128)
         {
             // 1 byte to store length
-            buffer[bufferUpto] = (byte)(length);
+            buffer[bufferUpto] = (byte)length;
             byteBlockPool.byteUpto += length + 1;
             if (Asserts.Enabled && !(length >= 0))
                 throw new InvalidOperationException("Length must be positive: " + length);
@@ -88,7 +88,7 @@ public class BytesRefBlockPool : Accountable
         else
         {
             // 2 byte to store length
-            BitUtil.VH_BE_SHORT.Set(buffer, bufferUpto, (short)((length | 0x8000)));
+            BitUtil.VH_BE_SHORT.Set(buffer, bufferUpto, (short)(length | 0x8000));
             byteBlockPool.byteUpto += length + 2;
             Array.Copy(bytes.bytes, bytes.offset, buffer, bufferUpto + 2, length);
         }
@@ -121,7 +121,7 @@ public class BytesRefBlockPool : Accountable
         }
         else
         {
-            len = ((short)(BitUtil.VH_BE_SHORT.Get(bytes, offset))) & 0x7FFF;
+            len = ((short)BitUtil.VH_BE_SHORT.Get(bytes, offset)) & 0x7FFF;
             pos = offset + 2;
         }
 
@@ -155,7 +155,7 @@ public class BytesRefBlockPool : Accountable
         else
         {
             // length is 2 bytes
-            length = ((short)(BitUtil.VH_BE_SHORT.Get(bytes, pos))) & 0x7FFF;
+            length = ((short)BitUtil.VH_BE_SHORT.Get(bytes, pos)) & 0x7FFF;
             offset = pos + 2;
         }
 

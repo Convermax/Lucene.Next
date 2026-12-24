@@ -29,7 +29,7 @@ public class TestThreadedForceMerge : LuceneTestCase
         for (int iter = 0; iter < NUM_ITER; iter++)
         {
             int iterFinal = iter;
-            ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).SetMergeFactor(1000);
+            ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).SetMergeFactor(1000);
             FieldType customType = new FieldType(StringField.TYPE_STORED);
             customType.SetOmitNorms(true);
             for (int i = 0; i < 200; i++)
@@ -40,7 +40,7 @@ public class TestThreadedForceMerge : LuceneTestCase
                 writer.AddDocument(d);
             }
 
-            ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).SetMergeFactor(4);
+            ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).SetMergeFactor(4);
             ThreadWrapper[] threads = new ThreadWrapper[NUM_THREADS];
             for (int i = 0; i < NUM_THREADS; i++)
             {
@@ -54,7 +54,7 @@ public class TestThreadedForceMerge : LuceneTestCase
             for (int i = 0; i < NUM_THREADS; i++)
                 threads[i].Join();
             AssertTrue(!failed);
-            int expectedDocCount = (int)(((1 + iter) * (200 + 8 * NUM_ITER2 * (NUM_THREADS / 2.0) * (1 + NUM_THREADS))));
+            int expectedDocCount = (int)((1 + iter) * (200 + 8 * NUM_ITER2 * (NUM_THREADS / 2.0) * (1 + NUM_THREADS)));
             AssertEquals("index=" + writer.SegString() + " numDocs=" + writer.GetDocStats().numDocs + " maxDoc=" + writer.GetDocStats().maxDoc + " config=" + writer.GetConfig(), expectedDocCount, writer.GetDocStats().numDocs);
             AssertEquals("index=" + writer.SegString() + " numDocs=" + writer.GetDocStats().numDocs + " maxDoc=" + writer.GetDocStats().maxDoc + " config=" + writer.GetConfig(), expectedDocCount, writer.GetDocStats().maxDoc);
             writer.Dispose();

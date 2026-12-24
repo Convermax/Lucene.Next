@@ -72,33 +72,33 @@ public class TestIndexWriterUnicode : LuceneTestCase
             {
                 // Make a surrogate pair
                 // High surrogate
-                expected[i] = buffer[i++] = (char)(NextInt(0xd800, 0xdc00));
+                expected[i] = buffer[i++] = (char)NextInt(0xd800, 0xdc00);
                 // Low surrogate
-                expected[i] = buffer[i] = (char)(NextInt(0xdc00, 0xe000));
+                expected[i] = buffer[i] = (char)NextInt(0xdc00, 0xe000);
             }
             else if (t <= 1)
-                expected[i] = buffer[i] = (char)(NextInt(0x80));
+                expected[i] = buffer[i] = (char)NextInt(0x80);
             else if (2 == t)
-                expected[i] = buffer[i] = (char)(NextInt(0x80, 0x800));
+                expected[i] = buffer[i] = (char)NextInt(0x80, 0x800);
             else if (3 == t)
-                expected[i] = buffer[i] = (char)(NextInt(0x800, 0xd800));
+                expected[i] = buffer[i] = (char)NextInt(0x800, 0xd800);
             else if (4 == t)
-                expected[i] = buffer[i] = (char)(NextInt(0xe000, 0xffff));
+                expected[i] = buffer[i] = (char)NextInt(0xe000, 0xffff);
             else if (5 == t && i < len - 1)
             {
                 // Illegal unpaired surrogate
                 if (NextInt(10) == 7)
                 {
                     if (Random().NextBoolean())
-                        buffer[i] = (char)(NextInt(0xd800, 0xdc00));
+                        buffer[i] = (char)NextInt(0xd800, 0xdc00);
                     else
-                        buffer[i] = (char)(NextInt(0xdc00, 0xe000));
+                        buffer[i] = (char)NextInt(0xdc00, 0xe000);
                     expected[i++] = (char)0xfffd;
-                    expected[i] = buffer[i] = (char)(NextInt(0x800, 0xd800));
+                    expected[i] = buffer[i] = (char)NextInt(0x800, 0xd800);
                     hasIllegal = true;
                 }
                 else
-                    expected[i] = buffer[i] = (char)(NextInt(0x800, 0xd800));
+                    expected[i] = buffer[i] = (char)NextInt(0x800, 0xd800);
             }
             else
             {
@@ -209,12 +209,12 @@ public class TestIndexWriterUnicode : LuceneTestCase
             int len = 0;
             if (ch <= 0xffff)
             {
-                chars[len++] = (char)(ch);
+                chars[len++] = (char)ch;
             }
             else
             {
-                chars[len++] = (char)((((ch - 0x0010000) >> 10) + UnicodeUtil.UNI_SUR_HIGH_START));
-                chars[len++] = (char)((((ch - 0x0010000) & 0x3FFL) + UnicodeUtil.UNI_SUR_LOW_START));
+                chars[len++] = (char)(((ch - 0x0010000) >> 10) + UnicodeUtil.UNI_SUR_HIGH_START);
+                chars[len++] = (char)(((ch - 0x0010000) & 0x3FFL) + UnicodeUtil.UNI_SUR_LOW_START);
             }
 
             BytesRef utf8 = new BytesRef(CharBuffer.Wrap(chars, 0, len));
@@ -293,12 +293,12 @@ public class TestIndexWriterUnicode : LuceneTestCase
                 if (rnd.NextBoolean())
                 {
                     // Above surrogates
-                    chars[0] = (char)(GetInt(rnd, 1 + UnicodeUtil.UNI_SUR_LOW_END, 0xffff));
+                    chars[0] = (char)GetInt(rnd, 1 + UnicodeUtil.UNI_SUR_LOW_END, 0xffff);
                 }
                 else
                 {
                     // Below surrogates
-                    chars[0] = (char)(GetInt(rnd, 0, UnicodeUtil.UNI_SUR_HIGH_START - 1));
+                    chars[0] = (char)GetInt(rnd, 0, UnicodeUtil.UNI_SUR_HIGH_START - 1);
                 }
 
                 s = new string(chars, 0, 1);
@@ -306,9 +306,9 @@ public class TestIndexWriterUnicode : LuceneTestCase
             else
             {
                 // Surrogate pair
-                chars[0] = (char)(GetInt(rnd, UnicodeUtil.UNI_SUR_HIGH_START, UnicodeUtil.UNI_SUR_HIGH_END));
-                AssertTrue(((int)(chars[0])) >= UnicodeUtil.UNI_SUR_HIGH_START && ((int)(chars[0])) <= UnicodeUtil.UNI_SUR_HIGH_END);
-                chars[1] = (char)(GetInt(rnd, UnicodeUtil.UNI_SUR_LOW_START, UnicodeUtil.UNI_SUR_LOW_END));
+                chars[0] = (char)GetInt(rnd, UnicodeUtil.UNI_SUR_HIGH_START, UnicodeUtil.UNI_SUR_HIGH_END);
+                AssertTrue(((int)chars[0]) >= UnicodeUtil.UNI_SUR_HIGH_START && ((int)chars[0]) <= UnicodeUtil.UNI_SUR_HIGH_END);
+                chars[1] = (char)GetInt(rnd, UnicodeUtil.UNI_SUR_LOW_START, UnicodeUtil.UNI_SUR_LOW_END);
                 s = new string(chars, 0, 2);
             }
 

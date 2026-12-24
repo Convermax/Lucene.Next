@@ -118,7 +118,7 @@ internal class SimpleTextUtil
         byte[] bytes = new byte[parts.Length];
         for (int i = 0; i < parts.Length; i++)
         {
-            bytes[i] = (byte)(Convert.ToInt32(parts[i], 16));
+            bytes[i] = (byte)Convert.ToInt32(parts[i], 16);
         }
 
         return new BytesRef(bytes);

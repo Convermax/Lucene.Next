@@ -62,7 +62,7 @@ public class TestOfflineSorter : LuceneTestCase
         using (Directory dir = NewFSDirectory(CreateTempDir()))
         {
             ExecutorService exec = RandomExecutorServiceOrNull();
-            OfflineSorter.SortInfo info = CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), 2, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)(OfflineSorter.MB) * 20));
+            OfflineSorter.SortInfo info = CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), 2, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)OfflineSorter.MB * 20));
             if (exec != null)
             {
                 exec.ShutdownNow();
@@ -78,7 +78,7 @@ public class TestOfflineSorter : LuceneTestCase
         using (Directory dir = NewFSDirectory(CreateTempDir()))
         {
             ExecutorService exec = RandomExecutorServiceOrNull();
-            OfflineSorter.SortInfo sortInfo = CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Kilobytes(512), OfflineSorter.MAX_TEMPFILES, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)(OfflineSorter.MB) * 10));
+            OfflineSorter.SortInfo sortInfo = CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Kilobytes(512), OfflineSorter.MAX_TEMPFILES, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)OfflineSorter.MB * 10));
             if (exec != null)
             {
                 exec.ShutdownNow();
@@ -95,7 +95,7 @@ public class TestOfflineSorter : LuceneTestCase
         using (Directory dir = NewFSDirectory(CreateTempDir()))
         {
             ExecutorService exec = RandomExecutorServiceOrNull();
-            CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(16), OfflineSorter.MAX_TEMPFILES, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)(OfflineSorter.MB) * 100));
+            CheckSort(dir, new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(16), OfflineSorter.MAX_TEMPFILES, -1, exec, TestUtil.NextInt(Random(), 1, 4)), GenerateRandom((int)OfflineSorter.MB * 100));
             if (exec != null)
             {
                 exec.ShutdownNow();
@@ -197,7 +197,7 @@ public class TestOfflineSorter : LuceneTestCase
             long left = numBytes;
             while (left > 0)
             {
-                int chunk = (int)(Math.Min(buf1.Length, left));
+                int chunk = (int)Math.Min(buf1.Length, left);
                 left -= chunk;
                 in1.ReadBytes(buf1, 0, chunk);
                 in2.ReadBytes(buf2, 0, chunk);
@@ -235,18 +235,18 @@ public class TestOfflineSorter : LuceneTestCase
 
         BufferSize.Megabytes(2047);
         BufferSize.Megabytes(1);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             BufferSize.Megabytes(2048);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             BufferSize.Megabytes(0);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             BufferSize.Megabytes(-1);
-        }));
+        });
     }
 
     public virtual void TestThreadSafety()
@@ -317,10 +317,10 @@ public class TestOfflineSorter : LuceneTestCase
             Directory dir = new AnonymousFilterDirectory(dir0);
             IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
             WriteAll(unsorted, GenerateFixed(10 * 1024));
-            CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
+            CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
             {
                 new OfflineSorter(dir, "foo").Sort(unsorted.GetName());
-            }));
+            });
             AssertTrue(e.GetMessage().Contains("checksum failed (hardware problem?)"));
         }
     }
@@ -362,10 +362,10 @@ public class TestOfflineSorter : LuceneTestCase
             // This corruption made OfflineSorter fail with its own exception, but we verify and throw a
             // CorruptIndexException
             // instead when checksums don't match.
-            CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
+            CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
             {
                 new OfflineSorter(dir, "foo").Sort(unsorted.GetName());
-            }));
+            });
             AssertTrue(e.GetMessage().Contains("checksum failed (hardware problem?)"));
         }
     }
@@ -435,11 +435,11 @@ public class TestOfflineSorter : LuceneTestCase
         {
             Directory dir = new AnonymousFilterDirectory2(dir0);
             IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
-            WriteAll(unsorted, GenerateFixed((int)((OfflineSorter.MB * 3))));
-            CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
+            WriteAll(unsorted, GenerateFixed((int)(OfflineSorter.MB * 3)));
+            CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
             {
                 new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), 10, -1, null, 0).Sort(unsorted.GetName());
-            }));
+            });
             AssertTrue(e.GetMessage().Contains("checksum failed (hardware problem?)"));
         }
     }
@@ -478,11 +478,11 @@ public class TestOfflineSorter : LuceneTestCase
         {
             Directory dir = new AnonymousFilterDirectory3(dir0);
             IndexOutput unsorted = dir.CreateTempOutput("unsorted", "tmp", IOContext.DEFAULT);
-            WriteAll(unsorted, GenerateFixed((int)((OfflineSorter.MB * 3))));
-            CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
+            WriteAll(unsorted, GenerateFixed((int)(OfflineSorter.MB * 3)));
+            CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
             {
                 new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), 10, -1, null, 0).Sort(unsorted.GetName());
-            }));
+            });
             AssertTrue(e.GetMessage().Contains("checksum failed (hardware problem?)"));
         }
     }
@@ -589,10 +589,10 @@ public class TestOfflineSorter : LuceneTestCase
         }
 
         OfflineSorter sorter = new OfflineSorter(dir, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(4), OfflineSorter.MAX_TEMPFILES, sizeof(long), null, 0);
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             sorter.Sort(@out.GetName());
-        }));
+        });
         AssertEquals("value length is 4 but is supposed to always be 8", e.GetMessage());
         dir.Dispose();
     }
@@ -659,15 +659,15 @@ public class TestOfflineSorter : LuceneTestCase
     public virtual void TestInvalidFixedLength()
     {
         ArgumentException e;
-        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new OfflineSorter(null, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), OfflineSorter.MAX_TEMPFILES, 0, null, 0);
-        }));
+        });
         AssertEquals("valueLength must be 1 .. 32767; got: 0", e.GetMessage());
-        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new OfflineSorter(null, "foo", OfflineSorter.DEFAULT_COMPARATOR, BufferSize.Megabytes(1), OfflineSorter.MAX_TEMPFILES, int.MaxValue, null, 0);
-        }));
+        });
         AssertEquals("valueLength must be 1 .. 32767; got: 2147483647", e.GetMessage());
     }
 }

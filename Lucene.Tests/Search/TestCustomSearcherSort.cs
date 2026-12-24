@@ -156,7 +156,7 @@ public class TestCustomSearcherSort : LuceneTestCase
                     message.Append("Duplicate key for hit index = ");
                     message.Append(docnum);
                     message.Append(", previous index = ");
-                    message.Append((idMap[luceneId]).ToString());
+                    message.Append(idMap[luceneId].ToString());
                     message.Append(", Lucene ID = ");
                     message.Append(luceneId);
                     Log(message.ToString());

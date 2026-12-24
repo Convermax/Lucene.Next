@@ -42,7 +42,7 @@ public class OrQuery : ComposedQuery, DistanceSubQuery
         while (sqi.MoveNext())
         {
             SrndQuery s = sqi.Current;
-            ((DistanceSubQuery)(s)).AddSpanQueries(sncf);
+            ((DistanceSubQuery)s).AddSpanQueries(sncf);
         }
     }
 }

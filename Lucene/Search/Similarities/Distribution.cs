@@ -19,7 +19,7 @@ public abstract class Distribution
     /// </summary>
     public virtual Explanation Explain(BasicStats stats, double tfn, double lambda)
     {
-        return Explanation.Match((float)(Score(stats, tfn, lambda)), GetType().GetSimpleName());
+        return Explanation.Match((float)Score(stats, tfn, lambda), GetType().GetSimpleName());
     }
 
     /// <summary>

@@ -106,7 +106,7 @@ public abstract class RollingBuffer<T>
             count++;
         }
 
-        if (Asserts.Enabled && !(InBounds(pos)))
+        if (Asserts.Enabled && !InBounds(pos))
             throw new InvalidOperationException("pos=" + pos + " nextPos=" + nextPos + " count=" + count);
         int index = GetIndex(pos);
         // System.out.println("  pos=" + pos + " nextPos=" + nextPos + " -> index=" + index);

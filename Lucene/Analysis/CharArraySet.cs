@@ -212,7 +212,7 @@ public class CharArraySet : AbstractSet<object>, IEnumerable<object>
                 sb.Append(", ");
             if (item is char[])
             {
-                sb.Append((char[])(item));
+                sb.Append((char[])item);
             }
             else
             {

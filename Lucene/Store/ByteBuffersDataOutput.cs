@@ -13,10 +13,10 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
     /// <summary>
     /// A singleton instance of "no-reuse" buffer strategy.
     /// </summary>
-    public static readonly Action<ByteBuffer> NO_REUSE = ((_) =>
+    public static readonly Action<ByteBuffer> NO_REUSE = (_) =>
     {
         throw new Exception("reset() is not allowed on this buffer.");
-    });
+    };
     /// <summary>
     /// An implementation of a {@link ByteBuffer} allocation and recycling policy. The blocks are
     /// recycled if exactly the same size is requested, otherwise they're released to be GCed.
@@ -201,7 +201,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
             }
 
             int chunk = Math.Min(currentBlock.Remaining, length);
-            buffer.Limit = (buffer.Position + chunk);
+            buffer.Limit = buffer.Position + chunk;
             currentBlock.Put(buffer);
             length -= chunk;
         }
@@ -326,7 +326,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
             int pos = currentBlock.Position;
             input.ReadBytes(currentBlock.Array, checked(currentBlock.ArrayOffset + pos), chunk);
             numBytes -= chunk;
-            currentBlock.Position = (pos + chunk);
+            currentBlock.Position = pos + chunk;
         }
 
         // if current block is Direct, we fall back to super.copyBytes for remaining bytes
@@ -454,7 +454,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
                 int encodedEnd = UnicodeUtil.UTF16toUTF8(v, 0, charCount, array, off + 1);
                 int encodedLen = encodedEnd - (off + 1);
                 array[off] = (byte)encodedLen;
-                currentBlock.Position = (startingPos + 1 + encodedLen);
+                currentBlock.Position = startingPos + 1 + encodedLen;
                 return;
             }
 
@@ -465,7 +465,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
             {
                 int startingPos = currentBlock.Position;
                 UnicodeUtil.UTF16toUTF8(v, 0, charCount, currentBlock.Array, currentBlock.ArrayOffset + startingPos);
-                currentBlock.Position = (startingPos + byteLen);
+                currentBlock.Position = startingPos + byteLen;
             }
             else
             {
@@ -506,7 +506,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
     {
         // Return a rough estimation for allocated blocks. Note that we do not make
         // any special distinction for direct memory buffers.
-        if (Asserts.Enabled && !(ramBytesUsed == blocks.Stream().MapToLong(v => v.Capacity).Sum() + (long)(blocks.Count) * RamUsageEstimator.NUM_BYTES_OBJECT_REF))
+        if (Asserts.Enabled && !(ramBytesUsed == blocks.Stream().MapToLong(v => v.Capacity).Sum() + (long)blocks.Count * RamUsageEstimator.NUM_BYTES_OBJECT_REF))
             throw new InvalidOperationException("ramBytesUsed==blocks.Stream().MapToLong(ByteBuffer.Capacity()).Sum()+(long)(blocks.Count)*RamUsageEstimator.NUM_BYTES_OBJECT_REF");
         return ramBytesUsed;
     }
@@ -584,7 +584,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
             }
         }
 
-        if (Asserts.Enabled && !(blocks.IsEmpty()))
+        if (Asserts.Enabled && !blocks.IsEmpty())
             throw new InvalidOperationException("blocks.IsEmpty()");
         this.blockBits = targetBlockBits;
         blocks.AddAll(cloned.blocks);

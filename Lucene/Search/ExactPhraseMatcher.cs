@@ -27,8 +27,8 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
     /// </summary>
     public ExactPhraseMatcher(PhraseQuery.PostingsAndFreq[] postings, ScoreMode scoreMode, Similarity.SimScorer scorer, float matchCost) : base(matchCost)
     {
-        DocIdSetIterator approximation = ConjunctionUtils.IntersectIterators(Arrays.Stream(postings).Map(((p) => (DocIdSetIterator)p.postings)).ToList());
-        ImpactsSource impactsSource = MergeImpacts(Arrays.Stream(postings).Map(((p) => p.impacts)).ToArray());
+        DocIdSetIterator approximation = ConjunctionUtils.IntersectIterators(Arrays.Stream(postings).Map((p) => (DocIdSetIterator)p.postings).ToList());
+        ImpactsSource impactsSource = MergeImpacts(Arrays.Stream(postings).Map((p) => p.impacts).ToArray());
         this.impactsApproximation = new ImpactsDISI(approximation, new MaxScoreCache(impactsSource, scorer));
         if (scoreMode == ScoreMode.TOP_SCORES)
         {
@@ -267,7 +267,7 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
         public override FreqAndNormBuffer GetImpacts(int level)
         {
             int docIdUpTo = GetDocIdUpTo(level);
-            PriorityQueue<SubIterator> pq = PriorityQueue<SubIterator>.UsingComparator(impacts.Length, Comparator.ComparingInt<SubIterator>(((si) => si.freq)));
+            PriorityQueue<SubIterator> pq = PriorityQueue<SubIterator>.UsingComparator(impacts.Length, Comparator.ComparingInt<SubIterator>((si) => si.freq));
             bool hasImpacts = false;
             FreqAndNormBuffer onlyImpactList = null;
             IList<SubIterator> subIterators = new List<SubIterator>(impacts.Length);

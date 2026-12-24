@@ -90,8 +90,8 @@ public class TestSearchAfter : LuceneTestCase
             IList<Field> fields = new List<Field>();
             fields.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.NO));
             fields.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.NO));
-            fields.Add(new NumericDocValuesField("byte", (byte)(r.NextInt())));
-            fields.Add(new NumericDocValuesField("short", (short)(r.NextInt())));
+            fields.Add(new NumericDocValuesField("byte", (byte)r.NextInt()));
+            fields.Add(new NumericDocValuesField("short", (short)r.NextInt()));
             fields.Add(new NumericDocValuesField("int", r.NextInt()));
             fields.Add(new NumericDocValuesField("long", r.NextLong()));
             fields.Add(new FloatDocValuesField("float", r.NextFloat()));
@@ -192,7 +192,7 @@ public class TestSearchAfter : LuceneTestCase
         int pageSize = TestUtil.NextInt(Random(), 1, maxDoc * 2);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nassertQuery " + (iter++) + ": query=" + query + " sort=" + sort + " pageSize=" + pageSize);
+            JavaSystem.@out.Println("\nassertQuery " + iter++ + ": query=" + query + " sort=" + sort + " pageSize=" + pageSize);
         }
 
         bool doScores;
@@ -227,7 +227,7 @@ public class TestSearchAfter : LuceneTestCase
             StoredFields storedFields = searcher.StoredFields();
             foreach (ScoreDoc scoreDoc in all.scoreDocs)
             {
-                JavaSystem.@out.Println("    hit " + (upto++) + ": id=" + storedFields.Document(scoreDoc.doc)["id"] + " " + scoreDoc);
+                JavaSystem.@out.Println("    hit " + upto++ + ": id=" + storedFields.Document(scoreDoc.doc)["id"] + " " + scoreDoc);
             }
         }
 
@@ -253,7 +253,7 @@ public class TestSearchAfter : LuceneTestCase
                     JavaSystem.@out.Println("  iter lastBottom=" + lastBottom);
                 }
 
-                var pagedManager = new TopFieldCollectorManager(sort, pageSize, (FieldDoc)(lastBottom), int.MaxValue);
+                var pagedManager = new TopFieldCollectorManager(sort, pageSize, (FieldDoc)lastBottom, int.MaxValue);
                 paged = searcher.Search(query, pagedManager);
             }
             if (doScores)
@@ -299,7 +299,7 @@ public class TestSearchAfter : LuceneTestCase
             if (sd1 is FieldDoc)
             {
                 AssertTrue(sd2 is FieldDoc);
-                AssertArrayEquals(((FieldDoc)(sd1)).fields, ((FieldDoc)(sd2)).fields);
+                AssertArrayEquals(((FieldDoc)sd1).fields, ((FieldDoc)sd2).fields);
             }
         }
     }

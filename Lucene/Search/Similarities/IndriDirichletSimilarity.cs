@@ -46,9 +46,9 @@ public class IndriDirichletSimilarity : LMSimilarity
 
     protected internal override double Score(BasicStats stats, double freq, double docLen)
     {
-        double collectionProbability = ((LMStats)(stats)).GetCollectionProbability();
+        double collectionProbability = ((LMStats)stats).GetCollectionProbability();
         double score = (freq + (mu * collectionProbability)) / (docLen + mu);
-        return (Math.Log(score));
+        return Math.Log(score);
     }
 
     protected override void Explain(IList<Explanation> subs, BasicStats stats, double freq, double docLen)
@@ -59,10 +59,10 @@ public class IndriDirichletSimilarity : LMSimilarity
         }
 
         subs.Add(Explanation.Match(mu, "mu"));
-        double collectionProbability = ((LMStats)(stats)).GetCollectionProbability();
-        Explanation weightExpl = Explanation.Match((float)(Math.Log((freq + (mu * collectionProbability)) / (docLen + mu))), "term weight");
+        double collectionProbability = ((LMStats)stats).GetCollectionProbability();
+        Explanation weightExpl = Explanation.Match((float)Math.Log((freq + (mu * collectionProbability)) / (docLen + mu)), "term weight");
         subs.Add(weightExpl);
-        subs.Add(Explanation.Match((float)(Math.Log(mu / (docLen + mu))), "document norm"));
+        subs.Add(Explanation.Match((float)Math.Log(mu / (docLen + mu)), "document norm"));
         base.Explain(subs, stats, freq, docLen);
     }
 
@@ -94,7 +94,7 @@ public class IndriDirichletSimilarity : LMSimilarity
 
         public virtual double ComputeProbability(BasicStats stats)
         {
-            return ((double)(stats.GetTotalTermFreq())) / ((double)(stats.GetNumberOfFieldTokens()));
+            return ((double)stats.GetTotalTermFreq()) / ((double)stats.GetNumberOfFieldTokens());
         }
 
         public virtual string GetName()

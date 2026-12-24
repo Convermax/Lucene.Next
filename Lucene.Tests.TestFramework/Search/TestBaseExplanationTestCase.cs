@@ -8,18 +8,18 @@ public class TestBaseExplanationTestCase : BaseExplanationTestCase
 {
     public virtual void TestQueryNoMatchWhenExpected()
     {
-        ExpectThrows<XunitException>(typeof(XunitException), (() =>
+        ExpectThrows<XunitException>(typeof(XunitException), () =>
         {
             Qtest(new TermQuery(new Term(FIELD, "BOGUS")), new int[] { 3 });
-        }));
+        });
     }
 
     public virtual void TestQueryMatchWhenNotExpected()
     {
-        ExpectThrows<XunitException>(typeof(XunitException), (() =>
+        ExpectThrows<XunitException>(typeof(XunitException), () =>
         {
             Qtest(new TermQuery(new Term(FIELD, "w1")), new int[] { 0, 1 });
-        }));
+        });
     }
 
     public virtual void TestIncorrectExplainScores()
@@ -27,10 +27,10 @@ public class TestBaseExplanationTestCase : BaseExplanationTestCase
         // sanity check what a real TermQuery matches
         Qtest(new TermQuery(new Term(FIELD, "zz")), new int[] { 1, 3 });
         // ensure when the Explanations are broken, we get an error about those matches
-        ExpectThrows<XunitException>(typeof(XunitException), (() =>
+        ExpectThrows<XunitException>(typeof(XunitException), () =>
         {
             Qtest(new BrokenExplainTermQuery(new Term(FIELD, "zz"), false, true), new int[] { 1, 3 });
-        }));
+        });
     }
 
     public virtual void TestIncorrectExplainMatches()
@@ -38,10 +38,10 @@ public class TestBaseExplanationTestCase : BaseExplanationTestCase
         // sanity check what a real TermQuery matches
         Qtest(new TermQuery(new Term(FIELD, "zz")), new int[] { 1, 3 });
         // ensure when the Explanations are broken, we get an error about the non matches
-        ExpectThrows<XunitException>(typeof(XunitException), (() =>
+        ExpectThrows<XunitException>(typeof(XunitException), () =>
         {
             CheckHits.CheckNoMatchExplanations(new BrokenExplainTermQuery(new Term(FIELD, "zz"), true, false), FIELD, searcher, new int[] { 1, 3 });
-        }));
+        });
     }
 
     public sealed class BrokenExplainTermQuery : TermQuery
@@ -68,7 +68,7 @@ public class TestBaseExplanationTestCase : BaseExplanationTestCase
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            BrokenExplainTermQuery q = (BrokenExplainTermQuery)(this.GetQuery());
+            BrokenExplainTermQuery q = (BrokenExplainTermQuery)this.GetQuery();
             Explanation result = @in.Explain(context, doc);
             if (result.IsMatch())
             {

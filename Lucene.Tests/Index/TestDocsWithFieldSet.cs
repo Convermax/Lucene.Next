@@ -102,7 +102,7 @@ public class TestDocsWithFieldSet : LuceneTestCase
     public virtual void TestAddRangeRejectsInverted()
     {
         DocsWithFieldSet set = new DocsWithFieldSet();
-        ExpectThrows(typeof(ArgumentException), (() => set.AddRange(5, 3)));
+        ExpectThrows(typeof(ArgumentException), () => set.AddRange(5, 3));
     }
 
     public virtual void TestDenseThenSparse()

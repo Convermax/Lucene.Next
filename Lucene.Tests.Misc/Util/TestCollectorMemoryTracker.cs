@@ -13,15 +13,15 @@ public class TestCollectorMemoryTracker : LuceneTestCase
         AssertEquals(collectorMemoryTracker.GetBytes(), 50);
         collectorMemoryTracker.UpdateBytes(-30);
         AssertEquals(collectorMemoryTracker.GetBytes(), 20);
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             collectorMemoryTracker.UpdateBytes(130);
-        }));
+        });
         collectorMemoryTracker.UpdateBytes(-110);
         AssertEquals(collectorMemoryTracker.GetBytes(), 40);
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             collectorMemoryTracker.UpdateBytes(-90);
-        }));
+        });
     }
 }

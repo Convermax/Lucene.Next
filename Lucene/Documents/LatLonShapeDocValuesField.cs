@@ -24,7 +24,7 @@ public sealed class LatLonShapeDocValuesField : ShapeDocValuesField
     /// </summary>
     public override Point GetCentroid()
     {
-        return (Point)(shapeDocValues.GetCentroid());
+        return (Point)shapeDocValues.GetCentroid();
     }
 
     /// <summary>
@@ -32,7 +32,7 @@ public sealed class LatLonShapeDocValuesField : ShapeDocValuesField
     /// </summary>
     public override Rectangle GetBoundingBox()
     {
-        return (Rectangle)(shapeDocValues.GetBoundingBox());
+        return (Rectangle)shapeDocValues.GetBoundingBox();
     }
 
     protected override double DecodeX(int encoded)

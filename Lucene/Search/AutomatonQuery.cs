@@ -85,7 +85,7 @@ public class AutomatonQuery : MultiTermQuery, Accountable
             return false;
         if (!SameClassAs(obj))
             return false;
-        AutomatonQuery other = (AutomatonQuery)(obj);
+        AutomatonQuery other = (AutomatonQuery)obj;
         if (!compiled.Equals(other.compiled))
             return false;
         if (term == null)

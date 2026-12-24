@@ -75,7 +75,7 @@ public sealed class BlockPackedReaderIterator
         }
 
         // 1. skip buffered values
-        int skipBuffer = (int)(Math.Min(count, blockSize - off));
+        int skipBuffer = (int)Math.Min(count, blockSize - off);
         off += skipBuffer;
         ord += skipBuffer;
         count -= skipBuffer;
@@ -136,7 +136,7 @@ public sealed class BlockPackedReaderIterator
             long skipped = 0;
             while (skipped < count)
             {
-                int toSkip = (int)(Math.Min(blocks.Length, count - skipped));
+                int toSkip = (int)Math.Min(blocks.Length, count - skipped);
                 @in.ReadBytes(blocks, 0, toSkip);
                 skipped += toSkip;
             }
@@ -181,7 +181,7 @@ public sealed class BlockPackedReaderIterator
         }
 
         count = Math.Min(count, blockSize - off);
-        count = (int)(Math.Min(count, valueCount - ord));
+        count = (int)Math.Min(count, valueCount - ord);
         valuesRef.offset = off;
         valuesRef.length = count;
         off += count;
@@ -216,8 +216,8 @@ public sealed class BlockPackedReaderIterator
                 blocks = new byte[blocksSize];
             }
 
-            int valueCount = (int)(Math.Min(this.valueCount - ord, blockSize));
-            int blocksCount = (int)(PackedInts.Format.PACKED.ByteCount(packedIntsVersion, valueCount, bitsPerValue));
+            int valueCount = (int)Math.Min(this.valueCount - ord, blockSize);
+            int blocksCount = (int)PackedInts.Format.PACKED.ByteCount(packedIntsVersion, valueCount, bitsPerValue);
             @in.ReadBytes(blocks, 0, blocksCount);
             decoder.Decode(blocks, 0, values, 0, iterations);
             if (minValue != 0)

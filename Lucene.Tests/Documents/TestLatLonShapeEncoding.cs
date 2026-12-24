@@ -42,6 +42,6 @@ public class TestLatLonShapeEncoding : BaseShapeEncodingTestCase
 
     protected override Component2D CreatePolygon2D(object polygon)
     {
-        return LatLonGeometry.Create((Polygon)(polygon));
+        return LatLonGeometry.Create((Polygon)polygon);
     }
 }

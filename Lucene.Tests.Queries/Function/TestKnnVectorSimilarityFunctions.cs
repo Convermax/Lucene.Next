@@ -176,11 +176,11 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         ValueSource v1 = new ConstKnnByteVectorValueSource(new byte[] { 1, 2, 3, 4 });
         ValueSource v2 = new ByteKnnVectorFieldSource("knnByteField1");
         ByteVectorSimilarityFunction byteDenseVectorSimilarityFunction = new ByteVectorSimilarityFunction(Lucene.Index.VectorSimilarityFunction.EUCLIDEAN, v1, v2);
-        AssertThrows(typeof(InvalidOperationException), (() => searcher.Search(new FunctionQuery(byteDenseVectorSimilarityFunction), 10)));
+        AssertThrows(typeof(InvalidOperationException), () => searcher.Search(new FunctionQuery(byteDenseVectorSimilarityFunction), 10));
         v1 = new ConstKnnFloatValueSource(new float[] { 1.0F, 2.0F });
         v2 = new FloatKnnVectorFieldSource("knnFloatField1");
         FloatVectorSimilarityFunction floatDenseVectorSimilarityFunction = new FloatVectorSimilarityFunction(Lucene.Index.VectorSimilarityFunction.EUCLIDEAN, v1, v2);
-        AssertThrows(typeof(InvalidOperationException), (() => searcher.Search(new FunctionQuery(floatDenseVectorSimilarityFunction), 10)));
+        AssertThrows(typeof(InvalidOperationException), () => searcher.Search(new FunctionQuery(floatDenseVectorSimilarityFunction), 10));
     }
 
     [Fact]
@@ -189,11 +189,11 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         var v1 = new ConstKnnByteVectorValueSource(new byte[] { 1, 2, 3 });
         ValueSource v2 = new ByteKnnVectorFieldSource("knnByteField1");
         FloatVectorSimilarityFunction floatDenseVectorSimilarityFunction = new FloatVectorSimilarityFunction(Lucene.Index.VectorSimilarityFunction.EUCLIDEAN, v1, v2);
-        AssertThrows(typeof(NotSupportedException), (() => searcher.Search(new FunctionQuery(floatDenseVectorSimilarityFunction), 10)));
+        AssertThrows(typeof(NotSupportedException), () => searcher.Search(new FunctionQuery(floatDenseVectorSimilarityFunction), 10));
         v1 = new ConstKnnByteVectorValueSource(new byte[] { 1, 2, 3 });
         v2 = new FloatKnnVectorFieldSource("knnFloatField1");
         ByteVectorSimilarityFunction byteDenseVectorSimilarityFunction = new ByteVectorSimilarityFunction(Lucene.Index.VectorSimilarityFunction.EUCLIDEAN, v1, v2);
-        AssertThrows(typeof(NotSupportedException), (() => searcher.Search(new FunctionQuery(byteDenseVectorSimilarityFunction), 10)));
+        AssertThrows(typeof(NotSupportedException), () => searcher.Search(new FunctionQuery(byteDenseVectorSimilarityFunction), 10));
     }
 
     [Fact]
@@ -202,14 +202,14 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         ValueSource v1 = new ByteKnnVectorFieldSource("knnByteField1");
         ValueSource v2 = new ByteKnnVectorFieldSource("knnFloatField2");
         ByteVectorSimilarityFunction byteDenseVectorSimilarityFunction = new ByteVectorSimilarityFunction(Lucene.Index.VectorSimilarityFunction.EUCLIDEAN, v1, v2);
-        AssertThrows(typeof(InvalidOperationException), (() => searcher.Search(new FunctionQuery(byteDenseVectorSimilarityFunction), 10)));
+        AssertThrows(typeof(InvalidOperationException), () => searcher.Search(new FunctionQuery(byteDenseVectorSimilarityFunction), 10));
         v1 = new FloatKnnVectorFieldSource("knnByteField1");
         v2 = new FloatKnnVectorFieldSource("knnFloatField2");
         FloatVectorSimilarityFunction floatVectorSimilarityFunction = new FloatVectorSimilarityFunction(Lucene.Index.VectorSimilarityFunction.EUCLIDEAN, v1, v2);
-        AssertThrows(typeof(InvalidOperationException), (() => searcher.Search(new FunctionQuery(floatVectorSimilarityFunction), 10)));
+        AssertThrows(typeof(InvalidOperationException), () => searcher.Search(new FunctionQuery(floatVectorSimilarityFunction), 10));
         v1 = new FloatKnnVectorFieldSource("id");
         FloatVectorSimilarityFunction idVectorSimilarityFunction = new FloatVectorSimilarityFunction(Lucene.Index.VectorSimilarityFunction.EUCLIDEAN, v1, v2);
-        AssertThrows(typeof(InvalidOperationException), (() => searcher.Search(new FunctionQuery(idVectorSimilarityFunction), 10)));
+        AssertThrows(typeof(InvalidOperationException), () => searcher.Search(new FunctionQuery(idVectorSimilarityFunction), 10));
     }
 
     private static void AssertHits(ValueSource func, float[] scores)

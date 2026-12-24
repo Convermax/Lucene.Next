@@ -172,7 +172,7 @@ public class TestDocsAndPositions : LuceneTestCase
                     if (Random().NextInt(10) == 0)
                     {
                         // once is a while advance
-                        if (docsAndPosEnum.Advance(docID + 1 + Random().NextInt((maxDoc - docID))) == DocIdSetIterator.NO_MORE_DOCS)
+                        if (docsAndPosEnum.Advance(docID + 1 + Random().NextInt(maxDoc - docID)) == DocIdSetIterator.NO_MORE_DOCS)
                         {
                             break;
                         }

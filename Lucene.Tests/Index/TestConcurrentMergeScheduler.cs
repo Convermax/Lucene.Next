@@ -251,7 +251,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
             // Force a bunch of merge threads to kick off so we
             // stress out aborting them on close:
-            ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).SetMergeFactor(3);
+            ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).SetMergeFactor(3);
             writer.AddDocument(doc);
             try
             {
@@ -493,7 +493,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
 
         public override void Run()
         {
-            executor.Execute((() =>
+            executor.Execute(() =>
             {
                 if (Thread.CurrentThread == this)
                 {
@@ -512,7 +512,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                 {
                     throw new Exception(nameof(System.Threading.ThreadInterruptedException), e);
                 }
-            }));
+            });
         }
     }
 
@@ -539,7 +539,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         Directory d = NewDirectory();
         if (d is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(d)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)d).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
@@ -565,7 +565,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         }
 
         atLeastOneMerge.Await();
-        AssertTrue(((TrackingCMS)(w.GetConfig().GetMergeScheduler())).totMergedBytes != 0);
+        AssertTrue(((TrackingCMS)w.GetConfig().GetMergeScheduler()).totMergedBytes != 0);
         w.Dispose();
         d.Dispose();
     }
@@ -573,8 +573,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
     public virtual void TestInvalidMaxMergeCountAndThreads()
     {
         ConcurrentMergeScheduler cms = new ConcurrentMergeScheduler();
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, 3)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => cms.SetMaxMergesAndThreads(3, ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, 3));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cms.SetMaxMergesAndThreads(3, ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS));
     }
 
     public virtual void TestLiveMaxMergeCount()
@@ -609,7 +609,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             w.AddDocument(new Document());
         }
 
-        ((ConcurrentMergeScheduler)(w.GetConfig().GetMergeScheduler())).SetMaxMergesAndThreads(1, 1);
+        ((ConcurrentMergeScheduler)w.GetConfig().GetMergeScheduler()).SetMaxMergesAndThreads(1, 1);
         w.ForceMerge(1);
         // At most 1 merge thread should have launched at once:
         AssertEquals(1, maxRunningMergeCount.Get());
@@ -840,10 +840,10 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         foreach (ThreadWrapper t in mergeThreadSet)
         {
             string name = t.GetName();
-            IList<string> threadMsgs = messages.Stream().Filter(((line) => line.StartsWith("merge thread " + name))).ToList();
+            IList<string> threadMsgs = messages.Stream().Filter((line) => line.StartsWith("merge thread " + name)).ToList();
             AssertTrue("Expected:·a·value·equal·to·or·greater·than·3,·got:" + threadMsgs.Count + ", threadMsgs=" + JavaText.Format(threadMsgs), threadMsgs.Count >= 3);
             AssertTrue(threadMsgs[0].StartsWith("merge thread " + name + " start"));
-            AssertTrue(threadMsgs.Stream().AnyMatch(((line) => line.StartsWith("merge thread " + name + " merge segment"))));
+            AssertTrue(threadMsgs.Stream().AnyMatch((line) => line.StartsWith("merge thread " + name + " merge segment")));
             AssertTrue(threadMsgs[threadMsgs.Count - 1].StartsWith("merge thread " + name + " end"));
         }
     }
@@ -925,8 +925,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         cms.SetMaxMergesAndThreads(4, 3);
         AssertEquals(4, cms.GetMaxMergeCount());
         AssertEquals(3, cms.GetMaxThreadCount());
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, 4)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => cms.SetMaxMergesAndThreads(4, ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, 4));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => cms.SetMaxMergesAndThreads(4, ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS));
         cms.SetMaxMergesAndThreads(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS);
         AssertEquals(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, cms.GetMaxMergeCount());
         AssertEquals(ConcurrentMergeScheduler.AUTO_DETECT_MERGES_AND_THREADS, cms.GetMaxThreadCount());
@@ -1021,7 +1021,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         iwc.SetMergeScheduler(new AnonymousConcurrentMergeScheduler8(closed));
         // Opening with APPEND on an empty directory should fail with IndexNotFoundException,
         // which happens after mergeScheduler.initialize() has already created the CachedExecutor.
-        ExpectThrows(typeof(IndexNotFoundException), (() => new IndexWriter(dir, iwc)));
+        ExpectThrows(typeof(IndexNotFoundException), () => new IndexWriter(dir, iwc));
         // Verify the merge scheduler was properly closed despite the init failure
         AssertTrue("MergeScheduler should be closed on IndexWriter init failure", closed.Get());
         dir.Dispose();
@@ -1063,7 +1063,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             using (Directory dir = NewDirectory())
             using (IndexWriter writer = new AnonymousLuceneIndexIndexWriter(dir, new IndexWriterConfig().SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(mp).SetInfoStream(stream)))
             {
-                ThreadWrapper t = new ThreadWrapper((() =>
+                ThreadWrapper t = new ThreadWrapper(() =>
                 {
                     try
                     {
@@ -1073,8 +1073,8 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                     {
                         throw new InvalidOperationException(nameof(IOException), e);
                     }
-                }));
-                ConcurrentMergeScheduler cms = (ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler());
+                });
+                ConcurrentMergeScheduler cms = (ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler();
                 cms.SetMaxMergesAndThreads(2, 2);
                 try
                 {

@@ -71,7 +71,7 @@ public sealed class ByteArrayDataInput : DataInput
     {
         try
         {
-            return (short)(BitUtil.VH_LE_SHORT.Get(bytes, pos));
+            return (short)BitUtil.VH_LE_SHORT.Get(bytes, pos);
         }
         finally
         {
@@ -83,7 +83,7 @@ public sealed class ByteArrayDataInput : DataInput
     {
         try
         {
-            return (int)(BitUtil.VH_LE_INT.Get(bytes, pos));
+            return (int)BitUtil.VH_LE_INT.Get(bytes, pos);
         }
         finally
         {
@@ -95,7 +95,7 @@ public sealed class ByteArrayDataInput : DataInput
     {
         try
         {
-            return (long)(BitUtil.VH_LE_LONG.Get(bytes, pos));
+            return (long)BitUtil.VH_LE_LONG.Get(bytes, pos);
         }
         finally
         {

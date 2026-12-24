@@ -40,7 +40,7 @@ public sealed class Lucene90LiveDocsFormat : LiveDocsFormat
         string name = IndexFileNames.FileNameFromGeneration(info.info.name, EXTENSION, gen);
         int maxDoc = info.info.MaxDoc();
         int delCount = info.GetDelCount();
-        double deletionRate = (double)(delCount) / maxDoc;
+        double deletionRate = (double)delCount / maxDoc;
         using (ChecksumIndexInput input = dir.OpenChecksumInput(name))
         {
             Exception priorE = null;

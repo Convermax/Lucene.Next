@@ -87,9 +87,9 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
             // docsWithFieldLength
             meta.WriteLong(0L);
             // jumpTableEntryCount
-            meta.WriteShort((short)(-1));
+            meta.WriteShort((short)-1);
             // denseRankPower
-            meta.WriteByte(unchecked((byte)(-1)));
+            meta.WriteByte(unchecked((byte)-1));
         }
         else if (numDocsWithValue == maxDoc)
         {
@@ -98,9 +98,9 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
             // docsWithFieldLength
             meta.WriteLong(0L);
             // jumpTableEntryCount
-            meta.WriteShort((short)(-1));
+            meta.WriteShort((short)-1);
             // denseRankPower
-            meta.WriteByte(unchecked((byte)(-1)));
+            meta.WriteByte(unchecked((byte)-1));
         }
         else
         {
@@ -117,7 +117,7 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
 
         meta.WriteInt(numDocsWithValue);
         int numBytesPerValue = NumBytesPerValue(min, max);
-        meta.WriteByte((byte)(numBytesPerValue));
+        meta.WriteByte((byte)numBytesPerValue);
         if (numBytesPerValue == 0)
         {
             meta.WriteLong(min);
@@ -163,13 +163,13 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
             switch (numBytesPerValue)
             {
                 case 1:
-                    @out.WriteByte((byte)(value));
+                    @out.WriteByte((byte)value);
                     break;
                 case 2:
-                    @out.WriteShort((short)(value));
+                    @out.WriteShort((short)value);
                     break;
                 case 4:
-                    @out.WriteInt((int)(value));
+                    @out.WriteInt((int)value);
                     break;
                 case 8:
                     @out.WriteLong(value);

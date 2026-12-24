@@ -44,7 +44,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 MergeScheduler ms = iwc.GetMergeScheduler();
                 if (ms is ConcurrentMergeScheduler)
                 {
-                    ((ConcurrentMergeScheduler)(ms)).SetSuppressExceptions();
+                    ((ConcurrentMergeScheduler)ms).SetSuppressExceptions();
                 }
 
                 w = new IndexWriter(dir, iwc);
@@ -82,7 +82,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 dir.SetRandomIOExceptionRateOnOpen(0.0);
                 if (ms is ConcurrentMergeScheduler)
                 {
-                    ((ConcurrentMergeScheduler)(ms)).Sync();
+                    ((ConcurrentMergeScheduler)ms).Sync();
                 }
 
                 // If exc hit CMS then writer will be tragically closed:

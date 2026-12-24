@@ -49,11 +49,11 @@ public class TestLongValuesSource : LuceneTestCase
         LongValuesSource onefield = LongValuesSource.FromLongField("onefield");
         // sort decreasing
         TopDocs results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(onefield.GetSortField(true)));
-        FieldDoc first = (FieldDoc)(results.scoreDocs[0]);
+        FieldDoc first = (FieldDoc)results.scoreDocs[0];
         AssertEquals(LEAST_LONG_VALUE, first.fields.GetValue(0));
         // sort increasing
         results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(onefield.GetSortField(false)));
-        first = (FieldDoc)(results.scoreDocs[0]);
+        first = (FieldDoc)results.scoreDocs[0];
         AssertEquals(0L, first.fields.GetValue(0));
     }
 
@@ -63,12 +63,12 @@ public class TestLongValuesSource : LuceneTestCase
         // sort decreasing, missing last
         SortField oneFieldSort = onefield.GetSortField(true, long.MinValue);
         TopDocs results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(oneFieldSort));
-        FieldDoc first = (FieldDoc)(results.scoreDocs[0]);
+        FieldDoc first = (FieldDoc)results.scoreDocs[0];
         AssertEquals(LEAST_LONG_VALUE, first.fields.GetValue(0));
         // sort increasing, missing last
         oneFieldSort = onefield.GetSortField(false, long.MaxValue);
         results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(oneFieldSort));
-        first = (FieldDoc)(results.scoreDocs[0]);
+        first = (FieldDoc)results.scoreDocs[0];
         AssertEquals(LEAST_LONG_VALUE, first.fields.GetValue(0));
     }
 

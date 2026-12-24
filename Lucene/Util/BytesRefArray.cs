@@ -14,7 +14,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
     {
         this.pool = new ByteBlockPool(new ByteBlockPool.DirectTrackingAllocator(bytesUsed));
         pool.NextBuffer();
-        bytesUsed.AddAndGet(RamUsageEstimator.NUM_BYTES_ARRAY_HEADER * (long)(sizeof(int)));
+        bytesUsed.AddAndGet(RamUsageEstimator.NUM_BYTES_ARRAY_HEADER * (long)sizeof(int));
         this.bytesUsed = bytesUsed;
     }
 
@@ -42,7 +42,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
         {
             int oldLen = offsets.Length;
             offsets = ArrayUtil.Grow(offsets, offsets.Length + 1);
-            bytesUsed.AddAndGet((offsets.Length - oldLen) * (long)(sizeof(int)));
+            bytesUsed.AddAndGet((offsets.Length - oldLen) * (long)sizeof(int));
         }
 
         pool.Append(bytes);
@@ -193,7 +193,7 @@ public sealed class BytesRefArray : SortableBytesRefArray
     /// </summary>
     public BytesRefIterator GetEnumerator()
     {
-        return GetEnumerator((SortState)(null));
+        return GetEnumerator((SortState)null);
     }
 
     /// <summary>

@@ -154,7 +154,7 @@ public class TestStressIndexing : LuceneTestCase
 
         if (directory is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(directory)).SetAssertNoUnrefencedFilesOnClose(true);
+            ((MockDirectoryWrapper)directory).SetAssertNoUnrefencedFilesOnClose(true);
         }
 
         RunStressTest(directory, new ConcurrentMergeScheduler());

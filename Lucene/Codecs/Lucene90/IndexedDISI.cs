@@ -18,10 +18,10 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     {
         if (Asserts.Enabled && !(block >= 0 && block < BLOCK_SIZE))
             throw new InvalidOperationException("block>=0&&block<BLOCK_SIZE");
-        @out.WriteShort((short)(block));
+        @out.WriteShort((short)block);
         if (Asserts.Enabled && !(cardinality > 0 && cardinality <= BLOCK_SIZE))
             throw new InvalidOperationException("cardinality>0&&cardinality<=BLOCK_SIZE");
-        @out.WriteShort((short)((cardinality - 1)));
+        @out.WriteShort((short)(cardinality - 1));
         if (cardinality > MAX_ARRAY_LENGTH)
         {
             if (cardinality != BLOCK_SIZE)
@@ -44,7 +44,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
             BitSetIterator it = new BitSetIterator(buffer, cardinality);
             for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.NextDoc())
             {
-                @out.WriteShort((short)(doc));
+                @out.WriteShort((short)doc);
             }
         }
     }
@@ -66,8 +66,8 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
             if ((word & rankMark) == 0)
             {
                 // Every longsPerRank longs
-                rank[word >> rankIndexShift] = (byte)((bitCount >> 8));
-                rank[(word >> rankIndexShift) + 1] = (byte)((bitCount & 0xFF));
+                rank[word >> rankIndexShift] = (byte)(bitCount >> 8);
+                rank[(word >> rankIndexShift) + 1] = (byte)(bitCount & 0xFF);
             }
 
             bitCount += LongUtils.BitCount(bits[word]);
@@ -115,7 +115,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         long origo = @out.GetFilePointer();
         if ((denseRankPower < 7 || denseRankPower > 15) && denseRankPower != 255)
         {
-            throw new ArgumentException("Acceptable values for denseRankPower are 7-15 (every 128-32768 docIDs). " + "The provided power was " + denseRankPower + " (every " + (int)(Math.Pow(2, denseRankPower)) + " docIDs)");
+            throw new ArgumentException("Acceptable values for denseRankPower are 7-15 (every 128-32768 docIDs). " + "The provided power was " + denseRankPower + " (every " + (int)Math.Pow(2, denseRankPower) + " docIDs)");
         }
 
         int totalCardinality = 0;
@@ -126,7 +126,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         for (int doc = it.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = it.DocID())
         {
             int block = doc >>> 16;
-            int upTo = (int)(Math.Min(int.MaxValue, (doc | 0xFFFF) + 1L));
+            int upTo = (int)Math.Min(int.MaxValue, (doc | 0xFFFF) + 1L);
             it.IntoBitSet(upTo, buffer, unchecked((int)(doc & 0xFFFF0000)));
             blockCardinality = buffer.Cardinality();
             jumps = AddJumps(jumps, @out.GetFilePointer() - origo, totalCardinality, lastBlock, block + 1);
@@ -160,7 +160,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         for (int b = startBlock; b < endBlock; b++)
         {
             jumps[b * 2] = index;
-            jumps[b * 2 + 1] = (int)(offset);
+            jumps[b * 2 + 1] = (int)offset;
         }
 
         return jumps;
@@ -188,7 +188,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
 
         // As there are at most 32k blocks, the count is a short
         // The jumpTableOffset will be at lastPos - (blockCount * sizeof(long) )
-        return (short)(blockCount);
+        return (short)blockCount;
     }
 
     // Members are pkg-private to avoid synthetic accessors when accessed from the `Method` enum
@@ -237,7 +237,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
     {
         if ((denseRankPower < 7 || denseRankPower > 15) && denseRankPower != 255)
         {
-            throw new ArgumentException("Acceptable values for denseRankPower are 7-15 (every 128-32768 docIDs). " + "The provided power was " + denseRankPower + " (every " + (int)(Math.Pow(2, denseRankPower)) + " docIDs). ");
+            throw new ArgumentException("Acceptable values for denseRankPower are 7-15 (every 128-32768 docIDs). " + "The provided power was " + denseRankPower + " (every " + (int)Math.Pow(2, denseRankPower) + " docIDs). ");
         }
 
         this.slice = blockSlice;
@@ -384,7 +384,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         }
 
         bool found = method.AdvanceWithinBlock(this, block);
-        if (Asserts.Enabled && !(found))
+        if (Asserts.Enabled && !found)
             throw new InvalidOperationException("found");
         return doc;
     }
@@ -397,7 +397,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         {
             ReadBlockHeader();
             bool found = method.AdvanceWithinBlock(this, block);
-            if (Asserts.Enabled && !(found))
+            if (Asserts.Enabled && !found)
                 throw new InvalidOperationException("found");
         }
     }
@@ -424,8 +424,8 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
             // If the jumpTableEntryCount is exceeded, there are no further bits. Last entry is always
             // NO_MORE_DOCS
             int inRangeBlockIndex = blockIndex < jumpTableEntryCount ? blockIndex : jumpTableEntryCount - 1;
-            int index = jumpTable.ReadInt(inRangeBlockIndex * (long)(sizeof(int)) * 2);
-            int offset = jumpTable.ReadInt(inRangeBlockIndex * (long)(sizeof(int)) * 2 + sizeof(int));
+            int index = jumpTable.ReadInt(inRangeBlockIndex * (long)sizeof(int) * 2);
+            int offset = jumpTable.ReadInt(inRangeBlockIndex * (long)sizeof(int) * 2 + sizeof(int));
             // -1 to compensate for the always-added 1 in readBlockHeader
             this.nextBlockIndex = index - 1;
             slice.Seek(offset);
@@ -668,7 +668,7 @@ public sealed class IndexedDISI : AbstractDocIdSetIterator
         int rank = (disi.denseRankTable[rankIndex << 1] & 0xFF) << 8 | (disi.denseRankTable[(rankIndex << 1) + 1] & 0xFF);
         // Position the counting logic just after the rank point
         int rankAlignedWordIndex = rankIndex << disi.denseRankPower >> 6;
-        disi.slice.Seek(disi.denseBitmapOffset + rankAlignedWordIndex * (long)(sizeof(long)));
+        disi.slice.Seek(disi.denseBitmapOffset + rankAlignedWordIndex * (long)sizeof(long));
         long rankWord = disi.slice.ReadLong();
         int denseNOO = rank + LongUtils.BitCount(rankWord);
         disi.wordIndex = rankAlignedWordIndex;

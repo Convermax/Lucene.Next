@@ -10,15 +10,15 @@ public class TestXYPoint : LuceneTestCase
     /// </summary>
     public virtual void TestNaN()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYPoint(float.NaN, 45.23F);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid value NaN"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYPoint(43.5F, float.NaN);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid value NaN"));
     }
 
@@ -27,15 +27,15 @@ public class TestXYPoint : LuceneTestCase
     /// </summary>
     public virtual void TestPositiveInf()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYPoint(float.PositiveInfinity, 45.23F);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid value Inf"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYPoint(43.5F, float.PositiveInfinity);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid value Inf"));
     }
 
@@ -44,15 +44,15 @@ public class TestXYPoint : LuceneTestCase
     /// </summary>
     public virtual void TestNegativeInf()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYPoint(float.NegativeInfinity, 45.23F);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid value -Inf"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYPoint(43.5F, float.NegativeInfinity);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid value -Inf"));
     }
 

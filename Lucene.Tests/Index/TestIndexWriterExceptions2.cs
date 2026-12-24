@@ -22,8 +22,8 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
         Directory dir = NewDirectory();
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
-            ((MockDirectoryWrapper)(dir)).SetUseSlowOpenClosers(false);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetUseSlowOpenClosers(false);
         }
 
         // log all exceptions we hit, in case we fail (for debugging)

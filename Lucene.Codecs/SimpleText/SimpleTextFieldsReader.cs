@@ -206,7 +206,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 return new SlowImpactsEnum(Postings(null, flags));
             }
 
-            return (ImpactsEnum)(Postings(null, flags));
+            return (ImpactsEnum)Postings(null, flags);
         }
 
         private readonly SimpleTextFieldsReader pclass;
@@ -568,7 +568,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
             if (readPositions)
             {
                 SimpleTextUtil.ReadLine(@in, scratch);
-                if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), POS)))
+                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), POS))
                     throw new InvalidOperationException("got line=" + scratch.Get().Utf8ToString());
                 scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), POS.length, scratch.Length() - POS.length);
                 pos = ArrayUtil.ParseInt(scratchUTF16_2.Chars(), 0, scratchUTF16_2.Length());
@@ -581,12 +581,12 @@ internal class SimpleTextFieldsReader : FieldsProducer
             if (readOffsets)
             {
                 SimpleTextUtil.ReadLine(@in, scratch);
-                if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), START_OFFSET)))
+                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), START_OFFSET))
                     throw new InvalidOperationException("got line=" + scratch.Get().Utf8ToString());
                 scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), START_OFFSET.length, scratch.Length() - START_OFFSET.length);
                 startOffset = ArrayUtil.ParseInt(scratchUTF16_2.Chars(), 0, scratchUTF16_2.Length());
                 SimpleTextUtil.ReadLine(@in, scratch);
-                if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), END_OFFSET)))
+                if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), END_OFFSET))
                     throw new InvalidOperationException("got line=" + scratch.Get().Utf8ToString());
                 scratchUTF16_2.Grow(scratch.Length() - END_OFFSET.length);
                 scratchUTF16_2.CopyUTF8Bytes(scratch.Bytes(), END_OFFSET.length, scratch.Length() - END_OFFSET.length);
@@ -703,7 +703,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                     if (lastDocsStart != -1)
                     {
                         LongPair pair1 = outputsOuter.NewPair(lastDocsStart, skipPointer);
-                        LongPair pair2 = outputsInner.NewPair((long)(docFreq), totalTermFreq);
+                        LongPair pair2 = outputsInner.NewPair((long)docFreq, totalTermFreq);
                         var val = outputs.NewPair(pair1, pair2);
                         fstCompiler.Add(Util.Fst.Util.ToIntsRef(lastTerm.Get(), scratchIntsRef), val);
                         sumTotalTermFreq += totalTermFreq;
@@ -733,7 +733,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
                 {
                     if (lastDocsStart != -1)
                     {
-                        fstCompiler.Add(Util.Fst.Util.ToIntsRef(lastTerm.Get(), scratchIntsRef), outputs.NewPair(outputsOuter.NewPair(lastDocsStart, skipPointer), outputsInner.NewPair((long)(docFreq), totalTermFreq)));
+                        fstCompiler.Add(Util.Fst.Util.ToIntsRef(lastTerm.Get(), scratchIntsRef), outputs.NewPair(outputsOuter.NewPair(lastDocsStart, skipPointer), outputsInner.NewPair((long)docFreq, totalTermFreq)));
                     }
 
                     lastDocsStart = @in.GetFilePointer();
@@ -772,7 +772,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
 
         public override long Size()
         {
-            return (long)(termCount);
+            return (long)termCount;
         }
 
         public override long GetSumTotalTermFreq()

@@ -6,9 +6,9 @@ namespace Lucene.Analysis.Hunspell;
 
 public class SuggestibleEntryCache
 {
-    private static readonly short LOWER_CASE = (short)(WordCase.LOWER.Ordinal());
-    private static readonly short NEUTRAL_CASE = (short)(WordCase.NEUTRAL.Ordinal());
-    private static readonly short TITLE_CASE = (short)(WordCase.TITLE.Ordinal());
+    private static readonly short LOWER_CASE = (short)WordCase.LOWER.Ordinal();
+    private static readonly short NEUTRAL_CASE = (short)WordCase.NEUTRAL.Ordinal();
+    private static readonly short TITLE_CASE = (short)WordCase.TITLE.Ordinal();
     private readonly Section[] sections;
     private SuggestibleEntryCache(IntObjectHashMap<SectionBuilder> builders, int maxLength)
     {
@@ -81,9 +81,9 @@ public class SuggestibleEntryCache
             }
 
             IntsRef forms = entry.Forms();
-            short rootCase = (short)(WordCaseUtils.CaseOf(root).Ordinal());
+            short rootCase = (short)WordCaseUtils.CaseOf(root).Ordinal();
             meta = ArrayUtil.Grow(meta, metaOffset + 2);
-            meta[metaOffset] = (short)(forms.length);
+            meta[metaOffset] = (short)forms.length;
             meta[metaOffset + 1] = rootCase;
             metaOffset += 2;
             ICharSequence lower = entry.LowerCaseRoot();

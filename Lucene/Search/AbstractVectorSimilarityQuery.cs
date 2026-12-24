@@ -163,7 +163,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             }
             else
             {
-                AcceptDocs acceptDocs = AcceptDocs.FromIteratorSupplier((() =>
+                AcceptDocs acceptDocs = AcceptDocs.FromIteratorSupplier(() =>
                 {
                     Scorer scorer = filterWeight.Scorer(context);
                     if (scorer == null)
@@ -174,7 +174,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
                     {
                         return scorer.GetEnumerator();
                     }
-                }), liveDocs, leafReader.MaxDoc());
+                }, liveDocs, leafReader.MaxDoc());
                 int cardinality = acceptDocs.Cost();
                 if (cardinality == 0)
                 {
@@ -231,7 +231,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
 
     public override bool Equals(Query o)
     {
-        return SameClassAs(o) && Objects.Equals(field, ((AbstractVectorSimilarityQuery)(o)).field) && FloatUtils.Compare(((AbstractVectorSimilarityQuery)(o)).resultSimilarity, resultSimilarity) == 0 && FloatUtils.Compare(((AbstractVectorSimilarityQuery)(o)).decay, decay) == 0 && Objects.Equals(filter, ((AbstractVectorSimilarityQuery)(o)).filter) && Objects.Equals(searchStrategy, ((AbstractVectorSimilarityQuery)(o)).searchStrategy);
+        return SameClassAs(o) && Objects.Equals(field, ((AbstractVectorSimilarityQuery)o).field) && FloatUtils.Compare(((AbstractVectorSimilarityQuery)o).resultSimilarity, resultSimilarity) == 0 && FloatUtils.Compare(((AbstractVectorSimilarityQuery)o).decay, decay) == 0 && Objects.Equals(filter, ((AbstractVectorSimilarityQuery)o).filter) && Objects.Equals(searchStrategy, ((AbstractVectorSimilarityQuery)o).searchStrategy);
     }
 
     public override int GetHashCode()
@@ -257,7 +257,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
             }
 
             // Sort in ascending order of docid
-            Arrays.Sort(scoreDocs, Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
+            Arrays.Sort(scoreDocs, Comparator.ComparingInt<ScoreDoc>((scoreDoc) => scoreDoc.doc));
             float[] cachedScore = new float[1];
             DocIdSetIterator iterator = new AnonymousDocIdSetIterator(scoreDocs, boost, cachedScore);
             return new VectorSimilarityScorerSupplier(iterator, cachedScore);
@@ -291,7 +291,7 @@ public abstract class AbstractVectorSimilarityQuery : Query
 
             public override int Advance(int target)
             {
-                index = Arrays.BinarySearch(scoreDocs, new ScoreDoc(target, 0), Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
+                index = Arrays.BinarySearch(scoreDocs, new ScoreDoc(target, 0), Comparator.ComparingInt<ScoreDoc>((scoreDoc) => scoreDoc.doc));
                 if (index < 0)
                 {
                     index = -1 - index;

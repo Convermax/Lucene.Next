@@ -42,9 +42,9 @@ internal class Packed64 : PackedInts.MutableImpl
     public override long Get(int index)
     {
         // The abstract index in a bit stream
-        long majorBitPos = (long)(index) * bitsPerValue;
+        long majorBitPos = (long)index * bitsPerValue;
         // The index in the backing long-array
-        int elementPos = (int)((majorBitPos >>> BLOCK_BITS));
+        int elementPos = (int)(majorBitPos >>> BLOCK_BITS);
         // The number of value-bits in the second long
         long endBits = (majorBitPos & MOD_MASK) + bpvMinusBlockSize;
         if (endBits <= 0)
@@ -87,8 +87,8 @@ internal class Packed64 : PackedInts.MutableImpl
         // bulk get
         if (Asserts.Enabled && !(index % decoder.LongValueCount() == 0))
             throw new InvalidOperationException("index%decoder.LongValueCount()==0");
-        int blockIndex = (int)((((long)(index) * bitsPerValue) >>> BLOCK_BITS));
-        if (Asserts.Enabled && !((((long)(index) * bitsPerValue) & MOD_MASK) == 0))
+        int blockIndex = (int)(((long)index * bitsPerValue) >>> BLOCK_BITS);
+        if (Asserts.Enabled && !((((long)index * bitsPerValue) & MOD_MASK) == 0))
             throw new InvalidOperationException("(((long)(index)*bitsPerValue)&MOD_MASK)==0");
         int iterations = len / decoder.LongValueCount();
         decoder.Decode(blocks, blockIndex, arr, off, iterations);
@@ -114,10 +114,10 @@ internal class Packed64 : PackedInts.MutableImpl
     public override void Set(int index, long value)
     {
         // The abstract index in a contiguous bit stream
-        long majorBitPos = (long)(index) * bitsPerValue;
+        long majorBitPos = (long)index * bitsPerValue;
         // The index in the backing long-array
         // / BLOCK_SIZE
-        int elementPos = (int)((majorBitPos >>> BLOCK_BITS));
+        int elementPos = (int)(majorBitPos >>> BLOCK_BITS);
         // The number of value-bits in the second long
         long endBits = (majorBitPos & MOD_MASK) + bpvMinusBlockSize;
         if (endBits <= 0)
@@ -162,8 +162,8 @@ internal class Packed64 : PackedInts.MutableImpl
         // bulk set
         if (Asserts.Enabled && !(index % encoder.LongValueCount() == 0))
             throw new InvalidOperationException("index%encoder.LongValueCount()==0");
-        int blockIndex = (int)((((long)(index) * bitsPerValue) >>> BLOCK_BITS));
-        if (Asserts.Enabled && !((((long)(index) * bitsPerValue) & MOD_MASK) == 0))
+        int blockIndex = (int)(((long)index * bitsPerValue) >>> BLOCK_BITS);
+        if (Asserts.Enabled && !((((long)index * bitsPerValue) & MOD_MASK) == 0))
             throw new InvalidOperationException("(((long)(index)*bitsPerValue)&MOD_MASK)==0");
         int iterations = len / encoder.LongValueCount();
         encoder.Encode(arr, off, blocks, blockIndex, iterations);
@@ -242,8 +242,8 @@ internal class Packed64 : PackedInts.MutableImpl
                 throw new InvalidOperationException("nAlignedBlocks<=nAlignedValuesBlocks.length");
         }
 
-        int startBlock = (int)((((long)(fromIndex) * bitsPerValue) >>> 6));
-        int endBlock = (int)((((long)(toIndex) * bitsPerValue) >>> 6));
+        int startBlock = (int)(((long)fromIndex * bitsPerValue) >>> 6);
+        int endBlock = (int)(((long)toIndex * bitsPerValue) >>> 6);
         for (int block = startBlock; block < endBlock; ++block)
         {
             long blockValue = nAlignedValuesBlocks[block % nAlignedBlocks];
@@ -251,7 +251,7 @@ internal class Packed64 : PackedInts.MutableImpl
         }
 
         // fill the gap
-        for (int i = (int)((((long)(endBlock) << 6) / bitsPerValue)); i < toIndex; ++i)
+        for (int i = (int)(((long)endBlock << 6) / bitsPerValue); i < toIndex; ++i)
         {
             Set(i, val);
         }

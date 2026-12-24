@@ -126,7 +126,7 @@ internal abstract class BulkOperation : PackedInts.Decoder, PackedInts.Encoder
     {
         for (int j = 1; j <= 8; ++j)
         {
-            blocks[blocksOffset++] = (byte)((block >>> (64 - (j << 3))));
+            blocks[blocksOffset++] = (byte)(block >>> (64 - (j << 3)));
         }
 
         return blocksOffset;
@@ -162,7 +162,7 @@ internal abstract class BulkOperation : PackedInts.Decoder, PackedInts.Encoder
         else if ((iterations - 1) * ByteValueCount() >= valueCount)
         {
             // don't allocate for more than the size of the reader
-            return (int)(Math.Ceiling((double)(valueCount) / ByteValueCount()));
+            return (int)Math.Ceiling((double)valueCount / ByteValueCount());
         }
         else
         {

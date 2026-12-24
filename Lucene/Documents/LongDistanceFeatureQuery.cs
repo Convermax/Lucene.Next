@@ -27,7 +27,7 @@ internal sealed class LongDistanceFeatureQuery : Query
 
     public override bool Equals(Query o)
     {
-        return SameClassAs(o) && EqualsTo((LongDistanceFeatureQuery)(o));
+        return SameClassAs(o) && EqualsTo((LongDistanceFeatureQuery)o);
     }
 
     private bool EqualsTo(LongDistanceFeatureQuery other)
@@ -164,7 +164,7 @@ internal sealed class LongDistanceFeatureQuery : Query
                 distance = long.MaxValue;
             }
 
-            float score = (float)((boost * (this.pclass.pivotDistance / (this.pclass.pivotDistance + (double)(distance)))));
+            float score = (float)(boost * (this.pclass.pivotDistance / (this.pclass.pivotDistance + (double)distance)));
             return Explanation.Match(score, "Distance score, computed as weight * pivotDistance / (pivotDistance + abs(value - origin)) from:", Explanation.Match(boost, "weight"), Explanation.Match(this.pclass.pivotDistance, "pivotDistance"), Explanation.Match(this.pclass.origin, "origin"), Explanation.Match(value, "current value"));
         }
 
@@ -269,7 +269,7 @@ internal sealed class LongDistanceFeatureQuery : Query
 
         private float Score(long distance)
         {
-            return (float)((boost * (this.pclass.pivotDistance / (this.pclass.pivotDistance + (double)(distance)))));
+            return (float)(boost * (this.pclass.pivotDistance / (this.pclass.pivotDistance + (double)distance)));
         }
 
         /// <summary>

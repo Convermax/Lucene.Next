@@ -134,7 +134,7 @@ public class OutputStreamIndexOutput : IndexOutput
             }
             else
             {
-                buffer[count] = (byte)(b);
+                buffer[count] = (byte)b;
                 this.count = count + 1;
             }
         }

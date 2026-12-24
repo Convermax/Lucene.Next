@@ -48,17 +48,17 @@ public class TestFieldsReader : LuceneTestCase
         Document doc = reader.StoredFields().Document(0);
         AssertTrue(doc != null);
         AssertTrue(doc.GetField(DocHelper.TEXT_FIELD_1_KEY) != null);
-        Field field = (Field)(doc.GetField(DocHelper.TEXT_FIELD_2_KEY));
+        Field field = (Field)doc.GetField(DocHelper.TEXT_FIELD_2_KEY);
         AssertTrue(field != null);
         AssertTrue(field.FieldType().StoreTermVectors);
         AssertFalse(field.FieldType().OmitNorms);
         AssertTrue(field.FieldType().IndexOptions == IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        field = (Field)(doc.GetField(DocHelper.TEXT_FIELD_3_KEY));
+        field = (Field)doc.GetField(DocHelper.TEXT_FIELD_3_KEY);
         AssertTrue(field != null);
         AssertFalse(field.FieldType().StoreTermVectors);
         AssertTrue(field.FieldType().OmitNorms);
         AssertTrue(field.FieldType().IndexOptions == IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        field = (Field)(doc.GetField(DocHelper.NO_TF_KEY));
+        field = (Field)doc.GetField(DocHelper.NO_TF_KEY);
         AssertTrue(field != null);
         AssertFalse(field.FieldType().StoreTermVectors);
         AssertFalse(field.FieldType().OmitNorms);
@@ -113,7 +113,7 @@ public class TestFieldsReader : LuceneTestCase
             SimOutage();
             @delegate.Seek(GetFilePointer());
             @delegate.ReadBytes(b.Array, b.Position, b.Remaining);
-            b.Position = (b.Limit);
+            b.Position = b.Limit;
         }
 
         protected override void SeekInternal(long pos)

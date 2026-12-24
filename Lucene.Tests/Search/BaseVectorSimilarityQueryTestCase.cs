@@ -127,10 +127,10 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
 
     public virtual void TestIllegalParams()
     {
-        ExpectThrows(typeof(ArgumentException), (() => GetVectorQuery(vectorField, GetRandomVector(dim), Float.NaN, DEFAULT_DECAY, null)));
-        ExpectThrows(typeof(ArgumentException), (() => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, Float.NaN, null)));
-        ExpectThrows(typeof(ArgumentException), (() => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, MathUtils.NextDown(DECAY_MAX_APPROXIMATION), null)));
-        ExpectThrows(typeof(ArgumentException), (() => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, MathUtils.NextUp(DECAY_MAX_QUALITY), null)));
+        ExpectThrows(typeof(ArgumentException), () => GetVectorQuery(vectorField, GetRandomVector(dim), Float.NaN, DEFAULT_DECAY, null));
+        ExpectThrows(typeof(ArgumentException), () => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, Float.NaN, null));
+        ExpectThrows(typeof(ArgumentException), () => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, MathUtils.NextDown(DECAY_MAX_APPROXIMATION), null));
+        ExpectThrows(typeof(ArgumentException), () => GetVectorQuery(vectorField, GetRandomVector(dim), 0F, MathUtils.NextUp(DECAY_MAX_QUALITY), null));
     }
 
     public virtual void TestEmptyIndex()
@@ -219,7 +219,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             IndexSearcher searcher = NewSearcher(reader);
             Query query = GetVectorQuery(vectorField, GetRandomVector(newDim), Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, null);
             // Check that an exception for differing dimensions is thrown
-            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => searcher.Count(query)));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => searcher.Count(query));
             AssertEquals(String.Format(Locale.ROOT, "vector query dimension: {0} differs from field dimension: {1}", newDim, dim), e.GetMessage());
         }
     }
@@ -308,7 +308,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             for (int i = 0; i < scoreDocs1.Length; i++)
             {
                 int idx = i;
-                Optional<ScoreDoc> boostedDoc = Arrays.Stream(scoreDocs2).Filter(((d) => d.doc == scoreDocs1[idx].doc)).FindFirst();
+                Optional<ScoreDoc> boostedDoc = Arrays.Stream(scoreDocs2).Filter((d) => d.doc == scoreDocs1[idx].doc).FindFirst();
                 AssertTrue(boostedDoc.IsPresent());
                 AssertEquals(boost * scoreDocs1[i].score, boostedDoc.Get().score, delta);
             }
@@ -373,10 +373,10 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             IndexSearcher searcher = NewSearcher(reader);
             Query query = GetThrowingVectorQuery(vectorField, queryVector, resultSimilarity, DECAY_MAX_APPROXIMATION, filter);
             // Falls back to exact search, even with DECAY_MAX_APPROXIMATION
-            ExpectThrows(typeof(NotSupportedException), (() => searcher.Count(query)));
+            ExpectThrows(typeof(NotSupportedException), () => searcher.Count(query));
             Query exactQuery = GetThrowingVectorQuery(vectorField, queryVector, Float.NEGATIVE_INFINITY, DECAY_MAX_QUALITY, null);
             // Exact search should be used directly with DECAY_MAX_QUALITY
-            ExpectThrows(typeof(NotSupportedException), (() => searcher.Count(exactQuery)));
+            ExpectThrows(typeof(NotSupportedException), () => searcher.Count(exactQuery));
         }
     }
 
@@ -430,7 +430,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             // Expect some results without timeout
             AssertEquals(numDocs, searcher.Count(query));
             // Immediately timeout
-            searcher.SetTimeout((() => true));
+            searcher.SetTimeout(() => true);
             // Expect no results with the timeout
             AssertEquals(0, searcher.Count(query));
             // Do not score all docs
@@ -442,7 +442,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
             Query filter = IntField.NewSetQuery(idField, GetFiltered(numFiltered));
             Query filteredQuery = new CountingQuery(GetVectorQuery(vectorField, queryVector, Float.NEGATIVE_INFINITY, highQualityNoExact, filter));
             // Set a timeout which is never met
-            searcher.SetTimeout((() => false));
+            searcher.SetTimeout(() => false);
             AssertEquals(numFiltered, searcher.Count(filteredQuery));
             searcher.SetTimeout(new CountingQueryTimeout(numFiltered - 1).ShouldExit);// Timeout before scoring all filtered docs
             int filteredCount = searcher.Count(filteredQuery);
@@ -491,7 +491,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
 
     internal virtual V[] GetRandomVectors(int numDocs, int dim)
     {
-        return (V[])(IntStream.Range(0, numDocs).MapToObj(((_) => GetRandomVector(dim))).ToArray());
+        return (V[])IntStream.Range(0, numDocs).MapToObj((_) => GetRandomVector(dim)).ToArray();
     }
 
     internal Directory GetIndexStore(params V[] vectors)
@@ -625,7 +625,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
 
         public override bool Equals(Query obj)
         {
-            return SameClassAs(obj) && @delegate.Equals(((CountingQuery)(obj)).@delegate);
+            return SameClassAs(obj) && @delegate.Equals(((CountingQuery)obj).@delegate);
         }
 
         public override int GetHashCode()

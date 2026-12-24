@@ -292,7 +292,7 @@ public abstract class MultiTermQuery : Query
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((MultiTermQuery)(other));
+        return SameClassAs(other) && EqualsTo((MultiTermQuery)other);
     }
 
     private bool EqualsTo(MultiTermQuery other)

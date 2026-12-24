@@ -181,10 +181,10 @@ public class TestMultiFieldQueryParser : LuceneTestCase
             "blah"
         };
         // expected exception, array length differs
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             MultiFieldQueryParser.Parse(queries5, fields, new MockAnalyzer(Random()));
-        }));
+        });
         // check also with stop words for this static form (qtxts[], fields[]).
         TestQueryParser.QPTestAnalyzer stopA = new TestQueryParser.QPTestAnalyzer();
         string[] queries6 = new[]
@@ -220,14 +220,14 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         q = MultiFieldQueryParser.Parse("one two", fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+(b:one b:two) -(t:one t:two)", q.ToString());
         // expected exception, array length differs
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             BooleanClause.Occur[] flags2 = new[]
             {
                 BooleanClause.Occur.MUST
             };
             MultiFieldQueryParser.Parse("blah", fields, flags2, new MockAnalyzer(Random()));
-        }));
+        });
     }
 
     public virtual void TestStaticMethod2Old()
@@ -248,14 +248,14 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         q = MultiFieldQueryParser.Parse("one two", fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+(b:one b:two) -(t:one t:two)", q.ToString());
         // expected exception, array length differs
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             BooleanClause.Occur[] flags2 = new[]
             {
                 BooleanClause.Occur.MUST
             };
             MultiFieldQueryParser.Parse("blah", fields, flags2, new MockAnalyzer(Random()));
-        }));
+        });
     }
 
     public virtual void TestStaticMethod3()
@@ -281,14 +281,14 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         Query q = MultiFieldQueryParser.Parse(queries, fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+f1:one -f2:two f3:three", q.ToString());
         // expected exception, array length differs
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             BooleanClause.Occur[] flags2 = new[]
             {
                 BooleanClause.Occur.MUST
             };
             MultiFieldQueryParser.Parse(queries, fields, flags2, new MockAnalyzer(Random()));
-        }));
+        });
     }
 
     public virtual void TestStaticMethod3Old()
@@ -311,14 +311,14 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         Query q = MultiFieldQueryParser.Parse(queries, fields, flags, new MockAnalyzer(Random()));
         AssertEquals("+b:one -t:two", q.ToString());
         // expected exception, array length differs
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             BooleanClause.Occur[] flags2 = new[]
             {
                 BooleanClause.Occur.MUST
             };
             MultiFieldQueryParser.Parse(queries, fields, flags2, new MockAnalyzer(Random()));
-        }));
+        });
     }
 
     public virtual void TestAnalyzerReturningNull()

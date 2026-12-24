@@ -77,7 +77,7 @@ public class TestLiveFieldValues : LuceneTestCase
             else
             {
                 Document doc = s.StoredFields().Document(hits.scoreDocs[0].doc);
-                return (int)(doc.GetField("field").NumericValue());
+                return (int)doc.GetField("field").NumericValue();
             }
         }
     }

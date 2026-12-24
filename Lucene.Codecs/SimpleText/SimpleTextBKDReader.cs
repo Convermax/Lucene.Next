@@ -121,7 +121,7 @@ internal sealed class SimpleTextBKDReader : PointValues
             }
             else
             {
-                splitDims[level] = (this.pclass.splitPackedValues[address++] & 0xff);
+                splitDims[level] = this.pclass.splitPackedValues[address++] & 0xff;
             }
 
             int splitDimPos = splitDims[level] * this.pclass.config.bytesPerDim;
@@ -161,7 +161,7 @@ internal sealed class SimpleTextBKDReader : PointValues
             }
             else
             {
-                splitDims[level] = (this.pclass.splitPackedValues[address++] & 0xff);
+                splitDims[level] = this.pclass.splitPackedValues[address++] & 0xff;
             }
 
             int splitDimPos = splitDims[level] * this.pclass.config.bytesPerDim;
@@ -248,7 +248,7 @@ internal sealed class SimpleTextBKDReader : PointValues
         private long SizeFromBalancedTree(int leftMostLeafNode, int rightMostLeafNode)
         {
             // number of points that need to be distributed between leaves, one per leaf
-            int extraPoints = checked((int)(((long)(this.pclass.config.maxPointsInLeafNode) * this.pclass.leafNodeOffset) - this.pclass.pointCount));
+            int extraPoints = checked((int)(((long)this.pclass.config.maxPointsInLeafNode * this.pclass.leafNodeOffset) - this.pclass.pointCount));
             if (Asserts.Enabled && !(extraPoints < this.pclass.leafNodeOffset))
                 throw new InvalidOperationException("point excess should be lower than leafNodeOffset");
             // offset where we stop adding one point to the leaves
@@ -318,7 +318,7 @@ internal sealed class SimpleTextBKDReader : PointValues
                 long size = Size();
                 if (size <= int.MaxValue)
                 {
-                    visitor.Grow((int)(size));
+                    visitor.Grow((int)size);
                     grown = true;
                 }
             }
@@ -364,7 +364,7 @@ internal sealed class SimpleTextBKDReader : PointValues
                 for (int i = 0; i < count; i++)
                 {
                     ReadLine(@in, scratch);
-                    if (Asserts.Enabled && !(StartsWith(scratch, BLOCK_VALUE)))
+                    if (Asserts.Enabled && !StartsWith(scratch, BLOCK_VALUE))
                         throw new InvalidOperationException("StartsWith(scratch,BLOCK_VALUE)");
                     BytesRef br = SimpleTextUtil.FromBytesRefString(StripPrefix(scratch, BLOCK_VALUE));
                     if (Asserts.Enabled && !(br.length == this.pclass.config.PackedBytesLength()))
@@ -406,7 +406,7 @@ internal sealed class SimpleTextBKDReader : PointValues
 
         private int ParseInt(BytesRefBuilder scratch, BytesRef prefix)
         {
-            if (Asserts.Enabled && !(StartsWith(scratch, prefix)))
+            if (Asserts.Enabled && !StartsWith(scratch, prefix))
                 throw new InvalidOperationException("StartsWith(scratch,prefix)");
             return int.Parse(StripPrefix(scratch, prefix), CultureInfo.InvariantCulture);
         }

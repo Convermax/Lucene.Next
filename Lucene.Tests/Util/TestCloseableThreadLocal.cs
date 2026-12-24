@@ -8,7 +8,7 @@ public class TestCloseableThreadLocal : LuceneTestCase
     public virtual void TestInitValue()
     {
         InitValueThreadLocal tl = new InitValueThreadLocal();
-        string str = (string)(tl.Get());
+        string str = (string)tl.Get();
         AssertEquals(TEST_VALUE, str);
     }
 

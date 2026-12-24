@@ -199,13 +199,13 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         internal Scorer scorer;
         public override void SetScorer(Scorable scorer)
         {
-            this.scorer = (Scorer)(scorer);
+            this.scorer = (Scorer)scorer;
         }
 
         public override void Collect(int doc)
         {
             totalHits++;
-            PhraseScorer ps = (PhraseScorer)(scorer);
+            PhraseScorer ps = (PhraseScorer)scorer;
             float freq = ps.matcher.SloppyWeight();
             while (ps.matcher.NextMatch())
             {
@@ -235,7 +235,7 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         internal Scorer scorer;
         public override void SetScorer(Scorable scorer)
         {
-            this.scorer = (Scorer)(scorer);
+            this.scorer = (Scorer)scorer;
         }
 
         public override void Collect(int doc)

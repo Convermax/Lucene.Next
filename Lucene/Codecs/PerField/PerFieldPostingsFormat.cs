@@ -202,7 +202,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             }
 
             Dictionary<PostingsFormat, FieldsGroup> formatToGroups = CollectionUtil.NewHashMap<PostingsFormat, FieldsGroup>(formatToGroupBuilders.Count);
-            formatToGroupBuilders.ForEach(((postingsFormat, builder) => formatToGroups.Put(postingsFormat, builder.Build())));
+            formatToGroupBuilders.ForEach((postingsFormat, builder) => formatToGroups.Put(postingsFormat, builder.Build()));
             return formatToGroups;
         }
 

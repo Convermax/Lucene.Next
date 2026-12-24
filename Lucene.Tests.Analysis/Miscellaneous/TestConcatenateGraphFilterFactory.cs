@@ -21,7 +21,7 @@ public class TestConcatenateGraphFilterFactory : BaseTokenStreamFactoryTestCase
             tokenizer.SetEnableChecks(consumeAll);
             TokenStream stream = tokenizer;
             stream = TokenFilterFactory("ConcatenateGraph", "tokenSeparator", "\u001f").Create(stream);
-            AssertTokenStreamContents(stream, new string[] { input.Replace(' ', (char)(ConcatenateGraphFilter.SEP_LABEL)) });
+            AssertTokenStreamContents(stream, new string[] { input.Replace(' ', (char)ConcatenateGraphFilter.SEP_LABEL) });
         }
     }
 
@@ -48,7 +48,7 @@ public class TestConcatenateGraphFilterFactory : BaseTokenStreamFactoryTestCase
         TokenStream stream = tokenizer;
         stream = new StopFilter(stream, StopFilter.MakeStopSet("B2"));
         stream = TokenFilterFactory("ConcatenateGraph", "tokenSeparator", "\u001f", "preservePositionIncrements", "false").Create(stream);
-        AssertTokenStreamContents(stream, new string[] { output.Replace(' ', (char)(ConcatenateGraphFilter.SEP_LABEL)) });
+        AssertTokenStreamContents(stream, new string[] { output.Replace(' ', (char)ConcatenateGraphFilter.SEP_LABEL) });
     }
 
     public virtual void TestRequired()
@@ -62,7 +62,7 @@ public class TestConcatenateGraphFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TokenFilterFactory("ConcatenateGraph", "bogusArg", "bogusValue")));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => TokenFilterFactory("ConcatenateGraph", "bogusArg", "bogusValue"));
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 

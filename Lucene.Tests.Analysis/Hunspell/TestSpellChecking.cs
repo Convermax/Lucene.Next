@@ -39,12 +39,12 @@ public class TestSpellChecking : LuceneTestCase
         DirectoryInfo aff = new DirectoryInfo(GetType().GetResource("rep.aff").LocalPath);
         Dictionary dictionary = TestAllDictionaries.LoadDictionary(aff);
         Suggester suggester = new Suggester(dictionary);
-        AssertEquals(new List<string> { "auto's" }, suggester.SuggestNoTimeout("autos", (() =>
+        AssertEquals(new List<string> { "auto's" }, suggester.SuggestNoTimeout("autos", () =>
         {
-        })));
-        AssertEquals(new List<string> { "auto's", "auto" }, suggester.ProceedPastRep().SuggestNoTimeout("autos", (() =>
+        }));
+        AssertEquals(new List<string> { "auto's", "auto" }, suggester.ProceedPastRep().SuggestNoTimeout("autos", () =>
         {
-        })));
+        }));
     }
 
     public virtual void TestPhSuggestions()
@@ -305,9 +305,9 @@ public class TestSpellChecking : LuceneTestCase
         try
         {
             Dictionary dictionary = new Dictionary(affixStream, new List<Stream> { dictStream }, false, strategy);
-            speller = new Hunspell(dictionary, TimeoutPolicy.NO_TIMEOUT, (() =>
+            speller = new Hunspell(dictionary, TimeoutPolicy.NO_TIMEOUT, () =>
             {
-            }));
+            });
             Suggester suggester = new Suggester(dictionary);
             suggesters.Put("default", suggester);
             suggesters.Put("caching", suggester.WithSuggestibleEntryCache());
@@ -315,9 +315,9 @@ public class TestSpellChecking : LuceneTestCase
             {
                 for (int n = 2; n <= 4; n++)
                 {
-                    var checker = NGramFragmentChecker.FromAllSimpleWords(n, dictionary, (() =>
+                    var checker = NGramFragmentChecker.FromAllSimpleWords(n, dictionary, () =>
                     {
-                    }));
+                    });
                     suggesters.Put("ngram" + n, suggester.WithFragmentChecker(checker.HasImpossibleFragmentAround));
                 }
             }
@@ -370,9 +370,9 @@ public class TestSpellChecking : LuceneTestCase
 
     private static string Suggest(Suggester suggester, IList<string> wrongWords)
     {
-        return wrongWords.Stream().Map(((s) => String.Join(", ", suggester.SuggestNoTimeout(s, (() =>
+        return wrongWords.Stream().Map((s) => String.Join(", ", suggester.SuggestNoTimeout(s, () =>
         {
-        }))))).Filter(((s) => !s.IsEmpty())).Collect(Collectors.Joining("\n"));
+        }))).Filter((s) => !s.IsEmpty()).Collect(Collectors.Joining("\n"));
     }
 
     private static HashSet<string> ExpandWholeDictionary(DirectoryInfo dic, Hunspell speller)
@@ -383,7 +383,7 @@ public class TestSpellChecking : LuceneTestCase
         {
             foreach (string line in lines.Skip(1).ToList())
             {
-                int len = (int)(line.TakeWhile(((c) => !char.IsWhiteSpace(c) && c != '/')).Count());
+                int len = (int)line.TakeWhile((c) => !char.IsWhiteSpace(c) && c != '/').Count();
                 string word = line.Substring(0, len).Trim();
                 if (word.IsEmpty() || word.Contains("\\"))
                 {
@@ -392,7 +392,7 @@ public class TestSpellChecking : LuceneTestCase
                 }
 
                 IList<AffixedWord> expanded = CheckExpansionGeneratesCorrectWords(speller, word, dic.ToString());
-                expanded.ForEach(((w) => everythingGenerated.Add(w.GetWord().ToLowerCase(Locale.ROOT))));
+                expanded.ForEach((w) => everythingGenerated.Add(w.GetWord().ToLowerCase(Locale.ROOT)));
             }
         }
 
@@ -409,12 +409,12 @@ public class TestSpellChecking : LuceneTestCase
 
         if (Files.Exists(sug))
         {
-            Files.ReadAllLines(sug).Stream().FlatMap(((line) => Stream<string>.Of(line.Split(", ")))).Map(v => v.Trim()).Filter(((s) => !s.Contains(" "))).ForEach((v) => goodWords.Add(v));
+            Files.ReadAllLines(sug).Stream().FlatMap((line) => Stream<string>.Of(line.Split(", "))).Map(v => v.Trim()).Filter((s) => !s.Contains(" ")).ForEach((v) => goodWords.Add(v));
         }
 
         goodWords.RemoveAll(everythingGenerated);
-        goodWords.RemoveIf(((s) => !s.Equals(s.ToLowerCase(Locale.ROOT))));
-        goodWords.RemoveIf(((s) => speller.AnalyzeSimpleWord(s).IsEmpty()));
+        goodWords.RemoveIf((s) => !s.Equals(s.ToLowerCase(Locale.ROOT)));
+        goodWords.RemoveIf((s) => speller.AnalyzeSimpleWord(s).IsEmpty());
         AssertTrue("Some *.good/sug words weren't generated: " + JavaText.Format(goodWords), goodWords.IsEmpty());
     }
 
@@ -435,13 +435,13 @@ public class TestSpellChecking : LuceneTestCase
             Fail("Misspelled words generated in " + baseName + ": " + JavaText.Format(misspelled));
         }
 
-        if (expanded.Stream().AnyMatch(((e) => e.GetWord().Equals(stem))))
+        if (expanded.Stream().AnyMatch((e) => e.GetWord().Equals(stem)))
         {
             EntrySuggestion suggestion = hunspell.Compress(expanded.Stream().Map(v => v.GetWord()).ToList());
             if (suggestion != null)
             {
                 string message = ("Compression suggests a different stem from the original " + stem) + (" in " + baseName + ":" + suggestion);
-                AssertTrue(message, suggestion.GetEntriesToEdit().Stream().AnyMatch(((e) => e.GetStem().Equals(stem))));
+                AssertTrue(message, suggestion.GetEntriesToEdit().Stream().AnyMatch((e) => e.GetStem().Equals(stem)));
             }
         }
 

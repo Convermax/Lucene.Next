@@ -213,7 +213,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     {
         if (o is char[])
         {
-            return Put<K>((char[])(o), value);
+            return Put<K>((char[])o, value);
         }
 
         return Put<K>(o.ToString(), value);
@@ -224,7 +224,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     {
         if (o is char[])
         {
-            return Put<K>((char[])(o), value);
+            return Put<K>((char[])o, value);
         }
 
         return Put<K>(o.ToString(), value);
@@ -481,7 +481,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         if (keySet == null)
         {
             // prevent adding of entries
-            keySet = new AnonymousCharArrayList((this));
+            keySet = new AnonymousCharArrayList(this);
             //keySet = new AnonymousCharArraySet((this));
         }
 
@@ -692,7 +692,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
 
         public override string ToString()
         {
-            return new StringBuilder().Append(this.pclass.keys[pos]).Append('=').Append((Object.Equals(this.pclass.values[pos], this)) ? "(this Map)" : this.pclass.values[pos]).ToString();
+            return new StringBuilder().Append(this.pclass.keys[pos]).Append('=').Append(Object.Equals(this.pclass.values[pos], this) ? "(this Map)" : this.pclass.values[pos]).ToString();
         }
 
         private readonly CharArrayMap<V> pclass;
@@ -719,7 +719,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         {
             if (!(o is KeyValuePair<object, V>))
                 return false;
-            KeyValuePair<object, V> e = (KeyValuePair<object, V>)(o);
+            KeyValuePair<object, V> e = (KeyValuePair<object, V>)o;
             object key = e.GetKey();
             V val = e.GetValue();
             bool result = this.pclass.TryGetValue(key, out V v);
@@ -794,7 +794,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             return EmptyMap<V>();
         if (map is CharArrayMap<V>)
         {
-            CharArrayMap<V> m = (CharArrayMap<V>)(map);
+            CharArrayMap<V> m = (CharArrayMap<V>)map;
             // use fast path instead of iterating all values
             // this is even on very small sets ~10 times faster than iterating
             char[][] keys = new char[m.keys.Length][];
@@ -816,7 +816,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
     /// </summary>
     public static CharArrayMap<V> EmptyMap<V>()
     {
-        return (CharArrayMap<V>)(CharArrayMap<V>.EMPTY_MAP);
+        return (CharArrayMap<V>)CharArrayMap<V>.EMPTY_MAP;
     }
 
     // package private CharArraySet instanceof check in CharArraySet

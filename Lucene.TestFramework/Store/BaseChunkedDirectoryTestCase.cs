@@ -48,14 +48,14 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         IndexInput three = two.Clone();
         two.Dispose();
         AssertEquals(5, one.ReadVInt());
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             two.ReadVInt();
-        }));
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        });
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             GroupVIntUtil.ReadGroupVInts(two, values, values.Length);
-        }));
+        });
         AssertEquals(5, three.ReadVInt());
         one.Dispose();
         three.Dispose();
@@ -82,14 +82,14 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         IndexInput one = slicer.Slice("first int", 0, 4 + 5);
         IndexInput two = slicer.Slice("second int", 4, 4);
         one.Dispose();
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             one.ReadInt();
-        }));
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        });
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             GroupVIntUtil.ReadGroupVInts(one, values, values.Length);
-        }));
+        });
         AssertEquals(2, two.ReadInt());
         // reopen a new slice "another":
         IndexInput another = slicer.Slice("first int", 0, 4);
@@ -380,7 +380,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         {
             using (IndexOutput @out = dir.CreateOutput("littleEndianLongs", NewIOContext(Random())))
             {
-                @out.WriteByte((byte)(2));
+                @out.WriteByte((byte)2);
                 @out.WriteLong(3L);
                 @out.WriteLong(long.MaxValue);
                 @out.WriteLong(-3L);
@@ -404,7 +404,7 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         {
             using (IndexOutput @out = dir.CreateOutput("Floats", NewIOContext(Random())))
             {
-                @out.WriteByte((byte)(2));
+                @out.WriteByte((byte)2);
                 @out.WriteInt(FloatUtils.FloatToIntBits(3F));
                 @out.WriteInt(FloatUtils.FloatToIntBits(float.MaxValue));
                 @out.WriteInt(FloatUtils.FloatToIntBits(-3F));

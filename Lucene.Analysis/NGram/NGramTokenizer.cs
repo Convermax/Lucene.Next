@@ -118,7 +118,7 @@ public class NGramTokenizer : Tokenizer
             {
                 if (bufferStart + 1 + minGram > bufferEnd)
                 {
-                    if (Asserts.Enabled && !(exhausted))
+                    if (Asserts.Enabled && !exhausted)
                         throw new InvalidOperationException("exhausted");
                     return false;
                 }

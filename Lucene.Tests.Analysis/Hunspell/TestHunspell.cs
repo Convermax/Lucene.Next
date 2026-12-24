@@ -8,43 +8,43 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
     public virtual void TestCheckCanceled()
     {
         AtomicBoolean canceled = new AtomicBoolean();
-        Runnable checkCanceled = (() =>
+        Runnable checkCanceled = () =>
         {
             if (canceled.Get())
             {
                 throw new OperationCanceledException();
             }
-        });
+        };
         Dictionary dictionary = LoadDictionary(false, "simple.aff", "simple.dic");
         Hunspell hunspell = new Hunspell(dictionary, NO_TIMEOUT, checkCanceled);
         AssertTrue(hunspell.Spell("apache"));
         AssertEquals(Collections.SingletonList("apach"), hunspell.Suggest("apac"));
         canceled.Set(true);
-        AssertThrows(typeof(OperationCanceledException), (() => hunspell.Spell("apache")));
-        AssertThrows(typeof(OperationCanceledException), (() => hunspell.Suggest("apac")));
+        AssertThrows(typeof(OperationCanceledException), () => hunspell.Spell("apache"));
+        AssertThrows(typeof(OperationCanceledException), () => hunspell.Suggest("apac"));
     }
 
     public virtual void TestCustomCheckCanceledGivesPartialResult()
     {
         Dictionary dictionary = LoadDictionary(false, "simple.aff", "simple.dic");
         IList<string> expected = new List<string> { "apach" };
-        AssertEquals(expected, new Hunspell(dictionary, NO_TIMEOUT, (() =>
+        AssertEquals(expected, new Hunspell(dictionary, NO_TIMEOUT, () =>
         {
-        })).Suggest("apac"));
+        }).Suggest("apac"));
         AtomicInt32 counter = new AtomicInt32();
         string msg = "msg";
-        Runnable checkCanceled = (() =>
+        Runnable checkCanceled = () =>
         {
             if (counter.IncrementAndGet() > 400)
             {
                 throw new SuggestionTimeoutException(msg, null);
             }
-        });
+        };
         Hunspell hunspell = new Hunspell(dictionary, RETURN_PARTIAL_RESULT, checkCanceled);
         // pass a long timeout so that slower CI servers are more predictable.
         AssertEquals(expected, hunspell.Suggest("apac", TimeUnit.DAYS.ToMillis(1)));
         counter.Set(0);
-        var e = AssertThrows<SuggestionTimeoutException>(typeof(SuggestionTimeoutException), (() => new Suggester(dictionary).SuggestNoTimeout("apac", checkCanceled)));
+        var e = AssertThrows<SuggestionTimeoutException>(typeof(SuggestionTimeoutException), () => new Suggester(dictionary).SuggestNoTimeout("apac", checkCanceled));
         AssertEquals(expected, e.GetPartialResult());
         AssertEquals("msg", e.GetMessage());
     }
@@ -54,20 +54,20 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
         int timeLimitMs = 10;
         Dictionary dictionary = LoadDictionary(false, "timelimit.aff", "simple.dic");
         string word = "qazwsxedcrfvtgbyhnujm";
-        Hunspell incomplete = new Hunspell(dictionary, RETURN_PARTIAL_RESULT, (() =>
+        Hunspell incomplete = new Hunspell(dictionary, RETURN_PARTIAL_RESULT, () =>
         {
-        }));
+        });
         AssertFalse(incomplete.Spell(word));
         AssertEquals(Collections.EmptyList<string>(), incomplete.Suggest(word, timeLimitMs));
-        Hunspell throwing = new Hunspell(dictionary, THROW_EXCEPTION, (() =>
+        Hunspell throwing = new Hunspell(dictionary, THROW_EXCEPTION, () =>
         {
-        }));
+        });
         AssertFalse(throwing.Spell(word));
-        SuggestionTimeoutException exception = AssertThrows<SuggestionTimeoutException>(typeof(SuggestionTimeoutException), (() => throwing.Suggest(word, timeLimitMs)));
+        SuggestionTimeoutException exception = AssertThrows<SuggestionTimeoutException>(typeof(SuggestionTimeoutException), () => throwing.Suggest(word, timeLimitMs));
         AssertEquals(Collections.EmptyList<string>(), exception.GetPartialResult());
-        Hunspell noLimit = new Hunspell(dictionary, NO_TIMEOUT, (() =>
+        Hunspell noLimit = new Hunspell(dictionary, NO_TIMEOUT, () =>
         {
-        }));
+        });
         AssertEquals(Collections.EmptyList<string>(), noLimit.Suggest(word.Substring(0, 5), timeLimitMs));
     }
 
@@ -135,9 +135,9 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
 
     private static Hunspell LoadNoTimeout(Dictionary dictionary)
     {
-        return new Hunspell(dictionary, TimeoutPolicy.NO_TIMEOUT, (() =>
+        return new Hunspell(dictionary, TimeoutPolicy.NO_TIMEOUT, () =>
         {
-        }));
+        });
     }
 
     public virtual void TestExpandRootApi()
@@ -152,20 +152,20 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
             "creation",
             "creations"
         };
-        IList<string> expected = Stream<string>.Concat(Stream<string>.Of(createFormsBase).FlatMap(((s) => Stream<string>.Of(s, "pro" + s, "re" + s))), new Stream<string>(new List<string> { "creative" })).Sorted().ToList();
-        Dictionary<string, AffixedWord> expanded = TestSpellChecking.CheckExpansionGeneratesCorrectWords(h, "create", "base").Stream().Collect(Collectors.ToMap(((AffixedWord w) => w.GetWord()), ((w) => w)));
+        IList<string> expected = Stream<string>.Concat(Stream<string>.Of(createFormsBase).FlatMap((s) => Stream<string>.Of(s, "pro" + s, "re" + s)), new Stream<string>(new List<string> { "creative" })).Sorted().ToList();
+        Dictionary<string, AffixedWord> expanded = TestSpellChecking.CheckExpansionGeneratesCorrectWords(h, "create", "base").Stream().Collect(Collectors.ToMap((AffixedWord w) => w.GetWord(), (w) => w));
         AssertEquals(expected, expanded.KeySet().Stream().Sorted().ToList());
         CheckAffixedWord(expanded["created"], "create", new List<string> { }, new List<string> { "D" });
         CheckAffixedWord(expanded["recreated"], "create", new List<string> { "A" }, new List<string> { "D" });
         WordFormGenerator generator = new WordFormGenerator(h.dictionary);
-        IList<AffixedWord> overrideFlag = generator.GetAllWordForms("create", "U", (() =>
+        IList<AffixedWord> overrideFlag = generator.GetAllWordForms("create", "U", () =>
         {
-        }));
-        AssertEquals(Set.Of("create", "uncreate"), overrideFlag.Stream().Map(((w) => w.GetWord())).Collect(Collectors.ToSet<string>()));
-        IList<AffixedWord> nonExistentRoot = generator.GetAllWordForms("form", "S", (() =>
+        });
+        AssertEquals(Set.Of("create", "uncreate"), overrideFlag.Stream().Map((w) => w.GetWord()).Collect(Collectors.ToSet<string>()));
+        IList<AffixedWord> nonExistentRoot = generator.GetAllWordForms("form", "S", () =>
         {
-        }));
-        AssertEquals(Set.Of("form", "forms"), nonExistentRoot.Stream().Map(((w) => w.GetWord())).Collect(Collectors.ToSet<string>()));
+        });
+        AssertEquals(Set.Of("form", "forms"), nonExistentRoot.Stream().Map((w) => w.GetWord()).Collect(Collectors.ToSet<string>()));
     }
 
     public virtual void TestCompressingApi()
@@ -193,9 +193,9 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
         CheckCompression(h, "toEdit=[], toAdd=[form/GS], extra=[]", "formings", "forming", "form", "forms");
         CheckCompression(h, "toEdit=[], toAdd=[f/def], extra=[]", "f", "fd", "fe", "ff");
         WordFormGenerator gen = new WordFormGenerator(h.dictionary);
-        EntrySuggestion fAbc = gen.Compress(new List<string> { "f", "fa", "fb", "fc" }, new HashSet<string> { "fyy", "fxx" }, (() =>
+        EntrySuggestion fAbc = gen.Compress(new List<string> { "f", "fa", "fb", "fc" }, new HashSet<string> { "fyy", "fxx" }, () =>
         {
-        }));
+        });
         AssertEquals("toEdit=[], toAdd=[f/abc], extra=[]", fAbc.InternalsToString());
     }
 
@@ -223,12 +223,12 @@ public class TestHunspell : StemmerTestBase /* LuceneTestCase */
     public virtual void TestCompressingWithProhibition()
     {
         WordFormGenerator gen = new WordFormGenerator(LoadNoTimeout("compress").dictionary);
-        AssertEquals("toEdit=[], toAdd=[form/S], extra=[]", gen.Compress(new List<string> { "form", "forms" }, Set.Of("formx"), (() =>
+        AssertEquals("toEdit=[], toAdd=[form/S], extra=[]", gen.Compress(new List<string> { "form", "forms" }, Set.Of("formx"), () =>
         {
-        })).InternalsToString());
-        AssertEquals("toEdit=[], toAdd=[form, formx], extra=[]", gen.Compress(new List<string> { "form", "formx" }, Set.Of("forms"), (() =>
+        }).InternalsToString());
+        AssertEquals("toEdit=[], toAdd=[form, formx], extra=[]", gen.Compress(new List<string> { "form", "formx" }, Set.Of("forms"), () =>
         {
-        })).InternalsToString());
+        }).InternalsToString());
     }
 
     private void CheckCompression(Hunspell h, string expected, params string[] words)

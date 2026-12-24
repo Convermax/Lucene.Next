@@ -54,7 +54,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         IList<FreqProxTermsWriterPerField> allFields = new List<FreqProxTermsWriterPerField>();
         foreach (TermsHashPerField f in fieldsToFlush.Values())
         {
-            FreqProxTermsWriterPerField perField = (FreqProxTermsWriterPerField)(f);
+            FreqProxTermsWriterPerField perField = (FreqProxTermsWriterPerField)f;
             if (perField.GetNumTerms() > 0)
             {
                 perField.SortTerms();
@@ -66,7 +66,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
         if (!state.fieldInfos.HasPostings())
         {
-            if (Asserts.Enabled && !(allFields.IsEmpty()))
+            if (Asserts.Enabled && !allFields.IsEmpty())
                 throw new InvalidOperationException("allFields.IsEmpty()");
             return;
         }

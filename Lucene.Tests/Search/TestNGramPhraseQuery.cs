@@ -33,7 +33,7 @@ public class TestNGramPhraseQuery : LuceneTestCase
         NGramPhraseQuery pq1 = new NGramPhraseQuery(2, new PhraseQuery("f", "AB", "BC"));
         Query q = pq1.Rewrite(searcher);
         AssertSame(q.Rewrite(searcher), q);
-        PhraseQuery rewritten1 = (PhraseQuery)(q);
+        PhraseQuery rewritten1 = (PhraseQuery)q;
         AssertArrayEquals(new Term[] { new Term("f", "AB"), new Term("f", "BC") }, rewritten1.GetTerms());
         AssertArrayEquals(new int[] { 0, 1 }, rewritten1.GetPositions());
         // bi-gram test ABCD => AB/BC/CD => AB//CD
@@ -41,7 +41,7 @@ public class TestNGramPhraseQuery : LuceneTestCase
         q = pq2.Rewrite(searcher);
         AssertTrue(q is PhraseQuery);
         AssertNotSame(pq2, q);
-        PhraseQuery rewritten2 = (PhraseQuery)(q);
+        PhraseQuery rewritten2 = (PhraseQuery)q;
         AssertArrayEquals(new Term[] { new Term("f", "AB"), new Term("f", "CD") }, rewritten2.GetTerms());
         AssertArrayEquals(new int[] { 0, 2 }, rewritten2.GetPositions());
         // tri-gram test ABCDEFGH => ABC/BCD/CDE/DEF/EFG/FGH => ABC///DEF//FGH
@@ -49,7 +49,7 @@ public class TestNGramPhraseQuery : LuceneTestCase
         q = pq3.Rewrite(searcher);
         AssertTrue(q is PhraseQuery);
         AssertNotSame(pq3, q);
-        PhraseQuery rewritten3 = (PhraseQuery)(q);
+        PhraseQuery rewritten3 = (PhraseQuery)q;
         AssertArrayEquals(new Term[] { new Term("f", "ABC"), new Term("f", "DEF"), new Term("f", "FGH") }, rewritten3.GetTerms());
         AssertArrayEquals(new int[] { 0, 3, 5 }, rewritten3.GetPositions());
     }

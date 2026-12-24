@@ -154,7 +154,7 @@ internal sealed class IntersectTermsEnumFrame
         // term suffixes:
         long codeL = ite.@in.ReadVLong();
         isLeafBlock = (codeL & 0x04) != 0;
-        int numSuffixBytes = (int)((codeL >>> 3));
+        int numSuffixBytes = (int)(codeL >>> 3);
         if (suffixBytes.Length < numSuffixBytes)
         {
             suffixBytes = new byte[ArrayUtil.Oversize(numSuffixBytes, 1)];
@@ -163,7 +163,7 @@ internal sealed class IntersectTermsEnumFrame
         CompressionAlgorithm compressionAlg;
         try
         {
-            compressionAlg = CompressionAlgorithmStatics.ByCode((int)(codeL) & 0x03);
+            compressionAlg = CompressionAlgorithmStatics.ByCode((int)codeL & 0x03);
         }
         catch (ArgumentException e)
         {

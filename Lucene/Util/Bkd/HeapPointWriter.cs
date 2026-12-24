@@ -37,7 +37,7 @@ public sealed class HeapPointWriter : PointWriter
     public PointValue GetPackedValueSlice(int index)
     {
         if (Asserts.Enabled && !(index < nextWrite))
-            throw new InvalidOperationException("nextWrite=" + (nextWrite) + " vs index=" + index);
+            throw new InvalidOperationException("nextWrite=" + nextWrite + " vs index=" + index);
         pointValue.SetOffset(index * config.BytesPerDoc());
         return pointValue;
     }
@@ -64,7 +64,7 @@ public sealed class HeapPointWriter : PointWriter
             throw new InvalidOperationException("nextWrite=" + (nextWrite + 1) + " vs size=" + size);
         BytesRef packedValueDocID = pointValue.PackedValueDocIDBytes();
         if (Asserts.Enabled && !(packedValueDocID.length == config.BytesPerDoc()))
-            throw new InvalidOperationException("[packedValue] must have length [" + (config.BytesPerDoc()) + "] but was [" + packedValueDocID.length + "]");
+            throw new InvalidOperationException("[packedValue] must have length [" + config.BytesPerDoc() + "] but was [" + packedValueDocID.length + "]");
         int position = nextWrite * config.BytesPerDoc();
         Array.Copy(packedValueDocID.bytes, packedValueDocID.offset, block, position, config.BytesPerDoc());
         nextWrite++;
@@ -195,13 +195,13 @@ public sealed class HeapPointWriter : PointWriter
 
     public PointReader GetReader(long start, long length)
     {
-        if (Asserts.Enabled && !(closed))
+        if (Asserts.Enabled && !closed)
             throw new InvalidOperationException("point writer is still open and trying to get a reader");
         if (Asserts.Enabled && !(start + length <= size))
             throw new InvalidOperationException("start=" + start + " length=" + length + " docIDs.length=" + size);
         if (Asserts.Enabled && !(start + length <= nextWrite))
             throw new InvalidOperationException("start=" + start + " length=" + length + " nextWrite=" + nextWrite);
-        return new HeapPointReader(this.GetPackedValueSlice, (int)(start), checked((int)(start + length)));
+        return new HeapPointReader(this.GetPackedValueSlice, (int)start, checked((int)(start + length)));
     }
 
     public void Dispose()
@@ -250,7 +250,7 @@ public sealed class HeapPointWriter : PointWriter
         public virtual int DocID()
         {
             int position = packedValueDocID.offset + packedValueLength;
-            return (int)(BitUtil.VH_BE_INT.Get(packedValueDocID.bytes, position));
+            return (int)BitUtil.VH_BE_INT.Get(packedValueDocID.bytes, position);
         }
 
         public virtual BytesRef PackedValueDocIDBytes()

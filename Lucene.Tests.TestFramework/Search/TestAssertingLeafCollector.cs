@@ -12,7 +12,7 @@ public class TestAssertingLeafCollector : LuceneTestCase
         collector.SetScorer(new ConstantScoreScorer(1F, ScoreMode.COMPLETE, DocIdSetIterator.All(10)));
         if (TEST_ASSERTS_ENABLED)
         {
-            ExpectThrows(typeof(InvalidOperationException), (() => collector.Collect(SingletonStream(1))));
+            ExpectThrows(typeof(InvalidOperationException), () => collector.Collect(SingletonStream(1)));
         }
         else
         {
@@ -26,7 +26,7 @@ public class TestAssertingLeafCollector : LuceneTestCase
         collector.SetScorer(new ConstantScoreScorer(1F, ScoreMode.COMPLETE, DocIdSetIterator.All(10)));
         if (TEST_ASSERTS_ENABLED)
         {
-            ExpectThrows(typeof(InvalidOperationException), (() => collector.CollectRange(1, 3)));
+            ExpectThrows(typeof(InvalidOperationException), () => collector.CollectRange(1, 3));
         }
         else
         {

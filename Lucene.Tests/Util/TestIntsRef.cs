@@ -35,9 +35,9 @@ public class TestIntsRef : LuceneTestCase
         IntsRef from = new IntsRef(new int[] { 1, 2 }, 0, 2);
         // now invalid
         from.offset += 1;
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             IntsRef.DeepCopyOf(from);
-        }));
+        });
     }
 }

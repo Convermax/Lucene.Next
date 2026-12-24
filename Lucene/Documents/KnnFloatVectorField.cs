@@ -126,7 +126,7 @@ public class KnnFloatVectorField : Field
     /// </summary>
     public virtual float[] VectorValue()
     {
-        return (float[])(fieldsData);
+        return (float[])fieldsData;
     }
 
     /// <summary>

@@ -10,7 +10,7 @@ internal class SwedishMinimalStemmer
             len--;
         if (len > 6 && (EndsWith(s, len, "arne") || EndsWith(s, len, "erna") || EndsWith(s, len, "arna") || EndsWith(s, len, "orna") || EndsWith(s, len, "aren")))
             return len - 4;
-        if (len > 5 && (EndsWith(s, len, "are")))
+        if (len > 5 && EndsWith(s, len, "are"))
             return len - 3;
         if (len > 4 && (EndsWith(s, len, "ar") || EndsWith(s, len, "at") || EndsWith(s, len, "er") || EndsWith(s, len, "et") || EndsWith(s, len, "or") || EndsWith(s, len, "en")))
             return len - 2;

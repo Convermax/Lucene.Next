@@ -47,7 +47,7 @@ public sealed class IndexOrDocValuesQuery : Query
             return false;
         }
 
-        IndexOrDocValuesQuery that = (IndexOrDocValuesQuery)(obj);
+        IndexOrDocValuesQuery that = (IndexOrDocValuesQuery)obj;
         return indexQuery.Equals(that.indexQuery) && dvQuery.Equals(that.dvQuery);
     }
 

@@ -22,7 +22,7 @@ public class TestMockRandomMergePolicy : LuceneTestCase
         w.ForceMerge(1);
         w.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
-        CodecReader codecReader = (CodecReader)(GetOnlyLeafReader(reader));
+        CodecReader codecReader = (CodecReader)GetOnlyLeafReader(reader);
         Sorter.DocMap docMap = MockRandomMergePolicy.Reverse(codecReader);
         AssertEquals(7, docMap.OldToNew(0));
         AssertEquals(8, docMap.OldToNew(1));

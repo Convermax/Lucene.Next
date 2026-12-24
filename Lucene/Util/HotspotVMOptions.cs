@@ -26,7 +26,7 @@ internal sealed class HotspotVMOptions
     static HotspotVMOptions()
     {
         bool isHotspot = true;
-        Func<string, Optional<string>> accessor = ((name) => Optional<string>.Empty());
+        Func<string, Optional<string>> accessor = (name) => Optional<string>.Empty();
         //try
         //{
         //    Type beanClazz = Class.ForName(HOTSPOT_BEAN_CLASS);

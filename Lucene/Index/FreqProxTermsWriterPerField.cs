@@ -223,7 +223,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
 
     internal override void NewPostingsArray()
     {
-        freqProxPostingsArray = (FreqProxTermsWriterPerField.FreqProxPostingsArray)(postingsArray);
+        freqProxPostingsArray = (FreqProxTermsWriterPerField.FreqProxPostingsArray)postingsArray;
     }
 
     internal override ParallelPostingsArray CreatePostingsArray(int size)
@@ -280,7 +280,7 @@ internal sealed class FreqProxTermsWriterPerField : TermsHashPerField
         {
             if (Asserts.Enabled && !(toArray is FreqProxTermsWriterPerField.FreqProxPostingsArray))
                 throw new InvalidOperationException("toArrayisLucene.Index.FreqProxTermsWriterPerField.FreqProxPostingsArray");
-            FreqProxTermsWriterPerField.FreqProxPostingsArray to = (FreqProxTermsWriterPerField.FreqProxPostingsArray)(toArray);
+            FreqProxTermsWriterPerField.FreqProxPostingsArray to = (FreqProxTermsWriterPerField.FreqProxPostingsArray)toArray;
             base.CopyTo(toArray, numToCopy);
             Array.Copy(lastDocIDs, 0, to.lastDocIDs, 0, numToCopy);
             Array.Copy(lastDocCodes, 0, to.lastDocCodes, 0, numToCopy);

@@ -50,7 +50,7 @@ internal sealed class LatLonPointQuery : SpatialQuery
 
     protected override Component2D CreateComponent2D(params Geometry[] geometries)
     {
-        return LatLonGeometry.Create((LatLonGeometry[])(geometries));
+        return LatLonGeometry.Create((LatLonGeometry[])geometries);
     }
 
     protected override SpatialVisitor GetSpatialVisitor()
@@ -94,17 +94,17 @@ internal sealed class LatLonPointQuery : SpatialQuery
 
         protected override Predicate<byte[]> Intersects()
         {
-            return ((packedValue) => component2DPredicate.Test(NumericUtils.SortableBytesToInt(packedValue, 0), NumericUtils.SortableBytesToInt(packedValue, sizeof(int))));
+            return (packedValue) => component2DPredicate.Test(NumericUtils.SortableBytesToInt(packedValue, 0), NumericUtils.SortableBytesToInt(packedValue, sizeof(int)));
         }
 
         protected override Predicate<byte[]> Within()
         {
-            return ((packedValue) => component2DPredicate.Test(NumericUtils.SortableBytesToInt(packedValue, 0), NumericUtils.SortableBytesToInt(packedValue, sizeof(int))));
+            return (packedValue) => component2DPredicate.Test(NumericUtils.SortableBytesToInt(packedValue, 0), NumericUtils.SortableBytesToInt(packedValue, sizeof(int)));
         }
 
         internal override Func<byte[], Component2D.WithinRelation> Contains()
         {
-            return ((packedValue) => this.pclass.queryComponent2D.WithinPoint(GeoEncodingUtils.DecodeLongitude(NumericUtils.SortableBytesToInt(packedValue, sizeof(int))), GeoEncodingUtils.DecodeLatitude(NumericUtils.SortableBytesToInt(packedValue, 0))));
+            return (packedValue) => this.pclass.queryComponent2D.WithinPoint(GeoEncodingUtils.DecodeLongitude(NumericUtils.SortableBytesToInt(packedValue, sizeof(int))), GeoEncodingUtils.DecodeLatitude(NumericUtils.SortableBytesToInt(packedValue, 0)));
         }
 
         private readonly LatLonPointQuery pclass;
@@ -153,7 +153,7 @@ internal sealed class LatLonPointQuery : SpatialQuery
 
     protected override bool EqualsTo(object o)
     {
-        return base.EqualsTo(o) && Arrays.Equals(geometries, ((LatLonPointQuery)(o)).geometries);
+        return base.EqualsTo(o) && Arrays.Equals(geometries, ((LatLonPointQuery)o).geometries);
     }
 
     public override int GetHashCode()

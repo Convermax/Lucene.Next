@@ -43,7 +43,7 @@ public class XYDocValuesField : Field
     {
         int xEncoded = XYEncodingUtils.Encode(x);
         int yEncoded = XYEncodingUtils.Encode(y);
-        fieldsData = (long)((((long)(xEncoded)) << 32) | (yEncoded & 0xFFFFFFFFL));
+        fieldsData = (long)((((long)xEncoded) << 32) | (yEncoded & 0xFFFFFFFFL));
     }
 
     /// <summary>
@@ -66,10 +66,10 @@ public class XYDocValuesField : Field
         result.Append(" <");
         result.Append(name);
         result.Append(':');
-        long currentValue = (long)(fieldsData);
-        result.Append(JavaText.Format(XYEncodingUtils.Decode((int)((currentValue >> 32)))));
+        long currentValue = (long)fieldsData;
+        result.Append(JavaText.Format(XYEncodingUtils.Decode((int)(currentValue >> 32))));
         result.Append(',');
-        result.Append(JavaText.Format(XYEncodingUtils.Decode((int)((currentValue & 0xFFFFFFFF)))));
+        result.Append(JavaText.Format(XYEncodingUtils.Decode((int)(currentValue & 0xFFFFFFFF))));
         result.Append('>');
         return result.ToString();
     }

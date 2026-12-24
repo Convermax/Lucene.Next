@@ -62,7 +62,7 @@ public class FieldMetadata
     /// </summary>
     public virtual void UpdateStats(BlockTermState state)
     {
-        if (Asserts.Enabled && !(isMutable))
+        if (Asserts.Enabled && !isMutable)
             throw new InvalidOperationException("isMutable");
         if (Asserts.Enabled && !(state.docFreq > 0))
             throw new InvalidOperationException("state.docFreq>0");
@@ -127,7 +127,7 @@ public class FieldMetadata
     /// </summary>
     public virtual void SetFirstBlockStartFP(long firstBlockStartFP)
     {
-        if (Asserts.Enabled && !(isMutable))
+        if (Asserts.Enabled && !isMutable)
             throw new InvalidOperationException("isMutable");
         this.firstBlockStartFP = firstBlockStartFP;
     }
@@ -145,7 +145,7 @@ public class FieldMetadata
     /// </summary>
     public virtual void SetLastBlockStartFP(long lastBlockStartFP)
     {
-        if (Asserts.Enabled && !(isMutable))
+        if (Asserts.Enabled && !isMutable)
             throw new InvalidOperationException("isMutable");
         this.lastBlockStartFP = lastBlockStartFP;
     }
@@ -163,7 +163,7 @@ public class FieldMetadata
     /// </summary>
     public virtual void SetDictionaryStartFP(long dictionaryStartFP)
     {
-        if (Asserts.Enabled && !(isMutable))
+        if (Asserts.Enabled && !isMutable)
             throw new InvalidOperationException("isMutable");
         this.dictionaryStartFP = dictionaryStartFP;
     }

@@ -427,7 +427,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
                     }
                     else
                     {
-                        shardHits[nodeID] = (TopFieldDocs)(this.pclass.pclass.SearchNode(nodeID, nodeVersions, query, sort, numHits, null));
+                        shardHits[nodeID] = (TopFieldDocs)this.pclass.pclass.SearchNode(nodeID, nodeVersions, query, sort, numHits, null);
                     }
 
                     for (int i = 0; i < shardHits[nodeID].scoreDocs.Length; i++)
@@ -630,7 +630,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     private ThreadWrapper changeIndicesThread;
     protected virtual void Start(int numNodes, double runTimeSec, int maxSearcherAgeSeconds)
     {
-        endTimeNanos = JavaSystem.NanoTime() + (long)((runTimeSec * 1000000000));
+        endTimeNanos = JavaSystem.NanoTime() + (long)(runTimeSec * 1000000000);
         this.maxSearcherAgeSeconds = maxSearcherAgeSeconds;
         nodes = new NodeState[numNodes];
         for (int nodeID = 0; nodeID < numNodes; nodeID++)

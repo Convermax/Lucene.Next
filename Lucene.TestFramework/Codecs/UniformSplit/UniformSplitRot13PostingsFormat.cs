@@ -108,11 +108,11 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
 
     protected virtual BlockEncoder GetBlockEncoder()
     {
-        return ((blockBytes, length) =>
+        return (blockBytes, length) =>
         {
             byte[] encodedBytes = Rot13CypherTestUtil.Encode(blockBytes, checked((int)length));
             return new AnonymousWritableBytes(encodedBytes);
-        });
+        };
     }
 
     private sealed class AnonymousWritableBytes : WritableBytes
@@ -161,10 +161,10 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
 
     protected virtual BlockDecoder GetBlockDecoder()
     {
-        return ((blockBytes, length) =>
+        return (blockBytes, length) =>
         {
             decoderCalled = true;
             return new BytesRef(Rot13CypherTestUtil.Decode(blockBytes, length));
-        });
+        };
     }
 }

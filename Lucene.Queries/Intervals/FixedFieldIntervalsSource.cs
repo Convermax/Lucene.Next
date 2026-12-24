@@ -46,7 +46,7 @@ internal class FixedFieldIntervalsSource : IntervalsSource
             return Collections.Singleton<IntervalsSource>(this);
         }
 
-        return inner.Stream().Map(((s) => (IntervalsSource)new FixedFieldIntervalsSource(field, s))).Collect(Collectors.ToSet<IntervalsSource>());
+        return inner.Stream().Map((s) => (IntervalsSource)new FixedFieldIntervalsSource(field, s)).Collect(Collectors.ToSet<IntervalsSource>());
     }
 
     public override bool Equals(object o)
@@ -55,7 +55,7 @@ internal class FixedFieldIntervalsSource : IntervalsSource
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        FixedFieldIntervalsSource that = (FixedFieldIntervalsSource)(o);
+        FixedFieldIntervalsSource that = (FixedFieldIntervalsSource)o;
         return Objects.Equals(field, that.field) && Objects.Equals(source, that.source);
     }
 

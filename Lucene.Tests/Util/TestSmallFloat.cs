@@ -41,7 +41,7 @@ public class TestSmallFloat : LuceneTestCase
         }
 
         // pack into a byte
-        return (byte)(((exponent << 3) | mantissa));
+        return (byte)((exponent << 3) | mantissa);
     }
 
     // This is the original lucene floatToBytes (from v1.3)
@@ -71,16 +71,16 @@ public class TestSmallFloat : LuceneTestCase
         }
 
         // pack into a byte
-        return (byte)(((exponent << 3) | mantissa));
+        return (byte)((exponent << 3) | mantissa);
     }
 
     public virtual void TestByteToFloat()
     {
         for (int i = 0; i < 256; i++)
         {
-            float f1 = Orig_byteToFloat((byte)(i));
-            float f2 = SmallFloat.ByteToFloat((byte)(i), 3, 15);
-            float f3 = SmallFloat.Byte315ToFloat((byte)(i));
+            float f1 = Orig_byteToFloat((byte)i);
+            float f2 = SmallFloat.ByteToFloat((byte)i, 3, 15);
+            float f3 = SmallFloat.Byte315ToFloat((byte)i);
             AssertEquals(f1, f2, 0.0);
             AssertEquals(f2, f3, 0.0);
         }
@@ -155,8 +155,8 @@ public class TestSmallFloat : LuceneTestCase
         int[] decoded = new int[256];
         for (int b = 0; b < 256; ++b)
         {
-            decoded[b] = SmallFloat.Byte4ToInt((byte)(b));
-            AssertEquals((byte)(b), SmallFloat.IntToByte4(decoded[b]));
+            decoded[b] = SmallFloat.Byte4ToInt((byte)b);
+            AssertEquals((byte)b, SmallFloat.IntToByte4(decoded[b]));
         }
 
         for (int i = 1; i < 256; ++i)
@@ -164,7 +164,7 @@ public class TestSmallFloat : LuceneTestCase
             AssertTrue(decoded[i] > decoded[i - 1]);
         }
 
-        AssertEquals((byte)(255), SmallFloat.IntToByte4(int.MaxValue));
+        AssertEquals((byte)255, SmallFloat.IntToByte4(int.MaxValue));
         int iters = AtLeast(1000);
         for (int iter = 0; iter < iters; ++iter)
         {
@@ -176,7 +176,7 @@ public class TestSmallFloat : LuceneTestCase
             }
 
             AssertTrue(decoded[idx] <= i);
-            AssertEquals((byte)(idx), SmallFloat.IntToByte4(i));
+            AssertEquals((byte)idx, SmallFloat.IntToByte4(i));
         }
     }
 

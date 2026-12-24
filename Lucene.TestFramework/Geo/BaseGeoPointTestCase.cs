@@ -87,25 +87,25 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     {
         Document document = new Document();
         ArgumentException expected;
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AddPointToDoc("foo", document, MathUtils.NextUp(90.0), 50.0);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid latitude"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AddPointToDoc("foo", document, MathUtils.NextDown(-90.0), 50.0);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid latitude"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AddPointToDoc("foo", document, 90.0, MathUtils.NextUp(180.0));
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid longitude"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AddPointToDoc("foo", document, 90.0, MathUtils.NextDown(-180.0));
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid longitude"));
     }
 
@@ -116,15 +116,15 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     {
         Document document = new Document();
         ArgumentException expected;
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AddPointToDoc("foo", document, double.NaN, 50.0);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid latitude"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AddPointToDoc("foo", document, 50.0, double.NaN);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid longitude"));
     }
 
@@ -135,25 +135,25 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     {
         Document document = new Document();
         ArgumentException expected;
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AddPointToDoc("foo", document, double.PositiveInfinity, 50.0);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid latitude"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AddPointToDoc("foo", document, double.NegativeInfinity, 50.0);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid latitude"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AddPointToDoc("foo", document, 50.0, double.PositiveInfinity);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid longitude"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AddPointToDoc("foo", document, 50.0, double.NegativeInfinity);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("invalid longitude"));
     }
 
@@ -183,20 +183,20 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestBoxNull()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             NewRectQuery(null, 18, 19, -66, -65);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("field must not be null"));
     }
 
     // box should not accept invalid lat/lon
     public virtual void TestBoxInvalidCoordinates()
     {
-        ExpectThrows<Exception>(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), () =>
         {
             NewRectQuery("field", -92.0, -91.0, 179.0, 181.0);
-        }));
+        });
     }
 
     /// <summary>
@@ -224,10 +224,10 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceNull()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             NewDistanceQuery(null, 18, -65, 50000);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("field must not be null"));
     }
 
@@ -236,10 +236,10 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceIllegal()
     {
-        ExpectThrows<Exception>(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), () =>
         {
             NewDistanceQuery("field", 92.0, 181.0, 120000);
-        }));
+        });
     }
 
     /// <summary>
@@ -247,10 +247,10 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceNegative()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             NewDistanceQuery("field", 18, 19, -1);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("radiusMeters"));
         AssertTrue(expected.GetMessage().Contains("invalid"));
     }
@@ -260,10 +260,10 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestDistanceNaN()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             NewDistanceQuery("field", 18, 19, double.NaN);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("radiusMeters"));
         AssertTrue(expected.GetMessage().Contains("invalid"));
     }
@@ -274,16 +274,16 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     public virtual void TestDistanceInf()
     {
         ArgumentException expected;
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             NewDistanceQuery("field", 18, 19, double.PositiveInfinity);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("radiusMeters"));
         AssertTrue(expected.GetMessage().Contains("invalid"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             NewDistanceQuery("field", 18, 19, double.NegativeInfinity);
-        }));
+        });
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("radiusMeters"));
         AssertTrue(expected.GetMessage().Contains("invalid"));
     }
@@ -379,10 +379,10 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNullField()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             NewPolygonQuery(null, new Polygon(new double[] { 18, 18, 19, 19, 18 }, new double[] { -66, -65, -65, -66, -66 }));
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("field must not be null"));
     }
 
@@ -859,7 +859,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             for (int docID = 0; docID < maxDoc; docID++)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)(docIDToID.LongValue());
+                int id = (int)docIDToID.LongValue();
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -877,7 +877,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
                 if (hits[docID] != expected)
                 {
-                    BuildError(docID, expected, id, lats, lons, query, liveDocs, ((b) => b.Append("  rect=").Append(rect)));
+                    BuildError(docID, expected, id, lats, lons, query, liveDocs, (b) => b.Append("  rect=").Append(rect));
                     fail = true;
                 }
             }
@@ -955,7 +955,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             for (int docID = 0; docID < maxDoc; docID++)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)(docIDToID.LongValue());
+                int id = (int)docIDToID.LongValue();
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -973,14 +973,14 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
                 if (hits[docID] != expected)
                 {
-                    Action<StringBuilder> explain = ((b) =>
+                    Action<StringBuilder> explain = (b) =>
                     {
                         if (double.IsNaN(lats[id]) == false)
                         {
                             double distanceMeters = SloppyMath.HaversinMeters(centerLat, centerLon, lats[id], lons[id]);
                             b.Append("  centerLat=").Append(centerLat).Append(" centerLon=").Append(centerLon).Append(" distanceMeters=").Append(distanceMeters).Append(" vs radiusMeters=").Append(radiusMeters);
                         }
-                    });
+                    };
                     BuildError(docID, expected, id, lats, lons, query, liveDocs, explain);
                     fail = true;
                 }
@@ -1051,7 +1051,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             for (int docID = 0; docID < maxDoc; docID++)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)(docIDToID.LongValue());
+                int id = (int)docIDToID.LongValue();
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -1069,7 +1069,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
                 if (hits[docID] != expected)
                 {
-                    BuildError(docID, expected, id, lats, lons, query, liveDocs, ((b) => b.Append("  polygon=").Append(polygon)));
+                    BuildError(docID, expected, id, lats, lons, query, liveDocs, (b) => b.Append("  polygon=").Append(polygon));
                     fail = true;
                 }
             }
@@ -1140,7 +1140,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             for (int docID = 0; docID < maxDoc; docID++)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)(docIDToID.LongValue());
+                int id = (int)docIDToID.LongValue();
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {
@@ -1158,7 +1158,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
 
                 if (hits[docID] != expected)
                 {
-                    BuildError(docID, expected, id, lats, lons, query, liveDocs, ((b) => b.Append("  geometry=").Append(Arrays.ToString(geometries))));
+                    BuildError(docID, expected, id, lats, lons, query, liveDocs, (b) => b.Append("  geometry=").Append(Arrays.ToString(geometries)));
                     fail = true;
                 }
             }

@@ -13,7 +13,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
     /// <param name = "field">the soft deletes field</param>
     /// <param name = "retentionQuerySupplier">a query supplier for the retention query</param>
     /// <param name = "in">the wrapped MergePolicy</param>
-    public SoftDeletesRetentionMergePolicy(string field, Func<Query> retentionQuerySupplier, MergePolicy @in) : base(@in, ((toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(field, retentionQuerySupplier, toWrap)))
+    public SoftDeletesRetentionMergePolicy(string field, Func<Query> retentionQuerySupplier, MergePolicy @in) : base(@in, (toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(field, retentionQuerySupplier, toWrap))
     {
         Objects.RequireNonNull(field, "field must not be null");
         Objects.RequireNonNull(retentionQuerySupplier, "retentionQuerySupplier must not be null");

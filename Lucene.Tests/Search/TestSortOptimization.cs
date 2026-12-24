@@ -14,12 +14,12 @@ public class TestSortOptimization : LuceneTestCase
 {
     public virtual void TestLongSortOptimizationPointIndex()
     {
-        TestLongSortOptimization(((field, value) => ListUtils.Of<IndexableField>(new LongPoint(field, value), new NumericDocValuesField(field, value))));
+        TestLongSortOptimization((field, value) => ListUtils.Of<IndexableField>(new LongPoint(field, value), new NumericDocValuesField(field, value)));
     }
 
     public virtual void TestLongSortOptimizationSkipperIndex()
     {
-        TestLongSortOptimization(((field, value) => ListUtils.Of<IndexableField>(NumericDocValuesField.IndexedField(field, value))));
+        TestLongSortOptimization((field, value) => ListUtils.Of<IndexableField>(NumericDocValuesField.IndexedField(field, value)));
     }
 
     private void TestLongSortOptimization(Func<string, int, IList<IndexableField>> fieldsBuilder)
@@ -50,8 +50,8 @@ public class TestSortOptimization : LuceneTestCase
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
-                FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
-                AssertEquals(i, ((long)(fieldDoc.fields.GetValue(0))).IntValue());
+                FieldDoc fieldDoc = (FieldDoc)topDocs.scoreDocs[i];
+                AssertEquals(i, ((long)fieldDoc.fields.GetValue(0)).IntValue());
             }
 
             AssertEquals(TotalHits.Relation.GREATER_THAN_OR_EQUAL_TO, topDocs.totalHits.relation);
@@ -66,7 +66,7 @@ public class TestSortOptimization : LuceneTestCase
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
-                FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
+                FieldDoc fieldDoc = (FieldDoc)topDocs.scoreDocs[i];
                 AssertEquals(afterValue + 1 + i, fieldDoc.fields.GetValue(0));
             }
 
@@ -81,9 +81,9 @@ public class TestSortOptimization : LuceneTestCase
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
-                FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
-                AssertEquals(i, ((long)(fieldDoc.fields.GetValue(0))).IntValue());
-                float score = (float)(fieldDoc.fields.GetValue(1));
+                FieldDoc fieldDoc = (FieldDoc)topDocs.scoreDocs[i];
+                AssertEquals(i, ((long)fieldDoc.fields.GetValue(0)).IntValue());
+                float score = (float)fieldDoc.fields.GetValue(1);
                 AssertEquals(1.0, score, 0.001);
             }
 
@@ -129,9 +129,9 @@ public class TestSortOptimization : LuceneTestCase
         AssertEquals(topDocs.scoreDocs.Length, numHits); // sort still works and returns expected number of docs
         for (int i = 0; i < numHits; i++)
         {
-            FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
+            FieldDoc fieldDoc = (FieldDoc)topDocs.scoreDocs[i];
             // returns expected values
-            AssertEquals(i, ((long)(fieldDoc.fields.GetValue(0))).IntValue());
+            AssertEquals(i, ((long)fieldDoc.fields.GetValue(0)).IntValue());
         }
 
         AssertEquals(topDocs.totalHits.value, numDocs); // assert that all documents were collected => optimization was not run
@@ -141,12 +141,12 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestSortOptimizationWithMissingValuesPointIndex()
     {
-        TestSortOptimizationWithMissingValues(((field, value) => ListUtils.Of<IndexableField>(new LongPoint(field, value), new NumericDocValuesField(field, value))));
+        TestSortOptimizationWithMissingValues((field, value) => ListUtils.Of<IndexableField>(new LongPoint(field, value), new NumericDocValuesField(field, value)));
     }
 
     public virtual void TestSortOptimizationWithMissingValuesSkipperIndex()
     {
-        TestSortOptimizationWithMissingValues(((field, value) => ListUtils.Of<IndexableField>(NumericDocValuesField.IndexedField(field, value))));
+        TestSortOptimizationWithMissingValues((field, value) => ListUtils.Of<IndexableField>(NumericDocValuesField.IndexedField(field, value)));
     }
 
     private void TestSortOptimizationWithMissingValues(Func<string, int, IList<IndexableField>> fieldsBuilder)
@@ -241,7 +241,7 @@ public class TestSortOptimization : LuceneTestCase
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
-                FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
+                FieldDoc fieldDoc = (FieldDoc)topDocs.scoreDocs[i];
                 AssertEquals(afterValue + 1 + i, fieldDoc.fields.GetValue(0));
             }
 
@@ -255,12 +255,12 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestNumericDocValuesOptimizationWithMissingValuesPointIndex()
     {
-        TestNumericDocValuesOptimizationWithMissingValues(((field, value) => ListUtils.Of<IndexableField>(new LongPoint(field, value), new NumericDocValuesField(field, value))));
+        TestNumericDocValuesOptimizationWithMissingValues((field, value) => ListUtils.Of<IndexableField>(new LongPoint(field, value), new NumericDocValuesField(field, value)));
     }
 
     public virtual void TestNumericDocValuesOptimizationWithMissingValuesSkipperIndex()
     {
-        TestNumericDocValuesOptimizationWithMissingValues(((field, value) => ListUtils.Of<IndexableField>(NumericDocValuesField.IndexedField(field, value))));
+        TestNumericDocValuesOptimizationWithMissingValues((field, value) => ListUtils.Of<IndexableField>(NumericDocValuesField.IndexedField(field, value)));
     }
 
     private void TestNumericDocValuesOptimizationWithMissingValues(Func<string, int, IList<IndexableField>> fieldsBuilder)
@@ -311,8 +311,8 @@ public class TestSortOptimization : LuceneTestCase
             ScoreDoc[] scoreDocs2 = topDocs2.scoreDocs;
             for (int i = 0; i < numHits; i++)
             {
-                FieldDoc fieldDoc = (FieldDoc)(scoreDocs1[i]);
-                FieldDoc fieldDoc2 = (FieldDoc)(scoreDocs2[i]);
+                FieldDoc fieldDoc = (FieldDoc)scoreDocs1[i];
+                FieldDoc fieldDoc2 = (FieldDoc)scoreDocs2[i];
                 AssertEquals(fieldDoc.fields.GetValue(0), fieldDoc2.fields.GetValue(0));
                 AssertEquals(fieldDoc.doc, fieldDoc2.doc);
             }
@@ -337,12 +337,12 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestSortOptimizationEqualValuesPointIndex()
     {
-        TestSortOptimizationEqualValues(((field, value) => ListUtils.Of<IndexableField>(new IntPoint(field, value), new NumericDocValuesField(field, value))));
+        TestSortOptimizationEqualValues((field, value) => ListUtils.Of<IndexableField>(new IntPoint(field, value), new NumericDocValuesField(field, value)));
     }
 
     public virtual void TestSortOptimizationEqualValuesSkipperIndex()
     {
-        TestSortOptimizationEqualValues(((field, value) => ListUtils.Of<IndexableField>(NumericDocValuesField.IndexedField(field, value))));
+        TestSortOptimizationEqualValues((field, value) => ListUtils.Of<IndexableField>(NumericDocValuesField.IndexedField(field, value)));
     }
 
     private void TestSortOptimizationEqualValues(Func<string, int, IList<IndexableField>> fieldsBuilder)
@@ -376,7 +376,7 @@ public class TestSortOptimization : LuceneTestCase
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
-                FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
+                FieldDoc fieldDoc = (FieldDoc)topDocs.scoreDocs[i];
                 AssertEquals(100, fieldDoc.fields.GetValue(0));
             }
 
@@ -401,7 +401,7 @@ public class TestSortOptimization : LuceneTestCase
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
-                FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
+                FieldDoc fieldDoc = (FieldDoc)topDocs.scoreDocs[i];
                 AssertEquals(100, fieldDoc.fields.GetValue(0));
                 AssertTrue(fieldDoc.doc > afterDocID);
             }
@@ -419,7 +419,7 @@ public class TestSortOptimization : LuceneTestCase
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
-                FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
+                FieldDoc fieldDoc = (FieldDoc)topDocs.scoreDocs[i];
                 // sort on 1st field as expected
                 AssertEquals(100, fieldDoc.fields.GetValue(0));
                 // sort on 2nd field as expected
@@ -436,12 +436,12 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestFloatSortOptimizationPointIndex()
     {
-        TestFloatSortOptimization(((field, value) => ListUtils.Of<IndexableField>(new FloatPoint(field, value), new FloatDocValuesField(field, value))));
+        TestFloatSortOptimization((field, value) => ListUtils.Of<IndexableField>(new FloatPoint(field, value), new FloatDocValuesField(field, value)));
     }
 
     public virtual void TestFloatSortOptimizationSkpperIndex()
     {
-        TestFloatSortOptimization(((field, value) => ListUtils.Of<IndexableField>(FloatDocValuesField.IndexedField(field, Float.FloatToRawIntBits(value)))));
+        TestFloatSortOptimization((field, value) => ListUtils.Of<IndexableField>(FloatDocValuesField.IndexedField(field, Float.FloatToRawIntBits(value))));
     }
 
     private void TestFloatSortOptimization(Func<string, float, IList<IndexableField>> fieldsBuilder)
@@ -468,7 +468,7 @@ public class TestSortOptimization : LuceneTestCase
             AssertEquals(topDocs.scoreDocs.Length, numHits);
             for (int i = 0; i < numHits; i++)
             {
-                FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
+                FieldDoc fieldDoc = (FieldDoc)topDocs.scoreDocs[i];
                 AssertEquals(1F * i, fieldDoc.fields.GetValue(0));
             }
 
@@ -536,7 +536,7 @@ public class TestSortOptimization : LuceneTestCase
             numHits += curNumHits;
             if (curNumHits > 0)
             {
-                after = (FieldDoc)(mergedTopDcs.scoreDocs[curNumHits - 1]);
+                after = (FieldDoc)mergedTopDcs.scoreDocs[curNumHits - 1];
             }
         }
         while (curNumHits > 0);
@@ -660,7 +660,7 @@ public class TestSortOptimization : LuceneTestCase
             TopFieldDocs topDocs = AssertSearchHits(reader, new Sort(FIELD_DOC), batch, after);
             int expectedHits = Math.Min(numDocs - visitedHits, batch);
             AssertEquals(expectedHits, topDocs.scoreDocs.Length);
-            after = (FieldDoc)(topDocs.scoreDocs[expectedHits - 1]);
+            after = (FieldDoc)topDocs.scoreDocs[expectedHits - 1];
             for (int i = 0; i < topDocs.scoreDocs.Length; i++)
             {
                 AssertEquals(visitedHits, topDocs.scoreDocs[i].doc);
@@ -793,15 +793,15 @@ public class TestSortOptimization : LuceneTestCase
         writer.Dispose();
         IndexSearcher searcher = NewSearcher(reader, Random().NextBoolean(), Random().NextBoolean());
         SortField longSortOnIntField = new SortField("intField", SortField.Type.LONG);
-        AssertThrows(typeof(ArgumentException), (() => searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(longSortOnIntField))));
+        AssertThrows(typeof(ArgumentException), () => searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(longSortOnIntField)));
         // assert that when sort optimization is disabled we can use LONG sort on int field
         searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(SortField.WithoutPruning(longSortOnIntField)));
         SortField intSortOnLongField = new SortField("longField", SortField.Type.INT);
-        AssertThrows(typeof(ArgumentException), (() => searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(intSortOnLongField))));
+        AssertThrows(typeof(ArgumentException), () => searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(intSortOnLongField)));
         // assert that when sort optimization is disabled we can use INT sort on long field
         searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(SortField.WithoutPruning(intSortOnLongField)));
         SortField intSortOnIntRangeField = new SortField("intRange", SortField.Type.INT);
-        AssertThrows(typeof(ArgumentException), (() => searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(intSortOnIntRangeField))));
+        AssertThrows(typeof(ArgumentException), () => searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(intSortOnIntRangeField)));
         // assert that when sort optimization is disabled we can use INT sort on intRange field
         searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(SortField.WithoutPruning(intSortOnIntRangeField)));
         reader.Dispose();
@@ -838,8 +838,8 @@ public class TestSortOptimization : LuceneTestCase
         writer.Dispose();
         SortField sortField = new SortField("my_field", SortField.Type.LONG);
         TopFieldDocs topDocs = AssertSearchHits(reader, new Sort(sortField), 1 + Random().NextInt(100), null);
-        FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[0]);
-        AssertEquals(smallestValue, ((long)(fieldDoc.fields.GetValue(0))).IntValue());
+        FieldDoc fieldDoc = (FieldDoc)topDocs.scoreDocs[0];
+        AssertEquals(smallestValue, ((long)fieldDoc.fields.GetValue(0)).IntValue());
         reader.Dispose();
         dir.Dispose();
     }
@@ -908,12 +908,12 @@ public class TestSortOptimization : LuceneTestCase
             TopDocs subtopDocs = AssertSearchHits(reader, query, new Sort(sortField), batch, after);
             int expectedHits = Math.Min(seqNos.Count - visitedHits, batch);
             AssertEquals(expectedHits, subtopDocs.scoreDocs.Length);
-            after = (FieldDoc)(subtopDocs.scoreDocs[expectedHits - 1]);
+            after = (FieldDoc)subtopDocs.scoreDocs[expectedHits - 1];
             for (int i = 0; i < subtopDocs.scoreDocs.Length; i++)
             {
-                FieldDoc fieldDoc = (FieldDoc)(subtopDocs.scoreDocs[i]);
+                FieldDoc fieldDoc = (FieldDoc)subtopDocs.scoreDocs[i];
                 long expectedSeqNo = seqNos[visitedHits];
-                AssertEquals(expectedSeqNo, ((long)(fieldDoc.fields.GetValue(0))).IntValue());
+                AssertEquals(expectedSeqNo, ((long)fieldDoc.fields.GetValue(0)).IntValue());
                 visitedHits++;
             }
         }
@@ -924,8 +924,8 @@ public class TestSortOptimization : LuceneTestCase
         for (int i = 0; i < topDocs.scoreDocs.Length; i++)
         {
             long expectedSeqNo = seqNos[i];
-            FieldDoc fieldDoc = (FieldDoc)(topDocs.scoreDocs[i]);
-            AssertEquals(expectedSeqNo, ((long)(fieldDoc.fields.GetValue(0))).IntValue());
+            FieldDoc fieldDoc = (FieldDoc)topDocs.scoreDocs[i];
+            AssertEquals(expectedSeqNo, ((long)fieldDoc.fields.GetValue(0)).IntValue());
         }
 
         reader.Dispose();
@@ -977,8 +977,8 @@ public class TestSortOptimization : LuceneTestCase
             AssertEquals(topDocs.scoreDocs.Length, topDocs2.scoreDocs.Length);
             for (int i = 0; i < scoreDocs.Length; i++)
             {
-                FieldDoc fieldDoc = (FieldDoc)(scoreDocs[i]);
-                FieldDoc fieldDoc2 = (FieldDoc)(scoreDocs2[i]);
+                FieldDoc fieldDoc = (FieldDoc)scoreDocs[i];
+                FieldDoc fieldDoc2 = (FieldDoc)scoreDocs2[i];
                 AssertEquals(fieldDoc.fields.GetValue(0), fieldDoc2.fields.GetValue(0));
                 AssertEquals(fieldDoc.doc, fieldDoc2.doc);
                 visitedHits++;
@@ -987,7 +987,7 @@ public class TestSortOptimization : LuceneTestCase
             expectedCollectedHits += numDocs;
             collectedHits += topDocs.totalHits.value;
             collectedHits2 += topDocs2.totalHits.value;
-            after = (FieldDoc)(scoreDocs[expectedHits - 1]);
+            after = (FieldDoc)scoreDocs[expectedHits - 1];
         }
 
         AssertEquals(visitedHits, numDocs);
@@ -1000,12 +1000,12 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestPointsPrunesOnSegmentEntry()
     {
-        TestPrunesOnSegmentEntry(TestUtil.GetDefaultCodec(), 2048, ((field, value) => ListUtils.Of<IndexableField>(new LongPoint(field, value), new NumericDocValuesField(field, value))));
+        TestPrunesOnSegmentEntry(TestUtil.GetDefaultCodec(), 2048, (field, value) => ListUtils.Of<IndexableField>(new LongPoint(field, value), new NumericDocValuesField(field, value)));
     }
 
     public virtual void TestDVSkipperPrunesOnSegmentEntry()
     {
-        TestPrunesOnSegmentEntry(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)), 16, ((field, value) => ListUtils.Of<IndexableField>(NumericDocValuesField.IndexedField(field, value))));
+        TestPrunesOnSegmentEntry(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)), 16, (field, value) => ListUtils.Of<IndexableField>(NumericDocValuesField.IndexedField(field, value)));
     }
 
     /// <summary>
@@ -1071,7 +1071,7 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestStringSortOptimizationBasedPostings()
     {
-        TestStringSortOptimization(((field, value) => new KeywordField(field, value, Field.Store.NO)));
+        TestStringSortOptimization((field, value) => new KeywordField(field, value, Field.Store.NO));
     }
 
     public virtual void TestStringSortOptimizationBasedDVSkipper()
@@ -1107,7 +1107,7 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestStringSortOptimizationWithMissingValuesBasedPostings()
     {
-        TestStringSortOptimizationWithMissingValues(((field, value) => new KeywordField(field, value, Field.Store.NO)));
+        TestStringSortOptimizationWithMissingValues((field, value) => new KeywordField(field, value, Field.Store.NO));
     }
 
     public virtual void TestStringSortOptimizationWithMissingValuesBasedDVSkipper()
@@ -1153,7 +1153,7 @@ public class TestSortOptimization : LuceneTestCase
 
     public virtual void TestStringSortOptimizationFieldMissingInSegmentBasedPostings()
     {
-        TestStringSortOptimizationFieldMissingInSegment(((field, value) => new KeywordField(field, value, Field.Store.NO)));
+        TestStringSortOptimizationFieldMissingInSegment((field, value) => new KeywordField(field, value, Field.Store.NO));
     }
 
     public virtual void TestStringSortOptimizationFieldMissingInSegmentBasedDVSkipper()

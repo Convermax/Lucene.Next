@@ -167,10 +167,10 @@ public class TestIntDoubleHashMap : LuceneTestCase
         AssertEquals2(value2, map.IndexGet(map.IndexOf(key1)));
         if (TEST_ASSERTS_ENABLED)
         {
-            ExpectThrows(typeof(InvalidOperationException), (() =>
+            ExpectThrows(typeof(InvalidOperationException), () =>
             {
                 map.IndexGet(map.IndexOf(key2));
-            }));
+            });
         }
 
         AssertEquals2(value1, map.IndexReplace(map.IndexOf(keyE), value3));
@@ -512,7 +512,7 @@ public class TestIntDoubleHashMap : LuceneTestCase
                         previousValue = map.Put(key, value);
                     }
 
-                    AssertEquals(other.Put(key, value), ((previousValue) == 0) && !hadOldValue ? (double?)null : previousValue);
+                    AssertEquals(other.Put(key, value), (previousValue == 0) && !hadOldValue ? (double?)null : previousValue);
                     AssertEquals2(value, map[key]);
                     AssertEquals2(value, map.IndexGet(map.IndexOf(key)));
                     AssertTrue(map.ContainsKey(key));
@@ -522,7 +522,7 @@ public class TestIntDoubleHashMap : LuceneTestCase
                 {
                     AssertEquals(other.ContainsKey(key), map.ContainsKey(key));
                     double previousValue = map.ContainsKey(key) && rnd.NextBoolean() ? map.IndexRemove(map.IndexOf(key)) : map.Remove(key);
-                    AssertEquals((other.Remove(key, out double removed) ? removed : (double?)null), ((previousValue) == 0) && !hadOldValue ? (double?)null : previousValue);
+                    AssertEquals(other.Remove(key, out double removed) ? removed : (double?)null, (previousValue == 0) && !hadOldValue ? (double?)null : previousValue);
                 }
 
                 AssertEquals(other.Count(), map.Size());

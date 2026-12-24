@@ -25,7 +25,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         long pos = @in.Length() - TABLEPOS.length - OFFSETPATTERN.Length - 1;
         @in.Seek(pos);
         SimpleTextUtil.ReadLine(@in, scratch);
-        if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), TABLEPOS)))
+        if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), TABLEPOS))
             throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLEPOS)");
         long tablePos = -1;
         try
@@ -40,7 +40,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         // seek to TOC and read it
         @in.Seek(tablePos);
         SimpleTextUtil.ReadLine(@in, scratch);
-        if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), TABLE)))
+        if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), TABLE))
             throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLE)");
         int numEntries = int.Parse(StripPrefix(scratch, TABLE), CultureInfo.InvariantCulture);
         string[] fileNames = new string[numEntries];
@@ -49,7 +49,7 @@ public class SimpleTextCompoundFormat : CompoundFormat
         for (int i = 0; i < numEntries; i++)
         {
             SimpleTextUtil.ReadLine(@in, scratch);
-            if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), TABLENAME)))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), TABLENAME))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLENAME)");
             fileNames[i] = si.name + IndexFileNames.StripSegmentName(StripPrefix(scratch, TABLENAME));
             if (i > 0)
@@ -60,11 +60,11 @@ public class SimpleTextCompoundFormat : CompoundFormat
             }
 
             SimpleTextUtil.ReadLine(@in, scratch);
-            if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), TABLESTART)))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), TABLESTART))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLESTART)");
             startOffsets[i] = long.Parse(StripPrefix(scratch, TABLESTART), CultureInfo.InvariantCulture);
             SimpleTextUtil.ReadLine(@in, scratch);
-            if (Asserts.Enabled && !(StringHelper.StartsWith(scratch.Get(), TABLEEND)))
+            if (Asserts.Enabled && !StringHelper.StartsWith(scratch.Get(), TABLEEND))
                 throw new InvalidOperationException("StringHelper.StartsWith(scratch.Get(),TABLEEND)");
             endOffsets[i] = long.Parse(StripPrefix(scratch, TABLEEND), CultureInfo.InvariantCulture);
         }

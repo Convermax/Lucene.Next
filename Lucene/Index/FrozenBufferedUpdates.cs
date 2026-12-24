@@ -41,7 +41,7 @@ internal sealed class FrozenBufferedUpdates
         if (Asserts.Enabled && !(privateSegment == null || updates.deleteTerms.IsEmpty()))
             throw new InvalidOperationException("segment private packet should only have del queries");
         PrefixCodedTerms.Builder builder = new PrefixCodedTerms.Builder();
-        updates.deleteTerms.ForEachOrdered<BytesRef>(((term, _) => builder.Add(term)));
+        updates.deleteTerms.ForEachOrdered<BytesRef>((term, _) => builder.Add(term));
         deleteTerms = builder.Finish();
         deleteQueries = new Query[updates.deleteQueries.Count];
         deleteQueryLimits = new int[updates.deleteQueries.Count];
@@ -60,7 +60,7 @@ internal sealed class FrozenBufferedUpdates
         updates.fieldUpdates.Values().ForEach(v => v.Finish());
         this.fieldUpdates = Map.CopyOf(updates.fieldUpdates);
         this.fieldUpdatesCount = updates.numFieldUpdates.Get();
-        bytesUsed = (int)(((deleteTerms.RamBytesUsed() + deleteQueries.Length * (long)(BYTES_PER_DEL_QUERY)) + updates.fieldUpdatesBytesUsed.Get()));
+        bytesUsed = (int)((deleteTerms.RamBytesUsed() + deleteQueries.Length * (long)BYTES_PER_DEL_QUERY) + updates.fieldUpdatesBytesUsed.Get());
         if (infoStream != null && infoStream.IsEnabled("BD"))
         {
             infoStream.Message("BD", String.Format(Locale.ROOT, "compressed {0} to {1} bytes ({2:F2}%) for deletes/updates; private segment {3}", updates.RamBytesUsed(), bytesUsed, 100.0 * bytesUsed / updates.RamBytesUsed(), privateSegment));
@@ -97,7 +97,7 @@ internal sealed class FrozenBufferedUpdates
     /// </summary>
     internal bool IsApplied()
     {
-        if (Asserts.Enabled && !(applyLock.IsHeldByCurrentThread()))
+        if (Asserts.Enabled && !applyLock.IsHeldByCurrentThread())
             throw new InvalidOperationException("applyLock.IsHeldByCurrentThread()");
         return applied.GetCount() == 0;
     }
@@ -108,7 +108,7 @@ internal sealed class FrozenBufferedUpdates
     /// </summary>
     internal long Apply(BufferedUpdatesStream.SegmentState[] segStates)
     {
-        if (Asserts.Enabled && !(applyLock.IsHeldByCurrentThread()))
+        if (Asserts.Enabled && !applyLock.IsHeldByCurrentThread())
             throw new InvalidOperationException("applyLock.IsHeldByCurrentThread()");
         if (delGen == -1)
         {
@@ -166,7 +166,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyDocValuesUpdates {0:F1} msec for {1} segments, {2} field updates; {3} new updates", (JavaSystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, fieldUpdatesCount, updateCount));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyDocValuesUpdates {0:F1} msec for {1} segments, {2} field updates; {3} new updates", (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.MILLISECONDS.ToNanos(1), segStates.Length, fieldUpdatesCount, updateCount));
         }
 
         return updateCount;
@@ -205,7 +205,7 @@ internal sealed class FrozenBufferedUpdates
                     int limit;
                     if (delGen == segState.delGen)
                     {
-                        if (Asserts.Enabled && !(segmentPrivateDeletes))
+                        if (Asserts.Enabled && !segmentPrivateDeletes)
                             throw new InvalidOperationException("segmentPrivateDeletes");
                         limit = bufferedUpdate.docUpTo;
                     }
@@ -253,15 +253,15 @@ internal sealed class FrozenBufferedUpdates
                     DocValuesFieldUpdates update = dvUpdates;
                     if (bufferedUpdate.hasValue == false)
                     {
-                        docIdConsumer = ((doc) => update.Reset(doc));
+                        docIdConsumer = (doc) => update.Reset(doc);
                     }
                     else if (isNumeric)
                     {
-                        docIdConsumer = ((doc) => update.Add(doc, longValue));
+                        docIdConsumer = (doc) => update.Add(doc, longValue);
                     }
                     else
                     {
-                        docIdConsumer = ((doc) => update.Add(doc, binaryValue));
+                        docIdConsumer = (doc) => update.Add(doc, binaryValue);
                     }
 
                     Bits acceptDocs = segState.rld.GetLiveDocs();
@@ -404,7 +404,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyQueryDeletes took {0:F2} msec for {1} segments and {2} queries; {3} new deletions", (JavaSystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteQueries.Length, delCount));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyQueryDeletes took {0:F2} msec for {1} segments and {2} queries; {3} new deletions", (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.MILLISECONDS.ToNanos(1), segStates.Length, deleteQueries.Length, delCount));
         }
 
         return delCount;
@@ -467,7 +467,7 @@ internal sealed class FrozenBufferedUpdates
 
         if (infoStream.IsEnabled("BD"))
         {
-            infoStream.Message("BD", String.Format(Locale.ROOT, "applyTermDeletes took {0:F2} msec for {1} segments and {2} del terms; {3} new deletions", (JavaSystem.NanoTime() - startNS) / (double)(TimeUnit.MILLISECONDS.ToNanos(1)), segStates.Length, deleteTerms.Size(), delCount));
+            infoStream.Message("BD", String.Format(Locale.ROOT, "applyTermDeletes took {0:F2} msec for {1} segments and {2} del terms; {3} new deletions", (JavaSystem.NanoTime() - startNS) / (double)TimeUnit.MILLISECONDS.ToNanos(1), segStates.Length, deleteTerms.Size(), delCount));
         }
 
         return delCount;
@@ -584,7 +584,7 @@ internal sealed class FrozenBufferedUpdates
             {
                 if (sortedTerms && !termsEnum.PreferSeekExact())
                 {
-                    if (Asserts.Enabled && !(AssertSorted(term)))
+                    if (Asserts.Enabled && !AssertSorted(term))
                         throw new InvalidOperationException("AssertSorted(term)");
                     // in the sorted case we can take advantage of the "seeking forward" property
                     // this allows us depending on the term dict impl to reuse data-structures internally
@@ -629,7 +629,7 @@ internal sealed class FrozenBufferedUpdates
 
         private bool AssertSorted(BytesRef term)
         {
-            if (Asserts.Enabled && !(sortedTerms))
+            if (Asserts.Enabled && !sortedTerms)
                 throw new InvalidOperationException("sortedTerms");
             if (Asserts.Enabled && !(lastTerm == null || term.CompareTo(lastTerm) >= 0))
                 throw new InvalidOperationException("boom: " + term.Utf8ToString() + " last: " + lastTerm.Utf8ToString());

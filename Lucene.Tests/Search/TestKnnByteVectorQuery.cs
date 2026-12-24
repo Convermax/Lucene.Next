@@ -52,7 +52,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
         {
             if (Asserts.Enabled && !(query[i] <= sbyte.MaxValue && query[i] >= sbyte.MinValue && (query[i] % 1) == 0))
                 throw new InvalidOperationException("float value cannot be converted to byte; provided: " + query[i]);
-            bytes[i] = (byte)(int)(query[i]);
+            bytes[i] = (byte)(int)query[i];
         }
 
         return bytes;
@@ -94,7 +94,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
 
             AbstractKnnVectorQuery query = new KnnFloatVectorQuery("field", new float[] { 0, 1 }, 10, filter);
             IndexSearcher searcher = NewSearcher(reader);
-            ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => searcher.Search(query, 10)));
+            ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => searcher.Search(query, 10));
         }
     }
 
@@ -127,7 +127,7 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
         {
             TopDocs topDocs = base.ApproximateSearch(context, acceptDocs, int.MaxValue, knnCollectorManager);
             long results = Math.Min(topDocs.totalHits.value, maxResults);
-            ScoreDoc[] scoreDocs = new ScoreDoc[(int)(results)];
+            ScoreDoc[] scoreDocs = new ScoreDoc[(int)results];
             Array.Copy(topDocs.scoreDocs, 0, scoreDocs, 0, scoreDocs.Length);
             return new TopDocs(new TotalHits(results, TotalHits.Relation.EQUAL_TO), scoreDocs);
         }

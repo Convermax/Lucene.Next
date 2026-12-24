@@ -47,7 +47,7 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
     /// </summary>
     internal static JavaBitSet RandomSet(int numBits, float percentSet)
     {
-        return RandomSet(numBits, (int)((percentSet * numBits)));
+        return RandomSet(numBits, (int)(percentSet * numBits));
     }
 
     protected virtual void AssertEquals(BitSet set1, T set2, int maxDoc)

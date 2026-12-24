@@ -26,7 +26,7 @@ public class TestCustomNorms : LuceneTestCase
         {
             Document doc = docs.NextDoc();
             int boost = TestUtil.NextInt(Random(), 1, 10);
-            string value = IntStream.Range(0, boost).MapToObj(((_) => Convert.ToString(boost))).Collect(Collectors.Joining(" "));
+            string value = IntStream.Range(0, boost).MapToObj((_) => Convert.ToString(boost)).Collect(Collectors.Joining(" "));
             Field f = new TextField(FLOAT_TEST_FIELD, value, Field.Store.YES);
             doc.Add(f);
             writer.AddDocument(doc);

@@ -181,7 +181,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     {
         foreach (object v in fieldWriter.GetVectors())
         {
-            byte[] vector = (byte[])(v);
+            byte[] vector = (byte[])v;
             vectorData.WriteBytes(vector, vector.Length);
         }
     }
@@ -218,7 +218,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         byte[] buffer = new byte[fieldInfo.GetVectorDimension() * sizeof(float)];
         foreach (int ordinal in ordMap)
         {
-            float[] vector = (float[])((fieldWriter as FlatFieldVectorsWriter<float[]>).GetVectors()[ordinal]);
+            float[] vector = (float[])(fieldWriter as FlatFieldVectorsWriter<float[]>).GetVectors()[ordinal];
             MemoryMarshal.AsBytes<float>(vector).CopyTo(buffer);
             vectorData.WriteBytes(buffer, buffer.Length);
         }
@@ -229,7 +229,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
         byte[] buffer = new byte[fieldInfo.GetVectorDimension() * sizeof(short)];
         foreach (int ordinal in ordMap)
         {
-            short[] vector = (short[])((fieldWriter as FlatFieldVectorsWriter<short[]>).GetVectors()[ordinal]);
+            short[] vector = (short[])(fieldWriter as FlatFieldVectorsWriter<short[]>).GetVectors()[ordinal];
             MemoryMarshal.AsBytes<short>(vector).CopyTo(buffer);
             vectorData.WriteBytes(buffer, buffer.Length);
         }
@@ -239,7 +239,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
     {
         foreach (int ordinal in ordMap)
         {
-            byte[] vector = (byte[])(fieldWriter.GetVectors()[ordinal]);
+            byte[] vector = (byte[])fieldWriter.GetVectors()[ordinal];
             vectorData.WriteBytes(vector, vector.Length);
         }
     }
@@ -603,7 +603,7 @@ public sealed class Lucene99FlatVectorsWriter : FlatVectorsWriter
             long size = SHALLOW_RAM_BYTES_USED;
             if (vectors.Count == 0)
                 return size;
-            return size + docsWithField.RamBytesUsed() + (long)(vectors.Count) * (RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + (long)(vectors.Count) * fieldInfo.GetVectorDimension() * fieldInfo.GetVectorEncoding().ByteSize();
+            return size + docsWithField.RamBytesUsed() + (long)vectors.Count * (RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + (long)vectors.Count * fieldInfo.GetVectorDimension() * fieldInfo.GetVectorEncoding().ByteSize();
         }
 
         public override IList<T> GetVectors()

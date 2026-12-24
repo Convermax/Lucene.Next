@@ -37,7 +37,7 @@ public abstract class ConditionalTokenFilterFactory : TokenFilterFactory, Resour
             return input;
         }
 
-        Func<TokenStream, TokenStream> innerStream = ((ts) =>
+        Func<TokenStream, TokenStream> innerStream = (ts) =>
         {
             foreach (TokenFilterFactory factory in innerFilters)
             {
@@ -45,7 +45,7 @@ public abstract class ConditionalTokenFilterFactory : TokenFilterFactory, Resour
             }
 
             return ts;
-        });
+        };
         return Create(input, innerStream);
     }
 

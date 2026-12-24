@@ -20,10 +20,10 @@ public sealed class TestRateLimiter : LuceneTestCase
     {
         public override void Run()
         {
-            ExpectThrows<Util.ThreadInterruptedException>(typeof(Util.ThreadInterruptedException), (() =>
+            ExpectThrows<Util.ThreadInterruptedException>(typeof(Util.ThreadInterruptedException), () =>
             {
-                new SimpleRateLimiter(1).Pause((long)((1.5 * int.MaxValue * 1024 * 1024 / 1000)));
-            }));
+                new SimpleRateLimiter(1).Pause((long)(1.5 * int.MaxValue * 1024 * 1024 / 1000));
+            });
         }
     }
 
@@ -48,7 +48,7 @@ public sealed class TestRateLimiter : LuceneTestCase
         }
 
         long endNS = JavaSystem.NanoTime();
-        double actualMBPerSec = (totBytes.Get() / 1024.0 / 1024.0) / ((endNS - startNS) / (double)(TimeUnit.SECONDS.ToNanos(1)));
+        double actualMBPerSec = (totBytes.Get() / 1024.0 / 1024.0) / ((endNS - startNS) / (double)TimeUnit.SECONDS.ToNanos(1));
         // TODO: this may false trip .... could be we can only assert that it never exceeds the max, so
         // slow jenkins doesn't trip:
         double ratio = actualMBPerSec / targetMBPerSec;

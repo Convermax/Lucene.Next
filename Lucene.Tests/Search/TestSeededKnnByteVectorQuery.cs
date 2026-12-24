@@ -76,7 +76,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
             using (IndexReader reader = DirectoryReader.Open(d))
             {
                 IndexSearcher searcher = NewSearcher(reader);
-                searcher.SetTimeout((() => true));
+                searcher.SetTimeout(() => true);
                 int k = Random().NextInt(80) + 1;
                 for (int i = 0; i < numIters; i++)
                 {
@@ -137,7 +137,7 @@ public class TestSeededKnnByteVectorQuery : BaseKnnVectorQueryTestCase
                     // verify timeout collector wrapping is used
                     if (Random().NextBoolean())
                     {
-                        searcher.SetTimeout((() => false));
+                        searcher.SetTimeout(() => false);
                     }
                     else
                     {

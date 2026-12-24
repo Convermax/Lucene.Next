@@ -39,7 +39,7 @@ public sealed class BoostQuery : Query
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((BoostQuery)(other));
+        return SameClassAs(other) && EqualsTo((BoostQuery)other);
     }
 
     private bool EqualsTo(BoostQuery other)

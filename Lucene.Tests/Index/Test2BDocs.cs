@@ -18,7 +18,7 @@ public class Test2BDocs : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BDocs"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec(false)));
@@ -41,7 +41,7 @@ public class Test2BDocs : LuceneTestCase
         JavaSystem.@out.Flush();
         DirectoryReader r = DirectoryReader.Open(dir);
         BytesRef term = new BytesRef(1);
-        term.bytes[0] = (byte)('a');
+        term.bytes[0] = (byte)'a';
         term.length = 1;
         long skips = 0;
         Random rnd = Random();

@@ -11,9 +11,9 @@ public class TestIOContext : LuceneTestCase
     {
         foreach (var context in GetContexts())
         {
-            ExpectThrows(UOE, (() => context.Hints().Remove(RandomHint())));
-            ExpectThrows(UOE, (() => context.Hints().RemoveAll(ListUtils.Of(RandomHint()))));
-            ExpectThrows(UOE, (() => context.Hints().Add(RandomHint())));
+            ExpectThrows(UOE, () => context.Hints().Remove(RandomHint()));
+            ExpectThrows(UOE, () => context.Hints().RemoveAll(ListUtils.Of(RandomHint())));
+            ExpectThrows(UOE, () => context.Hints().Add(RandomHint()));
             var prevHints = context.Hints();
             var newHint = RandomHint();
             var newContext = context.WithHints(newHint);

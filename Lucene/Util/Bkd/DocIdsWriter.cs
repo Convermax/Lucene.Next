@@ -6,14 +6,14 @@ namespace Lucene.Util.Bkd;
 
 internal sealed class DocIdsWriter
 {
-    private const byte CONTINUOUS_IDS = unchecked((byte)(-2));
-    private const byte BITSET_IDS = unchecked((byte)(-1));
-    private const byte DELTA_BPV_16 = unchecked((byte)(16));
-    private const byte BPV_21 = unchecked((byte)(21));
-    private const byte BPV_24 = unchecked((byte)(24));
-    private const byte BPV_32 = unchecked((byte)(32));
+    private const byte CONTINUOUS_IDS = unchecked((byte)-2);
+    private const byte BITSET_IDS = unchecked((byte)-1);
+    private const byte DELTA_BPV_16 = unchecked((byte)16);
+    private const byte BPV_21 = unchecked((byte)21);
+    private const byte BPV_24 = unchecked((byte)24);
+    private const byte BPV_32 = unchecked((byte)32);
     // These signs are legacy, should no longer be used in the writing side.
-    private const byte LEGACY_DELTA_VINT = (byte)(0);
+    private const byte LEGACY_DELTA_VINT = (byte)0;
     private readonly int[] scratch;
     private readonly LongsRef scratchLongs = new LongsRef();
     /// <summary>
@@ -104,7 +104,7 @@ internal sealed class DocIdsWriter
 
             if ((count & 1) == 1)
             {
-                @out.WriteShort((short)(scratch[count - 1]));
+                @out.WriteShort((short)scratch[count - 1]);
             }
         }
         else
@@ -134,13 +134,13 @@ internal sealed class DocIdsWriter
                 int i = oneThird * 3;
                 for (; i < count - 2; i += 3)
                 {
-                    @out.WriteLong(((long)(docIds[i])) | (((long)(docIds[i + 1])) << 21) | (((long)(docIds[i + 2])) << 42));
+                    @out.WriteLong(((long)docIds[i]) | (((long)docIds[i + 1]) << 21) | (((long)docIds[i + 2]) << 42));
                 }
 
                 for (; i < count; ++i)
                 {
-                    @out.WriteShort((short)(docIds[start + i]));
-                    @out.WriteByte((byte)((docIds[start + i] >>> 16)));
+                    @out.WriteShort((short)docIds[start + i]);
+                    @out.WriteByte((byte)(docIds[start + i] >>> 16));
                 }
             }
             else if (max <= 0xFFFFFF)
@@ -175,8 +175,8 @@ internal sealed class DocIdsWriter
 
                     for (int i = quarter << 2; i < count; ++i)
                     {
-                        @out.WriteShort((short)(docIds[start + i]));
-                        @out.WriteByte((byte)((docIds[start + i] >>> 16)));
+                        @out.WriteShort((short)docIds[start + i]);
+                        @out.WriteByte((byte)(docIds[start + i] >>> 16));
                     }
                 }
             }
@@ -214,8 +214,8 @@ internal sealed class DocIdsWriter
 
         for (; i < count; ++i)
         {
-            @out.WriteShort((short)((docIds[start + i] >>> 8)));
-            @out.WriteByte((byte)(docIds[start + i]));
+            @out.WriteShort((short)(docIds[start + i] >>> 8));
+            @out.WriteByte((byte)docIds[start + i]);
         }
     }
 
@@ -408,9 +408,9 @@ internal sealed class DocIdsWriter
         for (; i < count - 2; i += 3)
         {
             long l = @in.ReadLong();
-            docIDs[i] = (int)((l & 0x1FFFFFL));
-            docIDs[i + 1] = (int)(((l >>> 21) & 0x1FFFFFL));
-            docIDs[i + 2] = (int)((l >>> 42));
+            docIDs[i] = (int)(l & 0x1FFFFFL);
+            docIDs[i + 1] = (int)((l >>> 21) & 0x1FFFFFL);
+            docIDs[i + 2] = (int)(l >>> 42);
         }
 
         for (; i < count; ++i)
@@ -478,19 +478,19 @@ internal sealed class DocIdsWriter
             long l1 = @in.ReadLong();
             long l2 = @in.ReadLong();
             long l3 = @in.ReadLong();
-            docIDs[i] = (int)((l1 >>> 40));
-            docIDs[i + 1] = (int)((l1 >>> 16)) & 0xffffff;
-            docIDs[i + 2] = (int)((((l1 & 0xffff) << 8) | (l2 >>> 56)));
-            docIDs[i + 3] = (int)((l2 >>> 32)) & 0xffffff;
-            docIDs[i + 4] = (int)((l2 >>> 8)) & 0xffffff;
-            docIDs[i + 5] = (int)((((l2 & 0xff) << 16) | (l3 >>> 48)));
-            docIDs[i + 6] = (int)((l3 >>> 24)) & 0xffffff;
-            docIDs[i + 7] = (int)(l3) & 0xffffff;
+            docIDs[i] = (int)(l1 >>> 40);
+            docIDs[i + 1] = (int)(l1 >>> 16) & 0xffffff;
+            docIDs[i + 2] = (int)(((l1 & 0xffff) << 8) | (l2 >>> 56));
+            docIDs[i + 3] = (int)(l2 >>> 32) & 0xffffff;
+            docIDs[i + 4] = (int)(l2 >>> 8) & 0xffffff;
+            docIDs[i + 5] = (int)(((l2 & 0xff) << 16) | (l3 >>> 48));
+            docIDs[i + 6] = (int)(l3 >>> 24) & 0xffffff;
+            docIDs[i + 7] = (int)l3 & 0xffffff;
         }
 
         for (; i < count; ++i)
         {
-            docIDs[i] = (int)((ShortUtils.ToUnsignedInt(@in.ReadShort()) << 8) | (uint)(@in.ReadByte()));
+            docIDs[i] = (int)((ShortUtils.ToUnsignedInt(@in.ReadShort()) << 8) | (uint)@in.ReadByte());
         }
     }
 

@@ -136,7 +136,7 @@ public sealed class WordDelimiterIterator
         }
 
         int lastType = 0;
-        while (current < endBounds && (IsSubwordDelim(lastType = CharType(text[current]))))
+        while (current < endBounds && IsSubwordDelim(lastType = CharType(text[current])))
         {
             current++;
         }
@@ -257,12 +257,12 @@ public sealed class WordDelimiterIterator
     /// </summary>
     private void SetBounds()
     {
-        while (startBounds < length && (IsSubwordDelim(CharType(text[startBounds]))))
+        while (startBounds < length && IsSubwordDelim(CharType(text[startBounds])))
         {
             startBounds++;
         }
 
-        while (endBounds > startBounds && (IsSubwordDelim(CharType(text[endBounds - 1]))))
+        while (endBounds > startBounds && IsSubwordDelim(CharType(text[endBounds - 1])))
         {
             endBounds--;
         }

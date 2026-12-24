@@ -79,7 +79,7 @@ internal abstract class WordStorage
         while (true)
         {
             @in.SetPosition(pos);
-            char c = (char)(@in.ReadVInt());
+            char c = (char)@in.ReadVInt();
             int prevPos = pos - @in.ReadVInt();
             bool last = !HasCollision(mask);
             bool mightMatch = c == lastChar && HasLength(mask, length);
@@ -146,7 +146,7 @@ internal abstract class WordStorage
             {
                 int wordStart = maxLength - 1;
                 @in.SetPosition(pos);
-                chars.chars[wordStart] = (char)(@in.ReadVInt());
+                chars.chars[wordStart] = (char)@in.ReadVInt();
                 int prevPos = pos - @in.ReadVInt();
                 bool last = !HasCollision(mask);
                 bool mightMatch = (!suggestibleOnly || HasSuggestibleEntries(mask)) && HasLengthInRange(mask, minLength, maxLength);
@@ -162,7 +162,7 @@ internal abstract class WordStorage
                     while (prevPos != 0 && wordStart > 0)
                     {
                         @in.SetPosition(prevPos);
-                        chars.chars[--wordStart] = (char)(@in.ReadVInt());
+                        chars.chars[--wordStart] = (char)@in.ReadVInt();
                         prevPos -= @in.ReadVInt();
                     }
 
@@ -204,7 +204,7 @@ internal abstract class WordStorage
         for (int i = length - 1; i >= 0; i--)
         {
             @in.SetPosition(dataPos);
-            char c = (char)(@in.ReadVInt());
+            char c = (char)@in.ReadVInt();
             if (c != word[i + offset])
             {
                 return false;
@@ -260,11 +260,11 @@ internal abstract class WordStorage
             this.flagEnumerator = flagEnumerator;
             this.hasCustomMorphData = hasCustomMorphData;
             this.noSuggestFlags = noSuggestFlags;
-            hashTable = new int[(int)((wordCount * hashFactor))];
+            hashTable = new int[(int)(wordCount * hashFactor)];
             wordData = new byte[wordCount * 6];
             dataWriter = new AnonymousByteArrayDataOutput(wordData, this);
             // zero index is root, contains nothing
-            dataWriter.WriteByte((byte)(0));
+            dataWriter.WriteByte((byte)0);
             chainLengths = new int[hashTable.Length];
         }
 
@@ -311,7 +311,7 @@ internal abstract class WordStorage
                     @in.SetPosition(pos);
                     for (int i = currentEntry.Length - 1; i >= commonPrefixLength; i--)
                     {
-                        char c = (char)(@in.ReadVInt());
+                        char c = (char)@in.ReadVInt();
                         if (Asserts.Enabled && !(c == currentEntry.CharAt(i)))
                             throw new InvalidOperationException("c==currentEntry.CharAt(i)");
                         pos -= @in.ReadVInt();
@@ -399,7 +399,7 @@ internal abstract class WordStorage
             dataWriter.WriteVInt(pos - lastPos);
             if (prevCode != 0)
             {
-                dataWriter.WriteByte((byte)((prevCode >>> OFFSET_BITS)));
+                dataWriter.WriteByte((byte)(prevCode >>> OFFSET_BITS));
                 dataWriter.WriteVInt(pos - (prevCode & OFFSET_MASK));
             }
 

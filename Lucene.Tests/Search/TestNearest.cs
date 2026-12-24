@@ -26,7 +26,7 @@ public class TestNearest : LuceneTestCase
         // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
         // with its own points impl:
         IndexSearcher s = NewSearcher(r, false);
-        FieldDoc hit = (FieldDoc)(LatLonPoint.Nearest(s, "point", 40.0, 50.0, 1).scoreDocs[0]);
+        FieldDoc hit = (FieldDoc)LatLonPoint.Nearest(s, "point", 40.0, 50.0, 1).scoreDocs[0];
         AssertEquals("0", r.StoredFields().Document(hit.doc).GetField("id").StringValue());
         r.Dispose();
         w.DeleteDocuments(new Term("id", "0"));
@@ -34,7 +34,7 @@ public class TestNearest : LuceneTestCase
         // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
         // with its own points impl:
         s = NewSearcher(r, false);
-        hit = (FieldDoc)(LatLonPoint.Nearest(s, "point", 40.0, 50.0, 1).scoreDocs[0]);
+        hit = (FieldDoc)LatLonPoint.Nearest(s, "point", 40.0, 50.0, 1).scoreDocs[0];
         AssertEquals("1", r.StoredFields().Document(hit.doc).GetField("id").StringValue());
         r.Dispose();
         w.Dispose();
@@ -57,7 +57,7 @@ public class TestNearest : LuceneTestCase
         // can't wrap because we require Lucene60PointsFormat directly but e.g. ParallelReader wraps
         // with its own points impl:
         IndexSearcher s = NewSearcher(r, false);
-        FieldDoc hit = (FieldDoc)(LatLonPoint.Nearest(s, "point", 40.0, 50.0, 1).scoreDocs[0]);
+        FieldDoc hit = (FieldDoc)LatLonPoint.Nearest(s, "point", 40.0, 50.0, 1).scoreDocs[0];
         AssertEquals("0", r.StoredFields().Document(hit.doc).GetField("id").StringValue());
         r.Dispose();
         w.DeleteDocuments(new Term("id", "0"));
@@ -195,20 +195,20 @@ public class TestNearest : LuceneTestCase
             for (int i = 0; i < topN; i++)
             {
                 FieldDoc expected = expectedHits[i];
-                FieldDoc expected2 = (FieldDoc)(fieldDocs.scoreDocs[i]);
-                FieldDoc actual = (FieldDoc)(hits[i]);
+                FieldDoc expected2 = (FieldDoc)fieldDocs.scoreDocs[i];
+                FieldDoc actual = (FieldDoc)hits[i];
                 Document actualDoc = storedFields.Document(actual.doc);
                 if (VERBOSE)
                 {
                     JavaSystem.@out.Println("hit " + i);
-                    JavaSystem.@out.Println("  expected id=" + expected.doc + " lat=" + lats[expected.doc] + " lon=" + lons[expected.doc] + " distance=" + ((double)(expected.fields.GetValue(0))) + " meters");
+                    JavaSystem.@out.Println("  expected id=" + expected.doc + " lat=" + lats[expected.doc] + " lon=" + lons[expected.doc] + " distance=" + ((double)expected.fields.GetValue(0)) + " meters");
                     JavaSystem.@out.Println("  actual id=" + actualDoc.GetField("id") + " distance=" + actual.fields.GetValue(0) + " meters");
                 }
 
                 AssertEquals(expected.doc, actual.doc);
-                AssertEquals(((double)(expected.fields.GetValue(0))), ((double)(actual.fields.GetValue(0))), 0.0);
+                AssertEquals((double)expected.fields.GetValue(0), (double)actual.fields.GetValue(0), 0.0);
                 AssertEquals(expected2.doc, actual.doc);
-                AssertEquals(((double)(expected2.fields.GetValue(0))), ((double)(actual.fields.GetValue(0))), 0);
+                AssertEquals((double)expected2.fields.GetValue(0), (double)actual.fields.GetValue(0), 0);
             }
         }
 
@@ -221,7 +221,7 @@ public class TestNearest : LuceneTestCase
     {
         public int Compare(FieldDoc a, FieldDoc b)
         {
-            int cmp = DoubleUtils.Compare((double)(a.fields.GetValue(0)), (double)(b.fields.GetValue(0)));
+            int cmp = DoubleUtils.Compare((double)a.fields.GetValue(0), (double)b.fields.GetValue(0));
             if (cmp != 0)
             {
                 return cmp;

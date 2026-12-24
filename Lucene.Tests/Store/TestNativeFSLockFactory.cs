@@ -32,13 +32,13 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
     public virtual void TestInvalidateLock()
     {
         Directory dir = GetDirectory(CreateTempDir());
-        NativeFSLockFactory.NativeFSLock @lock = (NativeFSLockFactory.NativeFSLock)(dir.ObtainLock("test.lock"));
+        NativeFSLockFactory.NativeFSLock @lock = (NativeFSLockFactory.NativeFSLock)dir.ObtainLock("test.lock");
         @lock.EnsureValid();
         @lock.@lock.Release();
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             @lock.EnsureValid();
-        }));
+        });
         IOUtils.CloseWhileHandlingException(@lock);
         dir.Dispose();
     }
@@ -49,13 +49,13 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
     public virtual void TestInvalidateChannel()
     {
         Directory dir = GetDirectory(CreateTempDir());
-        NativeFSLockFactory.NativeFSLock @lock = (NativeFSLockFactory.NativeFSLock)(dir.ObtainLock("test.lock"));
+        NativeFSLockFactory.NativeFSLock @lock = (NativeFSLockFactory.NativeFSLock)dir.ObtainLock("test.lock");
         @lock.EnsureValid();
         @lock.channel.Dispose();
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             @lock.EnsureValid();
-        }));
+        });
         IOUtils.CloseWhileHandlingException(@lock);
         dir.Dispose();
     }
@@ -71,10 +71,10 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
             Lock @lock = dir.ObtainLock("test.lock");
             @lock.EnsureValid();
             dir.DeleteFile("test.lock");
-            ExpectThrows<IOException>(typeof(IOException), (() =>
+            ExpectThrows<IOException>(typeof(IOException), () =>
             {
                 @lock.EnsureValid();
-            }));
+            });
             IOUtils.CloseWhileHandlingException(@lock);
         }
     }
@@ -109,11 +109,11 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         // we should get an IOException (typically NoSuchFileException but no guarantee) with
         // our fake AccessDenied added as suppressed.
         Directory dir = GetDirectory(mockPath.Resolve("indexDir"));
-        IOException expected = ExpectThrows<IOException>(typeof(IOException), (() =>
+        IOException expected = ExpectThrows<IOException>(typeof(IOException), () =>
         {
             dir.ObtainLock("test.lock");
-        }));
-        AccessDeniedException suppressed = (AccessDeniedException)(expected.GetSuppressed()[0]);
+        });
+        AccessDeniedException suppressed = (AccessDeniedException)expected.GetSuppressed()[0];
         AssertTrue(suppressed.GetMessage().Contains("fake access denied"));
         dir.Dispose();
     }
@@ -159,10 +159,10 @@ public class TestNativeFSLockFactory : BaseLockFactoryTestCase
         FileSystem mock = new MockFailingCloseFileSystem(tmpDir.GetFileSystem()).GetFileSystem(null);
         FileSystemInfo mockPath = mock.GetPath(tmpDir.ToString());
         Directory dir = GetDirectory(mockPath.Resolve("indexDir"));
-        IOException expected = ExpectThrows<IOException>(typeof(IOException), (() =>
+        IOException expected = ExpectThrows<IOException>(typeof(IOException), () =>
         {
             dir.ObtainLock("test.lock");
-        }));
+        });
         AssertEquals("fake lock failure", expected.GetMessage());
         Exception[] suppressed = expected.GetSuppressed();
         AssertEquals(1, suppressed.Length);

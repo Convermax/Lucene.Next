@@ -58,7 +58,7 @@ public class XYDocValuesPointInGeometryQuery : Query
             return false;
         }
 
-        XYDocValuesPointInGeometryQuery other = (XYDocValuesPointInGeometryQuery)(obj);
+        XYDocValuesPointInGeometryQuery other = (XYDocValuesPointInGeometryQuery)obj;
         return field.Equals(other.field) && Arrays.Equals(geometries, other.geometries);
     }
 
@@ -90,8 +90,8 @@ public class XYDocValuesPointInGeometryQuery : Query
             for (int i = 0, count = values.DocValueCount(); i < count; ++i)
             {
                 long value = values.NextValue();
-                double x = XYEncodingUtils.Decode((int)((value >>> 32)));
-                double y = XYEncodingUtils.Decode((int)((value & 0xFFFFFFFF)));
+                double x = XYEncodingUtils.Decode((int)(value >>> 32));
+                double y = XYEncodingUtils.Decode((int)(value & 0xFFFFFFFF));
                 if (component2D.Contains(x, y))
                 {
                     return true;

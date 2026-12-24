@@ -77,7 +77,7 @@ public abstract class IndexInput : DataInput, IDisposable
     /// </summary>
     public override IndexInput Clone()
     {
-        return (IndexInput)(base.Clone());
+        return (IndexInput)base.Clone();
     }
 
     /// <summary>

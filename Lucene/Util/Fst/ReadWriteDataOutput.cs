@@ -46,7 +46,7 @@ internal sealed class ReadWriteDataOutput : DataOutput, FSTReader
         this.byteBuffers = dataOutput.ToWritableBufferList();
         // ensure the ByteBuffer internal array is accessible. The call to toWritableBufferList() above
         // would ensure that it is accessible.
-        if (Asserts.Enabled && !(byteBuffers.Stream().AllMatch(v => v.HasArray)))
+        if (Asserts.Enabled && !byteBuffers.Stream().AllMatch(v => v.HasArray))
             throw new InvalidOperationException("byteBuffers.Stream().AllMatch(ByteBuffer.HasArray())");
     }
 
@@ -95,19 +95,19 @@ internal sealed class ReadWriteDataOutput : DataOutput, FSTReader
 
         public override long GetPosition()
         {
-            return ((long)(nextBuffer) + 1) * this.pclass.blockSize + nextRead;
+            return ((long)nextBuffer + 1) * this.pclass.blockSize + nextRead;
         }
 
         public override void SetPosition(long pos)
         {
-            int bufferIndex = (int)((pos >> this.pclass.blockBits));
+            int bufferIndex = (int)(pos >> this.pclass.blockBits);
             if (nextBuffer != bufferIndex - 1)
             {
                 nextBuffer = bufferIndex - 1;
                 current = this.pclass.byteBuffers[bufferIndex].Array;
             }
 
-            nextRead = (int)((pos & this.pclass.blockMask));
+            nextRead = (int)(pos & this.pclass.blockMask);
             if (Asserts.Enabled && !(GetPosition() == pos))
                 throw new InvalidOperationException("pos=" + pos + " getPos()=" + GetPosition());
         }

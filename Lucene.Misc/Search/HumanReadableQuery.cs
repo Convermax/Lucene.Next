@@ -50,7 +50,7 @@ public sealed class HumanReadableQuery : Query
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && @in.Equals(((HumanReadableQuery)(other)).@in);
+        return SameClassAs(other) && @in.Equals(((HumanReadableQuery)other).@in);
     }
 
     public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)

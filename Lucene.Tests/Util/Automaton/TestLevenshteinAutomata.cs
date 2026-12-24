@@ -39,7 +39,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
         int k = 2 * n + 1;
         // use k + 2 as the exponent: the formula generates different transitions
         // for w, w-1, w-2
-        int limit = (int)(Math.Pow(2, k + 2));
+        int limit = (int)Math.Pow(2, k + 2);
         for (int i = 0; i < limit; i++)
         {
             string encoded = Convert.ToString(i, 2);
@@ -200,7 +200,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     {
         CharacterRunAutomaton ra = new CharacterRunAutomaton(dfa);
         int maxLen = input.Length + distance + 1;
-        int maxNum = (int)(Math.Pow(2, maxLen));
+        int maxNum = (int)Math.Pow(2, maxLen);
         for (int i = 0; i < maxNum; i++)
         {
             string encoded = Convert.ToString(i, 2);
@@ -220,7 +220,7 @@ public class TestLevenshteinAutomata : LuceneTestCase
     {
         CharacterRunAutomaton ra = new CharacterRunAutomaton(dfa);
         int maxLen = input.Length + distance + 1;
-        int maxNum = (int)(Math.Pow(2, maxLen));
+        int maxNum = (int)Math.Pow(2, maxLen);
         for (int i = 0; i < maxNum; i++)
         {
             string encoded = Convert.ToString(i, 2);

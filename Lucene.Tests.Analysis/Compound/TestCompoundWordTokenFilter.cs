@@ -222,7 +222,7 @@ public class TestCompoundWordTokenFilter : BaseTokenStreamTestCase
 
         public override void CopyTo(AttributeImpl target)
         {
-            MockRetainAttribute t = (MockRetainAttribute)(target);
+            MockRetainAttribute t = (MockRetainAttribute)target;
             t.SetRetain(retain);
         }
 

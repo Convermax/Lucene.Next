@@ -69,7 +69,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
             return vectorValue;
         }
 
-        slice.Seek((long)(targetOrd) * byteSize);
+        slice.Seek((long)targetOrd * byteSize);
         slice.ReadBytes(vectorValue, 0, vectorValue.Length);
         slice.ReadFloats(correctiveValues, 0, 3);
         quantizedComponentSum = slice.ReadInt();
@@ -94,7 +94,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
             return new OptimizedScalarQuantizer.QuantizationResult(correctiveValues[0], correctiveValues[1], correctiveValues[2], quantizedComponentSum);
         }
 
-        slice.Seek(((long)(targetOrd) * byteSize) + vectorValue.Length);
+        slice.Seek(((long)targetOrd * byteSize) + vectorValue.Length);
         slice.ReadFloats(correctiveValues, 0, 3);
         quantizedComponentSum = slice.ReadInt();
         // Ahead of Java: #17167, the cached terms now belong to targetOrd, not to the cached vector
@@ -132,7 +132,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
         for (int i = 0; i < packed.Length; i++)
         {
             int x = unpacked[i] << 4 | unpacked[packed.Length + i];
-            packed[i] = (byte)(x);
+            packed[i] = (byte)x;
         }
     }
 
@@ -290,7 +290,7 @@ public abstract class OffHeapScalarQuantizedVectorValues : QuantizedByteVectorVa
 
         public override int OrdToDoc(int ord)
         {
-            return (int)(ordToDoc[ord]);
+            return (int)ordToDoc[ord];
         }
 
         public override Bits GetAcceptOrds(Bits acceptDocs)

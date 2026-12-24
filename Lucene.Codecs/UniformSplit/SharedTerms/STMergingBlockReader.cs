@@ -59,7 +59,7 @@ public class STMergingBlockReader : STBlockReader
         if (Term() != null)
         {
             termStatesReadBuffer.SetPosition(blockFirstLineStart + blockHeader.GetTermStatesBaseOffset() + blockLine.GetTermStateRelativeOffset());
-            ((STBlockLine.Serializer)(blockLineReader)).ReadFieldTermStatesMap(termStatesReadBuffer, termStateSerializer, blockHeader, fieldInfos, fieldTermStatesMap);
+            ((STBlockLine.Serializer)blockLineReader).ReadFieldTermStatesMap(termStatesReadBuffer, termStateSerializer, blockHeader, fieldInfos, fieldTermStatesMap);
         }
     }
 }

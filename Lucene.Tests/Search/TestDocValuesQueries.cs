@@ -380,7 +380,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
                     ScorerSupplier scorerSupplier = weight.ScorerSupplier(leaf);
                     AssertNotNull(scorerSupplier);
                     AssertTrue(scorerSupplier.GetType().GetName(), scorerSupplier is ConstantScoreScorerSupplier);
-                    DocIdSetIterator iterator = ((ConstantScoreScorerSupplier)(scorerSupplier)).GetEnumerator(long.MaxValue);
+                    DocIdSetIterator iterator = ((ConstantScoreScorerSupplier)scorerSupplier).GetEnumerator(long.MaxValue);
                     // The skipper route exposes a two-phase DocValuesRangeIterator whose intoBitSet
                     // bulk-evaluates skip blocks, rather than a per-doc plain iterator.
                     TwoPhaseIterator twoPhase = TwoPhaseIterator.Unwrap(iterator);
@@ -1029,13 +1029,13 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
     [Test]
     public virtual void TestPrimarySortDenseSortedDocValuesExactMatch(Random random)
     {
-        DoTestPrimarySortDenseExactMatch(random, SortField.Type.STRING, ((i) => SortedDocValuesField.IndexedField("dv", NewBytesRef(i + ""))), ((i) => SortedDocValuesField.NewSlowRangeQuery("dv", NewBytesRef(i + ""), NewBytesRef(i + ""), true, true)));
+        DoTestPrimarySortDenseExactMatch(random, SortField.Type.STRING, (i) => SortedDocValuesField.IndexedField("dv", NewBytesRef(i + "")), (i) => SortedDocValuesField.NewSlowRangeQuery("dv", NewBytesRef(i + ""), NewBytesRef(i + ""), true, true));
     }
 
     [Test]
     public virtual void TestPrimarySortDenseNumericDocValuesExactMatch(Random random)
     {
-        DoTestPrimarySortDenseExactMatch(random, SortField.Type.LONG, ((i) => NumericDocValuesField.IndexedField("dv", i)), ((i) => NumericDocValuesField.NewSlowRangeQuery("dv", i, i)));
+        DoTestPrimarySortDenseExactMatch(random, SortField.Type.LONG, (i) => NumericDocValuesField.IndexedField("dv", i), (i) => NumericDocValuesField.NewSlowRangeQuery("dv", i, i));
     }
 
     public virtual void DoTestPrimarySortDenseExactMatch(Random random, SortField.Type type, IntFunction<IndexableField> fields, IntFunction<Query> queries)
@@ -1095,7 +1095,7 @@ public class TestDocValuesQueries : LuceneTestCaseJupiter
             Query rewritten = searcher.Rewrite(q);
             Weight weight = rewritten.CreateWeight(searcher, ScoreMode.COMPLETE_NO_SCORES, 1.0F);
             ScorerSupplier supplier = weight.ScorerSupplier(ctx);
-            AssertThat(supplier.Cost(), GreaterThanOrEqualTo((long)(sizes[i])));
+            AssertThat(supplier.Cost(), GreaterThanOrEqualTo((long)sizes[i]));
             AssertThat(supplier.Cost(), LessThanOrEqualTo(totalSizes[i] + 2L * skipIntervalSize));
         }
 

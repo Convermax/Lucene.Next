@@ -90,7 +90,7 @@ public class TestToken : LuceneTestCase
     public virtual void TestTokenAttributeFactory()
     {
         TokenStream ts = new MockTokenizer(Token.TOKEN_ATTRIBUTE_FACTORY, MockTokenizer.WHITESPACE, false, MockTokenizer.DEFAULT_MAX_TOKEN_LENGTH);
-        ((Tokenizer)(ts)).SetReader(new StringReader("foo bar"));
+        ((Tokenizer)ts).SetReader(new StringReader("foo bar"));
         AssertTrue("SenselessAttribute is not implemented by SenselessAttributeImpl", ts.AddAttribute<SenselessAttribute>(typeof(SenselessAttribute)) is SenselessAttributeImpl);
         AssertTrue("CharTermAttribute is not implemented by Token", ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute)) is Token);
         AssertTrue("OffsetAttribute is not implemented by Token", ts.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute)) is Token);
@@ -130,7 +130,7 @@ public class TestToken : LuceneTestCase
     public static T AssertCloneIsEqual<T>(T att)
         where T : AttributeImpl
     {
-        T clone = (T)(att.Clone());
+        T clone = (T)att.Clone();
         AssertEquals("Clone must be equal", att, clone);
         AssertEquals("Clone's hashcode must be equal", att.GetHashCode(), clone.GetHashCode());
         return clone;
@@ -139,7 +139,7 @@ public class TestToken : LuceneTestCase
     public static T AssertCopyIsEqual<T>(T att)
         where T : AttributeImpl
     {
-        T copy = (T)(att.GetType().GetConstructor().NewInstance<T>());
+        T copy = (T)att.GetType().GetConstructor().NewInstance<T>();
         att.CopyTo(copy);
         AssertEquals("Copied instance must be equal", att, copy);
         AssertEquals("Copied instance's hashcode must be equal", att.GetHashCode(), copy.GetHashCode());

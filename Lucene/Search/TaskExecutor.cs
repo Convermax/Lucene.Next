@@ -53,14 +53,14 @@ public sealed class TaskExecutor
         // minimize needless forking and blocking of the current thread
         if (count > 1)
         {
-            Runnable work = (() =>
+            Runnable work = () =>
             {
                 int id = taskId.GetAndIncrement();
                 if (id < count)
                 {
                     futures[id].Run();
                 }
-            });
+            };
             for (int j = 0; j < count - 1; j++)
             {
                 executor.Execute(work);
@@ -105,7 +105,7 @@ public sealed class TaskExecutor
             }
         }
 
-        if (Asserts.Enabled && !(AssertAllFuturesCompleted<RunnableFuture<T>, T>(futures)))
+        if (Asserts.Enabled && !AssertAllFuturesCompleted<RunnableFuture<T>, T>(futures))
             throw new InvalidOperationException("Some tasks are still running?");
         if (exc != null)
         {

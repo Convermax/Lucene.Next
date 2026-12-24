@@ -444,10 +444,10 @@ public class TestIndexWriterCommit : LuceneTestCase
         // new index.
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        ExpectThrows<IndexNotFoundException>(typeof(IndexNotFoundException), (() =>
+        ExpectThrows<IndexNotFoundException>(typeof(IndexNotFoundException), () =>
         {
             DirectoryReader.ListCommits(dir);
-        }));
+        });
         // No changes still should generate a commit, because it's a new index.
         writer.Dispose();
         AssertEquals("expected 1 commits!", 1, DirectoryReader.ListCommits(dir).Count);
@@ -586,10 +586,10 @@ public class TestIndexWriterCommit : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         w.AddDocument(new Document());
         w.PrepareCommit();
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             w.Dispose();
-        }));
+        });
         w.Commit();
         w.Dispose();
         DirectoryReader r = DirectoryReader.Open(dir);

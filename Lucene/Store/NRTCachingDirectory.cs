@@ -22,9 +22,9 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     /// </summary>
     public NRTCachingDirectory(Directory @delegate, double maxMergeSizeMB, double maxCachedMB) : base(@delegate)
     {
-        maxMergeSizeBytes = (long)((maxMergeSizeMB * 1024 * 1024));
-        maxCachedBytes = (long)((maxCachedMB * 1024 * 1024));
-        cacheDirectory = new ByteBuffersDirectory(new SingleInstanceLockFactory(), () => new ByteBuffersDataOutput(), ((fileName, content) =>
+        maxMergeSizeBytes = (long)(maxMergeSizeMB * 1024 * 1024);
+        maxCachedBytes = (long)(maxCachedMB * 1024 * 1024);
+        cacheDirectory = new ByteBuffersDirectory(new SingleInstanceLockFactory(), () => new ByteBuffersDataOutput(), (fileName, content) =>
         {
             // Defensive check to handle the case the file has been deleted before this lambda
             // is called when the IndexOutput is closed. Unsafe in the unlikely case the deletion
@@ -36,7 +36,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
 
             cacheSize.AddAndGet(content.Size());
             return ByteBuffersDirectory.OUTPUT_AS_MANY_BUFFERS.Apply(fileName, content);
-        }));
+        });
     }
 
     /// <summary>

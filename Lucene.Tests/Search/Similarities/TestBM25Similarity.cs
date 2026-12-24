@@ -6,39 +6,39 @@ public class TestBM25Similarity : BaseSimilarityTestCase
 {
     public virtual void TestIllegalK1()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new BM25Similarity(float.PositiveInfinity, 0.75F);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal k1 value"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new BM25Similarity(-1, 0.75F);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal k1 value"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new BM25Similarity(float.NaN, 0.75F);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal k1 value"));
     }
 
     public virtual void TestIllegalK3()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new BM25Similarity(1.2F, 0.75F, true, Float.POSITIVE_INFINITY);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal k3 value"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new BM25Similarity(1.2F, 0.75F, true, Float.NEGATIVE_INFINITY);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal k3 value"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new BM25Similarity(1.2F, 0.75F, true, Float.NaN);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal k3 value"));
     }
 
@@ -57,25 +57,25 @@ public class TestBM25Similarity : BaseSimilarityTestCase
 
     public virtual void TestIllegalB()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new BM25Similarity(1.2F, 2F);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal b value"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new BM25Similarity(1.2F, -1F);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal b value"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new BM25Similarity(1.2F, float.PositiveInfinity);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal b value"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new BM25Similarity(1.2F, float.NaN);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal b value"));
     }
 

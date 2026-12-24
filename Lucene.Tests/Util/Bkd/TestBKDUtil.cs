@@ -12,7 +12,7 @@ public class TestBKDUtil : LuceneTestCase
         byte[] b = new byte[sizeof(int) + bOffset];
         for (int i = 0; i < sizeof(int); ++i)
         {
-            a[aOffset + i] = (byte)(Random().NextInt(1 << 8));
+            a[aOffset + i] = (byte)Random().NextInt(1 << 8);
         }
 
         Array.Copy(a, aOffset, b, bOffset, 4);
@@ -21,7 +21,7 @@ public class TestBKDUtil : LuceneTestCase
         {
             do
             {
-                b[bOffset + i] = (byte)(Random().NextInt(1 << 8));
+                b[bOffset + i] = (byte)Random().NextInt(1 << 8);
             }
             while (b[bOffset + i] == a[aOffset + i]);
             AssertFalse(BKDUtil.Equals4(a, aOffset, b, bOffset));
@@ -37,7 +37,7 @@ public class TestBKDUtil : LuceneTestCase
         byte[] b = new byte[sizeof(long) + bOffset];
         for (int i = 0; i < sizeof(long); ++i)
         {
-            a[aOffset + i] = (byte)(Random().NextInt(1 << 8));
+            a[aOffset + i] = (byte)Random().NextInt(1 << 8);
         }
 
         Array.Copy(a, aOffset, b, bOffset, 8);
@@ -46,7 +46,7 @@ public class TestBKDUtil : LuceneTestCase
         {
             do
             {
-                b[bOffset + i] = (byte)(Random().NextInt(1 << 8));
+                b[bOffset + i] = (byte)Random().NextInt(1 << 8);
             }
             while (b[bOffset + i] == a[aOffset + i]);
             AssertFalse(BKDUtil.Equals8(a, aOffset, b, bOffset));
@@ -62,10 +62,10 @@ public class TestBKDUtil : LuceneTestCase
         byte[] b = new byte[sizeof(int) + bOffset];
         for (int i = 0; i < sizeof(int); ++i)
         {
-            a[aOffset + i] = (byte)(Random().NextInt(1 << 8));
+            a[aOffset + i] = (byte)Random().NextInt(1 << 8);
             do
             {
-                b[bOffset + i] = (byte)(Random().NextInt(1 << 8));
+                b[bOffset + i] = (byte)Random().NextInt(1 << 8);
             }
             while (b[bOffset + i] == a[aOffset + i]);
         }
@@ -87,10 +87,10 @@ public class TestBKDUtil : LuceneTestCase
         byte[] b = new byte[sizeof(long) + bOffset];
         for (int i = 0; i < sizeof(long); ++i)
         {
-            a[aOffset + i] = (byte)(Random().NextInt(1 << 8));
+            a[aOffset + i] = (byte)Random().NextInt(1 << 8);
             do
             {
-                b[bOffset + i] = (byte)(Random().NextInt(1 << 8));
+                b[bOffset + i] = (byte)Random().NextInt(1 << 8);
             }
             while (b[bOffset + i] == a[aOffset + i]);
         }
@@ -113,10 +113,10 @@ public class TestBKDUtil : LuceneTestCase
         byte[] b = new byte[numBytes + bOffset];
         for (int i = 0; i < numBytes; ++i)
         {
-            a[aOffset + i] = (byte)(Random().NextInt(1 << 8));
+            a[aOffset + i] = (byte)Random().NextInt(1 << 8);
             do
             {
-                b[bOffset + i] = (byte)(Random().NextInt(1 << 8));
+                b[bOffset + i] = (byte)Random().NextInt(1 << 8);
             }
             while (b[bOffset + i] == a[aOffset + i]);
         }

@@ -165,7 +165,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
                     {
                         if (x == m)
                         {
-                            int d = (int)(Math.Floor(m / 2F));
+                            int d = (int)Math.Floor(m / 2F);
                             // current could be multivalue but old may not be, so use first box
                             if (even == 0)
                             {
@@ -303,7 +303,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
             for (int docID = 0; docID < maxDoc; ++docID)
             {
                 AssertEquals(docID, docIDToID.NextDoc());
-                int id = (int)(docIDToID.LongValue());
+                int id = (int)docIDToID.LongValue();
                 bool expected;
                 if (liveDocs != null && liveDocs[docID] == false)
                 {

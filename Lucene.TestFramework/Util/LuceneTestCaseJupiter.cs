@@ -31,12 +31,12 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
 
         public void After()
         {
-            IOUtils.Dispose(perThreadRandoms.Values().Stream().Filter(((v) => v is IDisposable)).Map(((v) => (IDisposable)(v))).ToList());
+            IOUtils.Dispose(perThreadRandoms.Values().Stream().Filter((v) => v is IDisposable).Map((v) => (IDisposable)v).ToList());
         }
 
         internal Random Get()
         {
-            return perThreadRandoms.ComputeIfAbsent(Thread.CurrentThread, ((_) => supplier.Get()));
+            return perThreadRandoms.ComputeIfAbsent(Thread.CurrentThread, (_) => supplier.Get());
         }
     }
 
@@ -51,7 +51,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
 
         public void Before()
         {
-            if (Asserts.Enabled && !(executed.IsEmpty()))
+            if (Asserts.Enabled && !executed.IsEmpty())
                 throw new InvalidOperationException("executed.IsEmpty()");
             foreach (var c in callbacks)
             {
@@ -206,8 +206,8 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             var activeTestClass = context.GetRequiredTestClass();
             // these hooks need to run in the right order of before-after calls,
             // with the expected nesting.
-            var classEnvRule = new SetupAndRestoreStaticEnv(() => LuceneTestCaseJupiter.Random(), (() => activeTestClass));
-            var tempFileSupplier = new TemporaryFilesSupplier(suiteFailureTracker, () => LuceneTestCaseJupiter.Random(), (() => activeTestClass));
+            var classEnvRule = new SetupAndRestoreStaticEnv(() => LuceneTestCaseJupiter.Random(), () => activeTestClass);
+            var tempFileSupplier = new TemporaryFilesSupplier(suiteFailureTracker, () => LuceneTestCaseJupiter.Random(), () => activeTestClass);
             var perThreadRandom = new PerThreadRandom(GetRandomSupplier(context.GetExecutableInvoker()));
             fieldToType = new FieldToType();
             this.jupiterFrameworkInfra = new AnonymousTestFrameworkInfra(this, perThreadRandom, classEnvRule, tempFileSupplier);
@@ -320,7 +320,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         private Func<Random> GetRandomSupplier(ExecutableInvoker executableInvoker)
         {
             var hack = new Anonymousobject();
-            Func<Random> rnd = (Func<Random>)(Objects.RequireNonNull(executableInvoker.Invoke(hack.GetType().GetMethod("CaptureParameter", new[] { typeof(Func<Random>) }), hack)));
+            Func<Random> rnd = (Func<Random>)Objects.RequireNonNull(executableInvoker.Invoke(hack.GetType().GetMethod("CaptureParameter", new[] { typeof(Func<Random>) }), hack));
             return rnd;
         }
 
@@ -399,7 +399,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             }
             else
             {
-                Println(testEnvInfo.GetAdditionalFailureInfo(rootSeed, ((b) =>
+                Println(testEnvInfo.GetAdditionalFailureInfo(rootSeed, (b) =>
                 {
                     if (context.GetTestClass().IsPresent())
                     {
@@ -410,7 +410,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
                             b.Append(".").Append(context.GetRequiredTestMethod().Name);
                         }
                     }
-                })));
+                }));
             }
         }
 
@@ -431,7 +431,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
         private RandomizedContext GetRandomSupplier(ExecutableInvoker executableInvoker)
         {
             var hack = new Anonymousobject1();
-            return (RandomizedContext)(Objects.RequireNonNull(executableInvoker.Invoke(hack.GetType().GetMethod("captureParameter", typeof(RandomizedContext)), hack)));
+            return (RandomizedContext)Objects.RequireNonNull(executableInvoker.Invoke(hack.GetType().GetMethod("captureParameter", typeof(RandomizedContext)), hack));
         }
 
         private sealed class Anonymousobject1 : object
@@ -536,10 +536,10 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
     [Test]
     internal virtual void AllTestMethodsAreAnnotated(TestInfo testInfo)
     {
-        var testMethodsWithoutAnnotations = ReflectionSupport.FindMethods(testInfo.GetTestClass().OrElseThrow(), ((m) =>
+        var testMethodsWithoutAnnotations = ReflectionSupport.FindMethods(testInfo.GetTestClass().OrElseThrow(), (m) =>
         {
             return m.Name.StartsWith("Test", StringComparison.Ordinal) && !ModifierSupport.IsStatic(m) && !AnnotationSupport.IsAnnotated(m, typeof(Test));
-        }), HierarchyTraversalMode.BOTTOM_UP);
+        }, HierarchyTraversalMode.BOTTOM_UP);
         if (testMethodsWithoutAnnotations.Count > 0)
         {
             throw new InvalidOperationException("test* methods must be annotated with @Test in junit5/jupiter, the following are not: " + string.Concat(testMethodsWithoutAnnotations.Select(m => "\n  - " + m.DeclaringType?.FullName + "#" + m.Name)));

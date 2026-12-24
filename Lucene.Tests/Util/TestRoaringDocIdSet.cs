@@ -69,7 +69,7 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
 
     private static JavaBitSet RandomBitSet(int numBits, float percentSet)
     {
-        int numBitsSet = Math.Min(numBits, (int)((percentSet * numBits)));
+        int numBitsSet = Math.Min(numBits, (int)(percentSet * numBits));
         JavaBitSet set = new JavaBitSet(numBits);
         if (numBitsSet >= numBits)
         {
@@ -274,19 +274,19 @@ public class TestRoaringDocIdSet : BaseDocIdSetTestCase<RoaringDocIdSet>
     {
         RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(100);
         b.Add(5);
-        ExpectThrows(typeof(ArgumentException), (() => b.Add(3, 10)));
+        ExpectThrows(typeof(ArgumentException), () => b.Add(3, 10));
     }
 
     public virtual void TestAddRangeExceedsMaxDocThrows()
     {
         RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(100);
-        ExpectThrows(typeof(ArgumentException), (() => b.Add(0, 101)));
+        ExpectThrows(typeof(ArgumentException), () => b.Add(0, 101));
     }
 
     public virtual void TestAddRangeMinGreaterThanMaxThrows()
     {
         RoaringDocIdSet.Builder b = new RoaringDocIdSet.Builder(100);
-        ExpectThrows(typeof(ArgumentException), (() => b.Add(10, 5)));
+        ExpectThrows(typeof(ArgumentException), () => b.Add(10, 5));
     }
 
     public virtual void TestIntoBitSetWhenExhausted()

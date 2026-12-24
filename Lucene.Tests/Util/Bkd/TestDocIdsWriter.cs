@@ -87,7 +87,7 @@ public class TestDocIdsWriter : LuceneTestCase
                     set.Add(small + Random().NextInt(size * 16));
                 }
 
-                int[] docIDs = set.Stream().MapToInt(((t) => t)).Sorted().ToArray();
+                int[] docIDs = set.Stream().MapToInt((t) => t).Sorted().ToArray();
                 Test(dir, docIDs);
             }
         }

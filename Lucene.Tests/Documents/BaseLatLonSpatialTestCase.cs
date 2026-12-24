@@ -44,7 +44,7 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
 
     protected override Component2D ToCircle2D(object circle)
     {
-        return LatLonGeometry.Create((Circle)(circle));
+        return LatLonGeometry.Create((Circle)circle);
     }
 
     protected override Circle NextCircle()
@@ -74,17 +74,17 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
 
     protected override double RectMinX(object rect)
     {
-        return ((Rectangle)(rect)).minLon;
+        return ((Rectangle)rect).minLon;
     }
 
     protected override double RectMaxX(object rect)
     {
-        return ((Rectangle)(rect)).maxLon;
+        return ((Rectangle)rect).maxLon;
     }
 
     protected override double RectMinY(object rect)
     {
-        return ((Rectangle)(rect)).minLat;
+        return ((Rectangle)rect).minLat;
     }
 
     /// <summary>
@@ -97,12 +97,12 @@ public abstract class BaseLatLonSpatialTestCase : BaseSpatialTestCase<BaseLatLon
 
     protected override double RectMaxY(object rect)
     {
-        return ((Rectangle)(rect)).maxLat;
+        return ((Rectangle)rect).maxLat;
     }
 
     protected override bool RectCrossesDateline(object rect)
     {
-        return ((Rectangle)(rect)).CrossesDateline();
+        return ((Rectangle)rect).CrossesDateline();
     }
 
     protected override Line NextLine()

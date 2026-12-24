@@ -245,7 +245,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
         {
             if (SIMILARITY_FUNCTIONS[i].Equals(func))
             {
-                return (byte)(i);
+                return (byte)i;
             }
         }
 
@@ -334,7 +334,7 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                 }
 
                 output.WriteVInt(fi.GetVectorDimension());
-                output.WriteByte((byte)(fi.GetVectorEncoding().Ordinal()));
+                output.WriteByte((byte)fi.GetVectorEncoding().Ordinal());
                 output.WriteByte(DistFuncToOrd(fi.GetVectorSimilarityFunction()));
             }
 

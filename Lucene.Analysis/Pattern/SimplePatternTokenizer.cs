@@ -206,7 +206,7 @@ public sealed class SimplePatternTokenizer : Tokenizer
                 pendingLimit = 0;
             }
 
-            AppendToToken((char)(result));
+            AppendToToken((char)result);
             offset++;
         }
         else if (bufferLimit == -1)
@@ -231,7 +231,7 @@ public sealed class SimplePatternTokenizer : Tokenizer
 
             result = buffer[bufferNextRead++];
             offset++;
-            AppendToToken((char)(result));
+            AppendToToken((char)result);
         }
 
         return result;
@@ -245,9 +245,9 @@ public sealed class SimplePatternTokenizer : Tokenizer
             return ch;
         }
 
-        if (Char.IsHighSurrogate((char)(ch)))
+        if (Char.IsHighSurrogate((char)ch))
         {
-            return Character.ToCodePoint((char)(ch), (char)(NextCodeUnit()));
+            return Character.ToCodePoint((char)ch, (char)NextCodeUnit());
         }
         else
         {

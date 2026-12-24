@@ -11,7 +11,7 @@ internal sealed class XYShapeDocValuesQuery : BaseShapeDocValuesQuery
 
     protected override Component2D CreateComponent2D(params Geometry[] geometries)
     {
-        return XYGeometry.Create((XYGeometry[])(geometries));
+        return XYGeometry.Create((XYGeometry[])geometries);
     }
 
     protected override ShapeDocValues GetShapeDocValues(BytesRef binaryValue)

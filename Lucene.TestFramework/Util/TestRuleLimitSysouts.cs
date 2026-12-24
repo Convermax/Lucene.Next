@@ -58,7 +58,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
         sout.Flush();
         serr.Flush();
         hardLimit = new AtomicInt64(int.MaxValue);
-        LimitPredicate limitCheck = ((before, after) =>
+        LimitPredicate limitCheck = (before, after) =>
         {
             long limit = hardLimit.Get();
             if (after > limit)
@@ -72,7 +72,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
 
                 throw new IOException("Hard limit on sysout exceeded.");
             }
-        });
+        };
         Encoding csn = Encoding.Default;
         try
         {

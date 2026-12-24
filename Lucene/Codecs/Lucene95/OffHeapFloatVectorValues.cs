@@ -52,7 +52,7 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
             return value;
         }
 
-        slice.Seek((long)(targetOrd) * byteSize);
+        slice.Seek((long)targetOrd * byteSize);
         slice.ReadFloats(value, 0, value.Length);
         lastOrd = targetOrd;
         return value;
@@ -175,7 +175,7 @@ public abstract class OffHeapFloatVectorValues : FloatVectorValues, HasIndexSlic
 
         public override int OrdToDoc(int ord)
         {
-            return (int)(ordToDoc[ord]);
+            return (int)ordToDoc[ord];
         }
 
         public override Bits GetAcceptOrds(Bits acceptDocs)

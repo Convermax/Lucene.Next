@@ -163,7 +163,7 @@ public sealed class Sorter
         // invert the docs mapping:
         for (int i = 0; i < maxDoc; ++i)
         {
-            docs[(int)(newToOld[i])] = i;
+            docs[(int)newToOld[i]] = i;
         }
 
         return new PackableDocMap(docs, newToOld, maxDoc);
@@ -184,13 +184,13 @@ public sealed class Sorter
     {
         SortField[] fields = sort.GetSort();
         IndexSorter.DocComparator[] comparators = new IndexSorter.DocComparator[fields.Length];
-        Func<IndexSorter.DocComparator, IndexSorter.DocComparator> comparatorWrapper = ((@in) => @in);
+        Func<IndexSorter.DocComparator, IndexSorter.DocComparator> comparatorWrapper = (@in) => @in;
         LeafMetaData metaData = reader.GetMetaData();
         FieldInfos fieldInfos = reader.GetFieldInfos();
         if (metaData.hasBlocks && fieldInfos.GetParentField() != null)
         {
             BitSet parents = BitSet.Of(reader.GetNumericDocValues(fieldInfos.GetParentField()), reader.MaxDoc());
-            comparatorWrapper = ((@in) => ((docID1, docID2) => @in(parents.NextSetBit(docID1), parents.NextSetBit(docID2))));
+            comparatorWrapper = (@in) => (docID1, docID2) => @in(parents.NextSetBit(docID1), parents.NextSetBit(docID2));
         }
 
         if (metaData.hasBlocks && fieldInfos.GetParentField() == null && metaData.createdVersionMajor >= Version.LUCENE_10_0_0.major)
@@ -220,7 +220,7 @@ public sealed class Sorter
 
     internal PackableDocMap SortAndLeaveUnpacked(int maxDoc, IndexSorter.DocComparator[] comparators)
     {
-        IndexSorter.DocComparator comparator = ((docID1, docID2) =>
+        IndexSorter.DocComparator comparator = (docID1, docID2) =>
         {
             for (int i = 0; i < comparators.Length; i++)
             {
@@ -233,7 +233,7 @@ public sealed class Sorter
 
             // docid order tiebreak
             return docID1.CompareTo(docID2);
-        });
+        };
         return Sort(maxDoc, comparator);
     }
 
@@ -287,13 +287,13 @@ public sealed class Sorter
             }
             else
             {
-                return (int)(oldToNewPacked[docID]);
+                return (int)oldToNewPacked[docID];
             }
         }
 
         public override int NewToOld(int docID)
         {
-            return (int)(newToOld[docID]);
+            return (int)newToOld[docID];
         }
 
         /// <summary>

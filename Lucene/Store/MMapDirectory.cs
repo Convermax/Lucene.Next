@@ -12,17 +12,17 @@ public class MMapDirectory : FSDirectory
     /// Argument for {@link #setPreload(BiPredicate)} that configures all files to be preloaded upon
     /// opening them.
     /// </summary>
-    public static readonly BiPredicate<string, IOContext> ALL_FILES = ((_, _) => true);
+    public static readonly BiPredicate<string, IOContext> ALL_FILES = (_, _) => true;
     /// <summary>
     /// Argument for {@link #setPreload(BiPredicate)} that configures no files to be preloaded upon
     /// opening them.
     /// </summary>
-    public static readonly BiPredicate<string, IOContext> NO_FILES = ((_, _) => false);
+    public static readonly BiPredicate<string, IOContext> NO_FILES = (_, _) => false;
     /// <summary>
     /// Argument for {@link #setPreload(BiPredicate)} that configures files to be preloaded when they
     /// are hinted to do so.
     /// </summary>
-    public static readonly BiPredicate<string, IOContext> PRELOAD_HINT = ((_, c) => c.Hints().Contains(PreloadHint.INSTANCE));
+    public static readonly BiPredicate<string, IOContext> PRELOAD_HINT = (_, c) => c.Hints().Contains(PreloadHint.INSTANCE);
     /// <summary>
     /// This sysprop allows to control the total maximum number of mmapped files that can be associated
     /// with a single shared {@link java.lang.foreign.Arena foreign Arena}. For example, to set the max
@@ -35,11 +35,11 @@ public class MMapDirectory : FSDirectory
     /// <summary>
     /// Argument for {@link #setGroupingFunction(Function)} that configures no grouping.
     /// </summary>
-    public static readonly Func<string, Optional<string>> NO_GROUPING = ((_) => Optional<string>.Empty());
+    public static readonly Func<string, Optional<string>> NO_GROUPING = (_) => Optional<string>.Empty();
     /// <summary>
     /// Argument for {@link #setGroupingFunction(Function)} that configures grouping by segment.
     /// </summary>
-    public static readonly Func<string, Optional<string>> GROUP_BY_SEGMENT = ((filename) =>
+    public static readonly Func<string, Optional<string>> GROUP_BY_SEGMENT = (filename) =>
     {
         if (!CODEC_FILE_PATTERN.Matcher(filename).Matches())
         {
@@ -60,7 +60,7 @@ public class MMapDirectory : FSDirectory
         }
 
         return Optional<string>.Of(groupKey);
-    });
+    };
     /// <summary>
     /// Argument for {@link #setReadAdvice(BiFunction)} that configures the read advice based on the
     /// context type and hints.
@@ -77,7 +77,7 @@ public class MMapDirectory : FSDirectory
     ///   <li>Otherwise, {@link Constants#DEFAULT_READADVICE} is returned.
     /// </ol>
     /// </summary>
-    public static readonly Func<string, IOContext, Optional<ReadAdvice>> ADVISE_BY_CONTEXT = ((string _, IOContext context) =>
+    public static readonly Func<string, IOContext, Optional<ReadAdvice>> ADVISE_BY_CONTEXT = (string _, IOContext context) =>
     {
         if (context.DoContext() == IOContext.Context.MERGE || context.DoContext() == IOContext.Context.FLUSH)
         {
@@ -95,8 +95,8 @@ public class MMapDirectory : FSDirectory
         }
 
         return Optional<ReadAdvice>.Of(Constants.DEFAULT_READADVICE);
-    });
-    private Func<string, IOContext, Optional<ReadAdvice>> readAdvice = ((_, _) => Optional<ReadAdvice>.Empty());
+    };
+    private Func<string, IOContext, Optional<ReadAdvice>> readAdvice = (_, _) => Optional<ReadAdvice>.Empty();
     private BiPredicate<string, IOContext> preload = NO_FILES;
     /// <summary>
     /// Default max chunk size:
@@ -244,7 +244,7 @@ public class MMapDirectory : FSDirectory
         bool confined = context.Hints().Contains(ReadOnceHint.INSTANCE);
         // the function this input is opened with, even if setReadAdvice is called later
         var readAdviceFunction = readAdvice;
-        Func<IOContext, ReadAdvice> toReadAdvice = ((c) => readAdviceFunction(name, c).OrElse(Constants.DEFAULT_READADVICE));
+        Func<IOContext, ReadAdvice> toReadAdvice = (c) => readAdviceFunction(name, c).OrElse(Constants.DEFAULT_READADVICE);
         Arena arena = confined ? Arena.OfConfined() : GetSharedArena(name, arenas);
         try
         {
@@ -271,7 +271,7 @@ public class MMapDirectory : FSDirectory
             throw new ArgumentException("File too big for chunk size: " + resourceDescription);
         long chunkSize = 1L << chunkSizePower;
         // we always allocate one more segments, the last one may be a 0 byte one
-        int nrSegments = (int)((length >>> chunkSizePower)) + 1;
+        int nrSegments = (int)(length >>> chunkSizePower) + 1;
         MemorySegment[] segments = new MemorySegment[nrSegments];
         long startOffset = 0L;
         for (int segNr = 0; segNr < nrSegments; segNr++)
@@ -294,7 +294,7 @@ public class MMapDirectory : FSDirectory
             {
                 segment.Load();
             }
-            else if (readAdvice != ReadAdvice.NORMAL && NATIVE_ACCESS.Filter(((na) => segment.Address() % na.GetPageSize() == 0)).IsPresent())
+            else if (readAdvice != ReadAdvice.NORMAL && NATIVE_ACCESS.Filter((na) => segment.Address() % na.GetPageSize() == 0).IsPresent())
             {
                 // No need to madvise with ReadAdvice.NORMAL since it is the OS' default read advice.
                 NATIVE_ACCESS.Get().Madvise(segment, readAdvice);
@@ -328,7 +328,7 @@ public class MMapDirectory : FSDirectory
         }
         else
         {
-            return arenas.Compute(key, ((s, v) =>
+            return arenas.Compute(key, (s, v) =>
             {
                 if (v != null && v.Acquire())
                 {
@@ -341,7 +341,7 @@ public class MMapDirectory : FSDirectory
                     v.Acquire();
                     return v;
                 }
-            }));
+            });
         }
     }
 

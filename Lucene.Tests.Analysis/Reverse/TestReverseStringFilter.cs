@@ -9,7 +9,7 @@ public class TestReverseStringFilter : BaseTokenStreamTestCase
     {
         // 1-4 length string
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(new StringReader("Do have a nice day"));
+        ((Tokenizer)stream).SetReader(new StringReader("Do have a nice day"));
         ReverseStringFilter filter = new ReverseStringFilter(stream);
         AssertTokenStreamContents(filter, new string[] { "oD", "evah", "a", "ecin", "yad" });
     }
@@ -18,7 +18,7 @@ public class TestReverseStringFilter : BaseTokenStreamTestCase
     {
         // 1-4 length string
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(new StringReader("Do have a nice day"));
+        ((Tokenizer)stream).SetReader(new StringReader("Do have a nice day"));
         ReverseStringFilter filter = new ReverseStringFilter(stream, '\u0001');
         AssertTokenStreamContents(filter, new string[] { "\u0001oD", "\u0001evah", "\u0001a", "\u0001ecin", "\u0001yad" });
     }

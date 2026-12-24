@@ -64,10 +64,10 @@ public class TestSynonymFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("Synonym", "synonyms", "synonyms.txt", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 
@@ -81,10 +81,10 @@ public class TestSynonymFilterFactory : BaseTokenStreamFactoryTestCase
         TokenFilterFactory factory = null;
         factory = TokenFilterFactory("Synonym", "synonyms", "synonyms2.txt", "analyzer", analyzer);
         AssertNotNull(factory);
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("Synonym", "synonyms", "synonyms.txt", "analyzer", analyzer, "tokenizerFactory", tokenizerFactory);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Analyzer and TokenizerFactory can't be specified both"));
     }
 
@@ -104,14 +104,14 @@ public class TestSynonymFilterFactory : BaseTokenStreamFactoryTestCase
         factory = TokenFilterFactory("Synonym", "synonyms", "synonyms.txt", "tokenizerFactory", clazz, "tokenizerFactory.pattern", "(.*)", "tokenizerFactory.group", "0");
         AssertNotNull(factory);
         // sanity check that sub-PatternTokenizerFactory fails w/o pattern
-        ExpectThrows<Exception>(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), () =>
         {
             TokenFilterFactory("Synonym", "synonyms", "synonyms.txt", "tokenizerFactory", clazz);
-        }));
+        });
         // sanity check that sub-PatternTokenizerFactory fails on unexpected
-        ExpectThrows<Exception>(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), () =>
         {
             TokenFilterFactory("Synonym", "synonyms", "synonyms.txt", "tokenizerFactory", clazz, "tokenizerFactory.pattern", "(.*)", "tokenizerFactory.bogusbogusbogus", "bogus", "tokenizerFactory.group", "0");
-        }));
+        });
     }
 }

@@ -115,7 +115,7 @@ public class GermanStemmer
         // Additional step for irregular plural nouns like "Matrizen -> Matrix".
         // NOTE: this length constraint is probably not a great value, it's just to prevent AIOOBE on
         // empty terms
-        if (buffer.Length > 0 && buffer.CharAt(buffer.Length - 1) == ('z'))
+        if (buffer.Length > 0 && buffer.CharAt(buffer.Length - 1) == 'z')
         {
             buffer.SetCharAt(buffer.Length - 1, 'x');
         }

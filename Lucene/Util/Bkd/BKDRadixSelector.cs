@@ -74,7 +74,7 @@ public sealed class BKDRadixSelector
             return partition;
         }
 
-        OfflinePointWriter offlinePointWriter = (OfflinePointWriter)(points.writer);
+        OfflinePointWriter offlinePointWriter = (OfflinePointWriter)points.writer;
         using (PointWriter left = GetPointWriter(partitionPoint - from, "left" + dim))
         using (PointWriter right = GetPointWriter(to - partitionPoint, "right" + dim))
         {
@@ -250,11 +250,11 @@ public sealed class BKDRadixSelector
         long newPartitionPoint = partitionPoint - from - leftCount;
         if (deltaPoints is HeapPointWriter hpw)
         {
-            return HeapPartition(hpw, left, right, dim, 0, (int)(deltaPoints.Count()), checked((int)newPartitionPoint), ++commonPrefix);
+            return HeapPartition(hpw, left, right, dim, 0, (int)deltaPoints.Count(), checked((int)newPartitionPoint), ++commonPrefix);
         }
         else
         {
-            return BuildHistogramAndPartition((OfflinePointWriter)(deltaPoints), left, right, 0, deltaPoints.Count(), newPartitionPoint, ++iteration, ++commonPrefix, dim);
+            return BuildHistogramAndPartition((OfflinePointWriter)deltaPoints, left, right, 0, deltaPoints.Count(), newPartitionPoint, ++iteration, ++commonPrefix, dim);
         }
     }
 
@@ -311,7 +311,7 @@ public sealed class BKDRadixSelector
         byte[] partition = new byte[config.bytesPerDim];
         for (int i = 0; i < config.bytesPerDim; i++)
         {
-            partition[i] = (byte)(partitionBucket[i]);
+            partition[i] = (byte)partitionBucket[i];
         }
 
         return partition;

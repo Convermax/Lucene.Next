@@ -17,7 +17,7 @@ public class TestLatLonPointPointQueries : BaseLatLonPointTestCase
 
     protected override Field[] CreateIndexableFields(string name, object o)
     {
-        Point point = (Point)(o);
+        Point point = (Point)o;
         return new Field[]
         {
             new LatLonPoint(FIELD_NAME, point.GetLat(), point.GetLon())
@@ -32,7 +32,7 @@ public class TestLatLonPointPointQueries : BaseLatLonPointTestCase
 
         public override bool TestComponentQuery(Component2D query, object shape)
         {
-            Point p = (Point)(shape);
+            Point p = (Point)shape;
             if (queryRelation == QueryRelation.CONTAINS)
             {
                 return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", p.GetLat(), p.GetLon())) == Component2D.WithinRelation.CANDIDATE;

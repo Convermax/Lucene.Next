@@ -986,7 +986,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
             int ch = Read();
             if (ch == -1)
                 break;
-            cbuf[off++] = (char)(ch);
+            cbuf[off++] = (char)ch;
         }
         //TODO: have no idea how it should be handled, maybe outside of this call somewhere
         return i > 0 ? i : (len == 0 ? 0 : 0);
@@ -1045,7 +1045,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         /// </summary>
         internal virtual int NextChar()
         {
-            if (Asserts.Enabled && !((!IsRead())))
+            if (Asserts.Enabled && !(!IsRead()))
                 throw new InvalidOperationException("Attempting to read past the end of a segment.");
             return buf[pos++];
         }
@@ -1341,7 +1341,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     {
                         // Exclude
                         // add (length of input that won't be output) [ - (substitution length) = 0 ]
-                        cumulativeDiff += (int)((yychar - inputStart));
+                        cumulativeDiff += (int)(yychar - inputStart);
                         // position the correction at (already output length) [ + (substitution length) = 0 ]
                         AddOffCorrectMap(outputCharCount, cumulativeDiff);
                         outputSegment.Clear();
@@ -1556,7 +1556,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                 }
                                 catch (Exception)
                                 {
-                                    if (Asserts.Enabled && !(false))
+                                    if (Asserts.Enabled && !false)
                                         throw new InvalidOperationException("Exception parsing code point '" + decimalCharRef + "'");
                                 }
 
@@ -1893,7 +1893,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                 }
                                 catch (Exception)
                                 {
-                                    if (Asserts.Enabled && !(false))
+                                    if (Asserts.Enabled && !false)
                                         throw new InvalidOperationException("Exception parsing hex code point '" + hexCharRef + "'");
                                 }
 
@@ -1971,7 +1971,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                     case 35:
                         {
                             // add (previously matched input length) + (this match length) [ - (substitution length) = 0]
-                            cumulativeDiff += (int)((yychar - inputStart + Yylength()));
+                            cumulativeDiff += (int)(yychar - inputStart + Yylength());
                             // position the correction at (already output length) [ + (substitution length) = 0]
                             AddOffCorrectMap(outputCharCount, cumulativeDiff);
                             inputSegment.Clear();
@@ -2138,7 +2138,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             inputSegment.Clear();
                             Yybegin(YYINITIAL);
                             // add (previously matched input length) -- current match and substitution handled below
-                            cumulativeDiff += (int)((yychar - inputStart));
+                            cumulativeDiff += (int)(yychar - inputStart);
                             // position the offset correction at (already output length) -- substitution handled below
                             int offsetCorrectionPos = outputCharCount;
                             int returnValue;
@@ -2201,12 +2201,12 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             try
                             {
                                 // High surrogates are in decimal range [55296, 56319]
-                                highSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(1, 6), CultureInfo.InvariantCulture));
+                                highSurrogate = (char)int.Parse(surrogatePair.SubstringFromTo(1, 6), CultureInfo.InvariantCulture);
                             }
                             catch (Exception)
                             {
                                 // should never happen
-                                if (Asserts.Enabled && !(false))
+                                if (Asserts.Enabled && !false)
                                     throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(1, 6) + "'");
                             }
 
@@ -2216,12 +2216,12 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                 try
                                 {
                                     // Low surrogates are in decimal range [56320, 57343]
-                                    lowSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(9, 14), CultureInfo.InvariantCulture));
+                                    lowSurrogate = (char)int.Parse(surrogatePair.SubstringFromTo(9, 14), CultureInfo.InvariantCulture);
                                 }
                                 catch (Exception)
                                 {
                                     // should never happen
-                                    if (Asserts.Enabled && !(false))
+                                    if (Asserts.Enabled && !false)
                                         throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(9, 14) + "'");
                                 }
 
@@ -2257,12 +2257,12 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             try
                             {
                                 // High surrogates are in decimal range [55296, 56319]
-                                highSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(1, 6), CultureInfo.InvariantCulture));
+                                highSurrogate = (char)int.Parse(surrogatePair.SubstringFromTo(1, 6), CultureInfo.InvariantCulture);
                             }
                             catch (Exception)
                             {
                                 // should never happen
-                                if (Asserts.Enabled && !(false))
+                                if (Asserts.Enabled && !false)
                                     throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(1, 6) + "'");
                             }
 
@@ -2272,12 +2272,12 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                 outputSegment.Clear();
                                 try
                                 {
-                                    outputSegment.UnsafeWrite((char)(Convert.ToInt32(surrogatePair.SubstringFromTo(10, 14), 16)));
+                                    outputSegment.UnsafeWrite((char)Convert.ToInt32(surrogatePair.SubstringFromTo(10, 14), 16));
                                 }
                                 catch (Exception)
                                 {
                                     // should never happen
-                                    if (Asserts.Enabled && !(false))
+                                    if (Asserts.Enabled && !false)
                                         throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(10, 14) + "'");
                                 }
 
@@ -2307,24 +2307,24 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             char lowSurrogate = '\0';
                             try
                             {
-                                highSurrogate = (char)(Convert.ToInt32(surrogatePair.SubstringFromTo(2, 6), 16));
+                                highSurrogate = (char)Convert.ToInt32(surrogatePair.SubstringFromTo(2, 6), 16);
                             }
                             catch (Exception)
                             {
                                 // should never happen
-                                if (Asserts.Enabled && !(false))
+                                if (Asserts.Enabled && !false)
                                     throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(2, 6) + "'");
                             }
 
                             try
                             {
                                 // Low surrogates are in decimal range [56320, 57343]
-                                lowSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(9, 14), CultureInfo.InvariantCulture));
+                                lowSurrogate = (char)int.Parse(surrogatePair.SubstringFromTo(9, 14), CultureInfo.InvariantCulture);
                             }
                             catch (Exception)
                             {
                                 // should never happen
-                                if (Asserts.Enabled && !(false))
+                                if (Asserts.Enabled && !false)
                                     throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(9, 14) + "'");
                             }
 
@@ -2360,23 +2360,23 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             char highSurrogate = '\0';
                             try
                             {
-                                highSurrogate = (char)(Convert.ToInt32(surrogatePair.SubstringFromTo(2, 6), 16));
+                                highSurrogate = (char)Convert.ToInt32(surrogatePair.SubstringFromTo(2, 6), 16);
                             }
                             catch (Exception)
                             {
                                 // should never happen
-                                if (Asserts.Enabled && !(false))
+                                if (Asserts.Enabled && !false)
                                     throw new InvalidOperationException("Exception parsing high surrogate '" + surrogatePair.SubstringFromTo(2, 6) + "'");
                             }
 
                             try
                             {
-                                outputSegment.UnsafeWrite((char)(Convert.ToInt32(surrogatePair.SubstringFromTo(10, 14), 16)));
+                                outputSegment.UnsafeWrite((char)Convert.ToInt32(surrogatePair.SubstringFromTo(10, 14), 16));
                             }
                             catch (Exception)
                             {
                                 // should never happen
-                                if (Asserts.Enabled && !(false))
+                                if (Asserts.Enabled && !false)
                                     throw new InvalidOperationException("Exception parsing low surrogate '" + surrogatePair.SubstringFromTo(10, 14) + "'");
                             }
 

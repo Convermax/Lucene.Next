@@ -44,7 +44,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         iwc.SetRAMBufferSizeMB(maxRamMB);
         iwc.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
         IndexWriter writer = new IndexWriter(dir, iwc);
-        flushPolicy = (MockDefaultFlushPolicy)(writer.GetConfig().GetFlushPolicy());
+        flushPolicy = (MockDefaultFlushPolicy)writer.GetConfig().GetFlushPolicy();
         AssertFalse(flushPolicy.FlushOnDocCount());
         AssertTrue(flushPolicy.FlushOnRAM());
         DocumentsWriter docsWriter = writer.GetDocsWriter();
@@ -63,7 +63,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             threads[x].Join();
         }
 
-        long maxRAMBytes = (long)((iwc.GetRAMBufferSizeMB() * 1024.0 * 1024.0));
+        long maxRAMBytes = (long)(iwc.GetRAMBufferSizeMB() * 1024.0 * 1024.0);
         AssertEquals(" all flushes must be due numThreads=" + numThreads, 0, writer.GetFlushingBytes());
         AssertEquals(numDocumentsToIndex, writer.GetDocStats().numDocs);
         AssertEquals(numDocumentsToIndex, writer.GetDocStats().maxDoc);
@@ -103,7 +103,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             iwc.SetMaxBufferedDocs(2 + AtLeast(10));
             iwc.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
             IndexWriter writer = new IndexWriter(dir, iwc);
-            flushPolicy = (MockDefaultFlushPolicy)(writer.GetConfig().GetFlushPolicy());
+            flushPolicy = (MockDefaultFlushPolicy)writer.GetConfig().GetFlushPolicy();
             AssertTrue(flushPolicy.FlushOnDocCount());
             AssertFalse(flushPolicy.FlushOnRAM());
             DocumentsWriter docsWriter = writer.GetDocsWriter();
@@ -145,7 +145,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         MockDefaultFlushPolicy flushPolicy = new MockDefaultFlushPolicy();
         iwc.SetFlushPolicy(flushPolicy);
         IndexWriter writer = new IndexWriter(dir, iwc);
-        flushPolicy = (MockDefaultFlushPolicy)(writer.GetConfig().GetFlushPolicy());
+        flushPolicy = (MockDefaultFlushPolicy)writer.GetConfig().GetFlushPolicy();
         DocumentsWriter docsWriter = writer.GetDocsWriter();
         AssertNotNull(docsWriter);
         DocumentsWriterFlushControl flushControl = docsWriter.flushControl;
@@ -167,7 +167,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
         AssertEquals(numDocumentsToIndex, writer.GetDocStats().maxDoc);
         if (flushPolicy.FlushOnRAM() && !flushPolicy.FlushOnDocCount())
         {
-            long maxRAMBytes = (long)((iwc.GetRAMBufferSizeMB() * 1024.0 * 1024.0));
+            long maxRAMBytes = (long)(iwc.GetRAMBufferSizeMB() * 1024.0 * 1024.0);
             AssertTrue("peak bytes without flush exceeded watermark", flushPolicy.peakBytesWithoutFlush <= maxRAMBytes);
             if (flushPolicy.hasMarkedPending)
             {
@@ -334,7 +334,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
             {
                 toFlush = dwpt;
             }
-            else if (FlushOnRAM() && activeBytes >= (long)((indexWriterConfig.GetRAMBufferSizeMB() * 1024.0 * 1024.0)))
+            else if (FlushOnRAM() && activeBytes >= (long)(indexWriterConfig.GetRAMBufferSizeMB() * 1024.0 * 1024.0))
             {
                 toFlush = FindLargestNonPendingWriter(control, dwpt);
                 AssertFalse(toFlush.IsFlushPending());

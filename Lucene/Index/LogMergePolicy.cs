@@ -135,9 +135,9 @@ public abstract class LogMergePolicy : MergePolicy
         if (calibrateSizeByDeletes)
         {
             int delCount = mergeContext.NumDeletesToMerge(info);
-            if (Asserts.Enabled && !(AssertDelCount(delCount, info)))
+            if (Asserts.Enabled && !AssertDelCount(delCount, info))
                 throw new InvalidOperationException("AssertDelCount(delCount,info)");
-            return (info.info.MaxDoc() - (long)(delCount));
+            return (info.info.MaxDoc() - (long)delCount);
         }
         else
         {
@@ -418,7 +418,7 @@ public abstract class LogMergePolicy : MergePolicy
         {
             SegmentCommitInfo info = segmentInfos.Info(i);
             int delCount = mergeContext.NumDeletesToMerge(info);
-            if (Asserts.Enabled && !(AssertDelCount(delCount, info)))
+            if (Asserts.Enabled && !AssertDelCount(delCount, info))
                 throw new InvalidOperationException("AssertDelCount(delCount,info)");
             if (delCount > 0)
             {
@@ -511,7 +511,7 @@ public abstract class LogMergePolicy : MergePolicy
         // Compute levels, which is just log (base mergeFactor)
         // of the size of each segment
         IList<SegmentInfoAndLevel> levels = new List<SegmentInfoAndLevel>(numSegments);
-        float norm = (float)(Math.Log(mergeFactor));
+        float norm = (float)Math.Log(mergeFactor);
         ISet<SegmentCommitInfo> mergingSegments = mergeContext.GetMergingSegments();
         int totalDocCount = 0;
         for (int i = 0; i < numSegments; i++)
@@ -525,7 +525,7 @@ public abstract class LogMergePolicy : MergePolicy
                 size = 1;
             }
 
-            SegmentInfoAndLevel infoLevel = new SegmentInfoAndLevel(info, (float)(Math.Log((double)(size))) / norm);
+            SegmentInfoAndLevel infoLevel = new SegmentInfoAndLevel(info, (float)Math.Log((double)size) / norm);
             levels.Add(infoLevel);
             if (Verbose(mergeContext))
             {
@@ -542,9 +542,9 @@ public abstract class LogMergePolicy : MergePolicy
 
         float levelFloor;
         if (minMergeSize <= 0)
-            levelFloor = (float)(0.0);
+            levelFloor = (float)0.0;
         else
-            levelFloor = (float)((Math.Log((double)(minMergeSize)) / norm));
+            levelFloor = (float)(Math.Log((double)minMergeSize) / norm);
         MergePolicy.MergeSpecification spec = null;
         int numMergeableSegments = levels.Count;
         // precompute the max level on the right side.
@@ -571,7 +571,7 @@ public abstract class LogMergePolicy : MergePolicy
             {
                 // With a merge factor of 10, this means that the biggest segment and the smallest segment
                 // that take part of a merge have a size difference of at most 5.6x.
-                levelBottom = (float)((maxLevel - LEVEL_LOG_SPAN));
+                levelBottom = (float)(maxLevel - LEVEL_LOG_SPAN);
             }
             else
             {
@@ -579,7 +579,7 @@ public abstract class LogMergePolicy : MergePolicy
                 // balanced to avoid running into O(n^2) merging.
                 // With a merge factor of 10, this means that the biggest segment and the smallest segment
                 // that take part of a merge have a size difference of at most 31.6x.
-                levelBottom = (float)((maxLevel - 2 * LEVEL_LOG_SPAN));
+                levelBottom = (float)(maxLevel - 2 * LEVEL_LOG_SPAN);
             }
 
             int upto = numMergeableSegments - 1;
@@ -685,7 +685,7 @@ public abstract class LogMergePolicy : MergePolicy
                     for (int i = start; i < end; i++)
                     {
                         mergeInfos.Add(levels[i].info);
-                        if (Asserts.Enabled && !(infos.Contains(levels[i].info)))
+                        if (Asserts.Enabled && !infos.Contains(levels[i].info))
                             throw new InvalidOperationException("infos.Contains(levels[i].info)");
                     }
 

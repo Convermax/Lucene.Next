@@ -39,7 +39,7 @@ public class TieredMergePolicy : MergePolicy
         }
 
         v *= 1024 * 1024;
-        maxMergedSegmentBytes = v > long.MaxValue ? long.MaxValue : (long)(v);
+        maxMergedSegmentBytes = v > long.MaxValue ? long.MaxValue : (long)v;
         return this;
     }
 
@@ -110,7 +110,7 @@ public class TieredMergePolicy : MergePolicy
         }
 
         v *= 1024 * 1024;
-        floorSegmentBytes = v > long.MaxValue ? long.MaxValue : (long)(v);
+        floorSegmentBytes = v > long.MaxValue ? long.MaxValue : (long)v;
         return this;
     }
 
@@ -323,8 +323,8 @@ public class TieredMergePolicy : MergePolicy
             throw new InvalidOperationException("totalMaxDoc>=0");
         if (Asserts.Enabled && !(totalDelDocs >= 0))
             throw new InvalidOperationException("totalDelDocs>=0");
-        double totalDelPct = 100 * (double)(totalDelDocs) / totalMaxDoc;
-        int allowedDelCount = (int)((deletesPctAllowed * totalMaxDoc / 100));
+        double totalDelPct = 100 * (double)totalDelDocs / totalMaxDoc;
+        int allowedDelCount = (int)(deletesPctAllowed * totalMaxDoc / 100);
         // If we have too-large segments, grace them out of the maximum segment count
         // If we're above certain thresholds of deleted docs, we can merge very large segments.
         int tooBigCount = 0;
@@ -341,7 +341,7 @@ public class TieredMergePolicy : MergePolicy
         while (iter.MoveNext())
         {
             SegmentSizeAndDocs segSizeDocs = iter.Current;
-            double segDelPct = 100 * (double)(segSizeDocs.delCount) / (double)(segSizeDocs.maxDoc);
+            double segDelPct = 100 * (double)segSizeDocs.delCount / (double)segSizeDocs.maxDoc;
             if (segSizeDocs.sizeInBytes > maxMergedSegmentBytes / 2 && (totalDelPct <= deletesPctAllowed || segDelPct <= deletesPctAllowed))
             {
                 //iter.Remove();
@@ -365,13 +365,13 @@ public class TieredMergePolicy : MergePolicy
         }
 
         allowedDelCount = Math.Max(0, allowedDelCount);
-        int mergeFactor = (int)(segsPerTier);
+        int mergeFactor = (int)segsPerTier;
         // Compute max allowed segments for the remainder of the index
         long levelSize = Math.Max(minSegmentBytes, floorSegmentBytes);
         long bytesLeft = totIndexBytes;
         while (true)
         {
-            double segCountLevel = bytesLeft / (double)(levelSize);
+            double segCountLevel = bytesLeft / (double)levelSize;
             if (segCountLevel < segsPerTier || levelSize == maxMergedSegmentBytes)
             {
                 allowedSegCount += Math.Ceiling(segCountLevel);
@@ -395,7 +395,7 @@ public class TieredMergePolicy : MergePolicy
             Message("  allowedSegmentCount=" + allowedSegCount + " vs count=" + infos.Count() + " (eligible count=" + sortedInfos.Count() + ") tooBigCount= " + tooBigCount + "  allowedDocCount=" + allowedDocCount + " vs doc count=" + infos.TotalMaxDoc(), mergeContext);
         }
 
-        return DoFindMerges(sortedInfos, maxMergedSegmentBytes, mergeFactor, (int)(allowedSegCount), allowedDelCount, allowedDocCount, MERGE_TYPE.NATURAL, mergeContext, mergingBytes >= maxMergedSegmentBytes);
+        return DoFindMerges(sortedInfos, maxMergedSegmentBytes, mergeFactor, (int)allowedSegCount, allowedDelCount, allowedDocCount, MERGE_TYPE.NATURAL, mergeContext, mergingBytes >= maxMergedSegmentBytes);
     }
 
     private MergePolicy.MergeSpecification DoFindMerges(IList<SegmentSizeAndDocs> sortedEligibleInfos, long maxMergedSegmentBytes, int mergeFactor, int allowedSegCount, int allowedDelCount, int allowedDocCount, MERGE_TYPE mergeType, MergeContext mergeContext, bool maxMergeIsRunning)
@@ -458,7 +458,7 @@ public class TieredMergePolicy : MergePolicy
                 return spec;
             }
 
-            int remainingDelCount = sortedEligible.Stream().MapToInt(((c) => c.delCount)).Sum();
+            int remainingDelCount = sortedEligible.Stream().MapToInt((c) => c.delCount).Sum();
             if (mergeType == MERGE_TYPE.NATURAL && sortedEligible.Count <= allowedSegCount && remainingDelCount <= allowedDelCount)
             {
                 return spec;
@@ -614,12 +614,12 @@ public class TieredMergePolicy : MergePolicy
             // matter in this case because this merge will not
             // "cascade" and so it cannot lead to N^2 merge cost
             // over time:
-            int mergeFactor = (int)(segsPerTier);
+            int mergeFactor = (int)segsPerTier;
             skew = 1.0 / mergeFactor;
         }
         else
         {
-            skew = ((double)(FloorSize(segmentsSizes[candidate[0]].sizeInBytes))) / totAfterMergeBytesFloored;
+            skew = ((double)FloorSize(segmentsSizes[candidate[0]].sizeInBytes)) / totAfterMergeBytesFloored;
         }
 
         // Strongly favor merges with less skew (smaller
@@ -629,9 +629,9 @@ public class TieredMergePolicy : MergePolicy
         // don't want to make this exponent too large else we
         // can end up doing poor merges of small segments in
         // order to avoid the large merges:
-        mergeScore *= Math.Pow((double)(totAfterMergeBytes), 0.05);
+        mergeScore *= Math.Pow((double)totAfterMergeBytes, 0.05);
         // Strongly favor merges that reclaim deletes:
-        double nonDelRatio = ((double)(totAfterMergeBytes)) / totBeforeMergeBytes;
+        double nonDelRatio = ((double)totAfterMergeBytes) / totBeforeMergeBytes;
         mergeScore *= Math.Pow(nonDelRatio, 2);
         double finalMergeScore = mergeScore;
         return new AnonymousMergeScore(finalMergeScore, skew, nonDelRatio);
@@ -726,7 +726,7 @@ public class TieredMergePolicy : MergePolicy
         }
         else if (maxSegmentCount != int.MaxValue)
         {
-            maxMergeBytes = Math.Max((long)((((double)(totalMergeBytes) / (double)(maxSegmentCount)))), maxMergedSegmentBytes);
+            maxMergeBytes = Math.Max((long)((double)totalMergeBytes / (double)maxSegmentCount), maxMergedSegmentBytes);
             // Fudge this up a bit so we have a better chance of not having to do a second pass of merging
             // to get
             // down to the requested target segment count. If we use the exact size, it's almost
@@ -734,7 +734,7 @@ public class TieredMergePolicy : MergePolicy
             // that the segments selected below won't fit perfectly and we'll be left with more segments
             // than
             // we want and have to re-merge in the code at the bottom of this method.
-            maxMergeBytes = (long)(((double)(maxMergeBytes) * 1.25));
+            maxMergeBytes = (long)((double)maxMergeBytes * 1.25);
         }
         toRemove = new List<SegmentSizeAndDocs>();
         iter = sortedSizeAndDocs.GetEnumerator();
@@ -898,10 +898,10 @@ public class TieredMergePolicy : MergePolicy
         foreach (SegmentCommitInfo info in infos)
         {
             int delCount = mergeContext.NumDeletesToMerge(info);
-            if (Asserts.Enabled && !(AssertDelCount(delCount, info)))
+            if (Asserts.Enabled && !AssertDelCount(delCount, info))
                 throw new InvalidOperationException("AssertDelCount(delCount,info)");
             totalDelCount += delCount;
-            double pctDeletes = 100.0 * ((double)(delCount)) / info.info.MaxDoc();
+            double pctDeletes = 100.0 * ((double)delCount) / info.info.MaxDoc();
             haveWork = haveWork || (pctDeletes > forceMergeDeletesPctAllowed && !merging.Contains(info));
         }
 
@@ -917,7 +917,7 @@ public class TieredMergePolicy : MergePolicy
         while (iter.MoveNext())
         {
             SegmentSizeAndDocs segSizeDocs = iter.Current;
-            double pctDeletes = 100.0 * ((double)(segSizeDocs.delCount) / (double)(segSizeDocs.maxDoc));
+            double pctDeletes = 100.0 * ((double)segSizeDocs.delCount / (double)segSizeDocs.maxDoc);
             if (merging.Contains(segSizeDocs.segInfo) || pctDeletes <= forceMergeDeletesPctAllowed)
             {
                 toRemove.Add(segSizeDocs);

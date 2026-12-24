@@ -693,7 +693,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
                 }
                 else
                 {
-                    if (Asserts.Enabled && !(Character.IsDigit(lastCH)))
+                    if (Asserts.Enabled && !Character.IsDigit(lastCH))
                         throw new InvalidOperationException("Character.IsDigit(lastCH)");
                     if (Character.IsLetter(ch) && Has(flags, SPLIT_ON_NUMERICS))
                     {
@@ -915,7 +915,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
             if (lower != -1)
             {
-                b.Append((char)(TestUtil.NextInt(random, lower, upper)));
+                b.Append((char)TestUtil.NextInt(random, lower, upper));
             }
         }
 
@@ -924,10 +924,10 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
 
     public virtual void TestInvalidFlag()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new WordDelimiterGraphFilter(new CannedTokenStream(), 1 << 31, null);
-        }));
+        });
     }
 
     public virtual void TestRandomPaths()

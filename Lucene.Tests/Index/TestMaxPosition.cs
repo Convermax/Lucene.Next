@@ -29,10 +29,10 @@ public class TestMaxPosition : LuceneTestCase
         }
 
         doc.Add(new TextField("foo", new CannedTokenStream(new Token[] { t1, t2 })));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             iw.AddDocument(doc);
-        }));
+        });
         // Document should not be visible:
         IndexReader r = DirectoryReader.Open(iw);
         AssertEquals(0, r.NumDocs());

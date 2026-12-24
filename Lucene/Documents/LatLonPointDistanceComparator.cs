@@ -122,13 +122,13 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
         {
             long encoded = currentValues[i];
             // test bounding box
-            int latitudeBits = (int)((encoded >> 32));
+            int latitudeBits = (int)(encoded >> 32);
             if (latitudeBits < minLat || latitudeBits > maxLat)
             {
                 continue;
             }
 
-            int longitudeBits = (int)((encoded & 0xFFFFFFFF));
+            int longitudeBits = (int)(encoded & 0xFFFFFFFF);
             if ((longitudeBits < minLon || longitudeBits > maxLon) && (longitudeBits < minLon2))
             {
                 continue;
@@ -194,8 +194,8 @@ internal class LatLonPointDistanceComparator : FieldComparator<double>, LeafFiel
             for (int i = 0; i < numValues; i++)
             {
                 long encoded = currentValues[i];
-                double docLatitude = DecodeLatitude((int)((encoded >> 32)));
-                double docLongitude = DecodeLongitude((int)((encoded & 0xFFFFFFFF)));
+                double docLatitude = DecodeLatitude((int)(encoded >> 32));
+                double docLongitude = DecodeLongitude((int)(encoded & 0xFFFFFFFF));
                 minValue = Math.Min(minValue, SloppyMath.HaversinSortKey(latitude, longitude, docLatitude, docLongitude));
             }
         }

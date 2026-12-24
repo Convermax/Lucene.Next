@@ -68,7 +68,7 @@ internal class LatLonDocValuesQuery : Query
             return false;
         }
 
-        LatLonDocValuesQuery other = (LatLonDocValuesQuery)(obj);
+        LatLonDocValuesQuery other = (LatLonDocValuesQuery)obj;
         return field.Equals(other.field) && queryRelation == other.queryRelation && Arrays.Equals(geometries, other.geometries);
     }
 
@@ -157,8 +157,8 @@ internal class LatLonDocValuesQuery : Query
             for (int i = 0, count = values.DocValueCount(); i < count; ++i)
             {
                 long value = values.NextValue();
-                int lat = (int)((value >>> 32));
-                int lon = (int)((value & 0xFFFFFFFF));
+                int lat = (int)(value >>> 32);
+                int lon = (int)(value & 0xFFFFFFFF);
                 if (component2DPredicate.Test(lat, lon))
                 {
                     return true;
@@ -195,8 +195,8 @@ internal class LatLonDocValuesQuery : Query
             for (int i = 0, count = values.DocValueCount(); i < count; ++i)
             {
                 long value = values.NextValue();
-                int lat = (int)((value >>> 32));
-                int lon = (int)((value & 0xFFFFFFFF));
+                int lat = (int)(value >>> 32);
+                int lon = (int)(value & 0xFFFFFFFF);
                 if (component2DPredicate.Test(lat, lon) == false)
                 {
                     return false;
@@ -233,8 +233,8 @@ internal class LatLonDocValuesQuery : Query
             for (int i = 0, count = values.DocValueCount(); i < count; ++i)
             {
                 long value = values.NextValue();
-                int lat = (int)((value >>> 32));
-                int lon = (int)((value & 0xFFFFFFFF));
+                int lat = (int)(value >>> 32);
+                int lon = (int)(value & 0xFFFFFFFF);
                 if (component2DPredicate.Test(lat, lon))
                 {
                     return false;
@@ -278,8 +278,8 @@ internal class LatLonDocValuesQuery : Query
             for (int i = 0, count = values.DocValueCount(); i < count; ++i)
             {
                 long value = values.NextValue();
-                double lat = GeoEncodingUtils.DecodeLatitude((int)((value >>> 32)));
-                double lon = GeoEncodingUtils.DecodeLongitude((int)((value & 0xFFFFFFFF)));
+                double lat = GeoEncodingUtils.DecodeLatitude((int)(value >>> 32));
+                double lon = GeoEncodingUtils.DecodeLongitude((int)(value & 0xFFFFFFFF));
                 foreach (Component2D component2D in component2Ds)
                 {
                     Component2D.WithinRelation relation = component2D.WithinPoint(lon, lat);

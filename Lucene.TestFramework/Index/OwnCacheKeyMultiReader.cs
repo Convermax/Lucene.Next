@@ -47,7 +47,7 @@ public sealed class OwnCacheKeyMultiReader : MultiReader
     {
         lock (readerClosedListeners)
         {
-            IOUtils.ApplyToAll(readerClosedListeners, ((l) => l(cacheHelper.GetKey())));
+            IOUtils.ApplyToAll(readerClosedListeners, (l) => l(cacheHelper.GetKey()));
         }
     }
 }

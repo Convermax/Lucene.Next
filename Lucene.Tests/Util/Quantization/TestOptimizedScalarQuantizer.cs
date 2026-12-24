@@ -43,7 +43,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
         float[] scratch = new float[dims];
         foreach (byte bit in ALL_BITS)
         {
-            float eps = (1F / (float)((1 << (bit))));
+            float eps = (1F / (float)(1 << bit));
             byte[] destination = new byte[dims];
             for (int i = 0; i < numVectors; ++i)
             {
@@ -291,12 +291,12 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
                 {
                     byte[] multiLow = new byte[dims];
                     byte[] multiHigh = new byte[dims];
-                    OptimizedScalarQuantizer.QuantizationResult[] multi = osq.MultiScalarQuantize(((float[])scratch.Clone()), new byte[][] { multiLow, multiHigh }, bits, centroidCopy);
+                    OptimizedScalarQuantizer.QuantizationResult[] multi = osq.MultiScalarQuantize((float[])scratch.Clone(), new byte[][] { multiLow, multiHigh }, bits, centroidCopy);
                     byte[] singleLow = new byte[dims];
                     byte[] singleHigh = new byte[dims];
                     // each single-width call gets its own copy: both center the vector in place
-                    OptimizedScalarQuantizer.QuantizationResult low = osq.ScalarQuantize(((float[])scratch.Clone()), singleLow, bits[0], centroidCopy);
-                    OptimizedScalarQuantizer.QuantizationResult high = osq.ScalarQuantize(((float[])scratch.Clone()), singleHigh, bits[1], centroidCopy);
+                    OptimizedScalarQuantizer.QuantizationResult low = osq.ScalarQuantize((float[])scratch.Clone(), singleLow, bits[0], centroidCopy);
+                    OptimizedScalarQuantizer.QuantizationResult high = osq.ScalarQuantize((float[])scratch.Clone(), singleHigh, bits[1], centroidCopy);
                     string where = similarityFunction + " dims=" + dims + " bits=" + bits[0] + "/" + bits[1];
                     AssertArrayEquals(where, singleLow, multiLow);
                     AssertArrayEquals(where, singleHigh, multiHigh);
@@ -322,7 +322,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
         byte[] scratch = new byte[encoding.GetDiscreteDimensions(dim)];
         for (int i = 0; i < scratch.Length; i++)
         {
-            scratch[i] = RandomBoolean() ? (byte)(1) : (byte)(0);
+            scratch[i] = RandomBoolean() ? (byte)1 : (byte)0;
         }
 
         byte[] packed = new byte[encoding.GetDocPackedLength(scratch.Length)];
@@ -339,7 +339,7 @@ public class TestOptimizedScalarQuantizer : LuceneTestCase
         byte[] scratch = new byte[encoding.GetDiscreteDimensions(dim)];
         for (int i = 0; i < scratch.Length; i++)
         {
-            scratch[i] = (byte)(RandomIntBetween(0, 3));
+            scratch[i] = (byte)RandomIntBetween(0, 3);
         }
 
         byte[] packed = new byte[encoding.GetDocPackedLength(scratch.Length)];

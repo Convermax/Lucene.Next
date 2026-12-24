@@ -28,7 +28,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             return false;
         }
 
-        SortedSetDocValuesRangeQuery that = (SortedSetDocValuesRangeQuery)(obj);
+        SortedSetDocValuesRangeQuery that = (SortedSetDocValuesRangeQuery)obj;
         return Objects.Equals(field, that.field) && Objects.Equals(lowerValue, that.lowerValue) && Objects.Equals(upperValue, that.upperValue) && lowerInclusive == that.lowerInclusive && upperInclusive == that.upperInclusive;
     }
 

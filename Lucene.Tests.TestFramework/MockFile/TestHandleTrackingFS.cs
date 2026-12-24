@@ -53,10 +53,10 @@ public class TestHandleTrackingFS : MockFileSystemTestCase
         // fails
         HandleTrackingFS provider = new AnonymousHandleTrackingFS1("test://", path.GetFileSystem());
         FileSystemInfo dir = provider.WrapPath(path);
-        ExpectThrows<IOException>(typeof(IOException), (() => Files.NewOutputStream(dir.Resolve("somefile"))));
-        ExpectThrows<IOException>(typeof(IOException), (() => Files.NewByteChannel(dir.Resolve("somefile"))));
-        ExpectThrows<IOException>(typeof(IOException), (() => Files.NewInputStream(dir.Resolve("somefile"))));
-        ExpectThrows<IOException>(typeof(IOException), (() => Files.NewDirectoryStream(dir)));
+        ExpectThrows<IOException>(typeof(IOException), () => Files.NewOutputStream(dir.Resolve("somefile")));
+        ExpectThrows<IOException>(typeof(IOException), () => Files.NewByteChannel(dir.Resolve("somefile")));
+        ExpectThrows<IOException>(typeof(IOException), () => Files.NewInputStream(dir.Resolve("somefile")));
+        ExpectThrows<IOException>(typeof(IOException), () => Files.NewDirectoryStream(dir));
     }
 
     private sealed class AnonymousHandleTrackingFS1 : HandleTrackingFS

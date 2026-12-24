@@ -100,7 +100,7 @@ public sealed class Lucene103BlockTreeTermsReader : FieldsProducer
                         BytesRef maxTerm = ReadBytesRef(metaIn);
                         if (numTerms == 1)
                         {
-                            if (Asserts.Enabled && !(maxTerm.Equals(minTerm)))
+                            if (Asserts.Enabled && !maxTerm.Equals(minTerm))
                                 throw new InvalidOperationException("maxTerm.Equals(minTerm)");
                             // save heap for edge case of a single term only so min == max
                             maxTerm = minTerm;

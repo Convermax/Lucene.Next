@@ -179,7 +179,7 @@ public abstract class Terms
         }
 
         BytesRefBuilder scratch = new BytesRefBuilder();
-        scratch.Append((byte)(0));
+        scratch.Append((byte)0);
         // Iterates over digits:
         while (true)
         {
@@ -190,7 +190,7 @@ public abstract class Terms
             while (low != high)
             {
                 int mid = (low + high) >>> 1;
-                scratch.SetByteAt(scratch.Length() - 1, (byte)(mid));
+                scratch.SetByteAt(scratch.Length() - 1, (byte)mid);
                 if (iterator.SeekCeil(scratch.Get()) == TermsEnum.SeekStatus.END)
                 {
                     // Scratch was too high

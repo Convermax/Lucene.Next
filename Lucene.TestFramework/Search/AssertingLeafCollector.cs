@@ -260,11 +260,11 @@ internal class AssertingLeafCollector : FilterLeafCollector
             AssertValid();
             if (Asserts.Enabled && !(lastUpTo != DocIdSetIterator.NO_MORE_DOCS))
                 throw new InvalidOperationException("exhausted");
-            stream.ForEach(((doc) =>
+            stream.ForEach((doc) =>
             {
                 OnDoc(doc);
                 consumer(doc);
-            }));
+            });
             lastUpTo = DocIdSetIterator.NO_MORE_DOCS;
             if (Asserts.Enabled && !(stream.MayHaveRemaining() == false))
                 throw new InvalidOperationException("stream.MayHaveRemaining()==false");

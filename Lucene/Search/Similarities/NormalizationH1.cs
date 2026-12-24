@@ -33,7 +33,7 @@ public class NormalizationH1 : Normalization
 
     public override Explanation Explain(BasicStats stats, double tf, double len)
     {
-        return Explanation.Match((float)(Tfn(stats, tf, len)), GetType().GetSimpleName() + ", computed as tf * c * (avgfl / fl) from:", Explanation.Match((float)(tf), "tf, number of occurrences of term in the document"), Explanation.Match(c, "c, hyper-parameter"), Explanation.Match((float)(stats.GetAvgFieldLength()), "avgfl, average length of field across all documents"), Explanation.Match((float)(len), "fl, field length of the document"));
+        return Explanation.Match((float)Tfn(stats, tf, len), GetType().GetSimpleName() + ", computed as tf * c * (avgfl / fl) from:", Explanation.Match((float)tf, "tf, number of occurrences of term in the document"), Explanation.Match(c, "c, hyper-parameter"), Explanation.Match((float)stats.GetAvgFieldLength(), "avgfl, average length of field across all documents"), Explanation.Match((float)len, "fl, field length of the document"));
     }
 
     public override string ToString()

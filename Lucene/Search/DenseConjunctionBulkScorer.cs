@@ -104,7 +104,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         // Two-phase clauses that tie on approximation cost are further ordered by matchCost, so a cheap
         // confirmation (e.g. a doc values range) runs before an expensive one (e.g. a script) even when
         // both report the same approximation cost.
-        this.iterators.Sort(Comparator.ComparingInt<DisiWrapper>(((w) => w.twoPhase == null ? 0 : 1)).ThenComparingLong<DisiWrapper>(((w) => w.approximation.Cost())).ThenComparingDouble<DisiWrapper>(((w) => w.twoPhase == null ? 0 : w.twoPhase.MatchCost())));
+        this.iterators.Sort(Comparator.ComparingInt<DisiWrapper>((w) => w.twoPhase == null ? 0 : 1).ThenComparingLong<DisiWrapper>((w) => w.approximation.Cost()).ThenComparingDouble<DisiWrapper>((w) => w.twoPhase == null ? 0 : w.twoPhase.MatchCost()));
         this.scorable = new SimpleScorable();
         scorable.score = constantScore;
     }
@@ -242,7 +242,7 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
         // "sparse" means the lead clause's cost estimates it matches at most 1/4 of the document
         // space -- cheap enough that leap-frog's per-survivor confirmation beats materializing a bit
         // set for the whole window.
-        bool sparse = windowClauses.IsEmpty() == false && windowClauses[0].approximation.Cost() <= (long)(maxDoc) / 4;
+        bool sparse = windowClauses.IsEmpty() == false && windowClauses[0].approximation.Cost() <= (long)maxDoc / 4;
         if (skippableTwoPhase && sparse)
         {
             foreach (DisiWrapper w in windowClauses)
@@ -272,9 +272,9 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
     {
         if (Asserts.Enabled && !(windowMax > windowBase))
             throw new InvalidOperationException("windowMax>windowBase");
-        if (Asserts.Enabled && !(windowMatches.ScanIsEmpty()))
+        if (Asserts.Enabled && !windowMatches.ScanIsEmpty())
             throw new InvalidOperationException("windowMatches.ScanIsEmpty()");
-        if (Asserts.Enabled && !(clauseWindowMatches.ScanIsEmpty()))
+        if (Asserts.Enabled && !clauseWindowMatches.ScanIsEmpty())
             throw new InvalidOperationException("clauseWindowMatches.ScanIsEmpty()");
         if (iterators.IsEmpty())
         {

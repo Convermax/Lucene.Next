@@ -111,7 +111,7 @@ internal class ScorerUtil
         double minRequiredScore = minCompetitiveScore - maxRemainingScore;
         // note: we want the float ulp in order to converge faster, not the double ulp
         double subtraction = MathUtils.Ulp(minCompetitiveScore);
-        while (minRequiredScore > 0 && (float)(MathUtil.SumUpperBound(minRequiredScore + maxRemainingScore, numScorers)) >= minCompetitiveScore)
+        while (minRequiredScore > 0 && (float)MathUtil.SumUpperBound(minRequiredScore + maxRemainingScore, numScorers) >= minCompetitiveScore)
         {
             minRequiredScore -= subtraction;
         }

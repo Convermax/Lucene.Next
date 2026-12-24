@@ -69,7 +69,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
 
             AbstractKnnVectorQuery query = new KnnByteVectorQuery("field", new byte[] { 0, 1 }, 10, filter);
             IndexSearcher searcher = NewSearcher(reader);
-            ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => searcher.Search(query, 10)));
+            ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => searcher.Search(query, 10));
         }
     }
 
@@ -146,11 +146,11 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 /* score0 = ((2,3) * (1, 1) = 5) / (||2, 3|| * ||1, 1|| = sqrt(26)), then
                  * normalized by (1 + x) /2.
                  */
-                float score0 = (float)(((1 + (2 * 1 + 3 * 1) / Math.Sqrt((2 * 2 + 3 * 3) * (1 * 1 + 1 * 1))) / 2));
+                float score0 = (float)((1 + (2 * 1 + 3 * 1) / Math.Sqrt((2 * 2 + 3 * 3) * (1 * 1 + 1 * 1))) / 2);
                 /* score1 = ((2,3) * (2, 4) = 16) / (||2, 3|| * ||2, 4|| = sqrt(260)), then
                  * normalized by (1 + x) /2
                  */
-                float score1 = (float)(((1 + (2 * 2 + 3 * 4) / Math.Sqrt((2 * 2 + 3 * 3) * (2 * 2 + 4 * 4))) / 2));
+                float score1 = (float)((1 + (2 * 2 + 3 * 4) / Math.Sqrt((2 * 2 + 3 * 3) * (2 * 2 + 4 * 4))) / 2);
                 // doc 1 happens to have the max score
                 AssertEquals(score1, scorer.GetMaxScore(2), 0.001);
                 AssertEquals(score1, scorer.GetMaxScore(int.MaxValue), 0.0001);
@@ -217,7 +217,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
                 AssertEquals(scoreDocs.Length, topDocs.totalHits.value);
                 AssertEquals(query.Visited(), topDocs.totalHits.value);
                 AssertEquals(TotalHits.Relation.EQUAL_TO, topDocs.totalHits.relation);
-                Arrays.Sort(topDocs.scoreDocs, Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
+                Arrays.Sort(topDocs.scoreDocs, Comparator.ComparingInt<ScoreDoc>((scoreDoc) => scoreDoc.doc));
                 AssertEquals(scoreDocs.Length, topDocs.scoreDocs.Length);
                 AssertEquals(0, query.ReentryCount());
                 for (int i = 0; i < scoreDocs.Length; i++)
@@ -281,7 +281,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         {
             TopDocs topDocs = base.ApproximateSearch(context, acceptDocs, int.MaxValue, knnCollectorManager);
             long results = Math.Min(topDocs.totalHits.value, maxResults);
-            ScoreDoc[] scoreDocs = new ScoreDoc[(int)(results)];
+            ScoreDoc[] scoreDocs = new ScoreDoc[(int)results];
             Array.Copy(topDocs.scoreDocs, 0, scoreDocs, 0, scoreDocs.Length);
             return new TopDocs(new TotalHits(results, TotalHits.Relation.EQUAL_TO), scoreDocs);
         }

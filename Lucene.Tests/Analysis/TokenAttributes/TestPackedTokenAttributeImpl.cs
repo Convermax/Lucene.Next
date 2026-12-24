@@ -37,7 +37,7 @@ public class TestPackedTokenAttributeImpl : LuceneTestCase
     public virtual void TestPackedTokenAttributeFactory()
     {
         TokenStream ts = new MockTokenizer(TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY, MockTokenizer.WHITESPACE, false, MockTokenizer.DEFAULT_MAX_TOKEN_LENGTH);
-        ((Tokenizer)(ts)).SetReader(new StringReader("foo bar"));
+        ((Tokenizer)ts).SetReader(new StringReader("foo bar"));
         AssertTrue("CharTermAttribute is not implemented by Token", ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute)) is PackedTokenAttributeImpl);
         AssertTrue("OffsetAttribute is not implemented by Token", ts.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute)) is PackedTokenAttributeImpl);
         AssertTrue("PositionIncrementAttribute is not implemented by Token", ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute)) is PackedTokenAttributeImpl);

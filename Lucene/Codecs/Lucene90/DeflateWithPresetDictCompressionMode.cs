@@ -134,7 +134,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
 
                 bytes.offset = offsetInBytesRef;
                 bytes.length = length;
-                if (Asserts.Enabled && !(bytes.IsValid()))
+                if (Asserts.Enabled && !bytes.IsValid())
                     throw new InvalidOperationException("bytes.IsValid()");
             }
             finally
@@ -200,7 +200,7 @@ public sealed class DeflateWithPresetDictCompressionMode : CompressionMode
 
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
-            int len = (int)((buffersInput.Length() - buffersInput.Position()));
+            int len = (int)(buffersInput.Length() - buffersInput.Position());
             int dictLength = len / (NUM_SUB_BLOCKS * DICT_SIZE_FACTOR);
             int blockLength = (len - dictLength + NUM_SUB_BLOCKS - 1) / NUM_SUB_BLOCKS;
             @out.WriteVInt(dictLength);

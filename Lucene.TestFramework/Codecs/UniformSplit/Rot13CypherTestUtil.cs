@@ -13,7 +13,7 @@ public class Rot13CypherTestUtil
         byte[] encodedBytes = new byte[length + ENCODING_OFFSET];
         for (int i = 0; i < length; i++)
         {
-            encodedBytes[i + ENCODING_OFFSET] = (byte)((bytesInput.ReadByte() + ENCODING_ROTATION));
+            encodedBytes[i + ENCODING_OFFSET] = (byte)(bytesInput.ReadByte() + ENCODING_ROTATION);
         }
 
         return encodedBytes;
@@ -26,7 +26,7 @@ public class Rot13CypherTestUtil
         byte[] decodedBytes = new byte[checked((int)length)];
         for (int i = 0; i < length; i++)
         {
-            decodedBytes[i] = (byte)((bytesInput.ReadByte() - ENCODING_ROTATION));
+            decodedBytes[i] = (byte)(bytesInput.ReadByte() - ENCODING_ROTATION);
         }
 
         return decodedBytes;
@@ -34,11 +34,11 @@ public class Rot13CypherTestUtil
 
     public static BlockEncoder GetBlockEncoder()
     {
-        return ((blockBytes, length) =>
+        return (blockBytes, length) =>
         {
             byte[] encodedBytes = Rot13CypherTestUtil.Encode(blockBytes, checked((int)length));
             return new AnonymousWritableBytes(encodedBytes);
-        });
+        };
     }
 
     private sealed class AnonymousWritableBytes : WritableBytes
@@ -62,6 +62,6 @@ public class Rot13CypherTestUtil
 
     public static BlockDecoder GetBlockDecoder()
     {
-        return ((blockBytes, length) => new BytesRef(Rot13CypherTestUtil.Decode(blockBytes, length)));
+        return (blockBytes, length) => new BytesRef(Rot13CypherTestUtil.Decode(blockBytes, length));
     }
 }

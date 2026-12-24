@@ -31,7 +31,7 @@ public class TotalTermFreqValueSource : ValueSource
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        return (FunctionValues)(context[this]);
+        return (FunctionValues)context[this];
     }
 
     public override void CreateWeight(IDictionary<object, object> context, IndexSearcher searcher)
@@ -73,7 +73,7 @@ public class TotalTermFreqValueSource : ValueSource
     {
         if (this.GetType() != o.GetType())
             return false;
-        TotalTermFreqValueSource other = (TotalTermFreqValueSource)(o);
+        TotalTermFreqValueSource other = (TotalTermFreqValueSource)o;
         return this.indexedField.Equals(other.indexedField) && this.indexedBytes.Equals(other.indexedBytes);
     }
 }

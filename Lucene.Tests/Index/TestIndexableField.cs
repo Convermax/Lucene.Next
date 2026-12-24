@@ -108,7 +108,7 @@ public class TestIndexableField : LuceneTestCase
                 byte[] bytes = new byte[10];
                 for (int idx = 0; idx < bytes.Length; idx++)
                 {
-                    bytes[idx] = (byte)((counter + idx));
+                    bytes[idx] = (byte)(counter + idx);
                 }
 
                 return NewBytesRef(bytes, 0, bytes.Length);
@@ -259,7 +259,7 @@ public class TestIndexableField : LuceneTestCase
                         AssertEquals(10, b.length);
                         for (int idx = 0; idx < 10; idx++)
                         {
-                            AssertEquals((byte)((idx + counter)), b.bytes[b.offset + idx]);
+                            AssertEquals((byte)(idx + counter), b.bytes[b.offset + idx]);
                         }
                     }
                     else
@@ -435,7 +435,7 @@ public class TestIndexableField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(Collections.SingletonList(new CustomField()))));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(Collections.SingletonList(new CustomField())));
         w.Dispose();
         dir.Dispose();
     }

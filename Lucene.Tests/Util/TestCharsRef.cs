@@ -42,14 +42,14 @@ public class TestCharsRef : LuceneTestCase
     {
         CharsRef c = new CharsRef("abc");
         AssertEquals('b', c.CharAt(1));
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             c.CharAt(-1);
-        }));
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        });
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             c.CharAt(3);
-        }));
+        });
     }
 
     // LUCENE-3590: fix off-by-one in subsequence, and fully obey interface
@@ -79,22 +79,22 @@ public class TestCharsRef : LuceneTestCase
         AssertEquals("bc", c.SubSequence(1, 3).ToString());
         // empty subsequence
         AssertEquals("", c.SubSequence(0, 0).ToString());
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             c.SubSequence(-1, 1);
-        }));
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        });
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             c.SubSequence(0, -1);
-        }));
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        });
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             c.SubSequence(0, 4);
-        }));
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        });
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             c.SubSequence(2, 1);
-        }));
+        });
     }
 
     public virtual void TestInvalidDeepCopy()
@@ -102,9 +102,9 @@ public class TestCharsRef : LuceneTestCase
         CharsRef from = new CharsRef(new char[] { 'a', 'b' }, 0, 2);
         // now invalid
         from.offset += 1;
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             CharsRef.DeepCopyOf(from);
-        }));
+        });
     }
 }

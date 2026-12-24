@@ -56,7 +56,7 @@ internal class GreekStemmer
             return len - 3;
         if (len > 7 && EndsWith(s, len, "καθεστωσ"))
             return len - 2;
-        if (len > 6 && (EndsWith(s, len, "σκαγιου")) || EndsWith(s, len, "σκαγιων") || EndsWith(s, len, "ολογιου") || EndsWith(s, len, "ολογιων") || EndsWith(s, len, "κρεατοσ") || EndsWith(s, len, "κρεατων") || EndsWith(s, len, "περατοσ") || EndsWith(s, len, "περατων") || EndsWith(s, len, "τερατοσ") || EndsWith(s, len, "τερατων"))
+        if (len > 6 && EndsWith(s, len, "σκαγιου") || EndsWith(s, len, "σκαγιων") || EndsWith(s, len, "ολογιου") || EndsWith(s, len, "ολογιων") || EndsWith(s, len, "κρεατοσ") || EndsWith(s, len, "κρεατων") || EndsWith(s, len, "περατοσ") || EndsWith(s, len, "περατων") || EndsWith(s, len, "τερατοσ") || EndsWith(s, len, "τερατων"))
             return len - 4;
         if (len > 6 && EndsWith(s, len, "τατογια"))
             return len - 3;

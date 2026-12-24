@@ -103,7 +103,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                     values[i] = i;
                 }
 
-                ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(oversized, new ArrayLongColumn("v", NumericDocValuesField.TYPE, docIds, values)))));
+                ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(oversized, new ArrayLongColumn("v", NumericDocValuesField.TYPE, docIds, values))));
                 AssertTrue(e.GetMessage(), e.GetMessage().Contains("number of documents"));
                 // If reservations leaked, even a single addDocument would now fail. Fill the index up
                 // to the cap and then verify the next addDocument is the one that fails.
@@ -114,12 +114,12 @@ public class TestColumnBatchIndexing : LuceneTestCase
                     w.AddDocument(doc);
                 }
 
-                ArgumentException overflow = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+                ArgumentException overflow = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
                 {
                     Document doc = new Document();
                     doc.Add(new NumericDocValuesField("v", 999));
                     w.AddDocument(doc);
-                }));
+                });
                 AssertTrue(overflow.GetMessage(), overflow.GetMessage().Contains("number of documents"));
             }
             finally
@@ -150,7 +150,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 2,
                 3
             };
-            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(3, new ArrayLongColumn("_parent", NumericDocValuesField.TYPE, docIds, values)))));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(3, new ArrayLongColumn("_parent", NumericDocValuesField.TYPE, docIds, values))));
             AssertTrue(e.GetMessage(), e.GetMessage().Contains("_parent"));
             AssertTrue(e.GetMessage(), e.GetMessage().Contains("reserved"));
         }
@@ -228,7 +228,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         {
             1
         };
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("bad", badType, docIds, values)))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("bad", badType, docIds, values))));
         // Writer should still be usable after the failure
         w.AddBatch(SimpleBatch(1, new ArrayLongColumn("numeric", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 42 })));
         DirectoryReader r = DirectoryReader.Open(w);
@@ -254,7 +254,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             10,
             20
         };
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(3, new ArrayDenseLongColumn("val", NumericDocValuesField.TYPE, values)))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(3, new ArrayDenseLongColumn("val", NumericDocValuesField.TYPE, values))));
         // Writer should still be usable after the failure — use a different field to avoid
         // the partially-written DV entries from the failed batch
         w.AddBatch(SimpleBatch(1, new ArrayDenseLongColumn("val2", NumericDocValuesField.TYPE, new long[] { 42 })));
@@ -283,7 +283,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             40,
             50
         };
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(3, new ArrayDenseLongColumn("val", NumericDocValuesField.TYPE, values)))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(3, new ArrayDenseLongColumn("val", NumericDocValuesField.TYPE, values))));
         // Writer should still be usable — no values were written past numDocs
         w.AddBatch(SimpleBatch(1, new ArrayDenseLongColumn("val2", NumericDocValuesField.TYPE, new long[] { 42 })));
         DirectoryReader r = DirectoryReader.Open(w);
@@ -524,7 +524,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 NewBytesRef("a"),
                 NewBytesRef("b")
             };
-            ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("f", storedOnly, docIds, values)))));
+            ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("f", storedOnly, docIds, values))));
         }
 
         dir.Dispose();
@@ -547,7 +547,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             {
                 NewBytesRef("oob")
             };
-            ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("f", storedOnly, docIds, values)))));
+            ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(3, new ArrayBinaryColumn("f", storedOnly, docIds, values))));
         }
 
         dir.Dispose();
@@ -667,7 +667,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
 
         // Merge order is not guaranteed when batches flush to separate segments,
         // so compare as a sorted set rather than by doc-ID position.
-        IComparer<float[]> byFirst = Comparator.ComparingDouble<float[]>(((v) => v[0]));
+        IComparer<float[]> byFirst = Comparator.ComparingDouble<float[]>((v) => v[0]);
         collected.Sort(byFirst);
         float[][] expected = new[]
         {
@@ -794,7 +794,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             50
         };
         InvalidOperationException expected = new InvalidOperationException("boom-long");
-        Exception actual = ExpectThrows(typeof(Exception), (() => w.AddBatch(SimpleBatch(5, new ThrowingLongColumn("v", NumericDocValuesField.TYPE, docIds, values, 2, expected)))));
+        Exception actual = ExpectThrows(typeof(Exception), () => w.AddBatch(SimpleBatch(5, new ThrowingLongColumn("v", NumericDocValuesField.TYPE, docIds, values, 2, expected))));
         AssertSame(expected, actual);
         // Force the failed batch's DWPT to flush so the cleanup-induced fully-deleted
         // segment is pruned before the recovery starts a new one.
@@ -853,7 +853,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             6
         };
         InvalidOperationException expected = new InvalidOperationException("boom-dense");
-        Exception actual = ExpectThrows(typeof(Exception), (() => w.AddBatch(SimpleBatch(6, new ThrowingDenseLongColumn("v", NumericDocValuesField.TYPE, values, 3, expected)))));
+        Exception actual = ExpectThrows(typeof(Exception), () => w.AddBatch(SimpleBatch(6, new ThrowingDenseLongColumn("v", NumericDocValuesField.TYPE, values, 3, expected))));
         AssertSame(expected, actual);
         // Force the failed batch's DWPT to flush so the cleanup-induced fully-deleted
         // segment is pruned before the recovery starts a new one.
@@ -913,7 +913,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             NewBytesRef("d")
         };
         InvalidOperationException expected = new InvalidOperationException("boom-binary");
-        Exception actual = ExpectThrows(typeof(Exception), (() => w.AddBatch(SimpleBatch(4, new ThrowingBinaryColumn("b", BinaryDocValuesField.TYPE, docIds, values, 1, expected)))));
+        Exception actual = ExpectThrows(typeof(Exception), () => w.AddBatch(SimpleBatch(4, new ThrowingBinaryColumn("b", BinaryDocValuesField.TYPE, docIds, values, 1, expected))));
         AssertSame(expected, actual);
         // Force the failed batch's DWPT to flush so the cleanup-induced fully-deleted
         // segment is pruned before the recovery starts a new one.
@@ -973,7 +973,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             }
         };
         InvalidOperationException expected = new InvalidOperationException("boom-vector");
-        Exception actual = ExpectThrows(typeof(Exception), (() => w.AddBatch(SimpleBatch(3, new ThrowingFloatVectorColumn("v", vectorType, docIds, values, 1, expected)))));
+        Exception actual = ExpectThrows(typeof(Exception), () => w.AddBatch(SimpleBatch(3, new ThrowingFloatVectorColumn("v", vectorType, docIds, values, 1, expected))));
         AssertSame(expected, actual);
         // Force the failed batch's DWPT to flush so the cleanup-induced fully-deleted
         // segment is pruned before the recovery starts a new one.
@@ -1381,7 +1381,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         for (int t = 0; t < numThreads; t++)
         {
             int threadIdx = t;
-            threads[t] = new ThreadWrapper((() =>
+            threads[t] = new ThreadWrapper(() =>
             {
                 try
                 {
@@ -1407,7 +1407,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 {
                     throw new InvalidOperationException(e.Message, e);
                 }
-            }));
+            });
             threads[t].Start();
         }
 
@@ -1463,13 +1463,13 @@ public class TestColumnBatchIndexing : LuceneTestCase
     {
         ParityDoc d = new ParityDoc();
         if (r.NextFloat() < 0.7F)
-            d.num = (long)(r.NextInt(1000));
+            d.num = (long)r.NextInt(1000);
         if (r.NextFloat() < 0.5F)
         {
             int n = TestUtil.NextInt(r, 1, 3);
             d.snum = new long[n];
             for (int i = 0; i < n; i++)
-                d.snum[i] = (long)(r.NextInt(1000));
+                d.snum[i] = (long)r.NextInt(1000);
             Arrays.Sort(d.snum);
         }
 
@@ -1488,7 +1488,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         }
 
         if (r.NextFloat() < 0.6F)
-            d.lpoint = (long)(r.NextInt(10000));
+            d.lpoint = (long)r.NextInt(10000);
         if (r.NextFloat() < 0.7F)
             d.tag = NewBytesRef("tag" + r.NextInt(15));
         if (r.NextFloat() < 0.5F)
@@ -1587,17 +1587,17 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 int batchSize = toExcl - from;
                 IList<Column> cols = new List<Column>();
                 // num: single-valued NUMERIC
-                AddLongTupleColumn(cols, "num", NumericDocValuesField.TYPE, docs, from, toExcl, ((d) => d.num));
+                AddLongTupleColumn(cols, "num", NumericDocValuesField.TYPE, docs, from, toExcl, (d) => d.num);
                 // snum: multi-valued SORTED_NUMERIC
-                AddLongMultiColumn(cols, "snum", SortedNumericDocValuesField.TYPE, docs, from, toExcl, ((d) => d.snum));
+                AddLongMultiColumn(cols, "snum", SortedNumericDocValuesField.TYPE, docs, from, toExcl, (d) => d.snum);
                 // bin_stored: BINARY DV + stored
-                AddBinaryTupleColumn(cols, "bin_stored", binStoredType, docs, from, toExcl, ((d) => d.binStored));
+                AddBinaryTupleColumn(cols, "bin_stored", binStoredType, docs, from, toExcl, (d) => d.binStored);
                 // set: multi-valued SORTED_SET
-                AddBinaryMultiColumn(cols, "set", SortedSetDocValuesField.TYPE, docs, from, toExcl, ((d) => d.set));
+                AddBinaryMultiColumn(cols, "set", SortedSetDocValuesField.TYPE, docs, from, toExcl, (d) => d.set);
                 // lpoint: 1-D long point
-                AddLongTupleColumn(cols, "lpoint", lpointType, LongColumn.NumericKindEnum.LONG, docs, from, toExcl, ((d) => d.lpoint));
+                AddLongTupleColumn(cols, "lpoint", lpointType, LongColumn.NumericKindEnum.LONG, docs, from, toExcl, (d) => d.lpoint);
                 // tag: indexed StringField
-                AddBinaryTupleColumn(cols, "tag", tagType, docs, from, toExcl, ((d) => d.tag));
+                AddBinaryTupleColumn(cols, "tag", tagType, docs, from, toExcl, (d) => d.tag);
                 // vec: float vectors (dense when every doc in the batch has one)
                 AddFloatVectorColumn(cols, "vec", vecType, docs, from, toExcl);
                 w.AddBatch(new AnonymousColumnBatch(batchSize, cols));
@@ -1996,7 +1996,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 1L,
                 2L
             };
-            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(2, new ArrayLongColumn("field", NumericDocValuesField.TYPE, ids, vals), new ArrayLongColumn("field", NumericDocValuesField.TYPE, ids, vals)))));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(2, new ArrayLongColumn("field", NumericDocValuesField.TYPE, ids, vals), new ArrayLongColumn("field", NumericDocValuesField.TYPE, ids, vals))));
             AssertTrue(e.GetMessage(), e.GetMessage().Contains("field"));
             // Writer still usable after validation failure.
             w.AddBatch(SimpleBatch(1, new ArrayLongColumn("v", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 7 })));

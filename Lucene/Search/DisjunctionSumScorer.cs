@@ -22,7 +22,7 @@ internal sealed class DisjunctionSumScorer : DisjunctionScorer
             score += w.scorable.Score();
         }
 
-        return (float)(score);
+        return (float)score;
     }
 
     public override int AdvanceShallow(int target)
@@ -50,6 +50,6 @@ internal sealed class DisjunctionSumScorer : DisjunctionScorer
             }
         }
 
-        return (float)(MathUtil.SumUpperBound(maxScore, scorers.Count));
+        return (float)MathUtil.SumUpperBound(maxScore, scorers.Count);
     }
 }

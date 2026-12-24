@@ -11,7 +11,7 @@ public class TestElisionFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("l'avion");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("Elision", "articles", "frenchArticles.txt").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "avion" });
     }
@@ -23,7 +23,7 @@ public class TestElisionFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("l'avion");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("Elision").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "avion" });
     }
@@ -35,7 +35,7 @@ public class TestElisionFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("L'avion");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("Elision", "articles", "frenchArticles.txt", "ignoreCase", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "avion" });
     }
@@ -45,10 +45,10 @@ public class TestElisionFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("Elision", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 }

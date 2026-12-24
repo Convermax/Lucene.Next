@@ -179,7 +179,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             int docID;
             while ((docID = idValues.NextDoc()) != NO_MORE_DOCS)
             {
-                docIDToID[docID] = (int)(idValues.LongValue());
+                docIDToID[docID] = (int)idValues.LongValue();
             }
 
             if (values != null)
@@ -720,7 +720,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             MergeScheduler ms = iwc.GetMergeScheduler();
             if (ms is ConcurrentMergeScheduler)
             {
-                CONCURRENT_MERGE_SCHEDULER_ACCESS((ConcurrentMergeScheduler)(ms));
+                CONCURRENT_MERGE_SCHEDULER_ACCESS((ConcurrentMergeScheduler)ms);
             }
         }
 
@@ -780,7 +780,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 MergeScheduler ms = iwc.GetMergeScheduler();
                 if (ms is ConcurrentMergeScheduler)
                 {
-                    CONCURRENT_MERGE_SCHEDULER_ACCESS((ConcurrentMergeScheduler)(ms));
+                    CONCURRENT_MERGE_SCHEDULER_ACCESS((ConcurrentMergeScheduler)ms);
                 }
             }
 
@@ -931,14 +931,14 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 int docID;
                 while ((docID = idValues.NextDoc()) != NO_MORE_DOCS)
                 {
-                    docIDToID[docID] = (int)(idValues.LongValue());
+                    docIDToID[docID] = (int)idValues.LongValue();
                 }
             }
 
             Bits liveDocs = MultiBits.GetLiveDocs(r);
             // Verify min/max values are correct:
             byte[] minValues = new byte[numIndexDims * numBytesPerDim];
-            Arrays.Fill(minValues, (byte)(0xff));
+            Arrays.Fill(minValues, (byte)0xff);
             byte[] maxValues = new byte[numIndexDims * numBytesPerDim];
             foreach (LeafReaderContext ctx in r.Leaves())
             {
@@ -1307,7 +1307,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     IList<CodecReader> subs = new List<CodecReader>();
                     foreach (LeafReaderContext context in r.Leaves())
                     {
-                        subs.Add((CodecReader)(context.Reader()));
+                        subs.Add((CodecReader)context.Reader());
                     }
 
                     if (VERBOSE)
@@ -1602,7 +1602,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         w2.Commit();
         DirectoryReader reader = DirectoryReader.Open(w1);
         w1.Dispose();
-        w2.AddIndexes(new MismatchedCodecReader((CodecReader)(GetOnlyLeafReader(reader)), Random()));
+        w2.AddIndexes(new MismatchedCodecReader((CodecReader)GetOnlyLeafReader(reader), Random()));
         reader.Dispose();
         w2.ForceMerge(1);
         reader = DirectoryReader.Open(w2);

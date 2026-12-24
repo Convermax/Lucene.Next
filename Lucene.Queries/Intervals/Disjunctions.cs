@@ -35,7 +35,7 @@ internal sealed class Disjunctions
         {
             if (alternatives.Count == 1)
             {
-                combinations.ForEach(((l) => l.Add(alternatives[0])));
+                combinations.ForEach((l) => l.Add(alternatives[0]));
             }
             else
             {

@@ -93,7 +93,7 @@ internal sealed class SingletonSortedSetDocValues : SortedSetDocValues
     public override BytesRef LookupOrd(long ord)
     {
         // cast is ok: single-valued cannot exceed int.MaxValue
-        return @in.LookupOrd((int)(ord));
+        return @in.LookupOrd((int)ord);
     }
 
     public override long GetValueCount()

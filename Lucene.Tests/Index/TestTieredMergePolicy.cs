@@ -20,8 +20,8 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
 
     protected override void AssertSegmentInfos(MergePolicy policy, SegmentInfos infos)
     {
-        TieredMergePolicy tmp = (TieredMergePolicy)(policy);
-        long maxMergedSegmentBytes = (long)((tmp.GetMaxMergedSegmentMB() * 1024 * 1024));
+        TieredMergePolicy tmp = (TieredMergePolicy)policy;
+        long maxMergedSegmentBytes = (long)(tmp.GetMaxMergedSegmentMB() * 1024 * 1024);
         long minSegmentBytes = long.MaxValue;
         int totalDelCount = 0;
         int totalMaxDoc = 0;
@@ -32,8 +32,8 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             totalDelCount += sci.GetDelCount();
             totalMaxDoc += sci.info.MaxDoc();
             long byteSize = sci.SizeInBytes();
-            double liveRatio = 1 - (double)(sci.GetDelCount()) / sci.info.MaxDoc();
-            long weightedByteSize = (long)((liveRatio * byteSize));
+            double liveRatio = 1 - (double)sci.GetDelCount() / sci.info.MaxDoc();
+            long weightedByteSize = (long)(liveRatio * byteSize);
             totalBytes += weightedByteSize;
             segmentSizes.Add(new DocCountAndSizeInBytes(sci.info.MaxDoc() - sci.GetDelCount(), weightedByteSize));
             minSegmentBytes = Math.Min(minSegmentBytes, weightedByteSize);
@@ -42,7 +42,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         Collections.Sort(segmentSizes, Comparator.ComparingLong<DocCountAndSizeInBytes>(x => x.sizeInBytes));
         double delPercentage = 100.0 * totalDelCount / totalMaxDoc;
         AssertTrue("Percentage of deleted docs " + delPercentage + " is larger than the target: " + tmp.GetDeletesPctAllowed(), delPercentage <= tmp.GetDeletesPctAllowed());
-        long levelSizeBytes = Math.Max(minSegmentBytes, (long)((tmp.GetFloorSegmentMB() * 1024 * 1024)));
+        long levelSizeBytes = Math.Max(minSegmentBytes, (long)(tmp.GetFloorSegmentMB() * 1024 * 1024));
         long bytesLeft = totalBytes;
         double allowedSegCount = 0;
         IList<DocCountAndSizeInBytes> biggestSegments = segmentSizes;
@@ -69,10 +69,10 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
 
         // below we make the assumption that segments that reached the max segment
         // size divided by 2 don't need merging anymore
-        int mergeFactor = (int)(tmp.GetSegmentsPerTier());
+        int mergeFactor = (int)tmp.GetSegmentsPerTier();
         while (true)
         {
-            double segCountLevel = bytesLeft / (double)(levelSizeBytes);
+            double segCountLevel = bytesLeft / (double)levelSizeBytes;
             if (segCountLevel <= tmp.GetSegmentsPerTier() || levelSizeBytes >= maxMergedSegmentBytes / 2)
             {
                 allowedSegCount += Math.Ceiling(segCountLevel);
@@ -149,7 +149,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             JavaSystem.@out.Println("\nTEST: forceMergeDeletes2");
         }
 
-        ((TieredMergePolicy)(w.GetConfig().GetMergePolicy())).SetForceMergeDeletesPctAllowed(10.0);
+        ((TieredMergePolicy)w.GetConfig().GetMergePolicy()).SetForceMergeDeletesPctAllowed(10.0);
         w.ForceMergeDeletes();
         AssertEquals(60, w.GetDocStats().maxDoc);
         AssertEquals(60, w.GetDocStats().numDocs);
@@ -193,7 +193,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
 
             w.ForceMerge(targetCount);
             double maxSegmentSize = Math.Max(tmp.GetMaxMergedSegmentMB(), tmp.GetFloorSegmentMB());
-            long max125Pct = (long)(((maxSegmentSize * 1024.0 * 1024.0) * 1.25));
+            long max125Pct = (long)((maxSegmentSize * 1024.0 * 1024.0) * 1.25);
             // Other than in the case where the target count is 1 we can't say much except no segment
             // should be > 125% of max seg size.
             if (targetCount == 1)
@@ -276,7 +276,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         // reliable in terms
         // of how big a segment _can_ get, so set it to prevent merges on commit.
         double mbSize = 0.004;
-        long maxSegBytes = (long)(((1024.0 * 1024.0))); // fudge it up, we're trying to catch egregious errors and segbytes
+        long maxSegBytes = (long)(1024.0 * 1024.0); // fudge it up, we're trying to catch egregious errors and segbytes
         // don't really reflect the number for original merges.
         tmp.SetMaxMergedSegmentMB(mbSize);
         conf.SetMaxBufferedDocs(100);
@@ -409,7 +409,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             // we allow up to 50% "violation" of the configured maxMergedSegmentSizeMb (why? TMP itself is
             // on only adding 25% fudge factor):
             // TODO: drop this fudge factor back down to 25% -- TooMuchFudgeException!
-            long limitBytes = (long)((1024 * 1024 * Math.Max(maxMBPerSegment, maxMergedSegmentSizeMB) * 1.5));
+            long limitBytes = (long)(1024 * 1024 * Math.Max(maxMBPerSegment, maxMergedSegmentSizeMB) * 1.5);
             AssertTrue("mergeTotalSizeInBytes=" + mergeTotalSizeInBytes + " limitBytes=" + limitBytes + " maxMergedSegmentSizeMb=" + maxMergedSegmentSizeMB, mergeTotalSizeInBytes < limitBytes);
         }
     }
@@ -589,7 +589,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         // we expect
         IList<Term> ret = new List<Term>(100);
         double numDocs = ctx.Reader().NumDocs();
-        double tmp = (numDocs * (double)(pct)) / 100.0;
+        double tmp = (numDocs * (double)pct) / 100.0;
         if (tmp <= 1.0)
         {
             // Calculations break down for segments with very few documents, the "tail end
@@ -597,7 +597,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             return ret;
         }
 
-        int mod = (int)((numDocs / tmp));
+        int mod = (int)(numDocs / tmp);
         if (mod == 0)
             return ret;
         Terms terms = ctx.Reader().Terms("id");
@@ -605,7 +605,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         int counter = 0;
         // Small numbers are tricky, they're subject to off-by-one errors. bail if we're going to exceed
         // our target if we add another doc.
-        int lim = (int)((numDocs * (double)(pct) / 100.0));
+        int lim = (int)(numDocs * (double)pct / 100.0);
         if (roundUp)
             ++lim;
         for (BytesRef br = iter.Next(); br != null && ret.Count < lim; br = iter.Next())
@@ -641,20 +641,20 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         AssertEquals(long.MaxValue / 1024.0 / 1024.0, tmp.GetMaxMergedSegmentMB(), EPSILON * long.MaxValue);
         tmp.SetMaxMergedSegmentMB(long.MaxValue / 1024.0 / 1024.0);
         AssertEquals(long.MaxValue / 1024.0 / 1024.0, tmp.GetMaxMergedSegmentMB(), EPSILON * long.MaxValue);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows(typeof(ArgumentException), () =>
         {
             tmp.SetMaxMergedSegmentMB(-2.0);
-        }));
+        });
         tmp.SetFloorSegmentMB(2.0);
         AssertEquals(2.0, tmp.GetFloorSegmentMB(), EPSILON);
         tmp.SetFloorSegmentMB(double.PositiveInfinity);
         AssertEquals(long.MaxValue / 1024.0 / 1024.0, tmp.GetFloorSegmentMB(), EPSILON * long.MaxValue);
         tmp.SetFloorSegmentMB(long.MaxValue / 1024.0 / 1024.0);
         AssertEquals(long.MaxValue / 1024.0 / 1024.0, tmp.GetFloorSegmentMB(), EPSILON * long.MaxValue);
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows(typeof(ArgumentException), () =>
         {
             tmp.SetFloorSegmentMB(-2.0);
-        }));
+        });
     }
 
     // LUCENE-5668
@@ -662,7 +662,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
     {
         Directory dir = NewDirectory();
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random()));
-        TieredMergePolicy tmp = (TieredMergePolicy)(iwc.GetMergePolicy());
+        TieredMergePolicy tmp = (TieredMergePolicy)iwc.GetMergePolicy();
         tmp.SetFloorSegmentMB(0.00001);
         // We need stable sizes for each segment:
         iwc.SetCodec(TestUtil.GetDefaultCodec());
@@ -740,10 +740,10 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         // not eligible for merging
         AssertNull(mergePolicy.FindMerges(MergeTrigger.EXPLICIT, infos, new MockMergeContext(v => v.GetDelCount())));
         // introduce 15% deletes, still not eligible
-        infos = ApplyDeletes(infos, (int)((0.15 * 1000000)));
+        infos = ApplyDeletes(infos, (int)(0.15 * 1000000));
         AssertNull(mergePolicy.FindMerges(MergeTrigger.EXPLICIT, infos, new MockMergeContext(v => v.GetDelCount())));
         // now cross the delete threshold, becomes eligible
-        infos = ApplyDeletes(infos, (int)(((mergePolicy.GetDeletesPctAllowed() - 15 + 1) / 100 * 1000000)));
+        infos = ApplyDeletes(infos, (int)((mergePolicy.GetDeletesPctAllowed() - 15 + 1) / 100 * 1000000));
         AssertNotNull(mergePolicy.FindMerges(MergeTrigger.EXPLICIT, infos, new MockMergeContext(v => v.GetDelCount())));
     }
 

@@ -93,8 +93,8 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
     /// </summary>
     protected virtual void AssertSame(string regexp)
     {
-        RegexpQuery docValues = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE, 0, ((_) => null), new DocValuesRewriteMethod());
-        RegexpQuery docValuesWithSkip = new RegexpQuery(new Term(fieldName + "_with-skip", regexp), RegExp.NONE, 0, ((_) => null), new DocValuesRewriteMethod());
+        RegexpQuery docValues = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE, 0, (_) => null, new DocValuesRewriteMethod());
+        RegexpQuery docValuesWithSkip = new RegexpQuery(new Term(fieldName + "_with-skip", regexp), RegExp.NONE, 0, (_) => null, new DocValuesRewriteMethod());
         RegexpQuery inverted = new RegexpQuery(new Term(fieldName, regexp), RegExp.NONE);
         TopDocs invertedDocs = searcher.Search(inverted, 25);
         TopDocs docValuesDocs = searcher.Search(docValues, 25);
@@ -114,9 +114,9 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
         }
 
         {
-            RegexpQuery a1 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE, 0, ((_) => null), new DocValuesRewriteMethod());
-            RegexpQuery a2 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE, 0, ((_) => null), new DocValuesRewriteMethod());
-            RegexpQuery b = new RegexpQuery(new Term(fieldName, "[bB]"), RegExp.NONE, 0, ((_) => null), new DocValuesRewriteMethod());
+            RegexpQuery a1 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE, 0, (_) => null, new DocValuesRewriteMethod());
+            RegexpQuery a2 = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE, 0, (_) => null, new DocValuesRewriteMethod());
+            RegexpQuery b = new RegexpQuery(new Term(fieldName, "[bB]"), RegExp.NONE, 0, (_) => null, new DocValuesRewriteMethod());
             AssertEquals(a1, a2);
             AssertFalse(a1.Equals(b));
             QueryUtils.Check(a1);
@@ -129,7 +129,7 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
     /// </summary>
     public virtual void TestVisitor()
     {
-        RegexpQuery query = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE, 0, ((_) => null), new DocValuesRewriteMethod());
+        RegexpQuery query = new RegexpQuery(new Term(fieldName, "[aA]"), RegExp.NONE, 0, (_) => null, new DocValuesRewriteMethod());
         CountingVisitor visitor = new CountingVisitor();
         searcher.Rewrite(query).Visit(visitor);
         AssertEquals(1, visitor.automata);

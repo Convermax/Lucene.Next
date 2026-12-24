@@ -46,17 +46,17 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
     {
         GENERATORS = new List<IOBiFunction<DataOutput, Random, IOConsumer<DataInput>>>();
         // writeByte/ readByte
-        GENERATORS.Add(((dst, rnd) =>
+        GENERATORS.Add((dst, rnd) =>
         {
-            byte value = (byte)(rnd.NextInt());
+            byte value = (byte)rnd.NextInt();
             dst.WriteByte(value);
-            return ((src) => AssertEquals("readByte()", value, src.ReadByte()));
-        }));
+            return (src) => AssertEquals("readByte()", value, src.ReadByte());
+        });
         // writeBytes/ readBytes (array and buffer version).
-        GENERATORS.Add(((dst, rnd) =>
+        GENERATORS.Add((dst, rnd) =>
         {
             byte[] bytes = RandomBytes.RandomBytesOfLengthBetween(rnd, 0, 100);
-            ByteBuffersDataOutput rdo = dst is ByteBuffersDataOutput ? (ByteBuffersDataOutput)(dst) : null;
+            ByteBuffersDataOutput rdo = dst is ByteBuffersDataOutput ? (ByteBuffersDataOutput)dst : null;
             if (rnd.NextBoolean() && rdo != null)
             {
                 rdo.WriteBytes(ByteBuffer.Wrap(bytes));
@@ -72,7 +72,7 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
                 byte[] read = new byte[bytes.Length];
                 if (useBuffersForRead && src is ByteBuffersDataInput)
                 {
-                    ((ByteBuffersDataInput)(src)).ReadBytes(ByteBuffer.Wrap(read), read.Length);
+                    ((ByteBuffersDataInput)src).ReadBytes(ByteBuffer.Wrap(read), read.Length);
                     AssertArrayEquals("readBytes(ByteBuffer)", bytes, read);
                 }
                 else
@@ -81,9 +81,9 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
                     AssertArrayEquals("readBytes(byte[])", bytes, read);
                 }
             });
-        }));
+        });
         // writeBytes/ readBytes (array + offset).
-        GENERATORS.Add(((dst, rnd) =>
+        GENERATORS.Add((dst, rnd) =>
         {
             byte[] bytes = RandomBytes.RandomBytesOfLengthBetween(rnd, 0, 100);
             int off = RandomNumbers.RandomIntBetween(rnd, 0, bytes.Length);
@@ -95,50 +95,50 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
                 src.ReadBytes(read, off, len);
                 AssertArrayEquals("readBytes(byte[], off)", ArrayUtil.CopyOfSubArray(bytes, off, len + off), ArrayUtil.CopyOfSubArray(read, off, len + off));
             });
-        }));
-        GENERATORS.Add(((dst, rnd) =>
+        });
+        GENERATORS.Add((dst, rnd) =>
         {
             int v = rnd.NextInt();
             dst.WriteInt(v);
-            return ((src) => AssertEquals("readInt()", v, src.ReadInt()));
-        }));
-        GENERATORS.Add(((dst, rnd) =>
+            return (src) => AssertEquals("readInt()", v, src.ReadInt());
+        });
+        GENERATORS.Add((dst, rnd) =>
         {
             long v = rnd.NextLong();
             dst.WriteLong(v);
-            return ((src) => AssertEquals("readLong()", v, src.ReadLong()));
-        }));
-        GENERATORS.Add(((dst, rnd) =>
+            return (src) => AssertEquals("readLong()", v, src.ReadLong());
+        });
+        GENERATORS.Add((dst, rnd) =>
         {
-            short v = (short)(rnd.NextInt());
+            short v = (short)rnd.NextInt();
             dst.WriteShort(v);
-            return ((src) => AssertEquals("readShort()", v, src.ReadShort()));
-        }));
-        GENERATORS.Add(((dst, rnd) =>
+            return (src) => AssertEquals("readShort()", v, src.ReadShort());
+        });
+        GENERATORS.Add((dst, rnd) =>
         {
             int v = rnd.NextInt();
             dst.WriteVInt(v);
-            return ((src) => AssertEquals("readVInt()", v, src.ReadVInt()));
-        }));
-        GENERATORS.Add(((dst, rnd) =>
+            return (src) => AssertEquals("readVInt()", v, src.ReadVInt());
+        });
+        GENERATORS.Add((dst, rnd) =>
         {
             int v = rnd.NextInt();
             dst.WriteZInt(v);
-            return ((src) => AssertEquals("readZInt()", v, src.ReadZInt()));
-        }));
-        GENERATORS.Add(((dst, rnd) =>
+            return (src) => AssertEquals("readZInt()", v, src.ReadZInt());
+        });
+        GENERATORS.Add((dst, rnd) =>
         {
             long v = rnd.NextLong() & (-1L >>> 1);
             dst.WriteVLong(v);
-            return ((src) => AssertEquals("readVLong()", v, src.ReadVLong()));
-        }));
-        GENERATORS.Add(((dst, rnd) =>
+            return (src) => AssertEquals("readVLong()", v, src.ReadVLong());
+        });
+        GENERATORS.Add((dst, rnd) =>
         {
             long v = rnd.NextLong();
             dst.WriteZLong(v);
-            return ((src) => AssertEquals("readZLong()", v, src.ReadZLong()));
-        }));
-        GENERATORS.Add(((dst, rnd) =>
+            return (src) => AssertEquals("readZLong()", v, src.ReadZLong());
+        });
+        GENERATORS.Add((dst, rnd) =>
         {
             string v;
             if (rnd.NextInt(50) == 0)
@@ -152,7 +152,7 @@ public abstract class BaseDataOutputTestCase<T> : LuceneTestCase
             }
 
             dst.WriteString(v);
-            return ((src) => AssertEquals("readString()", v, src.ReadString()));
-        }));
+            return (src) => AssertEquals("readString()", v, src.ReadString());
+        });
     }
 }

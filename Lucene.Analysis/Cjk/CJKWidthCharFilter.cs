@@ -347,7 +347,7 @@ public class CJKWidthCharFilter : BaseCharFilter
             int c = Read();
             if (c == -1)
                 break;
-            cbuf[i] = (char)(c);
+            cbuf[i] = (char)c;
             numRead++;
         }
 

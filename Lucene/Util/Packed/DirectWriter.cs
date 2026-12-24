@@ -64,7 +64,7 @@ public sealed class DirectWriter
         // Avoid writing bits from values that are outside of the range we need to encode
         Arrays.Fill(nextValues, off, nextValues.Length, 0L);
         Encode(nextValues, off, nextBlocks, bitsPerValue);
-        int blockCount = (int)(PackedInts.Format.PACKED.ByteCount(PackedInts.VERSION_CURRENT, off, bitsPerValue));
+        int blockCount = (int)PackedInts.Format.PACKED.ByteCount(PackedInts.VERSION_CURRENT, off, bitsPerValue);
         output.WriteBytes(nextBlocks, blockCount);
         off = 0;
     }
@@ -84,15 +84,15 @@ public sealed class DirectWriter
                 }
                 else if (bitsPerValue > (sizeof(short) * 8))
                 {
-                    BitUtil.VH_LE_INT.Set(nextBlocks, o, (int)(l));
+                    BitUtil.VH_LE_INT.Set(nextBlocks, o, (int)l);
                 }
                 else if (bitsPerValue > (sizeof(byte) * 8))
                 {
-                    BitUtil.VH_LE_SHORT.Set(nextBlocks, o, (short)(l));
+                    BitUtil.VH_LE_SHORT.Set(nextBlocks, o, (short)l);
                 }
                 else
                 {
-                    nextBlocks[o] = (byte)(l);
+                    nextBlocks[o] = (byte)l;
                 }
             }
         }
@@ -123,7 +123,7 @@ public sealed class DirectWriter
                 long merged = l1 | (l2 << bitsPerValue);
                 if (bitsPerValue <= (sizeof(int) * 8) / 2)
                 {
-                    BitUtil.VH_LE_INT.Set(nextBlocks, o, (int)(merged));
+                    BitUtil.VH_LE_INT.Set(nextBlocks, o, (int)merged);
                 }
                 else
                 {
@@ -150,7 +150,7 @@ public sealed class DirectWriter
         int paddingBytesNeeded = PaddingBytesNeeded(bitsPerValue);
         for (int i = 0; i < paddingBytesNeeded; i++)
         {
-            output.WriteByte((byte)(0));
+            output.WriteByte((byte)0);
         }
 
         finished = true;

@@ -118,7 +118,7 @@ public class TestRegexpRandom2 : LuceneTestCase
                 return false;
             }
 
-            DumbRegexpQuery that = (DumbRegexpQuery)(obj);
+            DumbRegexpQuery that = (DumbRegexpQuery)obj;
             return automaton.Equals(that.automaton);
         }
     }

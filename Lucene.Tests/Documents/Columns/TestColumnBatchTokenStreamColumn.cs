@@ -222,7 +222,7 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
         FieldType type = new FieldType();
         type.SetTokenized(true);
         type.Freeze();
-        ExpectThrows(typeof(ArgumentException), (() => new ArrayTokenStreamColumn("body", type, new int[] { 0 }, new TokenStream[] { Canned("x") })));
+        ExpectThrows(typeof(ArgumentException), () => new ArrayTokenStreamColumn("body", type, new int[] { 0 }, new TokenStream[] { Canned("x") }));
     }
 
     public virtual void TestConstructorRejectsNonTokenized()
@@ -231,7 +231,7 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
         type.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         type.SetTokenized(false);
         type.Freeze();
-        ExpectThrows(typeof(ArgumentException), (() => new ArrayTokenStreamColumn("body", type, new int[] { 0 }, new TokenStream[] { Canned("x") })));
+        ExpectThrows(typeof(ArgumentException), () => new ArrayTokenStreamColumn("body", type, new int[] { 0 }, new TokenStream[] { Canned("x") }));
     }
 
     public virtual void TestRejectsStored()
@@ -268,7 +268,7 @@ public class TestColumnBatchTokenStreamColumn : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayTokenStreamColumn("body", type, new int[] { 0 }, new TokenStream[] { Canned("x") })))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayTokenStreamColumn("body", type, new int[] { 0 }, new TokenStream[] { Canned("x") }))));
         w.Dispose();
         dir.Dispose();
     }

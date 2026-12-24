@@ -12,7 +12,7 @@ public class MutableValueStr : MutableValue
 
     public override void Copy(MutableValue source)
     {
-        MutableValueStr s = (MutableValueStr)(source);
+        MutableValueStr s = (MutableValueStr)source;
         exists = s.exists;
         value.CopyBytes(s.value);
     }
@@ -29,7 +29,7 @@ public class MutableValueStr : MutableValue
     {
         if (Asserts.Enabled && !(exists || 0 == value.Length()))
             throw new InvalidOperationException("exists||0==value.Length()");
-        MutableValueStr b = (MutableValueStr)(other);
+        MutableValueStr b = (MutableValueStr)other;
         return value.Get().Equals(b.value.Get()) && exists == b.exists;
     }
 
@@ -37,7 +37,7 @@ public class MutableValueStr : MutableValue
     {
         if (Asserts.Enabled && !(exists || 0 == value.Length()))
             throw new InvalidOperationException("exists||0==value.Length()");
-        MutableValueStr b = (MutableValueStr)(other);
+        MutableValueStr b = (MutableValueStr)other;
         int c = value.Get().CompareTo(b.value.Get());
         if (c != 0)
             return c;

@@ -711,13 +711,13 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         switch (Random().NextInt(3))
         {
             case 0:
-                booleanSupplier = (() => true);
+                booleanSupplier = () => true;
                 break;
             case 1:
-                booleanSupplier = (() => Random().NextBoolean());
+                booleanSupplier = () => Random().NextBoolean();
                 break;
             case 2:
-                booleanSupplier = (() => Random().NextBoolean() && Random().NextBoolean());
+                booleanSupplier = () => Random().NextBoolean() && Random().NextBoolean();
                 break;
             default:
                 throw new InvalidOperationException();
@@ -756,7 +756,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             MemoryStream bos = new MemoryStream(1024);
             StreamWriter infoStream = new StreamWriter(bos, Encoding.UTF8);
             infoStream.AutoFlush = false;
-            CheckIndex.Status.DocValuesStatus status = CheckIndex.TestDocValues((CodecReader)(reader), infoStream, true);
+            CheckIndex.Status.DocValuesStatus status = CheckIndex.TestDocValues((CodecReader)reader, infoStream, true);
             if (status.error != null)
             {
                 throw new Exception(nameof(Exception), status.error);
@@ -928,7 +928,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         w2.Commit();
         DirectoryReader reader = DirectoryReader.Open(w1);
         w1.Dispose();
-        w2.AddIndexes(new MismatchedCodecReader((CodecReader)(GetOnlyLeafReader(reader)), Random()));
+        w2.AddIndexes(new MismatchedCodecReader((CodecReader)GetOnlyLeafReader(reader), Random()));
         reader.Dispose();
         w2.ForceMerge(1);
         reader = DirectoryReader.Open(w2);
@@ -974,82 +974,82 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     public virtual void TestRandomDenseNumericIntoBitSet()
     {
-        DoTestRandomIntoBitSet(((doc) => doc.Add(new NumericDocValuesField("num", Random().NextLong()))), ((reader) => reader.GetNumericDocValues("num")), (() => true));
+        DoTestRandomIntoBitSet((doc) => doc.Add(new NumericDocValuesField("num", Random().NextLong())), (reader) => reader.GetNumericDocValues("num"), () => true);
     }
 
     public virtual void TestRandomSparseNumericIntoBitSet()
     {
-        DoTestRandomIntoBitSet(((doc) => doc.Add(new NumericDocValuesField("num", Random().NextLong()))), ((reader) => reader.GetNumericDocValues("num")), (() => Random().NextBoolean() ? Random().NextBoolean() : Random().NextInt(50) == 0));
+        DoTestRandomIntoBitSet((doc) => doc.Add(new NumericDocValuesField("num", Random().NextLong())), (reader) => reader.GetNumericDocValues("num"), () => Random().NextBoolean() ? Random().NextBoolean() : Random().NextInt(50) == 0);
     }
 
     public virtual void TestRandomDenseSortedNumericIntoBitSet()
     {
-        DoTestRandomIntoBitSet(((doc) =>
+        DoTestRandomIntoBitSet((doc) =>
         {
             doc.Add(new SortedNumericDocValuesField("num", Random().NextLong()));
             doc.Add(new SortedNumericDocValuesField("num", Random().NextLong()));
-        }), ((reader) => reader.GetSortedNumericDocValues("num")), (() => true));
+        }, (reader) => reader.GetSortedNumericDocValues("num"), () => true);
     }
 
     public virtual void TestRandomSparseSortedNumericIntoBitSet()
     {
         int n = Random().NextInt(50) + 1;
-        DoTestRandomIntoBitSet(((doc) =>
+        DoTestRandomIntoBitSet((doc) =>
         {
             doc.Add(new SortedNumericDocValuesField("num", Random().NextLong()));
             doc.Add(new SortedNumericDocValuesField("num", Random().NextLong()));
-        }), ((reader) => reader.GetSortedNumericDocValues("num")), (() => Random().NextInt(n) == 0));
+        }, (reader) => reader.GetSortedNumericDocValues("num"), () => Random().NextInt(n) == 0);
     }
 
     public virtual void TestRandomDenseSortedIntoBitSet()
     {
-        DoTestRandomIntoBitSet(((doc) => doc.Add(new SortedDocValuesField("num", new BytesRef("" + Random().NextLong())))), ((reader) => reader.GetSortedDocValues("num")), (() => true));
+        DoTestRandomIntoBitSet((doc) => doc.Add(new SortedDocValuesField("num", new BytesRef("" + Random().NextLong()))), (reader) => reader.GetSortedDocValues("num"), () => true);
     }
 
     public virtual void TestRandomSparseSortedIntoBitSet()
     {
         int n = Random().NextInt(50) + 1;
-        DoTestRandomIntoBitSet(((doc) => doc.Add(new SortedDocValuesField("num", new BytesRef("" + Random().NextLong())))), ((reader) => reader.GetSortedDocValues("num")), (() => Random().NextInt(n) == 0));
+        DoTestRandomIntoBitSet((doc) => doc.Add(new SortedDocValuesField("num", new BytesRef("" + Random().NextLong()))), (reader) => reader.GetSortedDocValues("num"), () => Random().NextInt(n) == 0);
     }
 
     public virtual void TestRandomDenseSortedSetIntoBitSet()
     {
-        DoTestRandomIntoBitSet(((doc) =>
+        DoTestRandomIntoBitSet((doc) =>
         {
             doc.Add(new SortedSetDocValuesField("num", new BytesRef("" + Random().NextLong())));
             doc.Add(new SortedSetDocValuesField("num", new BytesRef("" + Random().NextLong())));
-        }), ((reader) => reader.GetSortedSetDocValues("num")), (() => true));
+        }, (reader) => reader.GetSortedSetDocValues("num"), () => true);
     }
 
     public virtual void TestRandomSparseSortedSetIntoBitSet()
     {
         int n = Random().NextInt(50) + 1;
-        DoTestRandomIntoBitSet(((doc) =>
+        DoTestRandomIntoBitSet((doc) =>
         {
             doc.Add(new SortedSetDocValuesField("num", new BytesRef("" + Random().NextLong())));
             doc.Add(new SortedSetDocValuesField("num", new BytesRef("" + Random().NextLong())));
-        }), ((reader) => reader.GetSortedSetDocValues("num")), (() => Random().NextInt(n) == 0));
+        }, (reader) => reader.GetSortedSetDocValues("num"), () => Random().NextInt(n) == 0);
     }
 
     public virtual void TestRandomDenseBinaryIntoBitSet()
     {
-        DoTestRandomIntoBitSet(((doc) =>
+        DoTestRandomIntoBitSet((doc) =>
         {
             byte[] bytes = new byte[10];
             Random().NextBytes(bytes);
             doc.Add(new BinaryDocValuesField("num", new BytesRef(bytes)));
-        }), ((reader) => reader.GetBinaryDocValues("num")), (() => true));
+        }, (reader) => reader.GetBinaryDocValues("num"), () => true);
     }
 
     public virtual void TestRandomSparseBinaryIntoBitSet()
     {
         int n = Random().NextInt(50) + 1;
-        DoTestRandomIntoBitSet(((doc) =>
+        DoTestRandomIntoBitSet((doc) =>
         {
             byte[] bytes = new byte[10];
             Random().NextBytes(bytes);
             doc.Add(new BinaryDocValuesField("num", new BytesRef(bytes)));
-        }), ((reader) => reader.GetBinaryDocValues("num")), (() => Random().NextInt(n) == 0));
+        }, (reader) => reader.GetBinaryDocValues("num"), () => Random().NextInt(n) == 0);
     }
 
     public virtual void DoTestRandomIntoBitSet(Action<Document> consumer, IOFunction<LeafReader, DocIdSetIterator> producer, Func<bool> addDocument)

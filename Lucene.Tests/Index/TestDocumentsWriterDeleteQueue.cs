@@ -235,11 +235,11 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
                 queue.Dispose();
             }
 
-            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() => queue.AddDelete(new Term("foo", "bar"))));
-            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() => queue.FreezeGlobalBuffer(null)));
-            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() => queue.AddDelete(MatchNoDocsQuery.INSTANCE)));
-            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() => queue.AddDocValuesUpdates(new DocValuesUpdate.NumericDocValuesUpdate(new Term("foo", "bar"), "foo", 1))));
-            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() => queue.Add(null)));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => queue.AddDelete(new Term("foo", "bar")));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => queue.FreezeGlobalBuffer(null));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => queue.AddDelete(MatchNoDocsQuery.INSTANCE));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => queue.AddDocValuesUpdates(new DocValuesUpdate.NumericDocValuesUpdate(new Term("foo", "bar"), "foo", 1)));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => queue.Add(null));
             // this is fine
             AssertNull(queue.MaybeFreezeGlobalBuffer());
             AssertFalse(queue.IsOpen());
@@ -248,7 +248,7 @@ public class TestDocumentsWriterDeleteQueue : LuceneTestCase
         {
             DocumentsWriterDeleteQueue queue = new DocumentsWriterDeleteQueue(null);
             queue.AddDelete(new Term("foo", "bar"));
-            ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => queue.Dispose()));
+            ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => queue.Dispose());
             AssertTrue(queue.IsOpen());
             queue.TryApplyGlobalSlice();
             queue.FreezeGlobalBuffer(null);

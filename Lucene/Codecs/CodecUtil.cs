@@ -105,7 +105,7 @@ public sealed class CodecUtil
             throw new ArgumentException("suffix must be simple ASCII, less than 256 characters in length [got " + suffix + "]");
         }
 
-        @out.WriteByte((byte)(suffixBytes.length));
+        @out.WriteByte((byte)suffixBytes.length);
         @out.WriteBytes(suffixBytes.bytes, suffixBytes.offset, suffixBytes.length);
     }
 
@@ -264,7 +264,7 @@ public sealed class CodecUtil
         @out.WriteString(codec);
         WriteBEInt(@out, version);
         @out.WriteBytes(expectedID, 0, expectedID.Length);
-        @out.WriteByte((byte)(suffixLength));
+        @out.WriteByte((byte)suffixLength);
         @out.WriteBytes(suffixBytes, 0, suffixLength);
     }
 
@@ -643,10 +643,10 @@ public sealed class CodecUtil
     /// </summary>
     public static void WriteBEInt(DataOutput @out, int i)
     {
-        @out.WriteByte((byte)((i >> 24)));
-        @out.WriteByte((byte)((i >> 16)));
-        @out.WriteByte((byte)((i >> 8)));
-        @out.WriteByte((byte)(i));
+        @out.WriteByte((byte)(i >> 24));
+        @out.WriteByte((byte)(i >> 16));
+        @out.WriteByte((byte)(i >> 8));
+        @out.WriteByte((byte)i);
     }
 
     /// <summary>
@@ -654,8 +654,8 @@ public sealed class CodecUtil
     /// </summary>
     public static void WriteBELong(DataOutput @out, long l)
     {
-        WriteBEInt(@out, (int)((l >> 32)));
-        WriteBEInt(@out, (int)(l));
+        WriteBEInt(@out, (int)(l >> 32));
+        WriteBEInt(@out, (int)l);
     }
 
     /// <summary>
@@ -671,6 +671,6 @@ public sealed class CodecUtil
     /// </summary>
     public static long ReadBELong(DataInput @in)
     {
-        return (((long)(ReadBEInt(@in))) << 32) | (ReadBEInt(@in) & 0xFFFFFFFFL);
+        return (((long)ReadBEInt(@in)) << 32) | (ReadBEInt(@in) & 0xFFFFFFFFL);
     }
 }

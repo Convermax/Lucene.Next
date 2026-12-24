@@ -12,7 +12,7 @@ public class TestLatLonPolygonShapeDVQueries : BaseLatLonShapeDocValueTestCase
 
     protected override Field[] CreateIndexableFields(string field, object shape)
     {
-        Polygon polygon = (Polygon)(shape);
+        Polygon polygon = (Polygon)shape;
         Field[] fields = new Field[1];
         fields[0] = LatLonShape.CreateDocValueField(FIELD_NAME, polygon);
         return fields;

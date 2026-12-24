@@ -17,10 +17,10 @@ public class TestTestSecrets : LuceneTestCase
 
     public virtual void TestCannotSet()
     {
-        ExpectThrows(typeof(IllegalCallerException), (() => TestSecrets.SetIndexWriterAccess(null)));
-        ExpectThrows(typeof(IllegalCallerException), (() => TestSecrets.SetConcurrentMergeSchedulerAccess(null)));
-        ExpectThrows(typeof(IllegalCallerException), (() => TestSecrets.SetIndexPackageAccess(null)));
-        ExpectThrows(typeof(IllegalCallerException), (() => TestSecrets.SetSegmentReaderAccess(null)));
-        ExpectThrows(typeof(IllegalCallerException), (() => TestSecrets.SetFilterInputIndexAccess(null)));
+        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.SetIndexWriterAccess(null));
+        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.SetConcurrentMergeSchedulerAccess(null));
+        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.SetIndexPackageAccess(null));
+        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.SetSegmentReaderAccess(null));
+        ExpectThrows(typeof(IllegalCallerException), () => TestSecrets.SetFilterInputIndexAccess(null));
     }
 }

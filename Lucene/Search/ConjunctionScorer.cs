@@ -11,7 +11,7 @@ internal class ConjunctionScorer : Scorer
     /// </summary>
     internal ConjunctionScorer(ICollection<Scorer> required, ICollection<Scorer> scorers)
     {
-        if (Asserts.Enabled && !(required.ContainsAll(scorers)))
+        if (Asserts.Enabled && !required.ContainsAll(scorers))
             throw new InvalidOperationException("required.ContainsAll(scorers)");
         this.disi = ConjunctionUtils.IntersectScorers(required);
         this.scorers = scorers.ToArray();
@@ -41,7 +41,7 @@ internal class ConjunctionScorer : Scorer
             sum += scorer.Score();
         }
 
-        return (float)(sum);
+        return (float)sum;
     }
 
     public override float GetMaxScore(int upTo)
@@ -55,7 +55,7 @@ internal class ConjunctionScorer : Scorer
             }
         }
 
-        return (float)(maxScore);
+        return (float)maxScore;
     }
 
     public override int AdvanceShallow(int target)

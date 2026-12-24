@@ -410,7 +410,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         // merged segments is actually happening:
                         foreach (LeafReaderContext sub in s.GetIndexReader().Leaves())
                         {
-                            SegmentReader segReader = (SegmentReader)(sub.Reader());
+                            SegmentReader segReader = (SegmentReader)sub.Reader();
                             IDictionary<string, string> diagnostics = segReader.GetSegmentInfo().info.GetDiagnostics();
                             AssertNotNull(diagnostics);
                             string source = diagnostics["source"];
@@ -525,7 +525,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         dir = GetDirectory(NewMockFSDirectory(tempDir));
         if (dir is BaseDirectoryWrapper)
         {
-            ((BaseDirectoryWrapper)(dir)).SetCheckIndexOnClose(false); // don't double-checkIndex, we do it ourselves.
+            ((BaseDirectoryWrapper)dir).SetCheckIndexOnClose(false); // don't double-checkIndex, we do it ourselves.
         }
 
         MockAnalyzer analyzer = new MockAnalyzer(Random());
@@ -534,18 +534,18 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         conf.SetInfoStream(new FailOnNonBulkMergesInfoStream());
         if (conf.GetMergePolicy() is MockRandomMergePolicy)
         {
-            ((MockRandomMergePolicy)(conf.GetMergePolicy())).SetDoNonBulkMerges(false);
+            ((MockRandomMergePolicy)conf.GetMergePolicy()).SetDoNonBulkMerges(false);
         }
 
         EnsureSaneIWCOnNightly(conf);
-        conf.SetMergedSegmentWarmer(((LeafReader reader) =>
+        conf.SetMergedSegmentWarmer((LeafReader reader) =>
         {
             if (VERBOSE)
             {
                 JavaSystem.@out.Println("TEST: now warm merged reader=" + reader);
             }
 
-            var core = SEGMENT_READER_ACCESS.GetCore((SegmentReader)(reader));
+            var core = SEGMENT_READER_ACCESS.GetCore((SegmentReader)reader);
             warmed.Put(core, true);
             int maxDoc = reader.MaxDoc();
             Bits liveDocs = reader.GetLiveDocs();
@@ -567,7 +567,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             {
                 JavaSystem.@out.Println("TEST: warm visited " + sum + " fields");
             }
-        }));
+        });
         if (VERBOSE)
         {
             conf.SetInfoStream(new AnonymousPrintStreamInfoStream(JavaSystem.@out));

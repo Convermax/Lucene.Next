@@ -178,7 +178,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
         }
         else
         {
-            string softDeletesField = leaves.Stream().Map(((l) => l.Reader().GetFieldInfos().GetSoftDeletesField())).Filter(Objects.NonNull).FindAny().OrElse(null);
+            string softDeletesField = leaves.Stream().Map((l) => l.Reader().GetFieldInfos().GetSoftDeletesField()).Filter(Objects.NonNull).FindAny().OrElse(null);
             string parentField = GetAndValidateParentField(leaves);
             Builder builder = new Builder(new FieldInfos.FieldNumbers(softDeletesField, parentField));
             foreach (LeafReaderContext ctx in leaves)
@@ -219,7 +219,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
     /// </summary>
     public static ICollection<string> GetIndexedFields(IndexReader reader)
     {
-        return reader.Leaves().Stream().FlatMap(((l) => StreamSupport.Stream(l.Reader().GetFieldInfos().Spliterator(), false).Filter(((fi) => fi.GetIndexOptions() != IndexOptions.NONE)))).Map(((fi) => fi.name)).Collect(Collectors.ToSet<string>());
+        return reader.Leaves().Stream().FlatMap((l) => StreamSupport.Stream(l.Reader().GetFieldInfos().Spliterator(), false).Filter((fi) => fi.GetIndexOptions() != IndexOptions.NONE)).Map((fi) => fi.name).Collect(Collectors.ToSet<string>());
     }
 
     /// <summary>
@@ -555,7 +555,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
                     else
                     {
                         // create dv only field
-                        FieldInfo fi = new FieldInfo(fieldName, -1, false, false, false, IndexOptions.NONE, dvType, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, (softDeletesFieldName != null && softDeletesFieldName.Equals(fieldName)), (parentFieldName != null && parentFieldName.Equals(fieldName)));
+                        FieldInfo fi = new FieldInfo(fieldName, -1, false, false, false, IndexOptions.NONE, dvType, DocValuesSkipIndexType.NONE, -1, new Dictionary<string, string>(), 0, 0, 0, 0, VectorEncoding.FLOAT32, VectorSimilarityFunction.EUCLIDEAN, softDeletesFieldName != null && softDeletesFieldName.Equals(fieldName), parentFieldName != null && parentFieldName.Equals(fieldName));
                         AddOrGet(fi);
                     }
                 }
@@ -740,7 +740,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
             // so now we get a global number for this field.
             // If the field was seen before then we'll get the same name and number,
             // else we'll allocate a new one
-            if (Asserts.Enabled && !(AssertNotFinished()))
+            if (Asserts.Enabled && !AssertNotFinished())
                 throw new InvalidOperationException("AssertNotFinished()");
             int fieldNumber = globalFieldNumbers.AddOrGet(fi);
             FieldInfo fiNew = new FieldInfo(fi.GetName(), fieldNumber, fi.HasTermVectors(), fi.OmitsNorms(), fi.HasPayloads(), fi.GetIndexOptions(), fi.GetDocValuesType(), fi.DocValuesSkipIndexType(), dvGen, new Dictionary<string, string>(fi.Attributes()), fi.GetPointDimensionCount(), fi.GetPointIndexDimensionCount(), fi.GetPointNumBytes(), fi.GetVectorDimension(), fi.GetVectorEncoding(), fi.GetVectorSimilarityFunction(), fi.IsSoftDeletesField(), fi.IsParentField());

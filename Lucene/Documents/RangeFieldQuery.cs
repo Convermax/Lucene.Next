@@ -451,7 +451,7 @@ public abstract class RangeFieldQuery : Query
 
     public override bool Equals(Query o)
     {
-        return SameClassAs(o) && EqualsTo((RangeFieldQuery)(o));
+        return SameClassAs(o) && EqualsTo((RangeFieldQuery)o);
     }
 
     /// <summary>

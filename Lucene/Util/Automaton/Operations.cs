@@ -582,7 +582,7 @@ public sealed class Operations
 
         public override bool Equals(object other)
         {
-            return ((PointTransitions)(other)).point == point;
+            return ((PointTransitions)other).point == point;
         }
 
         public override int GetHashCode()
@@ -749,7 +749,7 @@ public sealed class Operations
         long effortSpent = 0;
         // LUCENE-9981: approximate conversion from what used to be a limit on number of states, to
         // maximum "effort":
-        long effortLimit = workLimit * (long)(10);
+        long effortLimit = workLimit * (long)10;
         while (worklist.Count() > 0)
         {
             // TODO (LUCENE-9983): these int sets really do not need to be sorted, and we are paying
@@ -848,7 +848,7 @@ public sealed class Operations
         }
 
         Automaton result = b.Finish();
-        if (Asserts.Enabled && !(result.IsDeterministic()))
+        if (Asserts.Enabled && !result.IsDeterministic())
             throw new InvalidOperationException("result.IsDeterministic()");
         return result;
     }
@@ -969,7 +969,7 @@ public sealed class Operations
     /// </summary>
     public static bool Run(Automaton a, string s)
     {
-        if (Asserts.Enabled && !(a.IsDeterministic()))
+        if (Asserts.Enabled && !a.IsDeterministic())
             throw new InvalidOperationException("a.IsDeterministic()");
         int state = 0;
         for (int i = 0, cp = 0; i < s.Length; i += Character.CharCount(cp))
@@ -996,7 +996,7 @@ public sealed class Operations
     /// </summary>
     public static bool Run(Automaton a, IntsRef s)
     {
-        if (Asserts.Enabled && !(a.IsDeterministic()))
+        if (Asserts.Enabled && !a.IsDeterministic())
             throw new InvalidOperationException("a.IsDeterministic()");
         int state = 0;
         for (int i = 0; i < s.length; i++)
@@ -1342,7 +1342,7 @@ public sealed class Operations
                 throw new InvalidOperationException("automaton is not binary");
             }
 
-            builder.Append((byte)(ch));
+            builder.Append((byte)ch);
         }
 
         return builder.Get();

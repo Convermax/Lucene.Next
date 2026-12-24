@@ -12,7 +12,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
         {
             case VectorEncoding.FLOAT32:
                 {
-                    return new FloatScoringSupplier((FloatVectorValues)(vectorValues), similarityFunction);
+                    return new FloatScoringSupplier((FloatVectorValues)vectorValues, similarityFunction);
                 }
 
             case VectorEncoding.FLOAT16:
@@ -22,7 +22,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
 
             case VectorEncoding.BYTE:
                 {
-                    return new ByteScoringSupplier((ByteVectorValues)(vectorValues), similarityFunction);
+                    return new ByteScoringSupplier((ByteVectorValues)vectorValues, similarityFunction);
                 }
         }
 
@@ -38,7 +38,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
             throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension());
         }
 
-        return new FloatVectorScorer((FloatVectorValues)(vectorValues), target, similarityFunction);
+        return new FloatVectorScorer((FloatVectorValues)vectorValues, target, similarityFunction);
     }
 
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, byte[] target)
@@ -50,7 +50,7 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
             throw new ArgumentException("vector query dimension: " + target.Length + " differs from field dimension: " + vectorValues.Dimension());
         }
 
-        return new ByteVectorScorer((ByteVectorValues)(vectorValues), target, similarityFunction);
+        return new ByteVectorScorer((ByteVectorValues)vectorValues, target, similarityFunction);
     }
 
     public virtual RandomVectorScorer GetRandomVectorScorer(VectorSimilarityFunction similarityFunction, KnnVectorValues vectorValues, short[] target)

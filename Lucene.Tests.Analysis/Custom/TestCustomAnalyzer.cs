@@ -119,10 +119,10 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
         AssertTrue(stopConfig2.IsEmpty());
         AssertAnalyzesTo(a, "foo Foo Bar", new string[0]);
         // try with unmodifiableMap, should fail
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
         {
             CustomAnalyzer.Builder().WithTokenizer("whitespace").AddTokenFilter("stop", stopConfigImmutable).Build();
-        }));
+        });
         a.Dispose();
     }
 
@@ -142,92 +142,92 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestIncorrectOrder()
     {
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             CustomAnalyzer.Builder().AddCharFilter("htmlstrip").WithDefaultMatchVersion(Version.LATEST).WithTokenizer("whitespace").Build();
-        }));
+        });
     }
 
     public virtual void TestMissingSPI()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             CustomAnalyzer.Builder().WithTokenizer("foobar_nonexistent").Build();
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("SPI"));
         AssertTrue(expected.GetMessage().Contains("does not exist"));
     }
 
     public virtual void TestSetTokenizerTwice()
     {
-        ExpectThrows<AlreadySetException>(typeof(AlreadySetException), (() =>
+        ExpectThrows<AlreadySetException>(typeof(AlreadySetException), () =>
         {
             CustomAnalyzer.Builder().WithTokenizer("whitespace").WithTokenizer(typeof(StandardTokenizerFactory)).Build();
-        }));
+        });
     }
 
     public virtual void TestSetMatchVersionTwice()
     {
-        ExpectThrows<AlreadySetException>(typeof(AlreadySetException), (() =>
+        ExpectThrows<AlreadySetException>(typeof(AlreadySetException), () =>
         {
             CustomAnalyzer.Builder().WithDefaultMatchVersion(Version.LATEST).WithDefaultMatchVersion(Version.LATEST).WithTokenizer("standard").Build();
-        }));
+        });
     }
 
     public virtual void TestSetPosIncTwice()
     {
-        ExpectThrows<AlreadySetException>(typeof(AlreadySetException), (() =>
+        ExpectThrows<AlreadySetException>(typeof(AlreadySetException), () =>
         {
             CustomAnalyzer.Builder().WithPositionIncrementGap(2).WithPositionIncrementGap(3).WithTokenizer("standard").Build();
-        }));
+        });
     }
 
     public virtual void TestSetOfsGapTwice()
     {
-        ExpectThrows<AlreadySetException>(typeof(AlreadySetException), (() =>
+        ExpectThrows<AlreadySetException>(typeof(AlreadySetException), () =>
         {
             CustomAnalyzer.Builder().WithOffsetGap(2).WithOffsetGap(3).WithTokenizer("standard").Build();
-        }));
+        });
     }
 
     public virtual void TestNoTokenizer()
     {
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             CustomAnalyzer.Builder().Build();
-        }));
+        });
     }
 
     public virtual void TestNullTokenizer()
     {
-        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() =>
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () =>
         {
-            CustomAnalyzer.Builder().WithTokenizer((string)(null)).Build();
-        }));
+            CustomAnalyzer.Builder().WithTokenizer((string)null).Build();
+        });
     }
 
     public virtual void TestNullTokenizerFactory()
     {
-        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() =>
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () =>
         {
-            CustomAnalyzer.Builder().WithTokenizer((Type)(null)).Build();
-        }));
+            CustomAnalyzer.Builder().WithTokenizer((Type)null).Build();
+        });
     }
 
     public virtual void TestNullParamKey()
     {
-        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() =>
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () =>
         {
             CustomAnalyzer.Builder().WithTokenizer("whitespace", null, "foo").Build();
-        }));
+        });
     }
 
     public virtual void TestNullMatchVersion()
     {
-        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() =>
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () =>
         {
             CustomAnalyzer.Builder().WithDefaultMatchVersion(null).WithTokenizer("whitespace").Build();
-        }));
+        });
     }
 
     private class DummyCharFilter : CharFilter
@@ -365,7 +365,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestConditions()
     {
-        CustomAnalyzer analyzer = CustomAnalyzer.Builder().WithTokenizer("whitespace").AddTokenFilter("lowercase").WhenTerm(((t) => t.ToString().Contains("o"))).AddTokenFilter("uppercase").AddTokenFilter(typeof(ReverseStringFilterFactory)).Endwhen().AddTokenFilter("asciifolding").Build();
+        CustomAnalyzer analyzer = CustomAnalyzer.Builder().WithTokenizer("whitespace").AddTokenFilter("lowercase").WhenTerm((t) => t.ToString().Contains("o")).AddTokenFilter("uppercase").AddTokenFilter(typeof(ReverseStringFilterFactory)).Endwhen().AddTokenFilter("asciifolding").Build();
         AssertAnalyzesTo(analyzer, "Héllo world whaT's hãppening", new string[] { "OLLEH", "DLROW", "what's", "happening" });
     }
 
@@ -377,7 +377,7 @@ public class TestCustomAnalyzer : BaseTokenStreamTestCase
 
     public virtual void TestConditionsWithWrappedResourceLoader()
     {
-        CustomAnalyzer analyzer = CustomAnalyzer.Builder().WithTokenizer("whitespace").AddTokenFilter("lowercase").WhenTerm(((t) => t.ToString().Contains("o") == false)).AddTokenFilter("stop", "ignoreCase", "true", "words", "org/apache/lucene/analysis/custom/teststop.txt", "format", "wordset").Endwhen().Build();
+        CustomAnalyzer analyzer = CustomAnalyzer.Builder().WithTokenizer("whitespace").AddTokenFilter("lowercase").WhenTerm((t) => t.ToString().Contains("o") == false).AddTokenFilter("stop", "ignoreCase", "true", "words", "org/apache/lucene/analysis/custom/teststop.txt", "format", "wordset").Endwhen().Build();
         AssertAnalyzesTo(analyzer, "foo bar baz", new string[] { "foo", "baz" });
     }
 }

@@ -46,7 +46,7 @@ internal class TrieReader
 
         internal virtual IndexInput FloorData(TrieReader r)
         {
-            if (Asserts.Enabled && !(IsFloor()))
+            if (Asserts.Enabled && !IsFloor())
                 throw new InvalidOperationException("IsFloor()");
             r.input.Seek(floorDataFp);
             return r.input;
@@ -68,7 +68,7 @@ internal class TrieReader
     {
         node.fp = fp;
         long termFlagsLong = access.ReadLong(fp);
-        int termFlags = (int)(termFlagsLong);
+        int termFlags = (int)termFlagsLong;
         int sign = node.sign = termFlags & 0x03;
         if (sign == TrieBuilder.SIGN_NO_CHILDREN)
         {
@@ -218,7 +218,7 @@ internal class TrieReader
         }
 
         int bytesPerEntry = parent.childrenDeltaFpBytes;
-        long pos = strategyBytesStartFp + strategyBytes + (long)(bytesPerEntry) * position;
+        long pos = strategyBytesStartFp + strategyBytes + (long)bytesPerEntry * position;
         long fp = parent.fp - (access.ReadLong(pos) & BYTES_MINUS_1_MASK[bytesPerEntry - 1]);
         child.label = targetLabel;
         Load(child, fp);

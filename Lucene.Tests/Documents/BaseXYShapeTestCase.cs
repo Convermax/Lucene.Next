@@ -19,7 +19,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
     /// </summary>
     protected override Query NewRectQuery(string field, ShapeField.QueryRelation queryRelation, double minX, double maxX, double minY, double maxY)
     {
-        return XYShape.NewBoxQuery(field, queryRelation, (float)(minX), (float)(maxX), (float)(minY), (float)(maxY));
+        return XYShape.NewBoxQuery(field, queryRelation, (float)minX, (float)maxX, (float)minY, (float)maxY);
     }
 
     /// <summary>
@@ -45,7 +45,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
 
     protected override Query NewDistanceQuery(string field, ShapeField.QueryRelation queryRelation, object circle)
     {
-        return XYShape.NewDistanceQuery(field, queryRelation, (XYCircle)(circle));
+        return XYShape.NewDistanceQuery(field, queryRelation, (XYCircle)circle);
     }
 
     protected override Component2D ToPoint2D(params object[] points)
@@ -72,12 +72,12 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
 
     protected override Component2D ToRectangle2D(double minX, double maxX, double minY, double maxY)
     {
-        return XYGeometry.Create(new XYRectangle((float)(minX), (float)(maxX), (float)(minY), (float)(maxY)));
+        return XYGeometry.Create(new XYRectangle((float)minX, (float)maxX, (float)minY, (float)maxY));
     }
 
     protected override Component2D ToCircle2D(object circle)
     {
-        return XYGeometry.Create((XYCircle)(circle));
+        return XYGeometry.Create((XYCircle)circle);
     }
 
     protected override XYRectangle RandomQueryBox()
@@ -87,22 +87,22 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
 
     protected override double RectMinX(object rect)
     {
-        return ((XYRectangle)(rect)).minX;
+        return ((XYRectangle)rect).minX;
     }
 
     protected override double RectMaxX(object rect)
     {
-        return ((XYRectangle)(rect)).maxX;
+        return ((XYRectangle)rect).maxX;
     }
 
     protected override double RectMinY(object rect)
     {
-        return ((XYRectangle)(rect)).minY;
+        return ((XYRectangle)rect).minY;
     }
 
     protected override double RectMaxY(object rect)
     {
-        return ((XYRectangle)(rect)).maxY;
+        return ((XYRectangle)rect).maxY;
     }
 
     protected override bool RectCrossesDateline(object rect)
@@ -162,22 +162,22 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
 
         internal override double QuantizeX(double raw)
         {
-            return Decode(Encode((float)(raw)));
+            return Decode(Encode((float)raw));
         }
 
         internal override double QuantizeXCeil(double raw)
         {
-            return Decode(Encode((float)(raw)));
+            return Decode(Encode((float)raw));
         }
 
         internal override double QuantizeY(double raw)
         {
-            return Decode(Encode((float)(raw)));
+            return Decode(Encode((float)raw));
         }
 
         internal override double QuantizeYCeil(double raw)
         {
-            return Decode(Encode((float)(raw)));
+            return Decode(Encode((float)raw));
         }
     }
 

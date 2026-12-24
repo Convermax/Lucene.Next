@@ -188,7 +188,7 @@ public abstract class SpanWeight : Weight
 
     public override Explanation Explain(LeafReaderContext context, int doc)
     {
-        SpanScorer scorer = (SpanScorer)(Scorer(context));
+        SpanScorer scorer = (SpanScorer)Scorer(context);
         if (scorer != null)
         {
             int newDoc = scorer.GetEnumerator().Advance(doc);
@@ -229,7 +229,7 @@ public abstract class SpanWeight : Weight
 
     public override Matches Matches(LeafReaderContext context, int doc)
     {
-        return MatchesUtils.ForField(field, (() =>
+        return MatchesUtils.ForField(field, () =>
         {
             Spans spans = GetSpans(context, Postings.OFFSETS);
             if (spans == null || spans.Advance(doc) != doc)
@@ -238,7 +238,7 @@ public abstract class SpanWeight : Weight
             }
 
             return new AnonymousMatchesIterator(this, spans);
-        }));
+        });
     }
 
     private sealed class AnonymousSpanCollector : SpanCollector
@@ -380,7 +380,7 @@ public abstract class SpanWeight : Weight
         {
             termCollector.Reset();
             spans.Collect(termCollector);
-            Arrays.Sort(innerTerms, 0, innerTermCount, Comparator.ComparingInt<TermMatch>(((a) => a.position)));
+            Arrays.Sort(innerTerms, 0, innerTermCount, Comparator.ComparingInt<TermMatch>((a) => a.position));
         }
 
         private readonly Spans spans;

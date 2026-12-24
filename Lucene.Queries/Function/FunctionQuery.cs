@@ -53,7 +53,7 @@ public class FunctionQuery : Query
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            return ((AllScorer)(Scorer(context))).Explain(doc);
+            return ((AllScorer)Scorer(context)).Explain(doc);
         }
 
         private readonly FunctionQuery pclass;
@@ -152,7 +152,7 @@ public class FunctionQuery : Query
     /// </summary>
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && func.Equals(((FunctionQuery)(other)).func);
+        return SameClassAs(other) && func.Equals(((FunctionQuery)other).func);
     }
 
     public override int GetHashCode()

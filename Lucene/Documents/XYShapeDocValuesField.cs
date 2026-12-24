@@ -24,12 +24,12 @@ public sealed class XYShapeDocValuesField : ShapeDocValuesField
     /// </summary>
     public override XYPoint GetCentroid()
     {
-        return (XYPoint)(shapeDocValues.GetCentroid());
+        return (XYPoint)shapeDocValues.GetCentroid();
     }
 
     public override XYRectangle GetBoundingBox()
     {
-        return (XYRectangle)(shapeDocValues.GetBoundingBox());
+        return (XYRectangle)shapeDocValues.GetBoundingBox();
     }
 
     protected override double DecodeX(int encoded)

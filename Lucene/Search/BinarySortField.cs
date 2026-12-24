@@ -93,7 +93,7 @@ public class BinarySortField : SortField
         {
             if (Asserts.Enabled && !(sf is BinarySortField))
                 throw new InvalidOperationException("sfisBinarySortField");
-            ((BinarySortField)(sf)).Serialize(@out);
+            ((BinarySortField)sf).Serialize(@out);
         }
     }
 
@@ -200,7 +200,7 @@ public class BinarySortField : SortField
             return false;
         }
 
-        BinarySortField other = (BinarySortField)(obj);
+        BinarySortField other = (BinarySortField)obj;
         return providerName.Equals(other.providerName);
     }
 

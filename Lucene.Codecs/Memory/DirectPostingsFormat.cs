@@ -224,7 +224,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
             sumTotalTermFreq = termsIn.GetSumTotalTermFreq();
             sumDocFreq = termsIn.GetSumDocFreq();
             docCount = termsIn.GetDocCount();
-            int numTerms = (int)(termsIn.Size());
+            int numTerms = (int)termsIn.Size();
             if (numTerms == -1)
             {
                 throw new ArgumentException("codec does not provide Terms.size()");
@@ -322,7 +322,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
                     byte[] payloads = hasPayloads ? ros.ToArrayCopy() : null;
                     int[] postings = scratch.Get();
-                    ent = new LowFreqTerm(postings, payloads, docFreq, (int)(totalTermFreq));
+                    ent = new LowFreqTerm(postings, payloads, docFreq, (int)totalTermFreq);
                 }
                 else
                 {
@@ -450,11 +450,11 @@ public sealed class DirectPostingsFormat : PostingsFormat
         public long RamBytesUsed()
         {
             long sizeInBytes = BASE_RAM_BYTES_USED;
-            sizeInBytes += ((termBytes != null) ? RamUsageEstimator.SizeOf(termBytes) : 0);
-            sizeInBytes += ((termOffsets != null) ? RamUsageEstimator.SizeOf(termOffsets) : 0);
-            sizeInBytes += ((skips != null) ? RamUsageEstimator.SizeOf(skips) : 0);
-            sizeInBytes += ((skipOffsets != null) ? RamUsageEstimator.SizeOf(skipOffsets) : 0);
-            sizeInBytes += ((sameCounts != null) ? RamUsageEstimator.SizeOf(sameCounts) : 0);
+            sizeInBytes += (termBytes != null) ? RamUsageEstimator.SizeOf(termBytes) : 0;
+            sizeInBytes += (termOffsets != null) ? RamUsageEstimator.SizeOf(termOffsets) : 0;
+            sizeInBytes += (skips != null) ? RamUsageEstimator.SizeOf(skips) : 0;
+            sizeInBytes += (skipOffsets != null) ? RamUsageEstimator.SizeOf(skipOffsets) : 0;
+            sizeInBytes += (sameCounts != null) ? RamUsageEstimator.SizeOf(sameCounts) : 0;
             if (terms != null)
             {
                 sizeInBytes += RamUsageEstimator.ShallowSizeOf(terms);
@@ -786,15 +786,15 @@ public sealed class DirectPostingsFormat : PostingsFormat
 
             public override void SeekExact(long ord)
             {
-                termOrd = (int)(ord);
+                termOrd = (int)ord;
                 SetTerm();
             }
 
             public override void SeekExact(BytesRef term, TermState state)
             {
-                termOrd = (int)(((OrdTermState)(state)).ord);
+                termOrd = (int)((OrdTermState)state).ord;
                 SetTerm();
-                if (Asserts.Enabled && !(term.Equals(scratch)))
+                if (Asserts.Enabled && !term.Equals(scratch))
                     throw new InvalidOperationException("term.Equals(scratch)");
             }
 
@@ -816,7 +816,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 }
                 else
                 {
-                    return ((HighFreqTerm)(this.pclass.terms[termOrd])).docIDs.Length;
+                    return ((HighFreqTerm)this.pclass.terms[termOrd]).docIDs.Length;
                 }
             }
 
@@ -828,7 +828,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 }
                 else
                 {
-                    return ((HighFreqTerm)(this.pclass.terms[termOrd])).totalTermFreq;
+                    return ((HighFreqTerm)this.pclass.terms[termOrd]).totalTermFreq;
                 }
             }
 
@@ -841,7 +841,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 {
                     if (this.pclass.terms[termOrd] is LowFreqTerm)
                     {
-                        LowFreqTerm term = ((LowFreqTerm)(this.pclass.terms[termOrd]));
+                        LowFreqTerm term = (LowFreqTerm)this.pclass.terms[termOrd];
                         int[] postings = term.postings;
                         if (this.pclass.hasFreq == false)
                         {
@@ -877,7 +877,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                     }
                     else
                     {
-                        HighFreqTerm term = (HighFreqTerm)(this.pclass.terms[termOrd]);
+                        HighFreqTerm term = (HighFreqTerm)this.pclass.terms[termOrd];
                         if (this.pclass.hasPos == false)
                         {
                             return new HighFreqDocsEnum().Reset(term.docIDs, term.freqs);
@@ -959,7 +959,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 }
                 else
                 {
-                    HighFreqTerm term = (HighFreqTerm)(this.pclass.terms[termOrd]);
+                    HighFreqTerm term = (HighFreqTerm)this.pclass.terms[termOrd];
                     HighFreqDocsEnum docsEnum;
                     if (reuse is HighFreqDocsEnum reuseEnum)
                     {
@@ -1516,7 +1516,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 }
                 else
                 {
-                    return ((HighFreqTerm)(this.pclass.terms[termOrd])).docIDs.Length;
+                    return ((HighFreqTerm)this.pclass.terms[termOrd]).docIDs.Length;
                 }
             }
 
@@ -1528,7 +1528,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 }
                 else
                 {
-                    return ((HighFreqTerm)(this.pclass.terms[termOrd])).totalTermFreq;
+                    return ((HighFreqTerm)this.pclass.terms[termOrd]).totalTermFreq;
                 }
             }
 
@@ -1541,14 +1541,14 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 {
                     if (this.pclass.terms[termOrd] is LowFreqTerm)
                     {
-                        LowFreqTerm term = ((LowFreqTerm)(this.pclass.terms[termOrd]));
+                        LowFreqTerm term = (LowFreqTerm)this.pclass.terms[termOrd];
                         int[] postings = term.postings;
                         byte[] payloads = term.payloads;
                         return new LowFreqPostingsEnum(this.pclass.hasOffsets, this.pclass.hasPayloads).Reset(postings, payloads);
                     }
                     else
                     {
-                        HighFreqTerm term = (HighFreqTerm)(this.pclass.terms[termOrd]);
+                        HighFreqTerm term = (HighFreqTerm)this.pclass.terms[termOrd];
                         return new HighFreqPostingsEnum(this.pclass.hasOffsets).Reset(term.docIDs, term.freqs, term.positions, term.payloads);
                     }
                 }
@@ -1589,7 +1589,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
                 }
                 else
                 {
-                    HighFreqTerm term = (HighFreqTerm)(this.pclass.terms[termOrd]);
+                    HighFreqTerm term = (HighFreqTerm)this.pclass.terms[termOrd];
                     //  System.out.println("DE for term=" + new BytesRef(terms[termOrd].term).utf8ToString() +
                     // ": " + term.docIDs.length + " docs");
                     return new HighFreqDocsEnum().Reset(term.docIDs, term.freqs);

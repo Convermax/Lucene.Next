@@ -140,19 +140,19 @@ public class SortedSetSelector
 
         public override int GetValueCount()
         {
-            return (int)(@in.GetValueCount());
+            return (int)@in.GetValueCount();
         }
 
         public override int LookupTerm(BytesRef key)
         {
-            return (int)(@in.LookupTerm(key));
+            return (int)@in.LookupTerm(key);
         }
 
         private void SetOrd()
         {
             if (DocID() != NO_MORE_DOCS)
             {
-                ord = (int)(@in.NextOrd());
+                ord = (int)@in.NextOrd();
             }
         }
     }
@@ -221,12 +221,12 @@ public class SortedSetSelector
 
         public override int GetValueCount()
         {
-            return (int)(@in.GetValueCount());
+            return (int)@in.GetValueCount();
         }
 
         public override int LookupTerm(BytesRef key)
         {
-            return (int)(@in.LookupTerm(key));
+            return (int)@in.LookupTerm(key);
         }
 
         private void SetOrd()
@@ -239,7 +239,7 @@ public class SortedSetSelector
                     @in.NextOrd();
                 }
 
-                ord = (int)(@in.NextOrd());
+                ord = (int)@in.NextOrd();
             }
         }
     }
@@ -308,12 +308,12 @@ public class SortedSetSelector
 
         public override int GetValueCount()
         {
-            return (int)(@in.GetValueCount());
+            return (int)@in.GetValueCount();
         }
 
         public override int LookupTerm(BytesRef key)
         {
-            return (int)(@in.LookupTerm(key));
+            return (int)@in.LookupTerm(key);
         }
 
         private void SetOrd()
@@ -327,7 +327,7 @@ public class SortedSetSelector
                     @in.NextOrd();
                 }
 
-                ord = (int)(@in.NextOrd());
+                ord = (int)@in.NextOrd();
             }
         }
     }
@@ -396,12 +396,12 @@ public class SortedSetSelector
 
         public override int GetValueCount()
         {
-            return (int)(@in.GetValueCount());
+            return (int)@in.GetValueCount();
         }
 
         public override int LookupTerm(BytesRef key)
         {
-            return (int)(@in.LookupTerm(key));
+            return (int)@in.LookupTerm(key);
         }
 
         private void SetOrd()
@@ -415,7 +415,7 @@ public class SortedSetSelector
                     @in.NextOrd();
                 }
 
-                ord = (int)(@in.NextOrd());
+                ord = (int)@in.NextOrd();
             }
         }
     }

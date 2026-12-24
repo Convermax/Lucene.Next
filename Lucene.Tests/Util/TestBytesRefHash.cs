@@ -323,7 +323,7 @@ public class TestBytesRefHash : LuceneTestCase
             for (int i = 0; i < threads.Length; i++)
             {
                 int loops = AtLeast(100);
-                threads[i] = new ThreadWrapper((() =>
+                threads[i] = new ThreadWrapper(() =>
                 {
                     BytesRef scratch = new BytesRef();
                     latch.CountDown();
@@ -359,7 +359,7 @@ public class TestBytesRefHash : LuceneTestCase
                             wrongSize.IncrementAndGet();
                         }
                     }
-                }), "t" + i);
+                }, "t" + i);
             }
 
             foreach (ThreadWrapper t in threads)
@@ -394,7 +394,7 @@ public class TestBytesRefHash : LuceneTestCase
         @ref.bytes = new byte[ByteBlockPool.BYTE_BLOCK_SIZE - 1 + Random().NextInt(37)];
         @ref.offset = 0;
         @ref.length = @ref.bytes.Length;
-        ExpectThrows(typeof(MaxBytesLengthExceededException), (() => hash.Add(@ref)));
+        ExpectThrows(typeof(MaxBytesLengthExceededException), () => hash.Add(@ref));
     }
 
     /// <summary>

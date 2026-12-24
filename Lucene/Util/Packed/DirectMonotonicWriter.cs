@@ -37,7 +37,7 @@ public sealed class DirectMonotonicWriter
         this.data = dataOut;
         this.numValues = numValues;
         int blockSize = 1 << blockShift;
-        this.buffer = new long[(int)(Math.Min(numValues, blockSize))];
+        this.buffer = new long[(int)Math.Min(numValues, blockSize)];
         this.bufferSize = 0;
         this.baseDataPointer = dataOut.GetFilePointer();
     }
@@ -46,11 +46,11 @@ public sealed class DirectMonotonicWriter
     {
         if (Asserts.Enabled && !(bufferSize != 0))
             throw new InvalidOperationException("bufferSize!=0");
-        float avgInc = (float)(((double)((buffer[bufferSize - 1] - buffer[0])) / Math.Max(1, bufferSize - 1)));
+        float avgInc = (float)((double)(buffer[bufferSize - 1] - buffer[0]) / Math.Max(1, bufferSize - 1));
         long min = long.MaxValue;
         for (int i = 0; i < bufferSize; ++i)
         {
-            long expected = (long)((avgInc * (long)(i)));
+            long expected = (long)(avgInc * (long)i);
             buffer[i] -= expected;
             min = Math.Min(buffer[i], min);
         }
@@ -70,7 +70,7 @@ public sealed class DirectMonotonicWriter
         meta.WriteLong(data.GetFilePointer() - baseDataPointer);
         if (maxDelta == 0)
         {
-            meta.WriteByte((byte)(0));
+            meta.WriteByte((byte)0);
         }
         else
         {
@@ -82,7 +82,7 @@ public sealed class DirectMonotonicWriter
             }
 
             writer.Finish();
-            meta.WriteByte((byte)(bitsRequired));
+            meta.WriteByte((byte)bitsRequired);
         }
 
         bufferSize = 0;

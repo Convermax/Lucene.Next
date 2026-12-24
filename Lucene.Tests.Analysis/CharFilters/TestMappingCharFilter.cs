@@ -293,7 +293,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                 JavaSystem.@out.Println("\nTEST iter=" + iter);
             }
 
-            char endLetter = (char)(TestUtil.NextInt(random, 'b', 'z'));
+            char endLetter = (char)TestUtil.NextInt(random, 'b', 'z');
             Dictionary<string, string> map = new Dictionary<string, string>();
             NormalizeCharMap.Builder builder = new NormalizeCharMap.Builder();
             int numMappings = AtLeast(5);
@@ -444,7 +444,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                             break;
                         }
 
-                        actualBuilder.Append((char)(ch));
+                        actualBuilder.Append((char)ch);
                     }
                     else
                     {

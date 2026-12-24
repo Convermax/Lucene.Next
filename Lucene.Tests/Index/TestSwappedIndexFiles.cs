@@ -95,9 +95,9 @@ public class TestSwappedIndexFiles : LuceneTestCase
 
             // NOTE: we .close so that if the test fails (truncation not detected) we don't also get all
             // these confusing errors about open files:
-            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
+            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException)), () => DirectoryReader.Open(dirCopy).Dispose());
             // CheckIndex should also fail:
-            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException), typeof(CheckIndex.CheckIndexException)), (() => TestUtil.CheckIndex(dirCopy, CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null)));
+            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException), typeof(CheckIndex.CheckIndexException)), () => TestUtil.CheckIndex(dirCopy, CheckIndex.Level.MIN_LEVEL_FOR_SLOW_CHECKS, true, true, null));
         }
     }
 }

@@ -18,7 +18,7 @@ public class TestXYMultiPolygonShapeQueries : BaseXYShapeTestCase
         XYPolygon[] polygons = new XYPolygon[n];
         for (int i = 0; i < n; i++)
         {
-            polygons[i] = (XYPolygon)(GetShapeType().NextShape());
+            polygons[i] = (XYPolygon)GetShapeType().NextShape();
         }
 
         return polygons;
@@ -26,7 +26,7 @@ public class TestXYMultiPolygonShapeQueries : BaseXYShapeTestCase
 
     protected override Field[] CreateIndexableFields(string name, object o)
     {
-        XYPolygon[] polygons = (XYPolygon[])(o);
+        XYPolygon[] polygons = (XYPolygon[])o;
         IList<Field> allFields = new List<Field>();
         foreach (XYPolygon polygon in polygons)
         {
@@ -59,7 +59,7 @@ public class TestXYMultiPolygonShapeQueries : BaseXYShapeTestCase
 
         public override bool TestComponentQuery(Component2D query, object shape)
         {
-            XYPolygon[] polygons = (XYPolygon[])(shape);
+            XYPolygon[] polygons = (XYPolygon[])shape;
             if (queryRelation == QueryRelation.CONTAINS)
             {
                 return TestWithinPolygon(query, polygons);

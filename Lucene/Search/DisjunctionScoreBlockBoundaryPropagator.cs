@@ -2,7 +2,7 @@ namespace Lucene.Search;
 
 internal sealed class DisjunctionScoreBlockBoundaryPropagator
 {
-    private static readonly IComparer<Scorer> MAX_SCORE_COMPARATOR = Comparator.Comparing(((Scorer s) =>
+    private static readonly IComparer<Scorer> MAX_SCORE_COMPARATOR = Comparator.Comparing((Scorer s) =>
     {
         try
         {
@@ -12,7 +12,7 @@ internal sealed class DisjunctionScoreBlockBoundaryPropagator
         {
             throw new Exception(nameof(IOException), e);
         }
-    })).ThenComparing(WrapperUtils.Create<Scorer>((Scorer s) => s.GetEnumerator().Cost()));
+    }).ThenComparing(WrapperUtils.Create<Scorer>((Scorer s) => s.GetEnumerator().Cost()));
     private readonly Scorer[] scorers;
     private readonly float[] maxScores;
     private int leadIndex = 0;

@@ -42,7 +42,7 @@ public class TestUnicodeUtil : LuceneTestCase
         byte[] asByteArray = new byte[ints.Length];
         for (int i = 0; i < ints.Length; i++)
         {
-            asByteArray[i] = (byte)(ints[i]);
+            asByteArray[i] = (byte)ints[i];
         }
 
         return asByteArray;
@@ -50,10 +50,10 @@ public class TestUnicodeUtil : LuceneTestCase
 
     private void AssertcodePointCountThrowsAssertionOn(params byte[] bytes)
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             UnicodeUtil.CodePointCount(NewBytesRef(bytes));
-        }));
+        });
     }
 
     public virtual void TestUTF8toUTF32()

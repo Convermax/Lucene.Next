@@ -89,7 +89,7 @@ public class BufferedUpdates : Accountable
 
     internal virtual void AddNumericUpdate(DocValuesUpdate.NumericDocValuesUpdate update, int docIDUpto)
     {
-        FieldUpdatesBuffer buffer = fieldUpdates.ComputeIfAbsent(update.field, ((_) => new FieldUpdatesBuffer(fieldUpdatesBytesUsed, update, docIDUpto)));
+        FieldUpdatesBuffer buffer = fieldUpdates.ComputeIfAbsent(update.field, (_) => new FieldUpdatesBuffer(fieldUpdatesBytesUsed, update, docIDUpto));
         if (update.hasValue)
         {
             buffer.AddUpdate(update.term, update.GetValue(), docIDUpto);
@@ -104,7 +104,7 @@ public class BufferedUpdates : Accountable
 
     internal virtual void AddBinaryUpdate(DocValuesUpdate.BinaryDocValuesUpdate update, int docIDUpto)
     {
-        FieldUpdatesBuffer buffer = fieldUpdates.ComputeIfAbsent(update.field, ((_) => new FieldUpdatesBuffer(fieldUpdatesBytesUsed, update, docIDUpto)));
+        FieldUpdatesBuffer buffer = fieldUpdates.ComputeIfAbsent(update.field, (_) => new FieldUpdatesBuffer(fieldUpdatesBytesUsed, update, docIDUpto));
         if (update.hasValue)
         {
             buffer.AddUpdate(update.term, update.GetValue(), docIDUpto);
@@ -177,11 +177,11 @@ public class BufferedUpdates : Accountable
         /// <param name = "value">The newest doc id of the deleted term.</param>
         internal virtual void Put(Term term, int value)
         {
-            BytesRefIntMap hash = deleteTerms.ComputeIfAbsent(term.field, ((_) =>
+            BytesRefIntMap hash = deleteTerms.ComputeIfAbsent(term.field, (_) =>
             {
                 bytesUsed.AddAndGet(RamUsageEstimator.SizeOf(term.field));
                 return new BytesRefIntMap(pool, bytesUsed);
-            }));
+            });
             if (hash.Put(term.bytes, value))
             {
                 termsSize++;
@@ -211,7 +211,7 @@ public class BufferedUpdates : Accountable
         /// </summary>
         internal virtual HashSet<Term> KeySet()
         {
-            return deleteTerms.EntrySet().Stream().FlatMap(((entry) => entry.GetValue().KeySet().Stream().Map(((b) => new Term(entry.GetKey(), b))))).Collect(Collectors.ToSet<Term>());
+            return deleteTerms.EntrySet().Stream().FlatMap((entry) => entry.GetValue().KeySet().Stream().Map((b) => new Term(entry.GetKey(), b))).Collect(Collectors.ToSet<Term>());
         }
 
         public delegate void DeletedTermConsumer<E>(Term term, int docId);
@@ -259,7 +259,7 @@ public class BufferedUpdates : Accountable
         /// </summary>
         public override string ToString()
         {
-            return KeySet().Stream().Map(((t) => t + "=" + Get(t))).Collect(Collectors.Joining(", ", "{", "}"));
+            return KeySet().Stream().Map((t) => t + "=" + Get(t)).Collect(Collectors.Joining(", ", "{", "}"));
         }
 
         public int this[Term term]
@@ -314,7 +314,7 @@ public class BufferedUpdates : Accountable
                 {
                     int originLength = values.Length;
                     values = ArrayUtil.Grow(values, e + 1);
-                    counter.AddAndGet((long)((values.Length - originLength)) * sizeof(int));
+                    counter.AddAndGet((long)(values.Length - originLength) * sizeof(int));
                 }
 
                 values[e] = value;

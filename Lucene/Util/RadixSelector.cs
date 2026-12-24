@@ -78,7 +78,7 @@ public abstract class RadixSelector : Selector
                     break;
                 }
 
-                pivot.Append((byte)(b));
+                pivot.Append((byte)b);
             }
         }
 
@@ -152,7 +152,7 @@ public abstract class RadixSelector : Selector
             return;
         }
 
-        if (Asserts.Enabled && !(AssertHistogram(commonPrefixLength, histogram)))
+        if (Asserts.Enabled && !AssertHistogram(commonPrefixLength, histogram))
             throw new InvalidOperationException("AssertHistogram(commonPrefixLength,histogram)");
         int bucketFrom = from;
         for (int bucket = 0; bucket < HISTOGRAM_SIZE; ++bucket)

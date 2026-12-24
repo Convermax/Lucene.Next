@@ -45,7 +45,7 @@ public sealed class LZ4
     private static int ReadInt(byte[] buf, int i)
     {
         // According to LZ4's algorithm the endianness does not matter at all:
-        return (int)(BitUtil.VH_NATIVE_INT.Get(buf, i));
+        return (int)BitUtil.VH_NATIVE_INT.Get(buf, i);
     }
 
     private static int CommonBytes(byte[] b, int o1, int o2, int limit)
@@ -75,7 +75,7 @@ public sealed class LZ4
                 if (literalLen == 0x0F)
                 {
                     byte len;
-                    while ((len = compressed.ReadByte()) == (byte)(0xFF))
+                    while ((len = compressed.ReadByte()) == (byte)0xFF)
                     {
                         literalLen += 0xFF;
                     }
@@ -109,7 +109,7 @@ public sealed class LZ4
             if (matchLen == 0x0F)
             {
                 int len;
-                while ((len = compressed.ReadByte()) == (byte)(0xFF))
+                while ((len = compressed.ReadByte()) == (byte)0xFF)
                 {
                     matchLen += 0xFF;
                 }
@@ -269,16 +269,16 @@ public sealed class LZ4
     {
         while (l >= 0xFF)
         {
-            @out.WriteByte((byte)(0xFF));
+            @out.WriteByte((byte)0xFF);
             l -= 0xFF;
         }
 
-        @out.WriteByte((byte)(l));
+        @out.WriteByte((byte)l);
     }
 
     private static void EncodeLiterals(byte[] bytes, int token, int anchor, int literalLen, DataOutput @out)
     {
-        @out.WriteByte((byte)(token));
+        @out.WriteByte((byte)token);
         // encode literal length
         if (literalLen >= 0x0F)
         {
@@ -307,7 +307,7 @@ public sealed class LZ4
         int matchDec = matchOff - matchRef;
         if (Asserts.Enabled && !(matchDec > 0 && matchDec < 1 << 16))
             throw new InvalidOperationException("matchDec>0&&matchDec<1<<16");
-        @out.WriteShort((short)(matchDec));
+        @out.WriteShort((short)matchDec);
         // encode match len
         if (matchLen >= MIN_MATCH + 0x0F)
         {
@@ -379,7 +379,7 @@ public sealed class LZ4
         {
             if (Asserts.Enabled && !(value >= 0 && value < 1 << 16))
                 throw new InvalidOperationException("value>=0&&value<1<<16");
-            table[index] = (short)(value);
+            table[index] = (short)value;
         }
 
         internal override int GetAndSet(int index, int value)
@@ -462,11 +462,11 @@ public sealed class LZ4
             int bitsPerOffset;
             if (len - LAST_LITERALS < 1 << (sizeof(short) * 8))
             {
-                bitsPerOffset = (sizeof(short) * 8);
+                bitsPerOffset = sizeof(short) * 8;
             }
             else
             {
-                bitsPerOffset = (sizeof(int) * 8);
+                bitsPerOffset = sizeof(int) * 8;
             }
 
             int bitsPerOffsetLog = 32 - Integer.NumberOfLeadingZeros(bitsPerOffset - 1);
@@ -560,7 +560,7 @@ public sealed class LZ4
             hashTable = new int[HASH_TABLE_SIZE_HC];
             Arrays.Fill(hashTable, -1);
             chainTable = new short[MAX_DISTANCE];
-            Arrays.Fill(chainTable, unchecked((short)(0xFFFF)));
+            Arrays.Fill(chainTable, unchecked((short)0xFFFF));
         }
 
         internal override void Reset(byte[] bytes, int off, int len)
@@ -576,12 +576,12 @@ public sealed class LZ4
                 int endOffset = end == 0 ? 0 : ((end - 1) & MASK) + 1;
                 if (startOffset < endOffset)
                 {
-                    Arrays.Fill(chainTable, startOffset, endOffset, unchecked((short)(0xFFFF)));
+                    Arrays.Fill(chainTable, startOffset, endOffset, unchecked((short)0xFFFF));
                 }
                 else
                 {
-                    Arrays.Fill(chainTable, 0, endOffset, unchecked((short)(0xFFFF)));
-                    Arrays.Fill(chainTable, startOffset, chainTable.Length, unchecked((short)(0xFFFF)));
+                    Arrays.Fill(chainTable, 0, endOffset, unchecked((short)0xFFFF));
+                    Arrays.Fill(chainTable, startOffset, chainTable.Length, unchecked((short)0xFFFF));
                 }
             }
             else
@@ -589,7 +589,7 @@ public sealed class LZ4
                 // The last call to compress was done on a large enough amount of data
                 // that it's fine to reset both tables
                 Arrays.Fill(hashTable, -1);
-                Arrays.Fill(chainTable, unchecked((short)(0xFFFF)));
+                Arrays.Fill(chainTable, unchecked((short)0xFFFF));
             }
 
             this.bytes = bytes;
@@ -652,7 +652,7 @@ public sealed class LZ4
                 delta = MAX_DISTANCE - 1;
             }
 
-            chainTable[off & MASK] = (short)(delta);
+            chainTable[off & MASK] = (short)delta;
             hashTable[h] = off;
         }
 
@@ -674,7 +674,7 @@ public sealed class LZ4
         {
             for (int i = 0; i < chainTable.Length; ++i)
             {
-                if (Asserts.Enabled && !(chainTable[i] == unchecked((short)(0xFFFF))))
+                if (Asserts.Enabled && !(chainTable[i] == unchecked((short)0xFFFF)))
                     throw new InvalidOperationException(Convert.ToString(i, CultureInfo.InvariantCulture));
             }
 

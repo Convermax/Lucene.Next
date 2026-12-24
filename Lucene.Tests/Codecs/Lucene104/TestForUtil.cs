@@ -17,7 +17,7 @@ public class TestForUtil : LuceneTestCase
             int bpv = TestUtil.NextInt(Random(), 1, 31);
             for (int j = 0; j < ForUtil.BLOCK_SIZE; ++j)
             {
-                values[i * ForUtil.BLOCK_SIZE + j] = RandomNumbers.RandomIntBetween(Random(), 0, (int)(PackedInts.MaxValue(bpv)));
+                values[i * ForUtil.BLOCK_SIZE + j] = RandomNumbers.RandomIntBetween(Random(), 0, (int)PackedInts.MaxValue(bpv));
             }
         }
 
@@ -38,7 +38,7 @@ public class TestForUtil : LuceneTestCase
                 }
 
                 int bpv = PackedInts.BitsRequired(or);
-                @out.WriteByte((byte)(bpv));
+                @out.WriteByte((byte)bpv);
                 forUtil.Encode(source, bpv, @out);
             }
 

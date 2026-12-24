@@ -465,7 +465,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                 int nThreads = AtLeast(8);
                 for (int i = 0; i < nThreads; i++)
                 {
-                    ThreadWrapper t = new ThreadWrapper((() =>
+                    ThreadWrapper t = new ThreadWrapper(() =>
                     {
                         try
                         {
@@ -479,7 +479,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                         {
                             throw new IOException(nameof(IOException), e);
                         }
-                    }));
+                    });
                     t.Start();
                     threads.Add(t);
                 }
@@ -578,7 +578,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(startDir));
             dir.SetAllowRandomFileNotFoundException(false);
             IndexWriter modifier = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).SetMaxBufferedDocs(1000).SetMergeScheduler(new ConcurrentMergeScheduler()));
-            ((ConcurrentMergeScheduler)(modifier.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
+            ((ConcurrentMergeScheduler)modifier.GetConfig().GetMergeScheduler()).SetSuppressExceptions();
             // For each disk size, first try to commit against
             // dir that will hit random IOExceptions & disk
             // full; after, give it infinite disk space & turn
@@ -592,7 +592,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                 }
 
                 double rate = 0.1;
-                double diskRatio = ((double)(diskFree)) / diskUsage;
+                double diskRatio = ((double)diskFree) / diskUsage;
                 long thisDiskFree;
                 string testName;
                 if (0 == x)
@@ -667,7 +667,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                         catch (InvalidOperationException ise)
                         {
                             // ok
-                            throw (IOException)(ise.GetCause());
+                            throw (IOException)ise.GetCause();
                         }
                     }
 
@@ -1348,9 +1348,9 @@ public class TestIndexWriterDelete : LuceneTestCase
         w = new IndexWriter(d, iwc);
         IndexReader r = DirectoryReader.Open(w, false, false);
         AssertTrue(w.TryDeleteDocument(r, 1) != -1);
-        AssertFalse(((StandardDirectoryReader)(r)).IsCurrent());
+        AssertFalse(((StandardDirectoryReader)r).IsCurrent());
         AssertTrue(w.TryDeleteDocument(r.Leaves()[0].Reader(), 0) != -1);
-        AssertFalse(((StandardDirectoryReader)(r)).IsCurrent());
+        AssertFalse(((StandardDirectoryReader)r).IsCurrent());
         r.Dispose();
         w.Dispose();
         r = DirectoryReader.Open(d);
@@ -1380,8 +1380,8 @@ public class TestIndexWriterDelete : LuceneTestCase
         IndexReader r = DirectoryReader.Open(w, false, false);
         w.DeleteDocuments(new Term("id", "1"));
         IndexReader r2 = DirectoryReader.Open(w, true, true);
-        AssertFalse(((StandardDirectoryReader)(r)).IsCurrent());
-        AssertTrue(((StandardDirectoryReader)(r2)).IsCurrent());
+        AssertFalse(((StandardDirectoryReader)r).IsCurrent());
+        AssertTrue(((StandardDirectoryReader)r2).IsCurrent());
         IOUtils.Dispose(r, r2, w, d);
     }
 

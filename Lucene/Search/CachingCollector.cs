@@ -260,7 +260,7 @@ public abstract class CachingCollector : FilterCollector
         protected override void PostCollect()
         {
             base.PostCollect();
-            ((ScoreCachingCollector)(collector)).scores.Add(CachedScores());
+            ((ScoreCachingCollector)collector).scores.Add(CachedScores());
         }
     }
 
@@ -303,7 +303,7 @@ public abstract class CachingCollector : FilterCollector
             bytesPerDoc += sizeof(float);
         }
 
-        int maxDocsToCache = (int)(((maxRAMMB * 1024 * 1024) / bytesPerDoc));
+        int maxDocsToCache = (int)((maxRAMMB * 1024 * 1024) / bytesPerDoc);
         return Create(other, cacheScores, maxDocsToCache);
     }
 

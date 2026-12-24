@@ -62,11 +62,11 @@ public sealed class ClassicAnalyzer : StopwordAnalyzerBase
         TokenStream tok = new ClassicFilter(src);
         tok = new LowerCaseFilter(tok);
         tok = new StopFilter(tok, stopwords);
-        return new TokenStreamComponents(((r) =>
+        return new TokenStreamComponents((r) =>
         {
             src.SetMaxTokenLength(this.maxTokenLength);
             src.SetReader(r);
-        }), tok);
+        }, tok);
     }
 
     public override TokenStream Normalize(string fieldName, TokenStream @in)

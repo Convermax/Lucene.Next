@@ -16,7 +16,7 @@ public class TermsEnumIndex
         // Use Big Endian so that longs are comparable
         if (term.length >= sizeof(long))
         {
-            return (long)(BitUtil.VH_BE_LONG.Get(term.bytes, term.offset));
+            return (long)BitUtil.VH_BE_LONG.Get(term.bytes, term.offset);
         }
         else
         {
@@ -24,7 +24,7 @@ public class TermsEnumIndex
             int o;
             if (sizeof(int) <= term.length)
             {
-                l = (int)(BitUtil.VH_BE_INT.Get(term.bytes, term.offset));
+                l = (int)BitUtil.VH_BE_INT.Get(term.bytes, term.offset);
                 o = sizeof(int);
             }
             else
@@ -35,13 +35,13 @@ public class TermsEnumIndex
 
             if (o + sizeof(short) <= term.length)
             {
-                l = (l << (sizeof(short) * 8)) | (long)ShortUtils.ToUnsignedLong((short)(BitUtil.VH_BE_SHORT.Get(term.bytes, term.offset + o)));
+                l = (l << (sizeof(short) * 8)) | (long)ShortUtils.ToUnsignedLong((short)BitUtil.VH_BE_SHORT.Get(term.bytes, term.offset + o));
                 o += sizeof(short);
             }
 
             if (o < term.length)
             {
-                l = (l << (sizeof(byte) * 8)) | (long)(ulong)(term.bytes[term.offset + o]);
+                l = (l << (sizeof(byte) * 8)) | (long)(ulong)term.bytes[term.offset + o];
             }
 
             l <<= (sizeof(long) - term.length) << 3;

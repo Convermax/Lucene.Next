@@ -90,12 +90,12 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
 
     public override Query Rewrite(IndexSearcher indexSearcher)
     {
-        SpanQuery rewritten = (SpanQuery)(match.Rewrite(indexSearcher));
+        SpanQuery rewritten = (SpanQuery)match.Rewrite(indexSearcher);
         if (rewritten != match)
         {
             try
             {
-                SpanPositionCheckQuery clone = (SpanPositionCheckQuery)(this.Clone());
+                SpanPositionCheckQuery clone = (SpanPositionCheckQuery)this.Clone();
                 clone.match = rewritten;
                 return clone;
             }
@@ -121,7 +121,7 @@ public abstract class SpanPositionCheckQuery : SpanQuery, ICloneable
     /// </summary>
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && match.Equals(((SpanPositionCheckQuery)(other)).match);
+        return SameClassAs(other) && match.Equals(((SpanPositionCheckQuery)other).match);
     }
 
     public override int GetHashCode()

@@ -49,7 +49,7 @@ public class QueryValueSource : ValueSource
     {
         if (typeof(QueryValueSource) != o.GetType())
             return false;
-        QueryValueSource other = (QueryValueSource)(o);
+        QueryValueSource other = (QueryValueSource)o;
         return this.q.Equals(other.q) && this.defVal == other.defVal;
     }
 
@@ -80,7 +80,7 @@ internal class QueryDocValues : FloatDocValues
         this.defVal = vs.defVal;
         this.q = vs.q;
         this.fcontext = fcontext;
-        Weight? w = fcontext == null ? null : (Weight?)(fcontext.GetValueOrDefaultNullable(vs));
+        Weight? w = fcontext == null ? null : (Weight?)fcontext.GetValueOrDefaultNullable(vs);
         if (w == null)
         {
             IndexSearcher weightSearcher;
@@ -90,7 +90,7 @@ internal class QueryDocValues : FloatDocValues
             }
             else
             {
-                weightSearcher = (IndexSearcher)(fcontext.GetOrDefault("searcher", null));
+                weightSearcher = (IndexSearcher)fcontext.GetOrDefault("searcher", null);
                 if (weightSearcher == null)
                 {
                     weightSearcher = new IndexSearcher(ReaderUtil.GetTopLevelContext(readerContext));
@@ -98,7 +98,7 @@ internal class QueryDocValues : FloatDocValues
             }
 
             vs.CreateWeight(fcontext, weightSearcher);
-            w = (Weight)(fcontext[vs]);
+            w = (Weight)fcontext[vs];
         }
 
         weight = w;

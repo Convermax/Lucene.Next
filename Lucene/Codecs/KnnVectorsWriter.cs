@@ -45,7 +45,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         {
             case VectorEncoding.BYTE:
                 {
-                    KnnFieldVectorsWriter<byte[]> byteWriter = (KnnFieldVectorsWriter<byte[]>)(AddField(fieldInfo));
+                    KnnFieldVectorsWriter<byte[]> byteWriter = (KnnFieldVectorsWriter<byte[]>)AddField(fieldInfo);
                     ByteVectorValues mergedBytes = MergedVectorValues.MergeByteVectorValues(fieldInfo, mergeState);
                     KnnVectorValues.DocIndexIterator iter = mergedBytes.GetEnumerator();
                     for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iter.NextDoc())
@@ -57,7 +57,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
 
             case VectorEncoding.FLOAT32:
                 {
-                    KnnFieldVectorsWriter<float[]> floatWriter = (KnnFieldVectorsWriter<float[]>)(AddField(fieldInfo));
+                    KnnFieldVectorsWriter<float[]> floatWriter = (KnnFieldVectorsWriter<float[]>)AddField(fieldInfo);
                     FloatVectorValues mergedFloats = MergedVectorValues.MergeFloatVectorValues(fieldInfo, mergeState);
                     KnnVectorValues.DocIndexIterator iter = mergedFloats.GetEnumerator();
                     for (int doc = iter.NextDoc(); doc != DocIdSetIterator.NO_MORE_DOCS; doc = iter.NextDoc())
@@ -256,11 +256,11 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         //       maybe we can do a further refactoring
         Objects.RequireNonNull(oldDocIds);
         Objects.RequireNonNull(sortMap);
-        if (Asserts.Enabled && !((old2NewOrd != null || new2OldOrd != null || newDocsWithField != null)))
+        if (Asserts.Enabled && !(old2NewOrd != null || new2OldOrd != null || newDocsWithField != null))
             throw new InvalidOperationException("(old2NewOrd!=null||new2OldOrd!=null||newDocsWithField!=null)");
-        if (Asserts.Enabled && !((old2NewOrd == null || old2NewOrd.Length == oldDocIds.Cardinality())))
+        if (Asserts.Enabled && !(old2NewOrd == null || old2NewOrd.Length == oldDocIds.Cardinality()))
             throw new InvalidOperationException("(old2NewOrd==null||old2NewOrd.length==oldDocIds.Cardinality())");
-        if (Asserts.Enabled && !((new2OldOrd == null || new2OldOrd.Length == oldDocIds.Cardinality())))
+        if (Asserts.Enabled && !(new2OldOrd == null || new2OldOrd.Length == oldDocIds.Cardinality()))
             throw new InvalidOperationException("(new2OldOrd==null||new2OldOrd.length==oldDocIds.Cardinality())");
         IntIntHashMap newIdToOldOrd = new IntIntHashMap();
         DocIdSetIterator iterator = oldDocIds.GetEnumerator();
@@ -366,7 +366,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         public static FloatVectorValues MergeFloatVectorValues(FieldInfo fieldInfo, MergeState mergeState)
         {
             ValidateFieldEncoding(fieldInfo, VectorEncoding.FLOAT32);
-            return new MergedFloat32VectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, ((knnVectorsReader) => knnVectorsReader.GetFloatVectorValues(fieldInfo.name)), (v, s) => new FloatVectorValuesSub(v, s)), mergeState);
+            return new MergedFloat32VectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, (knnVectorsReader) => knnVectorsReader.GetFloatVectorValues(fieldInfo.name), (v, s) => new FloatVectorValuesSub(v, s)), mergeState);
         }
 
         /// <summary>
@@ -375,7 +375,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         public static Float16VectorValues MergeFloat16VectorValues(FieldInfo fieldInfo, MergeState mergeState)
         {
             ValidateFieldEncoding(fieldInfo, VectorEncoding.FLOAT16);
-            return new MergedFloat16VectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, ((knnVectorsReader) => knnVectorsReader.GetFloat16VectorValues(fieldInfo.name)), (v, s) => new Float16VectorValuesSub(v, s)), mergeState);
+            return new MergedFloat16VectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, (knnVectorsReader) => knnVectorsReader.GetFloat16VectorValues(fieldInfo.name), (v, s) => new Float16VectorValuesSub(v, s)), mergeState);
         }
 
         /// <summary>
@@ -384,7 +384,7 @@ public abstract class KnnVectorsWriter : Accountable, IDisposable
         public static ByteVectorValues MergeByteVectorValues(FieldInfo fieldInfo, MergeState mergeState)
         {
             ValidateFieldEncoding(fieldInfo, VectorEncoding.BYTE);
-            return new MergedByteVectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, ((knnVectorsReader) => knnVectorsReader.GetByteVectorValues(fieldInfo.name)), (v, s) => new ByteVectorValuesSub(v, s)), mergeState);
+            return new MergedByteVectorValues(MergeVectorValues(mergeState.knnVectorsReaders, mergeState.docMaps, fieldInfo, mergeState.fieldInfos, (knnVectorsReader) => knnVectorsReader.GetByteVectorValues(fieldInfo.name), (v, s) => new ByteVectorValuesSub(v, s)), mergeState);
         }
 
         /// <summary>

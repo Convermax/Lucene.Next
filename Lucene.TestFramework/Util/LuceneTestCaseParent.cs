@@ -563,7 +563,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             else
             {
                 // advance()
-                int skip = docid + (int)(Math.Ceiling(Math.Abs(skipInterval + Random().NextGaussian() * averageGap)));
+                int skip = docid + (int)Math.Ceiling(Math.Abs(skipInterval + Random().NextGaussian() * averageGap));
                 docid = leftDocs.Advance(skip);
                 AssertEquals(info, docid, rightDocs.Advance(skip));
             }
@@ -606,7 +606,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             else
             {
                 // advance()
-                int skip = docid + (int)(Math.Ceiling(Math.Abs(skipInterval + Random().NextGaussian() * averageGap)));
+                int skip = docid + (int)Math.Ceiling(Math.Abs(skipInterval + Random().NextGaussian() * averageGap));
                 docid = leftDocs.Advance(skip);
                 AssertEquals(info, docid, rightDocs.Advance(skip));
             }
@@ -676,7 +676,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                             break;
                         case 1:
                             // past the last term
-                            tests.Add(new BytesRef(new byte[] { (byte)(0xFF), (byte)(0xFF) }));
+                            tests.Add(new BytesRef(new byte[] { (byte)0xFF, (byte)0xFF }));
                             break;
                         case 2:
                             // random term
@@ -1205,7 +1205,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// </summary>
     public static BytesRef NewBytesRef(BytesRef b)
     {
-        if (Asserts.Enabled && !(b.IsValid()))
+        if (Asserts.Enabled && !b.IsValid())
             throw new InvalidOperationException("b.IsValid()");
         return NewBytesRef(b.bytes, b.offset, b.length);
     }
@@ -1272,7 +1272,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         byte[] bytes = new byte[startOffset + length + endPadding];
         Array.Copy(bytesIn, offset, bytes, startOffset, length);
         BytesRef it = new BytesRef(bytes, startOffset, length);
-        if (Asserts.Enabled && !(it.IsValid()))
+        if (Asserts.Enabled && !it.IsValid())
             throw new InvalidOperationException("it.IsValid()");
         if (RandomNumbers.RandomIntBetween(Random(), 1, 17) == 7)
         {
@@ -1695,7 +1695,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     public static bool CallStackContains(Type clazz, string methodName)
     {
         string className = clazz.GetName();
-        return SW_WITH_METHODS.Walk(((s) => s.Skip(1).AnyMatch(((f) => className.Equals(f.GetClassName()) && methodName.Equals(f.GetMethodName())))));
+        return SW_WITH_METHODS.Walk((s) => s.Skip(1).AnyMatch((f) => className.Equals(f.GetClassName()) && methodName.Equals(f.GetMethodName())));
     }
 
     /// <summary>
@@ -1705,7 +1705,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     public static bool CallStackContainsAnyOf(params string[] methodNames)
     {
         var names = new HashSet<string>(methodNames);
-        return SW_WITH_METHODS.Walk(((s) => s.Skip(1).Map(f => f.GetMethodName()).AnyMatch(m => names.Contains(m))));
+        return SW_WITH_METHODS.Walk((s) => s.Skip(1).Map(f => f.GetMethodName()).AnyMatch(m => names.Contains(m)));
     }
 
     /// <summary>
@@ -1713,7 +1713,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
     /// </summary>
     public static bool CallStackContains(Type clazz)
     {
-        return SW_NO_METHODS.Walk(((s) => s.Skip(1).Map(f => f.GetClassName()).AnyMatch(c => clazz.GetName().Equals(c))));
+        return SW_NO_METHODS.Walk((s) => s.Skip(1).Map(f => f.GetClassName()).AnyMatch(c => clazz.GetName().Equals(c)));
     }
 
     /// <summary>
@@ -2373,22 +2373,22 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
     public static MockDirectoryWrapper NewMockDirectory(Random r)
     {
-        return (MockDirectoryWrapper)(WrapDirectory(r, NewDirectoryImpl(r, TEST_DIRECTORY), false, false));
+        return (MockDirectoryWrapper)WrapDirectory(r, NewDirectoryImpl(r, TEST_DIRECTORY), false, false);
     }
 
     public static MockDirectoryWrapper NewMockDirectory(Random r, LockFactory lf)
     {
-        return (MockDirectoryWrapper)(WrapDirectory(r, NewDirectoryImpl(r, TEST_DIRECTORY, lf), false, false));
+        return (MockDirectoryWrapper)WrapDirectory(r, NewDirectoryImpl(r, TEST_DIRECTORY, lf), false, false);
     }
 
     public static MockDirectoryWrapper NewMockFSDirectory(FileSystemInfo f)
     {
-        return (MockDirectoryWrapper)(NewFSDirectory(f, FSLockFactory.GetDefault(), false));
+        return (MockDirectoryWrapper)NewFSDirectory(f, FSLockFactory.GetDefault(), false);
     }
 
     public static MockDirectoryWrapper NewMockFSDirectory(FileSystemInfo f, LockFactory lf)
     {
-        return (MockDirectoryWrapper)(NewFSDirectory(f, lf, false));
+        return (MockDirectoryWrapper)NewFSDirectory(f, lf, false);
     }
 
     public static FileSystemInfo AddVirusChecker(FileSystemInfo path)
@@ -2625,7 +2625,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                         JavaSystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeaf/CompositeReader");
                     }
 
-                    r = (r is LeafReader) ? new ParallelLeafReader((LeafReader)(r)) : new ParallelCompositeReader((CompositeReader)(r));
+                    r = (r is LeafReader) ? new ParallelLeafReader((LeafReader)r) : new ParallelCompositeReader((CompositeReader)r);
                     break;
                 case 1:
                     if (r is LeafReader ar)
@@ -2660,11 +2660,11 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
                     if (r is LeafReader)
                     {
-                        r = new AssertingLeafReader((LeafReader)(r));
+                        r = new AssertingLeafReader((LeafReader)r);
                     }
                     else if (r is DirectoryReader)
                     {
-                        r = new AssertingDirectoryReader((DirectoryReader)(r));
+                        r = new AssertingDirectoryReader((DirectoryReader)r);
                     }
 
                     break;
@@ -2676,15 +2676,15 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
                     if (r is LeafReader)
                     {
-                        r = new MismatchedLeafReader((LeafReader)(r), random);
+                        r = new MismatchedLeafReader((LeafReader)r, random);
                     }
                     else if (r is DirectoryReader)
                     {
-                        r = new MismatchedDirectoryReader((DirectoryReader)(r), random);
+                        r = new MismatchedDirectoryReader((DirectoryReader)r, random);
                     }
                     else if (r is CodecReader)
                     {
-                        r = new MismatchedCodecReader((CodecReader)(r), random);
+                        r = new MismatchedCodecReader((CodecReader)r, random);
                     }
 
                     break;
@@ -2696,7 +2696,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
                     if (r is CodecReader)
                     {
-                        r = new MergingCodecReader((CodecReader)(r));
+                        r = new MergingCodecReader((CodecReader)r);
                     }
                     else if (r is DirectoryReader)
                     {
@@ -2712,7 +2712,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
                         if (allLeavesAreCodecReaders)
                         {
-                            r = new MergingDirectoryReaderWrapper((DirectoryReader)(r));
+                            r = new MergingDirectoryReaderWrapper((DirectoryReader)r);
                         }
                     }
 
@@ -2938,7 +2938,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
             if (random.NextBoolean())
             {
-                ret.SetQueryCache(new LRUQueryCache(100, 1024 * 1024, ((_) => true), 1F));
+                ret.SetQueryCache(new LRUQueryCache(100, 1024 * 1024, (_) => true, 1F));
                 ret.SetQueryCachingPolicy(MAYBE_CACHE_POLICY);
             }
 
@@ -2983,13 +2983,13 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             ret.SetSimilarity(GetTestFrameworkInfra().GetClassEnv().similarity);
             if (random.NextBoolean())
             {
-                ret.SetQueryCache(new LRUQueryCache(100, 1024 * 1024, ((_) => true), 1F));
+                ret.SetQueryCache(new LRUQueryCache(100, 1024 * 1024, (_) => true, 1F));
                 ret.SetQueryCachingPolicy(MAYBE_CACHE_POLICY);
             }
 
             if (Random().NextBoolean())
             {
-                ret.SetTimeout((() => false));
+                ret.SetTimeout(() => false);
             }
 
             return ret;
@@ -3081,15 +3081,15 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             MergePolicy mp = conf.GetMergePolicy();
             if (mp is TieredMergePolicy)
             {
-                ((TieredMergePolicy)(mp)).SetMaxMergedSegmentMB(5000.0);
+                ((TieredMergePolicy)mp).SetMaxMergedSegmentMB(5000.0);
             }
             else if (mp is LogByteSizeMergePolicy)
             {
-                ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1000.0);
+                ((LogByteSizeMergePolicy)mp).SetMaxMergeMB(1000.0);
             }
             else if (mp is LogMergePolicy)
             {
-                ((LogMergePolicy)(mp)).SetMaxMergeDocs(100000);
+                ((LogMergePolicy)mp).SetMaxMergeDocs(100000);
             }
 
             // when running nightly, merging can still have crazy parameters,

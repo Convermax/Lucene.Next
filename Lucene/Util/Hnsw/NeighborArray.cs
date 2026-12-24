@@ -43,8 +43,8 @@ public class NeighborArray
         if (size > 0)
         {
             float previousScore = scores[size - 1];
-            if (Asserts.Enabled && !(((scoresDescOrder && (previousScore >= newScore)) || (scoresDescOrder == false && (previousScore <= newScore)))))
-                throw new InvalidOperationException("Nodes are added in an incorrect order! Comparing " + newScore + " to " + IntStream.Range(0, size).MapToObj(((i) => "" + scores[i])).Collect(Collectors.Joining(", ", "[", "]")));
+            if (Asserts.Enabled && !((scoresDescOrder && (previousScore >= newScore)) || (scoresDescOrder == false && (previousScore <= newScore))))
+                throw new InvalidOperationException("Nodes are added in an incorrect order! Comparing " + newScore + " to " + IntStream.Range(0, size).MapToObj((i) => "" + scores[i]).Collect(Collectors.Joining(", ", "[", "]")));
         }
 
         GrowArrays();
@@ -94,7 +94,7 @@ public class NeighborArray
         if (onHeapMemoryUsageListener != null)
         {
             int lengthDelta = newLength - previousLength;
-            onHeapMemoryUsageListener((long)((lengthDelta)) * sizeof(int) + (long)((lengthDelta)) * sizeof(float));
+            onHeapMemoryUsageListener((long)lengthDelta * sizeof(int) + (long)lengthDelta * sizeof(float));
         }
     }
 

@@ -113,7 +113,7 @@ public class TestSegmentReader : LuceneTestCase
             {
                 BytesRef term = termsEnum.Term();
                 AssertTrue(term != null);
-                string fieldValue = (string)(DocHelper.nameValues[field]);
+                string fieldValue = (string)DocHelper.nameValues[field];
                 AssertTrue(fieldValue.IndexOf(term.Utf8ToString()) != -1);
             }
         }
@@ -164,7 +164,7 @@ public class TestSegmentReader : LuceneTestCase
         while (termsEnum.Next() != null)
         {
             string term = termsEnum.Term().Utf8ToString();
-            int freq = (int)(termsEnum.TotalTermFreq());
+            int freq = (int)termsEnum.TotalTermFreq();
             AssertTrue(DocHelper.FIELD_2_TEXT.IndexOf(term) != -1);
             AssertTrue(freq > 0);
         }
@@ -177,21 +177,21 @@ public class TestSegmentReader : LuceneTestCase
     public virtual void TestOutOfBoundsAccess()
     {
         int numDocs = reader.MaxDoc();
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             reader.StoredFields().Document(-1);
-        }));
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        });
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             Fields? dummy = reader.TermVectors()[-1];
-        }));
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        });
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             reader.StoredFields().Document(numDocs);
-        }));
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        });
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             Fields? dummy = reader.TermVectors()[numDocs];
-        }));
+        });
     }
 }

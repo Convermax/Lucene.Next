@@ -134,10 +134,10 @@ public class TestCommonTermsQuery : LuceneTestCase
         Random random = Random();
         CommonTermsQuery query = new CommonTermsQuery(RandomOccur(random), RandomOccur(random), Random().NextFloat());
         // null values are not supported
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             query.Add(null);
-        }));
+        });
     }
 
     public virtual void TestMinShouldMatch()
@@ -275,14 +275,14 @@ public class TestCommonTermsQuery : LuceneTestCase
     public virtual void TestIllegalOccur()
     {
         Random random = Random();
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new CommonTermsQuery(Occur.MUST_NOT, RandomOccur(random), Random().NextFloat());
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new CommonTermsQuery(RandomOccur(random), Occur.MUST_NOT, Random().NextFloat());
-        }));
+        });
     }
 
     public virtual void TestExtend()
@@ -356,7 +356,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         LeafReader wrapper = GetOnlyLeafReader(reader);
         string field = "body";
         Terms terms = wrapper.Terms(field);
-        IComparer<TermAndFreq> compareFreq = Comparator.ComparingInt<TermAndFreq>(((tf) => tf.freq));
+        IComparer<TermAndFreq> compareFreq = Comparator.ComparingInt<TermAndFreq>((tf) => tf.freq);
         PriorityQueue<TermAndFreq> lowFreqQueue = PriorityQueue.UsingComparator(5, compareFreq.Reversed());
         PriorityQueue<TermAndFreq> highFreqQueue = PriorityQueue.UsingComparator(5, compareFreq);
         try

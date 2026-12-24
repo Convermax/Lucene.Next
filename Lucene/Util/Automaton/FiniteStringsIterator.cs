@@ -116,7 +116,7 @@ public class FiniteStringsIterator
             {
                 // No more transitions leaving this state, pop/return back to previous state:
                 int state = node.state;
-                if (Asserts.Enabled && !(pathStates[state]))
+                if (Asserts.Enabled && !pathStates[state])
                     throw new InvalidOperationException("pathStates[state]");
                 pathStates.Clear(state);
                 depth--;

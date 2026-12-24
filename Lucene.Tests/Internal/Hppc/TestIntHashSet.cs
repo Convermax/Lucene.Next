@@ -51,10 +51,10 @@ public class TestIntHashSet : LuceneTestCase
         MatcherAssert.AssertThat(set.IndexGet(set.IndexOf(key1)), Is(EqualTo(key1)));
         if (TEST_ASSERTS_ENABLED)
         {
-            ExpectThrows(typeof(InvalidOperationException), (() =>
+            ExpectThrows(typeof(InvalidOperationException), () =>
             {
                 set.IndexGet(set.IndexOf(key2));
-            }));
+            });
         }
 
         MatcherAssert.AssertThat(set.IndexReplace(set.IndexOf(keyE), keyE), Is(EqualTo(keyE)));

@@ -41,7 +41,7 @@ public class TestDictionary : LuceneTestCase
         using (Stream stream = GetType().GetResourceAsStream("simple.dic"))
         {
             StreamReader reader = new StreamReader(stream, UTF8);
-            HashSet<string> allWords = new Stream<string>(reader.Lines().Skip(1)).Map(((s) => s.Split("/")[0])).Collect(Collectors.ToSet<string>());
+            HashSet<string> allWords = new Stream<string>(reader.Lines().Skip(1)).Map((s) => s.Split("/")[0]).Collect(Collectors.ToSet<string>());
             int maxLength = allWords.Stream().MapToInt(v => v.Length).Max().OrElseThrow();
             for (int min = 1; min <= maxLength + 1; min++)
             {
@@ -63,16 +63,16 @@ public class TestDictionary : LuceneTestCase
     private void CheckProcessWords(Dictionary dictionary, HashSet<string> allWords, int minLength, int maxLength)
     {
         HashSet<string> processed = ProcessSuggestibleWords(dictionary, minLength, maxLength);
-        HashSet<string> filtered = allWords.Stream().Filter(((s) => minLength <= s.Length && s.Length <= maxLength)).Collect(Collectors.ToSet<string>());
+        HashSet<string> filtered = allWords.Stream().Filter((s) => minLength <= s.Length && s.Length <= maxLength).Collect(Collectors.ToSet<string>());
         AssertEquals("For lengths [" + minLength + "," + maxLength + "]", filtered, processed);
     }
 
     private static HashSet<string> ProcessSuggestibleWords(Dictionary dictionary, int minLength, int maxLength)
     {
         HashSet<string> processed = new HashSet<string>();
-        dictionary.words.ProcessSuggestibleWords(minLength, maxLength, ((e) => processed.Add(e.Root().ToString())));
+        dictionary.words.ProcessSuggestibleWords(minLength, maxLength, (e) => processed.Add(e.Root().ToString()));
         HashSet<string> cached = new HashSet<string>();
-        SuggestibleEntryCache.BuildCache(dictionary.words, () => { }).ProcessSuggestibleWords(minLength, maxLength, ((e) => cached.Add(e.Root().ToString())));
+        SuggestibleEntryCache.BuildCache(dictionary.words, () => { }).ProcessSuggestibleWords(minLength, maxLength, (e) => cached.Add(e.Root().ToString()));
         AssertEquals(processed, cached);
         return processed;
     }
@@ -107,14 +107,14 @@ public class TestDictionary : LuceneTestCase
     // malformed rule causes ParseException
     public virtual void TestInvalidData()
     {
-        ParseException expected = ExpectThrows<ParseException>(typeof(ParseException), (() => LoadDictionary("broken.aff", "simple.dic")));
+        ParseException expected = ExpectThrows<ParseException>(typeof(ParseException), () => LoadDictionary("broken.aff", "simple.dic"));
         AssertTrue(expected.GetMessage().StartsWith("Invalid syntax"));
         AssertEquals(24, expected.ErrorOffset);
         IList<string> names = new List<string> { "broken_missingAffRule.aff", "broken_extraAffRule.aff", "broken_extraAffRule_last.aff", "broken_extraAffRule_beforeAnother.aff", "broken_mismatchedAffix.aff" };
         foreach (string name in names)
         {
             string msg = "Expected ParseException on " + name;
-            ExpectThrows<ParseException>(typeof(ParseException), msg, (() => LoadDictionary(name, "simple.dic")));
+            ExpectThrows<ParseException>(typeof(ParseException), msg, () => LoadDictionary(name, "simple.dic"));
         }
     }
 

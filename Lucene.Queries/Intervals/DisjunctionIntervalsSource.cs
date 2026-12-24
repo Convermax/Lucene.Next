@@ -80,7 +80,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
             return null;
         }
 
-        DisjunctionIntervalIterator it = new DisjunctionIntervalIterator(subMatches.Stream().Map(((m) => IntervalMatches.WrapMatches(m, doc))).ToList());
+        DisjunctionIntervalIterator it = new DisjunctionIntervalIterator(subMatches.Stream().Map((m) => IntervalMatches.WrapMatches(m, doc)).ToList());
         if (it.Advance(doc) != doc)
         {
             return null;
@@ -95,7 +95,7 @@ internal class DisjunctionIntervalsSource : IntervalsSource
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        DisjunctionIntervalsSource that = (DisjunctionIntervalsSource)(o);
+        DisjunctionIntervalsSource that = (DisjunctionIntervalsSource)o;
         return Objects.Equals(subSources, that.subSources);
     }
 

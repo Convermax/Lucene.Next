@@ -31,7 +31,7 @@ public class NormValueSource : ValueSource
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        IndexSearcher searcher = (IndexSearcher)(context["searcher"]);
+        IndexSearcher searcher = (IndexSearcher)context["searcher"];
         TFIDFSimilarity similarity = IDFValueSource.AsTFIDF(searcher.GetSimilarity(), field);
         if (similarity == null)
         {
@@ -85,7 +85,7 @@ public class NormValueSource : ValueSource
             return false;
         }
 
-        return this.field.Equals(((NormValueSource)(o)).field);
+        return this.field.Equals(((NormValueSource)o).field);
     }
 
     public override int GetHashCode()

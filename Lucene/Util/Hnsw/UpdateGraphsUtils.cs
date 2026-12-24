@@ -114,16 +114,16 @@ public class UpdateGraphsUtils
 
     private static long Encode(int value1, int value2)
     {
-        return (((long)(-value1)) << 32) | (value2 & 0xFFFFFFFFL);
+        return (((long)-value1) << 32) | (value2 & 0xFFFFFFFFL);
     }
 
     private static int DecodeValue1(long encoded)
     {
-        return (int)(-(encoded >> 32));
+        return (int)-(encoded >> 32);
     }
 
     private static int DecodeValue2(long encoded)
     {
-        return (int)((encoded & 0xFFFFFFFFL));
+        return (int)(encoded & 0xFFFFFFFFL);
     }
 }

@@ -46,7 +46,7 @@ public class ConstKnnFloatValueSource : ValueSource
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        ConstKnnFloatValueSource other = (ConstKnnFloatValueSource)(o);
+        ConstKnnFloatValueSource other = (ConstKnnFloatValueSource)o;
         return Arrays.Equals(vector, other.vector);
     }
 

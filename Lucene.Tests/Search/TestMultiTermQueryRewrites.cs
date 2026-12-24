@@ -61,7 +61,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         if (q is ConstantScoreQuery)
         {
             // wrapped as ConstantScoreQuery
-            q = ((ConstantScoreQuery)(q)).GetQuery();
+            q = ((ConstantScoreQuery)q).GetQuery();
         }
 
         return q;
@@ -70,13 +70,13 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
     private Term ExtractTerm(Query q)
     {
         q = ExtractInnerQuery(q);
-        return ((TermQuery)(q)).GetTerm();
+        return ((TermQuery)q).GetTerm();
     }
 
     private void CheckBooleanQueryOrder(Query q)
     {
         q = ExtractInnerQuery(q);
-        BooleanQuery bq = (BooleanQuery)(q);
+        BooleanQuery bq = (BooleanQuery)q;
         Term last = null, act;
         foreach (BooleanClause clause in bq.Clauses())
         {
@@ -124,8 +124,8 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
     {
         foreach (BooleanClause clause in bq.Clauses())
         {
-            BoostQuery boostQ = (BoostQuery)(clause.query);
-            TermQuery mtq = (TermQuery)(boostQ.GetQuery());
+            BoostQuery boostQ = (BoostQuery)clause.query;
+            TermQuery mtq = (TermQuery)boostQ.GetQuery();
             AssertEquals("Parallel sorting of boosts in rewrite mode broken", float.Parse(mtq.GetTerm().Text()), boostQ.GetBoost(), 0);
         }
     }
@@ -153,10 +153,10 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         }
         else
         {
-            CheckBooleanQueryBoosts((BooleanQuery)(q1));
-            CheckBooleanQueryBoosts((BooleanQuery)(q2));
-            CheckBooleanQueryBoosts((BooleanQuery)(q3));
-            if (Asserts.Enabled && !(false))
+            CheckBooleanQueryBoosts((BooleanQuery)q1);
+            CheckBooleanQueryBoosts((BooleanQuery)q2);
+            CheckBooleanQueryBoosts((BooleanQuery)q3);
+            if (Asserts.Enabled && !false)
                 throw new InvalidOperationException("false");
         }
     }
@@ -178,7 +178,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
                 return AcceptStatus.NO;
             }
 
-            char c = (char)((term.bytes[term.offset] & 0xff));
+            char c = (char)(term.bytes[term.offset] & 0xff);
             if (c >= '2')
             {
                 if (c <= '7')
@@ -232,10 +232,10 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         MultiTermQuery mtq = TermRangeQuery.NewStringRange("data", "2", "7", true, true, method);
         try
         {
-            IndexSearcher.TooManyClauses expected = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
+            IndexSearcher.TooManyClauses expected = ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
             {
                 multiSearcherDupls.Rewrite(mtq);
-            }));
+            });
             //  Maybe remove this assert in later versions, when internal API changes:
             AssertTrue("Should throw BooleanQuery.TooManyClauses with a stacktrace containing checkMaxClauseCount()", expected.StackTrace.Contains("CheckMaxClauseCount"));
         }
@@ -291,11 +291,11 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         BooleanQuery bq = new BooleanQuery.Builder().Add(new BoostQuery(new TermQuery(new Term("text", "aaaa")), 2.0F), BooleanClause.Occur.SHOULD).Add(new FuzzyQuery(new Term("text", "aaaa"), 1), BooleanClause.Occur.SHOULD).Build();
-        BooleanQuery rewritten = (BooleanQuery)(searcher.Rewrite(bq));
+        BooleanQuery rewritten = (BooleanQuery)searcher.Rewrite(bq);
         IList<TermQuery> termQueries = ExtractTermQueries(rewritten, new List<TermQuery>());
         // check if "aaaa" term query was kept and not merged with blended term query
         // with wrong docFreq produced from fuzzy query
-        bool found = termQueries.Stream().AnyMatch(((q) => q.GetTerm().Text().Equals("aaaa") && q.GetTermStates() == null));
+        bool found = termQueries.Stream().AnyMatch((q) => q.GetTerm().Text().Equals("aaaa") && q.GetTermStates() == null);
         AssertTrue(found);
         IOUtils.Dispose(reader, w, dir);
     }
@@ -304,15 +304,15 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
     {
         if (query is BooleanQuery)
         {
-            ((BooleanQuery)(query)).Clauses().ForEach(((c) => ExtractTermQueries(c.query, result)));
+            ((BooleanQuery)query).Clauses().ForEach((c) => ExtractTermQueries(c.query, result));
         }
         else if (query is BoostQuery)
         {
-            ExtractTermQueries(((BoostQuery)(query)).GetQuery(), result);
+            ExtractTermQueries(((BoostQuery)query).GetQuery(), result);
         }
         else if (query is TermQuery)
         {
-            result.Add((TermQuery)(query));
+            result.Add((TermQuery)query);
         }
 
         return result;

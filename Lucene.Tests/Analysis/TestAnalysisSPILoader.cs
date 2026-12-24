@@ -27,14 +27,14 @@ public class TestAnalysisSPILoader : LuceneTestCase
 
     public virtual void TestBogusLookupTokenizer()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenizerFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary<string, string>());
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenizerFactory.ForName("!(**#$U*#$*", new Dictionary<string, string>());
-        }));
+        });
     }
 
     public virtual void TestLookupTokenizerClass()
@@ -46,14 +46,14 @@ public class TestAnalysisSPILoader : LuceneTestCase
 
     public virtual void TestBogusLookupTokenizerClass()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenizerFactory.LookupClass("sdfsdfsdfdsfsdfsdf");
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenizerFactory.LookupClass("!(**#$U*#$*");
-        }));
+        });
     }
 
     public virtual void TestAvailableTokenizers()
@@ -70,14 +70,14 @@ public class TestAnalysisSPILoader : LuceneTestCase
 
     public virtual void TestBogusLookupTokenFilter()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary<string, string>());
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory.ForName("!(**#$U*#$*", new Dictionary<string, string>());
-        }));
+        });
     }
 
     public virtual void TestLookupTokenFilterClass()
@@ -89,14 +89,14 @@ public class TestAnalysisSPILoader : LuceneTestCase
 
     public virtual void TestBogusLookupTokenFilterClass()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory.LookupClass("sdfsdfsdfdsfsdfsdf");
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory.LookupClass("!(**#$U*#$*");
-        }));
+        });
     }
 
     public virtual void TestAvailableTokenFilters()
@@ -113,14 +113,14 @@ public class TestAnalysisSPILoader : LuceneTestCase
 
     public virtual void TestBogusLookupCharFilter()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             CharFilterFactory.ForName("sdfsdfsdfdsfsdfsdf", new Dictionary<string, string>());
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             CharFilterFactory.ForName("!(**#$U*#$*", new Dictionary<string, string>());
-        }));
+        });
     }
 
     public virtual void TestLookupCharFilterClass()
@@ -132,14 +132,14 @@ public class TestAnalysisSPILoader : LuceneTestCase
 
     public virtual void TestBogusLookupCharFilterClass()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             CharFilterFactory.LookupClass("sdfsdfsdfdsfsdfsdf");
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             CharFilterFactory.LookupClass("!(**#$U*#$*");
-        }));
+        });
     }
 
     public virtual void TestAvailableCharFilters()

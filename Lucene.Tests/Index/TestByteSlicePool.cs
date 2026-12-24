@@ -55,7 +55,7 @@ public class TestByteSlicePool : LuceneTestCase
         AssertEquals(0, slicePool.NewSlice(ByteBlockPool.BYTE_BLOCK_SIZE));
         AssertArrayEquals(blockPool.buffer, blockPool.GetBuffer(0));
         blockPool.NextBuffer();
-        AssertThrows(typeof(ArgumentException), (() => slicePool.NewSlice(ByteBlockPool.BYTE_BLOCK_SIZE + 1)));
+        AssertThrows(typeof(ArgumentException), () => slicePool.NewSlice(ByteBlockPool.BYTE_BLOCK_SIZE + 1));
     }
 
     /// <summary>
@@ -200,7 +200,7 @@ public class TestByteSlicePool : LuceneTestCase
             }
 
             // No, read more
-            int globalSliceOffset = (int)(BitUtil.VH_LE_INT.Get(slice, sliceOffset + sliceLength));
+            int globalSliceOffset = (int)BitUtil.VH_LE_INT.Get(slice, sliceOffset + sliceLength);
             slice = blockPool.GetBuffer(globalSliceOffset / ByteBlockPool.BYTE_BLOCK_SIZE);
             sliceOffset = globalSliceOffset % ByteBlockPool.BYTE_BLOCK_SIZE;
             sliceLength = ByteSlicePool.LEVEL_SIZE_ARRAY[sliceSizeIdx] - 4;

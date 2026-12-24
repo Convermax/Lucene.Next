@@ -72,7 +72,7 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
             blocks[i] = null;
         }
 
-        bytesUsed.AddAndGet(-(end - stop) * (long)(blockSize));
+        bytesUsed.AddAndGet(-(end - stop) * (long)blockSize);
         if (Asserts.Enabled && !(bytesUsed.Get() >= 0))
             throw new InvalidOperationException("bytesUsed.Get()>=0");
     }
@@ -128,7 +128,7 @@ public sealed class RecyclingByteBlockAllocator : ByteBlockPool.Allocator
             freeByteBlocks[--freeBlocks] = null;
         }
 
-        bytesUsed.AddAndGet(-count * (long)(blockSize));
+        bytesUsed.AddAndGet(-count * (long)blockSize);
         if (Asserts.Enabled && !(bytesUsed.Get() >= 0))
             throw new InvalidOperationException("bytesUsed.Get()>=0");
         return count;

@@ -57,7 +57,7 @@ public class TypeAttributeImpl : AttributeImpl, TypeAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        TypeAttribute t = (TypeAttribute)(target);
+        TypeAttribute t = (TypeAttribute)target;
         t.SetType(type);
     }
 

@@ -17,10 +17,10 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
     {
         if (Asserts.Enabled && !(graph.MaxConn() > 0))
             throw new InvalidOperationException("graph must have known max connections");
-        float filterRatio = filterSize / (float)(graph.Size());
-        this.maxExplorationMultiplier = (int)(MathUtils.Round(Math.Min(1 / filterRatio, graph.MaxConn() / 2.0)));
+        float filterRatio = filterSize / (float)graph.Size();
+        this.maxExplorationMultiplier = (int)MathUtils.Round(Math.Min(1 / filterRatio, graph.MaxConn() / 2.0));
         // As the filter gets exceptionally restrictive, we must spread out the exploration
-        this.minToScore = (int)(MathUtils.Round(Math.Min(Math.Max(0, 1.0 / filterRatio - (2.0 * graph.MaxConn())), graph.MaxConn())));
+        this.minToScore = (int)MathUtils.Round(Math.Min(Math.Max(0, 1.0 / filterRatio - (2.0 * graph.MaxConn())), graph.MaxConn()));
     }
 
     /// <summary>
@@ -48,11 +48,11 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
 
     private static BitSet BitSet(long filterSize, int graphSize, int topk)
     {
-        float percentFiltered = (float)(filterSize) / graphSize;
+        float percentFiltered = (float)filterSize / graphSize;
         if (Asserts.Enabled && !(percentFiltered > 0.0F && percentFiltered < 1.0F))
             throw new InvalidOperationException("percentFiltered>0.0F&&percentFiltered<1.0F");
         double totalOps = Math.Log(graphSize) * topk;
-        int approximateVisitation = (int)((totalOps / percentFiltered));
+        int approximateVisitation = (int)(totalOps / percentFiltered);
         return BitSet(approximateVisitation, graphSize);
     }
 
@@ -140,8 +140,8 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
             }
 
             // adjust to locally number of filtered candidates to explore
-            float filteredAmount = toExplore.Count() / (float)(neighborCount);
-            int maxToScoreCount = (int)((neighborCount * Math.Min(maxExplorationMultiplier, 1F / (1F - filteredAmount))));
+            float filteredAmount = toExplore.Count() / (float)neighborCount;
+            int maxToScoreCount = (int)(neighborCount * Math.Min(maxExplorationMultiplier, 1F / (1F - filteredAmount)));
             int maxAdditionalToExploreCount = toExplore.Capacity() - 1;
             // There is enough filtered, or we don't have enough candidates to score and explore
             int totalExplored = toScore.Count() + toExplore.Count();

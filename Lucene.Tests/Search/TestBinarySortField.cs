@@ -31,7 +31,7 @@ public class TestBinarySortField : LuceneTestCase
 
     public virtual void TestIllegalMissingValue()
     {
-        ExpectThrows(typeof(ArgumentException), (() => new BinarySortField("a", false, SortField.FIELD_DOC)));
+        ExpectThrows(typeof(ArgumentException), () => new BinarySortField("a", false, SortField.FIELD_DOC));
     }
 
     /// <summary>
@@ -149,7 +149,7 @@ public class TestBinarySortField : LuceneTestCase
 
             // a binary index sort cannot be retrofitted onto the existing unsorted index
             IndexWriterConfig sortedConfig = NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", false)));
-            ExpectThrows(typeof(ArgumentException), (() => new IndexWriter(dir, sortedConfig)));
+            ExpectThrows(typeof(ArgumentException), () => new IndexWriter(dir, sortedConfig));
         }
 
         using (Directory dir = NewDirectory())
@@ -171,7 +171,7 @@ public class TestBinarySortField : LuceneTestCase
 
             // reopening with a different binary sort is rejected
             IndexWriterConfig changed = NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", true)));
-            ExpectThrows(typeof(ArgumentException), (() => new IndexWriter(dir, changed)));
+            ExpectThrows(typeof(ArgumentException), () => new IndexWriter(dir, changed));
         }
     }
 
@@ -409,7 +409,7 @@ public class TestBinarySortField : LuceneTestCase
                         // low cardinality on both so ties on the primary are common, exercising the secondary
                         byte[] b = new[]
                         {
-                            (byte)(Random().NextInt(4))
+                            (byte)Random().NextInt(4)
                         };
                         doc.Add(new BinaryDocValuesField("bin", new BytesRef(b)));
                         doc.Add(new NumericDocValuesField("num", Random().NextInt(4)));
@@ -481,7 +481,7 @@ public class TestBinarySortField : LuceneTestCase
                     // low cardinality so ties on 'a' exercise 'b'
                     byte[] a = new[]
                     {
-                        (byte)(Random().NextInt(3))
+                        (byte)Random().NextInt(3)
                     };
                     byte[] b = new byte[TestUtil.NextInt(Random(), 1, 6)];
                     Random().NextBytes(b);
@@ -546,7 +546,7 @@ public class TestBinarySortField : LuceneTestCase
                     Document doc = new Document();
                     IList<byte[]> aValues = new List<byte[]>();
                     // low-card first value -> ties
-                    aValues.Add(new byte[] { (byte)(Random().NextInt(3)) });
+                    aValues.Add(new byte[] { (byte)Random().NextInt(3) });
                     if (Random().NextBoolean())
                     {
                         byte[] extra = new byte[TestUtil.NextInt(Random(), 1, 4)];
@@ -555,7 +555,7 @@ public class TestBinarySortField : LuceneTestCase
                     }
 
                     doc.Add(new BinaryDocValuesField("a", EncodeValues(aValues)));
-                    doc.Add(new BinaryDocValuesField("b", new BytesRef(new byte[] { (byte)(Random().NextInt(3)) })));
+                    doc.Add(new BinaryDocValuesField("b", new BytesRef(new byte[] { (byte)Random().NextInt(3) })));
                     doc.Add(new NumericDocValuesField("n", Random().NextInt(5)));
                     w.AddDocument(doc);
                 }
@@ -713,7 +713,7 @@ public class TestBinarySortField : LuceneTestCase
                 bool first = true;
                 foreach (ScoreDoc sd in td.scoreDocs)
                 {
-                    BytesRef current = (BytesRef)(((FieldDoc)(sd)).fields.GetValue(0));
+                    BytesRef current = (BytesRef)((FieldDoc)sd).fields.GetValue(0);
                     bool missing = current == null;
                     if (first == false)
                     {
@@ -921,8 +921,8 @@ public class TestBinarySortField : LuceneTestCase
     public virtual void TestCustomComparator()
     {
         // order by length first, then by unsigned bytes
-        IComparer<BytesRef> cmp = Comparator.ComparingInt(((BytesRef b) => b.length)).ThenComparing(Comparator.NaturalOrder<BytesRef>());
-        IndexSorter.BinarySorter sorter = new IndexSorter.BinarySorter("test", false, cmp, ((r) => DocValues.GetBinary(r, "dv")));
+        IComparer<BytesRef> cmp = Comparator.ComparingInt((BytesRef b) => b.length).ThenComparing(Comparator.NaturalOrder<BytesRef>());
+        IndexSorter.BinarySorter sorter = new IndexSorter.BinarySorter("test", false, cmp, (r) => DocValues.GetBinary(r, "dv"));
         using (Directory dir = NewDirectory())
         {
             int numDocs = AtLeast(100);

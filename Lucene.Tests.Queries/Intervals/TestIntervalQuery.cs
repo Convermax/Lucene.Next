@@ -118,8 +118,8 @@ public class TestIntervalQuery : LuceneTestCase
 
     public virtual void TestNullConstructorArgs()
     {
-        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => new IntervalQuery(null, Intervals.Term("z"))));
-        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => new IntervalQuery("field", null)));
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () => new IntervalQuery(null, Intervals.Term("z")));
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () => new IntervalQuery("field", null));
     }
 
     public virtual void TestNotWithinQuery()
@@ -288,8 +288,8 @@ public class TestIntervalQuery : LuceneTestCase
         }
 
         // check valid bounds
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new IntervalQuery(field, source, -1)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new IntervalQuery(field, source, 1, -1F)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new IntervalQuery(field, source, -1));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new IntervalQuery(field, source, 1, -1F));
     }
 
     public virtual void TestAdvanceBehavior()

@@ -22,7 +22,7 @@ internal class IntRangeSlowRangeQuery : BinaryRangeFieldRangeQuery
             return false;
         }
 
-        IntRangeSlowRangeQuery that = (IntRangeSlowRangeQuery)(obj);
+        IntRangeSlowRangeQuery that = (IntRangeSlowRangeQuery)obj;
         return Objects.Equals(field, that.field) && Arrays.Equals(min, that.min) && Arrays.Equals(max, that.max);
     }
 

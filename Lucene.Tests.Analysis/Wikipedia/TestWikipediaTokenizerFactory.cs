@@ -44,13 +44,13 @@ public class TestWikipediaTokenizerFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TokenizerFactory(WIKIPEDIA, "bogusArg", "bogusValue").Create(NewAttributeFactory())));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => TokenizerFactory(WIKIPEDIA, "bogusArg", "bogusValue").Create(NewAttributeFactory()));
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 
     public virtual void TestIllegalArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => TokenizerFactory(WIKIPEDIA, TOKEN_OUTPUT, "-1").Create(NewAttributeFactory())));
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => TokenizerFactory(WIKIPEDIA, TOKEN_OUTPUT, "-1").Create(NewAttributeFactory()));
         AssertTrue(expected.GetMessage().Contains("tokenOutput must be TOKENS_ONLY, UNTOKENIZED_ONLY or BOTH"));
     }
 }

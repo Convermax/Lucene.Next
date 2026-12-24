@@ -8,7 +8,7 @@ public class TestCJKBigramFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("多くの学生が試験に落ちた。");
         TokenStream stream = TokenizerFactory("standard").Create();
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("CJKBigram").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "多く", "くの", "の学", "学生", "生が", "が試", "試験", "験に", "に落", "落ち", "ちた" });
     }
@@ -17,7 +17,7 @@ public class TestCJKBigramFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("多くの学生が試験に落ちた。");
         TokenStream stream = TokenizerFactory("standard").Create();
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("CJKBigram", "hiragana", "false").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "多", "く", "の", "学生", "が", "試験", "に", "落", "ち", "た" });
     }
@@ -26,7 +26,7 @@ public class TestCJKBigramFilterFactory : BaseTokenStreamFactoryTestCase
     {
         TextReader reader = new StringReader("多くの学生が試験に落ちた。");
         TokenStream stream = TokenizerFactory("standard").Create();
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("CJKBigram", "hiragana", "false", "outputUnigrams", "true").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "多", "く", "の", "学", "学生", "生", "が", "試", "試験", "験", "に", "落", "ち", "た" });
     }
@@ -36,9 +36,9 @@ public class TestCJKBigramFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("CJKBigram", "bogusArg", "bogusValue");
-        }));
+        });
     }
 }

@@ -78,7 +78,7 @@ public class ScaleFloatFunction : ValueSource
 
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
-        ScaleInfo? scaleInfo = (ScaleInfo?)(context.GetValueOrDefaultNullable(this));
+        ScaleInfo? scaleInfo = (ScaleInfo?)context.GetValueOrDefaultNullable(this);
         if (scaleInfo == null)
         {
             scaleInfo = CreateScaleInfo(context, readerContext);
@@ -142,7 +142,7 @@ public class ScaleFloatFunction : ValueSource
     {
         if (typeof(ScaleFloatFunction) != o.GetType())
             return false;
-        ScaleFloatFunction other = (ScaleFloatFunction)(o);
+        ScaleFloatFunction other = (ScaleFloatFunction)o;
         return this.min == other.min && this.max == other.max && this.source.Equals(other.source);
     }
 }

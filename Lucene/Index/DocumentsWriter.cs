@@ -29,11 +29,11 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         this.config = config;
         this.infoStream = config.GetInfoStream();
         this.deleteQueue = new DocumentsWriterDeleteQueue(infoStream);
-        this.perThreadPool = new DocumentsWriterPerThreadPool((() =>
+        this.perThreadPool = new DocumentsWriterPerThreadPool(() =>
         {
             FieldInfos.Builder infos = new FieldInfos.Builder(globalFieldNumberMap);
             return new DocumentsWriterPerThread(indexCreatedVersionMajor, segmentNameSupplier.Get(), directoryOrig, directory, config, deleteQueue, infos, pendingNumDocs, enableTestPoints);
-        }));
+        });
         this.pendingNumDocs = pendingNumDocs;
         flushControl = new DocumentsWriterFlushControl(this, config);
         this.flushNotifications = flushNotifications;
@@ -41,17 +41,17 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
 
     internal long DeleteQueries(params Query[] queries)
     {
-        return ApplyDeleteOrUpdate(((q) => q.AddDelete(queries)));
+        return ApplyDeleteOrUpdate((q) => q.AddDelete(queries));
     }
 
     internal long DeleteTerms(params Term[] terms)
     {
-        return ApplyDeleteOrUpdate(((q) => q.AddDelete(terms)));
+        return ApplyDeleteOrUpdate((q) => q.AddDelete(terms));
     }
 
     internal long UpdateDocValues(params DocValuesUpdate[] updates)
     {
-        return ApplyDeleteOrUpdate(((q) => q.AddDocValuesUpdates(updates)));
+        return ApplyDeleteOrUpdate((q) => q.AddDocValuesUpdates(updates));
     }
 
     private long ApplyDeleteOrUpdate(ToLongFunction<DocumentsWriterDeleteQueue> function)
@@ -84,7 +84,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         // to index.
         if (flushControl.GetApplyAllDeletes() && flushControl.IsFullFlush() == false && deleteQueue.IsOpen() && flushControl.GetAndResetApplyAllDeletes())
         {
-            if (ticketQueue.AddTicket((() => MaybeFreezeGlobalBuffer(deleteQueue))) != null)
+            if (ticketQueue.AddTicket(() => MaybeFreezeGlobalBuffer(deleteQueue)) != null)
             {
                 // apply deletes event forces a purge
                 flushNotifications.OnDeletesApplied();
@@ -139,7 +139,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                     infoStream.Message("DW", "abort");
                 }
 
-                foreach (DocumentsWriterPerThread perThread in perThreadPool.FilterAndLock(((_) => true)))
+                foreach (DocumentsWriterPerThread perThread in perThreadPool.FilterAndLock((_) => true))
                 {
                     try
                     {
@@ -212,13 +212,13 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
             }
 
             // Make sure we move all pending tickets into the flush queue:
-            ticketQueue.ForcePurge(((ticket) =>
+            ticketQueue.ForcePurge((ticket) =>
             {
                 if (ticket.GetFlushedSegment() != null)
                 {
                     pendingNumDocs.AddAndGet(-ticket.GetFlushedSegment().segmentInfo.info.MaxDoc());
                 }
-            }));
+            });
             IList<DocumentsWriterPerThread> writers = new List<DocumentsWriterPerThread>();
             AtomicBoolean released = new AtomicBoolean(false);
             IDisposable release = WrapperUtils.Create(() =>
@@ -245,10 +245,10 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
             {
                 deleteQueue.Clear();
                 perThreadPool.LockNewWriters();
-                writers.AddAll(perThreadPool.FilterAndLock(((_) => true)));
+                writers.AddAll(perThreadPool.FilterAndLock((_) => true));
                 foreach (DocumentsWriterPerThread perThread in writers)
                 {
-                    if (Asserts.Enabled && !(perThread.IsHeldByCurrentThread()))
+                    if (Asserts.Enabled && !perThread.IsHeldByCurrentThread())
                         throw new InvalidOperationException("perThread.IsHeldByCurrentThread()");
                     AbortDocumentsWriterPerThread(perThread);
                 }
@@ -292,7 +292,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
     /// </summary>
     private void AbortDocumentsWriterPerThread(DocumentsWriterPerThread perThread)
     {
-        if (Asserts.Enabled && !(perThread.IsHeldByCurrentThread()))
+        if (Asserts.Enabled && !perThread.IsHeldByCurrentThread())
             throw new InvalidOperationException("perThread.IsHeldByCurrentThread()");
         try
         {
@@ -527,11 +527,11 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                  */
                 try
                 {
-                    if (Asserts.Enabled && !(AssertTicketQueueModification(flushingDWPT.deleteQueue)))
+                    if (Asserts.Enabled && !AssertTicketQueueModification(flushingDWPT.deleteQueue))
                         throw new InvalidOperationException("AssertTicketQueueModification(flushingDWPT.deleteQueue)");
                     DocumentsWriterPerThread dwpt = flushingDWPT;
                     // Each flush is assigned a ticket in the order they acquire the ticketQueue lock
-                    ticket = ticketQueue.AddTicket((() => new DocumentsWriterFlushQueue.FlushTicket(dwpt.PrepareFlush(), true)));
+                    ticket = ticketQueue.AddTicket(() => new DocumentsWriterFlushQueue.FlushTicket(dwpt.PrepareFlush(), true));
                     int flushingDocsInRam = flushingDWPT.GetNumDocsInRAM();
                     bool dwptSuccess = false;
                     try
@@ -606,7 +606,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
         lock (this)
         {
             DocumentsWriterDeleteQueue newQueue = deleteQueue.AdvanceQueue(maxNumPendingOps);
-            if (Asserts.Enabled && !(deleteQueue.IsAdvanced()))
+            if (Asserts.Enabled && !deleteQueue.IsAdvanced())
                 throw new InvalidOperationException("deleteQueue.IsAdvanced()");
             if (Asserts.Enabled && !(newQueue.IsAdvanced() == false))
                 throw new InvalidOperationException("newQueue.IsAdvanced()==false");
@@ -713,7 +713,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
              * delete queue */
             // swaps this.deleteQueue synced on FlushControl
             seqNo = flushControl.MarkForFullFlush();
-            if (Asserts.Enabled && !(SetFlushingDeleteQueue(flushingDeleteQueue)))
+            if (Asserts.Enabled && !SetFlushingDeleteQueue(flushingDeleteQueue))
                 throw new InvalidOperationException("SetFlushingDeleteQueue(flushingDeleteQueue)");
         }
 
@@ -735,9 +735,9 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                     infoStream.Message("DW", Thread.CurrentThread.GetName() + ": flush naked frozen global deletes");
                 }
 
-                if (Asserts.Enabled && !(AssertTicketQueueModification(flushingDeleteQueue)))
+                if (Asserts.Enabled && !AssertTicketQueueModification(flushingDeleteQueue))
                     throw new InvalidOperationException("AssertTicketQueueModification(flushingDeleteQueue)");
-                ticketQueue.AddTicket((() => MaybeFreezeGlobalBuffer(flushingDeleteQueue)));
+                ticketQueue.AddTicket(() => MaybeFreezeGlobalBuffer(flushingDeleteQueue));
             }
 
             // we can't assert that we don't have any tickets in the queue since we might add a
@@ -785,7 +785,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                 infoStream.Message("DW", Thread.CurrentThread.GetName() + " finishFullFlush success=" + success);
             }
 
-            if (Asserts.Enabled && !(SetFlushingDeleteQueue(null)))
+            if (Asserts.Enabled && !SetFlushingDeleteQueue(null))
                 throw new InvalidOperationException("SetFlushingDeleteQueue(null)");
             if (success)
             {

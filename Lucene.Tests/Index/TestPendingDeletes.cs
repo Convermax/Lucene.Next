@@ -123,7 +123,7 @@ public class TestPendingDeletes : LuceneTestCase
                 AssertTrue(deletes.WriteLiveDocs(dir));
             }
 
-            AssertEquals(i == 2, deletes.IsFullyDeleted((() => null)));
+            AssertEquals(i == 2, deletes.IsFullyDeleted(() => null));
         }
     }
 }

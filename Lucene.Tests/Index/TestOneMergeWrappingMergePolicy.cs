@@ -54,7 +54,7 @@ public class TestOneMergeWrappingMergePolicy : LuceneTestCase
             // secondly, pass them to the predetermined merge policy constructor
             MergePolicy originalMP = new PredeterminedMergePolicy(msM, msF, msD);
             // thirdly wrap the predetermined merge policy
-            MergePolicy oneMergeWrappingMP = new OneMergeWrappingMergePolicy(originalMP, ((merge) => new WrappedOneMerge(merge)));
+            MergePolicy oneMergeWrappingMP = new OneMergeWrappingMergePolicy(originalMP, (merge) => new WrappedOneMerge(merge));
             // finally, ask for merges and check what we got
             ImplTestSegmentsAreWrapped(msM, oneMergeWrappingMP.FindMerges((MergeTrigger?)null, null, null));
             ImplTestSegmentsAreWrapped(msF, oneMergeWrappingMP.FindForcedMerges(null, 0, null, null));
@@ -65,7 +65,7 @@ public class TestOneMergeWrappingMergePolicy : LuceneTestCase
     private static void ImplTestSegmentsAreWrapped(MergePolicy.MergeSpecification originalMS, MergePolicy.MergeSpecification testMS)
     {
         // wrapping does not add or remove merge specs
-        AssertEquals((originalMS == null), (testMS == null));
+        AssertEquals(originalMS == null, testMS == null);
         if (originalMS == null)
             return;
         AssertEquals(originalMS.merges.Count, testMS.merges.Count);
@@ -76,7 +76,7 @@ public class TestOneMergeWrappingMergePolicy : LuceneTestCase
             MergePolicy.OneMerge testOM = testMS.merges[ii];
             // wrapping wraps
             AssertTrue(testOM is WrappedOneMerge);
-            WrappedOneMerge wrappedOM = (WrappedOneMerge)(testOM);
+            WrappedOneMerge wrappedOM = (WrappedOneMerge)testOM;
             // and what is wrapped is what was originally passed in
             AssertEquals(originalOM, wrappedOM.original);
         }

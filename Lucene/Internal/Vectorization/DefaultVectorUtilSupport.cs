@@ -109,7 +109,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
             norm2 = Fma(b[i], b[i], norm2);
         }
 
-        return (float)((sum / Math.Sqrt((double)(norm1) * (double)(norm2))));
+        return (float)(sum / Math.Sqrt((double)norm1 * (double)norm2));
     }
 
     public float Cosine(short[] a, short[] b)
@@ -198,7 +198,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
         int total = 0;
         for (int i = 0; i < a.Length; i++)
         {
-            total += (int)((uint)(a[i]) * (uint)(b[i]));
+            total += (int)((uint)a[i] * (uint)b[i]);
         }
 
         return total;
@@ -262,7 +262,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
             norm2 += elem2 * elem2;
         }
 
-        return (float)((sum / Math.Sqrt((double)(norm1) * (double)(norm2))));
+        return (float)(sum / Math.Sqrt((double)norm1 * (double)norm2));
     }
 
     public int SquareDistance(byte[] a, byte[] b)
@@ -320,7 +320,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
         int squareSum = 0;
         for (int i = 0; i < a.Length; i++)
         {
-            int diff = ((int)((uint)(a[i]) - (uint)(b[i])));
+            int diff = (int)((uint)a[i] - (uint)b[i]);
             squareSum += diff * diff;
         }
 
@@ -392,7 +392,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
             long subRet = 0;
             for (int upperBound = stripeSize & -sizeof(int); r < upperBound; r += sizeof(int))
             {
-                subRet += Integer.BitCount((int)(BitUtil.VH_NATIVE_INT.Get(q, i * stripeSize + r)) & (int)(BitUtil.VH_NATIVE_INT.Get(d, dOffset + r)));
+                subRet += Integer.BitCount((int)BitUtil.VH_NATIVE_INT.Get(q, i * stripeSize + r) & (int)BitUtil.VH_NATIVE_INT.Get(d, dOffset + r));
             }
 
             for (; r < stripeSize; r++)
@@ -448,7 +448,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
             for (int i = start; i < vector.Length; i++)
             {
                 // undo the old quantization
-                float v = (oldAlpha * (uint)(vector[i])) + oldMinQuantile;
+                float v = (oldAlpha * (uint)vector[i]) + oldMinQuantile;
                 correction += QuantizeFloat(v, null, 0);
             }
 
@@ -472,7 +472,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
             float dxq = roundedDxs * alpha;
             if (dest != null)
             {
-                dest[destIndex] = (byte)(roundedDxs);
+                dest[destIndex] = (byte)roundedDxs;
             }
 
             // Calculate the corrective offset that needs to be applied to the score
@@ -526,7 +526,7 @@ internal sealed class DefaultVectorUtilSupport : VectorUtilSupport
         double l2norm = Math.Sqrt(squaredNorm);
         for (int i = 0; i < dim; i++)
         {
-            v[i] /= (float)(l2norm);
+            v[i] /= (float)l2norm;
         }
 
         return v;

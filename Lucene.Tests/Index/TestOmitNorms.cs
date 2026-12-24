@@ -35,7 +35,7 @@ public class TestOmitNorms : LuceneTestCase
         Document d2 = new Document();
         d2.Add(new Field("f1", "This field has NO norms", fieldType2));
         d2.Add(new Field("f2", "This field has norms", fieldType1));
-        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(d2)));
+        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => writer.AddDocument(d2));
         AssertEquals("cannot change field \"f1\" from omitNorms=false to inconsistent omitNorms=true", exception.GetMessage());
         writer.ForceMerge(1);
         writer.Dispose();
@@ -102,7 +102,7 @@ public class TestOmitNorms : LuceneTestCase
         Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
-        LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
+        LogMergePolicy lmp = (LogMergePolicy)writer.GetConfig().GetMergePolicy();
         lmp.SetMergeFactor(2);
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         Document d = new Document();

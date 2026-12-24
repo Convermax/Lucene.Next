@@ -16,22 +16,22 @@ public class TestMergePolicy : LuceneTestCase
                 AssertFalse(m.HasCompletedSuccessfully().IsPresent());
             }
 
-            ThreadWrapper t = new ThreadWrapper((() =>
+            ThreadWrapper t = new ThreadWrapper(() =>
             {
                 try
                 {
                     foreach (MergePolicy.OneMerge m in ms.merges)
                     {
-                        m.Dispose(true, false, ((_) =>
+                        m.Dispose(true, false, (_) =>
                         {
-                        }));
+                        });
                     }
                 }
                 catch (IOException e)
                 {
                     throw new InvalidOperationException(nameof(IOException), e);
                 }
-            }));
+            });
             t.Start();
             AssertTrue(ms.Await(100, TimeUnit.HOURS));
             foreach (MergePolicy.OneMerge m in ms.merges)
@@ -53,19 +53,19 @@ public class TestMergePolicy : LuceneTestCase
                 AssertFalse(m.HasCompletedSuccessfully().IsPresent());
             }
 
-            ThreadWrapper t = new ThreadWrapper((() =>
+            ThreadWrapper t = new ThreadWrapper(() =>
             {
                 try
                 {
-                    ms.merges[0].Dispose(true, false, ((_) =>
+                    ms.merges[0].Dispose(true, false, (_) =>
                     {
-                    }));
+                    });
                 }
                 catch (IOException e)
                 {
                     throw new InvalidOperationException(nameof(IOException), e);
                 }
-            }));
+            });
             t.Start();
             AssertFalse(ms.Await(10, TimeUnit.MILLISECONDS));
             AssertFalse(ms.merges[1].HasCompletedSuccessfully().IsPresent());
@@ -86,15 +86,15 @@ public class TestMergePolicy : LuceneTestCase
 
             AtomicInt32 i = new AtomicInt32(0);
             AtomicBoolean stop = new AtomicBoolean(false);
-            ThreadWrapper t = new ThreadWrapper((() =>
+            ThreadWrapper t = new ThreadWrapper(() =>
             {
                 while (stop.Get() == false)
                 {
                     try
                     {
-                        ms.merges[i.GetAndIncrement()].Dispose(true, false, ((_) =>
+                        ms.merges[i.GetAndIncrement()].Dispose(true, false, (_) =>
                         {
-                        }));
+                        });
                         Thread.Sleep(1);
                     }
                     catch (IOException e)
@@ -106,7 +106,7 @@ public class TestMergePolicy : LuceneTestCase
                         throw new InvalidOperationException(nameof(System.Threading.ThreadInterruptedException), e);
                     }
                 }
-            }));
+            });
             t.Start();
             AssertFalse(ms.Await(10, TimeUnit.MILLISECONDS));
             stop.Set(true);
@@ -131,12 +131,12 @@ public class TestMergePolicy : LuceneTestCase
         {
             MergePolicy.MergeSpecification spec = CreateRandomMergeSpecification(dir, 1);
             MergePolicy.OneMerge oneMerge = spec.merges[0];
-            oneMerge.Dispose(true, false, ((_) =>
+            oneMerge.Dispose(true, false, (_) =>
+            {
+            });
+            ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => oneMerge.Dispose(false, false, (_) =>
             {
             }));
-            ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => oneMerge.Dispose(false, false, ((_) =>
-            {
-            }))));
         }
     }
 

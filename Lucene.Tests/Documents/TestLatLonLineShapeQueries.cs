@@ -17,7 +17,7 @@ public class TestLatLonLineShapeQueries : BaseLatLonShapeTestCase
         {
             // we want to ensure some cross, so randomly generate lines that share vertices with the
             // indexed point set
-            int maxBound = (int)(Math.Floor(shapes.Length * 0.1D));
+            int maxBound = (int)Math.Floor(shapes.Length * 0.1D);
             if (maxBound < 2)
             {
                 maxBound = shapes.Length;
@@ -27,7 +27,7 @@ public class TestLatLonLineShapeQueries : BaseLatLonShapeTestCase
             double[] lons = new double[lats.Length];
             for (int i = 0, j = 0; j < lats.Length && i < shapes.Length; ++i, ++j)
             {
-                Line l = (Line)((shapes[i]));
+                Line l = (Line)shapes[i];
                 if (Random().NextBoolean() && l != null)
                 {
                     int v = Random().NextInt(l.NumPoints() - 1);
@@ -49,7 +49,7 @@ public class TestLatLonLineShapeQueries : BaseLatLonShapeTestCase
 
     protected override Field[] CreateIndexableFields(string field, object line)
     {
-        return LatLonShape.CreateIndexableFields(field, (Line)(line));
+        return LatLonShape.CreateIndexableFields(field, (Line)line);
     }
 
     protected override Validator GetValidator()
@@ -65,7 +65,7 @@ public class TestLatLonLineShapeQueries : BaseLatLonShapeTestCase
 
         public override bool TestComponentQuery(Component2D query, object shape)
         {
-            Line line = (Line)(shape);
+            Line line = (Line)shape;
             if (queryRelation == QueryRelation.CONTAINS)
             {
                 return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", line)) == Component2D.WithinRelation.CANDIDATE;

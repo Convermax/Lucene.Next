@@ -55,7 +55,7 @@ public class FSTTester<T> : JUnitAssert
             int x = ir.ints[ir.offset + i];
             if (Asserts.Enabled && !(x >= 0 && x <= 255))
                 throw new InvalidOperationException("x>=0&&x<=255");
-            br.bytes[i] = (byte)(x);
+            br.bytes[i] = (byte)x;
         }
 
         br.length = ir.length;
@@ -97,7 +97,7 @@ public class FSTTester<T> : JUnitAssert
         char[] buffer = new char[end];
         for (int i = 0; i < end; i++)
         {
-            buffer[i] = (char)(TestUtil.NextInt(r, 97, 102));
+            buffer[i] = (char)TestUtil.NextInt(r, 97, 102);
         }
 
         return new string(buffer, 0, end);

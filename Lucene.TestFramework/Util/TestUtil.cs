@@ -103,7 +103,7 @@ public sealed class TestUtil
         for (long i = 0; i < expectedSize; i++)
         {
             bool hasNext = iterator.MoveNext();
-            if (Asserts.Enabled && !(hasNext))
+            if (Asserts.Enabled && !hasNext)
                 throw new InvalidOperationException("hasNext");
             T v = iterator.Current;
             if (Asserts.Enabled && !(allowNull || v != null))
@@ -209,7 +209,7 @@ public sealed class TestUtil
     public static void SyncConcurrentMerges(MergeScheduler ms)
     {
         if (ms is ConcurrentMergeScheduler)
-            ((ConcurrentMergeScheduler)(ms)).Sync();
+            ((ConcurrentMergeScheduler)ms).Sync();
     }
 
     /// <summary>
@@ -291,7 +291,7 @@ public sealed class TestUtil
         CodecReader codecReader;
         if (reader is CodecReader)
         {
-            codecReader = (CodecReader)(reader);
+            codecReader = (CodecReader)reader;
             reader.CheckIntegrity();
         }
         else
@@ -492,7 +492,7 @@ public sealed class TestUtil
         {
             // probably not evenly distributed when range is large, but OK for tests
             BigInteger augend = (new BigDecimal(range) * new BigDecimal(r.NextDouble())).ToBigInteger();
-            long result = (new BigInteger(start) + (augend)).LongValue();
+            long result = (new BigInteger(start) + augend).LongValue();
             if (Asserts.Enabled && !(result >= start))
                 throw new InvalidOperationException("result>=start");
             if (Asserts.Enabled && !(result <= end))
@@ -529,7 +529,7 @@ public sealed class TestUtil
         char[] buffer = new char[end];
         for (int i = 0; i < end; i++)
         {
-            buffer[i] = (char)(TestUtil.NextInt(r, 'a', 'z'));
+            buffer[i] = (char)TestUtil.NextInt(r, 'a', 'z');
         }
 
         return new string(buffer, 0, end);
@@ -547,7 +547,7 @@ public sealed class TestUtil
         char[] buffer = new char[end];
         for (int i = 0; i < end; i++)
         {
-            buffer[i] = (char)(TestUtil.NextInt(r, minChar, maxChar));
+            buffer[i] = (char)TestUtil.NextInt(r, minChar, maxChar);
         }
 
         return new string(buffer, 0, end);
@@ -597,25 +597,25 @@ public sealed class TestUtil
             {
                 // Make a surrogate pair
                 // High surrogate
-                chars[i++] = (char)(NextInt(random, 0xd800, 0xdbff));
+                chars[i++] = (char)NextInt(random, 0xd800, 0xdbff);
                 // Low surrogate
-                chars[i++] = (char)(NextInt(random, 0xdc00, 0xdfff));
+                chars[i++] = (char)NextInt(random, 0xdc00, 0xdfff);
             }
             else if (t <= 1)
             {
-                chars[i++] = (char)(random.NextInt(0x80));
+                chars[i++] = (char)random.NextInt(0x80);
             }
             else if (2 == t)
             {
-                chars[i++] = (char)(NextInt(random, 0x80, 0x7ff));
+                chars[i++] = (char)NextInt(random, 0x80, 0x7ff);
             }
             else if (3 == t)
             {
-                chars[i++] = (char)(NextInt(random, 0x800, 0xd7ff));
+                chars[i++] = (char)NextInt(random, 0x800, 0xd7ff);
             }
             else if (4 == t)
             {
-                chars[i++] = (char)(NextInt(random, 0xe000, 0xffff));
+                chars[i++] = (char)NextInt(random, 0xe000, 0xffff);
             }
         }
     }
@@ -654,7 +654,7 @@ public sealed class TestUtil
         {
             if (r.NextBoolean())
             {
-                regexp.Append((char)(RandomNumbers.RandomIntBetween(r, 'a', 'z')));
+                regexp.Append((char)RandomNumbers.RandomIntBetween(r, 'a', 'z'));
             }
             else
             {
@@ -1598,31 +1598,31 @@ public sealed class TestUtil
 
             if (t == 0)
             {
-                buffer[i] = (char)(r.NextInt(0x80));
+                buffer[i] = (char)r.NextInt(0x80);
                 bytes--;
             }
             else if (1 == t)
             {
-                buffer[i] = (char)(NextInt(r, 0x80, 0x7ff));
+                buffer[i] = (char)NextInt(r, 0x80, 0x7ff);
                 bytes -= 2;
             }
             else if (2 == t)
             {
-                buffer[i] = (char)(NextInt(r, 0x800, 0xd7ff));
+                buffer[i] = (char)NextInt(r, 0x800, 0xd7ff);
                 bytes -= 3;
             }
             else if (3 == t)
             {
-                buffer[i] = (char)(NextInt(r, 0xe000, 0xffff));
+                buffer[i] = (char)NextInt(r, 0xe000, 0xffff);
                 bytes -= 3;
             }
             else if (4 == t)
             {
                 // Make a surrogate pair
                 // High surrogate
-                buffer[i++] = (char)(NextInt(r, 0xd800, 0xdbff));
+                buffer[i++] = (char)NextInt(r, 0xd800, 0xdbff);
                 // Low surrogate
-                buffer[i] = (char)(NextInt(r, 0xdc00, 0xdfff));
+                buffer[i] = (char)NextInt(r, 0xdc00, 0xdfff);
                 bytes -= 4;
             }
         }
@@ -1818,7 +1818,7 @@ public sealed class TestUtil
         PostingsFormat p = codec.PostingsFormat();
         if (p is PerFieldPostingsFormat)
         {
-            return ((PerFieldPostingsFormat)(p)).GetPostingsFormatForField(field).GetName();
+            return ((PerFieldPostingsFormat)p).GetPostingsFormatForField(field).GetName();
         }
         else
         {
@@ -1836,7 +1836,7 @@ public sealed class TestUtil
         DocValuesFormat f = codec.DocValuesFormat();
         if (f is PerFieldDocValuesFormat)
         {
-            return ((PerFieldDocValuesFormat)(f)).GetDocValuesFormatForField(field).GetName();
+            return ((PerFieldDocValuesFormat)f).GetDocValuesFormatForField(field).GetName();
         }
         else
         {
@@ -1913,7 +1913,7 @@ public sealed class TestUtil
         if (ms is ConcurrentMergeScheduler)
         {
             // wtf... shouldn't it be even lower since it's 1 by default?!?!
-            ((ConcurrentMergeScheduler)(ms)).SetMaxMergesAndThreads(3, 2);
+            ((ConcurrentMergeScheduler)ms).SetMaxMergesAndThreads(3, 2);
         }
     }
 
@@ -1925,7 +1925,7 @@ public sealed class TestUtil
         where T : class
     {
         IDictionary<string, T> map = new Dictionary<string, T>();
-        att.ReflectWith(((attClass, key, value) => map.Put(attClass.GetName() + '#' + key, (T)value)));
+        att.ReflectWith((attClass, key, value) => map.Put(attClass.GetName() + '#' + key, (T)value));
         JUnitAssert.AssertEquals("Reflection does not produce same map", reflectedValues, map);
     }  /// <summary>
        /// Checks some basic behaviour of an AttributeImpl
@@ -1935,7 +1935,7 @@ public sealed class TestUtil
         where T : struct
     {
         IDictionary<string, T> map = new Dictionary<string, T>();
-        att.ReflectWith(((attClass, key, value) => map.Put(attClass.GetName() + '#' + key, (T)value)));
+        att.ReflectWith((attClass, key, value) => map.Put(attClass.GetName() + '#' + key, (T)value));
         JUnitAssert.AssertEquals("Reflection does not produce same map", reflectedValues, map);
     }
 
@@ -1971,7 +1971,7 @@ public sealed class TestUtil
             if (expectedSD is FieldDoc)
             {
                 AssertThat(actualSD, InstanceOf(typeof(FieldDoc)));
-                JUnitAssert.AssertArrayEquals("wrong sort field values", ((FieldDoc)(expectedSD)).fields, ((FieldDoc)(actualSD)).fields);
+                JUnitAssert.AssertArrayEquals("wrong sort field values", ((FieldDoc)expectedSD).fields, ((FieldDoc)actualSD).fields);
             }
             else
             {
@@ -1988,7 +1988,7 @@ public sealed class TestUtil
         Document doc2 = new Document();
         foreach (IndexableField f in doc1.GetFields())
         {
-            Field field1 = (Field)(f);
+            Field field1 = (Field)f;
             Field field2;
             DocValuesType dvType = field1.FieldType().DocValuesType();
             int dimCount = field1.FieldType().PointDimensionCount();
@@ -2198,7 +2198,7 @@ public sealed class TestUtil
             int wordLength = -1;
             while (wordLength < 0)
             {
-                wordLength = (int)((random.NextGaussian() * 3 + avgWordLength));
+                wordLength = (int)(random.NextGaussian() * 3 + avgWordLength);
             }
 
             wordLength = Math.Min(wordLength, maxLength - sb.Length);
@@ -2256,7 +2256,7 @@ public sealed class TestUtil
         if (sb.Length > wordLength)
         {
             sb.SetLength(wordLength);
-            if (Char.IsHighSurrogate(sb[(wordLength - 1)]))
+            if (Char.IsHighSurrogate(sb[wordLength - 1]))
             {
                 sb.SetLength(wordLength - 1);
             }
@@ -2331,11 +2331,11 @@ public sealed class TestUtil
         dir = FilterDirectory.Unwrap(dir);
         if (dir is FSDirectory)
         {
-            FileSystemInfo path = ((FSDirectory)(dir)).GetDirectory();
+            FileSystemInfo path = ((FSDirectory)dir).GetDirectory();
             FileSystem fs = path.GetFileSystem();
             while (fs is FilterFileSystem)
             {
-                FilterFileSystem ffs = (FilterFileSystem)(fs);
+                FilterFileSystem ffs = (FilterFileSystem)fs;
                 if (ffs.Provider() is WindowsFS)
                 {
                     return true;
@@ -2353,7 +2353,7 @@ public sealed class TestUtil
         FileSystem fs = path.GetFileSystem();
         while (fs is FilterFileSystem)
         {
-            FilterFileSystem ffs = (FilterFileSystem)(fs);
+            FilterFileSystem ffs = (FilterFileSystem)fs;
             if (ffs.Provider() is WindowsFS)
             {
                 return true;
@@ -2370,7 +2370,7 @@ public sealed class TestUtil
         dir = FilterDirectory.Unwrap(dir);
         if (dir is FSDirectory)
         {
-            return HasVirusChecker(((FSDirectory)(dir)).GetDirectory());
+            return HasVirusChecker(((FSDirectory)dir).GetDirectory());
         }
         else
         {
@@ -2383,7 +2383,7 @@ public sealed class TestUtil
         FileSystem fs = path.GetFileSystem();
         while (fs is FilterFileSystem)
         {
-            FilterFileSystem ffs = (FilterFileSystem)(fs);
+            FilterFileSystem ffs = (FilterFileSystem)fs;
             if (ffs.Provider() is VirusCheckingFS)
             {
                 return true;
@@ -2403,13 +2403,13 @@ public sealed class TestUtil
         Directory dir = FilterDirectory.Unwrap(@in);
         if (dir is FSDirectory)
         {
-            FileSystem fs = ((FSDirectory)(dir)).GetDirectory().GetFileSystem();
+            FileSystem fs = ((FSDirectory)dir).GetDirectory().GetFileSystem();
             while (fs is FilterFileSystem)
             {
-                FilterFileSystem ffs = (FilterFileSystem)(fs);
+                FilterFileSystem ffs = (FilterFileSystem)fs;
                 if (ffs.Provider() is VirusCheckingFS)
                 {
-                    VirusCheckingFS vfs = (VirusCheckingFS)(ffs.Provider());
+                    VirusCheckingFS vfs = (VirusCheckingFS)ffs.Provider();
                     bool isEnabled = vfs.IsEnabled();
                     vfs.Disable();
                     return isEnabled;
@@ -2427,13 +2427,13 @@ public sealed class TestUtil
         Directory dir = FilterDirectory.Unwrap(@in);
         if (dir is FSDirectory)
         {
-            FileSystem fs = ((FSDirectory)(dir)).GetDirectory().GetFileSystem();
+            FileSystem fs = ((FSDirectory)dir).GetDirectory().GetFileSystem();
             while (fs is FilterFileSystem)
             {
-                FilterFileSystem ffs = (FilterFileSystem)(fs);
+                FilterFileSystem ffs = (FilterFileSystem)fs;
                 if (ffs.Provider() is VirusCheckingFS)
                 {
-                    VirusCheckingFS vfs = (VirusCheckingFS)(ffs.Provider());
+                    VirusCheckingFS vfs = (VirusCheckingFS)ffs.Provider();
                     vfs.Enable();
                     return;
                 }

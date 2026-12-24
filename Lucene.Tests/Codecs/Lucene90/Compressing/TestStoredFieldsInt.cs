@@ -57,7 +57,7 @@ public class TestStoredFieldsInt : LuceneTestCase
             int[] readInts = new int[ints.Length];
             for (int i = 0; i < ints.Length; i++)
             {
-                readInts[i] = (int)(read[offset + i]);
+                readInts[i] = (int)read[offset + i];
             }
 
             AssertArrayEquals(ints, readInts);

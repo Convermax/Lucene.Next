@@ -20,7 +20,7 @@ public class TFValueSource : TermFreqValueSource
     public override FunctionValues GetValues(IDictionary<object, object> context, LeafReaderContext readerContext)
     {
         Terms terms = Terms.GetTerms(readerContext.Reader(), indexedField);
-        IndexSearcher searcher = (IndexSearcher)(context["searcher"]);
+        IndexSearcher searcher = (IndexSearcher)context["searcher"];
         TFIDFSimilarity similarity = IDFValueSource.AsTFIDF(searcher.GetSimilarity(), indexedField);
         if (similarity == null)
         {

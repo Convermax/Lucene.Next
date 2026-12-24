@@ -123,10 +123,10 @@ public class TestBooleanQuery : LuceneTestCase
             bq.Add(new TermQuery(new Term("foo", "bar-" + i)), Occur.SHOULD);
         }
 
-        ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), (() =>
+        ExpectThrows<IndexSearcher.TooManyClauses>(typeof(IndexSearcher.TooManyClauses), () =>
         {
             bq.Add(new TermQuery(new Term("foo", "bar-MAX")), Occur.SHOULD);
-        }));
+        });
     }
 
     // LUCENE-1630
@@ -1158,7 +1158,7 @@ public class TestBooleanQuery : LuceneTestCase
 
             builder.SetMinimumNumberShouldMatch(TestUtil.NextInt(Random(), 0, numShouldClauses));
             Query booleanQuery = builder.Build();
-            AssertEquals((int)(searcher.Search(booleanQuery, DummyTotalHitCountCollector.CreateManager())), searcher.Count(booleanQuery));
+            AssertEquals((int)searcher.Search(booleanQuery, DummyTotalHitCountCollector.CreateManager()), searcher.Count(booleanQuery));
         }
 
         reader.Dispose();
@@ -1260,9 +1260,9 @@ public class TestBooleanQuery : LuceneTestCase
         // check immutability
         foreach (var occur in Enum.GetValues<Occur>())
         {
-            AssertThrows(typeof(NotSupportedException), (() => bq.GetClauses(occur).Add(MatchNoDocsQuery.INSTANCE)));
+            AssertThrows(typeof(NotSupportedException), () => bq.GetClauses(occur).Add(MatchNoDocsQuery.INSTANCE));
         }
 
-        AssertThrows(typeof(NotSupportedException), (() => bq.Clauses().Add(new BooleanClause(MatchNoDocsQuery.INSTANCE, Occur.SHOULD))));
+        AssertThrows(typeof(NotSupportedException), () => bq.Clauses().Add(new BooleanClause(MatchNoDocsQuery.INSTANCE, Occur.SHOULD)));
     }
 }

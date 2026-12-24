@@ -69,11 +69,11 @@ public class TestAnalyzers : BaseTokenStreamTestCase
         string s = "how now brown cow";
         TokenStream ts;
         ts = new WhitespaceTokenizer();
-        ((Tokenizer)(ts)).SetReader(new StringReader(s));
+        ((Tokenizer)ts).SetReader(new StringReader(s));
         ts = new PayloadSetter(ts);
         VerifyPayload(ts);
         ts = new WhitespaceTokenizer();
-        ((Tokenizer)(ts)).SetReader(new StringReader(s));
+        ((Tokenizer)ts).SetReader(new StringReader(s));
         ts = new PayloadSetter(ts);
         VerifyPayload(ts);
     }

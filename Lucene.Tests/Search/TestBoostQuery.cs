@@ -8,11 +8,11 @@ public class TestBoostQuery : LuceneTestCase
 {
     public virtual void TestValidation()
     {
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new BoostQuery(MatchAllDocsQuery.INSTANCE, -3)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new BoostQuery(MatchAllDocsQuery.INSTANCE, -3));
         AssertEquals("boost must be a positive float, got -3.0", e.GetMessage());
-        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new BoostQuery(MatchAllDocsQuery.INSTANCE, -0F)));
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new BoostQuery(MatchAllDocsQuery.INSTANCE, -0F));
         AssertEquals("boost must be a positive float, got -0.0", e.GetMessage());
-        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new BoostQuery(MatchAllDocsQuery.INSTANCE, Float.NaN)));
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new BoostQuery(MatchAllDocsQuery.INSTANCE, Float.NaN));
         AssertEquals("boost must be a positive float, got NaN", e.GetMessage());
     }
 

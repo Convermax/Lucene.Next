@@ -95,10 +95,10 @@ public class TestDocument : LuceneTestCase
         new Field("name", "value", ft);
         // okay
         new StringField("name", "value", Field.Store.NO);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new Field("name", "value", new FieldType());
-        }));
+        });
         Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         // okay
@@ -108,10 +108,10 @@ public class TestDocument : LuceneTestCase
         ft2.SetStored(true);
         ft2.SetStoreTermVectors(true);
         doc.Add(new Field("name", "value", ft2));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             w.AddDocument(doc);
-        }));
+        });
         w.Dispose();
         dir.Dispose();
     }
@@ -132,14 +132,14 @@ public class TestDocument : LuceneTestCase
         Document doc = MakeDocumentWithFields();
         AssertThat(doc.GetFields(), HasSize(10));
         IList<IndexableField> fields = doc.GetFields();
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
         {
             fields.Add(new StringField("name", "value", Field.Store.NO));
-        }));
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
+        });
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
         {
             fields.Clear();
-        }));
+        });
     }
 
     /// <summary>
@@ -275,7 +275,7 @@ public class TestDocument : LuceneTestCase
         for (int i = 0; i < 3; i++)
         {
             Document doc2 = storedFields.Document(hits[i].doc);
-            Field f = (Field)(doc2.GetField("id"));
+            Field f = (Field)doc2.GetField("id");
             switch (f.StringValue())
             {
                 case "id1":
@@ -298,12 +298,12 @@ public class TestDocument : LuceneTestCase
     // LUCENE-3616
     public virtual void TestInvalidFields()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             Tokenizer tok = new MockTokenizer();
             tok.SetReader(new StringReader(""));
             new Field("foo", tok, StringField.TYPE_STORED);
-        }));
+        });
     }
 
     public virtual void TestNumericFieldAsString()

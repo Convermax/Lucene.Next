@@ -127,7 +127,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
         int numCodePointsChecked = 0;
         for (int codepoint = DECIMAL_DIGIT_CODEPOINTS.NextSetBit(0); codepoint != DocIdSetIterator.NO_MORE_DOCS; codepoint = DECIMAL_DIGIT_CODEPOINTS.NextSetBit(codepoint + 1))
         {
-            if (Asserts.Enabled && !(Character.IsDigit(codepoint)))
+            if (Asserts.Enabled && !Character.IsDigit(codepoint))
                 throw new InvalidOperationException("Character.IsDigit(codepoint)");
             // add some a-z before/after the string
             string prefix = TestUtil.RandomSimpleString(Random());
@@ -176,7 +176,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
         if (DECIMAL_DIGIT_CODEPOINTS[approx])
         {
             // lucky guess
-            if (Asserts.Enabled && !(Character.IsDigit(approx)))
+            if (Asserts.Enabled && !Character.IsDigit(approx))
                 throw new InvalidOperationException("Character.IsDigit(approx)");
             return approx;
         }
@@ -189,7 +189,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
         {
             if (Asserts.Enabled && !(higher != DocIdSetIterator.NO_MORE_DOCS))
                 throw new InvalidOperationException("higher!=DocIdSetIterator.NO_MORE_DOCS");
-            if (Asserts.Enabled && !(Character.IsDigit(higher)))
+            if (Asserts.Enabled && !Character.IsDigit(higher))
                 throw new InvalidOperationException("Character.IsDigit(higher)");
             return higher;
         }
@@ -198,7 +198,7 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
         {
             if (Asserts.Enabled && !(0 <= lower))
                 throw new InvalidOperationException("0<=lower");
-            if (Asserts.Enabled && !(Character.IsDigit(lower)))
+            if (Asserts.Enabled && !Character.IsDigit(lower))
                 throw new InvalidOperationException("Character.IsDigit(lower)");
             return lower;
         }
@@ -209,13 +209,13 @@ public class TestDecimalDigitFilter : BaseTokenStreamTestCase
         {
             // dead even, flip a coin
             int subresult = Random().NextBoolean() ? lower : higher;
-            if (Asserts.Enabled && !(Character.IsDigit(subresult)))
+            if (Asserts.Enabled && !Character.IsDigit(subresult))
                 throw new InvalidOperationException("Character.IsDigit(subresult)");
             return subresult;
         }
 
         int result = (cmp < 0) ? lower : higher;
-        if (Asserts.Enabled && !(Character.IsDigit(result)))
+        if (Asserts.Enabled && !Character.IsDigit(result))
             throw new InvalidOperationException("Character.IsDigit(result)");
         return result;
     }

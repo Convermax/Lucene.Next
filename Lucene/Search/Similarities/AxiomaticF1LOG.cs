@@ -66,21 +66,21 @@ public class AxiomaticF1LOG : Axiomatic
 
     protected override Explanation TfExplain(BasicStats stats, double freq, double docLen)
     {
-        return Explanation.Match((float)(Tf(stats, freq, docLen)), "tf, term frequency computed as 1 + log(1 + log(freq)) from:", Explanation.Match((float)(freq), "freq, number of occurrences of term in the document"));
+        return Explanation.Match((float)Tf(stats, freq, docLen), "tf, term frequency computed as 1 + log(1 + log(freq)) from:", Explanation.Match((float)freq, "freq, number of occurrences of term in the document"));
     }
 
     protected override Explanation LnExplain(BasicStats stats, double freq, double docLen)
     {
-        return Explanation.Match((float)(Ln(stats, freq, docLen)), "ln, document length computed as (avgdl + s) / (avgdl + dl * s) from:", Explanation.Match((float)(stats.GetAvgFieldLength()), "avgdl, average length of field across all documents"), Explanation.Match((float)(docLen), "dl, length of field"));
+        return Explanation.Match((float)Ln(stats, freq, docLen), "ln, document length computed as (avgdl + s) / (avgdl + dl * s) from:", Explanation.Match((float)stats.GetAvgFieldLength(), "avgdl, average length of field across all documents"), Explanation.Match((float)docLen, "dl, length of field"));
     }
 
     protected override Explanation TflnExplain(BasicStats stats, double freq, double docLen)
     {
-        return Explanation.Match((float)(Tfln(stats, freq, docLen)), "tfln, mixed term frequency and document length, equals to 1");
+        return Explanation.Match((float)Tfln(stats, freq, docLen), "tfln, mixed term frequency and document length, equals to 1");
     }
 
     protected override Explanation IdfExplain(BasicStats stats, double freq, double docLen)
     {
-        return Explanation.Match((float)(Idf(stats, freq, docLen)), "idf, inverted document frequency computed as log((N + 1) / n) from:", Explanation.Match((float)(stats.GetNumberOfDocuments()), "N, total number of documents with field"), Explanation.Match((float)(stats.GetDocFreq()), "n, number of documents containing term"));
+        return Explanation.Match((float)Idf(stats, freq, docLen), "idf, inverted document frequency computed as log((N + 1) / n) from:", Explanation.Match((float)stats.GetNumberOfDocuments(), "N, total number of documents with field"), Explanation.Match((float)stats.GetDocFreq(), "n, number of documents containing term"));
     }
 }

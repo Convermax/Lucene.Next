@@ -62,7 +62,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
         return sim switch
         {
             VectorSimilarityFunction.EUCLIDEAN => new Euclidean(values, constMultiplier, targetBytes),
-            VectorSimilarityFunction.COSINE or VectorSimilarityFunction.DOT_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, ((f) => Math.Max((1 + f) / 2, 0))),
+            VectorSimilarityFunction.COSINE or VectorSimilarityFunction.DOT_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, (f) => Math.Max((1 + f) / 2, 0)),
             VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT => DotProductFactory(targetBytes, offsetCorrection, constMultiplier, values, VectorUtil.ScaleMaxInnerProductScore)
         };
     }
@@ -174,7 +174,7 @@ public class Lucene99ScalarQuantizedVectorScorer : FlatVectorsScorer
             // get compressed vector, in Lucene99, vector values are stored and have a
             // single value for
             // offset correction
-            values.GetSlice().Seek((long)(vectorOrdinal) * (values.GetVectorByteLength() + sizeof(float)));
+            values.GetSlice().Seek((long)vectorOrdinal * (values.GetVectorByteLength() + sizeof(float)));
             values.GetSlice().ReadBytes(compressedVector, 0, compressedVector.Length);
             float vectorOffset = values.GetScoreCorrectionConstant(vectorOrdinal);
             int dotProduct = VectorUtil.Int4DotProductSinglePacked(targetBytes, compressedVector);

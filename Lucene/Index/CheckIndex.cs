@@ -941,7 +941,7 @@ public sealed class CheckIndex : IDisposable
                 stream.AutoFlush = true;
                 Msg(stream, (1 + i) + " of " + numSegments + ": name=" + info.info.name + " maxDoc=" + info.info.MaxDoc());
                 outputs[i] = output;
-                futures[i] = RunAsyncSegmentCheck<SegmentInfoStatus>((() => TestSegment(finalSis, info, stream)), executorService);
+                futures[i] = RunAsyncSegmentCheck<SegmentInfoStatus>(() => TestSegment(finalSis, info, stream), executorService);
             }
 
             for (int i = 0; i < numSegments; i++)
@@ -971,7 +971,7 @@ public sealed class CheckIndex : IDisposable
                 catch (ExecutionException e)
                 {
                     Msg(infoStream, output.ToString(Encoding.UTF8));
-                    if (Asserts.Enabled && !(failFast))
+                    if (Asserts.Enabled && !failFast)
                         throw new InvalidOperationException("failFast");
                     throw new CheckIndexException("Segment " + info.info.name + " check failed.", e.GetCause());
                 }
@@ -1038,7 +1038,7 @@ public sealed class CheckIndex : IDisposable
 
     private Func<T> CallableToSupplier<T>(Callable<T> callable)
     {
-        return (() =>
+        return () =>
         {
             try
             {
@@ -1048,7 +1048,7 @@ public sealed class CheckIndex : IDisposable
             {
                 throw new CompletionException(nameof(Exception), e);
             }
-        });
+        };
     }
 
     private Status.SegmentInfoStatus TestSegment(SegmentInfos sis, SegmentCommitInfo info, TextWriter infoStream)
@@ -1330,7 +1330,7 @@ public sealed class CheckIndex : IDisposable
 
                     if (cmp > 0)
                     {
-                        throw new CheckIndexException("segment has indexSort=" + sort + " but docID=" + (prevDoc) + " sorts after docID=" + nextDoc);
+                        throw new CheckIndexException("segment has indexSort=" + sort + " but docID=" + prevDoc + " sorts after docID=" + nextDoc);
                     }
 
                     prevDoc = nextDoc;
@@ -1403,7 +1403,7 @@ public sealed class CheckIndex : IDisposable
                     }
                 }
 
-                Msg(infoStream, String.Format(Locale.ROOT, "OK [took {0:F3} sec]", (NsToSec(JavaSystem.NanoTime() - startNS))));
+                Msg(infoStream, String.Format(Locale.ROOT, "OK [took {0:F3} sec]", NsToSec(JavaSystem.NanoTime() - startNS)));
             }
         }
         catch (Exception e)
@@ -1621,7 +1621,7 @@ public sealed class CheckIndex : IDisposable
                 BytesRef bb = terms.GetMin();
                 if (bb != null)
                 {
-                    if (Asserts.Enabled && !(bb.IsValid()))
+                    if (Asserts.Enabled && !bb.IsValid())
                         throw new InvalidOperationException("bb.IsValid()");
                     minTerm = BytesRef.DeepCopyOf(bb);
                 }
@@ -1633,7 +1633,7 @@ public sealed class CheckIndex : IDisposable
                 bb = terms.GetMax();
                 if (bb != null)
                 {
-                    if (Asserts.Enabled && !(bb.IsValid()))
+                    if (Asserts.Enabled && !bb.IsValid())
                         throw new InvalidOperationException("bb.IsValid()");
                     maxTerm = BytesRef.DeepCopyOf(bb);
                     if (minTerm == null)
@@ -1694,7 +1694,7 @@ public sealed class CheckIndex : IDisposable
                     break;
                 }
 
-                if (Asserts.Enabled && !(term.IsValid()))
+                if (Asserts.Enabled && !term.IsValid())
                     throw new InvalidOperationException("term.IsValid()");
                 // make sure terms arrive in order according to
                 // the comp
@@ -1797,7 +1797,7 @@ public sealed class CheckIndex : IDisposable
 
                     if (bufferIndex == buffer.size)
                     {
-                        bulkPostings.NextPostings((int)(Math.Min(int.MaxValue, bulkPostings.DocID() + 64L)), buffer);
+                        bulkPostings.NextPostings((int)Math.Min(int.MaxValue, bulkPostings.DocID() + 64L), buffer);
                         bufferIndex = 0;
                     }
 
@@ -1877,7 +1877,7 @@ public sealed class CheckIndex : IDisposable
                             BytesRef payload = postings.GetPayload();
                             if (payload != null)
                             {
-                                if (Asserts.Enabled && !(payload.IsValid()))
+                                if (Asserts.Enabled && !payload.IsValid())
                                     throw new InvalidOperationException("payload.IsValid()");
                             }
 
@@ -1962,7 +1962,7 @@ public sealed class CheckIndex : IDisposable
                 {
                     for (int idx = 0; idx < 7; idx++)
                     {
-                        int skipDocID = (int)((((idx + 1) * (long)(maxDoc)) / 8));
+                        int skipDocID = (int)(((idx + 1) * (long)maxDoc) / 8);
                         postings = termsEnum.Postings(postings, PostingsEnum.ALL);
                         int docID = postings.Advance(skipDocID);
                         if (docID == DocIdSetIterator.NO_MORE_DOCS)
@@ -2056,7 +2056,7 @@ public sealed class CheckIndex : IDisposable
                 {
                     for (int idx = 0; idx < 7; idx++)
                     {
-                        int skipDocID = (int)((((idx + 1) * (long)(maxDoc)) / 8));
+                        int skipDocID = (int)(((idx + 1) * (long)maxDoc) / 8);
                         postings = termsEnum.Postings(postings, PostingsEnum.NONE);
                         int docID = postings.Advance(skipDocID);
                         if (docID == DocIdSetIterator.NO_MORE_DOCS)
@@ -2217,7 +2217,7 @@ public sealed class CheckIndex : IDisposable
 
                             if (doc >= max)
                             {
-                                int delta = Math.Min((31 * field.GetHashCode() + target & 0x1ff), DocIdSetIterator.NO_MORE_DOCS - doc);
+                                int delta = Math.Min(31 * field.GetHashCode() + target & 0x1ff, DocIdSetIterator.NO_MORE_DOCS - doc);
                                 max = doc + delta;
                                 impactsEnum.AdvanceShallow(doc);
                                 Impacts impacts = impactsEnum.GetImpacts();
@@ -2379,7 +2379,7 @@ public sealed class CheckIndex : IDisposable
                 // Test seeking by ord
                 if (hasOrd && status.termCount - termCountStart > 0)
                 {
-                    int seekCount = (int)(Math.Min(10000L, termCount));
+                    int seekCount = (int)Math.Min(10000L, termCount);
                     if (seekCount > 0)
                     {
                         BytesRef[] seekTerms = new BytesRef[seekCount];
@@ -2430,7 +2430,7 @@ public sealed class CheckIndex : IDisposable
                 startTerm = new BytesRef(new byte[] { (byte)'l' });
                 CheckTermsIntersect(terms, automaton, startTerm);
                 // a term that likely compares greater than every other term in the dictionary
-                startTerm = new BytesRef(new byte[] { (byte)(0xFF), (byte)(0xFF), (byte)(0xFF), (byte)(0xFF) });
+                startTerm = new BytesRef(new byte[] { (byte)0xFF, (byte)0xFF, (byte)0xFF, (byte)0xFF });
                 CheckTermsIntersect(terms, automaton, startTerm);
             }
         }
@@ -3410,7 +3410,7 @@ public sealed class CheckIndex : IDisposable
                 throw new CheckIndexException("docCount=" + status.docCount + " but saw " + status.docCount + " undeleted docs");
             }
 
-            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} total field count; avg {1:F1} fields per doc] [took {2:F3} sec]", status.totFields, (((float)(status.totFields)) / status.docCount), NsToSec(JavaSystem.NanoTime() - startNS)));
+            Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} total field count; avg {1:F1} fields per doc] [took {2:F3} sec]", status.totFields, ((float)status.totFields) / status.docCount, NsToSec(JavaSystem.NanoTime() - startNS)));
         }
         catch (Exception e)
         {
@@ -3807,7 +3807,7 @@ public sealed class CheckIndex : IDisposable
         for (long i = 0; i <= maxOrd; i++)
         {
             BytesRef term = dv.LookupOrd(i);
-            if (Asserts.Enabled && !(term.IsValid()))
+            if (Asserts.Enabled && !term.IsValid())
                 throw new InvalidOperationException("term.IsValid()");
             if (lastValue != null)
             {
@@ -4159,7 +4159,7 @@ public sealed class CheckIndex : IDisposable
                                                 BytesRef payload = postings.GetPayload();
                                                 if (payload != null)
                                                 {
-                                                    if (Asserts.Enabled && !(vectorsHasPayload))
+                                                    if (Asserts.Enabled && !vectorsHasPayload)
                                                         throw new InvalidOperationException("vectorsHasPayload");
                                                 }
 
@@ -4200,7 +4200,7 @@ public sealed class CheckIndex : IDisposable
                 }
             }
 
-            float vectorAvg = status.docCount == 0 ? 0 : status.totVectors / (float)(status.docCount);
+            float vectorAvg = status.docCount == 0 ? 0 : status.totVectors / (float)status.docCount;
             Msg(infoStream, String.Format(Locale.ROOT, "OK [{0} total term vector count; avg {1:F1} term/freq vector fields per doc] [took {2:F3} sec]", status.totVectors, vectorAvg, NsToSec(JavaSystem.NanoTime() - startNS)));
         }
         catch (Exception e)
@@ -4255,7 +4255,7 @@ public sealed class CheckIndex : IDisposable
     /// <returns>true iff asserts are enabled</returns>
     public static bool AssertsOn()
     {
-        if (Asserts.Enabled && !(TestAsserts()))
+        if (Asserts.Enabled && !TestAsserts())
             throw new InvalidOperationException("TestAsserts()");
         return assertsOn;
     }
@@ -4616,7 +4616,7 @@ public sealed class CheckIndex : IDisposable
 
     private static double NsToSec(long ns)
     {
-        return ns / (double)(TimeUnit.SECONDS.ToNanos(1));
+        return ns / (double)TimeUnit.SECONDS.ToNanos(1);
     }
 
     /// <summary>

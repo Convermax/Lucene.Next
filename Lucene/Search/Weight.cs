@@ -308,7 +308,7 @@ public abstract class Weight /*: SegmentCacheable*/
                     }
                 }
 
-                if ((acceptDocs == null || acceptDocs[doc]))
+                if (acceptDocs == null || acceptDocs[doc])
                 {
                     collector.Collect(doc);
                 }

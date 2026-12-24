@@ -15,11 +15,11 @@ public abstract class AbstractBlockPackedWriter
         int k = 0;
         while ((i & ~0x7FL) != 0L && k++ < 8)
         {
-            @out.WriteByte((byte)(((i & 0x7FL) | 0x80L)));
+            @out.WriteByte((byte)((i & 0x7FL) | 0x80L));
             i >>>= 7;
         }
 
-        @out.WriteByte((byte)(i));
+        @out.WriteByte((byte)i);
     }
 
     protected DataOutput @out;
@@ -134,7 +134,7 @@ public abstract class AbstractBlockPackedWriter
         }
 
         encoder.Encode(values, 0, blocks, 0, iterations);
-        int blockCount = (int)(PackedInts.Format.PACKED.ByteCount(PackedInts.VERSION_CURRENT, off, bitsRequired));
+        int blockCount = (int)PackedInts.Format.PACKED.ByteCount(PackedInts.VERSION_CURRENT, off, bitsRequired);
         @out.WriteBytes(blocks, blockCount);
     }
 }

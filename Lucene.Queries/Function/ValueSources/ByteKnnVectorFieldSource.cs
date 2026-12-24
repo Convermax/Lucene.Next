@@ -77,7 +77,7 @@ public class ByteKnnVectorFieldSource : ValueSource
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        ByteKnnVectorFieldSource other = (ByteKnnVectorFieldSource)(o);
+        ByteKnnVectorFieldSource other = (ByteKnnVectorFieldSource)o;
         return Objects.Equals(fieldName, other.fieldName);
     }
 

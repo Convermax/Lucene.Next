@@ -107,7 +107,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
             return false;
         if (!base.Equals(o))
             return false;
-        SeededKnnVectorQuery that = (SeededKnnVectorQuery)(o);
+        SeededKnnVectorQuery that = (SeededKnnVectorQuery)o;
         return Objects.Equals(seed, that.seed) && Objects.Equals(seedWeight, that.seedWeight) && Objects.Equals(@delegate, that.@delegate);
     }
 

@@ -250,7 +250,7 @@ public class TestHnswUtil : LuceneTestCase
         {
             // test on a random directed graph comparing against a brute force algorithm
             int numNodes = Random().NextInt(1, 100);
-            int numLevels = (int)(Math.Ceiling(Math.Log(numNodes)));
+            int numLevels = (int)Math.Ceiling(Math.Log(numNodes));
             int[][][] nodes = new int[numLevels][][];
             for (int level = numLevels - 1; level >= 0; level--)
             {

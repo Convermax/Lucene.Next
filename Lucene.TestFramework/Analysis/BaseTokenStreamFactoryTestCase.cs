@@ -36,7 +36,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
             // to simplify tests that check for illegal parameters
             if (e.GetCause() is ArgumentException)
             {
-                throw (ArgumentException)(e.GetCause());
+                throw (ArgumentException)e.GetCause();
             }
             else
             {
@@ -46,7 +46,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
 
         if (factory is ResourceLoaderAware)
         {
-            ((ResourceLoaderAware)(factory)).Inform(loader);
+            ((ResourceLoaderAware)factory).Inform(loader);
         }
 
         return factory;
@@ -78,7 +78,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual TokenizerFactory TokenizerFactory(string name, Version matchVersion, ResourceLoader loader, params string[] keysAndValues)
     {
-        return (TokenizerFactory)(AnalysisFactory(Lucene.Analysis.TokenizerFactory.LookupClass(name), matchVersion, loader, keysAndValues));
+        return (TokenizerFactory)AnalysisFactory(Lucene.Analysis.TokenizerFactory.LookupClass(name), matchVersion, loader, keysAndValues);
     }
 
     /// <summary>
@@ -107,7 +107,7 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual TokenFilterFactory TokenFilterFactory(string name, Version matchVersion, ResourceLoader loader, params string[] keysAndValues)
     {
-        return (TokenFilterFactory)(AnalysisFactory(Lucene.Analysis.TokenFilterFactory.LookupClass(name), matchVersion, loader, keysAndValues));
+        return (TokenFilterFactory)AnalysisFactory(Lucene.Analysis.TokenFilterFactory.LookupClass(name), matchVersion, loader, keysAndValues);
     }
 
     /// <summary>
@@ -126,6 +126,6 @@ public abstract class BaseTokenStreamFactoryTestCase : BaseTokenStreamTestCase
     /// </summary>
     protected virtual CharFilterFactory CharFilterFactory(string name, Version matchVersion, ResourceLoader loader, params string[] keysAndValues)
     {
-        return (CharFilterFactory)(AnalysisFactory(Lucene.Analysis.CharFilterFactory.LookupClass(name), matchVersion, loader, keysAndValues));
+        return (CharFilterFactory)AnalysisFactory(Lucene.Analysis.CharFilterFactory.LookupClass(name), matchVersion, loader, keysAndValues);
     }
 }

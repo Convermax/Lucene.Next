@@ -45,7 +45,7 @@ public class TestDocIDMerger : LuceneTestCase
         {
             int maxDoc = TestUtil.NextInt(Random(), 1, 1000);
             int docBase = valueStart;
-            subs.Add(new TestSubUnsorted(((docID) => docBase + docID), maxDoc, valueStart));
+            subs.Add(new TestSubUnsorted((docID) => docBase + docID, maxDoc, valueStart));
             valueStart += maxDoc;
         }
 
@@ -155,7 +155,7 @@ public class TestDocIDMerger : LuceneTestCase
         for (int i = 0; i < subCount; i++)
         {
             int[] docMap = completedSubs[i];
-            subs.Add(new TestSubSorted(((docID) =>
+            subs.Add(new TestSubSorted((docID) =>
             {
                 int mapped = docMap[docID];
                 if (liveDocs == null || liveDocs[mapped])
@@ -166,7 +166,7 @@ public class TestDocIDMerger : LuceneTestCase
                 {
                     return -1;
                 }
-            }), docMap.Length, i));
+            }, docMap.Length, i));
         }
 
         DocIDMerger<TestSubSorted> merger = DocIDMerger<TestSubSorted>.Of<TestSubSorted>(subs, true);

@@ -126,7 +126,7 @@ public sealed class CharSequenceOutputs : Outputs<CharsRef>
             CharsRef output = new CharsRef(len);
             for (int idx = 0; idx < len; idx++)
             {
-                output.chars[idx] = (char)(@in.ReadVInt());
+                output.chars[idx] = (char)@in.ReadVInt();
             }
 
             output.length = len;

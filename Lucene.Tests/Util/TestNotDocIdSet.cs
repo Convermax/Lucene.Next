@@ -48,7 +48,7 @@ public class TestNotDocIdSet : BaseDocIdSetTestCase<NotDocIdSet>
 
     private static JavaBitSet RandomBitSet(int numBits, float percentSet)
     {
-        int numBitsSet = Math.Min(numBits, (int)((percentSet * numBits)));
+        int numBitsSet = Math.Min(numBits, (int)(percentSet * numBits));
         JavaBitSet set = new JavaBitSet(numBits);
         if (numBitsSet >= numBits)
         {

@@ -220,7 +220,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
             byte[] value = new byte[500 + Random().NextInt(1024)];
             for (int j = 0; j < value.Length; j++)
             {
-                value[j] = (byte)(Random().NextInt(vocabRange));
+                value[j] = (byte)Random().NextInt(vocabRange);
             }
 
             BytesRef bytesRef = NewBytesRef(value);
@@ -1249,7 +1249,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         doc.Add(storedField);
         doc.Add(dvField);
         // index some docs
-        int numDocs = AtLeast((int)((minDocs * 1.172)));
+        int numDocs = AtLeast((int)(minDocs * 1.172));
         // numDocs should be always > 256 so that in case of a codec that optimizes
         // for numbers of values <= 256, all storage layouts are tested
         if (Asserts.Enabled && !(numDocs > 256))
@@ -1473,7 +1473,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         {
             Document doc = new Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
-            int valueCount = (int)(counts());
+            int valueCount = (int)counts();
             long[] valueArray = new long[valueCount];
             for (int j = 0; j < valueCount; j++)
             {
@@ -1527,7 +1527,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestNumericsVsStoredFields(1, (() => Random().NextInt(2)));
+            DoTestNumericsVsStoredFields(1, () => Random().NextInt(2));
         }
     }
 
@@ -1536,7 +1536,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestNumericsVsStoredFields(Random().NextDouble(), (() => Random().NextInt(2)));
+            DoTestNumericsVsStoredFields(Random().NextDouble(), () => Random().NextInt(2));
         }
     }
 
@@ -1545,7 +1545,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestNumericsVsStoredFields(1, (() => TestUtil.NextInt(Random(), byte.MinValue, byte.MaxValue)));
+            DoTestNumericsVsStoredFields(1, () => TestUtil.NextInt(Random(), byte.MinValue, byte.MaxValue));
         }
     }
 
@@ -1554,7 +1554,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestNumericsVsStoredFields(Random().NextDouble(), (() => TestUtil.NextInt(Random(), byte.MinValue, byte.MaxValue)));
+            DoTestNumericsVsStoredFields(Random().NextDouble(), () => TestUtil.NextInt(Random(), byte.MinValue, byte.MaxValue));
         }
     }
 
@@ -1563,7 +1563,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestNumericsVsStoredFields(1, (() => TestUtil.NextInt(Random(), short.MinValue, short.MaxValue)));
+            DoTestNumericsVsStoredFields(1, () => TestUtil.NextInt(Random(), short.MinValue, short.MaxValue));
         }
     }
 
@@ -1572,7 +1572,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestNumericsVsStoredFields(Random().NextDouble(), (() => TestUtil.NextInt(Random(), short.MinValue, short.MaxValue)));
+            DoTestNumericsVsStoredFields(Random().NextDouble(), () => TestUtil.NextInt(Random(), short.MinValue, short.MaxValue));
         }
     }
 
@@ -1730,12 +1730,12 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         for (int i = 0; i < numIterations; i++)
         {
             int fixedLength = TestUtil.NextInt(Random(), 0, 10);
-            DoTestBinaryVsStoredFields(density, (() =>
+            DoTestBinaryVsStoredFields(density, () =>
             {
                 byte[] buffer = new byte[fixedLength];
                 Random().NextBytes(buffer);
                 return buffer;
-            }));
+            });
         }
     }
 
@@ -1754,13 +1754,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestBinaryVsStoredFields(density, (() =>
+            DoTestBinaryVsStoredFields(density, () =>
             {
                 int length = Random().NextInt(10);
                 byte[] buffer = new byte[length];
                 Random().NextBytes(buffer);
                 return buffer;
-            }));
+            });
         }
     }
 
@@ -1905,13 +1905,13 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
 
     protected virtual void DoTestSortedVsStoredFields(int numDocs, double density, int minLength, int maxLength)
     {
-        DoTestSortedVsStoredFields(numDocs, density, (() =>
+        DoTestSortedVsStoredFields(numDocs, density, () =>
         {
             int length = TestUtil.NextInt(Random(), minLength, maxLength);
             byte[] buffer = new byte[length];
             Random().NextBytes(buffer);
             return buffer;
-        }));
+        });
     }
 
     public virtual void TestSortedSetOneValue()
@@ -2512,7 +2512,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedNumericsVsStoredFields((() => 1), RandomLongValues.Random(Random()).NextValue);
+            DoTestSortedNumericsVsStoredFields(() => 1, RandomLongValues.Random(Random()).NextValue);
         }
     }
 
@@ -2521,7 +2521,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedNumericsVsStoredFields((() => Random().NextBoolean() ? 0 : 1), RandomLongValues.Random(Random()).NextValue);
+            DoTestSortedNumericsVsStoredFields(() => Random().NextBoolean() ? 0 : 1, RandomLongValues.Random(Random()).NextValue);
         }
     }
 
@@ -2532,7 +2532,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedNumericsVsStoredFields((() => TestUtil.NextLong(Random(), 0, 50)), RandomLongValues.Random(Random()).NextValue);
+            DoTestSortedNumericsVsStoredFields(() => TestUtil.NextLong(Random(), 0, 50), RandomLongValues.Random(Random()).NextValue);
         }
     }
 
@@ -2548,7 +2548,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            DoTestSortedNumericsVsStoredFields((() => TestUtil.NextLong(Random(), 0, 6)), (() => values[Random().NextInt(values.Length)]));
+            DoTestSortedNumericsVsStoredFields(() => TestUtil.NextLong(Random(), 0, 6), () => values[Random().NextInt(values.Length)]);
         }
     }
 
@@ -2631,21 +2631,21 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            long min = -(((long)(Random().NextInt(1 << 30))) << 32);
+            long min = -(((long)Random().NextInt(1 << 30)) << 32);
             long mul = Random().NextInt() & 0xFFFFFFFFL;
-            LongSupplier longs = (() => min + mul * Random().NextInt(1 << 20));
+            LongSupplier longs = () => min + mul * Random().NextInt(1 << 20);
             DoTestNumericsVsStoredFields(density, longs);
         }
     }
 
     public virtual void TestZeros()
     {
-        DoTestNumericsVsStoredFields(1, (() => 0));
+        DoTestNumericsVsStoredFields(1, () => 0);
     }
 
     public virtual void TestSparseZeros()
     {
-        DoTestNumericsVsStoredFields(Random().NextDouble(), (() => 0));
+        DoTestNumericsVsStoredFields(Random().NextDouble(), () => 0);
     }
 
     public virtual void TestZeroOrMin()
@@ -2655,7 +2655,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         int numIterations = AtLeast(1);
         for (int i = 0; i < numIterations; i++)
         {
-            LongSupplier longs = (() => Random().NextBoolean() ? 0 : long.MinValue);
+            LongSupplier longs = () => Random().NextBoolean() ? 0 : long.MinValue;
             DoTestNumericsVsStoredFields(1, longs);
         }
     }
@@ -3222,7 +3222,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
                 startingGun.Await();
                 foreach (LeafReaderContext leaf in r.Leaves())
                 {
-                    CheckIndex.Status.DocValuesStatus status = CheckIndex.TestDocValues((CodecReader)(leaf.Reader()), infoStream, true);
+                    CheckIndex.Status.DocValuesStatus status = CheckIndex.TestDocValues((CodecReader)leaf.Reader(), infoStream, true);
                     if (status.error != null)
                     {
                         throw status.error;
@@ -3558,7 +3558,7 @@ public abstract class LegacyBaseDocValuesFormatTestCase : BaseIndexFileFormatTes
         term2.CopyBytes(enum2.Next());
         BytesRefBuilder seekTerm = new BytesRefBuilder();
         seekTerm.Append(terms[0]);
-        seekTerm.Append((byte)(0));
+        seekTerm.Append((byte)0);
         enum1.SeekCeil(seekTerm.Get());
         term1.CopyBytes(enum1.Term());
         AssertEquals(term1.Get(), enum1.Term());

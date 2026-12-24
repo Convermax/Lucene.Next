@@ -117,7 +117,7 @@ public class PayloadMatcherFactory
 
         private int DecodeInt(byte[] bytes, int offset)
         {
-            return (int)(BitUtil.VH_BE_INT.Get(bytes, offset));
+            return (int)BitUtil.VH_BE_INT.Get(bytes, offset);
         }
 
         protected abstract bool IntCompare(int val, int threshold);
@@ -164,7 +164,7 @@ public class PayloadMatcherFactory
 
         private float DecodeFloat(byte[] bytes, int offset)
         {
-            return (float)(BitUtil.VH_BE_FLOAT.Get(bytes, offset));
+            return (float)BitUtil.VH_BE_FLOAT.Get(bytes, offset);
         }
 
         protected abstract bool FloatCompare(float val, float threshold);

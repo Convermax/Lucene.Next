@@ -143,7 +143,7 @@ public class TestCodecs : LuceneTestCase
                             byte[] bytes = new byte[1 + Random().NextInt(5)];
                             for (int l = 0; l < bytes.Length; l++)
                             {
-                                bytes[l] = (byte)(Random().NextInt(255));
+                                bytes[l] = (byte)Random().NextInt(255);
                             }
 
                             payload = new BytesRef(bytes);

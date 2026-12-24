@@ -39,7 +39,7 @@ public class XYPointField : Field
         }
         else
         {
-            bytes = ((BytesRef)(fieldsData)).bytes;
+            bytes = ((BytesRef)fieldsData).bytes;
         }
 
         int xEncoded = XYEncodingUtils.Encode(x);
@@ -66,7 +66,7 @@ public class XYPointField : Field
         result.Append(" <");
         result.Append(name);
         result.Append(':');
-        byte[] bytes = ((BytesRef)(fieldsData)).bytes;
+        byte[] bytes = ((BytesRef)fieldsData).bytes;
         result.Append(JavaText.Format(XYEncodingUtils.Decode(bytes, 0)));
         result.Append(',');
         result.Append(JavaText.Format(XYEncodingUtils.Decode(bytes, sizeof(int))));

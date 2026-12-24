@@ -49,7 +49,7 @@ public sealed class MatchesUtils
             return null;
         }
 
-        IList<Matches> sm = subMatches.Stream().Filter(((m) => m != MATCH_WITH_NO_TERMS)).ToList();
+        IList<Matches> sm = subMatches.Stream().Filter((m) => m != MATCH_WITH_NO_TERMS).ToList();
         if (sm.IsEmpty())
         {
             return MATCH_WITH_NO_TERMS;
@@ -84,7 +84,7 @@ public sealed class MatchesUtils
         {
             // for each sub-match, iterate its fields (it's an Iterable of the fields), and return the
             // distinct set
-            return sm.Stream().FlatMap(((m) => StreamSupport.Stream(m.Spliterator(), false))).Distinct().GetEnumerator();
+            return sm.Stream().FlatMap((m) => StreamSupport.Stream(m.Spliterator(), false)).Distinct().GetEnumerator();
         }
 
         public ICollection<Matches> GetSubMatches()

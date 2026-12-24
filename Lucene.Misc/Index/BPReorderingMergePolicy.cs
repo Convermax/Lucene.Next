@@ -84,7 +84,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
                 }
             }
 
-            minNumDocs = Math.Max(this.minNaturalMergeNumDocs, (int)(((double)(minNaturalMergeRatioFromBiggestSegment) * maxMaxDoc)));
+            minNumDocs = Math.Max(this.minNaturalMergeNumDocs, (int)((double)minNaturalMergeRatioFromBiggestSegment * maxMaxDoc));
         }
 
         MergePolicy.MergeSpecification newSpec = new MergePolicy.MergeSpecification();

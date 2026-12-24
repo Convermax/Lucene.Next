@@ -74,8 +74,8 @@ internal sealed class PForUtil
             {
                 if (ints[i] > maxUnpatchedValue)
                 {
-                    exceptions[exceptionCount * 2] = (byte)(i);
-                    exceptions[exceptionCount * 2 + 1] = (byte)((ints[i] >>> patchedBitsRequired));
+                    exceptions[exceptionCount * 2] = (byte)i;
+                    exceptions[exceptionCount * 2 + 1] = (byte)(ints[i] >>> patchedBitsRequired);
                     ints[i] &= maxUnpatchedValue;
                     exceptionCount++;
                 }
@@ -89,16 +89,16 @@ internal sealed class PForUtil
         {
             for (int i = 0; i < numExceptions; ++i)
             {
-                exceptions[2 * i + 1] = (byte)(((uint)(exceptions[2 * i + 1]) << patchedBitsRequired));
+                exceptions[2 * i + 1] = (byte)((uint)exceptions[2 * i + 1] << patchedBitsRequired);
             }
 
-            @out.WriteByte((byte)((numExceptions << 5)));
+            @out.WriteByte((byte)(numExceptions << 5));
             @out.WriteVInt(ints[0]);
         }
         else
         {
             int token = (numExceptions << 5) | patchedBitsRequired;
-            @out.WriteByte((byte)(token));
+            @out.WriteByte((byte)token);
             forUtil.Encode(ints, patchedBitsRequired, @out);
         }
 
@@ -111,7 +111,7 @@ internal sealed class PForUtil
     internal void Decode(PostingDecodingUtil pdu, int[] ints)
     {
         var @in = pdu.@in;
-        int token = unchecked((int)(uint)(@in.ReadByte()));
+        int token = unchecked((int)(uint)@in.ReadByte());
         int bitsPerValue = token & 0x1f;
         if (bitsPerValue == 0)
         {
@@ -125,7 +125,7 @@ internal sealed class PForUtil
         int numExceptions = token >>> 5;
         for (int i = 0; i < numExceptions; ++i)
         {
-            ints[(uint)(@in.ReadByte())] |= unchecked((int)(uint)(@in.ReadByte()) << bitsPerValue);
+            ints[(uint)@in.ReadByte()] |= unchecked((int)(uint)@in.ReadByte() << bitsPerValue);
         }
     }
 
@@ -134,13 +134,13 @@ internal sealed class PForUtil
     /// </summary>
     internal static void Skip(DataInput @in)
     {
-        int token = (int)(uint)(@in.ReadByte());
+        int token = (int)(uint)@in.ReadByte();
         int bitsPerValue = token & 0x1f;
         int numExceptions = token >>> 5;
         if (bitsPerValue == 0)
         {
             @in.ReadVLong();
-            @in.SkipBytes((numExceptions << 1));
+            @in.SkipBytes(numExceptions << 1);
         }
         else
         {

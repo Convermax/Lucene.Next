@@ -146,7 +146,7 @@ internal sealed class SegmentTermsEnumFrame
         // term suffixes:
         long codeL = ste.@in.ReadVLong();
         isLeafBlock = (codeL & 0x04L) != 0;
-        int numSuffixBytes = (int)((codeL >>> 3));
+        int numSuffixBytes = (int)(codeL >>> 3);
         if (suffixBytes == null || suffixBytes.Length < numSuffixBytes)
         {
             suffixBytes = new byte[ArrayUtil.Oversize(numSuffixBytes, 1)];
@@ -154,7 +154,7 @@ internal sealed class SegmentTermsEnumFrame
 
         try
         {
-            compressionAlg = CompressionAlgorithmStatics.ByCode((int)(codeL) & 0x03);
+            compressionAlg = CompressionAlgorithmStatics.ByCode((int)codeL & 0x03);
         }
         catch (ArgumentException e)
         {
@@ -604,7 +604,7 @@ internal sealed class SegmentTermsEnumFrame
             return SeekStatus.END;
         }
 
-        if (Asserts.Enabled && !(PrefixMatches(target)))
+        if (Asserts.Enabled && !PrefixMatches(target))
             throw new InvalidOperationException("PrefixMatches(target)");
         // Loop over each entry (term or sub-block) in this block:
         do
@@ -674,7 +674,7 @@ internal sealed class SegmentTermsEnumFrame
             return SeekStatus.END;
         }
 
-        if (Asserts.Enabled && !(PrefixMatches(target)))
+        if (Asserts.Enabled && !PrefixMatches(target))
             throw new InvalidOperationException("PrefixMatches(target)");
         suffixLength = suffixLengthsReader.ReadVInt();
         // TODO early terminate when target length unequals suffix + prefix.
@@ -766,7 +766,7 @@ internal sealed class SegmentTermsEnumFrame
             return SeekStatus.END;
         }
 
-        if (Asserts.Enabled && !(PrefixMatches(target)))
+        if (Asserts.Enabled && !PrefixMatches(target))
             throw new InvalidOperationException("PrefixMatches(target)");
         // Loop over each entry (term or sub-block) in this block:
         while (nextEnt < entCount)
@@ -820,7 +820,7 @@ internal sealed class SegmentTermsEnumFrame
             }
             else
             {
-                if (Asserts.Enabled && !(ste.termExists))
+                if (Asserts.Enabled && !ste.termExists)
                     throw new InvalidOperationException("ste.termExists");
                 FillTerm();
                 // if (DEBUG) System.out.println("        found!");

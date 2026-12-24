@@ -9,7 +9,7 @@ public class TestDelimitedPayloadTokenFilterFactory : BaseTokenStreamFactoryTest
     {
         TextReader reader = new StringReader("the|0.1 quick|0.1 red|0.1");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("DelimitedPayload", "encoder", "float").Create(stream);
         stream.Reset();
         while (stream.IncrementToken())
@@ -30,7 +30,7 @@ public class TestDelimitedPayloadTokenFilterFactory : BaseTokenStreamFactoryTest
     {
         TextReader reader = new StringReader("the*0.1 quick*0.1 red*0.1");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("DelimitedPayload", "encoder", "float", "delimiter", "*").Create(stream);
         stream.Reset();
         while (stream.IncrementToken())
@@ -52,10 +52,10 @@ public class TestDelimitedPayloadTokenFilterFactory : BaseTokenStreamFactoryTest
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("DelimitedPayload", "encoder", "float", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 }

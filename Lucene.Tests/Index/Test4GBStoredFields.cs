@@ -38,7 +38,7 @@ public class Test4GBStoredFields : LuceneTestCase
         if (mp is LogByteSizeMergePolicy)
         {
             // 1 petabyte:
-            ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
+            ((LogByteSizeMergePolicy)mp).SetMaxMergeMB(1024 * 1024 * 1024);
         }
 
         Document doc = new Document();
@@ -50,12 +50,12 @@ public class Test4GBStoredFields : LuceneTestCase
         for (int i = 0; i < valueLength; ++i)
         {
             // random so that even compressing codecs can't compress it
-            value[i] = (byte)(Random().NextInt(256));
+            value[i] = (byte)Random().NextInt(256);
         }
 
         Field f = new Field("fld", value, ft);
         doc.Add(f);
-        int numDocs = (int)(((1L << 32) / valueLength + 100));
+        int numDocs = (int)((1L << 32) / valueLength + 100);
         for (int i = 0; i < numDocs; ++i)
         {
             w.AddDocument(doc);

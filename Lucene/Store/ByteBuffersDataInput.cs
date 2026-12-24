@@ -57,7 +57,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
     {
         // Return a rough estimation for allocated blocks. Note that we do not make
         // any special distinction for what the type of buffer is (direct vs. heap-based).
-        return (long)(RamUsageEstimator.NUM_BYTES_OBJECT_REF) * blocks.Length + Arrays.Stream(blocks).MapToLong(((buf) => buf.Capacity)).Sum();
+        return (long)RamUsageEstimator.NUM_BYTES_OBJECT_REF * blocks.Length + Arrays.Stream(blocks).MapToLong((buf) => buf.Capacity).Sum();
     }
 
     public override byte ReadByte()
@@ -97,7 +97,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
             {
                 ByteBuffer block = blocks[BlockIndex(pos)].Duplicate();
                 int blockOffset = BlockOffset(pos);
-                block.Position = (blockOffset);
+                block.Position = blockOffset;
                 int chunk = Math.Min(len, block.Remaining);
                 if (chunk == 0)
                 {
@@ -106,7 +106,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
 
                 // Update pos early on for EOF detection on output buffer, then try to get buffer content.
                 pos += chunk;
-                block.Limit = (blockOffset + chunk);
+                block.Limit = blockOffset + chunk;
                 buffer.Put(block);
                 len -= chunk;
             }
@@ -144,7 +144,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
             while (len > 0)
             {
                 ByteBuffer block = blocks[BlockIndex(pos)].Duplicate();
-                block.Position = (BlockOffset(pos));
+                block.Position = BlockOffset(pos);
                 int chunk = Math.Min(len, block.Remaining);
                 if (chunk == 0)
                 {
@@ -300,7 +300,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
         }
         else
         {
-            return (short)(((ReadByte(pos) & 0xFF) | (ReadByte(pos + 1) & 0xFF) << 8));
+            return (short)((ReadByte(pos) & 0xFF) | (ReadByte(pos + 1) & 0xFF) << 8);
         }
     }
 
@@ -347,7 +347,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
             while (len > 0)
             {
                 SingleBuffer floatBuffer = GetFloatBuffer(pos);
-                floatBuffer.Position = (BlockOffset(pos) >> 2);
+                floatBuffer.Position = BlockOffset(pos) >> 2;
                 int chunk = Math.Min(len, floatBuffer.Remaining);
                 if (chunk == 0)
                 {
@@ -399,7 +399,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
             while (len > 0)
             {
                 LongBuffer longBuffer = GetLongBuffer(pos);
-                longBuffer.Position = (BlockOffset(pos) >> 3);
+                longBuffer.Position = BlockOffset(pos) >> 3;
                 int chunk = Math.Min(len, longBuffer.Remaining);
                 if (chunk == 0)
                 {
@@ -448,12 +448,12 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
     {
         // This creates a separate FloatBuffer for each observed combination of ByteBuffer/alignment
         int bufferIndex = BlockIndex(pos);
-        int alignment = (int)(pos) & 0x3;
+        int alignment = (int)pos & 0x3;
         int floatBufferIndex = bufferIndex * sizeof(float) + alignment;
         if (floatBuffers[floatBufferIndex] == null)
         {
             ByteBuffer dup = blocks[bufferIndex].Duplicate();
-            dup.Position = (alignment);
+            dup.Position = alignment;
             floatBuffers[floatBufferIndex] = dup.Order(ByteOrder.LittleEndian).AsFloatBuffer();
         }
 
@@ -464,12 +464,12 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
     {
         // This creates a separate LongBuffer for each observed combination of ByteBuffer/alignment
         int bufferIndex = BlockIndex(pos);
-        int alignment = (int)(pos) & 0x7;
+        int alignment = (int)pos & 0x7;
         int longBufferIndex = bufferIndex * sizeof(long) + alignment;
         if (longBuffers[longBufferIndex] == null)
         {
             ByteBuffer dup = blocks[bufferIndex].Duplicate();
-            dup.Position = (alignment);
+            dup.Position = alignment;
             longBuffers[longBufferIndex] = dup.Order(ByteOrder.LittleEndian).AsLongBuffer();
         }
 
@@ -524,7 +524,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
 
     private int BlockOffset(long pos)
     {
-        return (int)(pos) & blockMask;
+        return (int)pos & blockMask;
     }
 
     private int BlockSize()
@@ -576,7 +576,7 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
     internal static int DetermineBlockPage(IList<ByteBuffer> buffers)
     {
         ByteBuffer first = buffers[0];
-        int blockPage = checked((int)((long)(first.Position) + first.Remaining));
+        int blockPage = checked((int)((long)first.Position + first.Remaining));
         return blockPage;
     }
 
@@ -586,8 +586,8 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
         if (buffers.Count == 1)
         {
             ByteBuffer cloned = buffers[0].AsReadOnlyBuffer().Order(ByteOrder.LittleEndian);
-            cloned.Position = (checked((int)(cloned.Position + offset)));
-            cloned.Limit = (checked((int)(cloned.Position + length)));
+            cloned.Position = checked((int)(cloned.Position + offset));
+            cloned.Limit = checked((int)(cloned.Position + length));
             return Arrays.AsList(cloned);
         }
         else
@@ -598,14 +598,14 @@ public sealed class ByteBuffersDataInput : DataInput, Accountable, RandomAccessI
             int blockBits = Integer.NumberOfTrailingZeros(blockBytes);
             long blockMask = (1L << blockBits) - 1;
             int endOffset = checked((int)(absEnd & blockMask));
-            List<ByteBuffer> cloned = buffers.SubList(checked((int)(absStart / blockBytes)), checked((int)(absEnd / blockBytes + (endOffset == 0 ? 0 : 1)))).Stream().Map(((buf) => buf.AsReadOnlyBuffer().Order(ByteOrder.LittleEndian))).Collect(Collectors.ToList<ByteBuffer>());
+            List<ByteBuffer> cloned = buffers.SubList(checked((int)(absStart / blockBytes)), checked((int)(absEnd / blockBytes + (endOffset == 0 ? 0 : 1)))).Stream().Map((buf) => buf.AsReadOnlyBuffer().Order(ByteOrder.LittleEndian)).Collect(Collectors.ToList<ByteBuffer>());
             if (endOffset == 0)
             {
                 cloned.Add(ByteBuffer.Wrap(Array.Empty<byte>()).Order(ByteOrder.LittleEndian));
             }
 
-            cloned[0].Position = (checked((int)(absStart & blockMask)));
-            cloned[cloned.Count - 1].Limit = (endOffset);
+            cloned[0].Position = checked((int)(absStart & blockMask));
+            cloned[cloned.Count - 1].Limit = endOffset;
             return cloned;
         }
     }

@@ -106,7 +106,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         infoStream = new PrintStreamInfoStream(baoswriter);
         iwc.SetInfoStream(infoStream);
         IndexWriter writer = new IndexWriter(dir, iwc);
-        LogMergePolicy logMP = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
+        LogMergePolicy logMP = (LogMergePolicy)writer.GetConfig().GetMergePolicy();
         logMP.SetMergeFactor(10);
         try
         {

@@ -106,7 +106,7 @@ public class KnnFloatVectorQuery : AbstractKnnVectorQuery
             return true;
         if (base.Equals(o) == false)
             return false;
-        KnnFloatVectorQuery that = (KnnFloatVectorQuery)(o);
+        KnnFloatVectorQuery that = (KnnFloatVectorQuery)o;
         return Arrays.Equals(target, that.target);
     }
 

@@ -182,7 +182,7 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         }
         else
         {
-            if (Asserts.Enabled && !(false))
+            if (Asserts.Enabled && !false)
                 throw new InvalidOperationException("false");
         }
 
@@ -260,7 +260,7 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         AssumeFalse("Class not allowed to use codec: " + codec.GetName() + ".", ShouldAvoidCodec(codec.GetName()));
         if (codec is RandomCodec && !avoidCodecs.IsEmpty())
         {
-            foreach (string name in ((RandomCodec)(codec)).formatNames)
+            foreach (string name in ((RandomCodec)codec).formatNames)
             {
                 AssumeFalse("Class not allowed to use postings format: " + name + ".", ShouldAvoidCodec(name));
             }

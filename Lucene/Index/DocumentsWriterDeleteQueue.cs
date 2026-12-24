@@ -29,7 +29,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     private readonly long startSeqNo;
     private readonly LongSupplier previousMaxSeqId;
     private bool advanced;
-    internal DocumentsWriterDeleteQueue(InfoStream infoStream) : this(infoStream, 0, 1, (() => 0))
+    internal DocumentsWriterDeleteQueue(InfoStream infoStream) : this(infoStream, 0, 1, () => 0)
     {
     }
 
@@ -230,7 +230,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
 
     private FrozenBufferedUpdates FreezeGlobalBufferInternal(INode currentTail)
     {
-        if (Asserts.Enabled && !(globalBufferLock.IsHeldByCurrentThread()))
+        if (Asserts.Enabled && !globalBufferLock.IsHeldByCurrentThread())
             throw new InvalidOperationException("globalBufferLock.IsHeldByCurrentThread()");
         if (globalSlice.sliceTail != currentTail)
         {
@@ -540,10 +540,10 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
                     case DocValuesType.SORTED_NUMERIC:
                         // a sorted-numeric update carries a single value, so it shares the numeric update
                         // object and buffer
-                        bufferedUpdates.AddNumericUpdate((DocValuesUpdate.NumericDocValuesUpdate)(update), docIDUpto);
+                        bufferedUpdates.AddNumericUpdate((DocValuesUpdate.NumericDocValuesUpdate)update, docIDUpto);
                         break;
                     case DocValuesType.BINARY:
-                        bufferedUpdates.AddBinaryUpdate((DocValuesUpdate.BinaryDocValuesUpdate)(update), docIDUpto);
+                        bufferedUpdates.AddBinaryUpdate((DocValuesUpdate.BinaryDocValuesUpdate)update, docIDUpto);
                         break;
                     case DocValuesType.NONE:
                     case DocValuesType.SORTED:
@@ -657,7 +657,7 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
     // reference
     private static LongSupplier GetPrevMaxSeqIdSupplier(AtomicInt64 nextSeqNo)
     {
-        return (() => nextSeqNo.Get() - 1);
+        return () => nextSeqNo.Get() - 1;
     }
 
     /// <summary>

@@ -167,7 +167,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
     /// </summary>
     internal virtual void Add(BytesRef termBytes, int docID)
     {
-        if (Asserts.Enabled && !(AssertDocId(docID)))
+        if (Asserts.Enabled && !AssertDocId(docID))
             throw new InvalidOperationException("AssertDocId(docID)");
         // We are first in the chain so we must "intern" the
         // term text into textStart address
@@ -224,7 +224,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         }
 
         bytes[offset] = b;
-        (termStreamAddressBuffer[streamAddress])++;
+        termStreamAddressBuffer[streamAddress]++;
     }
 
     internal void WriteBytes(int stream, byte[] b, int offset, int len)
@@ -239,7 +239,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
         while (slice[sliceOffset] == 0 && offset < end)
         {
             slice[sliceOffset++] = b[offset++];
-            (termStreamAddressBuffer[streamAddress])++;
+            termStreamAddressBuffer[streamAddress]++;
         }
 
         while (offset < end)
@@ -262,11 +262,11 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
             throw new InvalidOperationException("stream<streamCount");
         while ((i & ~0x7F) != 0)
         {
-            WriteByte(stream, (byte)(((i & 0x7f) | 0x80)));
+            WriteByte(stream, (byte)((i & 0x7f) | 0x80));
             i >>>= 7;
         }
 
-        WriteByte(stream, (byte)(i));
+        WriteByte(stream, (byte)i);
     }
 
     internal TermsHashPerField GetNextPerField()
@@ -295,7 +295,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
             {
                 perField.postingsArray = perField.CreatePostingsArray(2);
                 perField.NewPostingsArray();
-                bytesUsed.AddAndGet(perField.postingsArray.size * (long)(perField.postingsArray.BytesPerPosting()));
+                bytesUsed.AddAndGet(perField.postingsArray.size * (long)perField.postingsArray.BytesPerPosting());
             }
 
             return perField.postingsArray.textStarts;
@@ -307,7 +307,7 @@ internal abstract class TermsHashPerField : IComparable<TermsHashPerField>
             int oldSize = perField.postingsArray.size;
             postingsArray = perField.postingsArray = postingsArray.Grow();
             perField.NewPostingsArray();
-            bytesUsed.AddAndGet(postingsArray.BytesPerPosting() * (long)((postingsArray.size - oldSize)));
+            bytesUsed.AddAndGet(postingsArray.BytesPerPosting() * (long)(postingsArray.size - oldSize));
             return postingsArray.textStarts;
         }
 

@@ -79,18 +79,18 @@ public class AutomatonTestUtil : JUnitAssert
             {
                 // Make a surrogate pair
                 // High surrogate
-                buffer[i++] = (char)(TestUtil.NextInt(r, 0xd800, 0xdbff));
+                buffer[i++] = (char)TestUtil.NextInt(r, 0xd800, 0xdbff);
                 // Low surrogate
-                buffer[i] = (char)(TestUtil.NextInt(r, 0xdc00, 0xdfff));
+                buffer[i] = (char)TestUtil.NextInt(r, 0xdc00, 0xdfff);
             }
             else if (t <= 1)
-                buffer[i] = (char)(r.NextInt(0x80));
+                buffer[i] = (char)r.NextInt(0x80);
             else if (2 == t)
-                buffer[i] = (char)(TestUtil.NextInt(r, 0x80, 0x800));
+                buffer[i] = (char)TestUtil.NextInt(r, 0x80, 0x800);
             else if (3 == t)
-                buffer[i] = (char)(TestUtil.NextInt(r, 0x800, 0xd7ff));
+                buffer[i] = (char)TestUtil.NextInt(r, 0x800, 0xd7ff);
             else if (4 == t)
-                buffer[i] = (char)(TestUtil.NextInt(r, 0xe000, 0xffff));
+                buffer[i] = (char)TestUtil.NextInt(r, 0xe000, 0xffff);
             else if (5 == t)
                 buffer[i] = '.';
             else if (6 == t)

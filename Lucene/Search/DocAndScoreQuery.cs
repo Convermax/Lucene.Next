@@ -82,7 +82,7 @@ public class DocAndScoreQuery : Query
         if (Asserts.Enabled && !(len > 0))
             throw new InvalidOperationException("len>0");
         float maxScore = topK.scoreDocs[0].score;
-        Arrays.Sort(topK.scoreDocs, Comparator.ComparingInt<ScoreDoc>(((a) => a.doc)));
+        Arrays.Sort(topK.scoreDocs, Comparator.ComparingInt<ScoreDoc>((a) => a.doc));
         int[] docs = new int[len];
         float[] scores = new float[len];
         for (int i = 0; i < len; i++)
@@ -309,7 +309,7 @@ public class DocAndScoreQuery : Query
             return false;
         }
 
-        return contextIdentity == ((DocAndScoreQuery)(obj)).contextIdentity && Arrays.Equals(docs, ((DocAndScoreQuery)(obj)).docs) && Arrays.Equals(scores, ((DocAndScoreQuery)(obj)).scores);
+        return contextIdentity == ((DocAndScoreQuery)obj).contextIdentity && Arrays.Equals(docs, ((DocAndScoreQuery)obj).docs) && Arrays.Equals(scores, ((DocAndScoreQuery)obj).scores);
     }
 
     public override int GetHashCode()

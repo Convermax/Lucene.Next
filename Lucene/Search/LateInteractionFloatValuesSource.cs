@@ -102,7 +102,7 @@ public class LateInteractionFloatValuesSource : DoubleValuesSource
             return true;
         if (obj == null || GetType() != obj.GetType())
             return false;
-        LateInteractionFloatValuesSource other = (LateInteractionFloatValuesSource)(obj);
+        LateInteractionFloatValuesSource other = (LateInteractionFloatValuesSource)obj;
         return Objects.Equals(fieldName, other.fieldName) && vectorSimilarityFunction == other.vectorSimilarityFunction && scoreFunction == other.scoreFunction && Arrays.DeepEquals(queryVector, other.queryVector);
     }
 

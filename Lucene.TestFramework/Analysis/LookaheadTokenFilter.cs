@@ -253,7 +253,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
                             JavaSystem.@out.Println("  return inserted token");
                         }
 
-                        if (Asserts.Enabled && !(InsertedTokenConsistent()))
+                        if (Asserts.Enabled && !InsertedTokenConsistent())
                             throw new InvalidOperationException("InsertedTokenConsistent()");
                         insertPending = false;
                         return true;
@@ -282,7 +282,7 @@ public abstract partial class LookaheadTokenFilter<T> : TokenFilter
                             JavaSystem.@out.Println("  return inserted token");
                         }
 
-                        if (Asserts.Enabled && !(InsertedTokenConsistent()))
+                        if (Asserts.Enabled && !InsertedTokenConsistent())
                             throw new InvalidOperationException("InsertedTokenConsistent()");
                         insertPending = false;
                         return true;

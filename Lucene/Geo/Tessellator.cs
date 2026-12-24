@@ -281,7 +281,7 @@ public sealed class Tessellator
             }
             else
             {
-                XYPolygon xyholePoly = (XYPolygon)(h);
+                XYPolygon xyholePoly = (XYPolygon)h;
                 holeMinX = xyholePoly.minX;
                 holeMaxX = xyholePoly.maxX;
                 holeMinY = xyholePoly.minY;
@@ -306,7 +306,7 @@ public sealed class Tessellator
                 }
                 else
                 {
-                    XYPolygon xyholePoly = (XYPolygon)(h);
+                    XYPolygon xyholePoly = (XYPolygon)h;
                     polygon = XYPolygon.VerticesToGeoJSON(xyholePoly.GetPolyX(), xyholePoly.GetPolyY());
                 }
 
@@ -911,11 +911,11 @@ public sealed class Tessellator
             // Line AB represented as a1x + b1y = c1
             double a1 = a.next.GetY() - a.GetY();
             double b1 = a.GetX() - a.next.GetX();
-            double c1 = a1 * (a.GetX()) + b1 * (a.GetY());
+            double c1 = a1 * a.GetX() + b1 * a.GetY();
             // Line CD represented as a2x + b2y = c2
             double a2 = b.next.GetY() - b.GetY();
             double b2 = b.GetX() - b.next.GetX();
-            double c2 = a2 * (b.GetX()) + b2 * (b.GetY());
+            double c2 = a2 * b.GetX() + b2 * b.GetY();
             double determinant = a1 * b2 - a2 * b1;
             if (Asserts.Enabled && !(determinant != 0))
                 throw new InvalidOperationException("determinant!=0");
@@ -1558,8 +1558,8 @@ public sealed class Tessellator
             this.polyX = x;
             this.polyY = y;
             // casting to float is safe as original values for non-geo are represented as floats
-            this.y = isGeo ? EncodeLatitude(polyY[vrtxIdx]) : XYEncodingUtils.Encode((float)(polyY[vrtxIdx]));
-            this.x = isGeo ? EncodeLongitude(polyX[vrtxIdx]) : XYEncodingUtils.Encode((float)(polyX[vrtxIdx]));
+            this.y = isGeo ? EncodeLatitude(polyY[vrtxIdx]) : XYEncodingUtils.Encode((float)polyY[vrtxIdx]);
+            this.x = isGeo ? EncodeLongitude(polyX[vrtxIdx]) : XYEncodingUtils.Encode((float)polyX[vrtxIdx]);
             this.morton = BitUtil.Interleave((int)(this.x ^ 0x80000000), (int)(this.y ^ 0x80000000));
             this.previous = null;
             this.next = null;

@@ -279,7 +279,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("body", InvertedType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("a") }), new ArrayBinaryColumn("body", InvertedType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("b") })))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("body", InvertedType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("a") }), new ArrayBinaryColumn("body", InvertedType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("b") }))));
         w.Dispose();
         dir.Dispose();
     }
@@ -288,7 +288,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("body", StoredBinaryType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("a") }), new ArrayBinaryColumn("body", StoredBinaryType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("b") })))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("body", StoredBinaryType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("a") }), new ArrayBinaryColumn("body", StoredBinaryType(), new int[] { 0 }, new BytesRef[] { NewBytesRef("b") }))));
         w.Dispose();
         dir.Dispose();
     }
@@ -297,7 +297,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("x", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 1L }), new ArrayLongColumn("x", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 2L })))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("x", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 1L }), new ArrayLongColumn("x", NumericDocValuesField.TYPE, new int[] { 0 }, new long[] { 2L }))));
         w.Dispose();
         dir.Dispose();
     }
@@ -309,7 +309,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         FieldType pointType = new FieldType();
         pointType.SetDimensions(1, sizeof(int));
         pointType.Freeze();
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("p", pointType, LongColumn.NumericKindEnum.INT, new int[] { 0 }, new long[] { 1L }), new ArrayLongColumn("p", pointType, LongColumn.NumericKindEnum.INT, new int[] { 0 }, new long[] { 2L })))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("p", pointType, LongColumn.NumericKindEnum.INT, new int[] { 0 }, new long[] { 1L }), new ArrayLongColumn("p", pointType, LongColumn.NumericKindEnum.INT, new int[] { 0 }, new long[] { 2L }))));
         w.Dispose();
         dir.Dispose();
     }
@@ -319,7 +319,7 @@ public class TestColumnBatchMultiColumnField : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         FieldType vectorType = FloatVectorType(2, VectorSimilarityFunction.EUCLIDEAN);
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayFloatVectorColumn("v", vectorType, new int[] { 0 }, new float[][] { new[] { 1F, 2F } }), new ArrayFloatVectorColumn("v", vectorType, new int[] { 0 }, new float[][] { new[] { 3F, 4F } })))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayFloatVectorColumn("v", vectorType, new int[] { 0 }, new float[][] { new[] { 1F, 2F } }), new ArrayFloatVectorColumn("v", vectorType, new int[] { 0 }, new float[][] { new[] { 3F, 4F } }))));
         w.Dispose();
         dir.Dispose();
     }

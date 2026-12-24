@@ -19,7 +19,7 @@ public sealed class KeywordAttributeImpl : AttributeImpl, KeywordAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        KeywordAttribute attr = (KeywordAttribute)(target);
+        KeywordAttribute attr = (KeywordAttribute)target;
         attr.SetKeyword(keyword);
     }
 
@@ -34,7 +34,7 @@ public sealed class KeywordAttributeImpl : AttributeImpl, KeywordAttribute
             return true;
         if (GetType() != obj.GetType())
             return false;
-        KeywordAttributeImpl other = (KeywordAttributeImpl)(obj);
+        KeywordAttributeImpl other = (KeywordAttributeImpl)obj;
         return keyword == other.keyword;
     }
 

@@ -52,8 +52,8 @@ internal sealed class BooleanScorer : BulkScorer
         }
 
         this.leads = new DisiWrapper[scorers.Count];
-        this.head = PriorityQueue<DisiWrapper>.UsingLessThan<DisiWrapper>(scorers.Count - minShouldMatch + 1, (((a, b) => a.doc < b.doc)));
-        this.tail = PriorityQueue<DisiWrapper>.UsingLessThan<DisiWrapper>(minShouldMatch - 1, ((a, b) => a.cost < b.cost));
+        this.head = PriorityQueue<DisiWrapper>.UsingLessThan<DisiWrapper>(scorers.Count - minShouldMatch + 1, (a, b) => a.doc < b.doc);
+        this.tail = PriorityQueue<DisiWrapper>.UsingLessThan<DisiWrapper>(minShouldMatch - 1, (a, b) => a.cost < b.cost);
         this.minShouldMatch = minShouldMatch;
         this.needsScores = needsScores;
         LongArrayList costs = new LongArrayList(scorers.Count);
@@ -156,7 +156,7 @@ internal sealed class BooleanScorer : BulkScorer
                     Bucket bucket = buckets[indexInWindow];
                     if (bucket.freq >= minShouldMatch)
                     {
-                        score.score = (float)(bucket.score);
+                        score.score = (float)bucket.score;
                         collector.Collect(@base | indexInWindow);
                     }
 

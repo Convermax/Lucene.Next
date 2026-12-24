@@ -76,7 +76,7 @@ public class TestScorerUtil : LuceneTestCase
             {
                 // The value before minRequiredScore must not be able to produce a score >=
                 // minCompetitiveScore.
-                AssertThat((float)(MathUtil.SumUpperBound(MathUtils.NextDown(minRequiredScore) + maxRemainingScore, numScorers)), LessThan(minCompetitiveScore));
+                AssertThat((float)MathUtil.SumUpperBound(MathUtils.NextDown(minRequiredScore) + maxRemainingScore, numScorers), LessThan(minCompetitiveScore));
             }
 
             // NOTE: we need to assert the internal while loop ends within an acceptable iterations. But

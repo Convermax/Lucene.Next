@@ -534,14 +534,14 @@ public abstract class PointInSetQuery : Query, Accountable
     {
         public override IEnumerator<byte[]> GetEnumerator()
         {
-            int size = (int)(this.pclass.sortedPackedPoints.Size());
+            int size = (int)this.pclass.sortedPackedPoints.Size();
             PrefixCodedTerms.TermIterator iterator = this.pclass.sortedPackedPoints.GetEnumerator();
             return new AnonymousIEnumerator(size, iterator);
         }
 
         public override int Size()
         {
-            return (int)(this.pclass.sortedPackedPoints.Size());
+            return (int)this.pclass.sortedPackedPoints.Size();
         }
 
         public override void Clear()
@@ -598,7 +598,7 @@ public abstract class PointInSetQuery : Query, Accountable
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((PointInSetQuery)(other));
+        return SameClassAs(other) && EqualsTo((PointInSetQuery)other);
     }
 
     private bool EqualsTo(PointInSetQuery other)

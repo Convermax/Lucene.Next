@@ -414,17 +414,17 @@ internal sealed class LatLonPointDistanceQuery : Query
         result = prime * result + field.GetHashCode();
         long temp;
         temp = DoubleUtils.DoubleToInt64Bits(latitude);
-        result = prime * result + (int)((temp ^ (temp >>> 32)));
+        result = prime * result + (int)(temp ^ (temp >>> 32));
         temp = DoubleUtils.DoubleToInt64Bits(longitude);
-        result = prime * result + (int)((temp ^ (temp >>> 32)));
+        result = prime * result + (int)(temp ^ (temp >>> 32));
         temp = DoubleUtils.DoubleToInt64Bits(radiusMeters);
-        result = prime * result + (int)((temp ^ (temp >>> 32)));
+        result = prime * result + (int)(temp ^ (temp >>> 32));
         return result;
     }
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((LatLonPointDistanceQuery)(other));
+        return SameClassAs(other) && EqualsTo((LatLonPointDistanceQuery)other);
     }
 
     private bool EqualsTo(LatLonPointDistanceQuery other)

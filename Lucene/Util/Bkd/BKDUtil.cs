@@ -24,7 +24,7 @@ internal sealed class BKDUtil
         }
         else
         {
-            return ((a, aOffset, b, bOffset) => CommonPrefixLengthN(a, aOffset, b, bOffset, numBytes));
+            return (a, aOffset, b, bOffset) => CommonPrefixLengthN(a, aOffset, b, bOffset, numBytes);
         }
     }
 
@@ -33,8 +33,8 @@ internal sealed class BKDUtil
     /// </summary>
     public static int CommonPrefixLength8(byte[] a, int aOffset, byte[] b, int bOffset)
     {
-        long aLong = (long)(BitUtil.VH_LE_LONG.Get(a, aOffset));
-        long bLong = (long)(BitUtil.VH_LE_LONG.Get(b, bOffset));
+        long aLong = (long)BitUtil.VH_LE_LONG.Get(a, aOffset);
+        long bLong = (long)BitUtil.VH_LE_LONG.Get(b, bOffset);
         int commonPrefixInBits = LongUtils.NumberOfLeadingZeros(LongUtils.ReverseBytes(aLong ^ bLong));
         return commonPrefixInBits >>> 3;
     }
@@ -44,8 +44,8 @@ internal sealed class BKDUtil
     /// </summary>
     public static int CommonPrefixLength4(byte[] a, int aOffset, byte[] b, int bOffset)
     {
-        int aInt = (int)(BitUtil.VH_LE_INT.Get(a, aOffset));
-        int bInt = (int)(BitUtil.VH_LE_INT.Get(b, bOffset));
+        int aInt = (int)BitUtil.VH_LE_INT.Get(a, aOffset);
+        int bInt = (int)BitUtil.VH_LE_INT.Get(b, bOffset);
         int commonPrefixInBits = Integer.NumberOfLeadingZeros(Integer.ReverseBytes(aInt ^ bInt));
         return commonPrefixInBits >>> 3;
     }
@@ -88,7 +88,7 @@ internal sealed class BKDUtil
         }
         else
         {
-            return ((a, aOffset, b, bOffset) => Arrays.Equals(a, aOffset, aOffset + numBytes, b, bOffset, bOffset + numBytes));
+            return (a, aOffset, b, bOffset) => Arrays.Equals(a, aOffset, aOffset + numBytes, b, bOffset, bOffset + numBytes);
         }
     }
 
@@ -97,8 +97,8 @@ internal sealed class BKDUtil
     /// </summary>
     public static bool Equals8(byte[] a, int aOffset, byte[] b, int bOffset)
     {
-        long aLong = (long)(BitUtil.VH_LE_LONG.Get(a, aOffset));
-        long bLong = (long)(BitUtil.VH_LE_LONG.Get(b, bOffset));
+        long aLong = (long)BitUtil.VH_LE_LONG.Get(a, aOffset);
+        long bLong = (long)BitUtil.VH_LE_LONG.Get(b, bOffset);
         return aLong == bLong;
     }
 
@@ -107,8 +107,8 @@ internal sealed class BKDUtil
     /// </summary>
     public static bool Equals4(byte[] a, int aOffset, byte[] b, int bOffset)
     {
-        int aInt = (int)(BitUtil.VH_LE_INT.Get(a, aOffset));
-        int bInt = (int)(BitUtil.VH_LE_INT.Get(b, bOffset));
+        int aInt = (int)BitUtil.VH_LE_INT.Get(a, aOffset);
+        int bInt = (int)BitUtil.VH_LE_INT.Get(b, bOffset);
         return aInt == bInt;
     }
 }

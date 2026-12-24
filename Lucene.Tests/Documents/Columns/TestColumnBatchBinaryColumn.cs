@@ -516,7 +516,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // Variable-size binary into NUMERIC DV should fail validation (fixedSize=-1).
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("val", NumericDocValuesField.TYPE, new int[] { 0 }, new BytesRef[] { NewBytesRef("x") })))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("val", NumericDocValuesField.TYPE, new int[] { 0 }, new BytesRef[] { NewBytesRef("x") }))));
         w.Dispose();
         dir.Dispose();
     }
@@ -561,7 +561,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         FieldType type = new FieldType();
         type.SetStored(true);
         type.Freeze();
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("val", type, new int[] { 0 }, new BytesRef[] { NewBytesRef("x") }, StoredValue.Type.DATA_INPUT)))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayBinaryColumn("val", type, new int[] { 0 }, new BytesRef[] { NewBytesRef("x") }, StoredValue.Type.DATA_INPUT))));
         w.Dispose();
         dir.Dispose();
     }
@@ -901,7 +901,7 @@ public class TestColumnBatchBinaryColumn : LuceneTestCase
         // A value that was not indexed.
         byte[] absent = new byte[bytesPerDim];
         // sorts above everything we indexed
-        absent[0] = (byte)(0xFF);
+        absent[0] = (byte)0xFF;
         AssertEquals(0, searcher.Count(BinaryPoint.NewExactQuery("p1d8", absent)));
         r.Dispose();
         w.Dispose();

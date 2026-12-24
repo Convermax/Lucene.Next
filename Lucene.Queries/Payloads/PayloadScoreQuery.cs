@@ -84,7 +84,7 @@ public class PayloadScoreQuery : SpanQuery
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((PayloadScoreQuery)(other));
+        return SameClassAs(other) && EqualsTo((PayloadScoreQuery)other);
     }
 
     private bool EqualsTo(PayloadScoreQuery other)
@@ -123,7 +123,7 @@ public class PayloadScoreQuery : SpanQuery
 
         public override Explanation Explain(LeafReaderContext context, int doc)
         {
-            PayloadSpanScorer scorer = (PayloadSpanScorer)(Scorer(context));
+            PayloadSpanScorer scorer = (PayloadSpanScorer)Scorer(context);
             if (scorer == null || scorer.GetEnumerator().Advance(doc) != doc)
                 return Explanation.NoMatch("No match");
             // force freq calculation

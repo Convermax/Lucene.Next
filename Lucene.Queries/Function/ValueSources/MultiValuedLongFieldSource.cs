@@ -39,7 +39,7 @@ public class MultiValuedLongFieldSource : LongFieldSource
     {
         if (o.GetType() != typeof(MultiValuedLongFieldSource))
             return false;
-        MultiValuedLongFieldSource other = (MultiValuedLongFieldSource)(o);
+        MultiValuedLongFieldSource other = (MultiValuedLongFieldSource)o;
         if (this.selector != other.selector)
             return false;
         return this.field.Equals(other.field);

@@ -48,9 +48,9 @@ public class OrdToDocDISIReaderConfiguration
             // docsWithFieldLength
             outputMeta.WriteLong(0L);
             // jumpTableEntryCount
-            outputMeta.WriteShort((short)(-1));
+            outputMeta.WriteShort((short)-1);
             // denseRankPower
-            outputMeta.WriteByte(unchecked((byte)(-1)));
+            outputMeta.WriteByte(unchecked((byte)-1));
         }
         else if (count == maxDoc)
         {
@@ -59,9 +59,9 @@ public class OrdToDocDISIReaderConfiguration
             // docsWithFieldLength
             outputMeta.WriteLong(0L);
             // jumpTableEntryCount
-            outputMeta.WriteShort((short)(-1));
+            outputMeta.WriteShort((short)-1);
             // denseRankPower
-            outputMeta.WriteByte(unchecked((byte)(-1)));
+            outputMeta.WriteByte(unchecked((byte)-1));
         }
         else
         {

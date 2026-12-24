@@ -128,7 +128,7 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         // Write the min Lucene version that contributed docs to the segment, since 7.0
         if (si.GetMinVersion() != null)
         {
-            output.WriteByte((byte)(1));
+            output.WriteByte((byte)1);
             Version minVersion = si.GetMinVersion();
             output.WriteInt(minVersion.major);
             output.WriteInt(minVersion.minor);
@@ -136,14 +136,14 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
         }
         else
         {
-            output.WriteByte((byte)(0));
+            output.WriteByte((byte)0);
         }
 
         if (Asserts.Enabled && !(version.prerelease == 0))
             throw new InvalidOperationException("version.prerelease==0");
         output.WriteInt(si.MaxDoc());
-        output.WriteByte((byte)((si.GetUseCompoundFile() ? SegmentInfo.YES : SegmentInfo.NO)));
-        output.WriteByte((byte)((si.GetHasBlocks() ? SegmentInfo.YES : SegmentInfo.NO)));
+        output.WriteByte((byte)(si.GetUseCompoundFile() ? SegmentInfo.YES : SegmentInfo.NO));
+        output.WriteByte((byte)(si.GetHasBlocks() ? SegmentInfo.YES : SegmentInfo.NO));
         output.WriteMapOfStrings(si.GetDiagnostics());
         ISet<string> files = si.Files();
         foreach (string file in files)

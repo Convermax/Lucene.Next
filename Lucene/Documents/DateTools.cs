@@ -11,7 +11,7 @@ public class DateTools
         SimpleDateFormat[] arr = new SimpleDateFormat[((int)Resolution.MILLISECOND) + 1];
         foreach (Resolution resolution in Enum.GetValues<Resolution>())
         {
-            arr[(int)resolution] = (SimpleDateFormat)(resolution.Format().Clone());
+            arr[(int)resolution] = (SimpleDateFormat)resolution.Format().Clone();
         }
 
         return arr;

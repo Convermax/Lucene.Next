@@ -28,7 +28,7 @@ public sealed class PackedDataOutput
         {
             if (remainingBits == 0)
             {
-                @out.WriteByte((byte)(current));
+                @out.WriteByte((byte)current);
                 current = 0L;
                 remainingBits = 8;
             }
@@ -47,7 +47,7 @@ public sealed class PackedDataOutput
     {
         if (remainingBits < 8)
         {
-            @out.WriteByte((byte)(current));
+            @out.WriteByte((byte)current);
         }
 
         remainingBits = 8;

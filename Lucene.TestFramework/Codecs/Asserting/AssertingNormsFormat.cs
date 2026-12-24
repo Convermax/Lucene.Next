@@ -28,7 +28,7 @@ public class AssertingNormsFormat : NormsFormat
 
     public override NormsProducer NormsProducer(SegmentReadState state)
     {
-        if (Asserts.Enabled && !(state.fieldInfos.HasNorms()))
+        if (Asserts.Enabled && !state.fieldInfos.HasNorms())
             throw new InvalidOperationException("state.fieldInfos.HasNorms()");
         NormsProducer producer = @delegate.NormsProducer(state);
         if (Asserts.Enabled && !(producer != null))
@@ -115,7 +115,7 @@ public class AssertingNormsFormat : NormsFormat
                 AssertingCodec.AssertThread("NormsProducer", creationThread);
             }
 
-            if (Asserts.Enabled && !(field.HasNorms()))
+            if (Asserts.Enabled && !field.HasNorms())
                 throw new InvalidOperationException("field.HasNorms()");
             NumericDocValues values = @in.GetNorms(field);
             if (Asserts.Enabled && !(values != null))

@@ -107,7 +107,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         }
 
         AssertTrue(reordered);
-        SegmentReader sr = (SegmentReader)(reader2.Leaves()[0].Reader());
+        SegmentReader sr = (SegmentReader)reader2.Leaves()[0].Reader();
         string reorderedString = sr.GetSegmentInfo().info.GetDiagnostics()[BPReorderingMergePolicy.REORDERED];
         AssertEquals("true", reorderedString);
         IOUtils.Dispose(reader1, reader2, w1, w2, dir1, dir2);
@@ -149,7 +149,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         mp.SetMinNaturalMergeNumDocs(2);
         IndexWriter w2 = new IndexWriter(dir2, NewIndexWriterConfig().SetMergePolicy(mp));
         IndexReader reader1 = DirectoryReader.Open(w1);
-        CodecReader[] codecReaders = reader1.Leaves().Stream().Map(v => v.Reader()).Map(((t) =>
+        CodecReader[] codecReaders = reader1.Leaves().Stream().Map(v => v.Reader()).Map((t) =>
         {
             try
             {
@@ -159,7 +159,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
             {
                 throw new IOException(nameof(IOException), e);
             }
-        })).ToArray();
+        }).ToArray();
         w2.AddIndexes(codecReaders);
         w1.ForceMerge(1);
         reader1.Dispose();
@@ -204,7 +204,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         }
 
         AssertTrue(reordered);
-        SegmentReader sr = (SegmentReader)(reader2.Leaves()[0].Reader());
+        SegmentReader sr = (SegmentReader)reader2.Leaves()[0].Reader();
         string reorderedString = sr.GetSegmentInfo().info.GetDiagnostics()[BPReorderingMergePolicy.REORDERED];
         AssertEquals("true", reorderedString);
         IOUtils.Dispose(reader1, reader2, w1, w2, dir1, dir2);

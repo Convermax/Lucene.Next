@@ -42,7 +42,7 @@ public sealed class RecyclingIntBlockAllocator : IntBlockPool.Allocator
     {
         if (freeBlocks == 0)
         {
-            bytesUsed.AddAndGet(blockSize * (long)(sizeof(int)));
+            bytesUsed.AddAndGet(blockSize * (long)sizeof(int));
             return new int[blockSize];
         }
 
@@ -74,7 +74,7 @@ public sealed class RecyclingIntBlockAllocator : IntBlockPool.Allocator
             blocks[i] = null;
         }
 
-        bytesUsed.AddAndGet(-(end - stop) * ((long)(blockSize) * sizeof(int)));
+        bytesUsed.AddAndGet(-(end - stop) * ((long)blockSize * sizeof(int)));
         if (Asserts.Enabled && !(bytesUsed.Get() >= 0))
             throw new InvalidOperationException("bytesUsed.Get()>=0");
     }
@@ -130,7 +130,7 @@ public sealed class RecyclingIntBlockAllocator : IntBlockPool.Allocator
             freeByteBlocks[--freeBlocks] = null;
         }
 
-        bytesUsed.AddAndGet(-count * (long)(blockSize) * sizeof(int));
+        bytesUsed.AddAndGet(-count * (long)blockSize * sizeof(int));
         if (Asserts.Enabled && !(bytesUsed.Get() >= 0))
             throw new InvalidOperationException("bytesUsed.Get()>=0");
         return count;

@@ -48,7 +48,7 @@ internal sealed class ReaderPool : IDisposable
             for (int i = 0; i < leaves.Count; i++)
             {
                 LeafReaderContext leaf = leaves[i];
-                SegmentReader segReader = (SegmentReader)(leaf.Reader());
+                SegmentReader segReader = (SegmentReader)leaf.Reader();
                 SegmentReader newReader = new SegmentReader(segmentInfos.Info(i), segReader, segReader.GetLiveDocs(), segReader.GetHardLiveDocs(), segReader.NumDocs(), true);
                 readerMap.Put(newReader.GetOriginalSegmentInfo(), new ReadersAndUpdates(segmentInfos.GetIndexCreatedVersionMajor(), newReader, NewPendingDeletes(newReader, newReader.GetOriginalSegmentInfo()), config));
             }
@@ -295,7 +295,7 @@ internal sealed class ReaderPool : IDisposable
 
             // Sort this outside of the lock by largest ramBytesUsed:
             CollectionUtil.IntroSort(readersByRam, WrapperUtils.Create<RamRecordingHolder>((a, b) => b.ramBytesUsed.CompareTo(a.ramBytesUsed)));
-            return readersByRam.Stream().Map(((h) => h.updates)).ToList();
+            return readersByRam.Stream().Map((h) => h.updates).ToList();
         }
     }
 
@@ -342,7 +342,7 @@ internal sealed class ReaderPool : IDisposable
             }
             readerMap.Clear();
 
-            if (Asserts.Enabled && !(readerMap.IsEmpty()))
+            if (Asserts.Enabled && !readerMap.IsEmpty())
                 throw new InvalidOperationException("readerMap.IsEmpty()");
             if (priorE != null)
             {
@@ -372,7 +372,7 @@ internal sealed class ReaderPool : IDisposable
                     if (changed)
                     {
                         // Make sure we only write del docs for a live segment:
-                        if (Asserts.Enabled && !(AssertInfoIsLive(info)))
+                        if (Asserts.Enabled && !AssertInfoIsLive(info))
                             throw new InvalidOperationException("AssertInfoIsLive(info)");
                         // Must checkpoint because we just
                         // created new _X_N.del and field updates files;
@@ -423,7 +423,7 @@ internal sealed class ReaderPool : IDisposable
                 throw new InvalidOperationException("info.dir=" + info.info.dir + " vs " + originalDirectory);
             if (closed.Get())
             {
-                if (Asserts.Enabled && !(readerMap.IsEmpty()))
+                if (Asserts.Enabled && !readerMap.IsEmpty())
                     throw new InvalidOperationException("Reader map is not empty: " + JavaText.Format(readerMap));
                 throw new ObjectDisposedException("ReaderPool is already closed");
             }
@@ -452,7 +452,7 @@ internal sealed class ReaderPool : IDisposable
                 rld.IncRef();
             }
 
-            if (Asserts.Enabled && !(NoDups()))
+            if (Asserts.Enabled && !NoDups())
                 throw new InvalidOperationException("NoDups()");
             return rld;
         }

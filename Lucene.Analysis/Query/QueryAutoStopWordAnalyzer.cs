@@ -56,7 +56,7 @@ public sealed class QueryAutoStopWordAnalyzer : AnalyzerWrapper
     /// <param name = "maxPercentDocs">The maximum percentage (between 0.0 and 1.0) of index documents which
     ///     contain a term, after which the word is considered to be a stop word</param>
     /// <exception cref = "IOException">Can be thrown while reading from the IndexReader</exception>
-    public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader, ICollection<string> fields, float maxPercentDocs) : this(@delegate, indexReader, fields, (int)((indexReader.NumDocs() * maxPercentDocs)))
+    public QueryAutoStopWordAnalyzer(Analyzer @delegate, IndexReader indexReader, ICollection<string> fields, float maxPercentDocs) : this(@delegate, indexReader, fields, (int)(indexReader.NumDocs() * maxPercentDocs))
     {
     }
 

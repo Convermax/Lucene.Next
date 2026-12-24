@@ -101,7 +101,7 @@ public sealed class GraphTokenStreamFiniteStrings
     /// </summary>
     public Term[] GetTerms(string field, int state)
     {
-        return GetTerms(state).Stream().Map(((s) => new Term(field, s.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute)).GetBytesRef()))).ToArray();
+        return GetTerms(state).Stream().Map((s) => new Term(field, s.AddAttribute<TermToBytesRefAttribute>(typeof(TermToBytesRefAttribute)).GetBytesRef())).ToArray();
     }
 
     /// <summary>

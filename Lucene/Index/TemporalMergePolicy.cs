@@ -723,7 +723,7 @@ public class TemporalMergePolicy : MergePolicy
     {
         long maxDateSeconds = dateRange.maxDate / 1000;
         long bucket = GetBucketForTimestamp(maxDateSeconds, now / 1000);
-        buckets.ComputeIfAbsent(bucket, ((_) => new List<SegmentCommitInfo>())).Add(segment);
+        buckets.ComputeIfAbsent(bucket, (_) => new List<SegmentCommitInfo>()).Add(segment);
     }
 
     private long GetBucketForTimestamp(long timestampSeconds, long nowSeconds)
@@ -812,7 +812,7 @@ public class TemporalMergePolicy : MergePolicy
     private IList<IList<SegmentCommitInfo>> PlanWindowMerges(long windowStart, IList<SegmentCommitInfo> segmentsInWindow, Dictionary<SegmentCommitInfo, SegmentDateRange> segmentDateRanges)
     {
         IList<SegmentCommitInfo> ordered = new List<SegmentCommitInfo>(segmentsInWindow);
-        ordered.Sort(Comparator.ComparingLong<SegmentCommitInfo>(((sci) => segmentDateRanges[sci].maxDate)).Reversed());
+        ordered.Sort(Comparator.ComparingLong<SegmentCommitInfo>((sci) => segmentDateRanges[sci].maxDate).Reversed());
         IList<IList<SegmentCommitInfo>> planned = new List<IList<SegmentCommitInfo>>();
         int cursor = 0;
         while (ordered.Count - cursor >= minThreshold)

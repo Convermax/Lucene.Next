@@ -27,7 +27,7 @@ public class AssertingLiveDocsFormat : LiveDocsFormat
         Check(raw, info.info.MaxDoc(), info.GetDelCount());
         if (raw is LiveDocs)
         {
-            return new AssertingLiveDocs((LiveDocs)(raw));
+            return new AssertingLiveDocs((LiveDocs)raw);
         }
 
         return new AssertingBits(raw);

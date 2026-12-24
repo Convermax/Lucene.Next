@@ -88,10 +88,10 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         SnapshotDeletionPolicy dp = GetDeletionPolicy();
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetIndexDeletionPolicy(dp).SetMaxBufferedDocs(2));
         // Verify we catch misuse:
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             dp.Snapshot();
-        }));
+        });
         writer.Commit();
         ThreadWrapper t = new AnonymousThreadWrapper(maxIterations, writer);
         t.Start();
@@ -233,7 +233,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
             {
                 int numToRead;
                 if (bytesLeft < buffer.Length)
-                    numToRead = (int)(bytesLeft);
+                    numToRead = (int)bytesLeft;
                 else
                     numToRead = buffer.Length;
                 input.ReadBytes(buffer, 0, numToRead, false);
@@ -259,7 +259,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         // Create 3 snapshots: snapshot0, snapshot1, snapshot2
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
-        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
+        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
         PrepareIndexAndSnapshots(sdp, writer, numSnapshots);
         writer.Dispose();
         AssertEquals(numSnapshots, sdp.GetSnapshots().Count);
@@ -280,7 +280,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
-        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
+        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
         ThreadWrapper[] threads = new ThreadWrapper[10];
         IndexCommit[] snapshots = new IndexCommit[threads.Length];
         CountDownLatch startingGun = new CountDownLatch(1);
@@ -373,7 +373,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
-        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
+        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
         PrepareIndexAndSnapshots(sdp, writer, 1);
         // Create another commit - we must do that, because otherwise the "snapshot"
         // files will still remain in the index, since it's the last commit.
@@ -392,7 +392,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
     {
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
-        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
+        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
         writer.AddDocument(new Document());
         writer.Commit();
         IndexCommit s1 = sdp.Snapshot();
@@ -416,7 +416,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         // on onInit().
         Directory dir = NewDirectory();
         IndexWriter writer = new IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
-        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
+        SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)writer.GetConfig().GetIndexDeletionPolicy();
         writer.AddDocument(new Document());
         writer.Commit();
         IndexCommit s1 = sdp.Snapshot();

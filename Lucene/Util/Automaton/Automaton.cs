@@ -584,7 +584,7 @@ public class Automaton : Accountable, TransitionAccessor
         if (Asserts.Enabled && !((t.transitionUpto + 3 - states[2 * t.source]) <= 3 * states[2 * t.source + 1]))
             throw new InvalidOperationException("(t.transitionUpto+3-states[2*t.source])<=3*states[2*t.source+1]");
         // Make sure transitions are in fact sorted:
-        if (Asserts.Enabled && !(TransitionSorted(t)))
+        if (Asserts.Enabled && !TransitionSorted(t))
             throw new InvalidOperationException("TransitionSorted(t)");
         t.dest = transitions[t.transitionUpto++];
         t.min = transitions[t.transitionUpto++];
@@ -899,7 +899,7 @@ public class Automaton : Accountable, TransitionAccessor
             return true;
         if (obj == null || GetType() != obj.GetType())
             return false;
-        Automaton other = (Automaton)(obj);
+        Automaton other = (Automaton)obj;
         return nextState == other.nextState && nextTransition == other.nextTransition && deterministic == other.deterministic && isAccept.Equals(other.isAccept) && Arrays.Equals(states, 0, nextState, other.states, 0, other.nextState) && Arrays.Equals(transitions, 0, nextTransition, other.transitions, 0, other.nextTransition);
     }
 

@@ -33,7 +33,7 @@ internal sealed class LatLonPointSortField : SortField
 
     public double GetMissingValueD()
     {
-        return (double)(base.GetMissingValue());
+        return (double)base.GetMissingValue();
     }
 
     public override int GetHashCode()
@@ -42,9 +42,9 @@ internal sealed class LatLonPointSortField : SortField
         int result = base.GetHashCode();
         long temp;
         temp = DoubleUtils.DoubleToInt64Bits(latitude);
-        result = prime * result + (int)((temp ^ (temp >>> 32)));
+        result = prime * result + (int)(temp ^ (temp >>> 32));
         temp = DoubleUtils.DoubleToInt64Bits(longitude);
-        result = prime * result + (int)((temp ^ (temp >>> 32)));
+        result = prime * result + (int)(temp ^ (temp >>> 32));
         return result;
     }
 
@@ -56,7 +56,7 @@ internal sealed class LatLonPointSortField : SortField
             return false;
         if (((object)this).GetType() != obj.GetType())
             return false;
-        LatLonPointSortField other = (LatLonPointSortField)(obj);
+        LatLonPointSortField other = (LatLonPointSortField)obj;
         if (DoubleUtils.DoubleToInt64Bits(latitude) != DoubleUtils.DoubleToInt64Bits(other.latitude))
             return false;
         if (DoubleUtils.DoubleToInt64Bits(longitude) != DoubleUtils.DoubleToInt64Bits(other.longitude))

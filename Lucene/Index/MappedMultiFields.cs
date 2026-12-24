@@ -14,7 +14,7 @@ public class MappedMultiFields : FilterLeafReader.FilterFields
 
     public override Terms Terms(string field)
     {
-        MultiTerms terms = (MultiTerms)(@in.Terms(field));
+        MultiTerms terms = (MultiTerms)@in.Terms(field);
         if (terms == null)
         {
             return null;
@@ -45,7 +45,7 @@ public class MappedMultiFields : FilterLeafReader.FilterFields
             }
             else
             {
-                return new MappedMultiTermsEnum(field, mergeState, (MultiTermsEnum)(iterator));
+                return new MappedMultiTermsEnum(field, mergeState, (MultiTermsEnum)iterator);
             }
         }
 
@@ -109,7 +109,7 @@ public class MappedMultiFields : FilterLeafReader.FilterFields
                 mappingDocsAndPositionsEnum = new MappingMultiPostingsEnum(field, mergeState);
             }
 
-            MultiPostingsEnum docsAndPositionsEnum = (MultiPostingsEnum)(@in.Postings(mappingDocsAndPositionsEnum.multiDocsAndPositionsEnum, flags));
+            MultiPostingsEnum docsAndPositionsEnum = (MultiPostingsEnum)@in.Postings(mappingDocsAndPositionsEnum.multiDocsAndPositionsEnum, flags);
             mappingDocsAndPositionsEnum.Reset(docsAndPositionsEnum);
             return mappingDocsAndPositionsEnum;
         }

@@ -130,7 +130,7 @@ public abstract class CompoundFormat
 
         // Convert MB to bytes
         v *= 1024 * 1024;
-        this.maxCFSSegmentSize = v > long.MaxValue ? long.MaxValue : (long)(v);
+        this.maxCFSSegmentSize = v > long.MaxValue ? long.MaxValue : (long)v;
     }
 
     /// <summary>

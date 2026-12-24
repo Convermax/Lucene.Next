@@ -249,7 +249,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
 
             if (match)
             {
-                float score = (float)((max + otherSum * this.pclass.tieBreakerMultiplier));
+                float score = (float)(max + otherSum * this.pclass.tieBreakerMultiplier);
                 string desc = this.pclass.tieBreakerMultiplier == 0.0F ? "max of:" : "max plus " + JavaText.Format(this.pclass.tieBreakerMultiplier) + " times others of:";
                 return Explanation.Match(score, desc, subsOnMatch);
             }
@@ -349,7 +349,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     ///     disjunctn)^boost"</returns>
     public override string ToString(string field)
     {
-        return this.orderedQueries.Stream().Map(((subquery) =>
+        return this.orderedQueries.Stream().Map((subquery) =>
         {
             if (subquery is BooleanQuery)
             {
@@ -358,7 +358,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
             }
 
             return subquery.ToString(field);
-        })).Collect(Collectors.Joining(" | ", "(", ")" + ((tieBreakerMultiplier != 0.0F) ? "~" + JavaText.Format(tieBreakerMultiplier) : "")));
+        }).Collect(Collectors.Joining(" | ", "(", ")" + ((tieBreakerMultiplier != 0.0F) ? "~" + JavaText.Format(tieBreakerMultiplier) : "")));
     }
 
     /// <summary>
@@ -369,7 +369,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     ///     the same order, as us</returns>
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((DisjunctionMaxQuery)(other));
+        return SameClassAs(other) && EqualsTo((DisjunctionMaxQuery)other);
     }
 
     private bool EqualsTo(DisjunctionMaxQuery other)

@@ -59,7 +59,7 @@ public class TestDocInverterPerFieldErrorInfo : LuceneTestCase
         writer = new IndexWriter(dir, c);
         Document doc = new Document();
         doc.Add(NewField("distinctiveFieldName", "aaa ", storedTextType));
-        ExpectThrows<BadNews>(typeof(BadNews), (() => writer.AddDocument(doc)));
+        ExpectThrows<BadNews>(typeof(BadNews), () => writer.AddDocument(doc));
         infoPrintStream.Flush();
         string infoStream = infoBytes.ToString(Encoding.UTF8);
         AssertTrue(infoStream.Contains("distinctiveFieldName"));

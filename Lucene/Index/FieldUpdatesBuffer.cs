@@ -59,7 +59,7 @@ internal sealed class FieldUpdatesBuffer
 
     private static long SizeOfString(string @string)
     {
-        return STRING_SHALLOW_SIZE + (@string.Length * (long)(sizeof(char)));
+        return STRING_SHALLOW_SIZE + (@string.Length * (long)sizeof(char));
     }
 
     internal FieldUpdatesBuffer(Counter bytesUsed, DocValuesUpdate.NumericDocValuesUpdate initialValue, int docUpTo) : this(bytesUsed, initialValue, docUpTo, initialValue.type)
@@ -99,7 +99,7 @@ internal sealed class FieldUpdatesBuffer
 
     internal long GetMaxNumeric()
     {
-        if (Asserts.Enabled && !(isNumeric))
+        if (Asserts.Enabled && !isNumeric)
             throw new InvalidOperationException("isNumeric");
         if (minNumeric == long.MaxValue && maxNumeric == long.MinValue)
         {
@@ -112,7 +112,7 @@ internal sealed class FieldUpdatesBuffer
 
     internal long GetMinNumeric()
     {
-        if (Asserts.Enabled && !(isNumeric))
+        if (Asserts.Enabled && !isNumeric)
             throw new InvalidOperationException("isNumeric");
         if (minNumeric == long.MaxValue && maxNumeric == long.MinValue)
         {
@@ -137,7 +137,7 @@ internal sealed class FieldUpdatesBuffer
                     Arrays.Fill(array, 1, ord, fields[0]);
                 }
 
-                bytesUsed.AddAndGet((array.Length - fields.Length) * (long)(RamUsageEstimator.NUM_BYTES_OBJECT_REF));
+                bytesUsed.AddAndGet((array.Length - fields.Length) * (long)RamUsageEstimator.NUM_BYTES_OBJECT_REF);
                 fields = array;
             }
 
@@ -160,7 +160,7 @@ internal sealed class FieldUpdatesBuffer
                     Arrays.Fill(array, 1, ord, docsUpTo[0]);
                 }
 
-                bytesUsed.AddAndGet((array.Length - docsUpTo.Length) * (long)(sizeof(int)));
+                bytesUsed.AddAndGet((array.Length - docsUpTo.Length) * (long)sizeof(int));
                 docsUpTo = array;
             }
 
@@ -191,7 +191,7 @@ internal sealed class FieldUpdatesBuffer
 
     internal void AddUpdate(Term term, long value, int docUpTo)
     {
-        if (Asserts.Enabled && !(isNumeric))
+        if (Asserts.Enabled && !isNumeric)
             throw new InvalidOperationException("isNumeric");
         int ord = Append(term);
         string field = term.field;
@@ -208,7 +208,7 @@ internal sealed class FieldUpdatesBuffer
                     Arrays.Fill(array, 1, ord, numericValues[0]);
                 }
 
-                bytesUsed.AddAndGet((array.Length - numericValues.Length) * (long)(sizeof(long)));
+                bytesUsed.AddAndGet((array.Length - numericValues.Length) * (long)sizeof(long));
                 numericValues = array;
             }
 
@@ -249,7 +249,7 @@ internal sealed class FieldUpdatesBuffer
         if (sortedTerms)
         {
             termSortState = termValues.Sort(BytesRefComparator.NATURAL, true);
-            if (Asserts.Enabled && !(AssertTermAndDocInOrder()))
+            if (Asserts.Enabled && !AssertTermAndDocInOrder())
                 throw new InvalidOperationException("AssertTermAndDocInOrder()");
             bytesUsed.AddAndGet(termSortState.RamBytesUsed());
         }
@@ -280,7 +280,7 @@ internal sealed class FieldUpdatesBuffer
         }
         catch (IOException e)
         {
-            if (Asserts.Enabled && !(false))
+            if (Asserts.Enabled && !false)
                 throw new InvalidOperationException(e.GetMessage());
         }
 

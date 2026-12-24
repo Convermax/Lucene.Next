@@ -89,7 +89,7 @@ public sealed class English
         // we know we are smaller here so we can cast
         if (i >= 20)
         {
-            switch (((int)(i)) / 10)
+            switch (((int)i) / 10)
             {
                 case 9:
                     result.Append("ninety");
@@ -124,7 +124,7 @@ public sealed class English
                 result.Append("-");
         }
 
-        switch ((int)(i))
+        switch ((int)i)
         {
             case 19:
                 result.Append("nineteen ");

@@ -69,7 +69,7 @@ public class JoinDocFreqValueSource : FieldCacheSource
     {
         if (o.GetType() != typeof(JoinDocFreqValueSource))
             return false;
-        JoinDocFreqValueSource other = (JoinDocFreqValueSource)(o);
+        JoinDocFreqValueSource other = (JoinDocFreqValueSource)o;
         if (!qfield.Equals(other.qfield))
             return false;
         return base.Equals(other);

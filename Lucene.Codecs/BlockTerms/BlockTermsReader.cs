@@ -31,7 +31,7 @@ public class BlockTermsReader : FieldsProducer
 
         public override bool Equals(object _other)
         {
-            FieldAndTerm other = (FieldAndTerm)(_other);
+            FieldAndTerm other = (FieldAndTerm)_other;
             return other.field.Equals(field) && term.BytesEquals(other.term);
         }
 
@@ -351,7 +351,7 @@ public class BlockTermsReader : FieldsProducer
                     bool result = NextBlock();
                     // Block must exist since, at least, the indexed term
                     // is in the block:
-                    if (Asserts.Enabled && !(result))
+                    if (Asserts.Enabled && !result)
                         throw new InvalidOperationException("result");
                     indexIsCurrent = true;
                     didIndexNext = false;
@@ -503,7 +503,7 @@ public class BlockTermsReader : FieldsProducer
                         }
                     }
 
-                    if (Asserts.Enabled && !(indexIsCurrent))
+                    if (Asserts.Enabled && !indexIsCurrent)
                         throw new InvalidOperationException("indexIsCurrent");
                     if (!NextBlock())
                     {
@@ -536,7 +536,7 @@ public class BlockTermsReader : FieldsProducer
                     // Block must exist since seek(TermState) was called w/ a
                     // TermState previously returned by this enum when positioned
                     // on a real term:
-                    if (Asserts.Enabled && !(result))
+                    if (Asserts.Enabled && !result)
                         throw new InvalidOperationException("result");
                     while (state.termBlockOrd < pendingSeekCount)
                     {
@@ -618,7 +618,7 @@ public class BlockTermsReader : FieldsProducer
                 // target + " this=" + this);
                 if (Asserts.Enabled && !(otherState != null && otherState is BlockTermState))
                     throw new InvalidOperationException("otherState!=null&&otherStateisBlockTermState");
-                if (Asserts.Enabled && !(!doOrd || ((BlockTermState)(otherState)).ord < this.pclass.numTerms))
+                if (Asserts.Enabled && !(!doOrd || ((BlockTermState)otherState).ord < this.pclass.numTerms))
                     throw new InvalidOperationException("!doOrd||((BlockTermState)(otherState)).ord<numTerms");
                 state.CopyFrom(otherState);
                 seekPending = true;
@@ -651,7 +651,7 @@ public class BlockTermsReader : FieldsProducer
                 @in.Seek(indexEnum.Seek(ord));
                 bool result = NextBlock();
                 // Block must exist since ord < numTerms:
-                if (Asserts.Enabled && !(result))
+                if (Asserts.Enabled && !result)
                     throw new InvalidOperationException("result");
                 indexIsCurrent = true;
                 didIndexNext = false;
@@ -661,14 +661,14 @@ public class BlockTermsReader : FieldsProducer
                     throw new InvalidOperationException("ord=" + state.ord);
                 term.CopyBytes(indexEnum.Term());
                 // Now, scan:
-                int left = (int)((ord - state.ord));
+                int left = (int)(ord - state.ord);
                 while (left > 0)
                 {
                     BytesRef term = _next();
                     if (Asserts.Enabled && !(term != null))
                         throw new InvalidOperationException("term!=null");
                     left--;
-                    if (Asserts.Enabled && !(indexIsCurrent))
+                    if (Asserts.Enabled && !indexIsCurrent)
                         throw new InvalidOperationException("indexIsCurrent");
                 }
             }

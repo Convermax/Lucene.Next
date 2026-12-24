@@ -63,14 +63,14 @@ public class TestTessellator : LuceneTestCase
     public virtual void TestInvalidPolygonIntersects()
     {
         string wkt = "POLYGON((0 0, 1 1, 0 1, 1 0, 0 0))";
-        Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
+        Polygon polygon = (Polygon)SimpleWKTShapeParser.Parse(wkt);
         {
-            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
+            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Tessellator.Tessellate(polygon, true));
             AssertEquals("Polygon self-intersection at lat=0.5 lon=0.5", ex.GetMessage());
         }
 
         {
-            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, false)));
+            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Tessellator.Tessellate(polygon, false));
             AssertEquals("Unable to Tessellate shape. Possible malformed shape detected.", ex.GetMessage());
         }
     }
@@ -79,14 +79,14 @@ public class TestTessellator : LuceneTestCase
     {
         // holes are equal
         string wkt = "POLYGON((6.0373903 52.0927095, 6.0363363 52.0924929, 6.0364421 52.0925414, 6.0366551 52.0927136, 6.0367463 52.092781, 6.0370682 52.0929958, 6.0372052 52.093085, 6.0373191 52.0931397, 6.037441 52.0931853, 6.0387158 52.0935294, 6.0388509 52.093564, 6.0388904 52.093572, 6.03894 52.0935172, 6.0389929 52.093481, 6.0390607 52.0934904, 6.0395233 52.0936092, 6.0397184 52.0936688, 6.0398596 52.0937371, 6.0399905 52.0938164, 6.0401399 52.0939142, 6.0402279 52.0939553, 6.0403145 52.0939837, 6.0405561 52.0940279, 6.0437818 52.0947554, 6.043835 52.0947734," + " 6.0438704 52.0947948, 6.0438877 52.0948026, 6.0439294 52.0948214, 6.0440239 52.0948431, 6.0440735 52.0948507, 6.0441791 52.0948543, 6.045512 52.0947949, 6.0455192 52.0948216, 6.0456981 52.0947986, 6.0459013 52.0947863, 6.0460089 52.0947857, 6.0461408 52.0948108, 6.0462669 52.0948578, 6.0463578 52.0949239, 6.0463764 52.0949825, 6.0463582 52.0950124, 6.0463968 52.0950234, 6.0463915 52.0950928, 6.0473354 52.0963349, 6.0485817 52.0963608, 6.0490603 52.0962177, 6.0489671 52.0960387, 6.0462486 52.0946473, 6.0438777 52.094124, 6.0425991 52.0938519," + " 6.0415155 52.0936271, 6.0413498 52.093569, 6.040999 52.0934704, 6.0406499 52.0933945, 6.040265 52.0933135, 6.0401695 52.0926941, 6.0401431 52.092505, 6.0393746 52.0924531, 6.0392555 52.0924338, 6.039146 52.0923841, 6.0390625 52.0923275, 6.0389748 52.0922443, 6.0378985 52.0913116, 6.0376887 52.0914018, 6.0375636 52.0914061, 6.037535 52.0914026, 6.037483 52.0913363, 6.0374139 52.0912876, 6.037277 52.0912639, 6.0370897 52.091257, 6.0370336 52.0913821, 6.0368773 52.0915326, 6.0366141 52.0917119, 6.0361993 52.091979, 6.0360755 52.0920244," + " 6.0360358 52.0920367, 6.0359538 52.0920908, 6.035886 52.0921313, 6.0358394 52.0921889, 6.0358354 52.0922414, 6.035836 52.0922822, 6.0358481 52.0923161, 6.0358538 52.0923315, 6.0358873 52.0923605, 6.0376211 52.0927082, 6.0379741 52.0927953, 6.0379461 52.0928399, 6.0376294 52.0927647, 6.0373903 52.0927095), " + " (6.0391557 52.0929189, 6.0388667 52.0928373, 6.0387045 52.0928107, 6.038578 52.0927855, 6.0384897 52.0927195, 6.0384626 52.0927036, 6.0384412 52.0926911, 6.0382642 52.0926086, 6.0380309 52.092529, 6.0377877 52.0924683, 6.0377571 52.0924499, 6.0377263 52.0924189, 6.037857 52.0923747, 6.0383203 52.0923097, 6.0385012 52.0922528, 6.0385416 52.0922588, 6.0385632 52.0923458, 6.0386452 52.0924386, 6.0387875 52.0925001, 6.0391495 52.0926998, 6.0393437 52.0928496, 6.0393774 52.0928918, 6.0393715 52.092914, 6.0393239 52.0929308, 6.039246 52.0929349, 6.0391557 52.0929189)," + " (6.0377263 52.0924189, 6.0377571 52.0924499, 6.0377877 52.0924683, 6.0380309 52.092529, 6.0382642 52.0926086, 6.0384412 52.0926911, 6.0384626 52.0927036, 6.0384897 52.0927195, 6.038578 52.0927855, 6.0387045 52.0928107, 6.0388667 52.0928373, 6.0391557 52.0929189, 6.039246 52.0929349, 6.0393239 52.0929308, 6.0393715 52.092914, 6.0393774 52.0928918, 6.0393437 52.0928496, 6.0391495 52.0926998, 6.0387875 52.0925001, 6.0386452 52.0924386, 6.0385632 52.0923458, 6.0385416 52.0922588, 6.0385012 52.0922528, 6.0383203 52.0923097, 6.037857 52.0923747, 6.0377263 52.0924189))";
-        Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
+        Polygon polygon = (Polygon)SimpleWKTShapeParser.Parse(wkt);
         {
-            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
+            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Tessellator.Tessellate(polygon, true));
             AssertEquals("Polygon ring self-intersection at lat=52.0924189 lon=6.0377263", ex.GetMessage());
         }
 
         {
-            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, false)));
+            ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Tessellator.Tessellate(polygon, false));
             AssertEquals("Unable to Tessellate shape. Possible malformed shape detected.", ex.GetMessage());
         }
     }
@@ -106,35 +106,35 @@ public class TestTessellator : LuceneTestCase
     public virtual void TestInvalidPolygonCollinear()
     {
         string wkt = "POLYGON ((18.9401790919516 -33.9681188869036, 18.9401790919516 -33.9681188869036, 18.9401790919517 -33.9681188869036, 18.9401790919517 -33.9681188869036, 18.9401790919516 -33.9681188869036))";
-        Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
-        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
+        Polygon polygon = (Polygon)SimpleWKTShapeParser.Parse(wkt);
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Tessellator.Tessellate(polygon, true));
         AssertEquals("at least three non-collinear points required", ex.GetMessage());
     }
 
     public virtual void TestInvalidPolygonHoleDisjoint()
     {
         string wkt = "POLYGON((172.42 51.3, 180.0 51.3, 180.0 71.4, 172.42 71.4, 172.42 51.3), " + "(-180.0 51.3, -129.99 51.3, -129.99 71.4, -180.0 71.4, -180.0 51.3))";
-        Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
-        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
+        Polygon polygon = (Polygon)SimpleWKTShapeParser.Parse(wkt);
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Tessellator.Tessellate(polygon, true));
         AssertEquals("Illegal hole detected: [[-180.0, 51.3], [-129.99, 51.3], [-129.99, 71.4], [-180.0, 71.4], [-180.0, 51.3]]", ex.GetMessage());
         float[] xs = new float[polygon.NumPoints()];
         float[] ys = new float[polygon.NumPoints()];
         for (int i = 0; i < polygon.NumPoints(); i++)
         {
-            xs[i] = (float)(polygon.GetPolyLon(i));
-            ys[i] = (float)(polygon.GetPolyLat(i));
+            xs[i] = (float)polygon.GetPolyLon(i);
+            ys[i] = (float)polygon.GetPolyLat(i);
         }
 
         float[] xsHole = new float[polygon.GetHole(0).NumPoints()];
         float[] ysHole = new float[polygon.GetHole(0).NumPoints()];
         for (int i = 0; i < polygon.GetHole(0).NumPoints(); i++)
         {
-            xsHole[i] = (float)(polygon.GetHole(0).GetPolyLon(i));
-            ysHole[i] = (float)(polygon.GetHole(0).GetPolyLat(i));
+            xsHole[i] = (float)polygon.GetHole(0).GetPolyLon(i);
+            ysHole[i] = (float)polygon.GetHole(0).GetPolyLat(i);
         }
 
         XYPolygon xyPolygon = new XYPolygon(xs, ys, new XYPolygon(xsHole, ysHole));
-        ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(xyPolygon, true)));
+        ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Tessellator.Tessellate(xyPolygon, true));
         AssertEquals("Illegal hole detected: [[-180.0, 51.3], [-129.99, 51.3], [-129.99, 71.4], [-180.0, 71.4], [-180.0, 51.3]]", ex.GetMessage());
     }
 
@@ -237,8 +237,8 @@ public class TestTessellator : LuceneTestCase
     public virtual void TestComplexPolygon17()
     {
         string wkt = "POLYGON((14.1989238 40.8274753, 14.1990593 40.8275004, 14.1991793 40.8275226, 14.1993451 40.8275478, 14.1993761 40.8275525, 14.1994599 40.8275746, 14.1996909 40.8276174, 14.1996769 40.8276728, 14.1993975 40.8277665, " + "14.1993717 40.8277752, 14.1992074 40.8278304, 14.1990929 40.8278688, 14.1989635 40.8279122, 14.1988594 40.8276864, 14.1989238 40.8274753), (14.1993717 40.8277752, 14.1993975 40.8277665, 14.1995864 40.8276576, 14.1994599 40.8275746," + " 14.1993761 40.8275525, 14.1993451 40.8275478, 14.1993073 40.8276704, 14.1993717 40.8277752), (14.1990593 40.8275004, 14.1989907 40.8276889, 14.1990929 40.8278688, 14.1992074 40.8278304, 14.1991335 40.8276763, 14.1991793 40.8275226, 14.1990593 40.8275004))";
-        Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
-        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, true)));
+        Polygon polygon = (Polygon)SimpleWKTShapeParser.Parse(wkt);
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Tessellator.Tessellate(polygon, true));
         AssertEquals("Polygon ring self-intersection at lat=40.8277665 lon=14.1993975", ex.GetMessage());
     }
 
@@ -281,21 +281,21 @@ public class TestTessellator : LuceneTestCase
     public virtual void TestComplexPolygon24()
     {
         string wkt = "POLYGON((130.67658 33.4549747, 130.6766161 33.454976, 130.6766609 33.4549775, 130.6766642 33.454912, 130.6766212 33.4549105, 130.6766102 33.4549066, 130.6766061 33.454879, 130.6765768 33.4548779, 130.6765765 33.4548831," + " 130.6765691 33.4548828, 130.6765693 33.4548793, 130.6765507 33.4548786, 130.6765509 33.4548761, 130.6765281 33.4548753, 130.6765273 33.4548919, 130.6765322 33.454892, 130.6765315 33.4549065, 130.6765323 33.4549065," + " 130.6765321 33.4549107, 130.6765257 33.4549105, 130.6765238 33.454949, 130.6765515 33.45495, 130.6765512 33.4549572, 130.6765808 33.4549583, 130.67658 33.4549747)," + " (130.6765844 33.4549234, 130.6765847 33.4549188, 130.6765847 33.4549188, 130.6765844 33.4549234))";
-        Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, Random().NextBoolean())));
+        Polygon polygon = (Polygon)SimpleWKTShapeParser.Parse(wkt);
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Tessellator.Tessellate(polygon, Random().NextBoolean()));
     }
 
     public virtual void TestComplexPolygon25()
     {
         string wkt = "POLYGON((33.3275991 -8.9353026, 33.3276122 -8.9353021, 33.3276139 -8.9353425, 33.3276095 -8.9353427, 33.3276107 -8.9353706, 33.3276074 -8.9353707, 33.3276087 -8.9354024, 33.3275766 -8.9354038, 33.3275753 -8.9353739," + " 33.3275354 -8.9353756, 33.3275342 -8.9353464, 33.3275184 -8.935347, 33.3275167 -8.9353066, 33.3275381 -8.9353057, 33.3275375 -8.9352901, 33.3275598 -8.9352892, 33.3275594 -8.9352808, 33.3275981 -8.9352792, 33.3275991 -8.9353026)," + " (33.3275601 -8.9353046, 33.3275599 -8.9352988, 33.3275601 -8.9353046, 33.3275601 -8.9353046))";
-        Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, Random().NextBoolean())));
+        Polygon polygon = (Polygon)SimpleWKTShapeParser.Parse(wkt);
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Tessellator.Tessellate(polygon, Random().NextBoolean()));
     }
 
     public virtual void TestComplexPolygon26()
     {
         string wkt = "MULTIPOLYGON(((6.9731246 51.6251295,6.9730244 51.6251554,6.9729251 51.6251578,6.9728319 51.6251448,6.9727549 51.6251233,6.9727002 51.625087,6.9726832 51.6250387,6.9727017 51.6250038,6.9734774 51.6243338,6.973492 51.6243185," + "6.9735143 51.6243071,6.9735575 51.6242956,6.9736068 51.6243037,6.9738517 51.6244209,6.9739079 51.624452,6.9739256 51.6244816,6.9739272 51.624506,6.973911 51.6245399,6.973646 51.6247551,6.973586 51.6248025,6.973519 51.6248398,6.9734435 51.6248852," + "6.973388 51.6249344,6.9733141 51.6250411,6.9732586 51.6250913,6.9731893 51.6251238,6.9731246 51.6251295)," + "(6.9731928 51.6247753,6.9731161 51.624802,6.9729805 51.6248665,6.9729205 51.6249144,6.9728943 51.6249694,6.9729074 51.6250196,6.9729436 51.625064," + "6.9730029 51.6251047,6.9730799 51.6251272,6.9731246 51.6251295,6.9732016 51.6250865,6.973244 51.6250286,6.9732763 51.6249588,6.9732886 51.6248842,6.9732963 51.6248216,6.9732917 51.6248096,6.9732817 51.6248345,6.9732748 51.6248995,6.9732455 51.6249368," + "6.9731762 51.6249789,6.9731576 51.6249947,6.9731693 51.6248976,6.97319 51.6247819,6.9731928 51.6247753)," + "(6.9731928 51.6247753,6.9732363 51.6247413,6.9733118 51.6246748,6.9733795 51.6246404,6.9734519 51.6245992,6.9735097 51.6245538,6.9734874 51.6245404,6.9734573 51.6245127,6.9734581 51.6244907,6.9734774 51.6244543,6.9735344 51.6243931,6.9735236 51.6243946," + "6.9734943 51.6244161,6.9734504 51.6244543,6.9733811 51.6245275,6.9732987 51.6246064,6.9732586 51.6246518,6.9732162 51.6247183,6.9731928 51.6247753)," + "(6.9735097 51.6245538,6.9736199 51.624605,6.9736853 51.6246203,6.9737516 51.6246231,6.9738024 51.6246107,6.9738324 51.6245878,6.9738425 51.6245509,6.9738332 51.6245122,6.9738039 51.6244869,6.9737616 51.6244687,6.9737061 51.6244625,6.9736445 51.6244749,6.9735736 51.6245046,6.9735097 51.6245538))," + "((6.9731576 51.6249947,6.9731361 51.6250664,6.9731161 51.6251037,6.9731022 51.6250803,6.9731277 51.62502,6.9731576 51.6249947)))";
-        Polygon[] polygons = (Polygon[])(SimpleWKTShapeParser.Parse(wkt));
+        Polygon[] polygons = (Polygon[])SimpleWKTShapeParser.Parse(wkt);
         CheckMultiPolygon(polygons, 0.0);
     }
 
@@ -381,7 +381,7 @@ public class TestTessellator : LuceneTestCase
     public virtual void TestComplexPolygon40()
     {
         string wkt = GeoTestUtil.ReadShape("lucene-9251.wkt.gz");
-        Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
+        Polygon polygon = (Polygon)SimpleWKTShapeParser.Parse(wkt);
         CheckPolygon(polygon, 1E-12);
     }
 
@@ -402,7 +402,7 @@ public class TestTessellator : LuceneTestCase
     public virtual void TestComplexPolygon43()
     {
         string wkt = "POLYGON((-88.3245325358123 41.9306419084828,-88.3243288475156 41.9308130944597,-88.3244513948451 41.930891654082,-88.3246174067624 41.930998076295,-88.3245448815692 41.9310557712027,-88.3239353718069 41.9313272600886,-88.3237355617867 41.9313362704162," + "-88.3237347670323 41.9311150951881,-88.3237340649402 41.931103661118,-88.3235660813522 41.9311112432041,-88.3234509652339 41.9311164377155,-88.3232353124097 41.9311261692953,-88.3232343331295 41.9313588701899,-88.323028772523 41.9313681383084," + "-88.3229999744274 41.930651995613,-88.3236147717043 41.9303655647412,-88.323780013667 41.929458561339,-88.3240657895016 41.9293998882959,-88.3243948640426 41.9293028003164,-88.324740490767 41.9301340399879,-88.3251305560187 41.9302766363048," + "-88.3248260581475 41.9308286995884,-88.3246595186817 41.9307227160738,-88.3245325358123 41.9306419084828)," + "(-88.3245658060855 41.930351580587,-88.3246004191532 41.9302095159456,-88.3246375011905 41.9300573183932,-88.3243392233337 41.9300159738164,-88.3243011787553 41.9301696594472,-88.3242661951392 41.9303109843373,-88.3245658060855 41.930351580587)," + "(-88.3245325358123 41.9306419084828,-88.3245478066552 41.9305086556331,-88.3245658060855 41.930351580587,-88.3242368660096 41.9303327977821,-88.3242200926128 41.9304905242189,-88.324206161464 41.9306215207536,-88.3245325358123 41.9306419084828)," + "(-88.3236767661893 41.9307089429871,-88.3237008716322 41.930748885445,-88.323876104365 41.9306891087739,-88.324063438129 41.9306252050871,-88.3239244290607 41.930399373909,-88.3237349076233 41.9304653056436,-88.3235653339759 41.9305242981369,-88.3236767661893 41.9307089429871))";
-        Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
+        Polygon polygon = (Polygon)SimpleWKTShapeParser.Parse(wkt);
         CheckPolygon(polygon, 1E-11);
     }
 
@@ -415,7 +415,7 @@ public class TestTessellator : LuceneTestCase
             if (i == 21)
             {
                 Polygon illegalPolygon = polygons[i];
-                ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(illegalPolygon, true)));
+                ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Tessellator.Tessellate(illegalPolygon, true));
                 AssertEquals("Polygon self-intersection at lat=34.21165542666664 lon=-83.88787058666672", ex.GetMessage());
             }
             else
@@ -435,7 +435,7 @@ public class TestTessellator : LuceneTestCase
     public virtual void TestComplexPolygon46()
     {
         string wkt = GeoTestUtil.ReadShape("lucene-10470.wkt.gz");
-        Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
+        Polygon polygon = (Polygon)SimpleWKTShapeParser.Parse(wkt);
         CheckPolygon(polygon, 1E-11);
     }
 
@@ -457,7 +457,7 @@ public class TestTessellator : LuceneTestCase
     public virtual void TestComplexPolygon49()
     {
         string wkt = "POLYGON((77.500 13.500, 77.550 13.500, 77.530 13.470, 77.570 13.470," + "77.550 13.500, 77.600 13.500, 77.600 13.400, 77.500 13.400, 77.500 13.500))";
-        Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
+        Polygon polygon = (Polygon)SimpleWKTShapeParser.Parse(wkt);
         CheckPolygon(polygon, 1E-11);
     }
 
@@ -489,7 +489,7 @@ public class TestTessellator : LuceneTestCase
         AssertEquals("Only one polygon", 1, polygons.Length);
         Polygon polygon = polygons[0];
         bool checkSelfIntersections = Random().NextBoolean();
-        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, checkSelfIntersections)));
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Tessellator.Tessellate(polygon, checkSelfIntersections));
         string error = checkSelfIntersections ? "Polygon self-intersection at lat=2.8440144262027296 lon=177.96701124393607" : "Unable to Tessellate shape. Possible malformed shape detected.";
         AssertEquals("Expected specific error depending on checkSelfIntersections=" + checkSelfIntersections, error, ex.GetMessage());
     }
@@ -501,7 +501,7 @@ public class TestTessellator : LuceneTestCase
         AssertEquals("Only one polygon", 1, polygons.Length);
         Polygon polygon = polygons[0];
         bool checkSelfIntersections = Random().NextBoolean();
-        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Tessellator.Tessellate(polygon, checkSelfIntersections)));
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Tessellator.Tessellate(polygon, checkSelfIntersections));
         string error = checkSelfIntersections ? "Polygon self-intersection at lat=-11.22876335157631 lon=126.94854431224186" : "Unable to Tessellate shape. Possible malformed shape detected.";
         AssertEquals("Expected specific error depending on checkSelfIntersections=" + checkSelfIntersections, error, ex.GetMessage());
     }
@@ -560,7 +560,7 @@ public class TestTessellator : LuceneTestCase
     public virtual void TestComplexPolygon59()
     {
         string wkt = GeoTestUtil.ReadShape("github-13841-3.wkt.gz");
-        Polygon[] polygons = (Polygon[])(SimpleWKTShapeParser.Parse(wkt));
+        Polygon[] polygons = (Polygon[])SimpleWKTShapeParser.Parse(wkt);
         CheckMultiPolygon(polygons, 1E-11);
     }
 
@@ -646,7 +646,7 @@ public class TestTessellator : LuceneTestCase
 
     private void CheckMultiPolygon(string wkt)
     {
-        Polygon[] polygons = (Polygon[])(SimpleWKTShapeParser.Parse(wkt));
+        Polygon[] polygons = (Polygon[])SimpleWKTShapeParser.Parse(wkt);
         CheckMultiPolygon(polygons, 0.0);
     }
 
@@ -660,7 +660,7 @@ public class TestTessellator : LuceneTestCase
 
     private void CheckPolygon(string wkt)
     {
-        Polygon polygon = (Polygon)(SimpleWKTShapeParser.Parse(wkt));
+        Polygon polygon = (Polygon)SimpleWKTShapeParser.Parse(wkt);
         CheckPolygon(polygon, 0.0);
     }
 

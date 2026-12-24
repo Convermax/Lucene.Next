@@ -61,7 +61,7 @@ public sealed class ByteSequenceOutputs : Outputs<BytesRef>
         }
         else
         {
-            if (Asserts.Enabled && !(StringHelper.StartsWith(output, inc)))
+            if (Asserts.Enabled && !StringHelper.StartsWith(output, inc))
                 throw new InvalidOperationException("StringHelper.StartsWith(output,inc)");
             if (inc.length == output.length)
             {

@@ -179,18 +179,18 @@ public class TestTopDocsCollector : LuceneTestCase
         int numResults = 5;
         TopDocsCollector<ScoreDoc> tdc = DoSearch(numResults);
         // start < 0
-        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             tdc.TopDocs(-1);
-        }));
+        });
         AssertEquals("Expected value of starting position is between 0 and 5, got -1", exception.GetMessage());
         // start == pq.size()
         AssertEquals(0, tdc.TopDocs(numResults).scoreDocs.Length);
         // howMany < 0
-        exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             tdc.TopDocs(0, -1);
-        }));
+        });
         AssertEquals("Number of hits requested must be greater than 0 but value was -1", exception.GetMessage());
     }
 
@@ -238,15 +238,15 @@ public class TestTopDocsCollector : LuceneTestCase
     public virtual void TestIllegalArguments()
     {
         TopDocsCollector<ScoreDoc> tdc = DoSearch(15);
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             tdc.TopDocs(-1);
-        }));
+        });
         AssertEquals("Expected value of starting position is between 0 and 15, got -1", expected.GetMessage());
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             tdc.TopDocs(9, -1);
-        }));
+        });
         AssertEquals("Number of hits requested must be greater than 0 but value was -1", expected.GetMessage());
     }
 

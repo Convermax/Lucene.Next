@@ -35,9 +35,9 @@ public class TestLongsRef : LuceneTestCase
         LongsRef from = new LongsRef(new long[] { 1, 2 }, 0, 2);
         // now invalid
         from.offset += 1;
-        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), (() =>
+        ExpectThrows<IndexOutOfRangeException>(typeof(IndexOutOfRangeException), () =>
         {
             LongsRef.DeepCopyOf(from);
-        }));
+        });
     }
 }

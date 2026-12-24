@@ -46,7 +46,7 @@ internal class NoMatchIntervalsSource : IntervalsSource
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        NoMatchIntervalsSource that = (NoMatchIntervalsSource)(o);
+        NoMatchIntervalsSource that = (NoMatchIntervalsSource)o;
         return Objects.Equals(reason, that.reason);
     }
 

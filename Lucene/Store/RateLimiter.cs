@@ -51,7 +51,7 @@ public abstract class RateLimiter
         public override void SetMBPerSec(double mbPerSec)
         {
             Volatile.Write(ref this.mbPerSec, mbPerSec);
-            Volatile.Write(ref minPauseCheckBytes, (long)(((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024)));
+            Volatile.Write(ref minPauseCheckBytes, (long)((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024));
         }
 
         public override long GetMinPauseCheckBytes()
@@ -85,7 +85,7 @@ public abstract class RateLimiter
                 // Time we should sleep until; this is purely instantaneous
                 // rate (just adds seconds onto the last time we had paused to);
                 // maybe we should also offer decayed recent history one?
-                targetNS = lastNS + (long)((1000000000 * secondsToPause));
+                targetNS = lastNS + (long)(1000000000 * secondsToPause);
                 if (startNS >= targetNS)
                 {
                     // OK, current time is already beyond the target sleep time,
@@ -122,8 +122,8 @@ public abstract class RateLimiter
                         }
                         else
                         {
-                            sleepMS = (int)((pauseNS / 1000000));
-                            sleepNS = (int)((pauseNS % 1000000));
+                            sleepMS = (int)(pauseNS / 1000000);
+                            sleepNS = (int)(pauseNS % 1000000);
                         }
 
                         Thread.Sleep(TimeSpan.FromMilliseconds(sleepMS).Add(TimeSpan.FromTicks(sleepNS / 100)));

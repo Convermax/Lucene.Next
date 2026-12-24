@@ -359,7 +359,7 @@ public sealed class Util
                         fst.ReadNextArc(path.arc, fstReader);
                     }
 
-                    if (Asserts.Enabled && !(foundZero))
+                    if (Asserts.Enabled && !foundZero)
                         throw new InvalidOperationException("foundZero");
                     if (queue != null && !arcCopyIsPending)
                     {
@@ -510,7 +510,7 @@ public sealed class Util
         IntArrayList sameLevelStates = new IntArrayList();
         // A bitset of already seen states (target offset).
         JavaBitSet seen = new JavaBitSet();
-        seen.Set((int)(startArc.Target()));
+        seen.Set((int)startArc.Target());
         // Shape for states.
         string stateShape = "circle";
         string finalStateShape = "doublecircle";
@@ -574,7 +574,7 @@ public sealed class Util
                     {
                         // System.out.println("  cycle arc=" + arc);
                         // Emit the unseen state and add it to the queue for the next level.
-                        if (arc.Target() >= 0 && !seen[(int)(arc.Target())])
+                        if (arc.Target() >= 0 && !seen[(int)arc.Target()])
                         {
                             /*
                              boolean isFinal = false;
@@ -611,9 +611,9 @@ public sealed class Util
                             // To see the node address, use this instead:
                             // emitDotState(out, Integer.toString(arc.target), stateShape, stateColor,
                             // String.valueOf(arc.target));
-                            seen.Set((int)(arc.Target()));
+                            seen.Set((int)arc.Target());
                             nextLevelQueue.Add(new FST.Arc<T>().CopyFrom(arc));
-                            sameLevelStates.Add((int)(arc.Target()));
+                            sameLevelStates.Add((int)arc.Target());
                         }
 
                         string outs;
@@ -702,7 +702,7 @@ public sealed class Util
         if (label >= 0x20 && label <= 0x7d && label != 0x22 && label != 0x5c)
         {
             // " OR \
-            return checked((char)(label)).ToString();
+            return checked((char)label).ToString();
         }
 
         return "0x" + Integer.ToHexString(label);
@@ -795,7 +795,7 @@ public sealed class Util
             // NOTE: we allow -128 to 255
             if (Asserts.Enabled && !(value >= byte.MinValue && value <= 255))
                 throw new InvalidOperationException("value " + value + " doesn't fit into byte");
-            scratch.SetByteAt(i, (byte)(value));
+            scratch.SetByteAt(i, (byte)value);
         }
 
         scratch.SetLength(input.length);
@@ -952,7 +952,7 @@ public sealed class Util
         {
             mid = (low + high) >>> 1;
             @in.SetPosition(arc.PosArcsStart());
-            @in.SkipBytes((long)(arc.BytesPerArc()) * mid + 1);
+            @in.SkipBytes((long)arc.BytesPerArc() * mid + 1);
             int midLabel = fst.ReadLabel(@in);
             int cmp = midLabel - targetLabel;
             if (cmp < 0)

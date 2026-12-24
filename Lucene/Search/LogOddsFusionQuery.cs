@@ -338,17 +338,17 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
 
             if (match)
             {
-                float scalingFactor = (float)(Math.Pow(totalClauses, this.pclass.alpha));
+                float scalingFactor = (float)Math.Pow(totalClauses, this.pclass.alpha);
                 float scaledLogit = 0F;
                 string description;
                 if (this.pclass.signalWeights != null)
                 {
-                    scaledLogit = (float)(logitSum) * scalingFactor;
+                    scaledLogit = (float)logitSum * scalingFactor;
                     description = "weighted log-odds fusion, computed as sigmoid(weightedLogit * n^alpha) from:";
                 }
                 else
                 {
-                    scaledLogit = (float)((logitSum / totalClauses)) * scalingFactor;
+                    scaledLogit = (float)(logitSum / totalClauses) * scalingFactor;
                     description = "log-odds fusion, computed as sigmoid(meanLogit * n^alpha) from:";
                 }
 
@@ -458,7 +458,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
 
     public override string ToString(string field)
     {
-        string @base = this.orderedClauses.Stream().Map(((subquery) =>
+        string @base = this.orderedClauses.Stream().Map((subquery) =>
         {
             if (subquery is BooleanQuery)
             {
@@ -466,7 +466,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
             }
 
             return subquery.ToString(field);
-        })).Collect(Collectors.Joining(" & ", "LogOdds(", ")^" + JavaText.Format(alpha)));
+        }).Collect(Collectors.Joining(" & ", "LogOdds(", ")^" + JavaText.Format(alpha)));
         if (signalWeights != null)
         {
             return @base + " w=" + Arrays.ToString(signalWeights);

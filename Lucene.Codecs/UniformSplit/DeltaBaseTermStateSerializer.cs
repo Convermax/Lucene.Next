@@ -68,7 +68,7 @@ public class DeltaBaseTermStateSerializer : Accountable
         bool hasPositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         bool hasOffsets = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         bool hasPayloads = fieldInfo.HasPayloads();
-        IntBlockTermState intTermState = (IntBlockTermState)(termState);
+        IntBlockTermState intTermState = (IntBlockTermState)termState;
         termStatesOutput.WriteVInt(intTermState.docFreq);
         if (hasFreqs)
         {
@@ -128,7 +128,7 @@ public class DeltaBaseTermStateSerializer : Accountable
         IndexOptions indexOptions = fieldInfo.GetIndexOptions();
         bool hasFreqs = indexOptions != IndexOptions.DOCS;
         bool hasPositions = indexOptions.Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        IntBlockTermState intTermState = reuse != null ? Reset((IntBlockTermState)(reuse)) : new IntBlockTermState();
+        IntBlockTermState intTermState = reuse != null ? Reset((IntBlockTermState)reuse) : new IntBlockTermState();
         intTermState.docFreq = termStatesInput.ReadVInt();
         intTermState.totalTermFreq = hasFreqs ? intTermState.docFreq + termStatesInput.ReadVLong() : intTermState.docFreq;
         if (Asserts.Enabled && !(intTermState.totalTermFreq >= intTermState.docFreq))

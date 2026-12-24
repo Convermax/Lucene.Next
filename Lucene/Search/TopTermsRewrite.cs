@@ -69,7 +69,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
         public override void SetNextEnum(TermsEnum termsEnum)
         {
             this.termsEnum = termsEnum;
-            if (Asserts.Enabled && !(CompareToLastTerm(null)))
+            if (Asserts.Enabled && !CompareToLastTerm(null))
                 throw new InvalidOperationException("CompareToLastTerm(null)");
             // lazy init the initial ScoreTerm because comparator is not known on ctor:
             if (st == null)
@@ -115,7 +115,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
             float boost = boostAtt.GetBoost();
             // make sure within a single seg we always collect
             // terms in order
-            if (Asserts.Enabled && !(CompareToLastTerm(bytes)))
+            if (Asserts.Enabled && !CompareToLastTerm(bytes))
                 throw new InvalidOperationException("CompareToLastTerm(bytes)");
             // System.out.println("TTR.collect term=" + bytes.utf8ToString() + " boost=" + boost + "
             // ord=" + readerContext.ord);
@@ -191,7 +191,7 @@ public abstract class TopTermsRewrite<B> : TermCollectingRewrite<B>, TopTermsRew
             return false;
         if (GetType() != obj.GetType())
             return false;
-        TopTermsRewrite<B> other = (TopTermsRewrite<B>)(obj);
+        TopTermsRewrite<B> other = (TopTermsRewrite<B>)obj;
         if (size != other.size)
             return false;
         return true;

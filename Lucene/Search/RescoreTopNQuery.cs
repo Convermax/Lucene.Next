@@ -252,7 +252,7 @@ public class RescoreTopNQuery : Query
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        RescoreTopNQuery that = (RescoreTopNQuery)(o);
+        RescoreTopNQuery that = (RescoreTopNQuery)o;
         return Objects.Equals(query, that.query) && Objects.Equals(valuesSource, that.valuesSource) && n == that.n;
     }
 

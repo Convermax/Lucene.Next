@@ -105,7 +105,7 @@ public class BM25Similarity : Similarity
     {
         if (k3 < 0)
         {
-            return (float)(queryTermFrequency);
+            return (float)queryTermFrequency;
         }
 
         return ((k3 + 1F) * queryTermFrequency) / (k3 + queryTermFrequency);
@@ -116,7 +116,7 @@ public class BM25Similarity : Similarity
     /// </summary>
     protected virtual float Idf(long docFreq, long docCount)
     {
-        return (float)(Math.Log(1 + (docCount - docFreq + 0.5D) / (docFreq + 0.5D)));
+        return (float)Math.Log(1 + (docCount - docFreq + 0.5D) / (docFreq + 0.5D));
     }
 
     /// <summary>
@@ -124,7 +124,7 @@ public class BM25Similarity : Similarity
     /// </summary>
     protected virtual float AvgFieldLength(FieldStats fieldStats)
     {
-        return (float)((fieldStats.sumTotalTermFreq / (double)(fieldStats.docCount)));
+        return (float)(fieldStats.sumTotalTermFreq / (double)fieldStats.docCount);
     }
 
     /// <summary>
@@ -135,7 +135,7 @@ public class BM25Similarity : Similarity
     {
         for (int i = 0; i < 256; i++)
         {
-            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)(i));
+            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)i);
         }
     }
 
@@ -187,7 +187,7 @@ public class BM25Similarity : Similarity
             idf += idfExplain.GetValue().FloatValue();
         }
 
-        return Explanation.Match((float)(idf), "idf, sum of:", details);
+        return Explanation.Match((float)idf, "idf, sum of:", details);
     }
 
     public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
@@ -263,7 +263,7 @@ public class BM25Similarity : Similarity
 
         public override float Score(float freq, long encodedNorm)
         {
-            float normInverse = cache[((byte)(encodedNorm)) & 0xFF];
+            float normInverse = cache[((byte)encodedNorm) & 0xFF];
             return DoScore(freq, normInverse);
         }
 
@@ -286,7 +286,7 @@ public class BM25Similarity : Similarity
                 float[] cache = this.pclass.cache;
                 for (int i = 0; i < size; ++i)
                 {
-                    normInverses[i] = cache[((byte)(norms[i])) & 0xFF];
+                    normInverses[i] = cache[((byte)norms[i]) & 0xFF];
                 }
 
                 // Java's compiler vectorizes the loop over doScore.
@@ -315,7 +315,7 @@ public class BM25Similarity : Similarity
             IList<Explanation> subs = new List<Explanation>(ExplainConstantFactors());
             Explanation tfExpl = ExplainTF(freq, encodedNorm);
             subs.Add(tfExpl);
-            float normInverse = cache[((byte)(encodedNorm)) & 0xFF];
+            float normInverse = cache[((byte)encodedNorm) & 0xFF];
             // not using "product of" since the rewrite that we do in score()
             // introduces a small rounding error that CheckHits complains about
             return Explanation.Match(weight - weight / (1F + freq.GetValue().FloatValue() * normInverse), "score(freq=" + freq.GetValue() + "), computed as boost * idf * tf from:", subs);
@@ -326,7 +326,7 @@ public class BM25Similarity : Similarity
             IList<Explanation> subs = new List<Explanation>();
             subs.Add(freq);
             subs.Add(Explanation.Match(k1, "k1, term saturation parameter"));
-            float doclen = LENGTH_TABLE[((byte)(norm)) & 0xff];
+            float doclen = LENGTH_TABLE[((byte)norm) & 0xff];
             subs.Add(Explanation.Match(b, "b, length normalization parameter"));
             if ((norm & 0xFF) > 39)
             {

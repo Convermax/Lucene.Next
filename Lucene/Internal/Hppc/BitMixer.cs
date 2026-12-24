@@ -31,12 +31,12 @@ public sealed class BitMixer
 
     public static int Mix(double key)
     {
-        return (int)(Mix64(DoubleUtils.DoubleToInt64Bits(key)));
+        return (int)Mix64(DoubleUtils.DoubleToInt64Bits(key));
     }
 
     public static int Mix(long key)
     {
-        return (int)(Mix64(key));
+        return (int)Mix64(key);
     }
 
     public static int Mix(object key)
@@ -104,13 +104,13 @@ public sealed class BitMixer
     public static int MixPhi(double k)
     {
         long h = DoubleUtils.DoubleToInt64Bits(k) * PHI_C64;
-        return (int)((h ^ (h >>> 32)));
+        return (int)(h ^ (h >>> 32));
     }
 
     public static int MixPhi(long k)
     {
         long h = k * PHI_C64;
-        return (int)((h ^ (h >>> 32)));
+        return (int)(h ^ (h >>> 32));
     }
 
     public static int MixPhi(object k)

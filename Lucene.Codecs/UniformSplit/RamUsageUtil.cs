@@ -36,12 +36,12 @@ public class RamUsageUtil
 
     public static long RamBytesUsedByByteArrayOfLength(int length)
     {
-        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(byte)) * length);
+        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(byte) * length);
     }
 
     public static long RamBytesUsedByHashMapOfSize(int size)
     {
-        return HASH_MAP_BASE_RAM_USAGE + RamUsageUtil.RamBytesUsedByObjectArrayOfLength((int)((size / 0.6))) + HASH_MAP_ENTRY_BASE_RAM_USAGE * size;
+        return HASH_MAP_BASE_RAM_USAGE + RamUsageUtil.RamBytesUsedByObjectArrayOfLength((int)(size / 0.6)) + HASH_MAP_ENTRY_BASE_RAM_USAGE * size;
     }
 
     public static long RamBytesUsedByUnmodifiableArrayListOfSize(int size)
@@ -51,6 +51,6 @@ public class RamUsageUtil
 
     public static long RamBytesUsedByObjectArrayOfLength(int length)
     {
-        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + (long)(NUM_BYTES_OBJECT_REF) * length);
+        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)NUM_BYTES_OBJECT_REF * length);
     }
 }

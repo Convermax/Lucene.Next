@@ -79,7 +79,7 @@ internal abstract class IntervalScoreFunction
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            SaturationFunctionClass that = (SaturationFunctionClass)(o);
+            SaturationFunctionClass that = (SaturationFunctionClass)o;
             return FloatUtils.Compare(that.pivot, pivot) == 0;
         }
 
@@ -117,7 +117,7 @@ internal abstract class IntervalScoreFunction
                 // should be f^a / (f^a + k^a) but we rewrite it to
                 // 1 - k^a / (f + k^a) to make sure it doesn't decrease
                 // with f in spite of rounding
-                return (float)((weight * (1.0F - this.pclass.pivotPa / (Math.Pow(freq, this.pclass.a) + this.pclass.pivotPa))));
+                return (float)(weight * (1.0F - this.pclass.pivotPa / (Math.Pow(freq, this.pclass.a) + this.pclass.pivotPa)));
             }
 
             private readonly SigmoidFunctionClass pclass;
@@ -141,7 +141,7 @@ internal abstract class IntervalScoreFunction
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            SigmoidFunctionClass that = (SigmoidFunctionClass)(o);
+            SigmoidFunctionClass that = (SigmoidFunctionClass)o;
             return FloatUtils.Compare(that.pivot, pivot) == 0 && FloatUtils.Compare(that.a, a) == 0;
         }
 

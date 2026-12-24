@@ -610,6 +610,6 @@ public sealed class IOUtils
     /// </summary>
     public static void ApplyToAll<T>(IEnumerable<T> collection, IOConsumer<T> consumer)
     {
-        IOUtils.Dispose(collection.Stream().Filter(Objects.NonNull).Map(((t) => (IDisposable)(WrapperUtils.Create(() => consumer(t))))).ToArray());
+        IOUtils.Dispose(collection.Stream().Filter(Objects.NonNull).Map((t) => (IDisposable)WrapperUtils.Create(() => consumer(t))).ToArray());
     }
 }

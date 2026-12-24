@@ -32,7 +32,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         else if (disi.GetType() == typeof(ConjunctionDISI))
         {
             // Check for exactly this class for collapsing
-            ConjunctionDISI conjunction = (ConjunctionDISI)(disi);
+            ConjunctionDISI conjunction = (ConjunctionDISI)disi;
             // subconjuctions have already split themselves into two phase iterators and others, so we can
             // take those
             // iterators as they are and move them up to this conjunction
@@ -42,7 +42,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         }
         else if (disi.GetType() == typeof(BitSetConjunctionDISI))
         {
-            BitSetConjunctionDISI conjunction = (BitSetConjunctionDISI)(disi);
+            BitSetConjunctionDISI conjunction = (BitSetConjunctionDISI)disi;
             allIterators.Add(conjunction.lead);
             Collections.AddAll(allIterators, conjunction.bitSetIterators);
         }
@@ -58,7 +58,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         if (twoPhaseIter.GetType() == typeof(ConjunctionTwoPhaseIterator))
         {
             // Check for exactly this class for collapsing
-            Collections.AddAll(twoPhaseIterators, ((ConjunctionTwoPhaseIterator)(twoPhaseIter)).twoPhaseIterators);
+            Collections.AddAll(twoPhaseIterators, ((ConjunctionTwoPhaseIterator)twoPhaseIter).twoPhaseIterators);
         }
         else
         {
@@ -191,14 +191,14 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
 
     public override int Advance(int target)
     {
-        if (Asserts.Enabled && !(AssertItersOnSameDoc()))
+        if (Asserts.Enabled && !AssertItersOnSameDoc())
             throw new InvalidOperationException("Sub-iterators of ConjunctionDISI are not on the same document!");
         return DoNext(lead1.Advance(target));
     }
 
     public override int NextDoc()
     {
-        if (Asserts.Enabled && !(AssertItersOnSameDoc()))
+        if (Asserts.Enabled && !AssertItersOnSameDoc())
             throw new InvalidOperationException("Sub-iterators of ConjunctionDISI are not on the same document!");
         return DoNext(lead1.NextDoc());
     }
@@ -208,7 +208,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
     {
         int curDoc = lead1.DocID();
         bool iteratorsOnTheSameDoc = (lead2.DocID() == curDoc);
-        for (int i = 0; (i < others.Length && iteratorsOnTheSameDoc); i++)
+        for (int i = 0; i < others.Length && iteratorsOnTheSameDoc; i++)
         {
             iteratorsOnTheSameDoc = iteratorsOnTheSameDoc && (others[i].DocID() == curDoc);
         }
@@ -248,14 +248,14 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
 
         public override int NextDoc()
         {
-            if (Asserts.Enabled && !(AssertItersOnSameDoc()))
+            if (Asserts.Enabled && !AssertItersOnSameDoc())
                 throw new InvalidOperationException("Sub-iterators of ConjunctionDISI are not on the same document!");
             return DoNext(lead.NextDoc());
         }
 
         public override int Advance(int target)
         {
-            if (Asserts.Enabled && !(AssertItersOnSameDoc()))
+            if (Asserts.Enabled && !AssertItersOnSameDoc())
                 throw new InvalidOperationException("Sub-iterators of ConjunctionDISI are not on the same document!");
             return DoNext(lead.Advance(target));
         }
@@ -278,10 +278,10 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
             }
 
             int bulkUpTo = Math.Min(upTo, minLength);
-            long destinationEnd = (long)(offset) + bitSet.Length();
+            long destinationEnd = (long)offset + bitSet.Length();
             if (destinationEnd < bulkUpTo)
             {
-                bulkUpTo = (int)(destinationEnd);
+                bulkUpTo = (int)destinationEnd;
             }
 
             if (doc < bulkUpTo)
@@ -353,7 +353,7 @@ internal sealed class ConjunctionDISI : FilterDocIdSetIterator
         {
             int curDoc = lead.DocID();
             bool iteratorsOnTheSameDoc = true;
-            for (int i = 0; (i < bitSetIterators.Length && iteratorsOnTheSameDoc); i++)
+            for (int i = 0; i < bitSetIterators.Length && iteratorsOnTheSameDoc; i++)
             {
                 iteratorsOnTheSameDoc = iteratorsOnTheSameDoc && (bitSetIterators[i].DocID() == curDoc);
             }

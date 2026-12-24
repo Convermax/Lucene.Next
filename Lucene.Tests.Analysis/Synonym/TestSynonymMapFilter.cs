@@ -224,7 +224,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         char[] s = new char[2 * length];
         for (int charIDX = 0; charIDX < length; charIDX++)
         {
-            s[2 * charIDX] = (char)((start + Random().NextInt(alphabetSize)));
+            s[2 * charIDX] = (char)(start + Random().NextInt(alphabetSize));
             s[2 * charIDX + 1] = ' ';
         }
 
@@ -1045,10 +1045,10 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         Tokenizer tokenizer = new MockTokenizer();
         tokenizer.SetReader(new StringReader("aa bb"));
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new SynonymFilter(tokenizer, new SynonymMap.Builder(true).Build(), true);
-        }));
+        });
         AssertEquals("fst must be non-null", expected.GetMessage());
     }
 }

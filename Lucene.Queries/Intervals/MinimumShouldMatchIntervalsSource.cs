@@ -33,7 +33,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             return null;
         }
 
-        return new MinimumShouldMatchIntervalIterator(iterators, minShouldMatch, ((_) => true));
+        return new MinimumShouldMatchIntervalIterator(iterators, minShouldMatch, (_) => true);
     }
 
     public override IntervalMatchesIterator Matches(string field, LeafReaderContext ctx, int doc)
@@ -117,7 +117,7 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        MinimumShouldMatchIntervalsSource that = (MinimumShouldMatchIntervalsSource)(o);
+        MinimumShouldMatchIntervalsSource that = (MinimumShouldMatchIntervalsSource)o;
         return minShouldMatch == that.minShouldMatch && Arrays.Equals(sources, that.sources);
     }
 

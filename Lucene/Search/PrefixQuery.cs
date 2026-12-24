@@ -39,7 +39,7 @@ public class PrefixQuery : AutomatonQuery
         automaton.SetAccept(lastState, true);
         automaton.AddTransition(lastState, lastState, 0, 255);
         automaton.FinishState();
-        if (Asserts.Enabled && !(automaton.IsDeterministic()))
+        if (Asserts.Enabled && !automaton.IsDeterministic())
             throw new InvalidOperationException("automaton.IsDeterministic()");
         return automaton;
     }
@@ -90,7 +90,7 @@ public class PrefixQuery : AutomatonQuery
         }
 
         // super.equals() ensures we are the same class
-        PrefixQuery other = (PrefixQuery)(obj);
+        PrefixQuery other = (PrefixQuery)obj;
         if (!term.Equals(other.term))
         {
             return false;

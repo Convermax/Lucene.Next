@@ -11,7 +11,7 @@ public class TestSweetSpotSimilarity : LuceneTestCase
 {
     private static float ComputeNorm(Similarity sim, string field, int length)
     {
-        string value = IntStream.Range(0, length).MapToObj(((_) => "a")).Collect(Collectors.Joining(" "));
+        string value = IntStream.Range(0, length).MapToObj((_) => "a").Collect(Collectors.Joining(" "));
         Directory dir = new ByteBuffersDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig().SetSimilarity(sim));
         w.AddDocument(Collections.Singleton(NewTextField(field, value, Field.Store.NO)));

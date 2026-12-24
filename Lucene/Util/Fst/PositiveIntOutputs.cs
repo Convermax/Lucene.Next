@@ -17,9 +17,9 @@ public sealed class PositiveIntOutputs : Outputs<Long>
 
     public override Long Common(Long output1, Long output2)
     {
-        if (Asserts.Enabled && !(Valid(output1)))
+        if (Asserts.Enabled && !Valid(output1))
             throw new InvalidOperationException("Valid(output1)");
-        if (Asserts.Enabled && !(Valid(output2)))
+        if (Asserts.Enabled && !Valid(output2))
             throw new InvalidOperationException("Valid(output2)");
         if (output1 == NO_OUTPUT || output2 == NO_OUTPUT)
         {
@@ -37,9 +37,9 @@ public sealed class PositiveIntOutputs : Outputs<Long>
 
     public override Long Subtract(Long output, Long inc)
     {
-        if (Asserts.Enabled && !(Valid(output)))
+        if (Asserts.Enabled && !Valid(output))
             throw new InvalidOperationException("Valid(output)");
-        if (Asserts.Enabled && !(Valid(inc)))
+        if (Asserts.Enabled && !Valid(inc))
             throw new InvalidOperationException("Valid(inc)");
         if (Asserts.Enabled && !(output >= inc))
             throw new InvalidOperationException("output>=inc");
@@ -59,9 +59,9 @@ public sealed class PositiveIntOutputs : Outputs<Long>
 
     public override Long Add(Long prefix, Long output)
     {
-        if (Asserts.Enabled && !(Valid(prefix)))
+        if (Asserts.Enabled && !Valid(prefix))
             throw new InvalidOperationException("Valid(prefix)");
-        if (Asserts.Enabled && !(Valid(output)))
+        if (Asserts.Enabled && !Valid(output))
             throw new InvalidOperationException("Valid(output)");
         if (prefix == NO_OUTPUT)
         {
@@ -79,7 +79,7 @@ public sealed class PositiveIntOutputs : Outputs<Long>
 
     public override void Write(Long output, DataOutput @out)
     {
-        if (Asserts.Enabled && !(Valid(output)))
+        if (Asserts.Enabled && !Valid(output))
             throw new InvalidOperationException("Valid(output)");
         @out.WriteVLong(output);
     }

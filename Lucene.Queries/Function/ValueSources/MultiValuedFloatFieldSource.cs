@@ -39,7 +39,7 @@ public class MultiValuedFloatFieldSource : FloatFieldSource
     {
         if (o.GetType() != typeof(MultiValuedFloatFieldSource))
             return false;
-        MultiValuedFloatFieldSource other = (MultiValuedFloatFieldSource)(o);
+        MultiValuedFloatFieldSource other = (MultiValuedFloatFieldSource)o;
         if (this.selector != other.selector)
             return false;
         return this.field.Equals(other.field);

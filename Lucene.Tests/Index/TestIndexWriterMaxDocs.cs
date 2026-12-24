@@ -65,10 +65,10 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             }
 
             // 11th document should fail:
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w.AddDocument(new Document());
-            }));
+            });
             w.Dispose();
             dir.Dispose();
         }
@@ -91,10 +91,10 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             }
 
             // 11th document should fail:
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w.AddDocuments(Collections.SingletonList(new Document()));
-            }));
+            });
             w.Dispose();
             dir.Dispose();
         }
@@ -117,10 +117,10 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             }
 
             // 11th document should fail:
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w.UpdateDocument(new Term("field", "foo"), new Document());
-            }));
+            });
             w.Dispose();
             dir.Dispose();
         }
@@ -143,10 +143,10 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             }
 
             // 11th document should fail:
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w.UpdateDocuments(new Term("field", "foo"), Collections.SingletonList(new Document()));
-            }));
+            });
             w.Dispose();
             dir.Dispose();
         }
@@ -185,10 +185,10 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             }
 
             // 11th document should fail:
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w.AddDocument(new Document());
-            }));
+            });
             w.Dispose();
             dir.Dispose();
         }
@@ -236,10 +236,10 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             }
 
             // 11th document should fail:
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w.AddDocument(new Document());
-            }));
+            });
             w.Dispose();
             dir.Dispose();
         }
@@ -265,16 +265,16 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             Directory dir2 = NewDirectory();
             IndexWriter w2 = new IndexWriter(dir2, new IndexWriterConfig(null));
             w2.AddDocument(new Document());
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w2.AddIndexes(new Directory[] { dir });
-            }));
+            });
             AssertEquals(1, w2.GetDocStats().maxDoc);
             DirectoryReader ir = DirectoryReader.Open(dir);
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 TestUtil.AddIndexesSlowly(w2, ir);
-            }));
+            });
             w2.Dispose();
             ir.Dispose();
             dir.Dispose();
@@ -351,10 +351,10 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         IndexReader[] subReaders = new IndexReader[copies + 1];
         Arrays.Fill(subReaders, ir);
         subReaders[subReaders.Length - 1] = ir2;
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new MultiReader(subReaders);
-        }));
+        });
         ir.Dispose();
         ir2.Dispose();
         dir.Dispose();
@@ -454,7 +454,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         // 64KB
         dir2.SetMaxSizeInBytes(dir2.SizeInBytes() + 65536);
         IndexReader r = DirectoryReader.Open(dir);
-        CodecReader segReader = (CodecReader)(r.Leaves()[0].Reader());
+        CodecReader segReader = (CodecReader)r.Leaves()[0].Reader();
         CodecReader[] readers = new CodecReader[1 + (IndexWriter.MAX_DOCS / 100000)];
         for (int i = 0; i < readers.Length; i++)
         {
@@ -493,10 +493,10 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
 
     public virtual void TestTooLargeMaxDocs()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             IndexWriter.SetMaxDocs(int.MaxValue);
-        }));
+        });
     }
 
     // LUCENE-6299
@@ -508,16 +508,16 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             Directory dir = NewDirectory();
             IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(null));
             w.AddDocument(new Document());
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w.AddDocument(new Document());
-            }));
+            });
             w.DeleteAll();
             w.AddDocument(new Document());
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w.AddDocument(new Document());
-            }));
+            });
             w.Dispose();
             dir.Dispose();
         }
@@ -538,17 +538,17 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             w.AddDocument(new Document());
             DirectoryReader.Open(w).Dispose();
             w.AddDocument(new Document());
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w.AddDocument(new Document());
-            }));
+            });
             w.DeleteAll();
             w.AddDocument(new Document());
             w.AddDocument(new Document());
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w.AddDocument(new Document());
-            }));
+            });
             w.Dispose();
             dir.Dispose();
         }
@@ -569,17 +569,17 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             w.AddDocument(new Document());
             w.Commit();
             w.AddDocument(new Document());
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w.AddDocument(new Document());
-            }));
+            });
             w.DeleteAll();
             w.AddDocument(new Document());
             w.AddDocument(new Document());
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w.AddDocument(new Document());
-            }));
+            });
             w.Dispose();
             dir.Dispose();
         }
@@ -612,20 +612,20 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
                 thread.Join();
             }
 
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w.AddDocument(new Document());
-            }));
+            });
             w.DeleteAll();
             for (int i = 0; i < limit; i++)
             {
                 w.AddDocument(new Document());
             }
 
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w.AddDocument(new Document());
-            }));
+            });
             w.Dispose();
             dir.Dispose();
         }
@@ -671,17 +671,17 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             w.Dispose();
             IndexWriter w2 = new IndexWriter(dir, new IndexWriterConfig(null));
             w2.AddDocument(new Document());
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w2.AddDocument(new Document());
-            }));
+            });
             w2.DeleteAll();
             w2.AddDocument(new Document());
             w2.AddDocument(new Document());
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w2.AddDocument(new Document());
-            }));
+            });
             w2.Dispose();
             dir.Dispose();
         }
@@ -702,10 +702,10 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             w.AddDocument(new Document());
             w.Dispose();
             IndexWriter w2 = new IndexWriter(dir, new IndexWriterConfig(null));
-            ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+            ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
             {
                 w2.AddDocument(new Document());
-            }));
+            });
             w2.Dispose();
             dir.Dispose();
         }
@@ -726,10 +726,10 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         SetIndexWriterMaxDocs(1);
         try
         {
-            ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
+            ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
             {
                 DirectoryReader.Open(dir);
-            }));
+            });
         }
         finally
         {
@@ -750,10 +750,10 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         SetIndexWriterMaxDocs(1);
         try
         {
-            ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
+            ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
             {
                 new IndexWriter(dir, new IndexWriterConfig(null));
-            }));
+            });
         }
         finally
         {

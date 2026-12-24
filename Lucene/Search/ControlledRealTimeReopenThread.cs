@@ -129,7 +129,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
         {
             if (targetGen > Volatile.Read(ref searchingGen))
             {
-                waitingGen.UpdateAndGet(((v) => Math.Max(v, targetGen)));
+                waitingGen.UpdateAndGet((v) => Math.Max(v, targetGen));
                 // Notify the reopen thread that the waitingGen has
                 // changed, so it may wake up and realize it should
                 // not sleep for much or any longer before reopening:

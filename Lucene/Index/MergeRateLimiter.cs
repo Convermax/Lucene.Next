@@ -36,7 +36,7 @@ public class MergeRateLimiter : RateLimiter
 
             Volatile.Write(ref this.mbPerSec, mbPerSec);
             // NOTE: double.PositiveInfinity casts to long.MaxValue
-            Volatile.Write(ref this.minPauseCheckBytes, Math.Min(1024 * 1024, (long)(((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024))));
+            Volatile.Write(ref this.minPauseCheckBytes, Math.Min(1024 * 1024, (long)((MIN_PAUSE_CHECK_MSEC / 1000.0) * mbPerSec * 1024 * 1024)));
             if (Asserts.Enabled && !(Volatile.Read(ref minPauseCheckBytes) >= 0))
                 throw new InvalidOperationException("minPauseCheckBytes>=0");
         }
@@ -112,13 +112,13 @@ public class MergeRateLimiter : RateLimiter
         // We only pause the calling thread. This means if the upstream caller (e.g.
         // ConcurrentMergeScheduler)
         // is using multiple intra-threads, they will all be paused independently.
-        lastNS.UpdateAndGet(((last) =>
+        lastNS.UpdateAndGet((last) =>
         {
             long curNS = JavaSystem.NanoTime();
             // Time we should sleep until; this is purely instantaneous
             // rate (just adds seconds onto the last time we had paused to);
             // maybe we should also offer decayed recent history one?
-            long targetNS = last + (long)((1000000000 * secondsToPause));
+            long targetNS = last + (long)(1000000000 * secondsToPause);
             long curPauseNS = targetNS - curNS;
             // We don't bother with thread pausing if the pause is smaller than 2 msec.
             if (curPauseNS <= MIN_PAUSE_NS)
@@ -131,7 +131,7 @@ public class MergeRateLimiter : RateLimiter
 
             curPauseNSSetter.Set(curPauseNS);
             return last;
-        }));
+        });
         if (curPauseNSSetter.Get() == 0)
         {
             return -1;
@@ -148,7 +148,7 @@ public class MergeRateLimiter : RateLimiter
         long start = JavaSystem.NanoTime();
         try
         {
-            mergeProgress.PauseNanos(curPauseNS, rate == 0.0 ? PauseReason.STOPPED : PauseReason.PAUSED, (() => rate == Volatile.Read(ref mbPerSec)));
+            mergeProgress.PauseNanos(curPauseNS, rate == 0.0 ? PauseReason.STOPPED : PauseReason.PAUSED, () => rate == Volatile.Read(ref mbPerSec));
         }
         catch (System.Threading.ThreadInterruptedException ie)
         {

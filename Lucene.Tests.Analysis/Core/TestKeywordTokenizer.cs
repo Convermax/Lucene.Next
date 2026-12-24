@@ -36,13 +36,13 @@ public class TestKeywordTokenizer : BaseTokenStreamTestCase
     public virtual void TestParamsFactory()
     {
         // negative maxTokenLen
-        ArgumentException iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KeywordTokenizerFactory(MakeArgs("maxTokenLen", "-1"))));
+        ArgumentException iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KeywordTokenizerFactory(MakeArgs("maxTokenLen", "-1")));
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: -1", iae.GetMessage());
         // zero maxTokenLen
-        iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KeywordTokenizerFactory(MakeArgs("maxTokenLen", "0"))));
+        iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KeywordTokenizerFactory(MakeArgs("maxTokenLen", "0")));
         AssertEquals("maxTokenLen must be greater than 0 and less than 1048576 passed: 0", iae.GetMessage());
         // Added random param, should throw illegal error
-        iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new KeywordTokenizerFactory(MakeArgs("maxTokenLen", "255", "randomParam", "rValue"))));
+        iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new KeywordTokenizerFactory(MakeArgs("maxTokenLen", "255", "randomParam", "rValue")));
         AssertEquals("Unknown parameters: {randomParam=rValue}", iae.GetMessage());
         KeywordTokenizerFactory factory = new KeywordTokenizerFactory(MakeArgs("maxTokenLen", "5"));
         AttributeFactory attributeFactory = NewAttributeFactory();

@@ -174,8 +174,8 @@ public class ShapeTestUtil
                 float maxX = StrictMath.Min(StrictMath.Abs(float.MaxValue - centerX), StrictMath.Abs(-float.MaxValue - centerX));
                 float maxY = StrictMath.Min(StrictMath.Abs(float.MaxValue - centerY), StrictMath.Abs(-float.MaxValue - centerY));
                 len = StrictMath.Min(len, StrictMath.Min(maxX, maxY));
-                float x = (float)((centerX + len * Math.Cos(MathUtils.ToRadians(angle))));
-                float y = (float)((centerY + len * Math.Sin(MathUtils.ToRadians(angle))));
+                float x = (float)(centerX + len * Math.Cos(MathUtils.ToRadians(angle)));
+                float y = (float)(centerY + len * Math.Sin(MathUtils.ToRadians(angle)));
                 xList.Add(x);
                 yList.Add(y);
             }
@@ -216,8 +216,8 @@ public class ShapeTestUtil
             // System.out.println("  angle " + angle);
             double x = Math.Cos(StrictMath.ToRadians(angle));
             double y = Math.Sin(StrictMath.ToRadians(angle));
-            result[0][i] = (float)((centerY + y * radius));
-            result[1][i] = (float)((centerX + x * radius));
+            result[0][i] = (float)(centerY + y * radius);
+            result[1][i] = (float)(centerX + x * radius);
         }
 
         // close poly

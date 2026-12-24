@@ -187,17 +187,17 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         IndexReader.CacheHelper readerCacheHelper = reader.Leaves()[0].Reader().GetReaderCacheHelper();
         AtomicInt32 leafCalled = new AtomicInt32(0);
         AtomicInt32 dirCalled = new AtomicInt32(0);
-        readerCacheHelper.AddClosedListener(((key) =>
+        readerCacheHelper.AddClosedListener((key) =>
         {
             leafCalled.IncrementAndGet();
             AssertSame(key, readerCacheHelper.GetKey());
-        }));
+        });
         IndexReader.CacheHelper dirReaderCacheHelper = reader.GetReaderCacheHelper();
-        dirReaderCacheHelper.AddClosedListener(((key) =>
+        dirReaderCacheHelper.AddClosedListener((key) =>
         {
             dirCalled.IncrementAndGet();
             AssertSame(key, dirReaderCacheHelper.GetKey());
-        }));
+        });
         AssertEquals(2, reader.NumDocs());
         AssertEquals(2, reader.MaxDoc());
         AssertEquals(0, reader.NumDeletedDocs());
@@ -273,7 +273,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
                 foreach (LeafReaderContext leafContext in reader.Leaves())
                 {
                     AssertThat(leafContext.Reader(), InstanceOf(typeof(SegmentReader)));
-                    SegmentReader segmentReader = (SegmentReader)(leafContext.Reader());
+                    SegmentReader segmentReader = (SegmentReader)leafContext.Reader();
                     AssertNull(segmentReader.GetLiveDocs());
                     AssertNull(segmentReader.GetHardLiveDocs());
                 }

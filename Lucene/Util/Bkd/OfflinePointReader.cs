@@ -81,7 +81,7 @@ public sealed class OfflinePointReader : PointReader
                 }
                 else
                 {
-                    @in.ReadBytes(onHeapBuffer, 0, (int)(countLeft) * config.BytesPerDoc());
+                    @in.ReadBytes(onHeapBuffer, 0, (int)countLeft * config.BytesPerDoc());
                     pointsInBuffer = checked((int)(countLeft - 1));
                     countLeft = 0;
                 }
@@ -159,7 +159,7 @@ public sealed class OfflinePointReader : PointReader
         public virtual int DocID()
         {
             int position = packedValueDocID.offset + packedValueLength;
-            return (int)(BitUtil.VH_BE_INT.Get(packedValueDocID.bytes, position));
+            return (int)BitUtil.VH_BE_INT.Get(packedValueDocID.bytes, position);
         }
 
         public virtual BytesRef PackedValueDocIDBytes()

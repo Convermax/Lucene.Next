@@ -92,7 +92,7 @@ public class PerThreadPKLookup
                     }
                 }
 
-                if (Asserts.Enabled && !(hasDeletions))
+                if (Asserts.Enabled && !hasDeletions)
                     throw new InvalidOperationException("hasDeletions");
             }
         }

@@ -14,7 +14,7 @@ public class TestNRTReaderWithThreads : LuceneTestCase
         Directory mainDir = NewDirectory();
         if (mainDir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(mainDir)).SetAssertNoDeleteOpenFile(true);
+            ((MockDirectoryWrapper)mainDir).SetAssertNoDeleteOpenFile(true);
         }
 
         IndexWriter writer = new IndexWriter(mainDir, EnsureSaneIWCOnNightly(NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2))));

@@ -61,13 +61,13 @@ public class MappingCharFilter : BaseCharFilter
             int firstCH = buffer[inputOff];
             if (firstCH != -1)
             {
-                FST.Arc<CharsRef>? arc = (FST.Arc<CharsRef>?)cachedRootArcs[(char)(firstCH)];
+                FST.Arc<CharsRef>? arc = (FST.Arc<CharsRef>?)cachedRootArcs[(char)firstCH];
                 if (arc != null)
                 {
                     if (!FST.TargetHasArcs(arc))
                     {
                         // Fast pass for single character match:
-                        if (Asserts.Enabled && !(arc.IsFinal()))
+                        if (Asserts.Enabled && !arc.IsFinal())
                             throw new InvalidOperationException("arc.IsFinal()");
                         lastMatchLen = 1;
                         lastMatch = arc.Output();
@@ -160,7 +160,7 @@ public class MappingCharFilter : BaseCharFilter
             int c = Read();
             if (c == -1)
                 break;
-            cbuf[i] = (char)(c);
+            cbuf[i] = (char)c;
             numRead++;
         }
 

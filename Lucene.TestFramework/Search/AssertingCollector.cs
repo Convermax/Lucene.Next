@@ -20,7 +20,7 @@ public class AssertingCollector : FilterCollector
     {
         if (@in is AssertingCollector)
         {
-            return (AssertingCollector)(@in);
+            return (AssertingCollector)@in;
         }
 
         return new AssertingCollector(@in);
@@ -32,12 +32,12 @@ public class AssertingCollector : FilterCollector
 
     public override LeafCollector GetLeafCollector(LeafReaderContext context)
     {
-        if (Asserts.Enabled && !(weightSet))
+        if (Asserts.Enabled && !weightSet)
             throw new InvalidOperationException("Set the weight first");
         if (Asserts.Enabled && !(context.docBase >= previousLeafMaxDoc))
             throw new InvalidOperationException("context.docBase>=previousLeafMaxDoc");
         previousLeafMaxDoc = context.docBase + context.Reader().MaxDoc();
-        if (Asserts.Enabled && !(hasFinishedCollectingPreviousLeaf))
+        if (Asserts.Enabled && !hasFinishedCollectingPreviousLeaf)
             throw new InvalidOperationException("hasFinishedCollectingPreviousLeaf");
         LeafCollector @in = base.GetLeafCollector(context);
         hasFinishedCollectingPreviousLeaf = false;

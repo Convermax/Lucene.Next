@@ -7,58 +7,58 @@ public class TestStableTflSimilarity : BaseSimilarityTestCase
 {
     public virtual void TestIllegalK1()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new StableTflSimilarity(float.PositiveInfinity, 0.917F);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal k1 value"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new StableTflSimilarity(-1, 0.917F);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal k1 value"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new StableTflSimilarity(float.NaN, 0.917F);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal k1 value"));
     }
 
     public virtual void TestIllegalC()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new StableTflSimilarity(1.2F, float.PositiveInfinity);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal c value"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new StableTflSimilarity(1.2F, -1F);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal c value"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new StableTflSimilarity(1.2F, float.NaN);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal c value"));
     }
 
     public virtual void TestIllegalK3()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new StableTflSimilarity(1.2F, 0.917F, float.PositiveInfinity);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal k3 value"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new StableTflSimilarity(1.2F, 0.917F, float.NegativeInfinity);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal k3 value"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new StableTflSimilarity(1.2F, 0.917F, float.NaN);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("illegal k3 value"));
     }
 
@@ -83,7 +83,7 @@ public class TestStableTflSimilarity : BaseSimilarityTestCase
         StableTflSimilarity disabled = new StableTflSimilarity(1.2F, 0.917F, -1F);
         for (int qtf = 1; qtf <= 5; qtf++)
         {
-            AssertEquals((float)(qtf), disabled.ComputeQueryTermWeight(qtf), 0F);
+            AssertEquals((float)qtf, disabled.ComputeQueryTermWeight(qtf), 0F);
         }
 
         // k3 = 0 fully saturates: any positive frequency yields a weight of 1
@@ -196,7 +196,7 @@ public class TestStableTflSimilarity : BaseSimilarityTestCase
         long norm = SmallFloat.IntToByte4(1000);
 
         // 0xFF is never a valid UTF-8 leading byte
-        BytesRef invalidUtf8 = new BytesRef(new byte[] { (byte)(0xFF), (byte)(0xFF) });
+        BytesRef invalidUtf8 = new BytesRef(new byte[] { (byte)0xFF, (byte)0xFF });
         Similarity.SimScorer invalidScorer = similarity.Scorer(1, fieldStats, new TermStats(invalidUtf8, 3, 3));
 
         // "hello" has exactly 5 code points, the default term length for undecodable terms

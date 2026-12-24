@@ -94,17 +94,17 @@ public class NeighborQueue
     /// <returns>the encoded score, node ID</returns>
     private long Encode(int node, float score)
     {
-        return order.Apply((((long)(NumericUtils.FloatToSortableInt(score))) << 32) | (0xFFFFFFFFL & ~node));
+        return order.Apply((((long)NumericUtils.FloatToSortableInt(score)) << 32) | (0xFFFFFFFFL & ~node));
     }
 
     private float DecodeScore(long heapValue)
     {
-        return NumericUtils.SortableIntToFloat((int)((order.Apply(heapValue) >> 32)));
+        return NumericUtils.SortableIntToFloat((int)(order.Apply(heapValue) >> 32));
     }
 
     private int DecodeNodeId(long heapValue)
     {
-        return (int)(~(order.Apply(heapValue)));
+        return (int)~order.Apply(heapValue);
     }
 
     /// <summary>

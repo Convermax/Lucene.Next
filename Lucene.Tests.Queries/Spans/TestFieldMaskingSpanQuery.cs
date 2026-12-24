@@ -64,7 +64,7 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
     public virtual void TestRewrite0()
     {
         SpanQuery q = new FieldMaskingSpanQuery(new SpanTermQuery(new Term("last", "sally")), "first");
-        SpanQuery qr = (SpanQuery)(searcher.Rewrite(q));
+        SpanQuery qr = (SpanQuery)searcher.Rewrite(q);
         QueryUtils.CheckEqual(q, qr);
         HashSet<Term> terms = new HashSet<Term>();
         qr.Visit(QueryVisitor.TermCollector(terms));
@@ -75,7 +75,7 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
     {
         // mask an anon SpanQuery class that rewrites to something else.
         SpanQuery q = new FieldMaskingSpanQuery(new AnonymousSpanTermQuery(new Term("last", "sally")), "first");
-        SpanQuery qr = (SpanQuery)(searcher.Rewrite(q));
+        SpanQuery qr = (SpanQuery)searcher.Rewrite(q);
         QueryUtils.CheckUnequal(q, qr);
         HashSet<Term> terms = new HashSet<Term>();
         qr.Visit(QueryVisitor.TermCollector(terms));

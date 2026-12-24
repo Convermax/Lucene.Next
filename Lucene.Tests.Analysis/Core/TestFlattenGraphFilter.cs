@@ -404,7 +404,7 @@ public class TestFlattenGraphFilter : BaseTokenStreamTestCase
             @ref.offset = 0;
             for (int j = 0; j < wordLen; j++)
             {
-                @ref.bytes[j] = (byte)((Random().NextInt(5) + 65));
+                @ref.bytes[j] = (byte)(Random().NextInt(5) + 65);
             }
 
             acceptStrings.Add(@ref);

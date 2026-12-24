@@ -106,7 +106,7 @@ public sealed class BytesRefHash : Accountable
         bytesStart = bytesStartArray.Init();
         Counter bytesUsed = bytesStartArray.BytesUsed();
         this.bytesUsed = bytesUsed == null ? Counter.NewCounter() : bytesUsed;
-        this.bytesUsed.AddAndGet(hashSize * (long)(sizeof(int)));
+        this.bytesUsed.AddAndGet(hashSize * (long)sizeof(int));
     }
 
     /// <summary>
@@ -275,7 +275,7 @@ public sealed class BytesRefHash : Accountable
 
         if (newSize != hashSize)
         {
-            bytesUsed.AddAndGet(sizeof(int) * (long)(-(hashSize - newSize)));
+            bytesUsed.AddAndGet(sizeof(int) * (long)-(hashSize - newSize));
             hashSize = newSize;
             ids = new int[hashSize];
             Arrays.Fill(ids, -1);
@@ -450,7 +450,7 @@ public sealed class BytesRefHash : Accountable
     {
         int newMask = newSize - 1;
         int newHighMask = ~newMask;
-        bytesUsed.AddAndGet(sizeof(int) * (long)((newSize - ids.Length)));
+        bytesUsed.AddAndGet(sizeof(int) * (long)(newSize - ids.Length));
         ids = new int[newSize];
         Arrays.Fill(ids, -1);
         // rebuild ids from terms in pool pointed by bytesStart
@@ -508,7 +508,7 @@ public sealed class BytesRefHash : Accountable
         if (ids == null)
         {
             ids = new int[hashSize];
-            bytesUsed.AddAndGet(sizeof(int) * (long)(hashSize));
+            bytesUsed.AddAndGet(sizeof(int) * (long)hashSize);
         }
     }
 

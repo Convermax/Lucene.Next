@@ -145,7 +145,7 @@ public sealed class IndexFileNames
     /// </summary>
     public static long ParseGeneration(string filename)
     {
-        if (Asserts.Enabled && !(filename.StartsWith("_", StringComparison.Ordinal)))
+        if (Asserts.Enabled && !filename.StartsWith("_", StringComparison.Ordinal))
             throw new InvalidOperationException("filename.StartsWith(\"_\")");
         string[] parts = StripExtension(filename).Substring(1).Split("_");
         // 4 cases:

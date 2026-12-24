@@ -8,6 +8,6 @@ public class TestForceMergePolicy : LuceneTestCase
     public virtual void DoTestForceMergePolicy()
     {
         MergePolicy mp = new ForceMergePolicy(null);
-        AssertNull(mp.FindMerges(null, (SegmentInfos)(null), null));
+        AssertNull(mp.FindMerges(null, (SegmentInfos)null, null));
     }
 }

@@ -45,7 +45,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
         // against the directory size
         @out.Dispose();
         IndexOutput out2 = dir.CreateOutput("bar", IOContext.DEFAULT);
-        ExpectThrows<IOException>(typeof(IOException), (() => out2.WriteBytes(bytes, bytes.Length)));
+        ExpectThrows<IOException>(typeof(IOException), () => out2.WriteBytes(bytes, bytes.Length));
         out2.Dispose();
         dir.Dispose();
         // test copyBytes
@@ -58,7 +58,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
         // against the directory size
         @out.Dispose();
         IndexOutput out3 = dir.CreateOutput("bar", IOContext.DEFAULT);
-        ExpectThrows<IOException>(typeof(IOException), (() => out3.CopyBytes(new ByteArrayDataInput(bytes), bytes.Length)));
+        ExpectThrows<IOException>(typeof(IOException), () => out3.CopyBytes(new ByteArrayDataInput(bytes), bytes.Length));
         out3.Dispose();
         dir.Dispose();
     }
@@ -172,7 +172,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
-        @out.WriteByte((byte)(42));
+        @out.WriteByte((byte)42);
         @out.Dispose();
         IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT);
         @in.Dispose();
@@ -184,7 +184,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
-        @out.WriteByte((byte)(42));
+        @out.WriteByte((byte)42);
         @out.Dispose();
         IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT);
         IndexInput clone = @in.Clone();
@@ -197,7 +197,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT);
-        @out.WriteByte((byte)(42));
+        @out.WriteByte((byte)42);
         @out.Dispose();
         IndexInput @in = dir.OpenInput("foo", IOContext.DEFAULT);
         IndexInput clone1 = @in.Clone();

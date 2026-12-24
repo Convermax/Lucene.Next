@@ -108,10 +108,10 @@ public class TestComplexPhraseQuery : LuceneTestCaseJupiter
     {
         ComplexPhraseQueryParser qp = new ComplexPhraseQueryParser(defaultFieldName, analyzer);
         qp.SetInOrder(inOrder);
-        ExpectThrows<Exception>(typeof(Exception), (() =>
+        ExpectThrows<Exception>(typeof(Exception), () =>
         {
             qp.Parse(qString);
-        }));
+        });
     }
 
     private void CheckMatches(string qString, string expectedVals)

@@ -152,11 +152,11 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
         for (int i = 0; i < workers.Length; i++)
         {
             int finalI = i;
-            futures.Add((() =>
+            futures.Add(() =>
             {
                 workers[finalI].Run(maxOrd);
                 return null;
-            }));
+            });
         }
 
         taskExecutor.InvokeAll(futures);
@@ -197,7 +197,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
             for (int w = 0; w < workers.Length; w++)
             {
                 HnswGraph graph = graphs[g]();
-                if (Asserts.Enabled && !(IsNewInstance(graph, w)))
+                if (Asserts.Enabled && !IsNewInstance(graph, w))
                     throw new InvalidOperationException("HnswGraphProvider#getGraph must return a new instance on every call");
                 workers[w].joinedGraph = graph;
             }
@@ -557,7 +557,7 @@ public class HnswConcurrentMergeBuilder : HnswBuilder
             ReentrantReadWriteLock.Lock @lock = hnswLock.Read(level, targetNode);
             try
             {
-                NeighborArray neighborArray = ((OnHeapHnswGraph)(graph)).GetNeighbors(level, targetNode);
+                NeighborArray neighborArray = ((OnHeapHnswGraph)graph).GetNeighbors(level, targetNode);
                 if (nodeBuffer == null || nodeBuffer.Length < neighborArray.Size())
                 {
                     nodeBuffer = new int[neighborArray.Size()];

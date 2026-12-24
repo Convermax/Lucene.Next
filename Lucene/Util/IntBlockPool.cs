@@ -141,7 +141,7 @@ public class IntBlockPool
     {
         if (1 + bufferUpto == buffers.Length)
         {
-            int[][] newBuffers = new int[(int)((buffers.Length * 1.5))][];
+            int[][] newBuffers = new int[(int)(buffers.Length * 1.5)][];
             Array.Copy(buffers, 0, newBuffers, 0, buffers.Length);
             buffers = newBuffers;
         }

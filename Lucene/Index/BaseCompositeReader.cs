@@ -42,7 +42,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
         long maxDoc = 0;
         for (int i = 0; i < subReaders.Length; i++)
         {
-            starts[i] = (int)(maxDoc);
+            starts[i] = (int)maxDoc;
             IndexReader r = subReaders[i];
             // compute maxDocs
             maxDoc += r.MaxDoc();
@@ -64,7 +64,7 @@ public abstract class BaseCompositeReader<R> : CompositeReader
             }
         }
 
-        this.maxDoc = checked((int)(maxDoc));
+        this.maxDoc = checked((int)maxDoc);
         starts[subReaders.Length] = this.maxDoc;
     }
 

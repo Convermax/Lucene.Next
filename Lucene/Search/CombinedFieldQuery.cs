@@ -129,7 +129,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
     {
         if (SameClassAs(o) == false)
             return false;
-        CombinedFieldQuery that = (CombinedFieldQuery)(o);
+        CombinedFieldQuery that = (CombinedFieldQuery)o;
         return Objects.Equals(fieldAndWeights, that.fieldAndWeights) && term.Equals(that.term);
     }
 
@@ -158,7 +158,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
 
     public override void Visit(QueryVisitor visitor)
     {
-        Term[] selectedTerms = Arrays.Stream(fieldTerms).Filter(((t) => visitor.AcceptField(t.Field()))).ToArray();
+        Term[] selectedTerms = Arrays.Stream(fieldTerms).Filter((t) => visitor.AcceptField(t.Field())).ToArray();
         if (selectedTerms.Length > 0)
         {
             QueryVisitor v = visitor.GetSubVisitor(BooleanClause.Occur.SHOULD, this);
@@ -225,7 +225,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
         internal CombinedFieldWeight(CombinedFieldQuery query, IndexSearcher searcher, ScoreMode scoreMode, float boost) : base(query)
         {
             this.pclass = query;
-            if (Asserts.Enabled && !(scoreMode.NeedsScores()))
+            if (Asserts.Enabled && !scoreMode.NeedsScores())
                 throw new InvalidOperationException("scoreMode.NeedsScores()");
             this.searcher = searcher;
             long docFreq = 0;
@@ -240,7 +240,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
                 {
                     TermStats termStats = searcher.TermStats(this.pclass.fieldTerms[i], ts.DocFreq(), ts.TotalTermFreq());
                     docFreq = Math.Max(termStats.docFreq, docFreq);
-                    totalTermFreq += ((long)(double)(field.weight) * termStats.totalTermFreq);
+                    totalTermFreq += ((long)(double)field.weight * termStats.totalTermFreq);
                 }
             }
 
@@ -270,7 +270,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
                     maxDoc = Math.Max(fieldStats.maxDoc, maxDoc);
                     docCount = Math.Max(fieldStats.docCount, docCount);
                     sumDocFreq = Math.Max(fieldStats.sumDocFreq, sumDocFreq);
-                    sumTotalTermFreq += (long)((double)(fieldWeight.weight) * fieldStats.sumTotalTermFreq);
+                    sumTotalTermFreq += (long)((double)fieldWeight.weight * fieldStats.sumTotalTermFreq);
                 }
             }
 
@@ -293,7 +293,7 @@ public sealed class CombinedFieldQuery : Query, Accountable
                 {
                     if (Asserts.Enabled && !(scorer is CombinedFieldScorer))
                         throw new InvalidOperationException("scorerisCombinedFieldScorer");
-                    float freq = ((CombinedFieldScorer)(scorer)).Freq();
+                    float freq = ((CombinedFieldScorer)scorer).Freq();
                     MultiNormsLeafSimScorer docScorer = new MultiNormsLeafSimScorer(simWeight, context.Reader(), this.pclass.fieldAndWeights.Values(), true);
                     Explanation freqExplanation = Explanation.Match(freq, "termFreq=" + freq);
                     Explanation scoreExplanation = docScorer.Explain(doc, freqExplanation);

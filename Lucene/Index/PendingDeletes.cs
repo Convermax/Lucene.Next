@@ -36,7 +36,7 @@ public class PendingDeletes
     {
         // if we pull mutable bits but we haven't been initialized something is completely off.
         // this means we receive deletes without having the bitset that is on-disk ready to be cloned
-        if (Asserts.Enabled && !(liveDocsInitialized))
+        if (Asserts.Enabled && !liveDocsInitialized)
             throw new InvalidOperationException("can't delete if liveDocs are not initialized");
         if (writableLiveDocs == null)
         {

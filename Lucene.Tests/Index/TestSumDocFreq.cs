@@ -21,11 +21,11 @@ public class TestSumDocFreq : LuceneTestCase
         for (int i = 0; i < numDocs; i++)
         {
             id.SetStringValue("" + i);
-            char ch1 = (char)(TestUtil.NextInt(Random(), 'a', 'z'));
-            char ch2 = (char)(TestUtil.NextInt(Random(), 'a', 'z'));
+            char ch1 = (char)TestUtil.NextInt(Random(), 'a', 'z');
+            char ch2 = (char)TestUtil.NextInt(Random(), 'a', 'z');
             field1.SetStringValue("" + ch1 + " " + ch2);
-            ch1 = (char)(TestUtil.NextInt(Random(), 'a', 'z'));
-            ch2 = (char)(TestUtil.NextInt(Random(), 'a', 'z'));
+            ch1 = (char)TestUtil.NextInt(Random(), 'a', 'z');
+            ch2 = (char)TestUtil.NextInt(Random(), 'a', 'z');
             field2.SetStringValue("" + ch1 + " " + ch2);
             writer.AddDocument(doc);
         }

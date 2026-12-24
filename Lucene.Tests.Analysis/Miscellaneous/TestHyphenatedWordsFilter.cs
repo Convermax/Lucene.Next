@@ -10,7 +10,7 @@ public class TestHyphenatedWordsFilter : BaseTokenStreamTestCase
         string input = "ecologi-\r\ncal devel-\r\n\r\nop compre-\thensive-hands-on and ecologi-\ncal";
         // first test
         TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(ts)).SetReader(new StringReader(input));
+        ((Tokenizer)ts).SetReader(new StringReader(input));
         ts = new HyphenatedWordsFilter(ts);
         AssertTokenStreamContents(ts, new string[] { "ecological", "develop", "comprehensive-hands-on", "and", "ecological" });
     }
@@ -23,7 +23,7 @@ public class TestHyphenatedWordsFilter : BaseTokenStreamTestCase
         string input = "ecologi-\r\ncal devel-\r\n\r\nop compre-\thensive-hands-on and ecology-";
         // first test
         TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(ts)).SetReader(new StringReader(input));
+        ((Tokenizer)ts).SetReader(new StringReader(input));
         ts = new HyphenatedWordsFilter(ts);
         AssertTokenStreamContents(ts, new string[] { "ecological", "develop", "comprehensive-hands-on", "and", "ecology-" });
     }
@@ -32,7 +32,7 @@ public class TestHyphenatedWordsFilter : BaseTokenStreamTestCase
     {
         string input = "abc- def geh 1234- 5678-";
         TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(ts)).SetReader(new StringReader(input));
+        ((Tokenizer)ts).SetReader(new StringReader(input));
         ts = new HyphenatedWordsFilter(ts);
         AssertTokenStreamContents(ts, new string[] { "abcdef", "geh", "12345678-" }, new int[] { 0, 9, 13 }, new int[] { 8, 12, 24 });
     }

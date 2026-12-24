@@ -18,7 +18,7 @@ public class TestXYPointShapeQueries : BaseXYShapeTestCase
         {
             // we want to ensure some cross, so randomly generate lines that share vertices with the
             // indexed point set
-            int maxBound = (int)(Math.Floor(shapes.Length * 0.1D));
+            int maxBound = (int)Math.Floor(shapes.Length * 0.1D);
             if (maxBound < 2)
             {
                 maxBound = shapes.Length;
@@ -28,7 +28,7 @@ public class TestXYPointShapeQueries : BaseXYShapeTestCase
             float[] y = new float[x.Length];
             for (int i = 0, j = 0; j < x.Length && i < shapes.Length; ++i, ++j)
             {
-                XYPoint p = (XYPoint)((shapes[i]));
+                XYPoint p = (XYPoint)shapes[i];
                 if (random.NextBoolean() && p != null)
                 {
                     x[j] = p.GetX();
@@ -49,7 +49,7 @@ public class TestXYPointShapeQueries : BaseXYShapeTestCase
 
     protected override Field[] CreateIndexableFields(string field, object point)
     {
-        XYPoint p = (XYPoint)(point);
+        XYPoint p = (XYPoint)point;
         return XYShape.CreateIndexableFields(field, p.GetX(), p.GetY());
     }
 
@@ -66,7 +66,7 @@ public class TestXYPointShapeQueries : BaseXYShapeTestCase
 
         public override bool TestComponentQuery(Component2D query, object shape)
         {
-            XYPoint point = (XYPoint)(shape);
+            XYPoint point = (XYPoint)shape;
             if (queryRelation == QueryRelation.CONTAINS)
             {
                 return TestWithinQuery(query, XYShape.CreateIndexableFields("dummy", point.GetX(), point.GetY())) == Component2D.WithinRelation.CANDIDATE;

@@ -28,7 +28,7 @@ public class TestRollingUpdates : LuceneTestCase
         int id = 0;
         IndexReader r = null;
         IndexSearcher s = null;
-        int numUpdates = (int)((SIZE * (2 + (TEST_NIGHTLY ? 200 * Random().NextDouble() : 5 * Random().NextDouble()))));
+        int numUpdates = (int)(SIZE * (2 + (TEST_NIGHTLY ? 200 * Random().NextDouble() : 5 * Random().NextDouble())));
         if (VERBOSE)
         {
             JavaSystem.@out.Println("TEST: numUpdates=" + numUpdates);
@@ -54,7 +54,7 @@ public class TestRollingUpdates : LuceneTestCase
                 JavaSystem.@out.Println("  docIter=" + docIter + " id=" + id);
             }
 
-            ((Field)(doc.GetField("docid"))).SetStringValue(myID);
+            ((Field)doc.GetField("docid")).SetStringValue(myID);
             Term idTerm = new Term("docid", myID);
             bool doUpdate;
             if (s != null && updateCount < SIZE)

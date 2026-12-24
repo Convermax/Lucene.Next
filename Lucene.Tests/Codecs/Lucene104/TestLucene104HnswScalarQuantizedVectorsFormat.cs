@@ -171,7 +171,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                     LeafReader r = GetOnlyLeafReader(reader);
                     FloatVectorValues vectorValues = r.GetFloatVectorValues("f");
                     KnnVectorValues.DocIndexIterator docIndexIterator = vectorValues.GetEnumerator();
-                    if (Asserts.Enabled && !((vectorValues.Size() == 1)))
+                    if (Asserts.Enabled && !(vectorValues.Size() == 1))
                         throw new InvalidOperationException("(vectorValues.Count==1)");
                     while (docIndexIterator.NextDoc() != NO_MORE_DOCS)
                     {
@@ -193,13 +193,13 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
 
     public virtual void TestLimits()
     {
-        ExpectThrows(typeof(ArgumentException), (() => new Lucene104HnswScalarQuantizedVectorsFormat(-1, 20)));
-        ExpectThrows(typeof(ArgumentException), (() => new Lucene104HnswScalarQuantizedVectorsFormat(0, 20)));
-        ExpectThrows(typeof(ArgumentException), (() => new Lucene104HnswScalarQuantizedVectorsFormat(20, 0)));
-        ExpectThrows(typeof(ArgumentException), (() => new Lucene104HnswScalarQuantizedVectorsFormat(20, -1)));
-        ExpectThrows(typeof(ArgumentException), (() => new Lucene104HnswScalarQuantizedVectorsFormat(512 + 1, 20)));
-        ExpectThrows(typeof(ArgumentException), (() => new Lucene104HnswScalarQuantizedVectorsFormat(20, 3201)));
-        ExpectThrows(typeof(ArgumentException), (() => new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.UNSIGNED_BYTE, 20, 100, 1, new SameThreadExecutorService())));
+        ExpectThrows(typeof(ArgumentException), () => new Lucene104HnswScalarQuantizedVectorsFormat(-1, 20));
+        ExpectThrows(typeof(ArgumentException), () => new Lucene104HnswScalarQuantizedVectorsFormat(0, 20));
+        ExpectThrows(typeof(ArgumentException), () => new Lucene104HnswScalarQuantizedVectorsFormat(20, 0));
+        ExpectThrows(typeof(ArgumentException), () => new Lucene104HnswScalarQuantizedVectorsFormat(20, -1));
+        ExpectThrows(typeof(ArgumentException), () => new Lucene104HnswScalarQuantizedVectorsFormat(512 + 1, 20));
+        ExpectThrows(typeof(ArgumentException), () => new Lucene104HnswScalarQuantizedVectorsFormat(20, 3201));
+        ExpectThrows(typeof(ArgumentException), () => new Lucene104HnswScalarQuantizedVectorsFormat(ScalarEncoding.UNSIGNED_BYTE, 20, 100, 1, new SameThreadExecutorService()));
     }
 
     // Ensures that all expected vector similarity functions are translatable in the format.
@@ -230,11 +230,11 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                     knnVectorsReader = knnVectorsReader.UnwrapReaderForField("f");
                     var fieldInfo = r.GetFieldInfos().FieldInfo("f");
                     var offHeap = knnVectorsReader.GetOffHeapByteSize(fieldInfo);
-                    AssertEquals(vector.Length * sizeof(float), (long)(offHeap["vec"]));
+                    AssertEquals(vector.Length * sizeof(float), (long)offHeap["vec"]);
                     AssertNotNull(offHeap["vex"]);
                     long corrections = sizeof(float) + sizeof(float) + sizeof(float) + sizeof(int);
                     long expected = encoding.GetDocPackedLength(fieldInfo.GetVectorDimension()) + corrections;
-                    AssertEquals(expected, (long)(offHeap["veq"]));
+                    AssertEquals(expected, (long)offHeap["veq"]);
                     AssertEquals(3, offHeap.Count);
                 }
             }

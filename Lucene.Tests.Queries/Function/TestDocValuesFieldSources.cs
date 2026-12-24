@@ -56,14 +56,14 @@ public class TestDocValuesFieldSources : LuceneTestCase
                     {
                         vals[i] = TestUtil.RandomSimpleString(Random(), 20);
                     }
-                    while (((string)(vals[i])).IsEmpty());
-                    f.SetBytesValue(new BytesRef((string)(vals[i])));
+                    while (((string)vals[i]).IsEmpty());
+                    f.SetBytesValue(new BytesRef((string)vals[i]));
                     break;
                 case NUMERIC:
                 case SORTED_NUMERIC:
                     int bitsPerValue = RandomNumbers.RandomIntBetween(Random(), 1, 31); // keep it an int
-                    vals[i] = (long)(Random().NextInt((int)(PackedInts.MaxValue(bitsPerValue))));
-                    f.SetLongValue((long)(vals[i]));
+                    vals[i] = (long)Random().NextInt((int)PackedInts.MaxValue(bitsPerValue));
+                    f.SetLongValue((long)vals[i]);
                     break;
                 case NONE:
                 case SORTED_SET:
@@ -136,7 +136,7 @@ public class TestDocValuesFieldSources : LuceneTestCase
                         AssertEquals(expected, values.ObjectVal(i));
                         AssertEquals(expected, values.StrVal(i));
                         AssertTrue(values.BytesVal(i, bytes));
-                        AssertEquals(new BytesRef((string)(expected)), bytes.Get());
+                        AssertEquals(new BytesRef((string)expected), bytes.Get());
                         break;
                     case NUMERIC:
                     case SORTED_NUMERIC:

@@ -8,7 +8,7 @@ public class MonotonicBlockPackedReader : LongValues, Accountable
 {
     internal static long Expected(long origin, float average, int index)
     {
-        return origin + (long)((average * (long)(index)));
+        return origin + (long)(average * (long)index);
     }
 
     // #bits in a block
@@ -59,7 +59,7 @@ public class MonotonicBlockPackedReader : LongValues, Accountable
             }
             else
             {
-                int size = (int)(Math.Min(blockSize, valueCount - (long)(i) * blockSize));
+                int size = (int)Math.Min(blockSize, valueCount - (long)i * blockSize);
                 int byteCount = checked((int)PackedInts.Format.PACKED.ByteCount(packedIntsVersion, size, bitsPerValue));
                 totalByteCount += byteCount;
                 byte[] blocks = new byte[byteCount];
@@ -81,7 +81,7 @@ public class MonotonicBlockPackedReader : LongValues, Accountable
             // The abstract index in a bit stream
             long majorBitPos = index * bitsPerValue;
             // The offset of the first block in the backing byte-array
-            int blockOffset = (int)((majorBitPos >>> BLOCK_BITS));
+            int blockOffset = (int)(majorBitPos >>> BLOCK_BITS);
             // The number of value-bits after the first byte
             long endBits = (majorBitPos & MOD_MASK) + bpvMinusBlockSize;
             if (endBits <= 0)
@@ -118,8 +118,8 @@ public class MonotonicBlockPackedReader : LongValues, Accountable
     {
         if (Asserts.Enabled && !(index >= 0 && index < valueCount))
             throw new InvalidOperationException("index>=0&&index<valueCount");
-        int block = (int)((index >>> blockShift));
-        int idx = (int)((index & blockMask));
+        int block = (int)(index >>> blockShift);
+        int idx = (int)(index & blockMask);
         return Expected(minValues[block], averages[block], idx) + subReaders[block][idx];
     }
 

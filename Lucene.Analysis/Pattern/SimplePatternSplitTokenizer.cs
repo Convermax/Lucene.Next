@@ -240,7 +240,7 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
                 pendingLimit = 0;
             }
 
-            AppendToToken((char)(result));
+            AppendToToken((char)result);
             offset++;
         }
         else if (bufferLimit == -1)
@@ -265,7 +265,7 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
 
             result = buffer[bufferNextRead++];
             offset++;
-            AppendToToken((char)(result));
+            AppendToToken((char)result);
         }
 
         return result;
@@ -279,9 +279,9 @@ public sealed class SimplePatternSplitTokenizer : Tokenizer
             return ch;
         }
 
-        if (char.IsHighSurrogate((char)(ch)))
+        if (char.IsHighSurrogate((char)ch))
         {
-            return Character.ToCodePoint((char)(ch), (char)(NextCodeUnit()));
+            return Character.ToCodePoint((char)ch, (char)NextCodeUnit());
         }
         else
         {

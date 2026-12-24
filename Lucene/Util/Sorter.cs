@@ -268,7 +268,7 @@ public abstract class Sorter
         {
             int current = i++;
             int previous;
-            while (Compare((previous = current - 1), current) > 0)
+            while (Compare(previous = current - 1, current) > 0)
             {
                 Swap(previous, current);
                 if (previous == from)

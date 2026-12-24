@@ -19,7 +19,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
     protected override Component2D CreateComponent2D(params Geometry[] geometries)
     {
         // todo: this isn't actually used by the query so maybe we can just return null?
-        return LatLonGeometry.Create((Rectangle)(geometries[0]));
+        return LatLonGeometry.Create((Rectangle)geometries[0]);
     }
 
     protected override SpatialVisitor GetSpatialVisitor()
@@ -43,7 +43,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
         protected override Predicate<byte[]> Intersects()
         {
             ShapeField.DecodedTriangle scratchTriangle = new ShapeField.DecodedTriangle();
-            return ((triangle) =>
+            return (triangle) =>
             {
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
@@ -76,13 +76,13 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
                 }
-            });
+            };
         }
 
         protected override Predicate<byte[]> Within()
         {
             ShapeField.DecodedTriangle scratchTriangle = new ShapeField.DecodedTriangle();
-            return ((triangle) =>
+            return (triangle) =>
             {
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
@@ -115,7 +115,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
                 }
-            });
+            };
         }
 
         internal override Func<byte[], Component2D.WithinRelation> Contains()
@@ -126,7 +126,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
             }
 
             ShapeField.DecodedTriangle scratchTriangle = new ShapeField.DecodedTriangle();
-            return ((triangle) =>
+            return (triangle) =>
             {
                 // decode indexed triangle
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
@@ -150,7 +150,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
                 }
-            });
+            };
         }
 
         private readonly LatLonShapeBoundingBoxQuery pclass;
@@ -164,7 +164,7 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
 
     protected override bool EqualsTo(object o)
     {
-        return base.EqualsTo(o) && rectangle.Equals(((LatLonShapeBoundingBoxQuery)(o)).rectangle);
+        return base.EqualsTo(o) && rectangle.Equals(((LatLonShapeBoundingBoxQuery)o).rectangle);
     }
 
     public override int GetHashCode()

@@ -28,8 +28,8 @@ public class BasicModelG : BasicModel
         double F = stats.GetTotalTermFreq() + 1;
         double N = stats.GetNumberOfDocuments();
         double lambda = F / (N + F);
-        Explanation explLambda = Explanation.Match((float)(lambda), "lambda, computed as F / (N + F) from:", Explanation.Match((float)(F), "F, total number of occurrences of term across all docs + 1"), Explanation.Match((float)(N), "N, total number of documents with field"));
-        return Explanation.Match((float)((Score(stats, tfn, aeTimes1pTfn) * (1 + tfn) / aeTimes1pTfn)), GetType().GetSimpleName() + ", computed as " + "log2(lambda + 1) + tfn * log2((1 + lambda) / lambda) from:", Explanation.Match((float)(tfn), "tfn, normalized term frequency"), explLambda);
+        Explanation explLambda = Explanation.Match((float)lambda, "lambda, computed as F / (N + F) from:", Explanation.Match((float)F, "F, total number of occurrences of term across all docs + 1"), Explanation.Match((float)N, "N, total number of documents with field"));
+        return Explanation.Match((float)(Score(stats, tfn, aeTimes1pTfn) * (1 + tfn) / aeTimes1pTfn), GetType().GetSimpleName() + ", computed as " + "log2(lambda + 1) + tfn * log2((1 + lambda) / lambda) from:", Explanation.Match((float)tfn, "tfn, normalized term frequency"), explLambda);
     }
 
     public override string ToString()

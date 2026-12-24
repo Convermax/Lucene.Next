@@ -26,7 +26,7 @@ public class TestMultiTermsEnum : LuceneTestCase
         CodecReader[] codecReaders = new CodecReader[leaves.Count];
         for (int i = 0; i < leaves.Count; i++)
         {
-            codecReaders[i] = new MigratingCodecReader((CodecReader)(leaves[i].Reader()));
+            codecReaders[i] = new MigratingCodecReader((CodecReader)leaves[i].Reader());
         }
 
         // <- bang

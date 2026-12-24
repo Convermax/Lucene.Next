@@ -17,13 +17,13 @@ public class Test2BPoints : LuceneTestCase
         Directory dir = FSDirectory.Open(CreateTempDir("2BPoints1D"));
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
         iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        ((ConcurrentMergeScheduler)(iwc.GetMergeScheduler())).SetMaxMergesAndThreads(6, 3);
+        ((ConcurrentMergeScheduler)iwc.GetMergeScheduler()).SetMaxMergesAndThreads(6, 3);
         IndexWriter w = new IndexWriter(dir, iwc);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
         if (mp is LogByteSizeMergePolicy)
         {
             // 1 petabyte:
-            ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
+            ((LogByteSizeMergePolicy)mp).SetMaxMergeMB(1024 * 1024 * 1024);
         }
 
         int numDocs = (int.MaxValue / 26) + 1;
@@ -33,7 +33,7 @@ public class Test2BPoints : LuceneTestCase
             Document doc = new Document();
             for (int j = 0; j < 26; j++)
             {
-                long x = (((long)(Random().NextInt()) << 32)) | (long)(counter);
+                long x = ((long)Random().NextInt() << 32) | (long)counter;
                 doc.Add(new LongPoint("long", x));
                 counter++;
             }
@@ -62,13 +62,13 @@ public class Test2BPoints : LuceneTestCase
         Directory dir = FSDirectory.Open(CreateTempDir("2BPoints2D"));
         IndexWriterConfig iwc = new IndexWriterConfig(new MockAnalyzer(Random())).SetCodec(GetCodec()).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
         iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        ((ConcurrentMergeScheduler)(iwc.GetMergeScheduler())).SetMaxMergesAndThreads(6, 3);
+        ((ConcurrentMergeScheduler)iwc.GetMergeScheduler()).SetMaxMergesAndThreads(6, 3);
         IndexWriter w = new IndexWriter(dir, iwc);
         MergePolicy mp = w.GetConfig().GetMergePolicy();
         if (mp is LogByteSizeMergePolicy)
         {
             // 1 petabyte:
-            ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
+            ((LogByteSizeMergePolicy)mp).SetMaxMergeMB(1024 * 1024 * 1024);
         }
 
         int numDocs = (int.MaxValue / 26) + 1;
@@ -78,8 +78,8 @@ public class Test2BPoints : LuceneTestCase
             Document doc = new Document();
             for (int j = 0; j < 26; j++)
             {
-                long x = (((long)(Random().NextInt()) << 32)) | (long)(counter);
-                long y = (((long)(Random().NextInt()) << 32)) | (long)(Random().NextInt());
+                long x = ((long)Random().NextInt() << 32) | (long)counter;
+                long y = ((long)Random().NextInt() << 32) | (long)Random().NextInt();
                 doc.Add(new LongPoint("long", x, y));
                 counter++;
             }

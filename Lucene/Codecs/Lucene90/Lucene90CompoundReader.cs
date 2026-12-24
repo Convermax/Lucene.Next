@@ -45,7 +45,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
         string entriesFileName = IndexFileNames.SegmentFileName(segmentName, "", Lucene90CompoundFormat.ENTRIES_EXTENSION);
         this.entries = ReadEntries(si.GetId(), directory, entriesFileName);
         // find the last FileEntry in the map (largest offset+length) and add length of codec footer:
-        long expectedLength = entries.Values().Stream().MapToLong(((e) => e.offset + e.length)).Max().OrElseGet((() => CodecUtil.IndexHeaderLength(Lucene90CompoundFormat.DATA_CODEC, ""))) + CodecUtil.FooterLength();
+        long expectedLength = entries.Values().Stream().MapToLong((e) => e.offset + e.length).Max().OrElseGet(() => CodecUtil.IndexHeaderLength(Lucene90CompoundFormat.DATA_CODEC, "")) + CodecUtil.FooterLength();
         handle = directory.OpenInput(dataFileName, IOContext.DEFAULT);
         copies.Add(new Copy(handle, new Dictionary<string, IOContext>()));
         try

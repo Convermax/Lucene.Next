@@ -66,7 +66,7 @@ public class TestFieldInvertState : LuceneTestCase
         int pos = -1;
         for (int i = 0; i < numTokens; i++)
         {
-            char tokenChar = (char)(('a' + Random().NextInt(numUniqueTokens)));
+            char tokenChar = (char)('a' + Random().NextInt(numUniqueTokens));
             int? oldCount = counts.GetValueOrDefaultNullable(tokenChar);
             int newCount;
             if (oldCount == null)

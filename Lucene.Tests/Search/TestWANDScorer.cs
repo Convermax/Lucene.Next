@@ -32,8 +32,8 @@ public class TestWANDScorer : LuceneTestCase
     {
         int scalingFactor = WANDScorer.ScalingFactor(f);
         float scaled = MathUtils.Scalb(f, scalingFactor);
-        AssertThat(scaled, GreaterThanOrEqualTo((float)((1 << (WANDScorer.FLOAT_MANTISSA_BITS - 1)))));
-        AssertThat(scaled, LessThan((float)((1 << WANDScorer.FLOAT_MANTISSA_BITS))));
+        AssertThat(scaled, GreaterThanOrEqualTo((float)(1 << (WANDScorer.FLOAT_MANTISSA_BITS - 1))));
+        AssertThat(scaled, LessThan((float)(1 << WANDScorer.FLOAT_MANTISSA_BITS)));
     }
 
     public virtual void TestScaleMaxScore()
@@ -695,7 +695,7 @@ public class TestWANDScorer : LuceneTestCase
                 return false;
             }
 
-            MaxScoreWrapperQuery that = (MaxScoreWrapperQuery)(obj);
+            MaxScoreWrapperQuery that = (MaxScoreWrapperQuery)obj;
             return query.Equals(that.query) && maxRange == that.maxRange && maxScore == that.maxScore;
         }
 
@@ -800,8 +800,8 @@ public class TestWANDScorer : LuceneTestCase
 
             public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
             {
-                BooleanWeight weight = (BooleanWeight)(this.pclass.query.CreateWeight(searcher, scoreMode, boost));
-                IList<Scorer> optionalScorers = weight.weightedClauses.Stream().Map(((wc) => wc.weight)).Map(((w) =>
+                BooleanWeight weight = (BooleanWeight)this.pclass.query.CreateWeight(searcher, scoreMode, boost);
+                IList<Scorer> optionalScorers = weight.weightedClauses.Stream().Map((wc) => wc.weight).Map((w) =>
                 {
                     try
                     {
@@ -811,7 +811,7 @@ public class TestWANDScorer : LuceneTestCase
                     {
                         throw new InvalidOperationException(nameof(IOException), e);
                     }
-                })).Filter(Objects.NonNull).Map(((ss) =>
+                }).Filter(Objects.NonNull).Map((ss) =>
                 {
                     try
                     {
@@ -821,7 +821,7 @@ public class TestWANDScorer : LuceneTestCase
                     {
                         throw new InvalidOperationException(nameof(IOException), e);
                     }
-                })).ToList();
+                }).ToList();
                 Scorer scorer;
                 if (optionalScorers.Count > 0)
                 {
@@ -866,7 +866,7 @@ public class TestWANDScorer : LuceneTestCase
 
         public override bool Equals(Query other)
         {
-            return SameClassAs(other) && query.Equals(((TestWANDScorer.WANDScorerQuery)(other)).query);
+            return SameClassAs(other) && query.Equals(((TestWANDScorer.WANDScorerQuery)other).query);
         }
 
         public override int GetHashCode()

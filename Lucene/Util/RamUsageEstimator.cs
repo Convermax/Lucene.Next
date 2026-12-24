@@ -102,7 +102,7 @@ public sealed class RamUsageEstimator
             // "best guess" based on reference size:
             NUM_BYTES_OBJECT_HEADER = 8 + NUM_BYTES_OBJECT_REF;
             // array header is NUM_BYTES_OBJECT_HEADER + NUM_BYTES_INT, but aligned (object alignment):
-            NUM_BYTES_ARRAY_HEADER = (int)(AlignObjectSize(NUM_BYTES_OBJECT_HEADER + sizeof(int)));
+            NUM_BYTES_ARRAY_HEADER = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + sizeof(int));
         }
         else
         {
@@ -124,7 +124,7 @@ public sealed class RamUsageEstimator
         FLOAT_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(float)]);
         LONG_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(long)]);
         DOUBLE_SIZE = (int)AlignObjectSize(NUM_BYTES_OBJECT_HEADER + primitiveSizes[typeof(double)]);
-        STRING_SIZE = (int)(ShallowSizeOfInstance(typeof(string)));
+        STRING_SIZE = (int)ShallowSizeOfInstance(typeof(string));
         HASHTABLE_RAM_BYTES_PER_ENTRY = (2L * NUM_BYTES_OBJECT_REF) * 2;
         LINKED_HASHTABLE_RAM_BYTES_PER_ENTRY = HASHTABLE_RAM_BYTES_PER_ENTRY + 2L * NUM_BYTES_OBJECT_REF; // previous & next references
     }
@@ -142,7 +142,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long AlignObjectSize(long size)
     {
-        size += (long)(NUM_BYTES_OBJECT_ALIGNMENT) - 1L;
+        size += (long)NUM_BYTES_OBJECT_ALIGNMENT - 1L;
         return size - (size % NUM_BYTES_OBJECT_ALIGNMENT);
     }
 
@@ -169,7 +169,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(byte[] arr)
     {
-        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + arr.Length);
+        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + arr.Length);
     }
 
     /// <summary>
@@ -177,7 +177,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(bool[] arr)
     {
-        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + arr.Length);
+        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + arr.Length);
     }
 
     /// <summary>
@@ -185,7 +185,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(char[] arr)
     {
-        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(char)) * arr.Length);
+        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(char) * arr.Length);
     }
 
     /// <summary>
@@ -193,7 +193,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(short[] arr)
     {
-        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(short)) * arr.Length);
+        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(short) * arr.Length);
     }
 
     /// <summary>
@@ -201,7 +201,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(int[] arr)
     {
-        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(int)) * arr.Length);
+        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(int) * arr.Length);
     }
 
     /// <summary>
@@ -209,7 +209,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(float[] arr)
     {
-        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(float)) * arr.Length);
+        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(float) * arr.Length);
     }
 
     /// <summary>
@@ -217,7 +217,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(long[] arr)
     {
-        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(long)) * arr.Length);
+        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(long) * arr.Length);
     }
 
     /// <summary>
@@ -225,7 +225,7 @@ public sealed class RamUsageEstimator
     /// </summary>
     public static long SizeOf(double[] arr)
     {
-        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(double)) * arr.Length);
+        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(double) * arr.Length);
     }
 
     /// <summary>
@@ -581,7 +581,7 @@ public sealed class RamUsageEstimator
 
         // may not be true in Java 9+ and CompactStrings - but we have no way to determine this
         // char[] + hashCode
-        long size = STRING_SIZE + (long)(NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(char)) * s.Length;
+        long size = STRING_SIZE + (long)NUM_BYTES_ARRAY_HEADER + (long)sizeof(char) * s.Length;
         return AlignObjectSize(size);
     }
 
@@ -655,7 +655,7 @@ public sealed class RamUsageEstimator
      // Use this method instead of #shallowSizeOf(Object) to avoid costly reflection
     public static long ShallowSizeOf(object[] arr)
     {
-        return AlignObjectSize((long)(NUM_BYTES_ARRAY_HEADER) + (long)(NUM_BYTES_OBJECT_REF) * arr.Length);
+        return AlignObjectSize((long)NUM_BYTES_ARRAY_HEADER + (long)NUM_BYTES_OBJECT_REF * arr.Length);
     }
 
     /// <summary>
@@ -729,11 +729,11 @@ public sealed class RamUsageEstimator
             Type arrayElementClazz = array.GetType().GetComponentType();
             if (arrayElementClazz.IsPrimitive)
             {
-                size += (long)(len) * primitiveSizes[arrayElementClazz];
+                size += (long)len * primitiveSizes[arrayElementClazz];
             }
             else
             {
-                size += (long)(NUM_BYTES_OBJECT_REF) * len;
+                size += (long)NUM_BYTES_OBJECT_REF * len;
             }
         }
 
@@ -770,15 +770,15 @@ public sealed class RamUsageEstimator
     {
         if (bytes / ONE_GB > 0)
         {
-            return ((float)(bytes) / ONE_GB).ToString(format, df) + " GB";
+            return ((float)bytes / ONE_GB).ToString(format, df) + " GB";
         }
         else if (bytes / ONE_MB > 0)
         {
-            return ((float)(bytes) / ONE_MB).ToString(format, df) + " MB";
+            return ((float)bytes / ONE_MB).ToString(format, df) + " MB";
         }
         else if (bytes / ONE_KB > 0)
         {
-            return ((float)(bytes) / ONE_KB).ToString(format, df) + " KB";
+            return ((float)bytes / ONE_KB).ToString(format, df) + " KB";
         }
         else
         {

@@ -58,7 +58,7 @@ public sealed class SpanOrQuery : SpanQuery
         for (int i = 0; i < clauses.Count; i++)
         {
             SpanQuery c = clauses[i];
-            SpanQuery query = (SpanQuery)(c.Rewrite(indexSearcher));
+            SpanQuery query = (SpanQuery)c.Rewrite(indexSearcher);
             actuallyRewritten |= query != c;
             rewritten.AddClause(query);
         }
@@ -106,7 +106,7 @@ public sealed class SpanOrQuery : SpanQuery
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && Enumerable.SequenceEqual(clauses, ((SpanOrQuery)(other)).clauses);
+        return SameClassAs(other) && Enumerable.SequenceEqual(clauses, ((SpanOrQuery)other).clauses);
     }
 
     public override int GetHashCode()

@@ -33,7 +33,7 @@ internal sealed class StateSet : IntSet
     /// <param name = "state">an integer representing this state</param>
     internal void Decr(int state)
     {
-        if (Asserts.Enabled && !(inner.ContainsKey(state)))
+        if (Asserts.Enabled && !inner.ContainsKey(state))
             throw new InvalidOperationException("inner.ContainsKey(state)");
         int keyIndex = inner.IndexOf(state);
         int count = inner.IndexGet(keyIndex) - 1;

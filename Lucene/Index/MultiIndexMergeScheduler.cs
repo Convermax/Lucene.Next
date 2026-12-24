@@ -177,7 +177,7 @@ internal class MultiIndexMergeScheduler : MergeScheduler
                         {
                             // In case a merge thread is calling us, don't try to sync on
                             // itself, since that will never finish!
-                            if (t.IsAlive() && t != Thread.CurrentThread && t.mergeSource is TaggedMergeSource && ((TaggedMergeSource)(t.mergeSource)).GetDirectory().Equals(directory))
+                            if (t.IsAlive() && t != Thread.CurrentThread && t.mergeSource is TaggedMergeSource && ((TaggedMergeSource)t.mergeSource).GetDirectory().Equals(directory))
                             {
                                 toSync = t;
                                 break;

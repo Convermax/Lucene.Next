@@ -8,11 +8,11 @@ public class TestAcceptDocs : LuceneTestCase
     public virtual void TestValidation()
     {
         // iterator supplier must be non-null
-        ExpectThrows(typeof(NullReferenceException), (() => AcceptDocs.FromIteratorSupplier(null, null, 1)));
+        ExpectThrows(typeof(NullReferenceException), () => AcceptDocs.FromIteratorSupplier(null, null, 1));
         // iterator supplier may not produce null iterators
-        ExpectThrows(typeof(NullReferenceException), (() => AcceptDocs.FromIteratorSupplier((() => null), null, 1).GetEnumerator()));
+        ExpectThrows(typeof(NullReferenceException), () => AcceptDocs.FromIteratorSupplier(() => null, null, 1).GetEnumerator());
         // Bits length != maxDoc
-        ExpectThrows(typeof(ArgumentException), (() => AcceptDocs.FromLiveDocs(new Bits.MatchNoBits(3), 4)));
+        ExpectThrows(typeof(ArgumentException), () => AcceptDocs.FromLiveDocs(new Bits.MatchNoBits(3), 4));
     }
 
     public virtual void TestIteratorIgnoresDeletedDocs()
@@ -24,7 +24,7 @@ public class TestAcceptDocs : LuceneTestCase
         liveDocs.Clear(deletedDoc);
         Bits liveDocsBits = liveDocs.AsReadOnlyBits();
         AcceptDocs bitsAcceptDocs = AcceptDocs.FromLiveDocs(liveDocsBits, maxDoc);
-        AcceptDocs iteratorAcceptDocs = AcceptDocs.FromIteratorSupplier((() => DocIdSetIterator.All(maxDoc)), liveDocsBits, maxDoc);
+        AcceptDocs iteratorAcceptDocs = AcceptDocs.FromIteratorSupplier(() => DocIdSetIterator.All(maxDoc), liveDocsBits, maxDoc);
         foreach (AcceptDocs acceptDocs in Arrays.AsList(bitsAcceptDocs, iteratorAcceptDocs))
         {
             Bits acceptBits = acceptDocs.Bits();
@@ -51,7 +51,7 @@ public class TestAcceptDocs : LuceneTestCase
     {
         int maxDoc = 5;
         AcceptDocs bitsAcceptDocs = AcceptDocs.FromLiveDocs(null, maxDoc);
-        AcceptDocs iteratorAcceptDocs = AcceptDocs.FromIteratorSupplier((() => DocIdSetIterator.All(maxDoc)), null, maxDoc);
+        AcceptDocs iteratorAcceptDocs = AcceptDocs.FromIteratorSupplier(() => DocIdSetIterator.All(maxDoc), null, maxDoc);
         foreach (AcceptDocs acceptDocs in Arrays.AsList(bitsAcceptDocs, iteratorAcceptDocs))
         {
             DocIdSetIterator iterator = acceptDocs.GetEnumerator();
@@ -118,7 +118,7 @@ public class TestAcceptDocs : LuceneTestCase
             // A segment that has deletions, ie. a non-null liveDocs: none, one, or many deleted docs.
             FixedBitSet liveDocs = new FixedBitSet(maxDoc);
             liveDocs.Set(0, maxDoc);
-            int deleteCount = (Random().NextInt(3)) switch
+            int deleteCount = Random().NextInt(3) switch
             {
                 0 => 0,
                 1 => 1,
@@ -164,7 +164,7 @@ public class TestAcceptDocs : LuceneTestCase
             int maxDoc = TestUtil.NextInt(Random(), 1, 5000);
             int threshold = maxDoc >> 7; // AcceptDocs' dense/sparse boundary
 
-            int targetCardinality = (Random().NextInt(6)) switch
+            int targetCardinality = Random().NextInt(6) switch
             {
                 0 => 0,
                 1 => Math.Max(0, threshold - 1),
@@ -196,7 +196,7 @@ public class TestAcceptDocs : LuceneTestCase
             }
             else
             {
-                int deleteCount = (Random().NextInt(3)) switch
+                int deleteCount = Random().NextInt(3) switch
                 {
                     0 => 0,
                     1 => 1,

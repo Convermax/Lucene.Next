@@ -851,7 +851,7 @@ public abstract class DocValuesConsumer : IDisposable
             int subOrd = current.values.OrdValue();
             if (Asserts.Enabled && !(subOrd != -1))
                 throw new InvalidOperationException("subOrd!=-1");
-            return (int)(current.map[subOrd]);
+            return (int)current.map[subOrd];
         }
 
         public override int Advance(int target)
@@ -871,13 +871,13 @@ public abstract class DocValuesConsumer : IDisposable
 
         public override int GetValueCount()
         {
-            return (int)(map.GetValueCount());
+            return (int)map.GetValueCount();
         }
 
         public override BytesRef LookupOrd(int ord)
         {
             int segmentNumber = map.GetFirstSegmentNumber(ord);
-            int segmentOrd = (int)(map.GetFirstSegmentOrd(ord));
+            int segmentOrd = (int)map.GetFirstSegmentOrd(ord);
             return subs[segmentNumber].values.LookupOrd(segmentOrd);
         }
 
@@ -1234,7 +1234,7 @@ public abstract class DocValuesConsumer : IDisposable
     /// </summary>
     public static IEnumerable<Number> SingletonView(IEnumerable<Number> docToValueCount, IEnumerable<Number> values, Number missingValue)
     {
-        if (Asserts.Enabled && !(IsSingleValued(docToValueCount)))
+        if (Asserts.Enabled && !IsSingleValued(docToValueCount))
             throw new InvalidOperationException("IsSingleValued(docToValueCount)");
         return new AnonymousIEnumerable(docToValueCount, values, missingValue);
     }

@@ -31,20 +31,20 @@ public class TestCodecUtil : LuceneTestCase
 
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
         IndexOutput output = new ByteBuffersIndexOutput(@out, "temp", "temp");
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             CodecUtil.WriteHeader(output, tooLong.ToString(), 5);
-        }));
+        });
     }
 
     public virtual void TestWriteNonAsciiHeader()
     {
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
         IndexOutput output = new ByteBuffersIndexOutput(@out, "temp", "temp");
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             CodecUtil.WriteHeader(output, "ሴ", 5);
-        }));
+        });
     }
 
     public virtual void TestReadHeaderWrongMagic()
@@ -54,10 +54,10 @@ public class TestCodecUtil : LuceneTestCase
         output.WriteInt(1234);
         output.Dispose();
         IndexInput input = new ByteBuffersIndexInput(@out.ToDataInput(), "temp");
-        ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
+        ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
         {
             CodecUtil.CheckHeader(input, "bogus", 1, 1);
-        }));
+        });
     }
 
     public virtual void TestChecksumEntireFile()
@@ -83,10 +83,10 @@ public class TestCodecUtil : LuceneTestCase
         output.Dispose();
         ChecksumIndexInput input = new BufferedChecksumIndexInput(new ByteBuffersIndexInput(@out.ToDataInput(), "temp"));
         Exception mine = new Exception("fake exception");
-        Exception expected = ExpectThrows<Exception>(typeof(Exception), (() =>
+        Exception expected = ExpectThrows<Exception>(typeof(Exception), () =>
         {
             CodecUtil.CheckFooter(input, mine);
-        }));
+        });
         AssertEquals("fake exception", expected.GetMessage());
         Exception[] suppressed = expected.GetSuppressed();
         AssertEquals(1, suppressed.Length);
@@ -106,10 +106,10 @@ public class TestCodecUtil : LuceneTestCase
         CodecUtil.CheckHeader(input, "FooBar", 5, 5);
         AssertEquals("this is the data", input.ReadString());
         Exception mine = new Exception("fake exception");
-        Exception expected = ExpectThrows<Exception>(typeof(Exception), (() =>
+        Exception expected = ExpectThrows<Exception>(typeof(Exception), () =>
         {
             CodecUtil.CheckFooter(input, mine);
-        }));
+        });
         AssertEquals("fake exception", expected.GetMessage());
         Exception[] suppressed = expected.GetSuppressed();
         AssertEquals(1, suppressed.Length);
@@ -131,10 +131,10 @@ public class TestCodecUtil : LuceneTestCase
         // bogusly read a byte too far (can happen)
         input.ReadByte();
         Exception mine = new Exception("fake exception");
-        CorruptIndexException expected = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
+        CorruptIndexException expected = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
         {
             CodecUtil.CheckFooter(input, mine);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("checksum status indeterminate"));
         Exception[] suppressed = expected.GetSuppressed();
         AssertEquals(1, suppressed.Length);
@@ -157,10 +157,10 @@ public class TestCodecUtil : LuceneTestCase
         CodecUtil.CheckHeader(input, "FooBar", 5, 5);
         AssertEquals("this is the data", input.ReadString());
         Exception mine = new Exception("fake exception");
-        CorruptIndexException expected = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
+        CorruptIndexException expected = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
         {
             CodecUtil.CheckFooter(input, mine);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("checksum failed"));
         Exception[] suppressed = expected.GetSuppressed();
         AssertEquals(1, suppressed.Length);
@@ -191,10 +191,10 @@ public class TestCodecUtil : LuceneTestCase
 
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
         IndexOutput output = new ByteBuffersIndexOutput(@out, "temp", "temp");
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             CodecUtil.WriteIndexHeader(output, "foobar", 5, StringHelper.RandomId(), tooLong.ToString());
-        }));
+        });
     }
 
     public virtual void TestWriteVeryLongSuffix()
@@ -221,10 +221,10 @@ public class TestCodecUtil : LuceneTestCase
     {
         ByteBuffersDataOutput @out = new ByteBuffersDataOutput();
         IndexOutput output = new ByteBuffersIndexOutput(@out, "temp", "temp");
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             CodecUtil.WriteIndexHeader(output, "foobar", 5, StringHelper.RandomId(), "ሴ");
-        }));
+        });
     }
 
     public virtual void TestReadBogusCRC()
@@ -244,10 +244,10 @@ public class TestCodecUtil : LuceneTestCase
         // read 3 bogus values
         for (int i = 0; i < 3; i++)
         {
-            ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
+            ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
             {
                 CodecUtil.ReadCRC(input);
-            }));
+            });
         }
 
         // good value
@@ -263,22 +263,22 @@ public class TestCodecUtil : LuceneTestCase
         IndexOutput fakeOutput = new AnonymousLuceneStoreIndexOutput("fake", "fake", output, fakeChecksum);
         // bad
         fakeChecksum.Set(-1L);
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             CodecUtil.WriteCRC(fakeOutput);
-        }));
+        });
         // bad
         fakeChecksum.Set(1L << 32);
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             CodecUtil.WriteCRC(fakeOutput);
-        }));
+        });
         // bad
         fakeChecksum.Set(-(1L << 32));
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             CodecUtil.WriteCRC(fakeOutput);
-        }));
+        });
         // ok
         fakeChecksum.Set((1L << 32) - 1);
         CodecUtil.WriteCRC(fakeOutput);
@@ -326,9 +326,9 @@ public class TestCodecUtil : LuceneTestCase
         IndexOutput output = new ByteBuffersIndexOutput(@out, "temp", "temp");
         output.Dispose();
         IndexInput input = new ByteBuffersIndexInput(@out.ToDataInput(), "temp");
-        CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() => CodecUtil.ChecksumEntireFile(input)));
+        CorruptIndexException e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.ChecksumEntireFile(input));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("misplaced codec footer (file truncated?): length=0 but footerLength==16 (resource"));
-        e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() => CodecUtil.RetrieveChecksum(input)));
+        e = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(input));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("misplaced codec footer (file truncated?): length=0 but footerLength==16 (resource"));
     }
 
@@ -337,7 +337,7 @@ public class TestCodecUtil : LuceneTestCase
         Directory dir = NewDirectory();
         using (IndexOutput @out = dir.CreateOutput("foo", IOContext.DEFAULT))
         {
-            @out.WriteByte((byte)(42));
+            @out.WriteByte((byte)42);
             CodecUtil.WriteFooter(@out);
         }
 
@@ -345,10 +345,10 @@ public class TestCodecUtil : LuceneTestCase
         {
             // no exception
             CodecUtil.RetrieveChecksum(@in, @in.Length());
-            CorruptIndexException exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() => CodecUtil.RetrieveChecksum(@in, @in.Length() - 1)));
+            CorruptIndexException exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length() - 1));
             AssertTrue(exception.GetMessage().Contains("too long"));
             AssertArrayEquals(new Exception[0], exception.GetSuppressed());
-            exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() => CodecUtil.RetrieveChecksum(@in, @in.Length() + 1)));
+            exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length() + 1));
             AssertTrue(exception.GetMessage().Contains("truncated"));
             AssertArrayEquals(new Exception[0], exception.GetSuppressed());
         }
@@ -357,18 +357,18 @@ public class TestCodecUtil : LuceneTestCase
         {
             for (int i = 0; i <= CodecUtil.FooterLength(); ++i)
             {
-                @out.WriteByte((byte)(i));
+                @out.WriteByte((byte)i);
             }
         }
 
         using (IndexInput @in = dir.OpenInput("bar", IOContext.DEFAULT))
         {
-            CorruptIndexException exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() => CodecUtil.RetrieveChecksum(@in, @in.Length())));
+            CorruptIndexException exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length()));
             AssertTrue(exception.GetMessage().Contains("codec footer mismatch"));
             AssertArrayEquals(new Exception[0], exception.GetSuppressed());
-            exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() => CodecUtil.RetrieveChecksum(@in, @in.Length() - 1)));
+            exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length() - 1));
             AssertTrue(exception.GetMessage().Contains("too long"));
-            exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() => CodecUtil.RetrieveChecksum(@in, @in.Length() + 1)));
+            exception = ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () => CodecUtil.RetrieveChecksum(@in, @in.Length() + 1));
             AssertTrue(exception.GetMessage().Contains("truncated"));
         }
 
@@ -397,7 +397,7 @@ public class TestCodecUtil : LuceneTestCase
         using (IndexInput input = dir.OpenInput("large", IOContext.DEFAULT))
         {
             // Use a small abort check interval so the test triggers on a small file
-            ExpectThrows<MergePolicy.MergeAbortedException>(typeof(MergePolicy.MergeAbortedException), (() => CodecUtil.ChecksumEntireFile(input, merge, 100)));
+            ExpectThrows<MergePolicy.MergeAbortedException>(typeof(MergePolicy.MergeAbortedException), () => CodecUtil.ChecksumEntireFile(input, merge, 100));
         }
 
         dir.Dispose();

@@ -52,8 +52,8 @@ public class TestVectorScorer : LuceneTestCase
                     vectors[1] = new byte[dims];
                     for (int i = 0; i < dims; i++)
                     {
-                        vectors[0][i] = (byte)(i);
-                        vectors[1][i] = (byte)((dims - i));
+                        vectors[0][i] = (byte)i;
+                        vectors[1][i] = (byte)(dims - i);
                     }
 
                     byte[] bytes = Concat(vectors[0], vectors[1]);
@@ -231,8 +231,8 @@ public class TestVectorScorer : LuceneTestCase
         int dims = 34;
         byte[] vec1 = new byte[dims];
         byte[] vec2 = new byte[dims];
-        IntStream.Range(0, dims).ForEach(((i) => vec1[i] = 1));
-        IntStream.Range(0, dims).ForEach(((i) => vec2[i] = 2));
+        IntStream.Range(0, dims).ForEach((i) => vec1[i] = 1);
+        IntStream.Range(0, dims).ForEach((i) => vec2[i] = 2);
         using (Directory dir = new MMapDirectory(CreateTempDir("testRace"), maxChunkSize))
         {
             string fileName = "biz-" + dims;
@@ -388,8 +388,8 @@ public class TestVectorScorer : LuceneTestCase
                         AssertTrue(scorer2.ToString().ToLowerCase(CultureInfo.InvariantCulture).Contains("float"));
                         expected = scorer1.Score(0);
                         AssertEquals(scorer2.Score(0), expected, DELTA);
-                        ExpectThrows<Exception>(typeof(Exception), (() => DEFAULT_SCORER.GetRandomVectorScorer(sim, vectorValues, new byte[] { 1 })));
-                        ExpectThrows<Exception>(typeof(Exception), (() => MEMSEG_SCORER.GetRandomVectorScorer(sim, vectorValues, new byte[] { 1 })));
+                        ExpectThrows<Exception>(typeof(Exception), () => DEFAULT_SCORER.GetRandomVectorScorer(sim, vectorValues, new byte[] { 1 }));
+                        ExpectThrows<Exception>(typeof(Exception), () => MEMSEG_SCORER.GetRandomVectorScorer(sim, vectorValues, new byte[] { 1 }));
                     }
                 }
             }
@@ -413,7 +413,7 @@ public class TestVectorScorer : LuceneTestCase
         byte[] ba = new byte[dims];
         for (int i = 0; i < dims; i++)
         {
-            ba[i] = (byte)(RandomNumbers.RandomIntBetween(random, sbyte.MinValue, sbyte.MaxValue));
+            ba[i] = (byte)RandomNumbers.RandomIntBetween(random, sbyte.MinValue, sbyte.MaxValue);
         }
 
         return ba;
@@ -453,28 +453,28 @@ public class TestVectorScorer : LuceneTestCase
         return RandomNumbers.RandomLongBetween(Random(), minInclusive, maxInclusive);
     }
 
-    private static readonly Func<int, byte[]> BYTE_ARRAY_RANDOM_FUNC = ((size) =>
+    private static readonly Func<int, byte[]> BYTE_ARRAY_RANDOM_FUNC = (size) =>
     {
         byte[] ba = new byte[size];
         for (int i = 0; i < size; i++)
         {
-            ba[i] = (byte)(Random().NextInt());
+            ba[i] = (byte)Random().NextInt();
         }
 
         return ba;
-    });
-    private static readonly Func<int, byte[]> BYTE_ARRAY_MAX_FUNC = ((size) =>
+    };
+    private static readonly Func<int, byte[]> BYTE_ARRAY_MAX_FUNC = (size) =>
     {
         byte[] ba = new byte[size];
         Arrays.Fill(ba, (byte)sbyte.MaxValue);
         return ba;
-    });
-    private static readonly Func<int, byte[]> BYTE_ARRAY_MIN_FUNC = ((size) =>
+    };
+    private static readonly Func<int, byte[]> BYTE_ARRAY_MIN_FUNC = (size) =>
     {
         byte[] ba = new byte[size];
         Arrays.Fill(ba, unchecked((byte)sbyte.MinValue));
         return ba;
-    });
+    };
     // a loop iteration times
     private static readonly int TIMES = 100;
 }

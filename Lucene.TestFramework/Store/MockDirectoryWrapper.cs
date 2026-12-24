@@ -366,7 +366,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                             {
                                 while (upto < length)
                                 {
-                                    int limit = (int)(Math.Min(length - upto, zeroes.Length));
+                                    int limit = (int)Math.Min(length - upto, zeroes.Length);
                                     @out.WriteBytes(zeroes, 0, limit);
                                     upto += limit;
                                 }
@@ -434,7 +434,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                                     if (ii.Length() > 0)
                                     {
                                         // Copy first part unchanged:
-                                        long byteToCorrupt = (long)((randomState.NextDouble() * ii.Length()));
+                                        long byteToCorrupt = (long)(randomState.NextDouble() * ii.Length());
                                         if (byteToCorrupt > 0)
                                         {
                                             tempOut.CopyBytes(ii, byteToCorrupt);
@@ -443,7 +443,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                                         // Randomly flip one bit from this byte:
                                         byte b = ii.ReadByte();
                                         int bitToFlip = randomState.NextInt(8);
-                                        b = (byte)((b ^ (1 << bitToFlip)));
+                                        b = (byte)(b ^ (1 << bitToFlip));
                                         tempOut.WriteByte(b);
                                         action = "flip bit " + bitToFlip + " of byte " + byteToCorrupt + " out of " + ii.Length() + " bytes";
                                         // Copy last part unchanged:
@@ -703,12 +703,12 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
         {
             foreach (KeyValuePair<IDisposable, Exception> ent in openFileHandles.EntrySet())
             {
-                if (input && ent.GetKey() is MockIndexInputWrapper && ((MockIndexInputWrapper)(ent.GetKey())).name.Equals(name))
+                if (input && ent.GetKey() is MockIndexInputWrapper && ((MockIndexInputWrapper)ent.GetKey()).name.Equals(name))
                 {
                     t.InitCause(ent.GetValue());
                     break;
                 }
-                else if (!input && ent.GetKey() is MockIndexOutputWrapper && ((MockIndexOutputWrapper)(ent.GetKey())).name.Equals(name))
+                else if (!input && ent.GetKey() is MockIndexOutputWrapper && ((MockIndexOutputWrapper)ent.GetKey()).name.Equals(name))
                 {
                     t.InitCause(ent.GetValue());
                     break;

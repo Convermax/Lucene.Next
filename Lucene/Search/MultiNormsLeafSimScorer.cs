@@ -17,7 +17,7 @@ internal sealed class MultiNormsLeafSimScorer
     {
         for (int i = 0; i < 256; i++)
         {
-            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)(i));
+            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)i);
         }
     }
 
@@ -39,7 +39,7 @@ internal sealed class MultiNormsLeafSimScorer
             HashSet<string> duplicateCheckingSet = new HashSet<string>();
             foreach (FieldAndWeight field in normFields)
             {
-                if (Asserts.Enabled && !(duplicateCheckingSet.Add(field.field)))
+                if (Asserts.Enabled && !duplicateCheckingSet.Add(field.field))
                     throw new InvalidOperationException("There is a duplicated field [" + field.field + "] used to construct MultiNormsLeafSimScorer");
                 NumericDocValues norms = reader.GetNormValues(field.field);
                 if (norms != null)
@@ -81,7 +81,7 @@ internal sealed class MultiNormsLeafSimScorer
         if (norms != null)
         {
             bool found = norms.AdvanceExact(doc);
-            if (Asserts.Enabled && !(found))
+            if (Asserts.Enabled && !found)
                 throw new InvalidOperationException("found");
             return norms.LongValue();
         }
@@ -158,7 +158,7 @@ internal sealed class MultiNormsLeafSimScorer
             {
                 if (normsArr[i].AdvanceExact(target))
                 {
-                    normValue += weightArr[i] * LENGTH_TABLE[(uint)((byte)(normsArr[i].LongValue()))];
+                    normValue += weightArr[i] * LENGTH_TABLE[(uint)(byte)normsArr[i].LongValue()];
                     found = true;
                 }
             }
@@ -206,7 +206,7 @@ internal sealed class MultiNormsLeafSimScorer
                 float weight = weightArr[i];
                 for (int j = 0; j < size; j++)
                 {
-                    accBuf[j] += weight * LENGTH_TABLE[(uint)((byte)(values[j]))];
+                    accBuf[j] += weight * LENGTH_TABLE[(uint)(byte)values[j]];
                 }
             }
 

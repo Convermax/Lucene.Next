@@ -39,7 +39,7 @@ public class MultiValuedDoubleFieldSource : DoubleFieldSource
     {
         if (o.GetType() != typeof(MultiValuedDoubleFieldSource))
             return false;
-        MultiValuedDoubleFieldSource other = (MultiValuedDoubleFieldSource)(o);
+        MultiValuedDoubleFieldSource other = (MultiValuedDoubleFieldSource)o;
         if (this.selector != other.selector)
             return false;
         return this.field.Equals(other.field);

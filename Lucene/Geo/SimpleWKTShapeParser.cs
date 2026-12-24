@@ -191,7 +191,7 @@ public class SimpleWKTShapeParser
         List<double> lats = new List<double>();
         List<double> lons = new List<double>();
         ParseCoordinates(stream, lats, lons);
-        return new Line(lats.Stream().MapToDouble(((i) => i)).ToArray(), lons.Stream().MapToDouble(((i) => i)).ToArray());
+        return new Line(lats.Stream().MapToDouble((i) => i).ToArray(), lons.Stream().MapToDouble((i) => i).ToArray());
     }
 
     /// <summary>
@@ -223,7 +223,7 @@ public class SimpleWKTShapeParser
         List<double> lats = new List<double>();
         List<double> lons = new List<double>();
         ParseCoordinates(stream, lats, lons);
-        return new Polygon(lats.Stream().MapToDouble(((i) => i)).ToArray(), lons.Stream().MapToDouble(((i) => i)).ToArray());
+        return new Polygon(lats.Stream().MapToDouble((i) => i).ToArray(), lons.Stream().MapToDouble((i) => i).ToArray());
     }
 
     /// <summary>
@@ -248,10 +248,10 @@ public class SimpleWKTShapeParser
 
         if (holes.IsEmpty() == false)
         {
-            return new Polygon(lats.Stream().MapToDouble(((i) => i)).ToArray(), lons.Stream().MapToDouble(((i) => i)).ToArray(), holes.ToArray());
+            return new Polygon(lats.Stream().MapToDouble((i) => i).ToArray(), lons.Stream().MapToDouble((i) => i).ToArray(), holes.ToArray());
         }
 
-        return new Polygon(lats.Stream().MapToDouble(((i) => i)).ToArray(), lons.Stream().MapToDouble(((i) => i)).ToArray());
+        return new Polygon(lats.Stream().MapToDouble((i) => i).ToArray(), lons.Stream().MapToDouble((i) => i).ToArray());
     }
 
     /// <summary>
@@ -381,7 +381,7 @@ public class SimpleWKTShapeParser
                 return NUMBER;
         }
 
-        return "'" + (char)(stream.TokenType) + "'";
+        return "'" + (char)stream.TokenType + "'";
     }
 
     /// <summary>

@@ -322,7 +322,7 @@ public sealed class InitializedHnswGraphBuilder : HnswGraphBuilder
         for (int level = 1; ; level++)
         {
             // Calculate expected number of nodes at this level
-            int maxNodesAtLevel = (int)((size * Math.Pow(invMaxConn, level)));
+            int maxNodesAtLevel = (int)(size * Math.Pow(invMaxConn, level));
             // Stop when expected nodes drops to zero
             if (maxNodesAtLevel <= 0)
                 break;

@@ -61,7 +61,7 @@ public class TestSortedSkipperScorerSupplier : LuceneTestCase
 
     private void AssertCostWithinBounds(long cost, int blockSize, int skipIntervalSize, string label)
     {
-        AssertThat(label, cost, GreaterThanOrEqualTo((long)(blockSize)));
+        AssertThat(label, cost, GreaterThanOrEqualTo((long)blockSize));
         AssertThat(label, cost, LessThanOrEqualTo(blockSize + 2L * skipIntervalSize));
     }
 

@@ -7,11 +7,11 @@ public class TestDirectMonotonic : LuceneTestCase
 {
     public virtual void TestValidation()
     {
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => DirectMonotonicWriter.GetInstance(null, null, -1L, 10)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => DirectMonotonicWriter.GetInstance(null, null, -1L, 10));
         AssertEquals("numValues can't be negative, got -1", e.GetMessage());
-        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => DirectMonotonicWriter.GetInstance(null, null, 10L, 1)));
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => DirectMonotonicWriter.GetInstance(null, null, 10L, 1));
         AssertEquals("blockShift must be in [2-22], got 1", e.GetMessage());
-        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => DirectMonotonicWriter.GetInstance(null, null, 1L << 40, 5)));
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => DirectMonotonicWriter.GetInstance(null, null, 1L << 40, 5));
         AssertEquals("blockShift is too low for the provided number of values: blockShift=5, numValues=1099511627776, MAX_ARRAY_LENGTH=" + ArrayUtil.MAX_ARRAY_LENGTH, e.GetMessage());
     }
 
@@ -290,7 +290,7 @@ public class TestDirectMonotonic : LuceneTestCase
                     long index = reader.BinarySearch(0, array.Length, array[i]);
                     AssertTrue(index >= 0);
                     AssertTrue(index < array.Length);
-                    AssertEquals(array[i], array[(int)(index)]);
+                    AssertEquals(array[i], array[(int)index]);
                 }
 
                 if (array[0] != long.MinValue)

@@ -10,10 +10,10 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNullPolyLats()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYPolygon(null, new float[] { -66, -65, -65, -66, -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("x must not be null"));
     }
 
@@ -22,10 +22,10 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNullPolyLons()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYPolygon(new float[] { 18, 18, 19, 19, 18 }, null);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("y must not be null"));
     }
 
@@ -34,10 +34,10 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonLine()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYPolygon(new float[] { 18, 18, 18 }, new float[] { -66, -65, -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("at least 4 polygon points required"));
     }
 
@@ -46,10 +46,10 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonBogus()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYPolygon(new float[] { 18, 18, 19, 19 }, new float[] { -66, -65, -65, -66, -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("must be equal length"));
     }
 
@@ -58,10 +58,10 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNotClosed()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYPolygon(new float[] { 18, 18, 19, 19, 19 }, new float[] { -66, -65, -65, -66, -67 });
-        }));
+        });
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("it must close itself"));
     }
 
@@ -70,10 +70,10 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNaN()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYPolygon(new float[] { 18, 18, 19, float.NaN, 18 }, new float[] { -66, -65, -65, -66, -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value NaN"));
     }
 
@@ -82,10 +82,10 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonPositiveInfinite()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYPolygon(new float[] { 18, 18, 19, 19, 18 }, new float[] { -66, float.PositiveInfinity, -65, -66, -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value Inf"));
     }
 
@@ -94,10 +94,10 @@ public class TestXYPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNegativeInfinite()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new XYPolygon(new float[] { 18, 18, 19, 19, 18 }, new float[] { -66, -65, -65, float.NegativeInfinity, -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("invalid value -Inf"));
     }
 

@@ -60,7 +60,7 @@ public class TestTermScorer : LuceneTestCase
         TermQuery termQuery = new TermQuery(allTerm);
         Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.COMPLETE, 1);
         AssertThat(indexSearcher.GetTopReaderContext(), InstanceOf(typeof(LeafReaderContext)));
-        LeafReaderContext context = (LeafReaderContext)(indexSearcher.GetTopReaderContext());
+        LeafReaderContext context = (LeafReaderContext)indexSearcher.GetTopReaderContext();
         BulkScorer ts = weight.BulkScorer(context);
         // we have 2 documents with the term all in them, one document for all the
         // other values
@@ -115,7 +115,7 @@ public class TestTermScorer : LuceneTestCase
         TermQuery termQuery = new TermQuery(allTerm);
         Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.COMPLETE, 1);
         AssertThat(indexSearcher.GetTopReaderContext(), InstanceOf(typeof(LeafReaderContext)));
-        LeafReaderContext context = (LeafReaderContext)(indexSearcher.GetTopReaderContext());
+        LeafReaderContext context = (LeafReaderContext)indexSearcher.GetTopReaderContext();
         Scorer ts = weight.Scorer(context);
         AssertTrue("next did not return a doc", ts.GetEnumerator().NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
         AssertTrue("next did not return a doc", ts.GetEnumerator().NextDoc() != DocIdSetIterator.NO_MORE_DOCS);
@@ -128,7 +128,7 @@ public class TestTermScorer : LuceneTestCase
         TermQuery termQuery = new TermQuery(allTerm);
         Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.COMPLETE, 1);
         AssertThat(indexSearcher.GetTopReaderContext(), InstanceOf(typeof(LeafReaderContext)));
-        LeafReaderContext context = (LeafReaderContext)(indexSearcher.GetTopReaderContext());
+        LeafReaderContext context = (LeafReaderContext)indexSearcher.GetTopReaderContext();
         Scorer ts = weight.Scorer(context);
         AssertTrue("Didn't skip", ts.GetEnumerator().Advance(3) != DocIdSetIterator.NO_MORE_DOCS);
         // The next doc should be doc 5
@@ -161,10 +161,10 @@ public class TestTermScorer : LuceneTestCase
         Weight weight = indexSearcher.CreateWeight(termQuery, ScoreMode.COMPLETE, 1);
         if (TEST_ASSERTS_ENABLED)
         {
-            ExpectThrows(typeof(XunitException), (() =>
+            ExpectThrows(typeof(XunitException), () =>
             {
                 weight.Scorer(forbiddenNorms.GetContext()).GetEnumerator().NextDoc();
-            }));
+            });
         }
 
         Weight weight2 = indexSearcher.CreateWeight(termQuery, ScoreMode.COMPLETE_NO_SCORES, 1);
@@ -259,7 +259,7 @@ public class TestTermScorer : LuceneTestCase
         while (true)
         {
             int curDoc = scorer2.GetEnumerator().DocID();
-            int upTo = TestUtil.NextInt(Random(), curDoc, (int)(Math.Min(int.MaxValue, curDoc + 512L)));
+            int upTo = TestUtil.NextInt(Random(), curDoc, (int)Math.Min(int.MaxValue, curDoc + 512L));
             scorer1.NextDocsAndScores(upTo, liveDocs, buffer);
             AssertEquals(buffer.size == 0, curDoc >= upTo);
             for (int i = 0; i < buffer.size; ++i)

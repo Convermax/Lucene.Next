@@ -22,7 +22,7 @@ public class TestNIOFSDirectory : BaseDirectoryTestCase
                 @out.WriteString("hello");
             }
 
-            IOException error = ExpectThrows<IOException>(typeof(IOException), (() => dir.OpenInput("test.bin", IOContext.DEFAULT)));
+            IOException error = ExpectThrows<IOException>(typeof(IOException), () => dir.OpenInput("test.bin", IOContext.DEFAULT));
             AssertEquals("simulated", error.GetMessage());
         }
     }

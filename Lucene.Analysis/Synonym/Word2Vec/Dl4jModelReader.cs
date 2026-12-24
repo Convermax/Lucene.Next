@@ -51,7 +51,7 @@ public class Dl4jModelReader : IDisposable
 
     private static TermAndVector ExtractTermAndVector(string[] tokens, int vectorDimension, bool isTermB64Encoded)
     {
-        BytesRef term = isTermB64Encoded ? DecodeB64Term(tokens[0]) : new BytesRef((tokens[0]));
+        BytesRef term = isTermB64Encoded ? DecodeB64Term(tokens[0]) : new BytesRef(tokens[0]);
         float[] vector = new float[tokens.Length - 1];
         if (vectorDimension != vector.Length)
         {

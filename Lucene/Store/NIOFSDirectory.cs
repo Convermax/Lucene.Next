@@ -92,7 +92,7 @@ public class NIOFSDirectory : FSDirectory
 
         public override NIOFSIndexInput Clone()
         {
-            NIOFSIndexInput clone = (NIOFSIndexInput)(base.Clone());
+            NIOFSIndexInput clone = (NIOFSIndexInput)base.Clone();
             clone.isClone = true;
             return clone;
         }
@@ -126,7 +126,7 @@ public class NIOFSDirectory : FSDirectory
                 while (readLength > 0)
                 {
                     int toRead = Math.Min(CHUNK_SIZE, readLength);
-                    b.Limit = (b.Position + toRead);
+                    b.Limit = b.Position + toRead;
                     if (Asserts.Enabled && !(b.Remaining == toRead))
                         throw new InvalidOperationException("b.Remaining()==toRead");
                     int i = channel.Read(b, pos);

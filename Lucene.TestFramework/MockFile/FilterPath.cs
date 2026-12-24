@@ -234,7 +234,7 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
             return false;
         if (GetType() != obj.GetType())
             return false;
-        FilterPath other = (FilterPath)(obj);
+        FilterPath other = (FilterPath)obj;
         if (@delegate == null)
         {
             if (other.@delegate != null)

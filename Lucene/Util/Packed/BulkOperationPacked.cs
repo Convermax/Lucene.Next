@@ -41,7 +41,7 @@ internal class BulkOperationPacked : BulkOperation
             this.mask = (1L << bitsPerValue) - 1;
         }
 
-        this.intMask = (int)(mask);
+        this.intMask = (int)mask;
         if (Asserts.Enabled && !(longValueCount * bitsPerValue == 64 * longBlockCount))
             throw new InvalidOperationException("longValueCount*bitsPerValue==64*longBlockCount");
     }
@@ -131,12 +131,12 @@ internal class BulkOperationPacked : BulkOperation
             bitsLeft -= bitsPerValue;
             if (bitsLeft < 0)
             {
-                values[valuesOffset++] = (int)((((blocks[blocksOffset++] & ((1L << (bitsPerValue + bitsLeft)) - 1)) << -bitsLeft) | (blocks[blocksOffset] >>> (64 + bitsLeft))));
+                values[valuesOffset++] = (int)(((blocks[blocksOffset++] & ((1L << (bitsPerValue + bitsLeft)) - 1)) << -bitsLeft) | (blocks[blocksOffset] >>> (64 + bitsLeft)));
                 bitsLeft += 64;
             }
             else
             {
-                values[valuesOffset++] = (int)(((blocks[blocksOffset] >>> bitsLeft) & mask));
+                values[valuesOffset++] = (int)((blocks[blocksOffset] >>> bitsLeft) & mask);
             }
         }
     }
@@ -252,16 +252,16 @@ internal class BulkOperationPacked : BulkOperation
             {
                 // flush as many blocks as possible
                 int bits = bitsPerValue - bitsLeft;
-                blocks[blocksOffset++] = (byte)((nextBlock | (v >>> bits)));
+                blocks[blocksOffset++] = (byte)(nextBlock | (v >>> bits));
                 while (bits >= 8)
                 {
                     bits -= 8;
-                    blocks[blocksOffset++] = (byte)((v >>> bits));
+                    blocks[blocksOffset++] = (byte)(v >>> bits);
                 }
 
                 // then buffer
                 bitsLeft = 8 - bits;
-                nextBlock = (int)(((v & ((1L << bits) - 1)) << bitsLeft));
+                nextBlock = (int)((v & ((1L << bits) - 1)) << bitsLeft);
             }
         }
 
@@ -288,11 +288,11 @@ internal class BulkOperationPacked : BulkOperation
             {
                 // flush as many blocks as possible
                 int bits = bitsPerValue - bitsLeft;
-                blocks[blocksOffset++] = (byte)((nextBlock | (v >>> bits)));
+                blocks[blocksOffset++] = (byte)(nextBlock | (v >>> bits));
                 while (bits >= 8)
                 {
                     bits -= 8;
-                    blocks[blocksOffset++] = (byte)((v >>> bits));
+                    blocks[blocksOffset++] = (byte)(v >>> bits);
                 }
 
                 // then buffer

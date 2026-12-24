@@ -76,7 +76,7 @@ internal class AssertingWeight : FilterWeight
             {
                 // Don't set getCalled = true, since this calls #get under the hood
                 inScorer = base.BulkScorer();
-                if (Asserts.Enabled && !(getCalled))
+                if (Asserts.Enabled && !getCalled)
                     throw new InvalidOperationException("getCalled");
             }
 

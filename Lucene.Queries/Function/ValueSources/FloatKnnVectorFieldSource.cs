@@ -77,7 +77,7 @@ public class FloatKnnVectorFieldSource : ValueSource
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        FloatKnnVectorFieldSource other = (FloatKnnVectorFieldSource)(o);
+        FloatKnnVectorFieldSource other = (FloatKnnVectorFieldSource)o;
         return Objects.Equals(fieldName, other.fieldName);
     }
 

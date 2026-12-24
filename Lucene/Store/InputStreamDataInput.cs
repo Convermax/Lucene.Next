@@ -13,7 +13,7 @@ public class InputStreamDataInput : DataInput, IDisposable
         int v = @is.Read();
         if (v == -1)
             throw new EndOfStreamException();
-        return (byte)(v);
+        return (byte)v;
     }
 
     public override void ReadBytes(byte[] b, int offset, int len)

@@ -16,7 +16,7 @@ public sealed class IndexReaderFunctions
     /// <remarks>@seeIndexReader#docFreq(Term)</remarks>
     public static DoubleValuesSource DocFreq(Term term)
     {
-        return new IndexReaderDoubleValuesSource(((r) => (double)(r.DocFreq(term))), "docFreq(" + term.ToString() + ")");
+        return new IndexReaderDoubleValuesSource((r) => (double)r.DocFreq(term), "docFreq(" + term.ToString() + ")");
     }
 
     /// <summary>
@@ -79,7 +79,7 @@ public sealed class IndexReaderFunctions
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            SumTotalTermFreqValuesSource that = (SumTotalTermFreqValuesSource)(o);
+            SumTotalTermFreqValuesSource that = (SumTotalTermFreqValuesSource)o;
             return Objects.Equals(field, that.field);
         }
 
@@ -250,7 +250,7 @@ public sealed class IndexReaderFunctions
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            TermFreqDoubleValuesSource that = (TermFreqDoubleValuesSource)(o);
+            TermFreqDoubleValuesSource that = (TermFreqDoubleValuesSource)o;
             return Objects.Equals(term, that.term);
         }
 
@@ -271,7 +271,7 @@ public sealed class IndexReaderFunctions
     /// <remarks>@seeIndexReader#totalTermFreq(Term)</remarks>
     public static DoubleValuesSource TotalTermFreq(Term term)
     {
-        return new IndexReaderDoubleValuesSource(((r) => r.TotalTermFreq(term)), "totalTermFreq(" + term.ToString() + ")");
+        return new IndexReaderDoubleValuesSource((r) => r.TotalTermFreq(term), "totalTermFreq(" + term.ToString() + ")");
     }
 
     /// <summary>
@@ -280,7 +280,7 @@ public sealed class IndexReaderFunctions
     /// <remarks>@seeIndexReader#getSumDocFreq(String)</remarks>
     public static DoubleValuesSource SumDocFreq(string field)
     {
-        return new IndexReaderDoubleValuesSource(((r) => r.GetSumDocFreq(field)), "sumDocFreq(" + field + ")");
+        return new IndexReaderDoubleValuesSource((r) => r.GetSumDocFreq(field), "sumDocFreq(" + field + ")");
     }
 
     /// <summary>
@@ -289,7 +289,7 @@ public sealed class IndexReaderFunctions
     /// <remarks>@seeIndexReader#getDocCount(String)</remarks>
     public static DoubleValuesSource DocCount(string field)
     {
-        return new IndexReaderDoubleValuesSource(((r) => r.GetDocCount(field)), "docCount(" + field + ")");
+        return new IndexReaderDoubleValuesSource((r) => r.GetDocCount(field), "docCount(" + field + ")");
     }
 
     public delegate double ReaderFunction(IndexReader reader);
@@ -330,7 +330,7 @@ public sealed class IndexReaderFunctions
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            IndexReaderDoubleValuesSource that = (IndexReaderDoubleValuesSource)(o);
+            IndexReaderDoubleValuesSource that = (IndexReaderDoubleValuesSource)o;
             return Objects.Equals(description, that.description) && Objects.Equals(func, that.func);
         }
 

@@ -564,7 +564,7 @@ public class HnswGraphBuilder : HnswBuilder
             randDouble = random.NextDouble();
         }
         while (randDouble == 0.0);
-        return ((int)((-Math.Log(randDouble) * ml)));
+        return (int)(-Math.Log(randDouble) * ml);
     }
 
     internal virtual void Finish()
@@ -657,7 +657,7 @@ public class HnswGraphBuilder : HnswBuilder
                         }
 
                         float score = beam.MinimumScore();
-                        if (Asserts.Enabled && !(notFullyConnected[c0node]))
+                        if (Asserts.Enabled && !notFullyConnected[c0node])
                             throw new InvalidOperationException("notFullyConnected[c0node]");
                         // link the nodes
                         // System.out.println("link " + c0 + "." + c0node + " to " + c + "." + c.start());
@@ -695,7 +695,7 @@ public class HnswGraphBuilder : HnswBuilder
         // max neighbors (M / 2M).
         // We should have taken care of this check by searching for not-full nodes
         int maxConn = nbr0.MaxSize() - 1;
-        if (Asserts.Enabled && !(notFullyConnected[n0]))
+        if (Asserts.Enabled && !notFullyConnected[n0])
             throw new InvalidOperationException("notFullyConnected[n0]");
         if (Asserts.Enabled && !(nbr0.Size() < maxConn))
             throw new InvalidOperationException("node " + n0 + " is full, has " + nbr0.Size() + " friends");

@@ -64,7 +64,7 @@ internal class OverlappingIntervalsSource : ConjunctionIntervalsSource
         if (Asserts.Enabled && !(subs.Count == 2))
             throw new InvalidOperationException("subs.Count==2");
         // the only sub source we care is the "real" source
-        return new ConjunctionMatchesIterator(it, new List<IntervalMatchesIterator> { (subs[0]) });
+        return new ConjunctionMatchesIterator(it, new List<IntervalMatchesIterator> { subs[0] });
     }
 
     public override int MinExtent()

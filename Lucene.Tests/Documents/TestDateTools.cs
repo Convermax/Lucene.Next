@@ -15,21 +15,21 @@ public class TestDateTools : LuceneTestCase
         AssertEquals("2004-07-05 09:10:00:000", IsoFormat(d));
         d = DateTools.StringToDate("20040705091055990");
         AssertEquals("2004-07-05 09:10:55:990", IsoFormat(d));
-        ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             // no date
             DateTools.StringToDate("97");
-        }));
-        ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        });
+        ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             // no date
             DateTools.StringToDate("200401011235009999");
-        }));
-        ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        });
+        ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             // no date
             DateTools.StringToDate("aaaa");
-        }));
+        });
     }
 
     public virtual void TestStringtoTime()
@@ -139,7 +139,7 @@ public class TestDateTools : LuceneTestCase
         long time = 1130630400;
         try
         {
-            CultureInfo.CurrentCulture = (CultureInfo.GetCultureInfo("en-GB"));
+            CultureInfo.CurrentCulture = CultureInfo.GetCultureInfo("en-GB");
             string d1 = DateTools.DateToString((time * 1000).AsMsDateTime(), DateTools.Resolution.MINUTE);
             string d2 = DateTools.DateToString(((time + 3600) * 1000).AsMsDateTime(), DateTools.Resolution.MINUTE);
             AssertFalse("different times", d1.Equals(d2));
@@ -148,7 +148,7 @@ public class TestDateTools : LuceneTestCase
         }
         finally
         {
-            CultureInfo.CurrentCulture = (CultureInfo.InstalledUICulture);
+            CultureInfo.CurrentCulture = CultureInfo.InstalledUICulture;
         }
     }
 }

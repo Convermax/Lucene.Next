@@ -341,7 +341,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
             int cmp = (this.pclass.docs[i] >>> 1).CompareTo(this.pclass.docs[j] >>> 1);
             if (cmp == 0)
             {
-                cmp = (int)((ords[i] - ords[j]));
+                cmp = (int)(ords[i] - ords[j]);
             }
 
             return cmp;
@@ -352,7 +352,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
         protected override void SetPivot(int i)
         {
             pivotDoc = this.pclass.docs[i] >>> 1;
-            pivotOrd = (int)(ords[i]);
+            pivotOrd = (int)ords[i];
         }
 
         protected override int ComparePivot(int j)
@@ -360,7 +360,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
             int cmp = pivotDoc.CompareTo(this.pclass.docs[j] >>> 1);
             if (cmp == 0)
             {
-                cmp = pivotOrd - (int)(ords[j]);
+                cmp = pivotOrd - (int)ords[j];
             }
 
             return cmp;
@@ -459,7 +459,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
                 Grow(size + 1);
             }
 
-            docs[size] = (((long)(doc)) << SHIFT) | hasValueMask;
+            docs[size] = (((long)doc) << SHIFT) | hasValueMask;
             ++size;
             return size - 1;
         }
@@ -539,7 +539,7 @@ internal abstract class DocValuesFieldUpdates : Accountable
                 Set(idx - 1);
             }
 
-            doc = (int)((longDoc >> SHIFT));
+            doc = (int)(longDoc >> SHIFT);
             return doc;
         }
 

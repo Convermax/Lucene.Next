@@ -12,23 +12,23 @@ public abstract class FloatDocValues : FunctionValues
 
     public override byte ByteVal(int doc)
     {
-        return (byte)(int)(FloatVal(doc));
+        return (byte)(int)FloatVal(doc);
     }
 
     public override short ShortVal(int doc)
     {
-        return (short)(int)(FloatVal(doc));
+        return (short)(int)FloatVal(doc);
     }
 
     public abstract override float FloatVal(int doc);
     public override int IntVal(int doc)
     {
-        return (int)(FloatVal(doc));
+        return (int)FloatVal(doc);
     }
 
     public override long LongVal(int doc)
     {
-        return (long)(FloatVal(doc));
+        return (long)FloatVal(doc);
     }
 
     public override bool BoolVal(int doc)
@@ -38,7 +38,7 @@ public abstract class FloatDocValues : FunctionValues
 
     public override double DoubleVal(int doc)
     {
-        return (double)(FloatVal(doc));
+        return (double)FloatVal(doc);
     }
 
     public override string StrVal(int doc)

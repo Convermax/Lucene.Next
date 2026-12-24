@@ -40,7 +40,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
             {
                 // if it was deleted subtract the delCount
                 pendingDeleteCount--;
-                if (Asserts.Enabled && !(AssertPendingDeletes()))
+                if (Asserts.Enabled && !AssertPendingDeletes())
                     throw new InvalidOperationException("AssertPendingDeletes()");
             }
 
@@ -123,7 +123,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
             throw new InvalidOperationException("iterator!=null");
         int newDeletes = 0;
         int docID;
-        DocValuesFieldUpdates.Iterator hasValue = iterator is DocValuesFieldUpdates.Iterator ? (DocValuesFieldUpdates.Iterator)(iterator) : null;
+        DocValuesFieldUpdates.Iterator hasValue = iterator is DocValuesFieldUpdates.Iterator ? (DocValuesFieldUpdates.Iterator)iterator : null;
         while ((docID = iterator.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
         {
             if (hasValue == null || hasValue.HasValue())
@@ -153,7 +153,7 @@ public sealed class PendingSoftDeletes : PendingDeletes
         if (this.field.Equals(info.name))
         {
             pendingDeleteCount += ApplySoftDeletes(iterator, GetMutableBits());
-            if (Asserts.Enabled && !(AssertPendingDeletes()))
+            if (Asserts.Enabled && !AssertPendingDeletes())
                 throw new InvalidOperationException("AssertPendingDeletes()");
             this.info.SetSoftDelCount(this.info.GetSoftDelCount() + pendingDeleteCount);
             base.DropChanges();

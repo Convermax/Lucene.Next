@@ -227,24 +227,24 @@ public class MockTokenizer : Tokenizer
         }
         else
         {
-            if (Char.IsLowSurrogate((char)(ch)))
+            if (Char.IsLowSurrogate((char)ch))
             {
                 FailAlways("unpaired low surrogate: " + Integer.ToHexString(ch));
             }
 
             off++;
-            if (Char.IsHighSurrogate((char)(ch)))
+            if (Char.IsHighSurrogate((char)ch))
             {
                 int ch2 = ReadChar();
                 if (ch2 >= 0)
                 {
                     off++;
-                    if (!Char.IsLowSurrogate((char)(ch2)))
+                    if (!Char.IsLowSurrogate((char)ch2))
                     {
                         FailAlways("unpaired high surrogate: " + Integer.ToHexString(ch) + ", followed by: " + Integer.ToHexString(ch2));
                     }
 
-                    return Character.ToCodePoint((char)(ch), (char)(ch2));
+                    return Character.ToCodePoint((char)ch, (char)ch2);
                 }
                 else
                 {

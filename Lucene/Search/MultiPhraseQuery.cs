@@ -379,7 +379,7 @@ public class MultiPhraseQuery : Query
     /// </summary>
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((MultiPhraseQuery)(other));
+        return SameClassAs(other) && EqualsTo((MultiPhraseQuery)other);
     }
 
     private bool EqualsTo(MultiPhraseQuery other)
@@ -630,7 +630,7 @@ public class MultiPhraseQuery : Query
         internal new readonly ICollection<PostingsAndPosition> subs;
         public UnionFullPostingsEnum(IList<PostingsEnum> subs) : base(subs)
         {
-            this.posQueue = PriorityQueue<PostingsAndPosition>.UsingComparator(subs.Count, Comparator.ComparingInt<PostingsAndPosition>(((p) => p.pos)));
+            this.posQueue = PriorityQueue<PostingsAndPosition>.UsingComparator(subs.Count, Comparator.ComparingInt<PostingsAndPosition>((p) => p.pos));
             this.subs = new List<PostingsAndPosition>();
             foreach (PostingsEnum pe in subs)
             {

@@ -582,19 +582,19 @@ public class TestIndexWriterReader : LuceneTestCase
         Directory dir1 = GetAssertNoDeletesDirectory(NewDirectory());
         // Enroll warmer
         AtomicInt32 warmCount = new AtomicInt32();
-        IndexWriter writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMaxFullFlushMergeWaitMillis(0).SetMergedSegmentWarmer(((_) => warmCount.IncrementAndGet())).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy()));
+        IndexWriter writer = new IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMaxFullFlushMergeWaitMillis(0).SetMergedSegmentWarmer((_) => warmCount.IncrementAndGet()).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy()));
         // create the index
         CreateIndexNoClose(false, "test", writer);
         // get a reader to put writer into near real-time mode
         IndexReader r1 = DirectoryReader.Open(writer);
-        ((LogMergePolicy)(writer.GetConfig().GetMergePolicy())).SetMergeFactor(2);
+        ((LogMergePolicy)writer.GetConfig().GetMergePolicy()).SetMergeFactor(2);
         int num = TEST_NIGHTLY ? AtLeast(100) : AtLeast(10);
         for (int i = 0; i < num; i++)
         {
             writer.AddDocument(DocHelper.CreateDocument(i, "test", 4));
         }
 
-        ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).Sync();
+        ((ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler()).Sync();
         AssertTrue(warmCount.Get() > 0);
         int count = warmCount.Get();
         writer.AddDocument(DocHelper.CreateDocument(17, "test", 4));
@@ -623,7 +623,7 @@ public class TestIndexWriterReader : LuceneTestCase
             writer.AddDocument(DocHelper.CreateDocument(i, "test", 4));
         }
 
-        ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).Sync();
+        ((ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler()).Sync();
         DirectoryReader r2 = DirectoryReader.OpenIfChanged(r1);
         if (r2 != null)
         {
@@ -652,7 +652,7 @@ public class TestIndexWriterReader : LuceneTestCase
         Query q = new TermQuery(new Term("indexname", "test"));
         IndexSearcher searcher = NewSearcher(r);
         AssertEquals(100, searcher.Count(q));
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() => DirectoryReader.OpenIfChanged(r)));
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => DirectoryReader.OpenIfChanged(r));
         r.Dispose();
         dir1.Dispose();
     }
@@ -723,7 +723,7 @@ public class TestIndexWriterReader : LuceneTestCase
         r.Dispose();
         if (dir1 is MockDirectoryWrapper)
         {
-            ICollection<string> openDeletedFiles = ((MockDirectoryWrapper)(dir1)).GetOpenDeletedFiles();
+            ICollection<string> openDeletedFiles = ((MockDirectoryWrapper)dir1).GetOpenDeletedFiles();
             AssertEquals("openDeleted=" + JavaText.Format(openDeletedFiles), 0, openDeletedFiles.Count);
         }
 
@@ -773,7 +773,7 @@ public class TestIndexWriterReader : LuceneTestCase
     {
         if (directory is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(directory)).SetAssertNoDeleteOpenFile(true);
+            ((MockDirectoryWrapper)directory).SetAssertNoDeleteOpenFile(true);
         }
 
         return directory;
@@ -960,13 +960,13 @@ public class TestIndexWriterReader : LuceneTestCase
         AtomicBoolean didWarm = new AtomicBoolean();
         LogMergePolicy mp = NewLogMergePolicy(10);
         mp.SetTargetSearchConcurrency(1);
-        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetReaderPooling(true).SetMergedSegmentWarmer(((r) =>
+        IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetReaderPooling(true).SetMergedSegmentWarmer((r) =>
         {
             IndexSearcher s = NewSearcher(r);
             int count = s.Count(new TermQuery(new Term("foo", "bar")));
             AssertEquals(20, count);
             didWarm.Set(true);
-        })).SetMergePolicy(mp));
+        }).SetMergePolicy(mp));
         Document doc = new Document();
         doc.Add(NewStringField("foo", "bar", Field.Store.NO));
         for (int i = 0; i < 20; i++)
@@ -1059,7 +1059,7 @@ public class TestIndexWriterReader : LuceneTestCase
     {
         // LUCENE-5262: test that several failed attempts to obtain an NRT reader
         // don't leak file handles.
-        MockDirectoryWrapper dir = (MockDirectoryWrapper)(GetAssertNoDeletesDirectory(NewMockDirectory()));
+        MockDirectoryWrapper dir = (MockDirectoryWrapper)GetAssertNoDeletesDirectory(NewMockDirectory());
         AtomicBoolean shouldFail = new AtomicBoolean();
         dir.FailOn(new AnonymousFailure(shouldFail));
         IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE).SetMaxFullFlushMergeWaitMillis(0);
@@ -1076,7 +1076,7 @@ public class TestIndexWriterReader : LuceneTestCase
         for (int i = 0; i < 2; i++)
         {
             shouldFail.Set(true);
-            ExpectThrows<FakeIOException>(typeof(FakeIOException), (() => DirectoryReader.Open(writer).Dispose()));
+            ExpectThrows<FakeIOException>(typeof(FakeIOException), () => DirectoryReader.Open(writer).Dispose());
         }
 
         writer.Dispose();
@@ -1169,7 +1169,7 @@ public class TestIndexWriterReader : LuceneTestCase
         long MISSING_VALUE = ASC_SORT ? long.MaxValue : long.MinValue; // missing values at the end
         // create a comparator that sort leaf readers according to
         // the min value (asc sort) or max value (desc sort) of its points
-        IComparer<LeafReader> leafSorter = Comparator.ComparingLong<LeafReader>(((r) =>
+        IComparer<LeafReader> leafSorter = Comparator.ComparingLong<LeafReader>((r) =>
         {
             PointValues points = r.GetPointValues(FIELD_NAME);
             if (points != null)
@@ -1179,7 +1179,7 @@ public class TestIndexWriterReader : LuceneTestCase
             }
 
             return MISSING_VALUE;
-        }));
+        });
         if (ASC_SORT == false)
         {
             leafSorter = leafSorter.Reversed();

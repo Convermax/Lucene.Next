@@ -82,7 +82,7 @@ public class PKIndexSplitter
     {
         internal readonly Bits liveDocs;
         internal readonly int numDocs;
-        public DocumentFilteredLeafIndexReader(LeafReaderContext context, Weight preserveWeight, bool negateFilter) : base((CodecReader)(context.Reader()))
+        public DocumentFilteredLeafIndexReader(LeafReaderContext context, Weight preserveWeight, bool negateFilter) : base((CodecReader)context.Reader())
         {
             int maxDoc = @in.MaxDoc();
             FixedBitSet bits = new FixedBitSet(maxDoc);

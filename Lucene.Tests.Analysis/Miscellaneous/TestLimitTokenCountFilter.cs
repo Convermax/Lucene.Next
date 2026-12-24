@@ -23,9 +23,9 @@ public class TestLimitTokenCountFilter : BaseTokenStreamTestCase
 
     public virtual void TestIllegalArguments()
     {
-        ExpectThrows(typeof(ArgumentException), (() =>
+        ExpectThrows(typeof(ArgumentException), () =>
         {
             new LimitTokenCountFilter(WhitespaceMockTokenizer("A1 B2 C3 D4 E5 F6"), -1);
-        }));
+        });
     }
 }

@@ -303,7 +303,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
         // set
         if (TEST_ASSERTS_ENABLED)
         {
-            ExpectThrows(typeof(Exception), (() => it2.IntoBitSet(to, dest2, offset)));
+            ExpectThrows(typeof(Exception), () => it2.IntoBitSet(to, dest2, offset));
         }
 
         FixedBitSet dest3 = new FixedBitSet(42 - offset + 1);
@@ -312,7 +312,7 @@ public abstract class BaseDocIdSetTestCase<T> : LuceneTestCase
         // This call is not legal, since offset is greater than the current doc
         if (TEST_ASSERTS_ENABLED)
         {
-            ExpectThrows(typeof(Exception), (() => it3.IntoBitSet(to, dest3, 21)));
+            ExpectThrows(typeof(Exception), () => it3.IntoBitSet(to, dest3, 21));
         }
     }
 }

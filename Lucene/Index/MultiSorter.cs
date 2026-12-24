@@ -54,7 +54,7 @@ internal sealed class MultiSorter
             reverseMuls[i] = fields[i].GetReverse() ? -1 : 1;
         }
 
-        PriorityQueue<LeafAndDocID> queue = PriorityQueue<LeafAndDocID>.UsingComparator(leafCount, WrapperUtils.Create<LeafAndDocID>((((a, b) =>
+        PriorityQueue<LeafAndDocID> queue = PriorityQueue<LeafAndDocID>.UsingComparator(leafCount, WrapperUtils.Create<LeafAndDocID>((a, b) =>
         {
             for (int i = 0; i < comparables.Length; i++)
             {
@@ -66,7 +66,7 @@ internal sealed class MultiSorter
             }
 
             return 0;
-        }))).ThenComparingInt<LeafAndDocID>(((ld) => ld.readerIndex)).ThenComparingInt<LeafAndDocID>(((ld) => ld.docID)));
+        }).ThenComparingInt<LeafAndDocID>((ld) => ld.readerIndex).ThenComparingInt<LeafAndDocID>((ld) => ld.docID));
         PackedLongValues.Builder[] builders = new PackedLongValues.Builder[leafCount];
         for (int i = 0; i < leafCount; i++)
         {
@@ -131,17 +131,17 @@ internal sealed class MultiSorter
         {
             PackedLongValues remapped = builders[i].Build();
             Bits liveDocs = readers[i].GetLiveDocs();
-            docMaps[i] = ((docID) =>
+            docMaps[i] = (docID) =>
             {
                 if (liveDocs == null || liveDocs[docID])
                 {
-                    return (int)(remapped[docID]);
+                    return (int)remapped[docID];
                 }
                 else
                 {
                     return -1;
                 }
-            });
+            };
         }
 
         return docMaps;

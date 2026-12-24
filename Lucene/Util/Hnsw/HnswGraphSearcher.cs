@@ -23,7 +23,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
     /// <returns>expected number of visited nodes</returns>
     public static int ExpectedVisitedNodes(int k, int graphSize)
     {
-        return (int)((Math.Log(graphSize) * k));
+        return (int)(Math.Log(graphSize) * k);
     }
 
     /// <summary>
@@ -103,7 +103,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
 
         AbstractHnswGraphSearcher innerSearcher;
         // First, check if we should use a filtered searcher
-        if (acceptOrds != null && graph.MaxConn() != HnswGraph.UNKNOWN_MAX_CONN && filteredDocCount > 0 && hnswStrategy.UseFilteredSearch((float)(filteredDocCount) / graph.Size()))
+        if (acceptOrds != null && graph.MaxConn() != HnswGraph.UNKNOWN_MAX_CONN && filteredDocCount > 0 && hnswStrategy.UseFilteredSearch((float)filteredDocCount / graph.Size()))
         {
             innerSearcher = FilteredHnswGraphSearcher.Create(knnCollector.K(), graph, filteredDocCount, acceptOrds);
         }
@@ -321,7 +321,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
                 bulkNodes[numNodes++] = friendOrd;
             }
 
-            numNodes = (int)(Math.Min(numNodes, results.VisitLimit() - results.VisitedCount()));
+            numNodes = (int)Math.Min(numNodes, results.VisitLimit() - results.VisitedCount());
             results.IncVisitedCount(numNodes);
             if (numNodes > 0 && scorer.BulkScore(bulkNodes, bulkScores, numNodes) > results.MinCompetitiveSimilarity())
             {
@@ -362,7 +362,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
         candidates.Clear();
         if (visited.Length() < capacity)
         {
-            visited = FixedBitSet.EnsureCapacityAndClear((FixedBitSet)(visited), capacity);
+            visited = FixedBitSet.EnsureCapacityAndClear((FixedBitSet)visited, capacity);
         }
         else
         {
@@ -421,7 +421,7 @@ public class HnswGraphSearcher : AbstractHnswGraphSearcher
 
         internal override void GraphSeek(HnswGraph graph, int level, int targetNode)
         {
-            cur = ((OnHeapHnswGraph)(graph)).GetNeighbors(level, targetNode);
+            cur = ((OnHeapHnswGraph)graph).GetNeighbors(level, targetNode);
             upto = -1;
         }
 

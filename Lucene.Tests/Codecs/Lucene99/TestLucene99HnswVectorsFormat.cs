@@ -38,13 +38,13 @@ public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
 
     public virtual void TestLimits()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(-1, 20)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(0, 20)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(20, 0)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(20, -1)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(512 + 1, 20)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(20, 3201)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new Lucene99HnswVectorsFormat(20, 100, 1, new SameThreadExecutorService())));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Lucene99HnswVectorsFormat(-1, 20));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Lucene99HnswVectorsFormat(0, 20));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Lucene99HnswVectorsFormat(20, 0));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Lucene99HnswVectorsFormat(20, -1));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Lucene99HnswVectorsFormat(512 + 1, 20));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Lucene99HnswVectorsFormat(20, 3201));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new Lucene99HnswVectorsFormat(20, 100, 1, new SameThreadExecutorService()));
     }
 
     public virtual void TestSimpleOffHeapSize()
@@ -66,7 +66,7 @@ public class TestLucene99HnswVectorsFormat : BaseKnnVectorsFormatTestCase
                     knnVectorsReader = knnVectorsReader.UnwrapReaderForField("f");
                     var fieldInfo = r.GetFieldInfos().FieldInfo("f");
                     var offHeap = knnVectorsReader.GetOffHeapByteSize(fieldInfo);
-                    AssertEquals(vector.Length * sizeof(float), (long)(offHeap["vec"]));
+                    AssertEquals(vector.Length * sizeof(float), (long)offHeap["vec"]);
                     AssertNotNull(offHeap["vex"]);
                     AssertEquals(2, offHeap.Count);
                 }

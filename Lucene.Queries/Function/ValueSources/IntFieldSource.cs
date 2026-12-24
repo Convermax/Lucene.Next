@@ -34,7 +34,7 @@ public class IntFieldSource : FieldCacheSource
         {
             if (Exists(doc))
             {
-                return (int)(arr.LongValue());
+                return (int)arr.LongValue();
             }
             else
             {
@@ -80,7 +80,7 @@ public class IntFieldSource : FieldCacheSource
     {
         if (o.GetType() != typeof(IntFieldSource))
             return false;
-        IntFieldSource other = (IntFieldSource)(o);
+        IntFieldSource other = (IntFieldSource)o;
         return base.Equals(other);
     }
 

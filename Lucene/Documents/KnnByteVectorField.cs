@@ -121,7 +121,7 @@ public class KnnByteVectorField : Field
     /// </summary>
     public virtual byte[] VectorValue()
     {
-        return (byte[])(fieldsData);
+        return (byte[])fieldsData;
     }
 
     /// <summary>

@@ -49,7 +49,7 @@ public class RoaringDocIdSet : DocIdSet
             else if (currentBlockCardinality > 0 && currentBlockCardinality == lastDocId - firstDocId + 1)
             {
                 // doc ids are continuous, use range encoding. Even for a unique value it uses less heap.
-                sets[currentBlock] = new RangeDocIdSet((short)(firstDocId), (short)(lastDocId));
+                sets[currentBlock] = new RangeDocIdSet((short)firstDocId, (short)lastDocId);
             }
             else if (currentBlockCardinality <= MAX_ARRAY_LENGTH)
             {
@@ -78,7 +78,7 @@ public class RoaringDocIdSet : DocIdSet
                         excludedDoc = denseBuffer.NextSetBit(excludedDoc + 1);
                         if (Asserts.Enabled && !(excludedDoc != DocIdSetIterator.NO_MORE_DOCS))
                             throw new InvalidOperationException("excludedDoc!=DocIdSetIterator.NO_MORE_DOCS");
-                        excludedDocs[i] = (short)(excludedDoc);
+                        excludedDocs[i] = (short)excludedDoc;
                     }
 
                     if (Asserts.Enabled && !(excludedDoc + 1 == denseBuffer.Length() || denseBuffer.NextSetBit(excludedDoc + 1) == DocIdSetIterator.NO_MORE_DOCS))
@@ -178,7 +178,7 @@ public class RoaringDocIdSet : DocIdSet
                 throw new InvalidOperationException("docId>=firstDocId");
             if (currentBlockCardinality < MAX_ARRAY_LENGTH)
             {
-                buffer[currentBlockCardinality] = (short)(docId);
+                buffer[currentBlockCardinality] = (short)docId;
             }
             else
             {
@@ -215,7 +215,7 @@ public class RoaringDocIdSet : DocIdSet
             {
                 for (int d = fromDoc; d < toDocExclusive; d++)
                 {
-                    buffer[currentBlockCardinality++] = (short)(d);
+                    buffer[currentBlockCardinality++] = (short)d;
                 }
 
                 lastDocId = toDocExclusive - 1;
@@ -560,10 +560,10 @@ public class RoaringDocIdSet : DocIdSet
             if (Asserts.Enabled && !(doc != NO_MORE_DOCS && sub != null))
                 throw new InvalidOperationException("doc!=NO_MORE_DOCS&&sub!=null");
             int b = block;
-            long globalEnd = ((long)(b) << 16) + (long)(sub.DocIDRunEnd());
+            long globalEnd = ((long)b << 16) + (long)sub.DocIDRunEnd();
             // Merge with the next block when the sub-run ends exactly on a 64K boundary and the next
             // block's first doc is the immediate successor (local doc 0).
-            while (globalEnd == ((long)((b + 1)) << 16) && globalEnd < (long)(int.MaxValue))
+            while (globalEnd == ((long)(b + 1) << 16) && globalEnd < (long)int.MaxValue)
             {
                 int nb = b + 1;
                 if (nb >= this.pclass.docIdSets.Length || this.pclass.docIdSets[nb] == null)
@@ -579,10 +579,10 @@ public class RoaringDocIdSet : DocIdSet
                 }
 
                 b = nb;
-                globalEnd = ((long)(b) << 16) + (long)(nextIt.DocIDRunEnd());
+                globalEnd = ((long)b << 16) + (long)nextIt.DocIDRunEnd();
             }
 
-            return globalEnd >= int.MaxValue ? int.MaxValue : (int)(globalEnd);
+            return globalEnd >= int.MaxValue ? int.MaxValue : (int)globalEnd;
         }
 
         public override long Cost()

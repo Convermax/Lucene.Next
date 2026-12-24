@@ -13,7 +13,7 @@ internal sealed class BulkOperationPacked8 : BulkOperationPacked
             long block = blocks[blocksOffset++];
             for (int shift = 56; shift >= 0; shift -= 8)
             {
-                values[valuesOffset++] = (int)(((block >>> shift) & 255));
+                values[valuesOffset++] = (int)((block >>> shift) & 255);
             }
         }
     }

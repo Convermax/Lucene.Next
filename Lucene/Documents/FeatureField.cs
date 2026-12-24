@@ -77,7 +77,7 @@ public sealed class FeatureField : Field
         }
 
         int freqBits = FloatUtils.FloatToIntBits(featureValue);
-        stream.SetValues((string)(fieldsData), freqBits >>> 15);
+        stream.SetValues((string)fieldsData, freqBits >>> 15);
         return stream;
     }
 
@@ -150,7 +150,7 @@ public sealed class FeatureField : Field
         }
 
         // lossless
-        int tf = (int)(freq);
+        int tf = (int)freq;
         int featureBits = tf << 15;
         return FloatUtils.IntBitsToFloat(featureBits);
     }
@@ -259,7 +259,7 @@ public sealed class FeatureField : Field
                 return false;
             }
 
-            LogFunction that = (LogFunction)(obj);
+            LogFunction that = (LogFunction)obj;
             return scalingFactor == that.scalingFactor;
         }
 
@@ -301,7 +301,7 @@ public sealed class FeatureField : Field
         {
             internal float DoScore(float f)
             {
-                return (float)((weight * Math.Log(this.pclass.scalingFactor + f)));
+                return (float)(weight * Math.Log(this.pclass.scalingFactor + f));
             }
 
             public override float Score(float freq, long norm)
@@ -361,7 +361,7 @@ public sealed class FeatureField : Field
                 return false;
             }
 
-            SaturationFunction that = (SaturationFunction)(obj);
+            SaturationFunction that = (SaturationFunction)obj;
             return Objects.Equals(field, that.field) && Objects.Equals(feature, that.feature) && Objects.Equals(pivot, that.pivot);
         }
 
@@ -462,7 +462,7 @@ public sealed class FeatureField : Field
                 return false;
             }
 
-            SigmoidFunction that = (SigmoidFunction)(obj);
+            SigmoidFunction that = (SigmoidFunction)obj;
             return pivot == that.pivot && a == that.a;
         }
 
@@ -509,7 +509,7 @@ public sealed class FeatureField : Field
                 // should be f^a / (f^a + k^a) but we rewrite it to
                 // 1 - k^a / (f + k^a) to make sure it doesn't decrease
                 // with f in spite of rounding
-                return (float)((weight * (1 - this.pclass.pivotPa / (Math.Pow(f, this.pclass.a) + this.pclass.pivotPa))));
+                return (float)(weight * (1 - this.pclass.pivotPa / (Math.Pow(f, this.pclass.a) + this.pclass.pivotPa)));
             }
 
             public override float Score(float freq, long norm)
@@ -615,7 +615,7 @@ public sealed class FeatureField : Field
     /// <exception cref = "IllegalArgumentException">if weight is not in (0,64] or pivot is not in (0, +Infinity)</exception>
     public static Query NewSaturationQuery(string fieldName, string featureName, float weight, float pivot)
     {
-        return NewSaturationQuery(fieldName, featureName, weight, (float?)(pivot));
+        return NewSaturationQuery(fieldName, featureName, weight, (float?)pivot);
     }
 
     /// <summary>
@@ -715,7 +715,7 @@ public sealed class FeatureField : Field
             return 1;
         }
 
-        float avgFreq = (float)(((double)(states.TotalTermFreq()) / states.DocFreq()));
+        float avgFreq = (float)((double)states.TotalTermFreq() / states.DocFreq());
         return DecodeFeatureValue(avgFreq);
     }
 

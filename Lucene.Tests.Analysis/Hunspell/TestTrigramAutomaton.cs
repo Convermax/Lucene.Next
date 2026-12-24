@@ -36,7 +36,7 @@ public class TestTrigramAutomaton : LuceneTestCase
 
     private string RandomConcatenation(string[] alphabet)
     {
-        return Random().Ints(0, alphabet.Length).Limit(Random().NextInt(20) + 1).MapToObj(((i) => alphabet[i])).Collect(Collectors.Joining());
+        return Random().Ints(0, alphabet.Length).Limit(Random().NextInt(20) + 1).MapToObj((i) => alphabet[i]).Collect(Collectors.Joining());
     }
 
     private void CheckScores(string s1, string s2)

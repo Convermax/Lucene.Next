@@ -181,10 +181,10 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestIllegalCharRange()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("[z-a]");
-        }));
+        });
     }
 
     public virtual void TestCharClassDigit()
@@ -268,18 +268,18 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestTruncatedCharClass()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("[b-d");
-        }));
+        });
     }
 
     public virtual void TestBogusCharClass()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("[\\q]");
-        }));
+        });
     }
 
     public virtual void TestEscapedNotCharClass()
@@ -327,19 +327,19 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestEmptyClass()
     {
-        Exception expected = ExpectThrows(typeof(ArgumentException), (() =>
+        Exception expected = ExpectThrows(typeof(ArgumentException), () =>
         {
             new RegExp("[]");
-        }));
+        });
         AssertEquals("expected ']' at position 2", expected.GetMessage());
     }
 
     public virtual void TestEscapedInvalidClass()
     {
-        Exception expected = ExpectThrows(typeof(ArgumentException), (() =>
+        Exception expected = ExpectThrows(typeof(ArgumentException), () =>
         {
             new RegExp("[\\]");
-        }));
+        });
         AssertEquals("expected ']' at position 3", expected.GetMessage());
     }
 
@@ -369,26 +369,26 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestTruncatedInterval()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("<1-");
-        }));
+        });
     }
 
     public virtual void TestTruncatedInterval2()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("<1");
-        }));
+        });
     }
 
     public virtual void TestEmptyInterval()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("<->");
-        }));
+        });
     }
 
     public virtual void TestOptional()
@@ -463,18 +463,18 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestTruncatedRepeat()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("a{5,8");
-        }));
+        });
     }
 
     public virtual void TestBogusRepeat()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("a{Z}");
-        }));
+        });
     }
 
     public virtual void TestString()
@@ -514,10 +514,10 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestNotTerminatedString()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("\"boo");
-        }));
+        });
     }
 
     public virtual void TestConcatenation()
@@ -544,18 +544,18 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestTruncatedIntersection()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("a&");
-        }));
+        });
     }
 
     public virtual void TestTruncatedIntersectionParens()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("(a)&(");
-        }));
+        });
     }
 
     public virtual void TestUnion()
@@ -571,18 +571,18 @@ public class TestRegExpParsing : LuceneTestCase
 
     public virtual void TestTruncatedUnion()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("a|");
-        }));
+        });
     }
 
     public virtual void TestTruncatedUnionParens()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("(a)|(");
-        }));
+        });
     }
 
     public virtual void TestAutomaton()
@@ -625,10 +625,10 @@ public class TestRegExpParsing : LuceneTestCase
         AssertEquals("<myletter>", re.ToString());
         AssertEquals("REGEXP_AUTOMATON\n", re.ToStringTree());
         AssertEquals(Set.Of("myletter"), re.GetIdentifiers());
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             re.ToAutomaton(myProvider);
-        }));
+        });
     }
 
     private sealed class AnonymousAutomatonProvider1/* : AutomatonProvider*/
@@ -644,26 +644,26 @@ public class TestRegExpParsing : LuceneTestCase
         RegExp re = new RegExp("<bogus>", RegExp.ALL);
         AssertEquals("<bogus>", re.ToString());
         AssertEquals("REGEXP_AUTOMATON\n", re.ToStringTree());
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             re.ToAutomaton(Map.Of("myletter", Automata.MakeChar('z')));
-        }));
+        });
     }
 
     public virtual void TestIllegalSyntaxFlags()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("bogus", int.MaxValue);
-        }));
+        });
     }
 
     public virtual void TestIllegalMatchFlags()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new RegExp("bogus", RegExp.ALL, 1);
-        }));
+        });
     }
 
     private void AssertSameLanguage(Automaton expected, Automaton actual)

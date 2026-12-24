@@ -46,15 +46,15 @@ public class HyphenationTree : TernaryTree, PatternConsumer
         for (i = 0; i < n; i++)
         {
             int j = i >> 1;
-            byte v = (byte)(((values.CharAt(i) - '0' + 1) & 0x0f));
+            byte v = (byte)((values.CharAt(i) - '0' + 1) & 0x0f);
             if ((i & 1) == 1)
             {
-                va[j + offset] = (byte)((va[j + offset] | v));
+                va[j + offset] = (byte)(va[j + offset] | v);
             }
             else
             {
                 // big endian
-                va[j + offset] = (byte)((v << 4));
+                va[j + offset] = (byte)(v << 4);
             }
         }
 
@@ -69,15 +69,15 @@ public class HyphenationTree : TernaryTree, PatternConsumer
         byte v = vspace[k++];
         while (v != 0)
         {
-            char c = (char)((((v & 0xf0) >>> 4) - 1 + '0'));
+            char c = (char)(((v & 0xf0) >>> 4) - 1 + '0');
             buf.Append(c);
-            c = (char)((v & 0x0f));
+            c = (char)(v & 0x0f);
             if (c == 0)
             {
                 break;
             }
 
-            c = (char)((c - 1 + '0'));
+            c = (char)(c - 1 + '0');
             buf.Append(c);
             v = vspace[k++];
         }
@@ -142,15 +142,15 @@ public class HyphenationTree : TernaryTree, PatternConsumer
         byte v = vspace[k++];
         while (v != 0)
         {
-            char c = (char)((((v & 0xf0) >>> 4) - 1));
+            char c = (char)(((v & 0xf0) >>> 4) - 1);
             buf.Append(c);
-            c = (char)((v & 0x0f));
+            c = (char)(v & 0x0f);
             if (c == 0)
             {
                 break;
             }
 
-            c = (char)((c - 1));
+            c = (char)(c - 1);
             buf.Append(c);
             v = vspace[k++];
         }
@@ -158,7 +158,7 @@ public class HyphenationTree : TernaryTree, PatternConsumer
         byte[] res = new byte[buf.Length];
         for (int i = 0; i < res.Length; i++)
         {
-            res[i] = (byte)(buf.CharAt(i));
+            res[i] = (byte)buf.CharAt(i);
         }
 
         return res;
@@ -333,7 +333,7 @@ public class HyphenationTree : TernaryTree, PatternConsumer
             {
                 if (!bEndOfLetters)
                 {
-                    word[i - iIgnoreAtBeginning] = (char)(nc);
+                    word[i - iIgnoreAtBeginning] = (char)nc;
                 }
                 else
                 {
@@ -469,10 +469,10 @@ public class HyphenationTree : TernaryTree, PatternConsumer
         if (k <= 0)
         {
             k = PackValues(ivalue);
-            ivalues.Insert(ivalue, (char)(k));
+            ivalues.Insert(ivalue, (char)k);
         }
 
-        Insert(pattern, (char)(k));
+        Insert(pattern, (char)k);
     }
 
     public override void PrintStats(Stream @out)

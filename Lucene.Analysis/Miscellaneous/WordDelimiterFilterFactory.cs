@@ -210,7 +210,7 @@ public class WordDelimiterFilterFactory : TokenFilterFactory, ResourceLoaderAwar
                     case 'u':
                         if (readPos + 3 >= len)
                             throw new ArgumentException("Invalid escaped char in [" + s + "]");
-                        c = (char)(Convert.ToInt16(s.Substring(readPos, 4), 16));
+                        c = (char)Convert.ToInt16(s.Substring(readPos, 4), 16);
                         readPos += 4;
                         break;
                 }

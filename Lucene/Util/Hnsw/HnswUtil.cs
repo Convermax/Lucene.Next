@@ -212,7 +212,7 @@ public class HnswUtil
     {
         foreach (LeafReaderContext ctx in reader.Leaves())
         {
-            CodecReader codecReader = (CodecReader)(FilterLeafReader.Unwrap(ctx.Reader()));
+            CodecReader codecReader = (CodecReader)FilterLeafReader.Unwrap(ctx.Reader());
             KnnVectorsReader vectorsReader = codecReader.GetVectorReader().UnwrapReaderForField(vectorField);
             if (vectorsReader is HnswGraphProvider hgp)
             {

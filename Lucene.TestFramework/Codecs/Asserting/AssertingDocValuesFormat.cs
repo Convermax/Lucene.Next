@@ -29,7 +29,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
 
     public override DocValuesProducer FieldsProducer(SegmentReadState state)
     {
-        if (Asserts.Enabled && !(state.fieldInfos.HasDocValues()))
+        if (Asserts.Enabled && !state.fieldInfos.HasDocValues())
             throw new InvalidOperationException("state.fieldInfos.HasDocValues()");
         DocValuesProducer producer = @delegate.FieldsProducer(state);
         if (Asserts.Enabled && !(producer != null))
@@ -83,7 +83,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
                     throw new InvalidOperationException("docID>lastDocID");
                 lastDocID = docID;
                 BytesRef value = values.BinaryValue();
-                if (Asserts.Enabled && !(value.IsValid()))
+                if (Asserts.Enabled && !value.IsValid())
                     throw new InvalidOperationException("value.IsValid()");
             }
 
@@ -102,7 +102,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 BytesRef b = values.LookupOrd(ord);
                 if (Asserts.Enabled && !(b != null))
                     throw new InvalidOperationException("b!=null");
-                if (Asserts.Enabled && !(b.IsValid()))
+                if (Asserts.Enabled && !b.IsValid())
                     throw new InvalidOperationException("b.IsValid()");
                 if (ord > 0)
                 {
@@ -175,7 +175,7 @@ public class AssertingDocValuesFormat : DocValuesFormat
                 BytesRef b = values.LookupOrd(i);
                 if (Asserts.Enabled && !(b != null))
                     throw new InvalidOperationException("b!=null");
-                if (Asserts.Enabled && !(b.IsValid()))
+                if (Asserts.Enabled && !b.IsValid())
                     throw new InvalidOperationException("b.IsValid()");
                 if (i > 0)
                 {

@@ -31,7 +31,7 @@ public class NormalizationH3 : Normalization
 
     public override Explanation Explain(BasicStats stats, double tf, double len)
     {
-        return Explanation.Match((float)(Tfn(stats, tf, len)), GetType().GetSimpleName() + ", computed as (tf + mu * ((F+1) / (T+1))) / (fl + mu) * mu from:", Explanation.Match((float)(tf), "tf, number of occurrences of term in the document"), Explanation.Match(mu, "mu, smoothing parameter"), Explanation.Match((float)(stats.GetTotalTermFreq()), "F,  total number of occurrences of term across all documents"), Explanation.Match((float)(stats.GetNumberOfFieldTokens()), "T, total number of tokens of the field across all documents"), Explanation.Match((float)(len), "fl, field length of the document"));
+        return Explanation.Match((float)Tfn(stats, tf, len), GetType().GetSimpleName() + ", computed as (tf + mu * ((F+1) / (T+1))) / (fl + mu) * mu from:", Explanation.Match((float)tf, "tf, number of occurrences of term in the document"), Explanation.Match(mu, "mu, smoothing parameter"), Explanation.Match((float)stats.GetTotalTermFreq(), "F,  total number of occurrences of term across all documents"), Explanation.Match((float)stats.GetNumberOfFieldTokens(), "T, total number of tokens of the field across all documents"), Explanation.Match((float)len, "fl, field length of the document"));
     }
 
     public override string ToString()

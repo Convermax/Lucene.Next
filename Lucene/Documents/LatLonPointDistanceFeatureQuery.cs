@@ -37,7 +37,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
 
     public override bool Equals(Query o)
     {
-        return SameClassAs(o) && EqualsTo((LatLonPointDistanceFeatureQuery)(o));
+        return SameClassAs(o) && EqualsTo((LatLonPointDistanceFeatureQuery)o);
     }
 
     private bool EqualsTo(LatLonPointDistanceFeatureQuery other)
@@ -159,12 +159,12 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             }
 
             long encoded = SelectValue(multiDocValues);
-            int latitudeBits = (int)((encoded >> 32));
-            int longitudeBits = (int)((encoded & 0xFFFFFFFF));
+            int latitudeBits = (int)(encoded >> 32);
+            int longitudeBits = (int)(encoded & 0xFFFFFFFF);
             double lat = GeoEncodingUtils.DecodeLatitude(latitudeBits);
             double lon = GeoEncodingUtils.DecodeLongitude(longitudeBits);
             double distance = SloppyMath.HaversinMeters(this.pclass.originLat, this.pclass.originLon, lat, lon);
-            float score = (float)((boost * (this.pclass.pivotDistance / (this.pclass.pivotDistance + distance))));
+            float score = (float)(boost * (this.pclass.pivotDistance / (this.pclass.pivotDistance + distance)));
             return Explanation.Match(score, "Distance score, computed as weight * pivotDistance / (pivotDistance + abs(distance)) from:", Explanation.Match(boost, "weight"), Explanation.Match(this.pclass.pivotDistance, "pivotDistance"), Explanation.Match(this.pclass.originLat, "originLat"), Explanation.Match(this.pclass.originLon, "originLon"), Explanation.Match(lat, "current lat"), Explanation.Match(lon, "current lon"), Explanation.Match(distance, "distance"));
         }
 
@@ -234,8 +234,8 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
 
     private double GetDistanceKeyFromEncoded(long encoded)
     {
-        int latitudeBits = (int)((encoded >> 32));
-        int longitudeBits = (int)((encoded & 0xFFFFFFFF));
+        int latitudeBits = (int)(encoded >> 32);
+        int longitudeBits = (int)(encoded & 0xFFFFFFFF);
         double lat = GeoEncodingUtils.DecodeLatitude(latitudeBits);
         double lon = GeoEncodingUtils.DecodeLongitude(longitudeBits);
         return SloppyMath.HaversinSortKey(originLat, originLon, lat, lon);
@@ -272,7 +272,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
 
         private float Score(double distance)
         {
-            return (float)((boost * (this.pclass.pivotDistance / (this.pclass.pivotDistance + distance))));
+            return (float)(boost * (this.pclass.pivotDistance / (this.pclass.pivotDistance + distance)));
         }
 
         /// <summary>

@@ -39,13 +39,13 @@ public abstract class LMSimilarity : SimilarityBase
     protected override void FillBasicStats(BasicStats stats, FieldStats fieldStats, TermStats termStats)
     {
         base.FillBasicStats(stats, fieldStats, termStats);
-        LMStats lmStats = (LMStats)(stats);
+        LMStats lmStats = (LMStats)stats;
         lmStats.SetCollectionProbability(collectionModel.ComputeProbability(stats));
     }
 
     protected override void Explain(IList<Explanation> subExpls, BasicStats stats, double freq, double docLen)
     {
-        subExpls.Add(Explanation.Match((float)(collectionModel.ComputeProbability(stats)), "collection probability"));
+        subExpls.Add(Explanation.Match((float)collectionModel.ComputeProbability(stats), "collection probability"));
     }
 
     /// <summary>

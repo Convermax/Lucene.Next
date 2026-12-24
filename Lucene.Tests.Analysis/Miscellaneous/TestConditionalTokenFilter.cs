@@ -188,7 +188,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
             sm = parser.Build();
         }
 
-        TokenStream ts = new SkipMatchingFilter(stream, ((@in) => new SynonymGraphFilter(@in, sm, true)), "c");
+        TokenStream ts = new SkipMatchingFilter(stream, (@in) => new SynonymGraphFilter(@in, sm, true), "c");
         AssertTokenStreamContents(ts, new string[] { "f", "a", "b", "c", "d", "e" }, null, null, null, new int[] { 1, 0, 1, 1, 1, 1 }, new int[] { 2, 1, 1, 1, 1, 1 });
     }
 
@@ -219,7 +219,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer source = new ClassicTokenizer();
-            TokenStream sink = new AnonymousConditionalTokenFilter2(source, ((@in) => new ShingleFilter(@in, 2)));
+            TokenStream sink = new AnonymousConditionalTokenFilter2(source, (@in) => new ShingleFilter(@in, 2));
             return new TokenStreamComponents(source, sink);
         }
     }
@@ -241,7 +241,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         public override TokenStreamComponents CreateComponents(string fieldName)
         {
             Tokenizer source = new ClassicTokenizer();
-            TokenStream sink = new ProtectedTermFilter(protectedTerms, source, ((@in) => new ShingleFilter(@in, 2)));
+            TokenStream sink = new ProtectedTermFilter(protectedTerms, source, (@in) => new ShingleFilter(@in, 2));
             sink = new ValidatingTokenFilter(sink, "1");
             return new TokenStreamComponents(source, sink);
         }
@@ -272,7 +272,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         {
             Tokenizer source = new StandardTokenizer();
             TokenStream sink = new ShingleFilter(source, 3);
-            sink = new ProtectedTermFilter(protectedTerms, sink, ((@in) => new TypeTokenFilter(@in, Collections.Singleton("ALL"), true)));
+            sink = new ProtectedTermFilter(protectedTerms, sink, (@in) => new TypeTokenFilter(@in, Collections.Singleton("ALL"), true));
             return new TokenStreamComponents(source, sink);
         }
 
@@ -286,11 +286,11 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     public virtual void TestMultipleConditionalFilters()
     {
         TokenStream stream = WhitespaceMockTokenizer("Alice Bob Clara David");
-        TokenStream t = new SkipMatchingFilter(stream, ((@in) =>
+        TokenStream t = new SkipMatchingFilter(stream, (@in) =>
         {
             TruncateTokenFilter truncateFilter = TruncateTokenFilter.TruncateAfterCodePoints(@in, 2);
             return new AssertingLowerCaseFilter(this, truncateFilter);
-        }), ".*o.*");
+        }, ".*o.*");
         AssertTokenStreamContents(t, new string[] { "al", "Bob", "cl", "da" });
         AssertTrue(closed);
         AssertTrue(reset);
@@ -302,10 +302,10 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
         CharArraySet protectedTerms = new CharArraySet(2, true);
         protectedTerms.Add("foobar");
         TokenStream ts = WhitespaceMockTokenizer("wuthering foobar abc");
-        ts = new ProtectedTermFilter(protectedTerms, ts, ((@in) => new LengthFilter(@in, 1, 4)));
+        ts = new ProtectedTermFilter(protectedTerms, ts, (@in) => new LengthFilter(@in, 1, 4));
         AssertTokenStreamContents(ts, new string[] { "foobar", "abc" });
         ts = WhitespaceMockTokenizer("foobar abc");
-        ts = new ProtectedTermFilter(protectedTerms, ts, ((@in) => new LengthFilter(@in, 1, 4)));
+        ts = new ProtectedTermFilter(protectedTerms, ts, (@in) => new LengthFilter(@in, 1, 4));
         AssertTokenStreamContents(ts, new string[] { "foobar", "abc" });
     }
 
@@ -323,7 +323,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
             Tokenizer source = new NGramTokenizer();
             TokenStream sink = new ValidatingTokenFilter(new KeywordRepeatFilter(source), "stage 0");
             sink = new ValidatingTokenFilter(sink, "stage 1");
-            sink = new RandomSkippingFilter(sink, seed, ((@in) => new TypeTokenFilter(@in, Collections.Singleton<string>("word"))));
+            sink = new RandomSkippingFilter(sink, seed, (@in) => new TypeTokenFilter(@in, Collections.Singleton<string>("word")));
             sink = new ValidatingTokenFilter(sink, "last stage");
             return new TokenStreamComponents(source, sink);
         }
@@ -339,7 +339,7 @@ public class TestConditionalTokenFilter : BaseTokenStreamTestCase
     {
         TokenStream ts = WhitespaceMockTokenizer("cyk jvboq मॢि");
         ts = new GermanStemFilter(ts);
-        ts = new NonRandomSkippingFilter(ts, ((@in) => new FixedShingleFilter(@in, 2)), true, false, true);
+        ts = new NonRandomSkippingFilter(ts, (@in) => new FixedShingleFilter(@in, 2), true, false, true);
         ts = new NonRandomSkippingFilter(ts, s => new IndicNormalizationFilter(s), true);
         AssertTokenStreamContents(ts, new string[] { "jvboq" });
     }

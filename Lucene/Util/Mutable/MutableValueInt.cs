@@ -12,7 +12,7 @@ public class MutableValueInt : MutableValue
 
     public override void Copy(MutableValue source)
     {
-        MutableValueInt s = (MutableValueInt)(source);
+        MutableValueInt s = (MutableValueInt)source;
         value = s.value;
         exists = s.exists;
     }
@@ -29,7 +29,7 @@ public class MutableValueInt : MutableValue
     {
         if (Asserts.Enabled && !(exists || 0 == value))
             throw new InvalidOperationException("exists||0==value");
-        MutableValueInt b = (MutableValueInt)(other);
+        MutableValueInt b = (MutableValueInt)other;
         return value == b.value && exists == b.exists;
     }
 
@@ -37,7 +37,7 @@ public class MutableValueInt : MutableValue
     {
         if (Asserts.Enabled && !(exists || 0 == value))
             throw new InvalidOperationException("exists||0==value");
-        MutableValueInt b = (MutableValueInt)(other);
+        MutableValueInt b = (MutableValueInt)other;
         int ai = value;
         int bi = b.value;
         if (ai < bi)

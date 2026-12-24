@@ -49,7 +49,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// </summary>
     public static PriorityQueue<T> UsingComparator<T>(int maxSize, IComparer<T> comparator)
     {
-        return new PriorityQueue<T>(maxSize, ((a, b) => comparator.Compare(a, b) < 0));
+        return new PriorityQueue<T>(maxSize, (a, b) => comparator.Compare(a, b) < 0);
     }
 
     /// <summary>
@@ -57,7 +57,7 @@ public class PriorityQueue<T> : IEnumerable<T>
     /// </summary>
     public static PriorityQueue<T> UsingComparator<T>(int maxSize, Func<T> sentinelObjectSupplier, IComparer<T> comparator)
     {
-        return new PriorityQueue<T>(maxSize, ((a, b) => comparator.Compare(a, b) < 0), sentinelObjectSupplier);
+        return new PriorityQueue<T>(maxSize, (a, b) => comparator.Compare(a, b) < 0, sentinelObjectSupplier);
     }
 
     protected int size = 0;
@@ -114,7 +114,7 @@ public class PriorityQueue<T> : IEnumerable<T>
             if ((maxSize < 0) || (maxSize >= ArrayUtil.MAX_ARRAY_LENGTH))
             {
                 // Throw exception to prevent confusing OOME:
-                throw new ArgumentException("maxSize must be >= 0 and < " + (ArrayUtil.MAX_ARRAY_LENGTH) + "; got: " + maxSize);
+                throw new ArgumentException("maxSize must be >= 0 and < " + ArrayUtil.MAX_ARRAY_LENGTH + "; got: " + maxSize);
             }
 
             // NOTE: we add +1 because all access to heap is
@@ -200,11 +200,11 @@ public class PriorityQueue<T> : IEnumerable<T>
         // and thus it's safe to fill array further - no actual non-sentinel value will be overwritten.
         try
         {
-            elements.ForEachOrdered(((element) =>
+            elements.ForEachOrdered((element) =>
             {
                 this.heap[size + 1] = element;
                 this.size++;
-            }));
+            });
         }
         finally
         {

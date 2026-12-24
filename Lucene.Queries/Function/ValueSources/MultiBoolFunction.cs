@@ -98,7 +98,7 @@ public abstract class MultiBoolFunction : BoolFunction
     {
         if (this.GetType() != o.GetType())
             return false;
-        MultiBoolFunction other = (MultiBoolFunction)(o);
+        MultiBoolFunction other = (MultiBoolFunction)o;
         return Objects.Equals(this.sources, other.sources);
     }
 

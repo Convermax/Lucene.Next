@@ -177,7 +177,7 @@ public class Stats
         @out.Println("    " + indexNumBytes + " bytes");
         @out.Println("  terms:");
         @out.Println("    " + totalTermCount + " terms");
-        @out.Println("    " + totalTermBytes + " bytes" + (totalTermCount != 0 ? " (" + String.Format(Locale.ROOT, "{0:F1}", ((double)(totalTermBytes)) / totalTermCount) + " bytes/term)" : ""));
+        @out.Println("    " + totalTermBytes + " bytes" + (totalTermCount != 0 ? " (" + String.Format(Locale.ROOT, "{0:F1}", ((double)totalTermBytes) / totalTermCount) + " bytes/term)" : ""));
         @out.Println("  blocks:");
         @out.Println("    " + totalBlockCount + " blocks");
         @out.Println("    " + termsOnlyBlockCount + " terms-only blocks");
@@ -186,7 +186,7 @@ public class Stats
         @out.Println("    " + floorBlockCount + " floor blocks");
         @out.Println("    " + (totalBlockCount - floorSubBlockCount) + " non-floor blocks");
         @out.Println("    " + floorSubBlockCount + " floor sub-blocks");
-        @out.Println("    " + totalUncompressedBlockSuffixBytes + " term suffix bytes before compression" + (totalBlockCount != 0 ? " (" + String.Format(Locale.ROOT, "{0:F1}", ((double)(totalBlockSuffixBytes)) / totalBlockCount) + " suffix-bytes/block)" : ""));
+        @out.Println("    " + totalUncompressedBlockSuffixBytes + " term suffix bytes before compression" + (totalBlockCount != 0 ? " (" + String.Format(Locale.ROOT, "{0:F1}", ((double)totalBlockSuffixBytes) / totalBlockCount) + " suffix-bytes/block)" : ""));
         StringBuilder compressionCounts = new StringBuilder();
         for (int code = 0; code < compressionAlgorithms.Length; ++code)
         {
@@ -205,9 +205,9 @@ public class Stats
             compressionCounts.Append(compressionAlgorithms[code]);
         }
 
-        @out.Println("    " + totalBlockSuffixBytes + " compressed term suffix bytes" + (totalBlockCount != 0 ? " (" + String.Format(Locale.ROOT, "{0:F2}", ((double)(totalBlockSuffixBytes)) / totalUncompressedBlockSuffixBytes) + " compression ratio - compression count by algorithm: " + compressionCounts : "") + ")");
-        @out.Println("    " + totalBlockStatsBytes + " term stats bytes " + (totalBlockCount != 0 ? " (" + String.Format(Locale.ROOT, "{0:F1}", ((double)(totalBlockStatsBytes)) / totalBlockCount) + " stats-bytes/block)" : ""));
-        @out.Println("    " + totalBlockOtherBytes + " other bytes" + (totalBlockCount != 0 ? " (" + String.Format(Locale.ROOT, "{0:F1}", ((double)(totalBlockOtherBytes)) / totalBlockCount) + " other-bytes/block)" : ""));
+        @out.Println("    " + totalBlockSuffixBytes + " compressed term suffix bytes" + (totalBlockCount != 0 ? " (" + String.Format(Locale.ROOT, "{0:F2}", ((double)totalBlockSuffixBytes) / totalUncompressedBlockSuffixBytes) + " compression ratio - compression count by algorithm: " + compressionCounts : "") + ")");
+        @out.Println("    " + totalBlockStatsBytes + " term stats bytes " + (totalBlockCount != 0 ? " (" + String.Format(Locale.ROOT, "{0:F1}", ((double)totalBlockStatsBytes) / totalBlockCount) + " stats-bytes/block)" : ""));
+        @out.Println("    " + totalBlockOtherBytes + " other bytes" + (totalBlockCount != 0 ? " (" + String.Format(Locale.ROOT, "{0:F1}", ((double)totalBlockOtherBytes) / totalBlockCount) + " other-bytes/block)" : ""));
         if (totalBlockCount != 0)
         {
             @out.Println("    by prefix length:");

@@ -23,7 +23,7 @@ internal sealed class SortedNumericDocValuesSetQuery : Query, Accountable
             return false;
         }
 
-        SortedNumericDocValuesSetQuery that = (SortedNumericDocValuesSetQuery)(other);
+        SortedNumericDocValuesSetQuery that = (SortedNumericDocValuesSetQuery)other;
         return field.Equals(that.field) && numbers.Equals(that.numbers);
     }
 

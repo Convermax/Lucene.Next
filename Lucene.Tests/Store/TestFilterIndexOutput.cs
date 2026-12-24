@@ -11,7 +11,7 @@ public class TestFilterIndexOutput : BaseDataOutputTestCase<FilterIndexOutput>
 
     protected override byte[] ToBytes(FilterIndexOutput instance)
     {
-        return ((ByteBuffersIndexOutput)(instance.@out)).ToArrayCopy();
+        return ((ByteBuffersIndexOutput)instance.@out).ToArrayCopy();
     }
 
     public virtual void TestOverrides()

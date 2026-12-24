@@ -149,10 +149,10 @@ public class TestIntObjectHashMap : LuceneTestCase
         AssertEquals(value2, map.IndexGet(map.IndexOf(key1)));
         if (TEST_ASSERTS_ENABLED)
         {
-            ExpectThrows(typeof(InvalidOperationException), (() =>
+            ExpectThrows(typeof(InvalidOperationException), () =>
             {
                 map.IndexGet(map.IndexOf(key2));
-            }));
+            });
         }
 
         AssertEquals(value1, map.IndexReplace(map.IndexOf(keyE), value3));

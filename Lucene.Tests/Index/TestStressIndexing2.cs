@@ -101,7 +101,7 @@ public class TestStressIndexing2 : LuceneTestCase
         Dictionary<string, Document> docs = new Dictionary<string, Document>();
         IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetMergePolicy(NewLogMergePolicy()), Random());
         w.Commit();
-        LogMergePolicy lmp = (LogMergePolicy)(w.GetConfig().GetMergePolicy());
+        LogMergePolicy lmp = (LogMergePolicy)w.GetConfig().GetMergePolicy();
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         lmp.SetMergeFactor(mergeFactor);
         threads = new IndexingThread[nThreads];
@@ -145,7 +145,7 @@ public class TestStressIndexing2 : LuceneTestCase
     {
         Dictionary<string, Document> docs = new Dictionary<string, Document>();
         IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetReaderPooling(doReaderPooling).SetMergePolicy(NewLogMergePolicy()), Random());
-        LogMergePolicy lmp = (LogMergePolicy)(w.GetConfig().GetMergePolicy());
+        LogMergePolicy lmp = (LogMergePolicy)w.GetConfig().GetMergePolicy();
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         lmp.SetMergeFactor(mergeFactor);
         threads = new IndexingThread[nThreads];
@@ -233,7 +233,7 @@ public class TestStressIndexing2 : LuceneTestCase
             LeafReader sub = ctx.Reader();
             Bits liveDocs = sub.GetLiveDocs();
             StoredFields storedFields = sub.StoredFields();
-            JavaSystem.@out.Println("  " + ((SegmentReader)(sub)).GetSegmentInfo());
+            JavaSystem.@out.Println("  " + ((SegmentReader)sub).GetSegmentInfo());
             for (int docID = 0; docID < sub.MaxDoc(); docID++)
             {
                 Document doc = storedFields.Document(docID);
@@ -272,7 +272,7 @@ public class TestStressIndexing2 : LuceneTestCase
 
         if (r1.NumDocs() != r2.NumDocs())
         {
-            if (Asserts.Enabled && !(false))
+            if (Asserts.Enabled && !false)
                 throw new InvalidOperationException("r1.numDocs()=" + r1.NumDocs() + " vs r2.numDocs()=" + r2.NumDocs());
         }
 
@@ -509,7 +509,7 @@ public class TestStressIndexing2 : LuceneTestCase
                     }
 
                     int f = docs1.Freq();
-                    info1[len1] = (((long)(d)) << 32) | f;
+                    info1[len1] = (((long)d) << 32) | f;
                     len1++;
                 }
 
@@ -558,7 +558,7 @@ public class TestStressIndexing2 : LuceneTestCase
 
                     int d = r2r1[docs2.DocID()];
                     int f = docs2.Freq();
-                    info2[len2] = (((long)(d)) << 32) | f;
+                    info2[len2] = (((long)d) << 32) | f;
                     len2++;
                 }
 
@@ -598,7 +598,7 @@ public class TestStressIndexing2 : LuceneTestCase
             IndexableField f2 = ff2[i];
             if (f1.BinaryValue() != null)
             {
-                if (Asserts.Enabled && !((f2.BinaryValue() != null)))
+                if (Asserts.Enabled && !(f2.BinaryValue() != null))
                     throw new InvalidOperationException("(f2.BinaryValue()!=null)");
             }
             else
@@ -726,7 +726,7 @@ public class TestStressIndexing2 : LuceneTestCase
             int end = start + NextInt(20);
             if (buffer.Length < 1 + end)
             {
-                char[] newBuffer = new char[(int)(((1 + end) * 1.25))];
+                char[] newBuffer = new char[(int)((1 + end) * 1.25)];
                 Array.Copy(buffer, 0, newBuffer, 0, buffer.Length);
                 buffer = newBuffer;
             }
@@ -738,18 +738,18 @@ public class TestStressIndexing2 : LuceneTestCase
                 {
                     // Make a surrogate pair
                     // High surrogate
-                    buffer[i++] = (char)(NextInt(0xd800, 0xdc00));
+                    buffer[i++] = (char)NextInt(0xd800, 0xdc00);
                     // Low surrogate
-                    buffer[i] = (char)(NextInt(0xdc00, 0xe000));
+                    buffer[i] = (char)NextInt(0xdc00, 0xe000);
                 }
                 else if (t <= 1)
-                    buffer[i] = (char)(NextInt(0x80));
+                    buffer[i] = (char)NextInt(0x80);
                 else if (2 == t)
-                    buffer[i] = (char)(NextInt(0x80, 0x800));
+                    buffer[i] = (char)NextInt(0x80, 0x800);
                 else if (3 == t)
-                    buffer[i] = (char)(NextInt(0x800, 0xd800));
+                    buffer[i] = (char)NextInt(0x800, 0xd800);
                 else if (4 == t)
-                    buffer[i] = (char)(NextInt(0xe000, 0xffff));
+                    buffer[i] = (char)NextInt(0xe000, 0xffff);
             }
 
             buffer[end] = ' ';
@@ -766,7 +766,7 @@ public class TestStressIndexing2 : LuceneTestCase
             char[] arr = new char[nTokens * 2];
             for (int i = 0; i < nTokens; i++)
             {
-                arr[i * 2] = (char)(('A' + r.NextInt(10)));
+                arr[i * 2] = (char)('A' + r.NextInt(10));
                 arr[i * 2 + 1] = ' ';
             }
 
@@ -776,7 +776,7 @@ public class TestStressIndexing2 : LuceneTestCase
         public virtual string GetUTF8String(int nTokens)
         {
             int upto = 0;
-            Arrays.Fill(buffer, (char)(0));
+            Arrays.Fill(buffer, (char)0);
             for (int i = 0; i < nTokens; i++)
                 upto = AddUTF8Token(upto);
             return new string(buffer, 0, upto);
@@ -802,7 +802,7 @@ public class TestStressIndexing2 : LuceneTestCase
             {
                 string fieldName = "f" + NextInt(100);
                 // Use the same field type if we already added this field to the index
-                FieldType fieldType = this.pclass.fieldTypes.ComputeIfAbsent(fieldName, ((_) =>
+                FieldType fieldType = this.pclass.fieldTypes.ComputeIfAbsent(fieldName, (_) =>
                 {
                     FieldType ft = new FieldType();
                     switch (NextInt(4))
@@ -848,7 +848,7 @@ public class TestStressIndexing2 : LuceneTestCase
 
                     ft.Freeze();
                     return ft;
-                }));
+                });
                 int nTokens = NextInt(3);
                 nTokens = nTokens < 2 ? nTokens : this.pclass.bigFieldSize;
                 fields.Add(NewField(fieldName, GetString(nTokens), fieldType));

@@ -17,18 +17,18 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
 
     public virtual void TestInvalidInput()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new NGramTokenFilter(input, 2, 1, false);
-        }));
+        });
     }
 
     public virtual void TestInvalidInput2()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new NGramTokenFilter(input, 0, 1, false);
-        }));
+        });
     }
 
     public virtual void TestUnigrams()
@@ -207,7 +207,7 @@ public class TestNGramTokenFilter : BaseTokenStreamTestCase
             int maxGram = TestUtil.NextInt(Random(), minGram, 10);
             bool preserveOriginal = TestUtil.NextInt(Random(), 0, 1) % 2 == 0;
             TokenStream tk = new KeywordTokenizer();
-            ((Tokenizer)(tk)).SetReader(new StringReader(s));
+            ((Tokenizer)tk).SetReader(new StringReader(s));
             tk = new NGramTokenFilter(tk, minGram, maxGram, preserveOriginal);
             CharTermAttribute termAtt = tk.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
             OffsetAttribute offsetAtt = tk.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));

@@ -64,7 +64,7 @@ public abstract class SimilarityBase : Similarity
         // TODO: add sumDocFreq for field (numberOfFieldPostings)
         stats.SetNumberOfDocuments(fieldStats.docCount);
         stats.SetNumberOfFieldTokens(fieldStats.sumTotalTermFreq);
-        stats.SetAvgFieldLength(fieldStats.sumTotalTermFreq / (double)(fieldStats.docCount));
+        stats.SetAvgFieldLength(fieldStats.sumTotalTermFreq / (double)fieldStats.docCount);
         stats.SetDocFreq(termStats.docFreq);
         stats.SetTotalTermFreq(termStats.totalTermFreq);
     }
@@ -114,7 +114,7 @@ public abstract class SimilarityBase : Similarity
     {
         IList<Explanation> subs = new List<Explanation>();
         Explain(subs, stats, freq.GetValue().FloatValue(), docLen);
-        return Explanation.Match((float)(Score(stats, freq.GetValue().FloatValue(), docLen)), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed from:", subs);
+        return Explanation.Match((float)Score(stats, freq.GetValue().FloatValue(), docLen), "score(" + GetType().GetSimpleName() + ", freq=" + freq.GetValue() + "), computed from:", subs);
     }
 
     internal Explanation TestExplain(BasicStats stats, Explanation freq, double docLen)
@@ -136,7 +136,7 @@ public abstract class SimilarityBase : Similarity
     {
         for (int i = 0; i < 256; i++)
         {
-            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)(i));
+            LENGTH_TABLE[i] = SmallFloat.Byte4ToInt((byte)i);
         }
     }
 
@@ -169,12 +169,12 @@ public abstract class SimilarityBase : Similarity
 
         internal double GetLengthValue(long norm)
         {
-            return LENGTH_TABLE[(uint)((byte)(norm))];
+            return LENGTH_TABLE[(uint)(byte)norm];
         }
 
         public override float Score(float freq, long norm)
         {
-            return (float)(this.pclass.Score(stats, freq, GetLengthValue(norm)));
+            return (float)this.pclass.Score(stats, freq, GetLengthValue(norm));
         }
 
         public override Explanation Explain(Explanation freq, long norm)

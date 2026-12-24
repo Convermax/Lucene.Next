@@ -123,7 +123,7 @@ public class LongFieldSource : FieldCacheSource
     {
         if (o.GetType() != this.GetType())
             return false;
-        LongFieldSource other = (LongFieldSource)(o);
+        LongFieldSource other = (LongFieldSource)o;
         return base.Equals(other);
     }
 

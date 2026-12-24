@@ -34,6 +34,6 @@ internal sealed class ReverseBytesReader : FST.BytesReader
 
     public override void SetPosition(long pos)
     {
-        this.pos = (int)(pos);
+        this.pos = (int)pos;
     }
 }

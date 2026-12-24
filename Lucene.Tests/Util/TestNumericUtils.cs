@@ -361,13 +361,13 @@ public class TestNumericUtils : LuceneTestCase
     public virtual void TestIllegalAdd()
     {
         byte[] bytes = new byte[4];
-        Arrays.Fill(bytes, (byte)(0xff));
+        Arrays.Fill(bytes, (byte)0xff);
         byte[] one = new byte[4];
         one[3] = 1;
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             NumericUtils.Add(4, 0, bytes, one, new byte[4]);
-        }));
+        });
         AssertEquals("a + b overflows bytesPerDim=4", expected.GetMessage());
     }
 
@@ -408,13 +408,13 @@ public class TestNumericUtils : LuceneTestCase
     public virtual void TestIllegalSubtract()
     {
         byte[] v1 = new byte[4];
-        v1[3] = (byte)(0xf0);
+        v1[3] = (byte)0xf0;
         byte[] v2 = new byte[4];
-        v2[3] = (byte)(0xf1);
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        v2[3] = (byte)0xf1;
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             NumericUtils.Subtract(4, 0, v1, v2, new byte[4]);
-        }));
+        });
         AssertEquals("a < b", expected.GetMessage());
     }
 

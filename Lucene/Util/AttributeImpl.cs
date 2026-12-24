@@ -34,7 +34,7 @@ public abstract class AttributeImpl : ICloneable, Attribute
     public string ReflectAsString(bool prependAttClass)
     {
         StringBuilder buffer = new StringBuilder();
-        ReflectWith(((attClass, key, value) =>
+        ReflectWith((attClass, key, value) =>
         {
             if (buffer.Length > 0)
             {
@@ -47,7 +47,7 @@ public abstract class AttributeImpl : ICloneable, Attribute
             }
 
             buffer.Append(key).Append('=').Append((value == null) ? "null" : value);
-        }));
+        });
         return buffer.ToString();
     }
 
@@ -85,7 +85,7 @@ public abstract class AttributeImpl : ICloneable, Attribute
         AttributeImpl clone = null;
         try
         {
-            clone = (AttributeImpl)(base.MemberwiseClone());
+            clone = (AttributeImpl)base.MemberwiseClone();
         }
         catch (CloneNotSupportedException e)
         {

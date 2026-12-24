@@ -44,7 +44,7 @@ public class CloseableThreadLocal<T> : IDisposable
 
     public virtual void Set(T @object)
     {
-        tl.Value = (new WeakReference<T>(@object));
+        tl.Value = new WeakReference<T>(@object);
         lock (hardRefs)
         {
             hardRefs.Put(Thread.CurrentThread, @object);

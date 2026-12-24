@@ -57,7 +57,7 @@ public abstract class FilteredIntervalsSource : IntervalsSource
 
         public override ICollection<IntervalsSource> PullUpDisjunctions(int maxGaps)
         {
-            return Disjunctions.PullUpThrough(@in, maxGaps, ((s) => new MaxWidthClass(s, maxWidth)));
+            return Disjunctions.PullUpThrough(@in, maxGaps, (s) => new MaxWidthClass(s, maxWidth));
         }
     }
 

@@ -455,7 +455,7 @@ public abstract class PointValues
             // D * (1 - ((N - n) / N)^(N/D))
             // where D is the total number of docs, N the total number of points and n the estimated point
             // count
-            long docEstimate = (long)((docCount * (1D - Math.Pow((size - estimatedPointCount) / size, size / docCount))));
+            long docEstimate = (long)(docCount * (1D - Math.Pow((size - estimatedPointCount) / size, size / docCount)));
             return docEstimate == 0L ? 1L : docEstimate;
         }
     }

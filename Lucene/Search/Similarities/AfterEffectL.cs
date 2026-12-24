@@ -16,7 +16,7 @@ public class AfterEffectL : AfterEffect
 
     public override Explanation Explain(BasicStats stats, double tfn)
     {
-        return Explanation.Match((float)((ScoreTimes1pTfn(stats) / (1 + tfn))), GetType().GetSimpleName() + ", computed as 1 / (tfn + 1) from:", Explanation.Match((float)(tfn), "tfn, normalized term frequency"));
+        return Explanation.Match((float)(ScoreTimes1pTfn(stats) / (1 + tfn)), GetType().GetSimpleName() + ", computed as 1 / (tfn + 1) from:", Explanation.Match((float)tfn, "tfn, normalized term frequency"));
     }
 
     public override string ToString()

@@ -21,7 +21,7 @@ public class TestRamUsageTesterOnWildAnimals : LuceneTestCase
                 ListElement last = first;
                 for (int i = 0; i < mid; i++)
                 {
-                    last = (last.next = new ListElement());
+                    last = last.next = new ListElement();
                 }
 
                 // cause SOE or pass.

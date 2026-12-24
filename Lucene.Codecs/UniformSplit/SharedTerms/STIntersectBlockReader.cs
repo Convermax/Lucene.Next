@@ -48,6 +48,6 @@ public class STIntersectBlockReader : IntersectBlockReader
     protected override BlockTermState ReadTermState()
     {
         termStatesReadBuffer.SetPosition(blockFirstLineStart + blockHeader.GetTermStatesBaseOffset() + blockLine.GetTermStateRelativeOffset());
-        return ((STBlockLine.Serializer)(blockLineReader)).ReadTermStateForField(fieldMetadata.GetFieldInfo().number, termStatesReadBuffer, termStateSerializer, blockHeader, fieldInfos, scratchTermState);
+        return ((STBlockLine.Serializer)blockLineReader).ReadTermStateForField(fieldMetadata.GetFieldInfo().number, termStatesReadBuffer, termStateSerializer, blockHeader, fieldInfos, scratchTermState);
     }
 }

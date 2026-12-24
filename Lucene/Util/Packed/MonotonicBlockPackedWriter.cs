@@ -24,7 +24,7 @@ public sealed class MonotonicBlockPackedWriter : AbstractBlockPackedWriter
     {
         if (Asserts.Enabled && !(off > 0))
             throw new InvalidOperationException("off>0");
-        float avg = off == 1 ? 0F : (float)((values[off - 1] - values[0])) / (off - 1);
+        float avg = off == 1 ? 0F : (float)(values[off - 1] - values[0]) / (off - 1);
         long min = values[0];
         // adjust min so that all deltas will be positive
         for (int i = 1; i < off; ++i)

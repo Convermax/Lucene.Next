@@ -204,7 +204,7 @@ public class TestConstantScoreBulkScorer : LuceneTestCase
         int maxDoc = 100000;
         FixedBitSet match = ModBitSet(maxDoc, 5);
         DocIdSetIterator wrapped = TwoPhaseIterator.AsDocIdSetIterator(new BulkTwoPhase(SupersetOf(match, maxDoc), match));
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new ConstantScoreBulkScorer(1F, ScoreMode.COMPLETE_NO_SCORES, wrapped)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new ConstantScoreBulkScorer(1F, ScoreMode.COMPLETE_NO_SCORES, wrapped));
         AssertEquals("Iterator must not wrap a TwoPhaseIterator", e.GetMessage());
     }
 }

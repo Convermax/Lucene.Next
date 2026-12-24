@@ -113,7 +113,7 @@ public sealed class FunctionScoreQuery : Query
             return true;
         if (o == null || !SameClassAs(o))
             return false;
-        FunctionScoreQuery that = (FunctionScoreQuery)(o);
+        FunctionScoreQuery that = (FunctionScoreQuery)o;
         return Objects.Equals(@in, that.@in) && Objects.Equals(source, that.source);
     }
 
@@ -181,7 +181,7 @@ public sealed class FunctionScoreQuery : Query
             }
             else if (boost != 1F)
             {
-                expl = Explanation.Match((float)((value * boost)), "weight(" + GetQuery().ToString() + "), product of:", Explanation.Match(boost, "boost"), expl);
+                expl = Explanation.Match((float)(value * boost), "weight(" + GetQuery().ToString() + "), product of:", Explanation.Match(boost, "boost"), expl);
             }
             else
             {
@@ -213,7 +213,7 @@ public sealed class FunctionScoreQuery : Query
                     double factor = scores.DoubleValue();
                     if (factor >= 0)
                     {
-                        return (float)((factor * this.pclass.boost));
+                        return (float)(factor * this.pclass.boost);
                     }
                 }
 
@@ -314,7 +314,7 @@ public sealed class FunctionScoreQuery : Query
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            MultiplicativeBoostValuesSource that = (MultiplicativeBoostValuesSource)(o);
+            MultiplicativeBoostValuesSource that = (MultiplicativeBoostValuesSource)o;
             return Objects.Equals(boost, that.boost);
         }
 
@@ -404,7 +404,7 @@ public sealed class FunctionScoreQuery : Query
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            QueryBoostValuesSource that = (QueryBoostValuesSource)(o);
+            QueryBoostValuesSource that = (QueryBoostValuesSource)o;
             return FloatUtils.Compare(that.boost, boost) == 0 && Objects.Equals(query, that.query);
         }
 

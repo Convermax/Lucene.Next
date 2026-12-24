@@ -372,7 +372,7 @@ public sealed class WordDelimiterFilter : TokenFilter
         savedEndOffset = offsetAttribute.EndOffset();
         // if length by start + end offsets doesn't match the term text then assume this is a synonym
         // and don't adjust the offsets.
-        hasIllegalOffsets = (savedEndOffset - savedStartOffset != termAttribute.Length);
+        hasIllegalOffsets = savedEndOffset - savedStartOffset != termAttribute.Length;
         savedType = typeAttribute.Type();
         if (savedBuffer.Length < termAttribute.Length)
         {

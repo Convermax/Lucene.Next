@@ -43,7 +43,7 @@ public class TestIndexReaderClose : LuceneTestCase
                 reader.GetReaderCacheHelper().AddClosedListener(new FaultyListener().OnClose);
             }
 
-            InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => reader.Dispose()));
+            InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () => reader.Dispose());
             if (throwOnClose)
             {
                 AssertEquals("BOOM!", expected.GetMessage());
@@ -53,7 +53,7 @@ public class TestIndexReaderClose : LuceneTestCase
                 AssertEquals("GRRRRRRRRRRRR!", expected.GetMessage());
             }
 
-            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() => reader.Terms("someField")));
+            ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () => reader.Terms("someField"));
             if (Random().NextBoolean())
             {
                 // call it again
@@ -182,26 +182,26 @@ public class TestIndexReaderClose : LuceneTestCase
         DirectoryReader r = DirectoryReader.Open(w);
         w.Dispose();
         // The reader is open, everything should work
-        r.GetReaderCacheHelper().AddClosedListener(((_) =>
+        r.GetReaderCacheHelper().AddClosedListener((_) =>
         {
-        }));
-        r.Leaves()[0].Reader().GetReaderCacheHelper().AddClosedListener(((_) =>
+        });
+        r.Leaves()[0].Reader().GetReaderCacheHelper().AddClosedListener((_) =>
         {
-        }));
-        r.Leaves()[0].Reader().GetCoreCacheHelper().AddClosedListener(((_) =>
+        });
+        r.Leaves()[0].Reader().GetCoreCacheHelper().AddClosedListener((_) =>
         {
-        }));
+        });
         // But now we close
         r.Dispose();
-        ExpectThrows(typeof(ObjectDisposedException), (() => r.GetReaderCacheHelper().AddClosedListener(((_) =>
+        ExpectThrows(typeof(ObjectDisposedException), () => r.GetReaderCacheHelper().AddClosedListener((_) =>
         {
-        }))));
-        ExpectThrows(typeof(ObjectDisposedException), (() => r.Leaves()[0].Reader().GetReaderCacheHelper().AddClosedListener(((_) =>
+        }));
+        ExpectThrows(typeof(ObjectDisposedException), () => r.Leaves()[0].Reader().GetReaderCacheHelper().AddClosedListener((_) =>
         {
-        }))));
-        ExpectThrows(typeof(ObjectDisposedException), (() => r.Leaves()[0].Reader().GetCoreCacheHelper().AddClosedListener(((_) =>
+        }));
+        ExpectThrows(typeof(ObjectDisposedException), () => r.Leaves()[0].Reader().GetCoreCacheHelper().AddClosedListener((_) =>
         {
-        }))));
+        }));
         dir.Dispose();
     }
 }

@@ -27,7 +27,7 @@ internal abstract class RewriteQuery<SQ> : Lucene.Search.Query
 
     public override bool Equals(Lucene.Search.Query other)
     {
-        return SameClassAs(other) && EqualsTo((RewriteQuery<SQ>)(other));
+        return SameClassAs(other) && EqualsTo((RewriteQuery<SQ>)other);
     }
 
     private bool EqualsTo(RewriteQuery<SQ> other)

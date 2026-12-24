@@ -30,8 +30,8 @@ public class TestByteArrayDataInput : LuceneTestCase
         // write some primitives using ByteArrayDataOutput:
         byte[] bytes = new byte[32];
         ByteArrayDataOutput @out = new ByteArrayDataOutput(bytes);
-        @out.WriteByte((byte)(43));
-        @out.WriteShort((short)(12345));
+        @out.WriteByte((byte)43);
+        @out.WriteShort((short)12345);
         @out.WriteInt(1234567890);
         @out.WriteLong(1234567890123456789L);
         int size = @out.GetPosition();

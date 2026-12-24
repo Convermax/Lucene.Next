@@ -57,7 +57,7 @@ public abstract class BaseCharFilter : CharFilter
             diffs = ArrayUtil.Grow(diffs);
         }
 
-        if (Asserts.Enabled && !((size == 0 || off >= offsets[size - 1])))
+        if (Asserts.Enabled && !(size == 0 || off >= offsets[size - 1]))
             throw new InvalidOperationException("Offset #" + size + "(" + off + ") is less than the last recorded offset " + offsets[size - 1] + "\n" + Arrays.ToString(offsets) + "\n" + Arrays.ToString(diffs));
         if (size == 0 || off != offsets[size - 1])
         {

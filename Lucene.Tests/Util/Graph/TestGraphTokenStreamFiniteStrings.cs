@@ -45,11 +45,11 @@ public class TestGraphTokenStreamFiniteStrings : LuceneTestCase
 
     public virtual void TestIllegalState()
     {
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             TokenStream ts = new CannedTokenStream(Token("a", 0, 1), Token("b", 1, 1));
             new GraphTokenStreamFiniteStrings(ts).GetFiniteStrings();
-        }));
+        });
     }
 
     public virtual void TestEmpty()

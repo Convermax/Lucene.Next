@@ -45,7 +45,7 @@ public abstract class IndriQuery : Query, IEnumerable<BooleanClause>
 
     public override bool Equals(Query o)
     {
-        return SameClassAs(o) && EqualsTo((IndriQuery)(o));
+        return SameClassAs(o) && EqualsTo((IndriQuery)o);
     }
 
     public override void Visit(QueryVisitor visitor)

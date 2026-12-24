@@ -39,20 +39,20 @@ public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("Truncate", TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY, "5", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameter(s):"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("Truncate", TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY, "5", TruncateTokenFilterFactory.TRUNCATE_AFTER_CHARS_KEY, "6");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Can only give one of the following parameters:"));
-        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("Truncate", "prefixLength", "3");
-        }));
+        });
         string msg = expected.GetMessage();
         int idx1 = msg.IndexOf("Unknown parameter(s):", StringComparison.Ordinal);
         int idx2 = msg.IndexOf("prefixLength", StringComparison.Ordinal);
@@ -64,10 +64,10 @@ public class TestTruncateTokenFilterFactory : BaseTokenStreamFactoryTestCase
     /// </summary>
     public virtual void TestNonPositivePrefixLengthArgument()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("Truncate", TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY, "-5");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains(TruncateTokenFilterFactory.TRUNCATE_AFTER_CODEPOINTS_KEY + " parameter must be a positive number: -5"));
     }
 }

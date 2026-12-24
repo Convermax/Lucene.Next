@@ -26,7 +26,7 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
         {
             Document doc = new Document();
             doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
-            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
             e.GetMessage().Contains("HnswBitVectorsFormat only supports BYTE encoding");
         }
     }
@@ -37,28 +37,28 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
         {
             new byte[]
             {
-                (byte)(0b10101110),
-                (byte)(0b01010111)
+                (byte)0b10101110,
+                (byte)0b01010111
             },
             new byte[]
             {
-                (byte)(0b11111000),
-                (byte)(0b00001111)
+                (byte)0b11111000,
+                (byte)0b00001111
             },
             new byte[]
             {
-                (byte)(0b11001100),
-                (byte)(0b00110011)
+                (byte)0b11001100,
+                (byte)0b00110011
             },
             new byte[]
             {
-                (byte)(0b11111111),
-                (byte)(0b00000000)
+                (byte)0b11111111,
+                (byte)0b00000000
             },
             new byte[]
             {
-                (byte)(0b00000000),
-                (byte)(0b00000000)
+                (byte)0b00000000,
+                (byte)0b00000000
             }
         };
         using (Directory dir = NewDirectory())
@@ -114,11 +114,11 @@ public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
 
     public virtual void TestLimits()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(-1, 20)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(0, 20)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(20, 0)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(20, -1)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(512 + 1, 20)));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(20, 3201)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new HnswBitVectorsFormat(-1, 20));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new HnswBitVectorsFormat(0, 20));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new HnswBitVectorsFormat(20, 0));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new HnswBitVectorsFormat(20, -1));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new HnswBitVectorsFormat(512 + 1, 20));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new HnswBitVectorsFormat(20, 3201));
     }
 }

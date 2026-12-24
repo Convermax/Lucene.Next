@@ -18,7 +18,7 @@ public class TestCharObjectHashMap : LuceneTestCase
     /// </summary>
     private static char Cast(int v)
     {
-        return (char)(('a' + v));
+        return (char)('a' + v);
     }
 
     /// <summary>
@@ -67,7 +67,7 @@ public class TestCharObjectHashMap : LuceneTestCase
             int occupied = 0;
             for (int i = 0; i <= map.mask; i++)
             {
-                if (((map.keys[i]) == 0))
+                if (map.keys[i] == 0)
                 {
                 }
                 else
@@ -168,10 +168,10 @@ public class TestCharObjectHashMap : LuceneTestCase
         AssertEquals(value2, map.IndexGet(map.IndexOf(key1)));
         if (TEST_ASSERTS_ENABLED)
         {
-            ExpectThrows(typeof(InvalidOperationException), (() =>
+            ExpectThrows(typeof(InvalidOperationException), () =>
             {
                 map.IndexGet(map.IndexOf(key2));
-            }));
+            });
         }
 
         AssertEquals(value1, map.IndexReplace(map.IndexOf(keyE), value3));

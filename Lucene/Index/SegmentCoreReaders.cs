@@ -179,7 +179,7 @@ internal sealed class SegmentCoreReaders
     {
         // Java holds the lock of the set meanwhile. A listener takes the lock of the query cache, which adds
         // listeners while it holds that lock, so the two could wait for each other.
-        IOUtils.ApplyToAll(coreClosedListeners, ((l) => l(cacheHelper.GetKey())));
+        IOUtils.ApplyToAll(coreClosedListeners, (l) => l(cacheHelper.GetKey()));
     }
 
     public override string ToString()

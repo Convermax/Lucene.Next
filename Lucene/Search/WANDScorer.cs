@@ -58,7 +58,7 @@ internal sealed class WANDScorer : Scorer
             throw new InvalidOperationException("maxScore>=0");
         // NOTE: because doubles have more amplitude than floats for the
         // exponent, the scalb call produces an accurate value.
-        double scaled = Math.ScaleB((double)(maxScore), scalingFactor);
+        double scaled = Math.ScaleB((double)maxScore, scalingFactor);
         if (scaled > MAX_SCALED_SCORE)
         {
             // This happens if one scorer returns +Infty as a max score, or if the scorer returns greater
@@ -67,7 +67,7 @@ internal sealed class WANDScorer : Scorer
         }
 
         // round up, cast is accurate since value is < 2^24
-        return (long)(Math.Ceiling(scaled));
+        return (long)Math.Ceiling(scaled);
     }
 
     /// <summary>
@@ -76,15 +76,15 @@ internal sealed class WANDScorer : Scorer
     /// </summary>
     private static long ScaleMinScore(float minScore, int scalingFactor)
     {
-        if (Asserts.Enabled && !(float.IsFinite(minScore)))
+        if (Asserts.Enabled && !float.IsFinite(minScore))
             throw new InvalidOperationException("Float.IsFinite(minScore)");
         if (Asserts.Enabled && !(minScore >= 0))
             throw new InvalidOperationException("minScore>=0");
         // like for scaleMaxScore, this scalb call is accurate
-        double scaled = Math.ScaleB((double)(minScore), scalingFactor);
+        double scaled = Math.ScaleB((double)minScore, scalingFactor);
         // round down, cast might lower the value again if scaled > long.MaxValue
         // which is fine
-        return (long)(Math.Floor(scaled));
+        return (long)Math.Floor(scaled);
     }
 
     private readonly int scalingFactor;
@@ -152,7 +152,7 @@ internal sealed class WANDScorer : Scorer
                 maxScoreSumDouble += maxScore;
             }
 
-            float maxScoreSum = (float)(MathUtil.SumUpperBound(maxScoreSumDouble, scorers.Count));
+            float maxScoreSum = (float)MathUtil.SumUpperBound(maxScoreSumDouble, scorers.Count);
             this.scalingFactor = ScalingFactor(maxScoreSum);
         }
         else
@@ -329,12 +329,12 @@ internal sealed class WANDScorer : Scorer
             long scaledLeadScore = 0;
             if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
             {
-                scaledLeadScore = ScaleMaxScore((float)(MathUtil.SumUpperBound(this.pclass.leadScore, FLOAT_MANTISSA_BITS)), this.pclass.scalingFactor);
+                scaledLeadScore = ScaleMaxScore((float)MathUtil.SumUpperBound(this.pclass.leadScore, FLOAT_MANTISSA_BITS), this.pclass.scalingFactor);
             }
 
             while (scaledLeadScore < this.pclass.minCompetitiveScore || this.pclass.freq < this.pclass.minShouldMatch)
             {
-                if (Asserts.Enabled && !(this.pclass.EnsureConsistent()))
+                if (Asserts.Enabled && !this.pclass.EnsureConsistent())
                     throw new InvalidOperationException("EnsureConsistent()");
                 if (scaledLeadScore + this.pclass.tailMaxScore < this.pclass.minCompetitiveScore || this.pclass.freq + this.pclass.tailSize < this.pclass.minShouldMatch)
                 {
@@ -350,12 +350,12 @@ internal sealed class WANDScorer : Scorer
                     {
                         if (Asserts.Enabled && !(prevLead == this.pclass.lead.next))
                             throw new InvalidOperationException("prevLead==lead.next");
-                        scaledLeadScore = ScaleMaxScore((float)(MathUtil.SumUpperBound(this.pclass.leadScore, FLOAT_MANTISSA_BITS)), this.pclass.scalingFactor);
+                        scaledLeadScore = ScaleMaxScore((float)MathUtil.SumUpperBound(this.pclass.leadScore, FLOAT_MANTISSA_BITS), this.pclass.scalingFactor);
                     }
                 }
             }
 
-            if (Asserts.Enabled && !(this.pclass.EnsureConsistent()))
+            if (Asserts.Enabled && !this.pclass.EnsureConsistent())
                 throw new InvalidOperationException("EnsureConsistent()");
             return true;
         }
@@ -608,7 +608,7 @@ internal sealed class WANDScorer : Scorer
 
         tailSize = 0;
         tailMaxScore = 0;
-        if (Asserts.Enabled && !(EnsureConsistent()))
+        if (Asserts.Enabled && !EnsureConsistent())
             throw new InvalidOperationException("EnsureConsistent()");
     }
 
@@ -626,7 +626,7 @@ internal sealed class WANDScorer : Scorer
             }
         }
 
-        return (float)(leadScore);
+        return (float)leadScore;
     }
 
     public override int AdvanceShallow(int target)
@@ -661,7 +661,7 @@ internal sealed class WANDScorer : Scorer
             }
         }
 
-        return (float)(MathUtil.SumUpperBound(maxScoreSum, allScorers.Length));
+        return (float)MathUtil.SumUpperBound(maxScoreSum, allScorers.Length);
     }
 
     public override int DocID()

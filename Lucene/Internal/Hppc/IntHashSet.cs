@@ -87,9 +87,9 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
 
     public virtual bool Add(int key)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
-            if (Asserts.Enabled && !(((keys[mask + 1]) == 0)))
+            if (Asserts.Enabled && !(keys[mask + 1] == 0))
                 throw new InvalidOperationException("((keys[mask+1])==0)");
             bool added = !hasEmptyKey;
             hasEmptyKey = true;
@@ -103,7 +103,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((key) == (existing)))
+                if (key == existing)
                 {
                     return false;
                 }
@@ -153,7 +153,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
     public virtual int AddAll(IntHashSet set)
     {
         EnsureCapacity(set.Size());
-        return AddAll((IEnumerable<IntCursor>)(set));
+        return AddAll((IEnumerable<IntCursor>)set);
     }
 
     /// <summary>
@@ -191,7 +191,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
 
     public virtual int[] ToArray()
     {
-        int[] cloned = (new int[Size()]);
+        int[] cloned = new int[Size()];
         int j = 0;
         if (hasEmptyKey)
         {
@@ -218,7 +218,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
     /// </summary>
     public virtual bool Remove(int key)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
             bool hadEmptyKey = hasEmptyKey;
             hasEmptyKey = false;
@@ -232,7 +232,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((key) == (existing)))
+                if (key == existing)
                 {
                     ShiftConflictingKeys(slot);
                     return true;
@@ -287,7 +287,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
 
     public virtual bool Contains(int key)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey;
         }
@@ -299,7 +299,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((key) == (existing)))
+                if (key == existing)
                 {
                     return true;
                 }
@@ -401,7 +401,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
         try
         {
             /*  */
-            IntHashSet cloned = (IntHashSet)(base.MemberwiseClone());
+            IntHashSet cloned = (IntHashSet)base.MemberwiseClone();
             cloned.keys = (int[])keys.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = ITERATION_SEED.IncrementAndGet();
@@ -500,7 +500,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
     protected virtual int HashKey(int key)
     {
         // Handled as a special case (empty slot marker).
-        if (Asserts.Enabled && !(!((key) == 0)))
+        if (Asserts.Enabled && !(!(key == 0)))
             throw new InvalidOperationException("!((key)==0)");
         return BitMixer.MixPhi(key);
     }
@@ -527,7 +527,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
     public virtual int IndexOf(int key)
     {
         int mask = this.mask;
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey ? mask + 1 : ~(mask + 1);
         }
@@ -538,7 +538,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((key) == (existing)))
+                if (key == existing)
                 {
                     return slot;
                 }
@@ -599,7 +599,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
             throw new InvalidOperationException("The index must point at an existing key.");
         if (Asserts.Enabled && !(index <= mask || (index == mask + 1 && hasEmptyKey)))
             throw new InvalidOperationException("index<=mask||(index==mask+1&&hasEmptyKey)");
-        if (Asserts.Enabled && !(((keys[index]) == (equivalentKey))))
+        if (Asserts.Enabled && !(keys[index] == equivalentKey))
             throw new InvalidOperationException("((keys[index])==(equivalentKey))");
         int previousValue = keys[index];
         keys[index] = equivalentKey;
@@ -619,17 +619,17 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
         if (Asserts.Enabled && !(index < 0))
             throw new InvalidOperationException("The index must not point at an existing key.");
         index = ~index;
-        if (((key) == 0))
+        if (key == 0)
         {
             if (Asserts.Enabled && !(index == mask + 1))
                 throw new InvalidOperationException("index==mask+1");
-            if (Asserts.Enabled && !(((keys[index]) == 0)))
+            if (Asserts.Enabled && !(keys[index] == 0))
                 throw new InvalidOperationException("((keys[index])==0)");
             hasEmptyKey = true;
         }
         else
         {
-            if (Asserts.Enabled && !(((keys[index]) == 0)))
+            if (Asserts.Enabled && !(keys[index] == 0))
                 throw new InvalidOperationException("((keys[index])==0)");
             if (assigned == resizeAt)
             {
@@ -682,7 +682,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
     /// </summary>
     protected virtual void Rehash(int[] fromKeys)
     {
-        if (Asserts.Enabled && !(HashContainers.CheckPowerOfTwo(fromKeys.Length - 1)))
+        if (Asserts.Enabled && !HashContainers.CheckPowerOfTwo(fromKeys.Length - 1))
             throw new InvalidOperationException("HashContainers.CheckPowerOfTwo(fromKeys.length-1)");
         // Rehash all stored keys into the new buffers.
         int[] keys = this.keys;
@@ -693,7 +693,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
             if (!((existing = fromKeys[i]) == 0))
             {
                 int slot = HashKey(existing) & mask;
-                while (!((keys[slot]) == 0))
+                while (!(keys[slot] == 0))
                 {
                     slot = (slot + 1) & mask;
                 }
@@ -738,7 +738,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
     /// </summary>
     protected virtual void AllocateThenInsertThenRehash(int slot, int pendingKey)
     {
-        if (Asserts.Enabled && !(assigned == resizeAt && ((keys[slot]) == 0) && !((pendingKey) == 0)))
+        if (Asserts.Enabled && !(assigned == resizeAt && (keys[slot] == 0) && !(pendingKey == 0)))
             throw new InvalidOperationException("assigned==resizeAt&&((keys[slot])==0)&&!((pendingKey)==0)");
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         int[] prevKeys = this.keys;
@@ -765,7 +765,7 @@ public class IntHashSet : IEnumerable<IntCursor>, Accountable, ICloneable
         {
             int slot = (gapSlot + (++distance)) & mask;
             int existing = keys[slot];
-            if (((existing) == 0))
+            if (existing == 0)
             {
                 break;
             }

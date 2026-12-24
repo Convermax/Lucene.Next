@@ -12,7 +12,7 @@ public class MutableValueFloat : MutableValue
 
     public override void Copy(MutableValue source)
     {
-        MutableValueFloat s = (MutableValueFloat)(source);
+        MutableValueFloat s = (MutableValueFloat)source;
         value = s.value;
         exists = s.exists;
     }
@@ -29,7 +29,7 @@ public class MutableValueFloat : MutableValue
     {
         if (Asserts.Enabled && !(exists || 0.0F == value))
             throw new InvalidOperationException("exists||0.0F==value");
-        MutableValueFloat b = (MutableValueFloat)(other);
+        MutableValueFloat b = (MutableValueFloat)other;
         return value == b.value && exists == b.exists;
     }
 
@@ -37,7 +37,7 @@ public class MutableValueFloat : MutableValue
     {
         if (Asserts.Enabled && !(exists || 0.0F == value))
             throw new InvalidOperationException("exists||0.0F==value");
-        MutableValueFloat b = (MutableValueFloat)(other);
+        MutableValueFloat b = (MutableValueFloat)other;
         int c = FloatUtils.Compare(value, b.value);
         if (c != 0)
             return c;

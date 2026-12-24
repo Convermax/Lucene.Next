@@ -38,11 +38,11 @@ internal sealed class Stemmer
     public IList<CharsRef> Stem(char[] word, int length)
     {
         IList<CharsRef> list = new List<CharsRef>();
-        Analyze(word, length, ((stem, _, morphDataId, _, _, _, _) =>
+        Analyze(word, length, (stem, _, morphDataId, _, _, _, _) =>
         {
             list.Add(NewStem(stem, morphDataId));
             return true;
-        }));
+        });
         return list;
     }
 
@@ -75,7 +75,7 @@ internal sealed class Stemmer
         WordCase wordCase = CaseOf(word, length);
         if (wordCase == WordCase.UPPER || wordCase == WordCase.TITLE)
         {
-            CaseVariationProcessor variationProcessor = ((variant, varLength, _) => DoStem(variant, 0, varLength, WordContext.SIMPLE_WORD, processor));
+            CaseVariationProcessor variationProcessor = (variant, varLength, _) => DoStem(variant, 0, varLength, WordContext.SIMPLE_WORD, processor);
             VaryCase(word, length, wordCase, variationProcessor);
         }
     }
@@ -238,7 +238,7 @@ internal sealed class Stemmer
                     tails = Stream<string>.Of(new string(word, ss + 2, length - ss - 2));
                 }
 
-                return tails.FlatMap(((s) => Stream<string>.Of(prefix + "ss" + s, prefix + "ß" + s)));
+                return tails.FlatMap((s) => Stream<string>.Of(prefix + "ss" + s, prefix + "ß" + s));
             }
         }
 

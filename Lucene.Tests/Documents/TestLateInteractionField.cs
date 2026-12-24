@@ -44,13 +44,13 @@ public class TestLateInteractionField : LuceneTestCase
 
     public virtual void TestInputValidation()
     {
-        ExpectThrows(typeof(ArgumentException), (() => LateInteractionField.Encode(null)));
-        ExpectThrows(typeof(ArgumentException), (() => new LateInteractionField("test", null)));
-        ExpectThrows(typeof(ArgumentException), (() => LateInteractionField.Encode(new float[0][])));
-        ExpectThrows(typeof(ArgumentException), (() => LateInteractionField.Encode(new float[3][])));
+        ExpectThrows(typeof(ArgumentException), () => LateInteractionField.Encode(null));
+        ExpectThrows(typeof(ArgumentException), () => new LateInteractionField("test", null));
+        ExpectThrows(typeof(ArgumentException), () => LateInteractionField.Encode(new float[0][]));
+        ExpectThrows(typeof(ArgumentException), () => LateInteractionField.Encode(new float[3][]));
         float[][] emptyTokens = new float[1][];
         emptyTokens[0] = new float[0];
-        ExpectThrows(typeof(ArgumentException), (() => LateInteractionField.Encode(emptyTokens)));
+        ExpectThrows(typeof(ArgumentException), () => LateInteractionField.Encode(emptyTokens));
         int dim = 128;
         int numVectors = Random().NextInt(3, 12);
         float[][] value = new float[numVectors][];
@@ -67,7 +67,7 @@ public class TestLateInteractionField : LuceneTestCase
         }
 
         value[numVectors - 1] = TestVectorUtil.RandomVector(dim + 2);
-        ExpectThrows(typeof(ArgumentException), (() => LateInteractionField.Encode(value)));
+        ExpectThrows(typeof(ArgumentException), () => LateInteractionField.Encode(value));
     }
 
     private void AssertEqualArrays(float[][] a, float[][] b)

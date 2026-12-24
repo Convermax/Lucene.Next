@@ -61,7 +61,7 @@ public sealed class ShapeField
             }
             else
             {
-                bytes = ((BytesRef)(fieldsData)).bytes;
+                bytes = ((BytesRef)fieldsData).bytes;
             }
 
             EncodeTriangle(bytes, aY, aX, abFromShape, bY, bX, bcFromShape, cY, cX, caFromShape);
@@ -257,9 +257,9 @@ public sealed class ShapeField
             throw new ArgumentException("Could not encode the provided triangle");
         }
 
-        bits |= (ab) ? (1 << 3) : 0;
-        bits |= (bc) ? (1 << 4) : 0;
-        bits |= (ca) ? (1 << 5) : 0;
+        bits |= ab ? (1 << 3) : 0;
+        bits |= bc ? (1 << 4) : 0;
+        bits |= ca ? (1 << 5) : 0;
         NumericUtils.IntToSortableBytes(minY, bytes, 0);
         NumericUtils.IntToSortableBytes(minX, bytes, BYTES);
         NumericUtils.IntToSortableBytes(maxY, bytes, 2 * BYTES);
@@ -493,7 +493,7 @@ public sealed class ShapeField
 
         public override bool Equals(object o)
         {
-            DecodedTriangle other = (DecodedTriangle)(o);
+            DecodedTriangle other = (DecodedTriangle)o;
             return (aX == other.aX && bX == other.bX && cX == other.cX) && (aY == other.aY && bY == other.bY && cY == other.cY) && (ab == other.ab && bc == other.bc && ca == other.ca);
         }
 

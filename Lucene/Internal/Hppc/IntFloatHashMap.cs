@@ -84,7 +84,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         if (Asserts.Enabled && !(assigned < this.mask + 1))
             throw new InvalidOperationException("assigned<mask+1");
         int mask = this.mask;
-        if (((key) == 0))
+        if (key == 0)
         {
             float previousValue = hasEmptyKey ? values[mask + 1] : 0;
             hasEmptyKey = true;
@@ -98,7 +98,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
                     float previousValue = values[slot];
                     values[slot] = value;
@@ -201,7 +201,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
     public virtual float Remove(int key)
     {
         int mask = this.mask;
-        if (((key) == 0))
+        if (key == 0)
         {
             if (!hasEmptyKey)
             {
@@ -220,7 +220,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
                     float previousValue = values[slot];
                     ShiftConflictingKeys(slot);
@@ -236,7 +236,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
 
     public virtual float Get(int key)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey ? values[mask + 1] : 0;
         }
@@ -248,7 +248,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
                     return values[slot];
                 }
@@ -262,7 +262,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
 
     public virtual float GetOrDefault(int key, float defaultValue)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey ? values[mask + 1] : defaultValue;
         }
@@ -274,7 +274,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
                     return values[slot];
                 }
@@ -288,7 +288,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
 
     public virtual bool ContainsKey(int key)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey;
         }
@@ -300,7 +300,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
                     return true;
                 }
@@ -315,7 +315,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
     public virtual int IndexOf(int key)
     {
         int mask = this.mask;
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey ? mask + 1 : ~(mask + 1);
         }
@@ -326,7 +326,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
             int existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((existing) == (key)))
+                if (existing == key)
                 {
                     return slot;
                 }
@@ -370,7 +370,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         if (Asserts.Enabled && !(index < 0))
             throw new InvalidOperationException("The index must not point at an existing key.");
         index = ~index;
-        if (((key) == 0))
+        if (key == 0)
         {
             if (Asserts.Enabled && !(index == mask + 1))
                 throw new InvalidOperationException("index==mask+1");
@@ -379,7 +379,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         }
         else
         {
-            if (Asserts.Enabled && !(((keys[index]) == 0)))
+            if (Asserts.Enabled && !(keys[index] == 0))
                 throw new InvalidOperationException("((keys[index])==0)");
             if (assigned == resizeAt)
             {
@@ -737,7 +737,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
             {
                 index++;
                 slot = (slot + increment) & mask;
-                if (!((this.pclass.keys[slot]) == 0))
+                if (!(this.pclass.keys[slot] == 0))
                 {
                     cursor.index = slot;
                     cursor.value = this.pclass.values[slot];
@@ -763,7 +763,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         try
         {
             /*  */
-            IntFloatHashMap cloned = (IntFloatHashMap)(base.MemberwiseClone());
+            IntFloatHashMap cloned = (IntFloatHashMap)base.MemberwiseClone();
             cloned.keys = (int[])keys.Clone();
             cloned.values = (float[])values.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
@@ -828,7 +828,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
     protected virtual int HashKey(int key)
     {
         // Handled as a special case (empty slot marker).
-        if (Asserts.Enabled && !(!((key) == 0)))
+        if (Asserts.Enabled && !(!(key == 0)))
             throw new InvalidOperationException("!((key)==0)");
         return BitMixer.MixPhi(key);
     }
@@ -864,7 +864,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
             if (!((existing = fromKeys[from]) == 0))
             {
                 int slot = HashKey(existing) & mask;
-                while (!((keys[slot]) == 0))
+                while (!(keys[slot] == 0))
                 {
                     slot = (slot + 1) & mask;
                 }
@@ -913,7 +913,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
     /// </summary>
     protected virtual void AllocateThenInsertThenRehash(int slot, int pendingKey, float pendingValue)
     {
-        if (Asserts.Enabled && !(assigned == resizeAt && ((keys[slot]) == 0) && !((pendingKey) == 0)))
+        if (Asserts.Enabled && !(assigned == resizeAt && (keys[slot] == 0) && !(pendingKey == 0)))
             throw new InvalidOperationException("assigned==resizeAt&&((keys[slot])==0)&&!((pendingKey)==0)");
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         int[] prevKeys = this.keys;
@@ -943,7 +943,7 @@ public class IntFloatHashMap : IEnumerable<IntFloatHashMap.IntFloatCursor>, Acco
         {
             int slot = (gapSlot + (++distance)) & mask;
             int existing = keys[slot];
-            if (((existing) == 0))
+            if (existing == 0)
             {
                 break;
             }

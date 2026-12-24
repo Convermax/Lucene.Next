@@ -20,24 +20,24 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
             {
                 for (int i = 0; i < size; ++i)
                 {
-                    @out.WriteByte((byte)(0));
+                    @out.WriteByte((byte)0);
                 }
             }
 
             using (IndexInput @in = dir.OpenInput("a", IOContext.DEFAULT))
             {
                 long negativePos = -1234;
-                var e = ExpectThrowsAnyOf<Exception>(ListUtils.Of(typeof(ArgumentException), typeof(InvalidOperationException)), (() => @in.Seek(negativePos)));
+                var e = ExpectThrowsAnyOf<Exception>(ListUtils.Of(typeof(ArgumentException), typeof(InvalidOperationException)), () => @in.Seek(negativePos));
                 AssertTrue("does not mention negative position", e.GetMessage().Contains("negative position"));
                 long posAfterEOF = size + 123;
-                var eof = ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() => @in.Seek(posAfterEOF)));
+                var eof = ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () => @in.Seek(posAfterEOF));
                 AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.ROOT, "(pos={0})", posAfterEOF)));
                 // this test verifies that the invalid position is transformed back to original one for
                 // exception by slicing:
                 IndexInput slice = @in.Slice("slice", 33, sliceSize + 15);
                 // ensure that the slice uses multi-mmap:
                 AssertCorrectImpl(false, slice);
-                eof = ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), (() => slice.Seek(posAfterEOF)));
+                eof = ExpectThrows<EndOfStreamException>(typeof(EndOfStreamException), () => slice.Seek(posAfterEOF));
                 AssertTrue("wrong position in error message: " + eof, eof.GetMessage().Contains(String.Format(Locale.ROOT, "(pos={0})", posAfterEOF)));
             }
         }
@@ -54,18 +54,18 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
         // clone of clone
         IndexInput three = two.Clone();
         one.Dispose();
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             one.ReadVInt();
-        }));
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        });
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             two.ReadVInt();
-        }));
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        });
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             three.ReadVInt();
-        }));
+        });
         two.Dispose();
         three.Dispose();
         // test double close of master:
@@ -88,22 +88,22 @@ public class TestMultiMMap : BaseChunkedDirectoryTestCase
         // clone of clone
         IndexInput four = two.Clone();
         slicer.Dispose();
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             one.ReadInt();
-        }));
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        });
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             two.ReadInt();
-        }));
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        });
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             three.ReadInt();
-        }));
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        });
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             four.ReadInt();
-        }));
+        });
         one.Dispose();
         two.Dispose();
         three.Dispose();

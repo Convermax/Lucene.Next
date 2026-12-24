@@ -45,10 +45,10 @@ public class TestDirectPacked : LuceneTestCase
         writer.Add(0);
         writer.Add(2);
         writer.Add(1);
-        InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        InvalidOperationException expected = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             writer.Finish();
-        }));
+        });
         AssertTrue(expected.GetMessage().StartsWith("Wrong number of values added"));
         output.Dispose();
         dir.Dispose();
@@ -112,7 +112,7 @@ public class TestDirectPacked : LuceneTestCase
             IndexOutput output = directory.CreateOutput(name, IOContext.DEFAULT);
             for (long j = 0; j < offset; ++j)
             {
-                output.WriteByte((byte)(random.NextInt()));
+                output.WriteByte((byte)random.NextInt());
             }
 
             DirectWriter writer = DirectWriter.GetInstance(output, original.Length, bitsRequired);

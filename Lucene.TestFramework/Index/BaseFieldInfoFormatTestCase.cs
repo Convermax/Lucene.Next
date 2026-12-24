@@ -67,10 +67,10 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         AssertNotNull(infos2.FieldInfo("field"));
         IDictionary<string, string> attributes = infos2.FieldInfo("field").Attributes();
         // shouldn't be able to modify attributes
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
         {
             attributes.Put("bogus", "bogus");
-        }));
+        });
         dir.Dispose();
     }
 
@@ -89,10 +89,10 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         AddAttributes(fi);
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
         fail.SetDoFail();
-        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), () =>
         {
             codec.FieldInfosFormat().Write(dir, segmentInfo, "", infos, IOContext.DEFAULT);
-        }));
+        });
         fail.ClearDoFail();
         dir.Dispose();
     }
@@ -123,10 +123,10 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         AddAttributes(fi);
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
         fail.SetDoFail();
-        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), () =>
         {
             codec.FieldInfosFormat().Write(dir, segmentInfo, "", infos, IOContext.DEFAULT);
-        }));
+        });
         fail.ClearDoFail();
         dir.Dispose();
     }
@@ -158,10 +158,10 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
         codec.FieldInfosFormat().Write(dir, segmentInfo, "", infos, IOContext.DEFAULT);
         fail.SetDoFail();
-        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), () =>
         {
             codec.FieldInfosFormat().Read(dir, segmentInfo, "", IOContext.DEFAULT);
-        }));
+        });
         fail.ClearDoFail();
         dir.Dispose();
     }
@@ -193,10 +193,10 @@ public abstract class BaseFieldInfoFormatTestCase : BaseIndexFileFormatTestCase
         FieldInfos infos = INDEX_PACKAGE_ACCESS.NewFieldInfosBuilder(null, null).Add(fi).Finish();
         codec.FieldInfosFormat().Write(dir, segmentInfo, "", infos, IOContext.DEFAULT);
         fail.SetDoFail();
-        ExpectThrows<FakeIOException>(typeof(FakeIOException), (() =>
+        ExpectThrows<FakeIOException>(typeof(FakeIOException), () =>
         {
             codec.FieldInfosFormat().Read(dir, segmentInfo, "", IOContext.DEFAULT);
-        }));
+        });
         fail.ClearDoFail();
         dir.Dispose();
     }

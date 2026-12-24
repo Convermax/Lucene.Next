@@ -13,7 +13,7 @@ public class TestNoMergePolicy : BaseMergePolicyTestCase
     public virtual void DoTestNoMergePolicy()
     {
         MergePolicy mp = MergePolicy();
-        AssertNull(mp.FindMerges(null, (SegmentInfos)(null), null));
+        AssertNull(mp.FindMerges(null, (SegmentInfos)null, null));
         AssertNull(mp.FindForcedMerges(null, 0, null, null));
         AssertNull(mp.FindForcedDeletesMerges(null, null));
     }

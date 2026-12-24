@@ -256,7 +256,7 @@ public sealed class FlattenGraphFilter : TokenFilter
         int freeBefore = output.inputNodes.Stream().Min().OrElseThrow();
         // This will catch a node being freed early if it is input to the next output.
         // Could a freed early node be input to a later output?
-        if (Asserts.Enabled && !(outputNodes[outputFrom].inputNodes.Stream().NoneMatch(((n) => freeBefore > n))))
+        if (Asserts.Enabled && !outputNodes[outputFrom].inputNodes.Stream().NoneMatch((n) => freeBefore > n))
             throw new InvalidOperationException("FreeBefore " + freeBefore + " will free in use nodes");
         inputNodes.FreeBefore(freeBefore);
         outputNodes.FreeBefore(outputFrom);
@@ -321,7 +321,7 @@ public sealed class FlattenGraphFilter : TokenFilter
                          * Related test testAltPathLastStepHole
                          * The last node in the alt path didn't arrive to remove this reference.
                          */
-                        if (Asserts.Enabled && !(inputNodes[inputFrom].tokens.IsEmpty()))
+                        if (Asserts.Enabled && !inputNodes[inputFrom].tokens.IsEmpty())
                             throw new InvalidOperationException("about to remove non empty edge");
                         outSrc.inputNodes.RemoveElement(inputFrom);
                         src.outputNode = -1;
@@ -357,7 +357,7 @@ public sealed class FlattenGraphFilter : TokenFilter
                     if (dest.outputNode != -1)
                     {
                         bool removed = outputNodes[dest.outputNode].inputNodes.RemoveElement(inputTo);
-                        if (Asserts.Enabled && !(removed))
+                        if (Asserts.Enabled && !removed)
                             throw new InvalidOperationException("removed");
                     }
 

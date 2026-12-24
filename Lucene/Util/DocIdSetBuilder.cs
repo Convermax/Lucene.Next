@@ -154,7 +154,7 @@ public sealed class DocIdSetBuilder
         else
         {
             // otherwise compute from index stats
-            this.numValuesPerDoc = (double)(valueCount) / docCount;
+            this.numValuesPerDoc = (double)valueCount / docCount;
         }
 
         if (Asserts.Enabled && !(numValuesPerDoc >= 1))
@@ -174,7 +174,7 @@ public sealed class DocIdSetBuilder
     /// </summary>
     public void Add(DocIdSetIterator iter)
     {
-        int cost = (int)(Math.Min(int.MaxValue, iter.Cost()));
+        int cost = (int)Math.Min(int.MaxValue, iter.Cost());
         BulkAdder adder = Grow(cost);
         if (bitSet != null)
         {
@@ -207,7 +207,7 @@ public sealed class DocIdSetBuilder
     {
         if (bitSet == null)
         {
-            if ((long)(totalAllocated) + numDocs <= threshold)
+            if ((long)totalAllocated + numDocs <= threshold)
             {
                 EnsureBufferCapacity(numDocs);
             }
@@ -348,7 +348,7 @@ public sealed class DocIdSetBuilder
                 }
                 else
                 {
-                    if (Asserts.Enabled && !(NoDups(concatenated.array, concatenated.length)))
+                    if (Asserts.Enabled && !NoDups(concatenated.array, concatenated.length))
                         throw new InvalidOperationException("NoDups(concatenated.array,concatenated.length)");
                     l = concatenated.length;
                 }

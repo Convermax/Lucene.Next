@@ -126,8 +126,8 @@ public class FingerprintFilter : TokenFilter
         object[] items = uniqueTerms.ToArray();
         Arrays.Sort(items, WrapperUtils.Create<object>((o1, o2) =>
         {
-            char[] v1 = (char[])(o1);
-            char[] v2 = (char[])(o2);
+            char[] v1 = (char[])o1;
+            char[] v2 = (char[])o2;
             int len1 = v1.Length;
             int len2 = v2.Length;
             int lim = Math.Min(len1, len2);
@@ -155,7 +155,7 @@ public class FingerprintFilter : TokenFilter
                 sb.Append(separator);
             }
 
-            sb.Append((char[])(item));
+            sb.Append((char[])item);
         }
 
         termAttribute.SetEmpty().Append(sb);

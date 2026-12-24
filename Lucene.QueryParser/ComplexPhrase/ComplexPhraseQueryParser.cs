@@ -228,7 +228,7 @@ public class ComplexPhraseQueryParser : QueryParser
                 throw new ArgumentException("Unknown query type \"" + contents.GetType().GetName() + "\" found in phrase query string \"" + phrasedQueryStringContents + "\"");
             }
 
-            BooleanQuery bq = (BooleanQuery)(contents);
+            BooleanQuery bq = (BooleanQuery)contents;
             SpanQuery[] allSpanClauses = new SpanQuery[bq.Clauses().Count];
             // For all clauses e.g. one* two~
             int i = 0;
@@ -245,13 +245,13 @@ public class ComplexPhraseQueryParser : QueryParser
 
                 while (qc is BoostQuery)
                 {
-                    qc = ((BoostQuery)(qc)).GetQuery();
+                    qc = ((BoostQuery)qc).GetQuery();
                 }
 
                 if (qc is BooleanQuery || qc is SynonymQuery)
                 {
                     List<SpanQuery> sc = new List<SpanQuery>();
-                    BooleanQuery booleanCaluse = qc is BooleanQuery ? (BooleanQuery)(qc) : Convert((SynonymQuery)(qc));
+                    BooleanQuery booleanCaluse = qc is BooleanQuery ? (BooleanQuery)qc : Convert((SynonymQuery)qc);
                     AddComplexPhraseClause(sc, booleanCaluse);
                     if (sc.Count > 0)
                     {
@@ -276,7 +276,7 @@ public class ComplexPhraseQueryParser : QueryParser
                 {
                     if (qc is TermQuery)
                     {
-                        TermQuery tq = (TermQuery)(qc);
+                        TermQuery tq = (TermQuery)qc;
                         allSpanClauses[i] = new SpanTermQuery(tq.GetTerm());
                     }
                     else
@@ -350,7 +350,7 @@ public class ComplexPhraseQueryParser : QueryParser
                 Query childQuery = clause.query;
                 while (childQuery is BoostQuery)
                 {
-                    BoostQuery bq = (BoostQuery)(childQuery);
+                    BoostQuery bq = (BoostQuery)childQuery;
                     childQuery = bq.GetQuery();
                 }
 
@@ -363,13 +363,13 @@ public class ComplexPhraseQueryParser : QueryParser
 
                 if (childQuery is TermQuery)
                 {
-                    TermQuery tq = (TermQuery)(childQuery);
+                    TermQuery tq = (TermQuery)childQuery;
                     SpanQuery stq = new SpanTermQuery(tq.GetTerm());
                     chosenList.Add(stq);
                 }
                 else if (childQuery is BooleanQuery)
                 {
-                    BooleanQuery cbq = (BooleanQuery)(childQuery);
+                    BooleanQuery cbq = (BooleanQuery)childQuery;
                     AddComplexPhraseClause(chosenList, cbq);
                 }
                 else if (childQuery is MatchNoDocsQuery)
@@ -435,7 +435,7 @@ public class ComplexPhraseQueryParser : QueryParser
 
         public override bool Equals(Query other)
         {
-            return SameClassAs(other) && EqualsTo((ComplexPhraseQuery)(other));
+            return SameClassAs(other) && EqualsTo((ComplexPhraseQuery)other);
         }
 
         private bool EqualsTo(ComplexPhraseQuery other)

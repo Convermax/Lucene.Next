@@ -25,7 +25,7 @@ public abstract class SingleFunction : ValueSource
     {
         if (this.GetType() != o.GetType())
             return false;
-        SingleFunction other = (SingleFunction)(o);
+        SingleFunction other = (SingleFunction)o;
         return this.Name().Equals(other.Name()) && this.source.Equals(other.source);
     }
 

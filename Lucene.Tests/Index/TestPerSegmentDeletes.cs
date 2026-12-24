@@ -58,7 +58,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
         // which should apply the delete id:2
         writer.DeleteDocuments(new Term("id", "2"));
         writer.Flush(false, false);
-        fsmp = (RangeMergePolicy)(writer.GetConfig().GetMergePolicy());
+        fsmp = (RangeMergePolicy)writer.GetConfig().GetMergePolicy();
         fsmp.doMerge = true;
         fsmp.start = 0;
         fsmp.length = 2;

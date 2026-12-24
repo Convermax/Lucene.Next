@@ -433,7 +433,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         pointType.SetDimensions(1, sizeof(int));
         pointType.Freeze();
         // LONG kind implies 8-byte point bytes; should fail validation against a 4-byte point type.
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("pt", pointType, LongColumn.NumericKindEnum.LONG, new int[] { 0 }, new long[] { 1 })))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("pt", pointType, LongColumn.NumericKindEnum.LONG, new int[] { 0 }, new long[] { 1 }))));
         w.Dispose();
         dir.Dispose();
     }
@@ -445,7 +445,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         FieldType pointType = new FieldType();
         pointType.SetDimensions(2, sizeof(long));
         pointType.Freeze();
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("pt", pointType, new int[] { 0 }, new long[] { 1 })))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("pt", pointType, new int[] { 0 }, new long[] { 1 }))));
         w.Dispose();
         dir.Dispose();
     }
@@ -867,7 +867,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         for (int i = 0; i < raw.Length; i++)
         {
             AssertEquals(i, dv.NextDoc());
-            AssertEquals(raw[i], NumericUtils.SortableIntToFloat((int)(dv.NextValue())), 0F);
+            AssertEquals(raw[i], NumericUtils.SortableIntToFloat((int)dv.NextValue()), 0F);
         }
 
         // Points sort numerically.
@@ -932,7 +932,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         type.SetDimensions(2, sizeof(int));
         type.SetDocValuesType(DocValuesType.SORTED_NUMERIC);
         type.Freeze();
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.LONG, new int[] { 0 }, new long[] { 1L })))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.LONG, new int[] { 0 }, new long[] { 1L }))));
         w.Dispose();
         dir.Dispose();
     }
@@ -946,7 +946,7 @@ public class TestColumnBatchLongColumn : LuceneTestCase
         type.SetDimensions(1, sizeof(long));
         type.SetDocValuesType(DocValuesType.SORTED_NUMERIC);
         type.Freeze();
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.FLOAT, new int[] { 0 }, new long[] { 1L })))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, new ArrayLongColumn("val", type, LongColumn.NumericKindEnum.FLOAT, new int[] { 0 }, new long[] { 1L }))));
         w.Dispose();
         dir.Dispose();
     }

@@ -10,10 +10,10 @@ public class TestConcurrentApproximatePriorityQueue : LuceneTestCase
         pq.Add(3, 3);
         pq.Add(10, 10);
         pq.Add(7, 7);
-        AssertEquals(Integer.ValueOf(10), pq.Poll(((_) => true)));
-        AssertEquals(Integer.ValueOf(7), pq.Poll(((_) => true)));
-        AssertEquals(Integer.ValueOf(3), pq.Poll(((_) => true)));
-        AssertNull(pq.Poll(((_) => true)));
+        AssertEquals(Integer.ValueOf(10), pq.Poll((_) => true));
+        AssertEquals(Integer.ValueOf(7), pq.Poll((_) => true));
+        AssertEquals(Integer.ValueOf(3), pq.Poll((_) => true));
+        AssertNull(pq.Poll((_) => true));
     }
 
     public virtual void TestPollFromDifferentThread()
@@ -31,10 +31,10 @@ public class TestConcurrentApproximatePriorityQueue : LuceneTestCase
     {
         public override void Run()
         {
-            AssertEquals(Integer.ValueOf(10), pq.Poll(((_) => true)));
-            AssertEquals(Integer.ValueOf(7), pq.Poll(((_) => true)));
-            AssertEquals(Integer.ValueOf(3), pq.Poll(((_) => true)));
-            AssertNull(pq.Poll(((_) => true)));
+            AssertEquals(Integer.ValueOf(10), pq.Poll((_) => true));
+            AssertEquals(Integer.ValueOf(7), pq.Poll((_) => true));
+            AssertEquals(Integer.ValueOf(3), pq.Poll((_) => true));
+            AssertNull(pq.Poll((_) => true));
         }
 
         private readonly ConcurrentApproximatePriorityQueue<int> pq;
@@ -56,10 +56,10 @@ public class TestConcurrentApproximatePriorityQueue : LuceneTestCase
         takeLock.Await();
         // The lock is taken so this needs to go to a different queue
         pq.Add(1, 1);
-        AssertEquals(Integer.ValueOf(1), pq.Poll(((_) => true)));
+        AssertEquals(Integer.ValueOf(1), pq.Poll((_) => true));
         releaseLock.CountDown();
-        AssertEquals(Integer.ValueOf(3), pq.Poll(((_) => true)));
-        AssertNull(pq.Poll(((_) => true)));
+        AssertEquals(Integer.ValueOf(3), pq.Poll((_) => true));
+        AssertNull(pq.Poll((_) => true));
     }
 
     private sealed class AnonymousThreadWrapper1 : ThreadWrapper

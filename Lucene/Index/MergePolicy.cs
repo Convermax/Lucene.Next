@@ -147,7 +147,7 @@ public abstract class MergePolicy
         public virtual Dictionary<PauseReason, long> GetPauseTimes()
         {
             IEnumerable<KeyValuePair<PauseReason, AtomicInt64>> entries = pauseTimesNS.EntrySet();
-            return entries.Stream().Collect<Dictionary<PauseReason, long>>(Collectors.ToMap<KeyValuePair<PauseReason, AtomicInt64>, PauseReason, long>(kv => kv.GetKey(), ((e) => e.GetValue().Get())));
+            return entries.Stream().Collect<Dictionary<PauseReason, long>>(Collectors.ToMap<KeyValuePair<PauseReason, AtomicInt64>, PauseReason, long>(kv => kv.GetKey(), (e) => e.GetValue().Get()));
         }
 
         internal void SetMergeThread(ThreadWrapper owner)
@@ -248,7 +248,7 @@ public abstract class MergePolicy
 
             // clone the list, as the in list may be based off original SegmentInfos and may be modified
             this.segments = ListUtils.CopyOf(segments);
-            totalMaxDoc = segments.Stream().MapToInt(((i) => i.info.MaxDoc())).Sum();
+            totalMaxDoc = segments.Stream().MapToInt((i) => i.info.MaxDoc()).Sum();
             mergeProgress = new MergePolicy.OneMergeProgress();
             mergeReaders = ListUtils.Of<MergeReader>();
             usesPooledReaders = true;
@@ -650,7 +650,7 @@ public abstract class MergePolicy
         /// </summary>
         internal virtual void InitMergeReaders(IOFunction<SegmentCommitInfo, MergeReader> readerFactory)
         {
-            if (Asserts.Enabled && !(mergeReaders.IsEmpty()))
+            if (Asserts.Enabled && !mergeReaders.IsEmpty())
                 throw new InvalidOperationException("merge readers must be empty");
             if (Asserts.Enabled && !(mergeCompleted.IsDone() == false))
                 throw new InvalidOperationException("merge is already done");
@@ -763,7 +763,7 @@ public abstract class MergePolicy
 
         internal virtual CompletableFuture<JavaVoid> GetMergeCompletedFutures()
         {
-            return CompletableFuture<JavaVoid>.AllOf(merges.Stream().Map(((m) => m.mergeCompleted)).ToArray());
+            return CompletableFuture<JavaVoid>.AllOf(merges.Stream().Map((m) => m.mergeCompleted).ToArray());
         }
 
         /// <summary>
@@ -988,12 +988,12 @@ public abstract class MergePolicy
     {
         long byteSize = info.SizeInBytes();
         int delCount = mergeContext.NumDeletesToMerge(info);
-        if (Asserts.Enabled && !(AssertDelCount(delCount, info)))
+        if (Asserts.Enabled && !AssertDelCount(delCount, info))
             throw new InvalidOperationException("AssertDelCount(delCount,info)");
-        double delRatio = info.info.MaxDoc() <= 0 ? 0D : (double)(delCount) / (double)(info.info.MaxDoc());
+        double delRatio = info.info.MaxDoc() <= 0 ? 0D : (double)delCount / (double)info.info.MaxDoc();
         if (Asserts.Enabled && !(delRatio <= 1.0))
             throw new InvalidOperationException("delRatio<=1.0");
-        return (info.info.MaxDoc() <= 0 ? byteSize : (long)((byteSize * (1.0 - delRatio))));
+        return (info.info.MaxDoc() <= 0 ? byteSize : (long)(byteSize * (1.0 - delRatio)));
     }
 
     /// <summary>
@@ -1026,7 +1026,7 @@ public abstract class MergePolicy
         if (Asserts.Enabled && !(mergeContext != null))
             throw new InvalidOperationException("mergeContext!=null");
         int delCount = mergeContext.NumDeletesToMerge(info);
-        if (Asserts.Enabled && !(AssertDelCount(delCount, info)))
+        if (Asserts.Enabled && !AssertDelCount(delCount, info))
             throw new InvalidOperationException("AssertDelCount(delCount,info)");
         return delCount == 0 && info.info.GetCodec().CompoundFormat().UseCompoundFile(Size(info, mergeContext), this) == info.info.GetUseCompoundFile();
     }
@@ -1067,7 +1067,7 @@ public abstract class MergePolicy
     /// </summary>
     protected string SegString(MergeContext mergeContext, IEnumerable<SegmentCommitInfo> infos)
     {
-        return StreamSupport.Stream(infos.Spliterator(), false).Map(((info) => info.ToString(mergeContext.NumDeletedDocs(info) - info.GetDelCount()))).Collect(Collectors.Joining(" "));
+        return StreamSupport.Stream(infos.Spliterator(), false).Map((info) => info.ToString(mergeContext.NumDeletedDocs(info) - info.GetDelCount())).Collect(Collectors.Joining(" "));
     }
 
     /// <summary>
@@ -1135,7 +1135,7 @@ public abstract class MergePolicy
         {
             if (typeof(SegmentReader).IsAssignableFrom(reader.GetType()))
             {
-                this.reader = (SegmentReader)(reader);
+                this.reader = (SegmentReader)reader;
             }
             else
             {

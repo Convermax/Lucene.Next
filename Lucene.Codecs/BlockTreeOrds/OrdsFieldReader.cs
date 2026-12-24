@@ -36,7 +36,7 @@ internal sealed class OrdsFieldReader : Terms
         this.rootCode = rootCode;
         this.minTerm = minTerm;
         this.maxTerm = maxTerm;
-        rootBlockFP = (new ByteArrayDataInput(rootCode.bytes.bytes, rootCode.bytes.offset, rootCode.bytes.length)).ReadVLong() >>> OrdsBlockTreeTermsWriter.OUTPUT_FLAGS_NUM_BITS;
+        rootBlockFP = new ByteArrayDataInput(rootCode.bytes.bytes, rootCode.bytes.offset, rootCode.bytes.length).ReadVLong() >>> OrdsBlockTreeTermsWriter.OUTPUT_FLAGS_NUM_BITS;
         if (indexIn != null)
         {
             IndexInput clone = indexIn.Clone();

@@ -43,7 +43,7 @@ public class MockCharFilter : CharFilter
         if (ch < 0)
             return ch;
         currentOffset++;
-        if ((ch % 10) != remainder || Char.IsHighSurrogate((char)(ch)) || Char.IsLowSurrogate((char)(ch)))
+        if ((ch % 10) != remainder || Char.IsHighSurrogate((char)ch) || Char.IsLowSurrogate((char)ch))
         {
             return ch;
         }
@@ -61,7 +61,7 @@ public class MockCharFilter : CharFilter
             int c = Read();
             if (c == -1)
                 break;
-            cbuf[i] = (char)(c);
+            cbuf[i] = (char)c;
             numRead++;
         }
 

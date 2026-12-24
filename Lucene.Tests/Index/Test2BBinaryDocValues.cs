@@ -19,7 +19,7 @@ public class Test2BBinaryDocValues : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BFixedBinary"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));
@@ -31,10 +31,10 @@ public class Test2BBinaryDocValues : LuceneTestCase
         doc.Add(dvField);
         for (int i = 0; i < IndexWriter.MAX_DOCS; i++)
         {
-            bytes[0] = (byte)((i >> 24));
-            bytes[1] = (byte)((i >> 16));
-            bytes[2] = (byte)((i >> 8));
-            bytes[3] = (byte)(i);
+            bytes[0] = (byte)(i >> 24);
+            bytes[1] = (byte)(i >> 16);
+            bytes[2] = (byte)(i >> 8);
+            bytes[3] = (byte)i;
             w.AddDocument(doc);
             if (i % 100000 == 0)
             {
@@ -55,10 +55,10 @@ public class Test2BBinaryDocValues : LuceneTestCase
             BinaryDocValues dv = reader.GetBinaryDocValues("dv");
             for (int i = 0; i < reader.MaxDoc(); i++)
             {
-                bytes[0] = (byte)((expectedValue >> 24));
-                bytes[1] = (byte)((expectedValue >> 16));
-                bytes[2] = (byte)((expectedValue >> 8));
-                bytes[3] = (byte)(expectedValue);
+                bytes[0] = (byte)(expectedValue >> 24);
+                bytes[1] = (byte)(expectedValue >> 16);
+                bytes[2] = (byte)(expectedValue >> 8);
+                bytes[3] = (byte)expectedValue;
                 AssertEquals(i, dv.NextDoc());
                 BytesRef term = dv.BinaryValue();
                 AssertEquals(data, term);
@@ -76,7 +76,7 @@ public class Test2BBinaryDocValues : LuceneTestCase
         BaseDirectoryWrapper dir = NewFSDirectory(CreateTempDir("2BVariableBinary"));
         if (dir is MockDirectoryWrapper)
         {
-            ((MockDirectoryWrapper)(dir)).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
+            ((MockDirectoryWrapper)dir).SetThrottling(MockDirectoryWrapper.Throttling.NEVER);
         }
 
         IndexWriter w = new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetRAMBufferSizeMB(256.0).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(10)).SetOpenMode(IndexWriterConfig.OpenMode.CREATE).SetCodec(TestUtil.GetDefaultCodec()));

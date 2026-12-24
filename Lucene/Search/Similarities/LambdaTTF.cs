@@ -11,7 +11,7 @@ public class LambdaTTF : Lambda
 
     public override float DoLambda(BasicStats stats)
     {
-        float lambda = (float)(((stats.GetTotalTermFreq() + 1.0) / (stats.GetNumberOfDocuments() + 1.0)));
+        float lambda = (float)((stats.GetTotalTermFreq() + 1.0) / (stats.GetNumberOfDocuments() + 1.0));
         if (lambda == 1)
         {
             // Distribution SPL cannot work with values of lambda that are equal to 1

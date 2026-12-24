@@ -103,7 +103,7 @@ public abstract class FloatVectorSimilarityQuery : AbstractVectorSimilarityQuery
 
     public override bool Equals(Query o)
     {
-        return SameClassAs(o) && base.Equals(o) && Arrays.Equals(target, ((FloatVectorSimilarityQuery)(o)).target);
+        return SameClassAs(o) && base.Equals(o) && Arrays.Equals(target, ((FloatVectorSimilarityQuery)o).target);
     }
 
     public override int GetHashCode()

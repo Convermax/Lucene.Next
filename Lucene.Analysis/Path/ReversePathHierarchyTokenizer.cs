@@ -107,7 +107,7 @@ public class ReversePathHierarchyTokenizer : Tokenizer
                 }
                 else
                 {
-                    resultToken.Append((char)(c));
+                    resultToken.Append((char)c);
                 }
             }
 

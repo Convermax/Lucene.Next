@@ -43,7 +43,7 @@ internal sealed class ConjunctionBulkScorer : BulkScorer
                 score += scorer.Score();
             }
 
-            return (float)(score);
+            return (float)score;
         }
 
         public override ICollection<ChildScorable> GetChildren()

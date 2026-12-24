@@ -57,7 +57,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         this.trieReader = trieReader;
         TrieReader.Node node = nodes[0] = trieReader.root;
         // Empty string prefix must have an output in the index!
-        if (Asserts.Enabled && !(node.HasOutput()))
+        if (Asserts.Enabled && !node.HasOutput())
             throw new InvalidOperationException("node.HasOutput()");
         // Special pushFrame since it's the first one:
         IntersectTermsEnumFrame f = stack[0];
@@ -67,7 +67,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         f.node = node;
         f.Load(node);
         // for assert:
-        if (Asserts.Enabled && !(SetSavedStartTerm(startTerm)))
+        if (Asserts.Enabled && !SetSavedStartTerm(startTerm))
             throw new InvalidOperationException("SetSavedStartTerm(startTerm)");
         currentFrame = f;
         if (startTerm != null)
@@ -159,7 +159,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         }
 
         f.node = node;
-        if (Asserts.Enabled && !(node.HasOutput()))
+        if (Asserts.Enabled && !node.HasOutput())
             throw new InvalidOperationException("node.HasOutput()");
         f.Load(node);
         return f;
@@ -298,7 +298,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
             }
         }
 
-        if (Asserts.Enabled && !(false))
+        if (Asserts.Enabled && !false)
             throw new InvalidOperationException("false");
     }
 
@@ -573,7 +573,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
                         isSubBlock = PopPushNext();
                         // popPushNext() should never pop back a parent frame(loaded) from sub block.
                         // So it is a new frame, and its matchAllSuffix is already set to true early.
-                        if (Asserts.Enabled && !(currentFrame.matchAllSuffix))
+                        if (Asserts.Enabled && !currentFrame.matchAllSuffix)
                             throw new InvalidOperationException("currentFrame.matchAllSuffix");
                     }
                     else

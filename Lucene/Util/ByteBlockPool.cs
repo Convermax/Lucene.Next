@@ -136,11 +136,11 @@ public sealed class ByteBlockPool : Accountable
                 for (int i = 0; i < bufferUpto; i++)
                 {
                     // Fully zero fill buffers that we fully used
-                    Arrays.Fill(buffers[i], (byte)(0));
+                    Arrays.Fill(buffers[i], (byte)0);
                 }
 
                 // Partial zero fill the final buffer
-                Arrays.Fill(buffers[bufferUpto], 0, byteUpto, (byte)(0));
+                Arrays.Fill(buffers[bufferUpto], 0, byteUpto, (byte)0);
             }
 
             if (bufferUpto > 0 || !reuseFirst)
@@ -202,7 +202,7 @@ public sealed class ByteBlockPool : Accountable
         result.length = length;
         int bufferIndex = checked((int)(offset >> BYTE_BLOCK_SHIFT));
         byte[] buffer = buffers[bufferIndex];
-        int pos = (int)((offset & BYTE_BLOCK_MASK));
+        int pos = (int)(offset & BYTE_BLOCK_MASK);
         if (pos + length <= BYTE_BLOCK_SIZE)
         {
             // Common case: The slice lives in a single block. Reference the buffer directly.
@@ -331,7 +331,7 @@ public sealed class ByteBlockPool : Accountable
     {
         int bytesLeft = bytesLength;
         int bufferIndex = checked((int)(offset >> BYTE_BLOCK_SHIFT));
-        int pos = (int)((offset & BYTE_BLOCK_MASK));
+        int pos = (int)(offset & BYTE_BLOCK_MASK);
         while (bytesLeft > 0)
         {
             byte[] buffer = buffers[bufferIndex++];
@@ -352,8 +352,8 @@ public sealed class ByteBlockPool : Accountable
     /// <returns>the byte</returns>
     public byte ReadByte(long offset)
     {
-        int bufferIndex = (int)((offset >> BYTE_BLOCK_SHIFT));
-        int pos = (int)((offset & BYTE_BLOCK_MASK));
+        int bufferIndex = (int)(offset >> BYTE_BLOCK_SHIFT);
+        int pos = (int)(offset & BYTE_BLOCK_MASK);
         return buffers[bufferIndex][pos];
     }
 

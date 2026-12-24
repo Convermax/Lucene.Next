@@ -63,7 +63,7 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
         // Histories smaller than 64 use a single stripe; with the default (striped) history, bq could
         // land in q1's stripe, depending on its class hash, and push q1's earlier uses out of it.
         UsageTrackingQueryCachingPolicy policy = new UsageTrackingQueryCachingPolicy(31);
-        LRUQueryCache cache = new LRUQueryCache(10, long.MaxValue, ((_) => true), Float.POSITIVE_INFINITY, 1, null);
+        LRUQueryCache cache = new LRUQueryCache(10, long.MaxValue, (_) => true, Float.POSITIVE_INFINITY, 1, null);
         searcher.SetQueryCache(cache);
         searcher.SetQueryCachingPolicy(policy);
         DummyQuery q1 = new DummyQuery(1);
@@ -133,7 +133,7 @@ public class TestUsageTrackingFilterCachingPolicy : LuceneTestCase
 
         public override bool Equals(Query obj)
         {
-            return SameClassAs(obj) && ((DummyQuery)(obj)).id == id;
+            return SameClassAs(obj) && ((DummyQuery)obj).id == id;
         }
 
         public override int GetHashCode()

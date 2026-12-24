@@ -21,7 +21,7 @@ public class BasicModelIn : BasicModel
 
     public override Explanation Explain(BasicStats stats, double tfn, double aeTimes1pTfn)
     {
-        return Explanation.Match((float)((Score(stats, tfn, aeTimes1pTfn) * (1 + tfn) / aeTimes1pTfn)), GetType().GetSimpleName() + ", computed as tfn * log2((N + 1) / (n + 0.5)) from:", Explanation.Match((float)(tfn), "tfn, normalized term frequency"), Explanation.Match(stats.GetNumberOfDocuments(), "N, total number of documents with field"), Explanation.Match(stats.GetDocFreq(), "n, number of documents containing term"));
+        return Explanation.Match((float)(Score(stats, tfn, aeTimes1pTfn) * (1 + tfn) / aeTimes1pTfn), GetType().GetSimpleName() + ", computed as tfn * log2((N + 1) / (n + 0.5)) from:", Explanation.Match((float)tfn, "tfn, normalized term frequency"), Explanation.Match(stats.GetNumberOfDocuments(), "N, total number of documents with field"), Explanation.Match(stats.GetDocFreq(), "n, number of documents containing term"));
     }
 
     public override string ToString()

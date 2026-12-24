@@ -42,10 +42,10 @@ public abstract class DataOutput
     /// </remarks>
     public virtual void WriteInt(int i)
     {
-        WriteByte((byte)(i));
-        WriteByte((byte)((i >> 8)));
-        WriteByte((byte)((i >> 16)));
-        WriteByte((byte)((i >> 24)));
+        WriteByte((byte)i);
+        WriteByte((byte)(i >> 8));
+        WriteByte((byte)(i >> 16));
+        WriteByte((byte)(i >> 24));
     }
 
     /// <summary>
@@ -57,8 +57,8 @@ public abstract class DataOutput
     /// </remarks>
     public virtual void WriteShort(short i)
     {
-        WriteByte((byte)(i));
-        WriteByte((byte)((i >> 8)));
+        WriteByte((byte)i);
+        WriteByte((byte)(i >> 8));
     }
 
     /// <summary>
@@ -171,11 +171,11 @@ public abstract class DataOutput
     {
         while ((i & ~0x7F) != 0)
         {
-            WriteByte((byte)(((i & 0x7F) | 0x80)));
+            WriteByte((byte)((i & 0x7F) | 0x80));
             i >>>= 7;
         }
 
-        WriteByte((byte)(i));
+        WriteByte((byte)i);
     }
 
     /// <summary>
@@ -198,8 +198,8 @@ public abstract class DataOutput
     /// </remarks>
     public virtual void WriteLong(long i)
     {
-        WriteInt((int)(i));
-        WriteInt((int)((i >> 32)));
+        WriteInt((int)i);
+        WriteInt((int)(i >> 32));
     }
 
     /// <summary>
@@ -224,11 +224,11 @@ public abstract class DataOutput
     {
         while ((i & ~0x7FL) != 0L)
         {
-            WriteByte((byte)(((i & 0x7F) | 0x80)));
+            WriteByte((byte)((i & 0x7F) | 0x80));
             i >>>= 7;
         }
 
-        WriteByte((byte)(i));
+        WriteByte((byte)i);
     }
 
     /// <summary>
@@ -274,7 +274,7 @@ public abstract class DataOutput
             if (left > COPY_BUFFER_SIZE)
                 toCopy = COPY_BUFFER_SIZE;
             else
-                toCopy = (int)(left);
+                toCopy = (int)left;
             input.ReadBytes(copyBuffer, 0, toCopy);
             WriteBytes(copyBuffer, 0, toCopy);
             left -= toCopy;

@@ -75,11 +75,11 @@ public class TestDoubleValuesSource : LuceneTestCase
         DoubleValuesSource onefield = DoubleValuesSource.FromDoubleField("onefield");
         // sort decreasing
         TopDocs results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(onefield.GetSortField(true)));
-        FieldDoc first = (FieldDoc)(results.scoreDocs[0]);
+        FieldDoc first = (FieldDoc)results.scoreDocs[0];
         AssertEquals(LEAST_DOUBLE_VALUE, first.fields.GetValue(0));
         // sort increasing
         results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(onefield.GetSortField(false)));
-        first = (FieldDoc)(results.scoreDocs[0]);
+        first = (FieldDoc)results.scoreDocs[0];
         AssertEquals(0D, first.fields.GetValue(0));
     }
 
@@ -89,12 +89,12 @@ public class TestDoubleValuesSource : LuceneTestCase
         // sort decreasing, missing last
         SortField oneFieldSort = onefield.GetSortField(true, double.Epsilon);
         TopDocs results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(oneFieldSort));
-        FieldDoc first = (FieldDoc)(results.scoreDocs[0]);
+        FieldDoc first = (FieldDoc)results.scoreDocs[0];
         AssertEquals(LEAST_DOUBLE_VALUE, first.fields.GetValue(0));
         // sort increasing, missing last
         oneFieldSort = onefield.GetSortField(false, double.MaxValue);
         results = searcher.Search(MatchAllDocsQuery.INSTANCE, 1, new Sort(oneFieldSort));
-        first = (FieldDoc)(results.scoreDocs[0]);
+        first = (FieldDoc)results.scoreDocs[0];
         AssertEquals(LEAST_DOUBLE_VALUE, first.fields.GetValue(0));
     }
 
@@ -116,7 +116,7 @@ public class TestDoubleValuesSource : LuceneTestCase
         AssertFalse(vs1.Equals(v3));
         AssertEquals(DoubleValuesSource.Constant(5), DoubleValuesSource.Constant(5));
         AssertEquals(DoubleValuesSource.Constant(5).GetHashCode(), DoubleValuesSource.Constant(5).GetHashCode());
-        AssertFalse((DoubleValuesSource.Constant(5).Equals(DoubleValuesSource.Constant(6))));
+        AssertFalse(DoubleValuesSource.Constant(5).Equals(DoubleValuesSource.Constant(6)));
         AssertEquals(DoubleValuesSource.SCORES, DoubleValuesSource.SCORES);
         AssertFalse(DoubleValuesSource.Constant(5).Equals(DoubleValuesSource.SCORES));
     }
@@ -266,7 +266,7 @@ public class TestDoubleValuesSource : LuceneTestCase
             Explanation scoreExpl = searcher.Explain(q, ctx.docBase + doc);
             if (this.v.AdvanceExact(doc))
             {
-                CheckHits.VerifyExplanation("", doc, (float)(v.DoubleValue()), true, rewritten.Explain(ctx, doc, scoreExpl));
+                CheckHits.VerifyExplanation("", doc, (float)v.DoubleValue(), true, rewritten.Explain(ctx, doc, scoreExpl));
             }
             else
             {

@@ -21,11 +21,11 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// </summary>
     public LogByteSizeMergePolicy()
     {
-        minMergeSize = (long)((DEFAULT_MIN_MERGE_MB * 1024 * 1024));
-        maxMergeSize = (long)((DEFAULT_MAX_MERGE_MB * 1024 * 1024));
+        minMergeSize = (long)(DEFAULT_MIN_MERGE_MB * 1024 * 1024);
+        maxMergeSize = (long)(DEFAULT_MAX_MERGE_MB * 1024 * 1024);
         // NOTE: in Java, if you cast a too-large double to long, as we are doing here, then it becomes
         // long.MaxValue
-        maxMergeSizeForForcedMerge = (long)((DEFAULT_MAX_MERGE_MB_FOR_FORCED_MERGE * 1024 * 1024));
+        maxMergeSizeForForcedMerge = (long)(DEFAULT_MAX_MERGE_MB_FOR_FORCED_MERGE * 1024 * 1024);
     }
 
     public override long Size(SegmentCommitInfo info, MergeContext mergeContext)
@@ -44,7 +44,7 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// </summary>
     public virtual void SetMaxMergeMB(double mb)
     {
-        maxMergeSize = (long)((mb * 1024 * 1024));
+        maxMergeSize = (long)(mb * 1024 * 1024);
     }
 
     /// <summary>
@@ -54,7 +54,7 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// <remarks>@see#setMaxMergeMB</remarks>
     public virtual double GetMaxMergeMB()
     {
-        return ((double)(maxMergeSize)) / 1024 / 1024;
+        return ((double)maxMergeSize) / 1024 / 1024;
     }
 
     /// <summary>
@@ -64,7 +64,7 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// </summary>
     public virtual void SetMaxMergeMBForForcedMerge(double mb)
     {
-        maxMergeSizeForForcedMerge = (long)((mb * 1024 * 1024));
+        maxMergeSizeForForcedMerge = (long)(mb * 1024 * 1024);
     }
 
     /// <summary>
@@ -74,7 +74,7 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// <remarks>@see#setMaxMergeMBForForcedMerge</remarks>
     public virtual double GetMaxMergeMBForForcedMerge()
     {
-        return ((double)(maxMergeSizeForForcedMerge)) / 1024 / 1024;
+        return ((double)maxMergeSizeForForcedMerge) / 1024 / 1024;
     }
 
     /// <summary>
@@ -85,7 +85,7 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// </summary>
     public virtual void SetMinMergeMB(double mb)
     {
-        minMergeSize = (long)((mb * 1024 * 1024));
+        minMergeSize = (long)(mb * 1024 * 1024);
     }
 
     /// <summary>
@@ -94,6 +94,6 @@ public class LogByteSizeMergePolicy : LogMergePolicy
     /// <remarks>@see#setMinMergeMB *</remarks>
     public virtual double GetMinMergeMB()
     {
-        return ((double)(minMergeSize)) / 1024 / 1024;
+        return ((double)minMergeSize) / 1024 / 1024;
     }
 }

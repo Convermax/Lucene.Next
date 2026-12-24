@@ -10,10 +10,10 @@ public class TestPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNullPolyLats()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new Polygon(null, new double[] { -66, -65, -65, -66, -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("polyLats must not be null"));
     }
 
@@ -22,10 +22,10 @@ public class TestPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNullPolyLons()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new Polygon(new double[] { 18, 18, 19, 19, 18 }, null);
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("polyLons must not be null"));
     }
 
@@ -34,10 +34,10 @@ public class TestPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonLine()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new Polygon(new double[] { 18, 18, 18 }, new double[] { -66, -65, -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("at least 4 polygon points required"));
     }
 
@@ -46,10 +46,10 @@ public class TestPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonBogus()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new Polygon(new double[] { 18, 18, 19, 19 }, new double[] { -66, -65, -65, -66, -66 });
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("must be equal length"));
     }
 
@@ -58,10 +58,10 @@ public class TestPolygon : LuceneTestCase
     /// </summary>
     public virtual void TestPolygonNotClosed()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new Polygon(new double[] { 18, 18, 19, 19, 19 }, new double[] { -66, -65, -65, -66, -67 });
-        }));
+        });
         AssertTrue(expected.GetMessage(), expected.GetMessage().Contains("it must close itself"));
     }
 
@@ -227,7 +227,7 @@ public class TestPolygon : LuceneTestCase
         b.Append("  ]\n");
         b.Append("}\n");
         b.Append("foo\n");
-        Exception e = ExpectThrows<ParseException>(typeof(ParseException), (() => Polygon.FromGeoJSON(b.ToString())));
+        Exception e = ExpectThrows<ParseException>(typeof(ParseException), () => Polygon.FromGeoJSON(b.ToString()));
         AssertTrue(e.GetMessage().Contains("unexpected character 'f' after end of GeoJSON object"));
     }
 
@@ -248,7 +248,7 @@ public class TestPolygon : LuceneTestCase
         b.Append("    }\n");
         b.Append("  }    \n");
         b.Append("}\n");
-        Exception e = ExpectThrows<ParseException>(typeof(ParseException), (() => Polygon.FromGeoJSON(b.ToString())));
+        Exception e = ExpectThrows<ParseException>(typeof(ParseException), () => Polygon.FromGeoJSON(b.ToString()));
         AssertTrue(e.GetMessage().Contains("cannot handle linked crs"));
     }
 
@@ -289,7 +289,7 @@ public class TestPolygon : LuceneTestCase
         b.Append("    }\n");
         b.Append("  ]\n");
         b.Append("}    \n");
-        Exception e = ExpectThrows<ParseException>(typeof(ParseException), (() => Polygon.FromGeoJSON(b.ToString())));
+        Exception e = ExpectThrows<ParseException>(typeof(ParseException), () => Polygon.FromGeoJSON(b.ToString()));
         AssertTrue(e.GetMessage().Contains("can only handle type FeatureCollection (if it has a single polygon geometry), Feature, Polygon or MultiPolygon, but got Point"));
     }
 

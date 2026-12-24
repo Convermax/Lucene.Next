@@ -289,7 +289,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
             return true;
         if (obj == null || GetType() != obj.GetType())
             return false;
-        NFARunAutomaton other = (NFARunAutomaton)(obj);
+        NFARunAutomaton other = (NFARunAutomaton)obj;
         return automaton.Equals(other.automaton);
     }
 
@@ -549,7 +549,7 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
                 return true;
             if (o == null || GetType() != o.GetType())
                 return false;
-            DState dState = (DState)(o);
+            DState dState = (DState)o;
             return hashCode == dState.hashCode && Arrays.Equals(nfaStates, dState.nfaStates);
         }
 

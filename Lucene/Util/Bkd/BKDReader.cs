@@ -386,7 +386,7 @@ public class BKDReader : PointValues
             PopBounds(maxPackedValue);
             PushBoundsRight();
             PushRight();
-            if (Asserts.Enabled && !(NodeExists()))
+            if (Asserts.Enabled && !NodeExists())
                 throw new InvalidOperationException("NodeExists()");
             return true;
         }
@@ -441,7 +441,7 @@ public class BKDReader : PointValues
         /// </summary>
         private long GetLeafBlockFP()
         {
-            if (Asserts.Enabled && !(IsLeafNode()))
+            if (Asserts.Enabled && !IsLeafNode())
                 throw new InvalidOperationException("nodeID=" + nodeID + " is not a leaf");
             return leafBlockFPStack[level];
         }
@@ -481,13 +481,13 @@ public class BKDReader : PointValues
             }
 
             // size for an unbalanced tree.
-            return rightMostLeafNode == this.rightMostLeafNode ? (long)((numLeaves - 1)) * config.maxPointsInLeafNode + lastLeafNodePointCount : (long)(numLeaves) * config.maxPointsInLeafNode;
+            return rightMostLeafNode == this.rightMostLeafNode ? (long)(numLeaves - 1) * config.maxPointsInLeafNode + lastLeafNodePointCount : (long)numLeaves * config.maxPointsInLeafNode;
         }
 
         private long SizeFromBalancedTree(int leftMostLeafNode, int rightMostLeafNode)
         {
             // number of points that need to be distributed between leaves, one per leaf
-            int extraPoints = checked((int)(((long)(config.maxPointsInLeafNode) * this.leafNodeOffset) - pointCount));
+            int extraPoints = checked((int)(((long)config.maxPointsInLeafNode * this.leafNodeOffset) - pointCount));
             if (Asserts.Enabled && !(extraPoints < leafNodeOffset))
                 throw new InvalidOperationException("point excess should be lower than leafNodeOffset");
             // offset where we stop adding one point to the leaves
@@ -540,7 +540,7 @@ public class BKDReader : PointValues
                 long size = Size();
                 if (size <= int.MaxValue)
                 {
-                    visitor.Grow((int)(size));
+                    visitor.Grow((int)size);
                     grown = true;
                 }
             }
@@ -671,7 +671,7 @@ public class BKDReader : PointValues
 
                     int startPos = splitDimsPos[level] + prefix;
                     int oldByte = splitValuesStack[level][startPos] & 0xFF;
-                    splitValuesStack[level][startPos] = (byte)((oldByte + firstDiffByteDelta));
+                    splitValuesStack[level][startPos] = (byte)(oldByte + firstDiffByteDelta);
                     innerNodes.ReadBytes(splitValuesStack[level], startPos + 1, suffix - 1);
                 }
                 else
@@ -861,7 +861,7 @@ public class BKDReader : PointValues
             for (i = 0; i < count;)
             {
                 scratchPackedValue[compressedByteOffset] = @in.ReadByte();
-                int runLen = (int)(uint)(@in.ReadByte());
+                int runLen = (int)(uint)@in.ReadByte();
                 for (int j = 0; j < runLen; ++j)
                 {
                     for (int dim = 0; dim < config.numDims; dim++)

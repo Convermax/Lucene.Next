@@ -112,7 +112,7 @@ public abstract class StringHelper
         }
         else
         {
-            GOOD_FAST_HASH_SEED = (int)(JavaSystem.CurrentTimeMillis());
+            GOOD_FAST_HASH_SEED = (int)JavaSystem.CurrentTimeMillis();
         }
     }
 
@@ -130,7 +130,7 @@ public abstract class StringHelper
         for (int i = offset; i < roundedEnd; i += 4)
         {
             // little endian load order
-            int ko = (int)(BitUtil.VH_LE_INT.Get(data, i));
+            int ko = (int)BitUtil.VH_LE_INT.Get(data, i);
             ko *= c1;
             ko = Integer.RotateLeft(ko, 15);
             ko *= c2;
@@ -209,8 +209,8 @@ public abstract class StringHelper
         for (int i = 0; i < nblocks; i++)
         {
             int index = offset + (i << 4);
-            long k1 = (long)(BitUtil.VH_LE_LONG.Get(data, index));
-            long k2 = (long)(BitUtil.VH_LE_LONG.Get(data, index + 8));
+            long k1 = (long)BitUtil.VH_LE_LONG.Get(data, index);
+            long k2 = (long)BitUtil.VH_LE_LONG.Get(data, index + 8);
             // mix functions for k1
             k1 *= C1;
             k1 = LongUtils.RotateLeft(k1, R1);
@@ -236,22 +236,22 @@ public abstract class StringHelper
             switch (length & 0x0F)
             {
                 case 15:
-                    k2 ^= ((long)(data[index + 14]) & 0xff) << 48;
+                    k2 ^= ((long)data[index + 14] & 0xff) << 48;
                     goto case 14;
                 case 14:
-                    k2 ^= ((long)(data[index + 13]) & 0xff) << 40;
+                    k2 ^= ((long)data[index + 13] & 0xff) << 40;
                     goto case 13;
                 case 13:
-                    k2 ^= ((long)(data[index + 12]) & 0xff) << 32;
+                    k2 ^= ((long)data[index + 12] & 0xff) << 32;
                     goto case 12;
                 case 12:
-                    k2 ^= ((long)(data[index + 11]) & 0xff) << 24;
+                    k2 ^= ((long)data[index + 11] & 0xff) << 24;
                     goto case 11;
                 case 11:
-                    k2 ^= ((long)(data[index + 10]) & 0xff) << 16;
+                    k2 ^= ((long)data[index + 10] & 0xff) << 16;
                     goto case 10;
                 case 10:
-                    k2 ^= ((long)(data[index + 9]) & 0xff) << 8;
+                    k2 ^= ((long)data[index + 9] & 0xff) << 8;
                     goto case 9;
                 case 9:
                     k2 ^= data[index + 8] & 0xff;
@@ -261,25 +261,25 @@ public abstract class StringHelper
                     h2 ^= k2;
                     goto case 8;
                 case 8:
-                    k1 ^= ((long)(data[index + 7]) & 0xff) << 56;
+                    k1 ^= ((long)data[index + 7] & 0xff) << 56;
                     goto case 7;
                 case 7:
-                    k1 ^= ((long)(data[index + 6]) & 0xff) << 48;
+                    k1 ^= ((long)data[index + 6] & 0xff) << 48;
                     goto case 6;
                 case 6:
-                    k1 ^= ((long)(data[index + 5]) & 0xff) << 40;
+                    k1 ^= ((long)data[index + 5] & 0xff) << 40;
                     goto case 5;
                 case 5:
-                    k1 ^= ((long)(data[index + 4]) & 0xff) << 32;
+                    k1 ^= ((long)data[index + 4] & 0xff) << 32;
                     goto case 4;
                 case 4:
-                    k1 ^= ((long)(data[index + 3]) & 0xff) << 24;
+                    k1 ^= ((long)data[index + 3] & 0xff) << 24;
                     goto case 3;
                 case 3:
-                    k1 ^= ((long)(data[index + 2]) & 0xff) << 16;
+                    k1 ^= ((long)data[index + 2] & 0xff) << 16;
                     goto case 2;
                 case 2:
-                    k1 ^= ((long)(data[index + 1]) & 0xff) << 8;
+                    k1 ^= ((long)data[index + 1] & 0xff) << 8;
                     goto case 1;
                 case 1:
                     k1 ^= data[index] & 0xff;
@@ -343,7 +343,7 @@ public abstract class StringHelper
         StringHelperBaseInit();
         // 128 bit unsigned mask
         byte[] maskBytes128 = new byte[16];
-        Arrays.Fill(maskBytes128, (byte)(0xff));
+        Arrays.Fill(maskBytes128, (byte)0xff);
         mask128 = NumberUtils.CreateBigInteger(1, maskBytes128);
         string prop = JavaSystem.GetProperty("tests.seed");
         // State for xorshift128:
@@ -386,13 +386,13 @@ public abstract class StringHelper
 
         // 64-bit unsigned mask
         byte[] maskBytes64 = new byte[8];
-        Arrays.Fill(maskBytes64, (byte)(0xff));
+        Arrays.Fill(maskBytes64, (byte)0xff);
         BigInteger mask64 = NumberUtils.CreateBigInteger(1, maskBytes64);
         // First make unsigned versions of x0, x1:
         BigInteger unsignedX0 = new BigInteger(x0) & mask64;
         BigInteger unsignedX1 = new BigInteger(x1) & mask64;
         // Concatenate bits of x0 and x1, as unsigned 128 bit integer:
-        nextId = new AtomicReference<SpecialNullable<BigInteger>>(new SpecialNullable<BigInteger>((unsignedX0 << (64)) | (unsignedX1)));
+        nextId = new AtomicReference<SpecialNullable<BigInteger>>(new SpecialNullable<BigInteger>((unsignedX0 << 64) | unsignedX1));
     }
 
     /// <summary>
@@ -404,7 +404,7 @@ public abstract class StringHelper
     /// </summary>
     public static byte[] RandomId()
     {
-        BigInteger next = nextId.GetAndUpdate(((n) => new SpecialNullable<BigInteger>((n.Value + BigInteger.One) & (mask128))));
+        BigInteger next = nextId.GetAndUpdate((n) => new SpecialNullable<BigInteger>((n.Value + BigInteger.One) & mask128));
         byte[] bits = next.ToByteArray(isBigEndian: true);
         // toByteArray() always returns a sign bit, so it may require an extra byte (always zero)
         if (bits.Length > ID_LENGTH)
@@ -465,7 +465,7 @@ public abstract class StringHelper
                 throw new ArgumentException("int at pos=" + i + " with value=" + x + " is out-of-bounds for byte");
             }
 
-            bytes[i] = (byte)(x);
+            bytes[i] = (byte)x;
         }
 
         return new BytesRef(bytes);

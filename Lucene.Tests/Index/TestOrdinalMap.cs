@@ -75,14 +75,14 @@ public class TestOrdinalMap : LuceneTestCase
         SortedDocValues sdv = MultiDocValues.GetSortedValues(r, "sdv");
         if (sdv is MultiDocValues.MultiSortedDocValues)
         {
-            OrdinalMap map = ((MultiDocValues.MultiSortedDocValues)(sdv)).mapping;
+            OrdinalMap map = ((MultiDocValues.MultiSortedDocValues)sdv).mapping;
             AssertEquals(RamUsageTester.RamUsed(map, ORDINAL_MAP_ACCUMULATOR), map.RamBytesUsed());
         }
 
         SortedSetDocValues ssdv = MultiDocValues.GetSortedSetValues(r, "ssdv");
         if (ssdv is MultiDocValues.MultiSortedSetDocValues)
         {
-            OrdinalMap map = ((MultiDocValues.MultiSortedSetDocValues)(ssdv)).mapping;
+            OrdinalMap map = ((MultiDocValues.MultiSortedSetDocValues)ssdv).mapping;
             AssertEquals(RamUsageTester.RamUsed(map, ORDINAL_MAP_ACCUMULATOR), map.RamBytesUsed());
         }
 
@@ -124,11 +124,11 @@ public class TestOrdinalMap : LuceneTestCase
         AssertNotNull(sdv);
         AssertTrue(sdv is MultiDocValues.MultiSortedDocValues);
         // Check that the optimization kicks in.
-        OrdinalMap map = ((MultiDocValues.MultiSortedDocValues)(sdv)).mapping;
+        OrdinalMap map = ((MultiDocValues.MultiSortedDocValues)sdv).mapping;
         AssertEquals(LongValues.ZEROES, map.firstSegments);
         AssertEquals(LongValues.ZEROES, map.globalOrdDeltas);
         // Check the map's basic behavior.
-        AssertEquals(numTerms, (int)(map.GetValueCount()));
+        AssertEquals(numTerms, (int)map.GetValueCount());
         for (int i = 0; i < numTerms; i++)
         {
             AssertEquals(0, map.GetFirstSegmentNumber(i));

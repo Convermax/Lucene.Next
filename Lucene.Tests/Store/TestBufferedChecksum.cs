@@ -106,7 +106,7 @@ public class TestBufferedChecksum : LuceneTestCase
         int ix = ShiftArray(checksum, input);
         while (ix <= input.Length - sizeof(short))
         {
-            checksum.UpdateShort((short)(BitUtil.VH_LE_SHORT.Get(input, ix)));
+            checksum.UpdateShort((short)BitUtil.VH_LE_SHORT.Get(input, ix));
             ix += sizeof(short);
         }
 
@@ -119,7 +119,7 @@ public class TestBufferedChecksum : LuceneTestCase
         int ix = ShiftArray(checksum, input);
         while (ix <= input.Length - sizeof(int))
         {
-            checksum.UpdateInt((int)(BitUtil.VH_LE_INT.Get(input, ix)));
+            checksum.UpdateInt((int)BitUtil.VH_LE_INT.Get(input, ix));
             ix += sizeof(int);
         }
 
@@ -132,7 +132,7 @@ public class TestBufferedChecksum : LuceneTestCase
         int ix = ShiftArray(checksum, input);
         while (ix <= input.Length - sizeof(long))
         {
-            checksum.UpdateLong((long)(BitUtil.VH_LE_LONG.Get(input, ix)));
+            checksum.UpdateLong((long)BitUtil.VH_LE_LONG.Get(input, ix));
             ix += sizeof(long);
         }
 

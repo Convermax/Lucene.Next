@@ -38,7 +38,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         this.slop = slop;
         this.numPostings = postings.Length;
         this.captureLeadMatch = captureLeadMatch;
-        pq = PriorityQueue<PhrasePositions>.UsingLessThan<PhrasePositions>(postings.Length, ((pp1, pp2) =>
+        pq = PriorityQueue<PhrasePositions>.UsingLessThan<PhrasePositions>(postings.Length, (pp1, pp2) =>
         {
             if (pp1.position == pp2.position)
                 // same doc and pp.position, so decide by actual term positions.
@@ -55,14 +55,14 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
             {
                 return pp1.position < pp2.position;
             }
-        }));
+        });
         phrasePositions = new PhrasePositions[postings.Length];
         for (int i = 0; i < postings.Length; ++i)
         {
             phrasePositions[i] = new PhrasePositions(postings[i].postings, postings[i].position, i, postings[i].terms);
         }
 
-        approximation = ConjunctionUtils.IntersectIterators(Arrays.Stream(postings).Map(((p) => (DocIdSetIterator)p.postings)).ToList());
+        approximation = ConjunctionUtils.IntersectIterators(Arrays.Stream(postings).Map((p) => (DocIdSetIterator)p.postings).ToList());
         // What would be a good upper bound of the sloppy frequency? A sum of the
         // sub frequencies would be correct, but it is usually so much higher than
         // the actual sloppy frequency that it doesn't help skip irrelevant
@@ -620,7 +620,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
     private void SortRptGroups(List<List<PhrasePositions>> rgs)
     {
         rptGroups = new PhrasePositions[rgs.Count][];
-        IComparer<PhrasePositions> cmprtr = Comparator.ComparingInt<PhrasePositions>(((pp) => pp.offset));
+        IComparer<PhrasePositions> cmprtr = Comparator.ComparingInt<PhrasePositions>((pp) => pp.offset);
         for (int i = 0; i < rptGroups.Length; i++)
         {
             PhrasePositions[] rg = rgs[i].ToArray();
@@ -732,7 +732,7 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         {
             foreach (Term t in pp.terms)
             {
-                int? cnt = tcnt.Compute(t, ((_, old) => old == null ? 1 : 1 + old));
+                int? cnt = tcnt.Compute(t, (_, old) => old == null ? 1 : 1 + old);
                 if (cnt == 2)
                 {
                     tord.Put(t, tord.Count);

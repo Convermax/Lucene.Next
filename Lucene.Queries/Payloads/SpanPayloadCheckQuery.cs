@@ -260,7 +260,7 @@ public class SpanPayloadCheckQuery : SpanQuery
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && Objects.Equals(payloadToMatch, ((SpanPayloadCheckQuery)(other)).payloadToMatch) && match.Equals(((SpanPayloadCheckQuery)(other)).match) && operation.Equals(((SpanPayloadCheckQuery)(other)).operation) && payloadType.Equals(((SpanPayloadCheckQuery)(other)).payloadType);
+        return SameClassAs(other) && Objects.Equals(payloadToMatch, ((SpanPayloadCheckQuery)other).payloadToMatch) && match.Equals(((SpanPayloadCheckQuery)other).match) && operation.Equals(((SpanPayloadCheckQuery)other).operation) && payloadType.Equals(((SpanPayloadCheckQuery)other).payloadType);
     }
 
     public override int GetHashCode()

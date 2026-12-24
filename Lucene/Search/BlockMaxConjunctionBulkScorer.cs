@@ -22,7 +22,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
         }
 
         this.scorers = scorers.ToArray();
-        Arrays.Sort(this.scorers, Comparator.ComparingLong<Scorer>(((scorer) => scorer.GetEnumerator().Cost())));
+        Arrays.Sort(this.scorers, Comparator.ComparingLong<Scorer>((scorer) => scorer.GetEnumerator().Cost()));
         this.scorables = Arrays.Stream(this.scorers).Map(ScorerUtil.LikelyTermScorer).ToArray();
         this.iterators = Arrays.Stream(this.scorers).Map(v => v.GetEnumerator()).Map(ScorerUtil.LikelyImpactsEnum).ToArray();
         lead = iterators[0];
@@ -51,7 +51,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
             sumOfOtherClauses[i] += sumOfOtherClauses[i + 1];
         }
 
-        return (float)(maxWindowScore);
+        return (float)maxWindowScore;
     }
 
     public override int Score(LeafCollector collector, Bits acceptDocs, int min, int max)
@@ -118,7 +118,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
                     score += scorable.Score();
                 }
 
-                scorable.score = (float)(score);
+                scorable.score = (float)score;
                 collector.Collect(doc);
                 if (scorable.minCompetitiveScore > 0)
                 {
@@ -177,7 +177,7 @@ internal sealed class BlockMaxConjunctionBulkScorer : BulkScorer
 
             for (int i = 0; i < docAndScoreAccBuffer.size; ++i)
             {
-                scorable.score = (float)(docAndScoreAccBuffer.scores[i]);
+                scorable.score = (float)docAndScoreAccBuffer.scores[i];
                 collector.Collect(docAndScoreAccBuffer.docs[i]);
             }
         }

@@ -61,7 +61,7 @@ public sealed class SegmentReader : CodecReader
             numDocs = si.info.MaxDoc() - si.GetDelCount();
             fieldInfos = InitFieldInfos();
             docValuesProducer = InitDocValuesProducer();
-            if (Asserts.Enabled && !(AssertLiveDocs(isNRT, hardLiveDocs, liveDocs)))
+            if (Asserts.Enabled && !AssertLiveDocs(isNRT, hardLiveDocs, liveDocs))
                 throw new InvalidOperationException("AssertLiveDocs(isNRT,hardLiveDocs,liveDocs)");
         }
         catch (Exception)
@@ -98,7 +98,7 @@ public sealed class SegmentReader : CodecReader
         this.metaData = sr.GetMetaData();
         this.liveDocs = liveDocs;
         this.hardLiveDocs = hardLiveDocs;
-        if (Asserts.Enabled && !(AssertLiveDocs(isNRT, hardLiveDocs, liveDocs)))
+        if (Asserts.Enabled && !AssertLiveDocs(isNRT, hardLiveDocs, liveDocs))
             throw new InvalidOperationException("AssertLiveDocs(isNRT,hardLiveDocs,liveDocs)");
         this.isNRT = isNRT;
         this.numDocs = numDocs;
@@ -322,7 +322,7 @@ public sealed class SegmentReader : CodecReader
     {
         lock (readerClosedListeners)
         {
-            IOUtils.ApplyToAll(readerClosedListeners, ((l) => l(readerCacheHelper.GetKey())));
+            IOUtils.ApplyToAll(readerClosedListeners, (l) => l(readerCacheHelper.GetKey()));
         }
     }
 

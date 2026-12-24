@@ -27,7 +27,7 @@ public class TestDoubleValuesSourceRescorer : LuceneTestCase
 
         protected override float Combine(float firstPassScore, bool valuePresent, double sourceValue)
         {
-            return valuePresent ? (float)(sourceValue) : 0F;
+            return valuePresent ? (float)sourceValue : 0F;
         }
     }
 
@@ -85,7 +85,7 @@ public class TestDoubleValuesSourceRescorer : LuceneTestCase
 
                 foreach (ScoreDoc hit in rescoredHits.scoreDocs)
                 {
-                    AssertEquals(s.StoredFields().Document(hit.doc)[DOC_VAL_STORED_FIELD], Convert.ToString((int)(hit.score)));
+                    AssertEquals(s.StoredFields().Document(hit.doc)[DOC_VAL_STORED_FIELD], Convert.ToString((int)hit.score));
                 }
 
                 int doc = rescoredHits.scoreDocs[0].doc;

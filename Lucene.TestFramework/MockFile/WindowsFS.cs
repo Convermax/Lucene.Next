@@ -36,7 +36,7 @@ public class WindowsFS : HandleTrackingFS
             object key = GetKey(path);
             // we have to read the key under the lock otherwise me might leak the openFile handle
             // if we concurrently delete or move this file.
-            Dictionary<FileSystemInfo, int> pathMap = openFiles.ComputeIfAbsent(key, ((_) => new Dictionary<FileSystemInfo, int>()));
+            Dictionary<FileSystemInfo, int> pathMap = openFiles.ComputeIfAbsent(key, (_) => new Dictionary<FileSystemInfo, int>());
             pathMap.Put(path, pathMap.GetOrDefault(path, 0) + 1);
         }
     }
@@ -51,7 +51,7 @@ public class WindowsFS : HandleTrackingFS
             openFiles.TryGetValue(key, out Dictionary<FileSystemInfo, int>? pathMap);
             if (Asserts.Enabled && !(pathMap != null))
                 throw new InvalidOperationException("no open file for key " + key + " on path " + path);
-            if (Asserts.Enabled && !(pathMap.ContainsKey(path)))
+            if (Asserts.Enabled && !pathMap.ContainsKey(path))
                 throw new InvalidOperationException("pathMap.ContainsKey(path)");
             if (pathMap.TryGetValue(path, out int v))
             {
@@ -135,7 +135,7 @@ public class WindowsFS : HandleTrackingFS
                     {
                         if (map.Remove(target, out int v))
                         {
-                            Dictionary<FileSystemInfo, int> pathIntegerMap = openFiles.ComputeIfAbsent(newKey, ((_) => new Dictionary<FileSystemInfo, int>()));
+                            Dictionary<FileSystemInfo, int> pathIntegerMap = openFiles.ComputeIfAbsent(newKey, (_) => new Dictionary<FileSystemInfo, int>());
                             int existingValue = pathIntegerMap.GetOrDefault(target, 0);
                             pathIntegerMap.Put(target, existingValue + v);
                         }

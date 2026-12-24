@@ -33,7 +33,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         RandomIndexWriter writer;
         if (field.FieldType().IndexOptions == IndexOptions.DOCS_AND_CUSTOM_FREQS)
         {
-            writer = new RandomIndexWriter(Random(), DIR, new MockAnalyzer(Random(), ((_) => Random().NextBoolean() ? 100 : int.MaxValue)));
+            writer = new RandomIndexWriter(Random(), DIR, new MockAnalyzer(Random(), (_) => Random().NextBoolean() ? 100 : int.MaxValue));
         }
         else
         {
@@ -77,7 +77,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         else
         {
             // minimum value that would decode to such a norm
-            lowerBound = SmallFloat.Byte4ToInt((byte)(norm));
+            lowerBound = SmallFloat.Byte4ToInt((byte)norm);
         }
 
         long maxDoc;
@@ -418,7 +418,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             // check score(freq-1), given the same norm it should be <= score(freq) [scores non-decreasing
             // for more term occurrences]
             float prevFreq;
-            if (Random().NextBoolean() && freq == (int)(freq) && freq > 1 && term.docFreq > 1)
+            if (Random().NextBoolean() && freq == (int)freq && freq > 1 && term.docFreq > 1)
             {
                 // previous in integer space
                 prevFreq = freq - 1;
@@ -518,7 +518,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                 {
                     JavaSystem.@out.Println(prevTermExplanation);
                     JavaSystem.@out.Println(explanation);
-                    Fail("score(" + freq + "," + (prevTerm) + ")=" + prevTermScore + " < score(" + freq + "," + term + ")=" + score);
+                    Fail("score(" + freq + "," + prevTerm + ")=" + prevTermScore + " < score(" + freq + "," + term + ")=" + score);
                 }
             }
 
@@ -537,7 +537,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
                 }
                 else
                 {
-                    JavaSystem.@out.Println("norm=" + norm + " (doc length ~ " + SmallFloat.Byte4ToInt((byte)(norm)) + ")");
+                    JavaSystem.@out.Println("norm=" + norm + " (doc length ~ " + SmallFloat.Byte4ToInt((byte)norm) + ")");
                 }
 
                 JavaSystem.@out.Println("freq=" + freq);

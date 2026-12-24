@@ -11,14 +11,14 @@ public class TestAllDictionaries : LuceneTestCase
         string dicDir = JavaSystem.GetProperty("hunspell.dictionaries");
         Assume.AssumeFalse("Requires Hunspell dictionaries at -Dhunspell.dictionaries=...", dicDir == null);
         DirectoryInfo dicPath = new DirectoryInfo(dicDir);
-        return Files.Walk(dicPath).Filter(((f) => f.ToString().EndsWith(".aff"))).Sorted();
+        return Files.Walk(dicPath).Filter((f) => f.ToString().EndsWith(".aff")).Sorted();
     }
 
     internal static Dictionary LoadDictionary(DirectoryInfo aff)
     {
         string affPath = aff.ToString();
         DirectoryInfo dic = new DirectoryInfo(affPath.Substring(0, affPath.Length - 4) + ".dic");
-        if (Asserts.Enabled && !(Files.Exists(dic)))
+        if (Asserts.Enabled && !Files.Exists(dic))
             throw new InvalidOperationException(dic.ToString());
         using (Stream dictionary = Files.NewInputStream(dic))
         using (Stream affix = Files.NewInputStream(aff))
@@ -84,8 +84,8 @@ public class TestAllDictionaries : LuceneTestCase
                             {
                                 case "SET":
                                 case "FLAG":
-                                    local.ComputeIfAbsent(firstWord, ((_) => new List<long>())).Add(@is.Position());
-                                    global.ComputeIfAbsent(firstWord, ((_) => new List<long>())).Add(@is.Position());
+                                    local.ComputeIfAbsent(firstWord, (_) => new List<long>()).Add(@is.Position());
+                                    global.ComputeIfAbsent(firstWord, (_) => new List<long>()).Add(@is.Position());
                                     break;
                             }
                         }
@@ -95,22 +95,22 @@ public class TestAllDictionaries : LuceneTestCase
                 }
             }
 
-            local.ForEach(((flag, positions) =>
+            local.ForEach((flag, positions) =>
             {
                 if (positions.Count > 1)
                 {
                     JavaSystem.@out.Format(Locale.ROOT, "Flag %s at more than one position in %s: %s%n", flag, aff, positions);
                     failTest.Set(true);
                 }
-            }));
+            });
         }
 
-        global.ForEach(((flag, positions) =>
+        global.ForEach((flag, positions) =>
         {
-            long max = positions.Stream().MapToLong(((v) => v)).Max().OrElse(0);
+            long max = positions.Stream().MapToLong((v) => v).Max().OrElse(0);
             JavaSystem.@out.Printf(Locale.ROOT, "Flag %s at maximum offset %s%n", flag, max);
             JUnitAssert.AssertTrue("Flags beyond max prologue scan window: " + max, max < Dictionary.MAX_PROLOGUE_SCAN_WINDOW);
-        }));
+        });
         if (failTest.Get())
         {
             throw new InvalidOperationException("Duplicate flags were present in at least one .aff file.");
@@ -125,7 +125,7 @@ public class TestAllDictionaries : LuceneTestCase
         int threads = Runtime.GetRuntime().AvailableProcessors();
         ExecutorService executor = Executors.NewFixedThreadPool(threads, new NamedThreadFactory("dictCheck-"));
         IList<DirectoryInfo> failures = Collections.SynchronizedList(new List<DirectoryInfo>());
-        Func<DirectoryInfo, JavaVoid> process = ((DirectoryInfo aff) =>
+        Func<DirectoryInfo, JavaVoid> process = (DirectoryInfo aff) =>
         {
             try
             {
@@ -134,9 +134,9 @@ public class TestAllDictionaries : LuceneTestCase
                 Suggester suggester = new Suggester(dic).WithSuggestibleEntryCache();
                 try
                 {
-                    suggester.SuggestWithTimeout("aaaaaaaaaa", Hunspell.SUGGEST_TIME_LIMIT, (() =>
+                    suggester.SuggestWithTimeout("aaaaaaaaaa", Hunspell.SUGGEST_TIME_LIMIT, () =>
                     {
-                    }));
+                    });
                 }
                 catch (SuggestionTimeoutException)
                 {
@@ -155,8 +155,8 @@ public class TestAllDictionaries : LuceneTestCase
             }
 
             return null;
-        });
-        IList<Func<JavaVoid>> tasks = FindAllAffixFiles().Map(((aff) => (Func<JavaVoid>)((() => process.Apply(aff))))).ToList();
+        };
+        IList<Func<JavaVoid>> tasks = FindAllAffixFiles().Map((aff) => (Func<JavaVoid>)(() => process.Apply(aff))).ToList();
         try
         {
             foreach (Future<object> future in executor.InvokeAll<JavaVoid>(tasks))
@@ -166,7 +166,7 @@ public class TestAllDictionaries : LuceneTestCase
 
             if (!failures.IsEmpty())
             {
-                throw new InvalidOperationException("Certain dictionaries failed to parse:\n  - " + failures.Stream().Map(((path) => path.ToAbsolutePath().ToString())).Collect(Collectors.Joining("\n  - ")));
+                throw new InvalidOperationException("Certain dictionaries failed to parse:\n  - " + failures.Stream().Map((path) => path.ToAbsolutePath().ToString()).Collect(Collectors.Joining("\n  - ")));
             }
         }
         finally

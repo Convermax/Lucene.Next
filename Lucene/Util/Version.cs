@@ -456,7 +456,7 @@ public sealed class Version
         }
 
         encodedValue = major << 18 | minor << 10 | bugfix << 2 | prerelease;
-        if (Asserts.Enabled && !(EncodedIsValid()))
+        if (Asserts.Enabled && !EncodedIsValid())
             throw new InvalidOperationException("EncodedIsValid()");
     }
 

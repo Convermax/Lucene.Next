@@ -74,7 +74,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
         {
             dirCopy.SetCheckIndexOnClose(false);
             long victimLength = dir.FileLength(victim);
-            int wrongBytes = TestUtil.NextInt(Random(), 1, (int)(Math.Min(100, victimLength)));
+            int wrongBytes = TestUtil.NextInt(Random(), 1, (int)Math.Min(100, victimLength));
             if (Asserts.Enabled && !(victimLength > 0))
                 throw new InvalidOperationException("victimLength>0");
             if (VERBOSE)
@@ -122,9 +122,9 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
 
             // NOTE: we .close so that if the test fails (truncation not detected) we don't also get all
             // these confusing errors about open files:
-            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
+            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException)), () => DirectoryReader.Open(dirCopy).Dispose());
             // CheckIndex should also fail:
-            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException)), (() => DirectoryReader.Open(dirCopy).Dispose()));
+            ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(EndOfStreamException), typeof(IndexFormatTooOldException)), () => DirectoryReader.Open(dirCopy).Dispose());
         }
     }
 }

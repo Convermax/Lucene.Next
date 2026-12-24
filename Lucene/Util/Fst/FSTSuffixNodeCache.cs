@@ -44,7 +44,7 @@ internal sealed class FSTSuffixNodeCache<T> : Accountable
         }
         else
         {
-            ramLimitBytes = (long)(asBytes);
+            ramLimitBytes = (long)asBytes;
         }
 
         primaryTable = new PagedGrowableHash(this);
@@ -181,8 +181,8 @@ internal sealed class FSTSuffixNodeCache<T> : Accountable
         {
             FSTCompiler<T>.Arc<T> arc = node.arcs[arcIdx];
             h = PRIME * h + arc.label;
-            long n = ((FSTCompiler<T>.CompiledNode)(arc.target)).node;
-            h = PRIME * h + (int)((n ^ (n >> 32)));
+            long n = ((FSTCompiler<T>.CompiledNode)arc.target).node;
+            h = PRIME * h + (int)(n ^ (n >> 32));
             h = PRIME * h + arc.output.GetHashCode();
             h = PRIME * h + arc.nextFinalOutput.GetHashCode();
             if (arc.isFinal)
@@ -379,7 +379,7 @@ internal sealed class FSTSuffixNodeCache<T> : Accountable
             while (true)
             {
                 h = PRIME * h + this.pclass.scratchArc.Label();
-                h = PRIME * h + (int)((this.pclass.scratchArc.Target() ^ (this.pclass.scratchArc.Target() >> 32)));
+                h = PRIME * h + (int)(this.pclass.scratchArc.Target() ^ (this.pclass.scratchArc.Target() >> 32));
                 h = PRIME * h + this.pclass.scratchArc.Output().GetHashCode();
                 h = PRIME * h + this.pclass.scratchArc.NextFinalOutput().GetHashCode();
                 if (this.pclass.scratchArc.IsFinal())
@@ -451,7 +451,7 @@ internal sealed class FSTSuffixNodeCache<T> : Accountable
             for (int arcUpto = 0; arcUpto < node.numArcs; arcUpto++)
             {
                 FSTCompiler<T>.Arc<T> arc = node.arcs[arcUpto];
-                if (arc.label != this.pclass.scratchArc.Label() || arc.output.Equals(this.pclass.scratchArc.Output()) == false || ((FSTCompiler<T>.CompiledNode)(arc.target)).node != this.pclass.scratchArc.Target() || arc.nextFinalOutput.Equals(this.pclass.scratchArc.NextFinalOutput()) == false || arc.isFinal != this.pclass.scratchArc.IsFinal())
+                if (arc.label != this.pclass.scratchArc.Label() || arc.output.Equals(this.pclass.scratchArc.Output()) == false || ((FSTCompiler<T>.CompiledNode)arc.target).node != this.pclass.scratchArc.Target() || arc.nextFinalOutput.Equals(this.pclass.scratchArc.NextFinalOutput()) == false || arc.isFinal != this.pclass.scratchArc.IsFinal())
                 {
                     return -1;
                 }

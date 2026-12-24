@@ -33,7 +33,7 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
     internal readonly long[] blocks;
     internal Packed64SingleBlock(int valueCount, int bitsPerValue) : base(valueCount, bitsPerValue)
     {
-        if (Asserts.Enabled && !(IsSupported(bitsPerValue)))
+        if (Asserts.Enabled && !IsSupported(bitsPerValue))
             throw new InvalidOperationException("IsSupported(bitsPerValue)");
         int valuesPerBlock = 64 / bitsPerValue;
         blocks = new long[RequiredCapacity(valueCount, valuesPerBlock)];

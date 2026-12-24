@@ -121,7 +121,7 @@ public class MappingCharFilterFactory : CharFilterFactory, ResourceLoaderAware
                     case 'u':
                         if (readPos + 3 >= len)
                             throw new ArgumentException("Invalid escaped char in [" + s + "]");
-                        c = (char)(Convert.ToInt32(s.Substring(readPos, 4), 16));
+                        c = (char)Convert.ToInt32(s.Substring(readPos, 4), 16);
                         readPos += 4;
                         break;
                 }

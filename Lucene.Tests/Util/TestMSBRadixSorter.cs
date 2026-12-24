@@ -137,7 +137,7 @@ public class TestMSBRadixSorter : LuceneTestCase
             byte[] bytes = new byte[length];
             for (int i = 0; i < length; i++)
             {
-                bytes[i] = (byte)(Random().NextInt(letterCount));
+                bytes[i] = (byte)Random().NextInt(letterCount);
             }
 
             BytesRef br = new BytesRef(bytes);

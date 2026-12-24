@@ -59,7 +59,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             {
                 try
                 {
-                    writer.UpdateDocument(new Term("id", "" + (idUpto++)), doc);
+                    writer.UpdateDocument(new Term("id", "" + idUpto++), doc);
                     addCount++;
                 }
                 catch (IOException ioe)
@@ -129,7 +129,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
             MockDirectoryWrapper dir = NewMockDirectory();
             IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false));
-            ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
+            ((ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler()).SetSuppressExceptions();
             dir.SetMaxSizeInBytes(4 * 1024 + 20 * iter);
             CyclicBarrier syncStart = new CyclicBarrier(NUM_THREADS + 1);
             IndexerThread[] threads = new IndexerThread[NUM_THREADS];
@@ -189,7 +189,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 IndexerThread[] threads = new IndexerThread[NUM_THREADS];
                 using (IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(10).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false)))
                 {
-                    ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
+                    ((ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler()).SetSuppressExceptions();
                     CyclicBarrier syncStart = new CyclicBarrier(NUM_THREADS + 1);
                     for (int i = 0; i < NUM_THREADS; i++)
                     {
@@ -265,7 +265,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
             MockDirectoryWrapper dir = NewMockDirectory();
             IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(NewLogMergePolicy(4)).SetCommitOnClose(false));
-            ((ConcurrentMergeScheduler)(writer.GetConfig().GetMergeScheduler())).SetSuppressExceptions();
+            ((ConcurrentMergeScheduler)writer.GetConfig().GetMergeScheduler()).SetSuppressExceptions();
             CyclicBarrier syncStart = new CyclicBarrier(NUM_THREADS + 1);
             IndexerThread[] threads = new IndexerThread[NUM_THREADS];
             for (int i = 0; i < NUM_THREADS; i++)
@@ -354,19 +354,19 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             writer.AddDocument(doc);
         dir.FailOn(failure);
         failure.SetDoFail();
-        ExpectThrows<IOException>(typeof(IOException), (() =>
+        ExpectThrows<IOException>(typeof(IOException), () =>
         {
             writer.AddDocument(doc);
             writer.AddDocument(doc);
             writer.Commit();
-        }));
+        });
         failure.ClearDoFail();
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             writer.AddDocument(doc);
             writer.Commit();
             writer.Dispose();
-        }));
+        });
         AssertTrue(writer.IsDeleterClosed());
         dir.Dispose();
     }
@@ -722,7 +722,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             int itersPerThread = 100 + Random().NextInt(2000);
             for (int i = 0; i < threads.Length; i++)
             {
-                threads[i] = new ThreadWrapper((() =>
+                threads[i] = new ThreadWrapper(() =>
                 {
                     try
                     {
@@ -742,7 +742,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                     {
                         done.IncrementAndGet();
                     }
-                }));
+                });
                 threads[i].Start();
             }
 

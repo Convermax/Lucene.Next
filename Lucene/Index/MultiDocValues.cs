@@ -946,19 +946,19 @@ public class MultiDocValues
 
         public override int OrdValue()
         {
-            return (int)(mapping.GetGlobalOrds(nextLeaf - 1)[currentValues.OrdValue()]);
+            return (int)mapping.GetGlobalOrds(nextLeaf - 1)[currentValues.OrdValue()];
         }
 
         public override BytesRef LookupOrd(int ord)
         {
             int subIndex = mapping.GetFirstSegmentNumber(ord);
-            int segmentOrd = (int)(mapping.GetFirstSegmentOrd(ord));
+            int segmentOrd = (int)mapping.GetFirstSegmentOrd(ord);
             return values[subIndex].LookupOrd(segmentOrd);
         }
 
         public override int GetValueCount()
         {
-            return (int)(mapping.GetValueCount());
+            return (int)mapping.GetValueCount();
         }
 
         public override long Cost()

@@ -27,8 +27,8 @@ internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
 
         protected override void Set(long idx)
         {
-            offset = (int)(offsets[idx]);
-            length = (int)(lengths[idx]);
+            offset = (int)offsets[idx];
+            length = (int)lengths[idx];
         }
 
         internal override long LongValue()
@@ -100,6 +100,6 @@ internal sealed class BinaryDocValuesFieldUpdates : DocValuesFieldUpdates
 
     public override long RamBytesUsed()
     {
-        return base.RamBytesUsed() + offsets.RamBytesUsed() + lengths.RamBytesUsed() + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(int) + 3 * (long)(RamUsageEstimator.NUM_BYTES_OBJECT_REF) + values.Bytes().Length;
+        return base.RamBytesUsed() + offsets.RamBytesUsed() + lengths.RamBytesUsed() + RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + 2 * sizeof(int) + 3 * (long)RamUsageEstimator.NUM_BYTES_OBJECT_REF + values.Bytes().Length;
     }
 }

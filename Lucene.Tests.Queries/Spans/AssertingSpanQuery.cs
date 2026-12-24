@@ -35,7 +35,7 @@ public class AssertingSpanQuery : SpanQuery
         }
         else if (q is SpanQuery)
         {
-            return new AssertingSpanQuery((SpanQuery)(q));
+            return new AssertingSpanQuery((SpanQuery)q);
         }
         else
         {

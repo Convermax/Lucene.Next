@@ -179,7 +179,7 @@ public abstract class MultiFunction : ValueSource
     {
         if (this.GetType() != o.GetType())
             return false;
-        MultiFunction other = (MultiFunction)(o);
+        MultiFunction other = (MultiFunction)o;
         return Objects.Equals(this.sources, other.sources);
     }
 }

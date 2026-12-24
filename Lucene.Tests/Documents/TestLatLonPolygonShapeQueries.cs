@@ -12,7 +12,7 @@ public class TestLatLonPolygonShapeQueries : BaseLatLonShapeTestCase
 
     protected override Field[] CreateIndexableFields(string field, object polygon)
     {
-        return LatLonShape.CreateIndexableFields(field, (Polygon)(polygon));
+        return LatLonShape.CreateIndexableFields(field, (Polygon)polygon);
     }
 
     protected override Validator GetValidator()
@@ -28,7 +28,7 @@ public class TestLatLonPolygonShapeQueries : BaseLatLonShapeTestCase
 
         public override bool TestComponentQuery(Component2D query, object o)
         {
-            Polygon polygon = (Polygon)(o);
+            Polygon polygon = (Polygon)o;
             if (queryRelation == QueryRelation.CONTAINS)
             {
                 return TestWithinQuery(query, LatLonShape.CreateIndexableFields("dummy", polygon)) == Component2D.WithinRelation.CANDIDATE;

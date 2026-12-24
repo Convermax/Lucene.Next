@@ -108,7 +108,7 @@ public class TestTimSorterWorstCase : LuceneTestCase
     {
         IList<int> runs = new List<int>();
         int runningTotal = 0, Y = minRun + 4, X = minRun;
-        while ((long)(runningTotal) + Y + X <= length)
+        while ((long)runningTotal + Y + X <= length)
         {
             runningTotal += X + Y;
             GenerateWrongElem(X, minRun, runs);
@@ -119,7 +119,7 @@ public class TestTimSorterWorstCase : LuceneTestCase
             Y += X + 1;
         }
 
-        if ((long)(runningTotal) + X <= length)
+        if ((long)runningTotal + X <= length)
         {
             runningTotal += X;
             GenerateWrongElem(X, minRun, runs);

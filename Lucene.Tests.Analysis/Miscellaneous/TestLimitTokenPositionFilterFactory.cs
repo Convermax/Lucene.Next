@@ -26,10 +26,10 @@ public class TestLimitTokenPositionFilterFactory : BaseTokenStreamFactoryTestCas
 
     public virtual void TestMissingParam()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("LimitTokenPosition");
-        }));
+        });
         AssertTrue("exception doesn't mention param: " + expected.GetMessage(), 0 < expected.GetMessage().IndexOf(LimitTokenPositionFilterFactory.MAX_TOKEN_POSITION_KEY));
     }
 
@@ -59,10 +59,10 @@ public class TestLimitTokenPositionFilterFactory : BaseTokenStreamFactoryTestCas
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("LimitTokenPosition", "maxTokenPosition", "3", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 }

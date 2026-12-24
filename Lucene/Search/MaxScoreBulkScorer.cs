@@ -341,13 +341,13 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
     {
         docAndScoreAccBuffer.GrowNoCopy(innerWindowSize);
         docAndScoreAccBuffer.size = 0;
-        windowMatches.ForEach(0, innerWindowSize, 0, ((index) =>
+        windowMatches.ForEach(0, innerWindowSize, 0, (index) =>
         {
             docAndScoreAccBuffer.docs[docAndScoreAccBuffer.size] = innerWindowMin + index;
             docAndScoreAccBuffer.scores[docAndScoreAccBuffer.size] = windowScores[index];
             docAndScoreAccBuffer.size++;
             windowScores[index] = 0D;
-        }));
+        });
         windowMatches.Clear(0, innerWindowSize);
     }
 
@@ -500,7 +500,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
 
         for (int i = 0; i < buffer.size; ++i)
         {
-            scorable.score = (float)(buffer.scores[i]);
+            scorable.score = (float)buffer.scores[i];
             collector.Collect(buffer.docs[i]);
         }
     }
@@ -521,7 +521,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         // Do not use Comparator#comparingDouble below, it might cause unnecessary allocations
         Arrays.Sort(scratch, WrapperUtils.Create<DisiWrapper>((scorer1, scorer2) =>
         {
-            return DoubleUtils.Compare((double)(scorer1.maxWindowScore) / Math.Max(1L, scorer1.cost), (double)(scorer2.maxWindowScore) / Math.Max(1L, scorer2.cost));
+            return DoubleUtils.Compare((double)scorer1.maxWindowScore / Math.Max(1L, scorer1.cost), (double)scorer2.maxWindowScore / Math.Max(1L, scorer2.cost));
         }));
         double maxScoreSum = 0;
         firstEssentialScorer = 0;
@@ -530,7 +530,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
         {
             DisiWrapper w = scratch[i];
             double newMaxScoreSum = maxScoreSum + w.maxWindowScore;
-            float maxScoreSumFloat = (float)(MathUtil.SumUpperBound(newMaxScoreSum, firstEssentialScorer + 1));
+            float maxScoreSumFloat = (float)MathUtil.SumUpperBound(newMaxScoreSum, firstEssentialScorer + 1);
             if (maxScoreSumFloat < scorable.minCompetitiveScore)
             {
                 maxScoreSum = newMaxScoreSum;
@@ -577,7 +577,7 @@ internal sealed class MaxScoreBulkScorer : BulkScorer
                     maxPossibleScoreWithoutPreviousClause += maxScoreSums[firstRequiredScorer - 2];
                 }
 
-                if ((float)(maxPossibleScoreWithoutPreviousClause) >= scorable.minCompetitiveScore)
+                if ((float)maxPossibleScoreWithoutPreviousClause >= scorable.minCompetitiveScore)
                 {
                     break;
                 }

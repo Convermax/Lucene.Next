@@ -75,13 +75,13 @@ public class AssertingSimilarity : Similarity
         public override float Score(float freq, long norm)
         {
             // freq in bounds
-            if (Asserts.Enabled && !(float.IsFinite(freq)))
+            if (Asserts.Enabled && !float.IsFinite(freq))
                 throw new InvalidOperationException("Float.IsFinite(freq)");
             if (Asserts.Enabled && !(freq > 0))
                 throw new InvalidOperationException("freq>0");
             // result in bounds
             float score = @delegate.Score(freq, norm);
-            if (Asserts.Enabled && !(float.IsFinite(score)))
+            if (Asserts.Enabled && !float.IsFinite(score))
                 throw new InvalidOperationException("Float.IsFinite(score)");
             if (Asserts.Enabled && !(score <= @delegate.Score(freq, 1)))
                 throw new InvalidOperationException("score<=@delegate.Score(freq,1)");
@@ -95,13 +95,13 @@ public class AssertingSimilarity : Similarity
             // freq in bounds
             if (Asserts.Enabled && !(freq != null))
                 throw new InvalidOperationException("freq!=null");
-            if (Asserts.Enabled && !(float.IsFinite(freq.GetValue().FloatValue())))
+            if (Asserts.Enabled && !float.IsFinite(freq.GetValue().FloatValue()))
                 throw new InvalidOperationException("Float.IsFinite(freq.GetValue().FloatValue())");
             // result in bounds
             Explanation explanation = @delegate.Explain(freq, norm);
             if (Asserts.Enabled && !(explanation != null))
                 throw new InvalidOperationException("explanation!=null");
-            if (Asserts.Enabled && !(float.IsFinite(explanation.GetValue().FloatValue())))
+            if (Asserts.Enabled && !float.IsFinite(explanation.GetValue().FloatValue()))
                 throw new InvalidOperationException("Float.IsFinite(explanation.GetValue().FloatValue())");
             // result matches score exactly
             if (Asserts.Enabled && !(explanation.GetValue().FloatValue() == @delegate.Score(freq.GetValue().FloatValue(), norm)))
@@ -131,7 +131,7 @@ public class AssertingSimilarity : Similarity
                 for (int i = 0; i < size; ++i)
                 {
                     float score = scores[i];
-                    if (Asserts.Enabled && !(float.IsFinite(score)))
+                    if (Asserts.Enabled && !float.IsFinite(score))
                         throw new InvalidOperationException("Float.IsFinite(score)");
                     if (Asserts.Enabled && !(score >= 0))
                         throw new InvalidOperationException("score>=0");

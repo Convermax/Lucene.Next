@@ -64,7 +64,7 @@ internal abstract class ConjunctionIntervalsSource : IntervalsSource
             subs.Add(mi);
         }
 
-        IntervalIterator it = Combine(subs.Stream().Map(((m) => IntervalMatches.WrapMatches(m, doc))).ToList());
+        IntervalIterator it = Combine(subs.Stream().Map((m) => IntervalMatches.WrapMatches(m, doc)).ToList());
         if (it.Advance(doc) != doc)
         {
             return null;

@@ -90,7 +90,7 @@ public class TestOmitTf : LuceneTestCase
         Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         IndexWriter writer = new IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
-        LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
+        LogMergePolicy lmp = (LogMergePolicy)writer.GetConfig().GetMergePolicy();
         lmp.SetMergeFactor(2);
         Document d = new Document();
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
@@ -142,10 +142,10 @@ public class TestOmitTf : LuceneTestCase
         TermQuery q3 = new TermQuery(c);
         TermQuery q4 = new TermQuery(d);
         PhraseQuery pq = new PhraseQuery(a.Field(), a.Bytes(), c.Bytes());
-        Exception expected = ExpectThrows<Exception>(typeof(Exception), (() =>
+        Exception expected = ExpectThrows<Exception>(typeof(Exception), () =>
         {
             searcher.Search(pq, 10);
-        }));
+        });
         Exception cause = expected;
         // If the searcher uses an executor service, the IAE is wrapped into other exceptions
         while (cause.GetCause() != null)

@@ -52,11 +52,11 @@ internal sealed class BulkOperationPackedSingleBlock : BulkOperation
 
     private int Decode(long block, int[] values, int valuesOffset)
     {
-        values[valuesOffset++] = (int)((block & mask));
+        values[valuesOffset++] = (int)(block & mask);
         for (int j = 1; j < valueCount; ++j)
         {
             block >>>= bitsPerValue;
-            values[valuesOffset++] = (int)((block & mask));
+            values[valuesOffset++] = (int)(block & mask);
         }
 
         return valuesOffset;

@@ -14,26 +14,26 @@ public class TestEdgeNGramTokenizer : BaseTokenStreamTestCase
 
     public virtual void TestInvalidInput()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new EdgeNGramTokenizer(0, 0).SetReader(input);
-        }));
+        });
     }
 
     public virtual void TestInvalidInput2()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new EdgeNGramTokenizer(2, 1).SetReader(input);
-        }));
+        });
     }
 
     public virtual void TestInvalidInput3()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new EdgeNGramTokenizer(-1, 2).SetReader(input);
-        }));
+        });
     }
 
     public virtual void TestFrontUnigram()

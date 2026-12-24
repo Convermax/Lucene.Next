@@ -118,7 +118,7 @@ public sealed class ByteSlicePool
         pool.byteUpto += newSize;
         // Copy forward the past 3 bytes (which we are about to overwrite with the forwarding address).
         // We actually copy 4 bytes at once since VarHandles make it cheap.
-        int past3Bytes = ((int)(BitUtil.VH_LE_INT.Get(slice, upto - 3))) & 0xFFFFFF;
+        int past3Bytes = ((int)BitUtil.VH_LE_INT.Get(slice, upto - 3)) & 0xFFFFFF;
         // Ensure we're not changing the content of `buffer` by setting 4 bytes instead of 3. This
         // should never happen since the next `newSize` bytes must be equal to 0.
         if (Asserts.Enabled && !(pool.buffer[newUpto + 3] == 0))
@@ -127,7 +127,7 @@ public sealed class ByteSlicePool
         // Write forwarding address at end of last slice:
         BitUtil.VH_LE_INT.Set(slice, upto - 3, offset);
         // Write new level:
-        pool.buffer[pool.byteUpto - 1] = (byte)((16 | newLevel));
+        pool.buffer[pool.byteUpto - 1] = (byte)(16 | newLevel);
         return ((newUpto + 3) << 8) | (newSize - 3);
     }
 }

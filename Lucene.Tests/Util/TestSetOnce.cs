@@ -47,7 +47,7 @@ public class TestSetOnce : LuceneTestCase
     {
         SetOnce<int> set = new SetOnce<int>(5);
         AssertEquals(5, set.TryGet(out int? dummy));
-        ExpectThrows(typeof(SetOnce.AlreadySetException), (() => set.Set(7)));
+        ExpectThrows(typeof(SetOnce.AlreadySetException), () => set.Set(7));
     }
 
     public virtual void DoTestSetOnce()
@@ -55,7 +55,7 @@ public class TestSetOnce : LuceneTestCase
         SetOnce<int> set = new SetOnce<int>();
         set.Set(5);
         AssertEquals(5, set.TryGet(out int? dummy));
-        ExpectThrows(typeof(SetOnce.AlreadySetException), (() => set.Set(7)));
+        ExpectThrows(typeof(SetOnce.AlreadySetException), () => set.Set(7));
     }
 
     public virtual void TestTrySet()

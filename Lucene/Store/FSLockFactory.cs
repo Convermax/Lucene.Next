@@ -18,7 +18,7 @@ public abstract class FSLockFactory : LockFactory
             throw new NotSupportedException(GetType().GetSimpleName() + " can only be used with FSDirectory subclasses, got: " + dir);
         }
 
-        return ObtainFSLock((FSDirectory)(dir), lockName);
+        return ObtainFSLock((FSDirectory)dir, lockName);
     }
 
     /// <summary>

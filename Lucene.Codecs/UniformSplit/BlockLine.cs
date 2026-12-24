@@ -146,7 +146,7 @@ public class BlockLine : Accountable
             int numMdpBits = NumBitsToEncode(previousTermBytes.GetTerm().length);
             if (Asserts.Enabled && !(NumBitsToEncode(termBytes.GetMdpLength() - 1) <= numMdpBits))
                 throw new InvalidOperationException("NumBitsToEncode(termBytes.GetMdpLength()-1)<=numMdpBits");
-            long mdpAndSuffixLengths = (((long)(termBytes.GetSuffixLength())) << numMdpBits) | (termBytes.GetMdpLength() - 1L);
+            long mdpAndSuffixLengths = (((long)termBytes.GetSuffixLength()) << numMdpBits) | (termBytes.GetMdpLength() - 1L);
             if (Asserts.Enabled && !(mdpAndSuffixLengths != 0))
                 throw new InvalidOperationException("mdpAndSuffixLengths!=0");
             blockOutput.WriteVLong(mdpAndSuffixLengths);
@@ -160,7 +160,7 @@ public class BlockLine : Accountable
             int mdpLength;
             if (isIncrementalEncodingSeed)
             {
-                int length = (int)(blockInput.ReadVLong());
+                int length = (int)blockInput.ReadVLong();
                 mdpLength = length == 0 ? 0 : 1;
                 ReadBytes(blockInput, currentTerm, 0, length);
             }
@@ -176,9 +176,9 @@ public class BlockLine : Accountable
                 else
                 {
                     int numMdpBits = NumBitsToEncode(currentTerm.length);
-                    mdpLength = (int)((mdpAndSuffixLengths & ((1 << numMdpBits) - 1))) + 1; // Get rightmost numMdpBits.
+                    mdpLength = (int)(mdpAndSuffixLengths & ((1 << numMdpBits) - 1)) + 1; // Get rightmost numMdpBits.
                     // Get remaining left bits.
-                    int suffixLength = (int)((mdpAndSuffixLengths >>> numMdpBits));
+                    int suffixLength = (int)(mdpAndSuffixLengths >>> numMdpBits);
                     if (Asserts.Enabled && !(mdpLength >= 1))
                         throw new InvalidOperationException("mdpLength>=1");
                     if (Asserts.Enabled && !(suffixLength >= 1))

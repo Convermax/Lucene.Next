@@ -125,19 +125,19 @@ public class TestMoreLikeThis : LuceneTestCase
         mlt.SetMinTermFreq(1);
         mlt.SetMinWordLen(1);
         mlt.SetFieldNames(new string[] { "one_percent" });
-        BooleanQuery query = (BooleanQuery)(mlt.Like("one_percent", new StringReader("tenth tenth all")));
+        BooleanQuery query = (BooleanQuery)mlt.Like("one_percent", new StringReader("tenth tenth all"));
         IList<BooleanClause> clauses = query.Clauses();
         AssertTrue(clauses.Count == 2);
-        Term term = ((TermQuery)(clauses[0].query)).GetTerm();
+        Term term = ((TermQuery)clauses[0].query).GetTerm();
         AssertTrue(term.Text().Equals("all"));
-        term = ((TermQuery)(clauses[1].query)).GetTerm();
+        term = ((TermQuery)clauses[1].query).GetTerm();
         AssertTrue(term.Text().Equals("tenth"));
-        query = (BooleanQuery)(mlt.Like("one_percent", new StringReader("tenth all all")));
+        query = (BooleanQuery)mlt.Like("one_percent", new StringReader("tenth all all"));
         clauses = query.Clauses();
         AssertTrue(clauses.Count == 2);
-        term = ((TermQuery)(clauses[0].query)).GetTerm();
+        term = ((TermQuery)clauses[0].query).GetTerm();
         AssertTrue(term.Text().Equals("all"));
-        term = ((TermQuery)(clauses[1].query)).GetTerm();
+        term = ((TermQuery)clauses[1].query).GetTerm();
         AssertTrue(term.Text().Equals("tenth"));
         // clean up
         reader.Dispose();
@@ -154,13 +154,13 @@ public class TestMoreLikeThis : LuceneTestCase
         // number
         float boostFactor = 5;
         mlt.SetBoostFactor(boostFactor);
-        BooleanQuery query = (BooleanQuery)(mlt.Like("text", new StringReader("lucene release")));
+        BooleanQuery query = (BooleanQuery)mlt.Like("text", new StringReader("lucene release"));
         ICollection<BooleanClause> clauses = query.Clauses();
         AssertEquals("Expected " + originalValues.Count + " clauses.", originalValues.Count, clauses.Count);
         foreach (BooleanClause clause in clauses)
         {
-            BoostQuery bq = (BoostQuery)(clause.query);
-            TermQuery tq = (TermQuery)(bq.GetQuery());
+            BoostQuery bq = (BoostQuery)clause.query;
+            TermQuery tq = (TermQuery)bq.GetQuery();
             float termBoost = originalValues[tq.GetTerm().Text()];
             AssertNotNull("Expected term " + tq.GetTerm().Text(), termBoost);
             float totalBoost = termBoost * boostFactor;
@@ -173,12 +173,12 @@ public class TestMoreLikeThis : LuceneTestCase
         Dictionary<string, float> originalValues = new Dictionary<string, float>();
         mlt.SetFieldNames(new string[] { "text" });
         mlt.SetBoost(true);
-        BooleanQuery query = (BooleanQuery)(mlt.Like("text", new StringReader("lucene release")));
+        BooleanQuery query = (BooleanQuery)mlt.Like("text", new StringReader("lucene release"));
         ICollection<BooleanClause> clauses = query.Clauses();
         foreach (BooleanClause clause in clauses)
         {
-            BoostQuery bq = (BoostQuery)(clause.query);
-            TermQuery tq = (TermQuery)(bq.GetQuery());
+            BoostQuery bq = (BoostQuery)clause.query;
+            TermQuery tq = (TermQuery)bq.GetQuery();
             originalValues.Put(tq.GetTerm().Text(), bq.GetBoost());
         }
 
@@ -198,12 +198,12 @@ public class TestMoreLikeThis : LuceneTestCase
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false);
         mlt.SetAnalyzer(analyzer);
         mlt.SetFieldNames(new string[] { "text" });
-        BooleanQuery query = (BooleanQuery)(mlt.Like("text", new StringReader("lucene"), new StringReader("lucene release"), new StringReader("apache"), new StringReader("apache lucene")));
+        BooleanQuery query = (BooleanQuery)mlt.Like("text", new StringReader("lucene"), new StringReader("lucene release"), new StringReader("apache"), new StringReader("apache lucene"));
         ICollection<BooleanClause> clauses = query.Clauses();
         AssertEquals("Expected 2 clauses only!", 2, clauses.Count);
         foreach (BooleanClause clause in clauses)
         {
-            Term term = ((TermQuery)(clause.query)).GetTerm();
+            Term term = ((TermQuery)clause.query).GetTerm();
             AssertTrue(Arrays.AsList(new Term("text", "lucene"), new Term("text", "apache")).Contains(term));
         }
     }
@@ -218,12 +218,12 @@ public class TestMoreLikeThis : LuceneTestCase
         string textValue = "apache apache lucene lucene lucene";
         seedDocument.Put(mltField1, Arrays.AsList<object>(textValue));
         seedDocument.Put(mltField2, Arrays.AsList<object>(textValue));
-        BooleanQuery query = (BooleanQuery)(mlt.Like(seedDocument));
+        BooleanQuery query = (BooleanQuery)mlt.Like(seedDocument);
         ICollection<BooleanClause> clauses = query.Clauses();
         AssertEquals("Expected 1 clauses only!", 1, clauses.Count);
         foreach (BooleanClause clause in clauses)
         {
-            Term term = ((TermQuery)(clause.query)).GetTerm();
+            Term term = ((TermQuery)clause.query).GetTerm();
             AssertEquals(new Term(mltField1, "lucene"), term);
         }
 
@@ -241,7 +241,7 @@ public class TestMoreLikeThis : LuceneTestCase
         string textValue2 = "apache2 apache2 lucene2 lucene2 lucene2";
         seedDocument.Put(mltField, Arrays.AsList<object>(textValue1));
         seedDocument.Put(sampleField2, Arrays.AsList<object>(textValue2));
-        BooleanQuery query = (BooleanQuery)(mlt.Like(seedDocument));
+        BooleanQuery query = (BooleanQuery)mlt.Like(seedDocument);
         ICollection<BooleanClause> clauses = query.Clauses();
         HashSet<Term> unexpectedTerms = new HashSet<Term>();
         unexpectedTerms.Add(new Term(mltField, "apache")); // Term Frequency < Minimum Accepted Term Frequency
@@ -252,7 +252,7 @@ public class TestMoreLikeThis : LuceneTestCase
         // None of the Not Expected terms is in the query
         foreach (BooleanClause clause in clauses)
         {
-            Term term = ((TermQuery)(clause.query)).GetTerm();
+            Term term = ((TermQuery)clause.query).GetTerm();
             AssertFalse("Unexpected term '" + term + "' found in query terms", unexpectedTerms.Contains(term));
         }
 
@@ -279,12 +279,12 @@ public class TestMoreLikeThis : LuceneTestCase
         unexpectedTerms.Add(new Term(mltField, "lucene2"));
         unexpectedTerms.Add(new Term(notMltField, "apache2"));
         unexpectedTerms.Add(new Term(notMltField, "lucene2"));
-        BooleanQuery query = (BooleanQuery)(mlt.Like(seedDocument));
+        BooleanQuery query = (BooleanQuery)mlt.Like(seedDocument);
         ICollection<BooleanClause> clauses = query.Clauses();
         HashSet<Term> clausesTerms = new HashSet<Term>();
         foreach (BooleanClause clause in clauses)
         {
-            Term term = ((TermQuery)(clause.query)).GetTerm();
+            Term term = ((TermQuery)clause.query).GetTerm();
             clausesTerms.Add(term);
         }
 
@@ -292,7 +292,7 @@ public class TestMoreLikeThis : LuceneTestCase
         // None of the Not Expected terms is in the query
         foreach (BooleanClause clause in clauses)
         {
-            Term term = ((TermQuery)(clause.query)).GetTerm();
+            Term term = ((TermQuery)clause.query).GetTerm();
             AssertFalse("Unexpected term '" + term + "' found in query terms", unexpectedTerms.Contains(term));
         }
 
@@ -337,7 +337,7 @@ public class TestMoreLikeThis : LuceneTestCase
             likeText += text + " ";
         }
 
-        BooleanQuery query = (BooleanQuery)(mlt.Like("text", new StringReader(likeText)));
+        BooleanQuery query = (BooleanQuery)mlt.Like("text", new StringReader(likeText));
         // check best terms are topN of highest idf
         ICollection<BooleanClause> clauses = query.Clauses();
         AssertEquals("Expected " + topN + " clauses only!", topN, clauses.Count);
@@ -350,7 +350,7 @@ public class TestMoreLikeThis : LuceneTestCase
 
         foreach (BooleanClause clause in clauses)
         {
-            Term term = ((TermQuery)(clause.query)).GetTerm();
+            Term term = ((TermQuery)clause.query).GetTerm();
             AssertTrue(Arrays.AsList(expectedTerms).Contains(term));
         }
 
@@ -459,7 +459,7 @@ public class TestMoreLikeThis : LuceneTestCase
             mlt.SetMaxQueryTerms(maxQueryTerms);
             mlt.SetFieldNames(new string[] { FOR_SALE, NOT_FOR_SALE });
             // perform MLT query
-            BooleanQuery query = (BooleanQuery)(mlt.Like(inputDocId));
+            BooleanQuery query = (BooleanQuery)mlt.Like(inputDocId);
             ICollection<BooleanClause> clauses = query.Clauses();
             ICollection<BooleanClause> expectedClothesShopClauses = new List<BooleanClause>();
             foreach (string itemForSale in clothesShopItemForSale)
@@ -499,8 +499,8 @@ public class TestMoreLikeThis : LuceneTestCase
         mlt.SetAnalyzer(analyzer);
         mlt.SetFieldNames(new string[] { "text" });
         mlt.SetBoost(true);
-        double boost10 = ((BooleanQuery)(mlt.Like("text", new StringReader("lucene|10 release|1")))).Clauses().Stream().Map(v => v.query).Map(v => (BoostQuery)v).Filter(((x) => ((TermQuery)(x.GetQuery())).GetTerm().Text().Equals("lucene"))).MapToDouble(v => v.GetBoost()).Sum();
-        double boost1 = ((BooleanQuery)(mlt.Like("text", new StringReader("lucene|1 release|1")))).Clauses().Stream().Map(v => v.query).Map(v => (BoostQuery)v).Filter(((x) => ((TermQuery)(x.GetQuery())).GetTerm().Text().Equals("lucene"))).MapToDouble(v => v.GetBoost()).Sum();
+        double boost10 = ((BooleanQuery)mlt.Like("text", new StringReader("lucene|10 release|1"))).Clauses().Stream().Map(v => v.query).Map(v => (BoostQuery)v).Filter((x) => ((TermQuery)x.GetQuery()).GetTerm().Text().Equals("lucene")).MapToDouble(v => v.GetBoost()).Sum();
+        double boost1 = ((BooleanQuery)mlt.Like("text", new StringReader("lucene|1 release|1"))).Clauses().Stream().Map(v => v.query).Map(v => (BoostQuery)v).Filter((x) => ((TermQuery)x.GetQuery()).GetTerm().Text().Equals("lucene")).MapToDouble(v => v.GetBoost()).Sum();
         // mlt should use the custom frequencies provided by the analyzer so "lucene|10" should be
         // boosted more than "lucene|1"
         AssertTrue(String.Format(Locale.ROOT, "{0} should be grater than {1}", boost10, boost1), boost10 > boost1);

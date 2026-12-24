@@ -39,7 +39,7 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
     private void HandleWrappedFilterArgs(Dictionary<string, string> args)
     {
         LinkedHashMap<string, Dictionary<string, string>> wrappedFilterArgs = new LinkedHashMap<string, Dictionary<string, string>>();
-        SplitAt(',', wrappedFilters).ForEach(((filterName) =>
+        SplitAt(',', wrappedFilters).ForEach((filterName) =>
         {
             // Format: SPIname[-id]
             // Treat case-insensitively
@@ -50,7 +50,7 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
             }
 
             wrappedFilterArgs.Put(filterName, new Dictionary<string, string>());
-        }));
+        });
         var toRemove = new List<string>();
         for (IEnumerator<KeyValuePair<string, string>> iterator = args.EntrySet().GetEnumerator(); iterator.MoveNext();)
         {
@@ -65,7 +65,7 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
                 if (wrappedFilterArgs.ContainsKey(filterName))
                 {
                     // Skip if not in "wrappedFilter" arg
-                    Dictionary<string, string> filterArgs = wrappedFilterArgs.ComputeIfAbsent(filterName, ((_) => new Dictionary<string, string>()));
+                    Dictionary<string, string> filterArgs = wrappedFilterArgs.ComputeIfAbsent(filterName, (_) => new Dictionary<string, string>());
                     string argKey = splitKey[1];
                     filterArgs.Put(argKey, argValue); // argKey is guaranteed unique, don't need to check for duplicates
                     toRemove.Add(entry.Key);
@@ -87,7 +87,7 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
     private void PopulateInnerFilters(LinkedHashMap<string, Dictionary<string, string>> wrappedFilterArgs)
     {
         IList<TokenFilterFactory> innerFilters = new List<TokenFilterFactory>();
-        wrappedFilterArgs.ForEach(((filterName, filterArgs) =>
+        wrappedFilterArgs.ForEach((filterName, filterArgs) =>
         {
             // Format: SPIname[-id]
             int idSuffixPos = filterName.IndexOf(FILTER_NAME_ID_SEPARATOR);
@@ -98,7 +98,7 @@ public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
             }
 
             innerFilters.Add(TokenFilterFactory.ForName(filterName, filterArgs));
-        }));
+        });
         SetInnerFilters(innerFilters);
     }
 

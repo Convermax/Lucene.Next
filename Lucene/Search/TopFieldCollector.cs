@@ -185,7 +185,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
             // Tell all comparators their top value:
             for (int i = 0; i < comparators.Length; i++)
             {
-                FieldComparator comparator = (FieldComparator)(comparators[i]);
+                FieldComparator comparator = (FieldComparator)comparators[i];
                 comparator.SetTopValue(after.fields.GetValue(i));
             }
         }
@@ -335,7 +335,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         {
             if (Asserts.Enabled && !(bottom != null))
                 throw new InvalidOperationException("bottom!=null");
-            float minScore = (float)(firstComparator.ObjValue(bottom.slot));
+            float minScore = (float)firstComparator.ObjValue(bottom.slot);
             if (minScore > minCompetitiveScore)
             {
                 scorer.SetMinCompetitiveScore(minScore);
@@ -362,7 +362,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     {
         // Get the score docs sorted in doc id order
         topDocs = (ScoreDoc[])topDocs.Clone();
-        Arrays.Sort(topDocs, Comparator.ComparingInt<ScoreDoc>(((scoreDoc) => scoreDoc.doc)));
+        Arrays.Sort(topDocs, Comparator.ComparingInt<ScoreDoc>((scoreDoc) => scoreDoc.doc));
         Weight weight = searcher.CreateWeight(searcher.Rewrite(query), Search.ScoreMode.COMPLETE, 1);
         IList<LeafReaderContext> contexts = searcher.GetIndexReader().Leaves();
         LeafReaderContext currentContext = null;
@@ -418,7 +418,7 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
     protected override void PopulateResults(ScoreDoc[] results, int howMany)
     {
         // avoid casting if unnecessary.
-        FieldValueHitQueue<FieldValueHitQueue.Entry> queue = (FieldValueHitQueue<FieldValueHitQueue.Entry>)(pq);
+        FieldValueHitQueue<FieldValueHitQueue.Entry> queue = (FieldValueHitQueue<FieldValueHitQueue.Entry>)pq;
         for (int i = howMany - 1; i >= 0; i--)
         {
             results[i] = queue.FillFields(queue.Pop());
@@ -433,12 +433,12 @@ public abstract class TopFieldCollector : TopDocsCollector<FieldValueHitQueue.En
         }
 
         // If this is a maxScoring tracking collector and there were no results,
-        return new TopFieldDocs(new TotalHits(totalHits, totalHitsRelation), results, ((FieldValueHitQueue<FieldValueHitQueue.Entry>)(pq)).GetFields());
+        return new TopFieldDocs(new TotalHits(totalHits, totalHitsRelation), results, ((FieldValueHitQueue<FieldValueHitQueue.Entry>)pq).GetFields());
     }
 
     public override TopFieldDocs TopDocs()
     {
-        return (TopFieldDocs)(base.TopDocs());
+        return (TopFieldDocs)base.TopDocs();
     }
 
     /// <summary>

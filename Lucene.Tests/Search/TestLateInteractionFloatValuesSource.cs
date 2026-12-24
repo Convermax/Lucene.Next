@@ -11,11 +11,11 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
     private static readonly string LATE_I_FIELD = "lateIF";
     public virtual void TestValidations()
     {
-        ExpectThrows(typeof(ArgumentException), (() => new LateInteractionFloatValuesSource("fieldName", null, default)));
-        ExpectThrows(typeof(ArgumentException), (() => new LateInteractionFloatValuesSource("fieldName", new float[0][], default)));
+        ExpectThrows(typeof(ArgumentException), () => new LateInteractionFloatValuesSource("fieldName", null, default));
+        ExpectThrows(typeof(ArgumentException), () => new LateInteractionFloatValuesSource("fieldName", new float[0][], default));
         float[][] emptyTokens = new float[1][];
         emptyTokens[0] = new float[0];
-        ExpectThrows(typeof(ArgumentException), (() => new LateInteractionFloatValuesSource("fieldName", emptyTokens, default)));
+        ExpectThrows(typeof(ArgumentException), () => new LateInteractionFloatValuesSource("fieldName", emptyTokens, default));
         float[][] valueBad = new float[Random().NextInt(3, 12)][];
         for (int i = 0; i < valueBad.Length; i++)
         {

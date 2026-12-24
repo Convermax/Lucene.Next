@@ -137,7 +137,7 @@ public abstract class CompressionMode
 
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
-            int len = (int)(buffersInput.Length());
+            int len = (int)buffersInput.Length();
             byte[] bytes = new byte[len];
             buffersInput.ReadBytes(bytes, 0, len);
             LZ4.Compress(bytes, 0, len, @out, ht);
@@ -158,7 +158,7 @@ public abstract class CompressionMode
 
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
-            int len = (int)(buffersInput.Length());
+            int len = (int)buffersInput.Length();
             byte[] bytes = new byte[len];
             buffersInput.ReadBytes(bytes, 0, len);
             LZ4.Compress(bytes, 0, len, @out, ht);
@@ -249,7 +249,7 @@ public abstract class CompressionMode
 
         public override void Compress(ByteBuffersDataInput buffersInput, DataOutput @out)
         {
-            int len = (int)(buffersInput.Length());
+            int len = (int)buffersInput.Length();
             byte[] bytes = new byte[len];
             buffersInput.ReadBytes(bytes, 0, len);
             compressor.Reset();

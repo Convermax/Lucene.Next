@@ -455,14 +455,14 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             Position first = positions[prevOffset];
             if (AddNode(first.GetBackType(0), first.GetBackID(0), -1, 0) != 0)
             {
-                if (Asserts.Enabled && !(false))
+                if (Asserts.Enabled && !false)
                     throw new InvalidOperationException("false");
             }
 
             // EOS = 1
             if (AddNode(TokenType.KNOWN, -1, endOffset - rootBase, -1) != 1)
             {
-                if (Asserts.Enabled && !(false))
+                if (Asserts.Enabled && !false)
                     throw new InvalidOperationException("false");
             }
 

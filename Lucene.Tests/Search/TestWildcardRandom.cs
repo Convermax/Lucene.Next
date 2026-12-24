@@ -38,7 +38,7 @@ public class TestWildcardRandom : LuceneTestCase
 
     private char N()
     {
-        return (char)((0x30 + Random().NextInt(10)));
+        return (char)(0x30 + Random().NextInt(10));
     }
 
     private string FillPattern(string wildcardPattern)

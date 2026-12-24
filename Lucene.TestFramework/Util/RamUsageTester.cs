@@ -118,7 +118,7 @@ public sealed class RamUsageTester
     private static long HandleOther(Accumulator accumulator, IdentityHashMap<Type, ClassCache> classCache, List<object> stack, object ob, Type obClazz)
     {
         // Ignore JDK objects we can't access or handle properly.
-        Predicate<object> isIgnorable = ((clazz) => (clazz is CharsetEncoder) || (clazz is CharsetDecoder) || (clazz is ReaderWriterLockSlim) || (obClazz.IsGenericType && obClazz.GetGenericTypeDefinition() == typeof(AtomicReference<>)));
+        Predicate<object> isIgnorable = (clazz) => (clazz is CharsetEncoder) || (clazz is CharsetDecoder) || (clazz is ReaderWriterLockSlim) || (obClazz.IsGenericType && obClazz.GetGenericTypeDefinition() == typeof(AtomicReference<>));
         if (isIgnorable.Test(ob))
         {
             return accumulator.AccumulateObject(ob, 0, Collections.EmptyMap<FieldInfo, object>(), stack);
@@ -131,7 +131,7 @@ public sealed class RamUsageTester
         //try
         //{
         long alignedShallowInstanceSize = RamUsageEstimator.ShallowSizeOf(ob);
-        Predicate<Type> isSystemModule = ((clazz) => clazz.GetName().StartsWith("System.", StringComparison.Ordinal));
+        Predicate<Type> isSystemModule = (clazz) => clazz.GetName().StartsWith("System.", StringComparison.Ordinal);
         // Java 9+: Best guess for some known types, as we cannot precisely look into runtime
         // classes:
         if (SIMPLE_TYPES.TryGetValue(obClazz, out ToLongFunction<object>? func))
@@ -147,7 +147,7 @@ public sealed class RamUsageTester
         else if (ob is ByteBuffer)
         {
             // Approximate ByteBuffers with their underlying storage (ignores field overhead).
-            return ByteArraySize(((ByteBuffer)(ob)).Capacity);
+            return ByteArraySize(((ByteBuffer)ob).Capacity);
         }
         else if (isSystemModule.Test(obClazz) && ob is IDictionary dic)
         {
@@ -156,7 +156,7 @@ public sealed class RamUsageTester
         }
         else if (isSystemModule.Test(obClazz) && ob is ICollection)
         {
-            IReadOnlyList<object> values = ((ICollection)(ob)).Cast<object>().ToHashSet().ToList();
+            IReadOnlyList<object> values = ((ICollection)ob).Cast<object>().ToHashSet().ToList();
             return accumulator.AccumulateArray(ob, alignedShallowInstanceSize + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER, values, stack) + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER;
         }
 
@@ -241,34 +241,34 @@ public sealed class RamUsageTester
         private void Init()
         {
             // String types:
-            A<string>(typeof(string), ((v) => CharArraySize(v.Length))); // may not be correct with Java 9's compact strings!
-            A<StringBuilder>(typeof(StringBuilder), ((v) => CharArraySize(v.Capacity)));
+            A<string>(typeof(string), (v) => CharArraySize(v.Length)); // may not be correct with Java 9's compact strings!
+            A<StringBuilder>(typeof(StringBuilder), (v) => CharArraySize(v.Capacity));
             // Approximate the underlying long[] buffer.
-            A<JavaBitSet>(typeof(JavaBitSet), ((v) => (v.Count() / (sizeof(byte) * 8))));
+            A<JavaBitSet>(typeof(JavaBitSet), (v) => v.Count() / (sizeof(byte) * 8));
             // Types with large buffers:
-            A<MemoryStream>(typeof(MemoryStream), ((v) => ByteArraySize((int)v.Length)));
+            A<MemoryStream>(typeof(MemoryStream), (v) => ByteArraySize((int)v.Length));
             // For File and Path, we just take the length of String representation as
             // approximation:
 
             //A<File>(typeof(File), ((v) => CharArraySize(v.ToString().Length())));
-            A<FileStream>(typeof(FileStream), ((v) => v.Length / (sizeof(byte) * 8)));
-            A<FileSystemInfo>(typeof(FileSystemInfo), ((v) => CharArraySize(v.ToString().Length)));
+            A<FileStream>(typeof(FileStream), (v) => v.Length / (sizeof(byte) * 8));
+            A<FileSystemInfo>(typeof(FileSystemInfo), (v) => CharArraySize(v.ToString().Length));
             // Ignorable JDK classes.
-            A<ByteOrder>(typeof(ByteOrder), ((_) => 0));
+            A<ByteOrder>(typeof(ByteOrder), (_) => 0);
             // For LongAdder, assume it has the size of a single long, as we can't access its
             // internal fields and it
             // is designed to be space efficient when not contended.
-            A<LongAdder>(typeof(LongAdder), ((_) => (sizeof(long) * 8)));
+            A<LongAdder>(typeof(LongAdder), (_) => sizeof(long) * 8);
         }
 
         private void A<T>(Type clazz, ToLongFunction<T> func)
         {
-            base.Add(clazz, v => (func((T)v)));
+            base.Add(clazz, v => func((T)v));
         }
 
         private long CharArraySize(int len)
         {
-            return RamUsageEstimator.AlignObjectSize((long)(RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + (long)(sizeof(char)) * len);
+            return RamUsageEstimator.AlignObjectSize((long)RamUsageEstimator.NUM_BYTES_ARRAY_HEADER + (long)sizeof(char) * len);
         }
     }
 
@@ -327,6 +327,6 @@ public sealed class RamUsageTester
 
     private static long ByteArraySize(int len)
     {
-        return RamUsageEstimator.AlignObjectSize((long)(RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + len);
+        return RamUsageEstimator.AlignObjectSize((long)RamUsageEstimator.NUM_BYTES_ARRAY_HEADER + len);
     }
 }

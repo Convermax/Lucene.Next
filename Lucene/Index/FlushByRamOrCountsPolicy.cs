@@ -19,7 +19,7 @@ internal class FlushByRamOrCountsPolicy : FlushPolicy
         else if (FlushOnRAM())
         {
             // flush by RAM
-            long limit = (long)((indexWriterConfig.GetRAMBufferSizeMB() * 1024.0D * 1024.0D));
+            long limit = (long)(indexWriterConfig.GetRAMBufferSizeMB() * 1024.0D * 1024.0D);
             long activeRam = control.ActiveBytes();
             long deletesRam = control.GetDeleteBytesUsed();
             if (deletesRam >= limit && activeRam >= limit && perThread != null)

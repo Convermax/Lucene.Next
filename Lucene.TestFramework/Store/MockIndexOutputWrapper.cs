@@ -47,11 +47,11 @@ public class MockIndexOutputWrapper : FilterIndexOutput
                 realUsage += freeSpace;
                 if (b != null)
                 {
-                    @out.WriteBytes(b, offset, (int)(freeSpace));
+                    @out.WriteBytes(b, offset, (int)freeSpace);
                 }
                 else
                 {
-                    @out.CopyBytes(@in, (int)(freeSpace));
+                    @out.CopyBytes(@in, (int)freeSpace);
                 }
             }
 

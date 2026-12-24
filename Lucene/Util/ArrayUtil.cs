@@ -979,7 +979,7 @@ public sealed class ArrayUtil
         }
         else
         {
-            return ((a, aOffset, b, bOffset) => Arrays.CompareUnsigned(a, aOffset, aOffset + numBytes, b, bOffset, bOffset + numBytes));
+            return (a, aOffset, b, bOffset) => Arrays.CompareUnsigned(a, aOffset, aOffset + numBytes, b, bOffset, bOffset + numBytes);
         }
     }
 
@@ -988,7 +988,7 @@ public sealed class ArrayUtil
     /// </summary>
     public static int CompareUnsigned8(byte[] a, int aOffset, byte[] b, int bOffset)
     {
-        return LongUtils.CompareUnsigned((long)(BitUtil.VH_BE_LONG.Get(a, aOffset)), (long)(BitUtil.VH_BE_LONG.Get(b, bOffset)));
+        return LongUtils.CompareUnsigned((long)BitUtil.VH_BE_LONG.Get(a, aOffset), (long)BitUtil.VH_BE_LONG.Get(b, bOffset));
     }
 
     /// <summary>
@@ -996,6 +996,6 @@ public sealed class ArrayUtil
     /// </summary>
     public static int CompareUnsigned4(byte[] a, int aOffset, byte[] b, int bOffset)
     {
-        return Integer.CompareUnsigned((int)(BitUtil.VH_BE_INT.Get(a, aOffset)), (int)(BitUtil.VH_BE_INT.Get(b, bOffset)));
+        return Integer.CompareUnsigned((int)BitUtil.VH_BE_INT.Get(a, aOffset), (int)BitUtil.VH_BE_INT.Get(b, bOffset));
     }
 }

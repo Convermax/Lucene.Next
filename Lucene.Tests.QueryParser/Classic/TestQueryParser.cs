@@ -54,9 +54,9 @@ public class TestQueryParser : QueryParserTestBase
     {
         if (Asserts.Enabled && !(cqpC != null))
             throw new InvalidOperationException("Parameter must not be null");
-        if (Asserts.Enabled && !((cqpC is QueryParser)))
+        if (Asserts.Enabled && !(cqpC is QueryParser))
             throw new InvalidOperationException("Parameter must be instance of QueryParser");
-        QueryParser qp = (QueryParser)(cqpC);
+        QueryParser qp = (QueryParser)cqpC;
         return qp.Parse(query);
     }
 
@@ -72,33 +72,33 @@ public class TestQueryParser : QueryParserTestBase
 
     public override void SetDefaultOperatorOR(CommonQueryParserConfiguration cqpC)
     {
-        if (Asserts.Enabled && !((cqpC is QueryParser)))
+        if (Asserts.Enabled && !(cqpC is QueryParser))
             throw new InvalidOperationException("(cqpCisQueryParser)");
-        QueryParser qp = (QueryParser)(cqpC);
+        QueryParser qp = (QueryParser)cqpC;
         qp.SetDefaultOperator(Operator.OR);
     }
 
     public override void SetDefaultOperatorAND(CommonQueryParserConfiguration cqpC)
     {
-        if (Asserts.Enabled && !((cqpC is QueryParser)))
+        if (Asserts.Enabled && !(cqpC is QueryParser))
             throw new InvalidOperationException("(cqpCisQueryParser)");
-        QueryParser qp = (QueryParser)(cqpC);
+        QueryParser qp = (QueryParser)cqpC;
         qp.SetDefaultOperator(Operator.AND);
     }
 
     public override void SetAutoGeneratePhraseQueries(CommonQueryParserConfiguration cqpC, bool value)
     {
-        if (Asserts.Enabled && !((cqpC is QueryParser)))
+        if (Asserts.Enabled && !(cqpC is QueryParser))
             throw new InvalidOperationException("(cqpCisQueryParser)");
-        QueryParser qp = (QueryParser)(cqpC);
+        QueryParser qp = (QueryParser)cqpC;
         qp.SetAutoGeneratePhraseQueries(value);
     }
 
     public override void SetDateResolution(CommonQueryParserConfiguration cqpC, ICharSequence field, Resolution value)
     {
-        if (Asserts.Enabled && !((cqpC is QueryParser)))
+        if (Asserts.Enabled && !(cqpC is QueryParser))
             throw new InvalidOperationException("(cqpCisQueryParser)");
-        QueryParser qp = (QueryParser)(cqpC);
+        QueryParser qp = (QueryParser)cqpC;
         qp.SetDateResolution(field.ToString(), value);
     }
 
@@ -125,8 +125,8 @@ public class TestQueryParser : QueryParserTestBase
     // doesn't work for some reason.
     public virtual void TestProtectedCtors()
     {
-        ExpectThrows<NoSuchMethodException>(typeof(NoSuchMethodException), (() => typeof(QueryParser).GetConstructor(typeof(CharStream))));
-        ExpectThrows<NoSuchMethodException>(typeof(NoSuchMethodException), (() => typeof(QueryParser).GetConstructor(typeof(QueryParserTokenManager))));
+        ExpectThrows<NoSuchMethodException>(typeof(NoSuchMethodException), () => typeof(QueryParser).GetConstructor(typeof(CharStream)));
+        ExpectThrows<NoSuchMethodException>(typeof(NoSuchMethodException), () => typeof(QueryParser).GetConstructor(typeof(QueryParserTokenManager)));
     }
 
     public virtual void TestFuzzySlopeExtendability()
@@ -211,33 +211,33 @@ public class TestQueryParser : QueryParserTestBase
         int[] type = new int[1];
         QueryParser qp = new AnonymousQueryParser3(FIELD, new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false), type);
         TermQuery tq;
-        tq = (TermQuery)(qp.Parse("foo:zoo*"));
+        tq = (TermQuery)qp.Parse("foo:zoo*");
         AssertEquals("zoo", tq.GetTerm().Text());
         AssertEquals(2, type[0]);
-        BoostQuery bq = (BoostQuery)(qp.Parse("foo:zoo*^2"));
-        tq = (TermQuery)(bq.GetQuery());
+        BoostQuery bq = (BoostQuery)qp.Parse("foo:zoo*^2");
+        tq = (TermQuery)bq.GetQuery();
         AssertEquals("zoo", tq.GetTerm().Text());
         AssertEquals(2, type[0]);
         AssertEquals(bq.GetBoost(), 2, 0);
-        tq = (TermQuery)(qp.Parse("foo:*"));
+        tq = (TermQuery)qp.Parse("foo:*");
         AssertEquals("*", tq.GetTerm().Text());
         // could be a valid prefix query in the future too
         AssertEquals(1, type[0]);
-        bq = (BoostQuery)(qp.Parse("foo:*^2"));
-        tq = (TermQuery)(bq.GetQuery());
+        bq = (BoostQuery)qp.Parse("foo:*^2");
+        tq = (TermQuery)bq.GetQuery();
         AssertEquals("*", tq.GetTerm().Text());
         AssertEquals(1, type[0]);
         AssertEquals(bq.GetBoost(), 2, 0);
-        tq = (TermQuery)(qp.Parse("*:foo"));
+        tq = (TermQuery)qp.Parse("*:foo");
         AssertEquals("*", tq.GetTerm().Field());
         AssertEquals("foo", tq.GetTerm().Text());
         AssertEquals(3, type[0]);
-        tq = (TermQuery)(qp.Parse("*:*"));
+        tq = (TermQuery)qp.Parse("*:*");
         AssertEquals("*", tq.GetTerm().Field());
         AssertEquals("*", tq.GetTerm().Text());
         // could be handled as a prefix query in the
         AssertEquals(1, type[0]);
-        tq = (TermQuery)(qp.Parse("(*:*)"));
+        tq = (TermQuery)qp.Parse("(*:*)");
         AssertEquals("*", tq.GetTerm().Field());
         AssertEquals("*", tq.GetTerm().Text());
         AssertEquals(1, type[0]);
@@ -275,19 +275,19 @@ public class TestQueryParser : QueryParserTestBase
     // Wildcard queries should not be allowed
     public virtual void TestCustomQueryParserWildcard()
     {
-        ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             new QPTestParser("contents", new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).Parse("a?t");
-        }));
+        });
     }
 
     // Fuzzy queries should not be allowed
     public virtual void TestCustomQueryParserFuzzy()
     {
-        ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             new QPTestParser("contents", new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)).Parse("xunit~");
-        }));
+        });
     }
 
     /// <summary>
@@ -727,10 +727,10 @@ public class TestQueryParser : QueryParserTestBase
         // seems like crazy edge case, but can be useful in concordance
         QueryParser parser = new QueryParser(FIELD, new ASCIIAnalyzer());
         parser.SetAllowLeadingWildcard(false);
-        ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             parser.Parse("*");
-        }));
+        });
         QueryParser parser2 = new QueryParser("*", new ASCIIAnalyzer());
         parser2.SetAllowLeadingWildcard(false);
         AssertEquals(MatchAllDocsQuery.INSTANCE, parser2.Parse("*"));
@@ -870,18 +870,18 @@ public class TestQueryParser : QueryParserTestBase
     public virtual void Test_splitOnWhitespace_with_autoGeneratePhraseQueries()
     {
         QueryParser qp = new QueryParser(FIELD, new MockAnalyzer(Random()));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             qp.SetSplitOnWhitespace(false);
             qp.SetAutoGeneratePhraseQueries(true);
-        }));
+        });
         QueryParser qp2 = new QueryParser(FIELD, new MockAnalyzer(Random()));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             qp2.SetSplitOnWhitespace(true);
             qp2.SetAutoGeneratePhraseQueries(true);
             qp2.SetSplitOnWhitespace(false);
-        }));
+        });
     }
 
     private bool IsAHit(Query q, string content, Analyzer analyzer)

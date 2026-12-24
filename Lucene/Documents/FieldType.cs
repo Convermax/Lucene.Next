@@ -612,7 +612,7 @@ public class FieldType : IndexableFieldType
             return false;
         if (GetType() != obj.GetType())
             return false;
-        FieldType other = (FieldType)(obj);
+        FieldType other = (FieldType)obj;
         if (dimensionCount != other.dimensionCount)
             return false;
         if (indexDimensionCount != other.indexDimensionCount)

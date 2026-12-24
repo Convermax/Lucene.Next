@@ -14,7 +14,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
     /// </summary>
     protected TokenStream() : base(DEFAULT_TOKEN_ATTRIBUTE_FACTORY)
     {
-        if (Asserts.Enabled && !(AssertFinal()))
+        if (Asserts.Enabled && !AssertFinal())
             throw new InvalidOperationException("AssertFinal()");
     }
 
@@ -23,7 +23,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
     /// </summary>
     protected TokenStream(AttributeSource input) : base(input)
     {
-        if (Asserts.Enabled && !(AssertFinal()))
+        if (Asserts.Enabled && !AssertFinal())
             throw new InvalidOperationException("AssertFinal()");
     }
 
@@ -32,7 +32,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
     /// </summary>
     protected TokenStream(AttributeFactory factory) : base(factory)
     {
-        if (Asserts.Enabled && !(AssertFinal()))
+        if (Asserts.Enabled && !AssertFinal())
             throw new InvalidOperationException("AssertFinal()");
     }
 

@@ -176,7 +176,7 @@ public sealed class FixedBitSet : BitSet, Bits
 
         this.numBits = numBits;
         this.bits = storedBits;
-        if (Asserts.Enabled && !(VerifyGhostBitsClear()))
+        if (Asserts.Enabled && !VerifyGhostBitsClear())
             throw new InvalidOperationException("VerifyGhostBitsClear()");
     }
 
@@ -297,7 +297,7 @@ public sealed class FixedBitSet : BitSet, Bits
         }
 
         popCount *= (interval / rangeLength) * numWords / maxWord;
-        return (int)(popCount);
+        return (int)popCount;
     }
 
     public override bool Get(int index)
@@ -972,7 +972,7 @@ public sealed class FixedBitSet : BitSet, Bits
 
         // fold leftmost bits into right and add a constant to prevent
         // empty sets from returning 0, which is too common.
-        return (int)(((h >> 32) ^ h)) + unchecked((int)0x98761234);
+        return (int)((h >> 32) ^ h) + unchecked((int)0x98761234);
     }
 
     /// <summary>
@@ -1162,8 +1162,8 @@ public sealed class FixedBitSet : BitSet, Bits
     {
         if (Asserts.Enabled && !(docs.Length - offset >= LongUtils.BitCount(word) + 1))
             throw new InvalidOperationException("docs.length-offset>=Long.BitCount(word)+1");
-        int lWord = (int)(word);
-        int hWord = (int)((word >>> 32));
+        int lWord = (int)word;
+        int hWord = (int)(word >>> 32);
         int offset32 = offset + Integer.BitCount(lWord);
         int hOffset = offset32;
         for (int i = 0; i < 32; i++)

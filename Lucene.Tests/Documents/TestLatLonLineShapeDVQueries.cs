@@ -12,7 +12,7 @@ public class TestLatLonLineShapeDVQueries : BaseLatLonShapeDocValueTestCase
 
     protected override Field[] CreateIndexableFields(string field, object shape)
     {
-        Line line = (Line)(shape);
+        Line line = (Line)shape;
         Field[] fields = new Field[1];
         fields[0] = LatLonShape.CreateDocValueField(FIELD_NAME, line);
         return fields;

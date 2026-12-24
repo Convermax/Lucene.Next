@@ -81,7 +81,7 @@ public sealed class TestRuleMarkFailure : TestRule, BeforeAfterCallback, SuiteFa
     {
         if (t is AggregateException)
         {
-            foreach (Exception sub in ((AggregateException)(t)).InnerExceptions)
+            foreach (Exception sub in ((AggregateException)t).InnerExceptions)
             {
                 ExpandFromMultiple(sub, list);
             }

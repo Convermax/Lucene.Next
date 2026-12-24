@@ -28,7 +28,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
 
         public override bool Equals(Query other)
         {
-            return SameClassAs(other) && query.Equals(((MultiTermQueryDocValuesWrapper)(other)).query);
+            return SameClassAs(other) && query.Equals(((MultiTermQueryDocValuesWrapper)other).query);
         }
 
         public override int GetHashCode()
@@ -155,7 +155,7 @@ public sealed class DocValuesRewriteMethod : MultiTermQuery.RewriteMethod
             public override Matches Matches(LeafReaderContext context, int doc)
             {
                 SortedSetDocValues values = DocValues.GetSortedSet(context.Reader(), this.pclass.query.field);
-                return MatchesUtils.ForField(this.pclass.query.field, (() => DisjunctionMatchesIterator.FromTermsEnum(context, doc, this.pclass.query, this.pclass.query.field, GetTermsEnum(values))));
+                return MatchesUtils.ForField(this.pclass.query.field, () => DisjunctionMatchesIterator.FromTermsEnum(context, doc, this.pclass.query, this.pclass.query.field, GetTermsEnum(values)));
             }
 
             /// <summary>

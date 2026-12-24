@@ -79,7 +79,7 @@ public sealed class Multiset<T> : AbstractCollection<T>
         }
         else
         {
-            map.Put((T)(o), count.Value - 1);
+            map.Put((T)o, count.Value - 1);
         }
 
         size -= 1;

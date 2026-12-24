@@ -121,7 +121,7 @@ public abstract class AttributeFactory
                 return true;
             if (other == null || other.GetType() != this.GetType())
                 return false;
-            StaticImplementationAttributeFactory<A> af = (StaticImplementationAttributeFactory<A>)(other);
+            StaticImplementationAttributeFactory<A> af = (StaticImplementationAttributeFactory<A>)other;
             return this.@delegate.Equals(af.@delegate) && this.clazz == af.clazz;
         }
 

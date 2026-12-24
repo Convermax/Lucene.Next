@@ -12,9 +12,9 @@ public class TestSegmentInfos : LuceneTestCase
 {
     public virtual void TestIllegalCreatedVersion()
     {
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new SegmentInfos(5)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new SegmentInfos(5));
         AssertEquals("indexCreatedVersionMajor must be >= 6, got: 5", e.GetMessage());
-        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new SegmentInfos(Version.LATEST.major + 1)));
+        e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new SegmentInfos(Version.LATEST.major + 1));
         AssertEquals("indexCreatedVersionMajor is in the future: " + (Version.LATEST.major + 1), e.GetMessage());
     }
 
@@ -168,8 +168,8 @@ public class TestSegmentInfos : LuceneTestCase
                 {
                     long corruptIndex = TestUtil.NextLong(Random(), 0, @in.Length() - 1);
                     @out.CopyBytes(@in, corruptIndex);
-                    int b = (int)(uint)(@in.ReadByte()) + TestUtil.NextInt(Random(), 0x01, 0xff);
-                    @out.WriteByte((byte)(b));
+                    int b = (int)(uint)@in.ReadByte() + TestUtil.NextInt(Random(), 0x01, 0xff);
+                    @out.WriteByte((byte)b);
                     @out.CopyBytes(@in, @in.Length() - @in.GetFilePointer());
                 }
 
@@ -199,7 +199,7 @@ public class TestSegmentInfos : LuceneTestCase
         }
 
         AssertTrue("No segments file found", corrupt);
-        ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(IndexFormatTooOldException), typeof(IndexFormatTooNewException)), (() => SegmentInfos.ReadLatestCommit(corruptDir)));
+        ExpectThrowsAnyOf<Exception>(Arrays.AsList(typeof(CorruptIndexException), typeof(IndexFormatTooOldException), typeof(IndexFormatTooNewException)), () => SegmentInfos.ReadLatestCommit(corruptDir));
         dir.Dispose();
         corruptDir.Dispose();
     }

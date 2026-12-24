@@ -8,7 +8,7 @@ public class TestPortugueseLightStemFilterFactory : BaseTokenStreamFactoryTestCa
     {
         TextReader reader = new StringReader("evidentemente");
         TokenStream stream = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        ((Tokenizer)(stream)).SetReader(reader);
+        ((Tokenizer)stream).SetReader(reader);
         stream = TokenFilterFactory("PortugueseLightStem").Create(stream);
         AssertTokenStreamContents(stream, new string[] { "evident" });
     }
@@ -18,10 +18,10 @@ public class TestPortugueseLightStemFilterFactory : BaseTokenStreamFactoryTestCa
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("PortugueseLightStem", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("Unknown parameters"));
     }
 }

@@ -100,13 +100,13 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         MergePolicy mp = MergePolicy();
         if (mp is FilterMergePolicy)
         {
-            AssumeFalse("test doesn't work with MockRandomMP", ((FilterMergePolicy)(mp)).Unwrap() is MockRandomMergePolicy);
+            AssumeFalse("test doesn't work with MockRandomMP", ((FilterMergePolicy)mp).Unwrap() is MockRandomMergePolicy);
         }
 
         SegmentInfos infos = new SegmentInfos(Version.LATEST.major);
         using (Directory directory = NewDirectory())
         {
-            MergePolicy.MergeContext context = new MockMergeContext(((_) => 0));
+            MergePolicy.MergeContext context = new MockMergeContext((_) => 0);
             int numSegs = Random().NextInt(10);
             for (int i = 0; i < numSegs; i++)
             {
@@ -185,7 +185,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         byte[] id = new byte[StringHelper.ID_LENGTH];
         Random().NextBytes(id);
         SegmentInfo info = new SegmentInfo(FAKE_DIRECTORY, Version.LATEST, Version.LATEST, name, maxDoc, false, false, TestUtil.GetDefaultCodec(), Collections.EmptyMap<string, string>(), id, Collections.SingletonMap(IndexWriter.SOURCE, source), null);
-        info.SetFiles(Collections.Singleton(name + "_size=" + Convert.ToString((long)((sizeMB * 1024 * 1024))) + ".fake"));
+        info.SetFiles(Collections.Singleton(name + "_size=" + Convert.ToString((long)(sizeMB * 1024 * 1024)) + ".fake"));
         return new SegmentCommitInfo(info, numDeletedDocs, 0, 0, 0, 0, StringHelper.RandomId());
     }
 
@@ -284,7 +284,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
         foreach (SegmentCommitInfo sci in merge.segments)
         {
             int numLiveDocs = sci.info.MaxDoc() - sci.GetDelCount();
-            newSize += (double)(sci.SizeInBytes()) * numLiveDocs / sci.info.MaxDoc() / 1024 / 1024;
+            newSize += (double)sci.SizeInBytes() * numLiveDocs / sci.info.MaxDoc() / 1024 / 1024;
             newMaxDoc += numLiveDocs;
         }
 
@@ -319,13 +319,13 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
     protected static SegmentInfos ApplyDeletes(SegmentInfos infos, int numDeletes)
     {
         IList<SegmentCommitInfo> infoList = infos.AsList();
-        int totalNumDocs = infoList.Stream().MapToInt(((s) => s.info.MaxDoc() - s.GetDelCount())).Sum();
+        int totalNumDocs = infoList.Stream().MapToInt((s) => s.info.MaxDoc() - s.GetDelCount()).Sum();
         if (numDeletes > totalNumDocs)
         {
             throw new ArgumentException("More deletes than documents");
         }
 
-        double w = (double)(numDeletes) / totalNumDocs;
+        double w = (double)numDeletes / totalNumDocs;
         IList<SegmentCommitInfo> newInfoList = new List<SegmentCommitInfo>();
         for (int i = 0; i < infoList.Count; ++i)
         {
@@ -339,7 +339,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             }
             else
             {
-                segDeletes = Math.Min(numDeletes, (int)(Math.Ceiling(w * (sci.info.MaxDoc() - sci.GetDelCount()))));
+                segDeletes = Math.Min(numDeletes, (int)Math.Ceiling(w * (sci.info.MaxDoc() - sci.GetDelCount())));
             }
 
             int newDelCount = sci.GetDelCount() + segDeletes;
@@ -414,7 +414,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("Write amplification for append-only: " + (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten);
+            JavaSystem.@out.Println("Write amplification for append-only: " + (double)(stats.flushBytesWritten + stats.mergeBytesWritten) / stats.flushBytesWritten);
         }
     }
 
@@ -455,7 +455,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             }
 
             // how many of these documents are actually updates
-            int delCount = (int)((flushDocCount * 0.9 * numDocs / totalDocs));
+            int delCount = (int)(flushDocCount * 0.9 * numDocs / totalDocs);
             numDocs += flushDocCount - delCount;
             segmentInfos = ApplyDeletes(segmentInfos, delCount);
             double flushSize = flushDocCount * avgDocSizeMB;
@@ -483,10 +483,10 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("Write amplification for update: " + (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten);
+            JavaSystem.@out.Println("Write amplification for update: " + (double)(stats.flushBytesWritten + stats.mergeBytesWritten) / stats.flushBytesWritten);
             int totalDelCount = segmentInfos.AsList().Stream().MapToInt(v => v.GetDelCount()).Sum();
-            int totalMaxDoc = segmentInfos.AsList().Stream().Map(((s) => s.info)).MapToInt(v => v.MaxDoc()).Sum();
-            JavaSystem.@out.Println("Final live ratio: " + (1 - (double)(totalDelCount) / totalMaxDoc));
+            int totalMaxDoc = segmentInfos.AsList().Stream().Map((s) => s.info).MapToInt(v => v.MaxDoc()).Sum();
+            JavaSystem.@out.Println("Final live ratio: " + (1 - (double)totalDelCount / totalMaxDoc));
         }
     }
 
@@ -542,7 +542,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
             AssertSegmentInfos(mergePolicy, segmentInfos);
         }
 
-        double writeAmplification = (double)((stats.flushBytesWritten + stats.mergeBytesWritten)) / stats.flushBytesWritten;
+        double writeAmplification = (double)(stats.flushBytesWritten + stats.mergeBytesWritten) / stats.flushBytesWritten;
         // Assuming a merge factor of 2, which is the value that triggers the most write amplification,
         // the total write amplification would be ~ log(numFlushes)/log(2). We allow merge policies to
         // have a write amplification up to log(numFlushes)/log(1.5). Greater values would indicate a

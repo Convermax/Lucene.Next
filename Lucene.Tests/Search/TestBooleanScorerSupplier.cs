@@ -243,9 +243,9 @@ public class TestBooleanScorerSupplier : LuceneTestCase
     {
         AssumeTrue("Test designed to work only with assertions enabled.", TEST_ASSERTS_ENABLED);
         FakeScorerSupplier randomAccessSupplier = new FakeScorerSupplier(TestUtil.NextInt(Random(), 31, 100), 30);
-        ExpectThrows(typeof(XunitException), (() => _ = randomAccessSupplier[70]));
+        ExpectThrows(typeof(XunitException), () => _ = randomAccessSupplier[70]);
         FakeScorerSupplier sequentialSupplier = new FakeScorerSupplier(Random().NextInt(70), 70);
-        ExpectThrows(typeof(XunitException), (() => _ = sequentialSupplier[30]));
+        ExpectThrows(typeof(XunitException), () => _ = sequentialSupplier[30]);
     }
 
     public virtual void TestConjunctionLeadCost()

@@ -57,7 +57,7 @@ public sealed class ShingleAnalyzerWrapper : AnalyzerWrapper
         }
 
         this.minShingleSize = minShingleSize;
-        this.tokenSeparator = (tokenSeparator == null ? "" : tokenSeparator);
+        this.tokenSeparator = tokenSeparator == null ? "" : tokenSeparator;
         this.outputUnigrams = outputUnigrams;
         this.outputUnigramsIfNoShingles = outputUnigramsIfNoShingles;
         this.fillerToken = fillerToken;

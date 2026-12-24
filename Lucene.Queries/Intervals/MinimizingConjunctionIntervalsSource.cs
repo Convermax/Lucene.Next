@@ -58,7 +58,7 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
             subs.Add(new CachingMatchesIterator(mi));
         }
 
-        IntervalIterator it = Combine(subs.Stream().Map(((m) => IntervalMatches.WrapMatches(m, doc))).ToList(), LimitGaps(CacheIterators(subs)));
+        IntervalIterator it = Combine(subs.Stream().Map((m) => IntervalMatches.WrapMatches(m, doc)).ToList(), LimitGaps(CacheIterators(subs)));
         if (it.Advance(doc) != doc)
         {
             return null;
@@ -89,11 +89,11 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
     /// <returns>whether to accept the candidate. An iterator that minimizes returns the narrowest
     ///     candidate that is accepted, so one that is not cannot hide a wider one that is</returns>
     public delegate bool MatchCallback(int gaps);
-    internal static readonly MatchCallback NO_OP = ((_) => true);
+    internal static readonly MatchCallback NO_OP = (_) => true;
 
     internal static MatchCallback CacheIterators(IEnumerable<CachingMatchesIterator> its)
     {
-        return ((_) =>
+        return (_) =>
         {
             foreach (CachingMatchesIterator it in its)
             {
@@ -101,6 +101,6 @@ internal abstract class MinimizingConjunctionIntervalsSource : IntervalsSource
             }
 
             return true;
-        });
+        };
     }
 }

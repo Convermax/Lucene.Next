@@ -42,7 +42,7 @@ public class TestMemoryAccountingBitsetCollector : LuceneTestCase
         CollectorMemoryTracker tracker = new CollectorMemoryTracker("testMemoryTracker", collectorMemoryLimit);
         MemoryAccountingBitsetCollectorManager bitsetCollectorManager = new MemoryAccountingBitsetCollectorManager(tracker);
         IndexSearcher searcher = NewSearcher(reader);
-        ExpectThrows(typeof(InvalidOperationException), (() => searcher.Search(MatchAllDocsQuery.INSTANCE, bitsetCollectorManager)));
+        ExpectThrows(typeof(InvalidOperationException), () => searcher.Search(MatchAllDocsQuery.INSTANCE, bitsetCollectorManager));
     }
 
     public virtual void TestCollectedResult()

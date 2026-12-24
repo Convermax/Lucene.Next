@@ -90,7 +90,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         string testFile = "a => 1";
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, false);
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        ExpectThrows<ParseException>(typeof(ParseException), (() => parser.Parse(new StringReader(testFile))));
+        ExpectThrows<ParseException>(typeof(ParseException), () => parser.Parse(new StringReader(testFile)));
         analyzer.Dispose();
     }
 
@@ -102,7 +102,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         string testFile = "a => b => c";
         Analyzer analyzer = new MockAnalyzer(Random());
         SolrSynonymParser parser = new SolrSynonymParser(true, true, analyzer);
-        ExpectThrows<ParseException>(typeof(ParseException), (() => parser.Parse(new StringReader(testFile))));
+        ExpectThrows<ParseException>(typeof(ParseException), () => parser.Parse(new StringReader(testFile)));
         analyzer.Dispose();
     }
 
@@ -335,7 +335,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
     {
         Tokenizer tokenizer = new MockTokenizer();
         tokenizer.SetReader(new StringReader("aa bb"));
-        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new SynonymGraphFilter(tokenizer, new SynonymMap.Builder(true).Build(), true)));
+        ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => new SynonymGraphFilter(tokenizer, new SynonymMap.Builder(true).Build(), true));
         AssertEquals("fst must be non-null", ex.GetMessage());
     }
 
@@ -872,7 +872,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             }
             else
             {
-                ch = (char)((@base + 1));
+                ch = (char)(@base + 1);
             }
 
             chars[i] = ch;

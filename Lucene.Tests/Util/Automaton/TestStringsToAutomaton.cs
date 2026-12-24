@@ -69,8 +69,8 @@ public class TestStringsToAutomaton : LuceneTestCase
     public virtual void TestLargeTerms()
     {
         byte[] b10k = new byte[10000];
-        Arrays.Fill(b10k, (byte)('a'));
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => Build(Collections.Singleton(new BytesRef(b10k)), false)));
+        Arrays.Fill(b10k, (byte)'a');
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => Build(Collections.Singleton(new BytesRef(b10k)), false));
         AssertTrue(e.GetMessage().StartsWith("This builder doesn't allow terms that are larger than " + Automata.MAX_STRING_UNION_TERM_LENGTH + " UTF-8 bytes"));
         byte[] b1k = ArrayUtil.CopyOfSubArray(b10k, 0, 1000);
         // no exception

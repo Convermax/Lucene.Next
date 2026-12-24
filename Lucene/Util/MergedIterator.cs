@@ -16,7 +16,7 @@ public sealed class MergedIterator<T> : JavaIteratorAdapter<T>, IPeekableEnumera
     public MergedIterator(bool removeDuplicates, params IPeekableEnumerator<T>[] iterators)
     {
         this.removeDuplicates = removeDuplicates;
-        queue = PriorityQueue<SubIterator<T>>.UsingComparator(iterators.Length, Comparator.Comparing(((SubIterator<T> it) => it.current)).ThenComparingInt(((it) => it.index)));
+        queue = PriorityQueue<SubIterator<T>>.UsingComparator(iterators.Length, Comparator.Comparing((SubIterator<T> it) => it.current).ThenComparingInt((it) => it.index));
         top = new SubIterator<T>[iterators.Length];
         int index = 0;
         foreach (IPeekableEnumerator<T> iterator in iterators)

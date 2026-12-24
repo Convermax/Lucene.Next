@@ -357,7 +357,7 @@ public class TestTermInSetQuery : LuceneTestCase
         long actualRamBytesUsed = RamUsageTester.RamUsed(query);
         long expectedRamBytesUsed = query.RamBytesUsed();
         // error margin within 5%
-        AssertEquals((double)(expectedRamBytesUsed), (double)(actualRamBytesUsed), actualRamBytesUsed / 20.0D);
+        AssertEquals((double)expectedRamBytesUsed, (double)actualRamBytesUsed, actualRamBytesUsed / 20.0D);
     }
 
     private class TermsCountingDirectoryReaderWrapper : FilterDirectoryReader
@@ -469,7 +469,7 @@ public class TestTermInSetQuery : LuceneTestCase
 
     public virtual void TestBinaryToString()
     {
-        TermInSetQuery query = new TermInSetQuery("field", ListUtils.Of(NewBytesRef(new byte[] { (byte)(0xff), (byte)(0xfe) })));
+        TermInSetQuery query = new TermInSetQuery("field", ListUtils.Of(NewBytesRef(new byte[] { (byte)0xff, (byte)0xfe })));
         AssertEquals("field:([ff fe])", query.ToString());
     }
 

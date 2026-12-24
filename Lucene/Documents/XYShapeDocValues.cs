@@ -22,24 +22,24 @@ public sealed class XYShapeDocValues : ShapeDocValues
 
     public override XYPoint GetCentroid()
     {
-        return (XYPoint)(centroid);
+        return (XYPoint)centroid;
     }
 
     public override XYRectangle GetBoundingBox()
     {
-        return (XYRectangle)(boundingBox);
+        return (XYRectangle)boundingBox;
     }
 
     protected override XYPoint ComputeCentroid()
     {
         Encoder encoder = GetEncoder();
-        return new XYPoint((float)(encoder.DecodeX(GetEncodedCentroidX())), (float)(encoder.DecodeY(GetEncodedCentroidY())));
+        return new XYPoint((float)encoder.DecodeX(GetEncodedCentroidX()), (float)encoder.DecodeY(GetEncodedCentroidY()));
     }
 
     protected override XYRectangle ComputeBoundingBox()
     {
         Encoder encoder = GetEncoder();
-        return new XYRectangle((float)(encoder.DecodeX(GetEncodedMinX())), (float)(encoder.DecodeX(GetEncodedMaxX())), (float)(encoder.DecodeY(GetEncodedMinY())), (float)(encoder.DecodeY(GetEncodedMaxY())));
+        return new XYRectangle((float)encoder.DecodeX(GetEncodedMinX()), (float)encoder.DecodeX(GetEncodedMaxX()), (float)encoder.DecodeY(GetEncodedMinY()), (float)encoder.DecodeY(GetEncodedMaxY()));
     }
 
     protected override Encoder GetEncoder()
@@ -51,12 +51,12 @@ public sealed class XYShapeDocValues : ShapeDocValues
     {
         public int EncodeX(double x)
         {
-            return XYEncodingUtils.Encode((float)(x));
+            return XYEncodingUtils.Encode((float)x);
         }
 
         public int EncodeY(double y)
         {
-            return XYEncodingUtils.Encode((float)(y));
+            return XYEncodingUtils.Encode((float)y);
         }
 
         public double DecodeX(int encoded)

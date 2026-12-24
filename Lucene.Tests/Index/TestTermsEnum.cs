@@ -256,7 +256,7 @@ public class TestTermsEnum : LuceneTestCase
         for (int i = 0; i < r.MaxDoc(); i++)
         {
             AssertEquals(i, values.NextDoc());
-            docIDToID[i] = (int)(values.LongValue());
+            docIDToID[i] = (int)values.LongValue();
         }
 
         int numIterations = AtLeast(3);
@@ -1121,10 +1121,10 @@ public class TestTermsEnum : LuceneTestCase
         IndexReader r = w.GetReader();
         Terms terms = MultiTerms.GetTerms(r, "field");
         CompiledAutomaton automaton = new CompiledAutomaton(new RegExp("do_not_match_anything").ToAutomaton());
-        string message = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        string message = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             terms.Intersect(automaton, null);
-        })).GetMessage();
+        }).GetMessage();
         AssertEquals("please use CompiledAutomaton.getTermsEnum instead", message);
         r.Dispose();
         w.Dispose();
@@ -1134,9 +1134,9 @@ public class TestTermsEnum : LuceneTestCase
     // LUCENE-7576
     public virtual void TestInvalidAutomatonTermsEnum()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new AutomatonTermsEnum(TermsEnum.EMPTY, new CompiledAutomaton(Automata.MakeString("foo")));
-        }));
+        });
     }
 }

@@ -19,7 +19,7 @@ internal sealed class SetupAndRestoreQueryCache : BeforeAfterCallback
         previousCache = IndexSearcher.GetDefaultQueryCache();
         previousPolicy = IndexSearcher.GetDefaultQueryCachingPolicy();
 
-        cache = new LRUQueryCache(10000, 1 << 25, ((_) => true), float.PositiveInfinity);
+        cache = new LRUQueryCache(10000, 1 << 25, (_) => true, float.PositiveInfinity);
         IndexSearcher.SetDefaultQueryCache(cache);
         IndexSearcher.SetDefaultQueryCachingPolicy(LuceneTestCaseParent.MAYBE_CACHE_POLICY);
     }

@@ -31,7 +31,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
             int val = i;
             for (int j = b.Length - 1; j >= 0; --j)
             {
-                b[j] = (byte)((val & 0xff));
+                b[j] = (byte)(val & 0xff);
                 val >>= 8;
             }
 
@@ -78,7 +78,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
         fst = BuildFST(wordList, fstCompiler);
         long ramBytesUsed = fst.RamBytesUsed();
         // Compute the size increase in percents.
-        double directAddressingMemoryIncreasePercent = ((double)(ramBytesUsed) / ramBytesUsedNoDirectAddressing - 1) * 100;
+        double directAddressingMemoryIncreasePercent = ((double)ramBytesUsed / ramBytesUsedNoDirectAddressing - 1) * 100;
         //    printStats(builder, ramBytesUsed, directAddressingMemoryIncreasePercent);
         // Verify the FST size does not exceed the limit.
         AssertTrue("FST size exceeds limit, size = " + ramBytesUsed + ", increase = " + directAddressingMemoryIncreasePercent + " %" + ", limit = " + MEMORY_INCREASE_LIMIT_PERCENT + " %", directAddressingMemoryIncreasePercent < MEMORY_INCREASE_LIMIT_PERCENT);
@@ -90,10 +90,10 @@ public class TestFSTDirectAddressing : LuceneTestCase
         JavaSystem.@out.Println("ramBytesUsed = " + String.Format(Locale.ENGLISH, "{0:F2} MB", ramBytesUsed / 1024D / 1024D) + String.Format(Locale.ENGLISH, " ({0:F2} % increase with direct addressing)", directAddressingMemoryIncreasePercent));
         JavaSystem.@out.Println("num nodes = " + fstCompiler.nodeCount);
         long fixedLengthArcNodeCount = fstCompiler.directAddressingNodeCount + fstCompiler.binarySearchNodeCount + fstCompiler.continuousNodeCount;
-        JavaSystem.@out.Println("num fixed-length-arc nodes = " + fixedLengthArcNodeCount + String.Format(Locale.ENGLISH, " ({0:F2} % of all nodes)", ((double)(fixedLengthArcNodeCount) / fstCompiler.nodeCount * 100)));
-        JavaSystem.@out.Println("num binary-search nodes = " + (fstCompiler.binarySearchNodeCount) + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", ((double)((fstCompiler.binarySearchNodeCount)) / fixedLengthArcNodeCount * 100)));
-        JavaSystem.@out.Println("num direct-addressing nodes = " + (fstCompiler.directAddressingNodeCount) + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", ((double)((fstCompiler.directAddressingNodeCount)) / fixedLengthArcNodeCount * 100)));
-        JavaSystem.@out.Println("num continuous-arcs nodes = " + (fstCompiler.continuousNodeCount) + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", ((double)((fstCompiler.continuousNodeCount)) / fixedLengthArcNodeCount * 100)));
+        JavaSystem.@out.Println("num fixed-length-arc nodes = " + fixedLengthArcNodeCount + String.Format(Locale.ENGLISH, " ({0:F2} % of all nodes)", (double)fixedLengthArcNodeCount / fstCompiler.nodeCount * 100));
+        JavaSystem.@out.Println("num binary-search nodes = " + fstCompiler.binarySearchNodeCount + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", (double)fstCompiler.binarySearchNodeCount / fixedLengthArcNodeCount * 100));
+        JavaSystem.@out.Println("num direct-addressing nodes = " + fstCompiler.directAddressingNodeCount + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", (double)fstCompiler.directAddressingNodeCount / fixedLengthArcNodeCount * 100));
+        JavaSystem.@out.Println("num continuous-arcs nodes = " + fstCompiler.continuousNodeCount + String.Format(Locale.ENGLISH, " ({0:F2} % of fixed-length-arc nodes)", (double)fstCompiler.continuousNodeCount / fixedLengthArcNodeCount * 100));
     }
 
     private static FSTCompiler<object> CreateFSTCompiler(float directAddressingMaxOversizingFactor)
@@ -204,7 +204,7 @@ public class TestFSTDirectAddressing : LuceneTestCase
         fst = BuildFST(wordList, fstCompiler);
         long ramBytesUsed = fst.RamBytesUsed();
         // Compute the size increase in percents.
-        double directAddressingMemoryIncreasePercent = ((double)(ramBytesUsed) / ramBytesUsedNoDirectAddressing - 1) * 100;
+        double directAddressingMemoryIncreasePercent = ((double)ramBytesUsed / ramBytesUsedNoDirectAddressing - 1) * 100;
         PrintStats(fstCompiler, ramBytesUsed, directAddressingMemoryIncreasePercent);
     }
 

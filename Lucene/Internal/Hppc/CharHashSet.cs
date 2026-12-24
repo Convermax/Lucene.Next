@@ -6,7 +6,7 @@ namespace Lucene.Internal.Hppc;
 public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(CharHashSet));
-    private static readonly char EMPTY_KEY = (char)(0);
+    private static readonly char EMPTY_KEY = (char)0;
     /// <summary>
     /// The hash array holding keys.
     /// </summary>
@@ -79,9 +79,9 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
 
     public virtual bool Add(char key)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
-            if (Asserts.Enabled && !(((keys[mask + 1]) == 0)))
+            if (Asserts.Enabled && !(keys[mask + 1] == 0))
                 throw new InvalidOperationException("((keys[mask+1])==0)");
             bool added = !hasEmptyKey;
             hasEmptyKey = true;
@@ -95,7 +95,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
             char existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((key) == (existing)))
+                if (key == existing)
                 {
                     return false;
                 }
@@ -145,7 +145,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     public virtual int AddAll(CharHashSet set)
     {
         EnsureCapacity(set.Size());
-        return AddAll((IEnumerable<CharCursor>)(set));
+        return AddAll((IEnumerable<CharCursor>)set);
     }
 
     /// <summary>
@@ -169,7 +169,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
 
     public virtual char[] ToArray()
     {
-        char[] cloned = (new char[Size()]);
+        char[] cloned = new char[Size()];
         int j = 0;
         if (hasEmptyKey)
         {
@@ -196,7 +196,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     /// </summary>
     public virtual bool Remove(char key)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
             bool hadEmptyKey = hasEmptyKey;
             hasEmptyKey = false;
@@ -210,7 +210,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
             char existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((key) == (existing)))
+                if (key == existing)
                 {
                     ShiftConflictingKeys(slot);
                     return true;
@@ -265,7 +265,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
 
     public virtual bool Contains(char key)
     {
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey;
         }
@@ -277,7 +277,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
             char existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((key) == (existing)))
+                if (key == existing)
                 {
                     return true;
                 }
@@ -379,7 +379,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
         try
         {
             /*  */
-            CharHashSet cloned = (CharHashSet)(base.MemberwiseClone());
+            CharHashSet cloned = (CharHashSet)base.MemberwiseClone();
             cloned.keys = (char[])keys.Clone();
             cloned.hasEmptyKey = hasEmptyKey;
             cloned.iterationSeed = HashContainers.ITERATION_SEED.IncrementAndGet();
@@ -478,7 +478,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     protected virtual int HashKey(char key)
     {
         // Handled as a special case (empty slot marker).
-        if (Asserts.Enabled && !(!((key) == 0)))
+        if (Asserts.Enabled && !(!(key == 0)))
             throw new InvalidOperationException("!((key)==0)");
         return BitMixer.MixPhi(key);
     }
@@ -505,7 +505,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     public virtual int IndexOf(char key)
     {
         int mask = this.mask;
-        if (((key) == 0))
+        if (key == 0)
         {
             return hasEmptyKey ? mask + 1 : ~(mask + 1);
         }
@@ -516,7 +516,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
             char existing;
             while (!((existing = keys[slot]) == 0))
             {
-                if (((key) == (existing)))
+                if (key == existing)
                 {
                     return slot;
                 }
@@ -577,7 +577,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
             throw new InvalidOperationException("The index must point at an existing key.");
         if (Asserts.Enabled && !(index <= mask || (index == mask + 1 && hasEmptyKey)))
             throw new InvalidOperationException("index<=mask||(index==mask+1&&hasEmptyKey)");
-        if (Asserts.Enabled && !(((keys[index]) == (equivalentKey))))
+        if (Asserts.Enabled && !(keys[index] == equivalentKey))
             throw new InvalidOperationException("((keys[index])==(equivalentKey))");
         char previousValue = keys[index];
         keys[index] = equivalentKey;
@@ -597,17 +597,17 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
         if (Asserts.Enabled && !(index < 0))
             throw new InvalidOperationException("The index must not point at an existing key.");
         index = ~index;
-        if (((key) == 0))
+        if (key == 0)
         {
             if (Asserts.Enabled && !(index == mask + 1))
                 throw new InvalidOperationException("index==mask+1");
-            if (Asserts.Enabled && !(((keys[index]) == 0)))
+            if (Asserts.Enabled && !(keys[index] == 0))
                 throw new InvalidOperationException("((keys[index])==0)");
             hasEmptyKey = true;
         }
         else
         {
-            if (Asserts.Enabled && !(((keys[index]) == 0)))
+            if (Asserts.Enabled && !(keys[index] == 0))
                 throw new InvalidOperationException("((keys[index])==0)");
             if (assigned == resizeAt)
             {
@@ -660,7 +660,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     /// </summary>
     protected virtual void Rehash(char[] fromKeys)
     {
-        if (Asserts.Enabled && !(HashContainers.CheckPowerOfTwo(fromKeys.Length - 1)))
+        if (Asserts.Enabled && !HashContainers.CheckPowerOfTwo(fromKeys.Length - 1))
             throw new InvalidOperationException("HashContainers.CheckPowerOfTwo(fromKeys.length-1)");
         // Rehash all stored keys into the new buffers.
         char[] keys = this.keys;
@@ -671,7 +671,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
             if (!((existing = fromKeys[i]) == 0))
             {
                 int slot = HashKey(existing) & mask;
-                while (!((keys[slot]) == 0))
+                while (!(keys[slot] == 0))
                 {
                     slot = (slot + 1) & mask;
                 }
@@ -716,7 +716,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
     /// </summary>
     protected virtual void AllocateThenInsertThenRehash(int slot, char pendingKey)
     {
-        if (Asserts.Enabled && !(assigned == resizeAt && ((keys[slot]) == 0) && !((pendingKey) == 0)))
+        if (Asserts.Enabled && !(assigned == resizeAt && (keys[slot] == 0) && !(pendingKey == 0)))
             throw new InvalidOperationException("assigned==resizeAt&&((keys[slot])==0)&&!((pendingKey)==0)");
         // Try to allocate new buffers first. If we OOM, we leave in a consistent state.
         char[] prevKeys = this.keys;
@@ -743,7 +743,7 @@ public class CharHashSet : IEnumerable<CharCursor>, Accountable, ICloneable
         {
             int slot = (gapSlot + (++distance)) & mask;
             char existing = keys[slot];
-            if (((existing) == 0))
+            if (existing == 0)
             {
                 break;
             }

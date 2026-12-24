@@ -251,7 +251,7 @@ public sealed class SortingCodecReader : FilterCodecReader
 
         public override int Index()
         {
-            if (Asserts.Enabled && !(docBits[doc]))
+            if (Asserts.Enabled && !docBits[doc])
                 throw new InvalidOperationException("docBits[doc]");
             return docToOrd[doc];
         }
@@ -462,7 +462,7 @@ public sealed class SortingCodecReader : FilterCodecReader
             throw new ArgumentException("reader.maxDoc() should be equal to docMap.size(), got " + reader.MaxDoc() + " != " + docMap.Size());
         }
 
-        if (Asserts.Enabled && !(Sorter.IsConsistent(docMap)))
+        if (Asserts.Enabled && !Sorter.IsConsistent(docMap))
             throw new InvalidOperationException("Sorter.IsConsistent(docMap)");
         return new SortingCodecReader(reader, docMap, newMetaData);
     }
@@ -748,7 +748,7 @@ public sealed class SortingCodecReader : FilterCodecReader
     {
         public override NumericDocValues GetNorms(FieldInfo field)
         {
-            return new NumericDocValuesWriter.SortingNumericDocValues(this.pclass.GetOrCreateNorms(field.name, (() => this.pclass.GetNumericDocValues(@delegate.GetNorms(field)))));
+            return new NumericDocValuesWriter.SortingNumericDocValues(this.pclass.GetOrCreateNorms(field.name, () => this.pclass.GetNumericDocValues(@delegate.GetNorms(field))));
         }
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
@@ -785,18 +785,18 @@ public sealed class SortingCodecReader : FilterCodecReader
     {
         public override NumericDocValues GetNumeric(FieldInfo field)
         {
-            return new NumericDocValuesWriter.SortingNumericDocValues(this.pclass.GetOrCreateDV(field.name, (() => this.pclass.GetNumericDocValues(@delegate.GetNumeric(field)))));
+            return new NumericDocValuesWriter.SortingNumericDocValues(this.pclass.GetOrCreateDV(field.name, () => this.pclass.GetNumericDocValues(@delegate.GetNumeric(field))));
         }
 
         public override BinaryDocValues GetBinary(FieldInfo field)
         {
-            return new BinaryDocValuesWriter.SortingBinaryDocValues(this.pclass.GetOrCreateDV(field.name, (() => new BinaryDocValuesWriter.BinaryDVs(this.pclass.MaxDoc(), this.pclass.docMap, @delegate.GetBinary(field)))));
+            return new BinaryDocValuesWriter.SortingBinaryDocValues(this.pclass.GetOrCreateDV(field.name, () => new BinaryDocValuesWriter.BinaryDVs(this.pclass.MaxDoc(), this.pclass.docMap, @delegate.GetBinary(field))));
         }
 
         public override SortedDocValues GetSorted(FieldInfo field)
         {
             SortedDocValues oldDocValues = @delegate.GetSorted(field);
-            return new SortedDocValuesWriter.SortingSortedDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, (() =>
+            return new SortedDocValuesWriter.SortingSortedDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, () =>
             {
                 int[] ords = new int[this.pclass.MaxDoc()];
                 Arrays.Fill(ords, -1);
@@ -808,19 +808,19 @@ public sealed class SortingCodecReader : FilterCodecReader
                 }
 
                 return ords;
-            })));
+            }));
         }
 
         public override SortedNumericDocValues GetSortedNumeric(FieldInfo field)
         {
             SortedNumericDocValues oldDocValues = @delegate.GetSortedNumeric(field);
-            return new SortedNumericDocValuesWriter.SortingSortedNumericDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, (() => new SortedNumericDocValuesWriter.LongValues(this.pclass.MaxDoc(), this.pclass.docMap, oldDocValues, PackedInts.FAST))));
+            return new SortedNumericDocValuesWriter.SortingSortedNumericDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, () => new SortedNumericDocValuesWriter.LongValues(this.pclass.MaxDoc(), this.pclass.docMap, oldDocValues, PackedInts.FAST)));
         }
 
         public override SortedSetDocValues GetSortedSet(FieldInfo field)
         {
             SortedSetDocValues oldDocValues = @delegate.GetSortedSet(field);
-            return new SortedSetDocValuesWriter.SortingSortedSetDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, (() => new SortedSetDocValuesWriter.DocOrds(this.pclass.MaxDoc(), this.pclass.docMap, oldDocValues, PackedInts.FAST, SortedSetDocValuesWriter.DocOrds.START_BITS_PER_VALUE))));
+            return new SortedSetDocValuesWriter.SortingSortedSetDocValues(oldDocValues, this.pclass.GetOrCreateDV(field.name, () => new SortedSetDocValuesWriter.DocOrds(this.pclass.MaxDoc(), this.pclass.docMap, oldDocValues, PackedInts.FAST, SortedSetDocValuesWriter.DocOrds.START_BITS_PER_VALUE)));
         }
 
         public override void CheckIntegrity(MergePolicy.OneMerge merge)
@@ -952,7 +952,7 @@ public sealed class SortingCodecReader : FilterCodecReader
         {
             if ((field.Equals(cachedField) && cacheIsNorms == norms) == false)
             {
-                if (Asserts.Enabled && !(AssertCreatedOnlyOnce(field, norms)))
+                if (Asserts.Enabled && !AssertCreatedOnlyOnce(field, norms))
                     throw new InvalidOperationException("AssertCreatedOnlyOnce(field,norms)");
                 cachedObject = supplier();
                 cachedField = field;
@@ -961,7 +961,7 @@ public sealed class SortingCodecReader : FilterCodecReader
 
             if (Asserts.Enabled && !(cachedObject != null))
                 throw new InvalidOperationException("cachedObject!=null");
-            return (T)(cachedObject);
+            return (T)cachedObject;
         }
     }
 
@@ -969,10 +969,10 @@ public sealed class SortingCodecReader : FilterCodecReader
     private readonly Dictionary<string, int> cacheStats = new Dictionary<string, int>();
     private bool AssertCreatedOnlyOnce(string field, bool norms)
     {
-        if (Asserts.Enabled && !(ThreadingUtils.HoldsLock(this)))
+        if (Asserts.Enabled && !ThreadingUtils.HoldsLock(this))
             throw new InvalidOperationException("Thread.HoldsLock(this)");
         // this is mainly there to make sure we change anything in the way we merge we realize it early
-        int? timesCached = cacheStats.Compute(field + "N:" + norms, ((_, i) => i == null ? 1 : i + 1));
+        int? timesCached = cacheStats.Compute(field + "N:" + norms, (_, i) => i == null ? 1 : i + 1);
         if (timesCached > 1)
         {
             if (Asserts.Enabled && !(norms == false))
@@ -994,7 +994,7 @@ public sealed class SortingCodecReader : FilterCodecReader
 
             if (Asserts.Enabled && !(timesCached == 2))
                 throw new InvalidOperationException("[" + field + "] must not be cached more than twice but was cached: " + timesCached + " times isSortField: " + isSortField);
-            if (Asserts.Enabled && !(isSortField))
+            if (Asserts.Enabled && !isSortField)
                 throw new InvalidOperationException("only sort fields should be cached twice but [" + field + "] is not a sort field");
         }
 

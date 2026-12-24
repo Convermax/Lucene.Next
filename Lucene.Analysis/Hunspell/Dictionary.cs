@@ -14,10 +14,10 @@ public class Dictionary
     // See TestAllDictionaries.testMaxPrologueNeeded.
     internal static readonly int MAX_PROLOGUE_SCAN_WINDOW = 30 * 1024;
     internal static readonly char[] NOFLAGS = new char[0];
-    internal static readonly char FLAG_UNSET = (char)(0);
+    internal static readonly char FLAG_UNSET = (char)0;
     private static readonly int DEFAULT_FLAGS = 65510;
     // called 'ONLYUPCASEFLAG' in Hunspell
-    internal static readonly char HIDDEN_FLAG = (char)(65511);
+    internal static readonly char HIDDEN_FLAG = (char)65511;
     internal static readonly Encoding DEFAULT_CHARSET = Encoding.GetEncoding("iso-8859-1");
     internal Encoding decoder = ReplacingDecoder(DEFAULT_CHARSET);
     internal FST<IntsRef> prefixes;
@@ -879,11 +879,11 @@ public class Dictionary
 
             int dataStart = currentAffix * 4;
             affixData[dataStart + AFFIX_FLAG] = flag;
-            affixData[dataStart + AFFIX_STRIP_ORD] = (char)(stripOrd.IntValue());
+            affixData[dataStart + AFFIX_STRIP_ORD] = (char)stripOrd.IntValue();
             // encode crossProduct into patternIndex
             int patternOrd = patternIndex.Value << 1 | (crossProduct ? 1 : 0);
-            affixData[dataStart + AFFIX_CONDITION] = (char)(patternOrd);
-            affixData[dataStart + AFFIX_APPEND] = (char)(appendFlagsOrd);
+            affixData[dataStart + AFFIX_CONDITION] = (char)patternOrd;
+            affixData[dataStart + AFFIX_APPEND] = (char)appendFlagsOrd;
             if (NeedsInputCleaning(CharBuffer.Wrap(affixArg)))
             {
                 affixArg = CleanInput(CharBuffer.Wrap(affixArg), sb).ToString();
@@ -894,7 +894,7 @@ public class Dictionary
                 affixArg = new StringBuilder(affixArg).Reverse().ToString();
             }
 
-            affixes.ComputeIfAbsent(affixArg, ((_) => new IntArrayList())).Add(currentAffix);
+            affixes.ComputeIfAbsent(affixArg, (_) => new IntArrayList()).Add(currentAffix);
             currentAffix++;
         }
     }
@@ -931,9 +931,9 @@ public class Dictionary
 
     private static readonly byte[] BOM_UTF8 = new[]
     {
-        (byte)(0xef),
-        (byte)(0xbb),
-        (byte)(0xbf)
+        (byte)0xef,
+        (byte)0xbb,
+        (byte)0xbf
     };
     /// <summary>
     /// Parses the encoding and flag format specified in the provided InputStream
@@ -1178,7 +1178,7 @@ public class Dictionary
                     if (morphStart >= 0)
                     {
                         string data = line.Substring(morphStart + 1);
-                        hasCustomMorphData = SplitMorphData(data).Stream().AnyMatch(((s) => !s.StartsWith("ph:", StringComparison.Ordinal)));
+                        hasCustomMorphData = SplitMorphData(data).Stream().AnyMatch((s) => !s.StartsWith("ph:", StringComparison.Ordinal));
                     }
                 }
 
@@ -1708,7 +1708,7 @@ public class Dictionary
                             throw new ArgumentException("Num flags should be between 0 and " + DEFAULT_FLAGS + ", found " + flag);
                         }
 
-                        result.Append((char)(flag));
+                        result.Append((char)flag);
                         group.SetLength(0);
                     }
                 }
@@ -1723,7 +1723,7 @@ public class Dictionary
 
         internal override string PrintFlag(char flag)
         {
-            return Convert.ToString((int)(flag), CultureInfo.InvariantCulture);
+            return Convert.ToString((int)flag, CultureInfo.InvariantCulture);
         }
     }
 
@@ -1750,7 +1750,7 @@ public class Dictionary
                     throw new ArgumentException("Invalid flags (LONG flags must be double ASCII): " + rawFlags);
                 }
 
-                flags[i] = (char)((f1 << 8 | f2));
+                flags[i] = (char)(f1 << 8 | f2);
             }
 
             return flags;
@@ -1758,7 +1758,7 @@ public class Dictionary
 
         internal override string PrintFlag(char flag)
         {
-            return new string(new char[] { (char)(((flag & 0xff00) >>> 8)), (char)((flag & 0xff)) });
+            return new string(new char[] { (char)((flag & 0xff00) >>> 8), (char)(flag & 0xff) });
         }
     }
 

@@ -30,7 +30,7 @@ internal class FlagEnumerator
 
         int result = builder.Length;
         indices.Put(key, result);
-        builder.Append((char)(key.Length));
+        builder.Append((char)key.Length);
         builder.Append(key);
         return result;
     }

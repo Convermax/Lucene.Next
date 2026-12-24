@@ -455,10 +455,10 @@ public class RegExp
     private int[] ToCaseInsensitiveChar(int codepoint)
     {
         IntArrayList list = new IntArrayList();
-        CaseExpansion.Expand(codepoint, ((int variant) =>
+        CaseExpansion.Expand(codepoint, (int variant) =>
         {
             list.Add(variant);
-        }));
+        });
         list.Sort();
         return list.ToArray();
     }
@@ -480,10 +480,10 @@ public class RegExp
         // iterate over range, adding codepoint and any alternatives as transitions
         for (int i = start; i <= end; i++)
         {
-            CaseExpansion.Expand(i, ((int ch) =>
+            CaseExpansion.Expand(i, (int ch) =>
             {
                 scratch.AddTransition(state, state, ch);
-            }));
+            });
         }
 
         // compress transitions
@@ -1003,17 +1003,17 @@ public class RegExp
 
     internal RegExp ParseUnionExp()
     {
-        return IterativeParseExp(this.ParseInterExp, (() => Match('|')), RegExp.MakeUnion);
+        return IterativeParseExp(this.ParseInterExp, () => Match('|'), RegExp.MakeUnion);
     }
 
     internal RegExp ParseInterExp()
     {
-        return IterativeParseExp(this.ParseConcatExp, (() => Check(INTERSECTION) && Match('&')), RegExp.MakeIntersection);
+        return IterativeParseExp(this.ParseConcatExp, () => Check(INTERSECTION) && Match('&'), RegExp.MakeIntersection);
     }
 
     internal RegExp ParseConcatExp()
     {
-        return IterativeParseExp(this.ParseRepeatExp, (() => (More() && !Peek(")|") && (!Check(INTERSECTION) || !Peek("&")))), RegExp.MakeConcatenation);
+        return IterativeParseExp(this.ParseRepeatExp, () => More() && !Peek(")|") && (!Check(INTERSECTION) || !Peek("&")), RegExp.MakeConcatenation);
     }
 
     /// <summary>
@@ -1194,15 +1194,15 @@ public class RegExp
         if (Peek("\\"))
         {
             // escape
-            starts.Add((int)('\\'));
-            ends.Add((int)('\\'));
+            starts.Add((int)'\\');
+            ends.Add((int)'\\');
             Next();
         }
         else if (Peek("d"))
         {
             // digit: [0-9]
-            starts.Add((int)('0'));
-            ends.Add((int)('9'));
+            starts.Add((int)'0');
+            ends.Add((int)'9');
             Next();
         }
         else if (Peek("D"))
@@ -1217,12 +1217,12 @@ public class RegExp
         else if (Peek("s"))
         {
             // whitespace: [\t-\n\r ]
-            starts.Add((int)('\t'));
-            ends.Add((int)('\n'));
-            starts.Add((int)('\r'));
-            ends.Add((int)('\r'));
-            starts.Add((int)(' '));
-            ends.Add((int)(' '));
+            starts.Add((int)'\t');
+            ends.Add((int)'\n');
+            starts.Add((int)'\r');
+            ends.Add((int)'\r');
+            starts.Add((int)' ');
+            ends.Add((int)' ');
             Next();
         }
         else if (Peek("S"))
@@ -1241,14 +1241,14 @@ public class RegExp
         else if (Peek("w"))
         {
             // word: [0-9A-Z_a-z]
-            starts.Add((int)('0'));
-            ends.Add((int)('9'));
-            starts.Add((int)('A'));
-            ends.Add((int)('Z'));
-            starts.Add((int)('_'));
-            ends.Add((int)('_'));
-            starts.Add((int)('a'));
-            ends.Add((int)('z'));
+            starts.Add((int)'0');
+            ends.Add((int)'9');
+            starts.Add((int)'A');
+            ends.Add((int)'Z');
+            starts.Add((int)'_');
+            ends.Add((int)'_');
+            starts.Add((int)'a');
+            ends.Add((int)'z');
             Next();
         }
         else if (Peek("W"))

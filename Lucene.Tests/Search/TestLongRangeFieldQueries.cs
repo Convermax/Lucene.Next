@@ -55,27 +55,27 @@ public class TestLongRangeFieldQueries : BaseRangeFieldQueryTestCase
 
     protected override LongRange NewRangeField(Range r)
     {
-        return new LongRange(FIELD_NAME, ((LongTestRange)(r)).min, ((LongTestRange)(r)).max);
+        return new LongRange(FIELD_NAME, ((LongTestRange)r).min, ((LongTestRange)r).max);
     }
 
     protected override Query NewIntersectsQuery(Range r)
     {
-        return LongRange.NewIntersectsQuery(FIELD_NAME, ((LongTestRange)(r)).min, ((LongTestRange)(r)).max);
+        return LongRange.NewIntersectsQuery(FIELD_NAME, ((LongTestRange)r).min, ((LongTestRange)r).max);
     }
 
     protected override Query NewContainsQuery(Range r)
     {
-        return LongRange.NewContainsQuery(FIELD_NAME, ((LongTestRange)(r)).min, ((LongTestRange)(r)).max);
+        return LongRange.NewContainsQuery(FIELD_NAME, ((LongTestRange)r).min, ((LongTestRange)r).max);
     }
 
     protected override Query NewWithinQuery(Range r)
     {
-        return LongRange.NewWithinQuery(FIELD_NAME, ((LongTestRange)(r)).min, ((LongTestRange)(r)).max);
+        return LongRange.NewWithinQuery(FIELD_NAME, ((LongTestRange)r).min, ((LongTestRange)r).max);
     }
 
     protected override Query NewCrossesQuery(Range r)
     {
-        return LongRange.NewCrossesQuery(FIELD_NAME, ((LongTestRange)(r)).min, ((LongTestRange)(r)).max);
+        return LongRange.NewCrossesQuery(FIELD_NAME, ((LongTestRange)r).min, ((LongTestRange)r).max);
     }
 
     /// <summary>
@@ -158,7 +158,7 @@ public class TestLongRangeFieldQueries : BaseRangeFieldQueryTestCase
 
         public override void SetMin(int dim, object val)
         {
-            long v = (long)(val);
+            long v = (long)val;
             if (min[dim] < v)
             {
                 max[dim] = v;
@@ -176,7 +176,7 @@ public class TestLongRangeFieldQueries : BaseRangeFieldQueryTestCase
 
         public override void SetMax(int dim, object val)
         {
-            long v = (long)(val);
+            long v = (long)val;
             if (max[dim] > v)
             {
                 min[dim] = v;
@@ -189,13 +189,13 @@ public class TestLongRangeFieldQueries : BaseRangeFieldQueryTestCase
 
         public override bool IsEqual(Range other)
         {
-            LongTestRange o = (LongTestRange)(other);
+            LongTestRange o = (LongTestRange)other;
             return Arrays.Equals(min, o.min) && Arrays.Equals(max, o.max);
         }
 
         protected override bool IsDisjoint(Range o)
         {
-            LongTestRange other = (LongTestRange)(o);
+            LongTestRange other = (LongTestRange)o;
             for (int d = 0; d < this.min.Length; ++d)
             {
                 if (this.min[d] > other.max[d] || this.max[d] < other.min[d])
@@ -210,7 +210,7 @@ public class TestLongRangeFieldQueries : BaseRangeFieldQueryTestCase
 
         protected override bool IsWithin(Range o)
         {
-            LongTestRange other = (LongTestRange)(o);
+            LongTestRange other = (LongTestRange)o;
             for (int d = 0; d < this.min.Length; ++d)
             {
                 if ((this.min[d] >= other.min[d] && this.max[d] <= other.max[d]) == false)
@@ -225,7 +225,7 @@ public class TestLongRangeFieldQueries : BaseRangeFieldQueryTestCase
 
         protected override bool Contains(Range o)
         {
-            LongTestRange other = (LongTestRange)(o);
+            LongTestRange other = (LongTestRange)o;
             for (int d = 0; d < this.min.Length; ++d)
             {
                 if ((this.min[d] <= other.min[d] && this.max[d] >= other.max[d]) == false)

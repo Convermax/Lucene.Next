@@ -56,7 +56,7 @@ internal sealed class StringsToAutomaton
         /// </summary>
         public override bool Equals(object obj)
         {
-            State other = (State)(obj);
+            State other = (State)obj;
             return is_final == other.is_final && Arrays.Equals(this.labels, other.labels) && ReferenceEquals(this.states, other.states);
         }
 
@@ -110,7 +110,7 @@ internal sealed class StringsToAutomaton
         /// </summary>
         internal State LastChild()
         {
-            if (Asserts.Enabled && !(HasChildren()))
+            if (Asserts.Enabled && !HasChildren())
                 throw new InvalidOperationException("No outgoing transitions.");
             return states[states.Length - 1];
         }
@@ -137,7 +137,7 @@ internal sealed class StringsToAutomaton
         /// </summary>
         internal void ReplaceLastChild(State state)
         {
-            if (Asserts.Enabled && !(HasChildren()))
+            if (Asserts.Enabled && !HasChildren())
                 throw new InvalidOperationException("No outgoing transitions.");
             states[states.Length - 1] = state;
         }

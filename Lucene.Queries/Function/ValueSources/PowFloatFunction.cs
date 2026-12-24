@@ -17,6 +17,6 @@ public class PowFloatFunction : DualFloatFunction
 
     protected override float Func(int doc, FunctionValues aVals, FunctionValues bVals)
     {
-        return (float)(Math.Pow(aVals.FloatVal(doc), bVals.FloatVal(doc)));
+        return (float)Math.Pow(aVals.FloatVal(doc), bVals.FloatVal(doc));
     }
 }

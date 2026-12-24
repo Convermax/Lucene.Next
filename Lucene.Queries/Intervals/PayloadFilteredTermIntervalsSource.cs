@@ -281,7 +281,7 @@ internal class PayloadFilteredTermIntervalsSource : IntervalsSource
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        PayloadFilteredTermIntervalsSource that = (PayloadFilteredTermIntervalsSource)(o);
+        PayloadFilteredTermIntervalsSource that = (PayloadFilteredTermIntervalsSource)o;
         return Objects.Equals(term, that.term);
     }
 

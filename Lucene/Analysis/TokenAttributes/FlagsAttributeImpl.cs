@@ -49,7 +49,7 @@ public class FlagsAttributeImpl : AttributeImpl, FlagsAttribute
 
     public override void CopyTo(AttributeImpl target)
     {
-        FlagsAttribute t = (FlagsAttribute)(target);
+        FlagsAttribute t = (FlagsAttribute)target;
         t.SetFlags(flags);
     }
 

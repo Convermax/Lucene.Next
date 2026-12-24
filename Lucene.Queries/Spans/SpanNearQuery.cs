@@ -264,7 +264,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
         for (int i = 0; i < clauses.Count; i++)
         {
             SpanQuery c = clauses[i];
-            SpanQuery query = (SpanQuery)(c.Rewrite(indexSearcher));
+            SpanQuery query = (SpanQuery)c.Rewrite(indexSearcher);
             actuallyRewritten |= query != c;
             rewrittenClauses.Add(query);
         }
@@ -273,7 +273,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
         {
             try
             {
-                SpanNearQuery rewritten = (SpanNearQuery)(Clone());
+                SpanNearQuery rewritten = (SpanNearQuery)Clone();
                 rewritten.clauses = rewrittenClauses;
                 return rewritten;
             }
@@ -302,7 +302,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && EqualsTo((SpanNearQuery)(other));
+        return SameClassAs(other) && EqualsTo((SpanNearQuery)other);
     }
 
     private bool EqualsTo(SpanNearQuery other)
@@ -375,7 +375,7 @@ public class SpanNearQuery : SpanQuery, ICloneable
 
         public override bool Equals(Query other)
         {
-            return SameClassAs(other) && EqualsTo((SpanGapQuery)(other));
+            return SameClassAs(other) && EqualsTo((SpanGapQuery)other);
         }
 
         private bool EqualsTo(SpanGapQuery other)

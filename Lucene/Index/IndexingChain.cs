@@ -109,7 +109,7 @@ internal sealed class IndexingChain : Accountable
 
             if (pf.fieldInfo.GetDocValuesType() == DocValuesType.NUMERIC)
             {
-                return (NumericDocValues)(pf.docValuesWriter.GetDocValues());
+                return (NumericDocValues)pf.docValuesWriter.GetDocValues();
             }
 
             return null;
@@ -125,7 +125,7 @@ internal sealed class IndexingChain : Accountable
 
             if (pf.fieldInfo.GetDocValuesType() == DocValuesType.BINARY)
             {
-                return (BinaryDocValues)(pf.docValuesWriter.GetDocValues());
+                return (BinaryDocValues)pf.docValuesWriter.GetDocValues();
             }
 
             return null;
@@ -141,7 +141,7 @@ internal sealed class IndexingChain : Accountable
 
             if (pf.fieldInfo.GetDocValuesType() == DocValuesType.SORTED)
             {
-                return (SortedDocValues)(pf.docValuesWriter.GetDocValues());
+                return (SortedDocValues)pf.docValuesWriter.GetDocValues();
             }
 
             return null;
@@ -157,7 +157,7 @@ internal sealed class IndexingChain : Accountable
 
             if (pf.fieldInfo.GetDocValuesType() == DocValuesType.SORTED_NUMERIC)
             {
-                return (SortedNumericDocValues)(pf.docValuesWriter.GetDocValues());
+                return (SortedNumericDocValues)pf.docValuesWriter.GetDocValues();
             }
 
             return null;
@@ -173,7 +173,7 @@ internal sealed class IndexingChain : Accountable
 
             if (pf.fieldInfo.GetDocValuesType() == DocValuesType.SORTED_SET)
             {
-                return (SortedSetDocValues)(pf.docValuesWriter.GetDocValues());
+                return (SortedSetDocValues)pf.docValuesWriter.GetDocValues();
             }
 
             return null;
@@ -210,7 +210,7 @@ internal sealed class IndexingChain : Accountable
             }
 
             BitSet parents = BitSet.Of(readerValues, state.segmentInfo.MaxDoc());
-            comparatorWrapper = ((@in) => ((docID1, docID2) => @in(parents.NextSetBit(docID1), parents.NextSetBit(docID2))));
+            comparatorWrapper = (@in) => (docID1, docID2) => @in(parents.NextSetBit(docID1), parents.NextSetBit(docID2));
         }
 
         if (state.segmentInfo.GetHasBlocks() && state.fieldInfos.GetParentField() == null && indexCreatedVersionMajor >= Version.LUCENE_10_0_0.major)
@@ -809,7 +809,7 @@ internal sealed class IndexingChain : Accountable
                 // First column for this field name in this batch: start a fresh schema and feature set, and
                 // collect the field once so its FieldInfo is initialized/validated after the loop.
                 pf.fieldGen = batchGen;
-                pf.columnFeatures = (byte)(columnFeatures);
+                pf.columnFeatures = (byte)columnFeatures;
                 pf.schema.Reset(baseDocID);
                 fields[uniqueFieldCount++] = pf;
             }
@@ -822,7 +822,7 @@ internal sealed class IndexingChain : Accountable
                     throw new ArgumentException("ColumnBatch has multiple columns for field \"" + fieldName + "\" claiming the same indexing feature " + ColumnValidation.FeatureNames(overlap) + "; each feature may appear in at most one column.");
                 }
 
-                pf.columnFeatures |= (byte)(columnFeatures);
+                pf.columnFeatures |= (byte)columnFeatures;
             }
 
             UpdateDocFieldSchema(fieldName, pf.schema, fieldType);
@@ -889,7 +889,7 @@ internal sealed class IndexingChain : Accountable
 
         // Index the parent field for every document (each batch doc is an individual document,
         // not part of a block, so every doc is its own parent).
-        NumericDocValuesWriter parentWriter = (NumericDocValuesWriter)(parentPf.docValuesWriter);
+        NumericDocValuesWriter parentWriter = (NumericDocValuesWriter)parentPf.docValuesWriter;
         parentWriter.AddRepeatValues(baseDocID, parentField.NumericValue().LongValue(), numDocs);
     }
 
@@ -1065,7 +1065,7 @@ internal sealed class IndexingChain : Accountable
             {
                 case NUMERIC:
                     {
-                        NumericDocValuesWriter writer = (NumericDocValuesWriter)(pf.docValuesWriter);
+                        NumericDocValuesWriter writer = (NumericDocValuesWriter)pf.docValuesWriter;
                         int batchDocID;
                         while ((batchDocID = tulecursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                         {
@@ -1077,7 +1077,7 @@ internal sealed class IndexingChain : Accountable
 
                 case SORTED_NUMERIC:
                     {
-                        SortedNumericDocValuesWriter writer = (SortedNumericDocValuesWriter)(pf.docValuesWriter);
+                        SortedNumericDocValuesWriter writer = (SortedNumericDocValuesWriter)pf.docValuesWriter;
                         int batchDocID;
                         while ((batchDocID = tulecursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                         {
@@ -1117,7 +1117,7 @@ internal sealed class IndexingChain : Accountable
                 break;
             case NUMERIC:
                 {
-                    NumericDocValuesWriter dvWriter = (NumericDocValuesWriter)(pf.docValuesWriter);
+                    NumericDocValuesWriter dvWriter = (NumericDocValuesWriter)pf.docValuesWriter;
                     int batchDocID;
                     while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
@@ -1133,7 +1133,7 @@ internal sealed class IndexingChain : Accountable
                 break;
             case SORTED_NUMERIC:
                 {
-                    SortedNumericDocValuesWriter dvWriter = (SortedNumericDocValuesWriter)(pf.docValuesWriter);
+                    SortedNumericDocValuesWriter dvWriter = (SortedNumericDocValuesWriter)pf.docValuesWriter;
                     int batchDocID;
                     while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
@@ -1158,7 +1158,7 @@ internal sealed class IndexingChain : Accountable
         {
             case INT:
             case FLOAT:
-                NumericUtils.IntToSortableBytes((int)(raw), scratch, 0);
+                NumericUtils.IntToSortableBytes((int)raw, scratch, 0);
                 break;
             case LONG:
             case DOUBLE:
@@ -1184,14 +1184,14 @@ internal sealed class IndexingChain : Accountable
             {
                 case NUMERIC:
                     {
-                        NumericDocValuesWriter writer = (NumericDocValuesWriter)(pf.docValuesWriter);
+                        NumericDocValuesWriter writer = (NumericDocValuesWriter)pf.docValuesWriter;
                         writer.AddDenseValues(baseDocID, dvCursor);
                     }
 
                     break;
                 case SORTED_NUMERIC:
                     {
-                        SortedNumericDocValuesWriter writer = (SortedNumericDocValuesWriter)(pf.docValuesWriter);
+                        SortedNumericDocValuesWriter writer = (SortedNumericDocValuesWriter)pf.docValuesWriter;
                         writer.AddDenseValues(baseDocID, dvCursor);
                     }
 
@@ -1247,7 +1247,7 @@ internal sealed class IndexingChain : Accountable
         {
             case BINARY:
                 {
-                    BinaryDocValuesWriter writer = (BinaryDocValuesWriter)(pf.docValuesWriter);
+                    BinaryDocValuesWriter writer = (BinaryDocValuesWriter)pf.docValuesWriter;
                     int batchDocID;
                     while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
@@ -1265,7 +1265,7 @@ internal sealed class IndexingChain : Accountable
                 break;
             case SORTED:
                 {
-                    SortedDocValuesWriter writer = (SortedDocValuesWriter)(pf.docValuesWriter);
+                    SortedDocValuesWriter writer = (SortedDocValuesWriter)pf.docValuesWriter;
                     int batchDocID;
                     while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
@@ -1283,7 +1283,7 @@ internal sealed class IndexingChain : Accountable
                 break;
             case SORTED_SET:
                 {
-                    SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)(pf.docValuesWriter);
+                    SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)pf.docValuesWriter;
                     int batchDocID;
                     while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
@@ -1315,7 +1315,7 @@ internal sealed class IndexingChain : Accountable
             {
                 case BINARY:
                     {
-                        BinaryDocValuesWriter writer = (BinaryDocValuesWriter)(pf.docValuesWriter);
+                        BinaryDocValuesWriter writer = (BinaryDocValuesWriter)pf.docValuesWriter;
                         for (int i = 0; i < dvCursor.Size(); i++)
                         {
                             writer.AddValue(baseDocID + i, dvCursor.NextValue());
@@ -1325,7 +1325,7 @@ internal sealed class IndexingChain : Accountable
                     break;
                 case SORTED:
                     {
-                        SortedDocValuesWriter writer = (SortedDocValuesWriter)(pf.docValuesWriter);
+                        SortedDocValuesWriter writer = (SortedDocValuesWriter)pf.docValuesWriter;
                         for (int i = 0; i < dvCursor.Size(); i++)
                         {
                             writer.AddValue(baseDocID + i, dvCursor.NextValue());
@@ -1335,7 +1335,7 @@ internal sealed class IndexingChain : Accountable
                     break;
                 case SORTED_SET:
                     {
-                        SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)(pf.docValuesWriter);
+                        SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)pf.docValuesWriter;
                         for (int i = 0; i < dvCursor.Size(); i++)
                         {
                             writer.AddValue(baseDocID + i, dvCursor.NextValue());
@@ -1365,7 +1365,7 @@ internal sealed class IndexingChain : Accountable
         {
             case SORTED:
                 {
-                    SortedDocValuesWriter writer = (SortedDocValuesWriter)(pf.docValuesWriter);
+                    SortedDocValuesWriter writer = (SortedDocValuesWriter)pf.docValuesWriter;
                     if (column.Density() == Column.DensityEnum.DENSE)
                     {
                         OrdinalsCursor cursor = column.Values();
@@ -1381,7 +1381,7 @@ internal sealed class IndexingChain : Accountable
                 break;
             case SORTED_SET:
                 {
-                    SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)(pf.docValuesWriter);
+                    SortedSetDocValuesWriter writer = (SortedSetDocValuesWriter)pf.docValuesWriter;
                     OrdinalsTupleCursor cursor = column.Tuples();
                     writer.AddOrdinalTuples(baseDocID, dict, cursor);
                 }
@@ -1411,7 +1411,7 @@ internal sealed class IndexingChain : Accountable
             case VectorEncoding.BYTE:
                 {
                     ObjectTupleCursor<byte[]> cursor = ((VectorColumn<byte[]>)column).Tuples();
-                    KnnFieldVectorsWriter<byte[]> writer = (KnnFieldVectorsWriter<byte[]>)(pf.knnFieldVectorsWriter);
+                    KnnFieldVectorsWriter<byte[]> writer = (KnnFieldVectorsWriter<byte[]>)pf.knnFieldVectorsWriter;
                     while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
                         ColumnValidation.CheckDocID(column, batchDocID, numDocs);
@@ -1428,7 +1428,7 @@ internal sealed class IndexingChain : Accountable
             case VectorEncoding.FLOAT16:
                 {
                     ObjectTupleCursor<short[]> cursor = ((VectorColumn<short[]>)column).Tuples();
-                    KnnFieldVectorsWriter<short[]> writer = (KnnFieldVectorsWriter<short[]>)(pf.knnFieldVectorsWriter);
+                    KnnFieldVectorsWriter<short[]> writer = (KnnFieldVectorsWriter<short[]>)pf.knnFieldVectorsWriter;
                     while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
                         ColumnValidation.CheckDocID(column, batchDocID, numDocs);
@@ -1445,7 +1445,7 @@ internal sealed class IndexingChain : Accountable
             case VectorEncoding.FLOAT32:
                 {
                     ObjectTupleCursor<float[]> cursor = ((VectorColumn<float[]>)column).Tuples();
-                    KnnFieldVectorsWriter<float[]> writer = (KnnFieldVectorsWriter<float[]>)(pf.knnFieldVectorsWriter);
+                    KnnFieldVectorsWriter<float[]> writer = (KnnFieldVectorsWriter<float[]>)pf.knnFieldVectorsWriter;
                     while ((batchDocID = cursor.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
                     {
                         ColumnValidation.CheckDocID(column, batchDocID, numDocs);
@@ -1842,19 +1842,19 @@ internal sealed class IndexingChain : Accountable
                     throw new ArgumentException("field=\"" + fp.fieldInfo.name + "\": null value not allowed");
                 }
 
-                ((NumericDocValuesWriter)(fp.docValuesWriter)).AddValue(docID, field.NumericValue().LongValue());
+                ((NumericDocValuesWriter)fp.docValuesWriter).AddValue(docID, field.NumericValue().LongValue());
                 break;
             case DocValuesType.BINARY:
-                ((BinaryDocValuesWriter)(fp.docValuesWriter)).AddValue(docID, field.BinaryValue());
+                ((BinaryDocValuesWriter)fp.docValuesWriter).AddValue(docID, field.BinaryValue());
                 break;
             case DocValuesType.SORTED:
-                ((SortedDocValuesWriter)(fp.docValuesWriter)).AddValue(docID, field.BinaryValue());
+                ((SortedDocValuesWriter)fp.docValuesWriter).AddValue(docID, field.BinaryValue());
                 break;
             case DocValuesType.SORTED_NUMERIC:
-                ((SortedNumericDocValuesWriter)(fp.docValuesWriter)).AddValue(docID, field.NumericValue().LongValue());
+                ((SortedNumericDocValuesWriter)fp.docValuesWriter).AddValue(docID, field.NumericValue().LongValue());
                 break;
             case DocValuesType.SORTED_SET:
-                ((SortedSetDocValuesWriter)(fp.docValuesWriter)).AddValue(docID, field.BinaryValue());
+                ((SortedSetDocValuesWriter)fp.docValuesWriter).AddValue(docID, field.BinaryValue());
                 break;
             case DocValuesType.NONE:
             default:
@@ -1867,13 +1867,13 @@ internal sealed class IndexingChain : Accountable
         switch (vectorEncoding)
         {
             case VectorEncoding.BYTE:
-                ((KnnFieldVectorsWriter<byte[]>)(pf.knnFieldVectorsWriter)).AddValue(docID, ((KnnByteVectorField)(field)).VectorValue());
+                ((KnnFieldVectorsWriter<byte[]>)pf.knnFieldVectorsWriter).AddValue(docID, ((KnnByteVectorField)field).VectorValue());
                 break;
             case VectorEncoding.FLOAT16:
                 ((KnnFieldVectorsWriter<short[]>)pf.knnFieldVectorsWriter).AddValue(docID, ((KnnFloat16VectorField)field).VectorValue());
                 break;
             case VectorEncoding.FLOAT32:
-                ((KnnFieldVectorsWriter<float[]>)(pf.knnFieldVectorsWriter)).AddValue(docID, ((KnnFloatVectorField)(field)).VectorValue());
+                ((KnnFieldVectorsWriter<float[]>)pf.knnFieldVectorsWriter).AddValue(docID, ((KnnFloatVectorField)field).VectorValue());
                 break;
         }
     }
@@ -2059,7 +2059,7 @@ internal sealed class IndexingChain : Accountable
         /// </summary>
         public void Invert(int docID, IndexableField field, bool first)
         {
-            if (Asserts.Enabled && !(field.FieldType().IndexOptions.Subsumes(IndexOptions.DOCS)))
+            if (Asserts.Enabled && !field.FieldType().IndexOptions.Subsumes(IndexOptions.DOCS))
                 throw new InvalidOperationException("field.FieldType().IndexOptions.Subsumes(IndexOptions.DOCS)");
             if (first)
             {
@@ -2363,7 +2363,7 @@ internal sealed class IndexingChain : Accountable
 
         internal void UpdateAttributes(Dictionary<string, string> attrs)
         {
-            attrs.ForEach(((k, v) => this.attributes.Put(k, v)));
+            attrs.ForEach((k, v) => this.attributes.Put(k, v));
         }
 
         internal void SetIndexOptions(IndexOptions newIndexOptions, bool newOmitNorms, bool newStoreTermVector)

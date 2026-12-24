@@ -73,7 +73,7 @@ public class SortedSetSortField : SortField
         {
             if (Asserts.Enabled && !(sf is SortedSetSortField))
                 throw new InvalidOperationException("sfisSortedSetSortField");
-            ((SortedSetSortField)(sf)).Serialize(@out);
+            ((SortedSetSortField)sf).Serialize(@out);
         }
     }
 
@@ -128,7 +128,7 @@ public class SortedSetSortField : SortField
             return false;
         if (((object)this).GetType() != obj.GetType())
             return false;
-        SortedSetSortField other = (SortedSetSortField)(obj);
+        SortedSetSortField other = (SortedSetSortField)obj;
         if (selector != other.selector)
             return false;
         return true;

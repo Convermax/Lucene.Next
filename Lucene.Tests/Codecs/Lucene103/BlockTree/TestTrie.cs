@@ -30,28 +30,28 @@ public class TestTrie : LuceneTestCase
     [Nightly]
     public virtual void TestVeryLongTerms()
     {
-        Func<byte[]> supplier = (() =>
+        Func<byte[]> supplier = () =>
         {
             byte[] bytes = new byte[65535];
             for (int i = 1; i < bytes.Length; i++)
             {
-                bytes[i] = (byte)(Random().NextInt(i / 256 + 1));
+                bytes[i] = (byte)Random().NextInt(i / 256 + 1);
             }
 
             return bytes;
-        });
+        };
         TestTrieLookup(supplier, 5);
     }
 
     public virtual void TestOneByteTerms()
     {
         // heavily test single byte terms to generate various label distribution.
-        Func<byte[]> supplier = (() => new byte[]
+        Func<byte[]> supplier = () => new byte[]
         {
-            (byte)(Random().NextInt())
+            (byte)Random().NextInt()
         }
 
-        );
+        ;
         int round = AtLeast(5);
         for (int i = 0; i < round; i++)
         {
@@ -169,7 +169,7 @@ public class TestTrie : LuceneTestCase
         byte[] bytes = new byte[random.NextInt(256) + 1];
         for (int i = 1; i < bytes.Length; i++)
         {
-            bytes[i] = (byte)(random.NextInt(1 << (i % 9)));
+            bytes[i] = (byte)random.NextInt(1 << (i % 9));
         }
 
         return bytes;

@@ -160,7 +160,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
     internal virtual void AssertSort(DoubleValuesSource vs, ScoreDoc[] expected)
     {
         bool reversed = Random().NextBoolean();
-        Arrays.Sort(expected, WrapperUtils.Create<ScoreDoc>((a, b) => reversed ? (int)((b.score - a.score)) : (int)((a.score - b.score))));
+        Arrays.Sort(expected, WrapperUtils.Create<ScoreDoc>((a, b) => reversed ? (int)(b.score - a.score) : (int)(a.score - b.score)));
         int[] expectedDocs = new int[expected.Length];
         for (int i = 0; i < expected.Length; i++)
         {

@@ -78,10 +78,10 @@ public class TestCachingCollector : LuceneTestCase
         }
 
         AssertFalse("CachingCollector should not be cached due to low memory limit", cc.IsCached());
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             cc.Replay(new NoOpCollector());
-        }));
+        });
     }
 
     public virtual void TestCachedArraysAllocation()

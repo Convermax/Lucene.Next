@@ -629,14 +629,14 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             byte[] sciId = siPerCommit.GetId();
             if (sciId != null)
             {
-                @out.WriteByte((byte)(1));
+                @out.WriteByte((byte)1);
                 if (Asserts.Enabled && !(sciId.Length == StringHelper.ID_LENGTH))
                     throw new InvalidOperationException("invalid SegmentCommitInfo#id: " + Arrays.ToString(sciId));
                 @out.WriteBytes(sciId, 0, sciId.Length);
             }
             else
             {
-                @out.WriteByte((byte)(0));
+                @out.WriteByte((byte)0);
             }
 
             @out.WriteSetOfStrings(siPerCommit.GetFieldInfosFiles());
@@ -676,7 +676,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
     {
         try
         {
-            SegmentInfos sis = (SegmentInfos)(base.MemberwiseClone());
+            SegmentInfos sis = (SegmentInfos)base.MemberwiseClone();
             // deep clone, first recreate all collections:
             sis.segments = new List<SegmentCommitInfo>(Size());
             foreach (SegmentCommitInfo info in this)

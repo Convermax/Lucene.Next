@@ -102,7 +102,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
 
     public override bool Equals(Query other)
     {
-        return SameClassAs(other) && query.Equals(((SpanMultiTermQueryWrapper<Q>)(other)).query);
+        return SameClassAs(other) && query.Equals(((SpanMultiTermQueryWrapper<Q>)other).query);
     }
 
     /// <summary>
@@ -147,7 +147,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
         private readonly ScoringRewrite<IList<SpanQuery>> @delegate = new AnonymousScoringRewrite();
         public override SpanQuery Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {
-            return (SpanQuery)(@delegate.Rewrite(indexSearcher, query));
+            return (SpanQuery)@delegate.Rewrite(indexSearcher, query);
         }
     }
 
@@ -208,7 +208,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
 
         public override SpanQuery Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {
-            return (SpanQuery)(@delegate.Rewrite(indexSearcher, query));
+            return (SpanQuery)@delegate.Rewrite(indexSearcher, query);
         }
 
         public override int GetHashCode()
@@ -224,7 +224,7 @@ public class SpanMultiTermQueryWrapper<Q> : SpanQuery
                 return false;
             if (GetType() != obj.GetType())
                 return false;
-            TopTermsSpanBooleanQueryRewrite other = (TopTermsSpanBooleanQueryRewrite)(obj);
+            TopTermsSpanBooleanQueryRewrite other = (TopTermsSpanBooleanQueryRewrite)obj;
             return @delegate.Equals(other.@delegate);
         }
     }

@@ -260,7 +260,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
             bool hasPayloads = terms.HasPayloads();
             if (Asserts.Enabled && !(!hasPayloads || hasPositions))
                 throw new InvalidOperationException("!hasPayloads||hasPositions");
-            int numTerms = (int)(terms.Size());
+            int numTerms = (int)terms.Size();
             if (numTerms == -1)
             {
                 // count manually. It is stupid, but needed, as Terms.size() is not a mandatory statistics
@@ -279,7 +279,7 @@ public abstract class TermVectorsWriter : IDisposable, Accountable
             while (termsEnum.Next() != null)
             {
                 termCount++;
-                int freq = (int)(termsEnum.TotalTermFreq());
+                int freq = (int)termsEnum.TotalTermFreq();
                 StartTerm(termsEnum.Term(), freq);
                 if (hasPositions || hasOffsets)
                 {

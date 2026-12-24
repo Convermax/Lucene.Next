@@ -36,7 +36,7 @@ public class Transition : Accountable
     internal int transitionUpto = -1;
     public override string ToString()
     {
-        return source + " --> " + dest + " " + (char)(min) + "-" + (char)(max);
+        return source + " --> " + dest + " " + (char)min + "-" + (char)max;
     }
 
     public virtual long RamBytesUsed()

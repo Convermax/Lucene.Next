@@ -74,7 +74,7 @@ public class DoubleFieldSource : FieldCacheSource
     {
         if (o.GetType() != typeof(DoubleFieldSource))
             return false;
-        DoubleFieldSource other = (DoubleFieldSource)(o);
+        DoubleFieldSource other = (DoubleFieldSource)o;
         return base.Equals(other);
     }
 

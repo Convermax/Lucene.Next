@@ -47,7 +47,7 @@ public class RangeMapFloatFunction : ValueSource
 
         public override string ToString(int doc)
         {
-            return "map(" + vals.ToString(doc) + ",min=" + JavaText.Format(this.pclass.min) + ",max=" + JavaText.Format(this.pclass.max) + ",target=" + targets.ToString(doc) + ",defaultVal=" + (defaults == null ? "null" : (defaults.ToString(doc))) + ")";
+            return "map(" + vals.ToString(doc) + ",min=" + JavaText.Format(this.pclass.min) + ",max=" + JavaText.Format(this.pclass.max) + ",target=" + targets.ToString(doc) + ",defaultVal=" + (defaults == null ? "null" : defaults.ToString(doc)) + ")";
         }
 
         private readonly RangeMapFloatFunction pclass;
@@ -88,7 +88,7 @@ public class RangeMapFloatFunction : ValueSource
     {
         if (typeof(RangeMapFloatFunction) != o.GetType())
             return false;
-        RangeMapFloatFunction other = (RangeMapFloatFunction)(o);
+        RangeMapFloatFunction other = (RangeMapFloatFunction)o;
         return this.min == other.min && this.max == other.max && this.target.Equals(other.target) && this.source.Equals(other.source) && (this.defaultVal == other.defaultVal || (this.defaultVal != null && this.defaultVal.Equals(other.defaultVal)));
     }
 }

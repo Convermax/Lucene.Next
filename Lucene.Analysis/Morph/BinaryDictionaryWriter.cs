@@ -104,7 +104,7 @@ public abstract class BinaryDictionaryWriter<T>
                 }
                 else
                 {
-                    @out.WriteVInt((delta << 1));
+                    @out.WriteVInt(delta << 1);
                 }
 
                 prev += delta;

@@ -95,7 +95,7 @@ public abstract class Similarity
     /// <remarks>@lucene.experimental</remarks>
     public virtual float ComputeQueryTermWeight(int queryTermFrequency)
     {
-        return (float)(queryTermFrequency);
+        return (float)queryTermFrequency;
     }
 
     /// <summary>

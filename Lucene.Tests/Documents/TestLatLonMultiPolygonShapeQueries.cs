@@ -19,7 +19,7 @@ public class TestLatLonMultiPolygonShapeQueries : BaseLatLonShapeTestCase
             int repetitions = 0;
             while (true)
             {
-                Polygon p = (Polygon)(GetShapeType().NextShape());
+                Polygon p = (Polygon)GetShapeType().NextShape();
                 // polygons are disjoint so CONTAINS works. Note that if we intersect
                 // any shape then contains return false.
                 if (IsDisjoint(polygons, p))
@@ -61,7 +61,7 @@ public class TestLatLonMultiPolygonShapeQueries : BaseLatLonShapeTestCase
 
     protected override Field[] CreateIndexableFields(string name, object o)
     {
-        Polygon[] polygons = (Polygon[])(o);
+        Polygon[] polygons = (Polygon[])o;
         IList<Field> allFields = new List<Field>();
         foreach (Polygon polygon in polygons)
         {
@@ -94,7 +94,7 @@ public class TestLatLonMultiPolygonShapeQueries : BaseLatLonShapeTestCase
 
         public override bool TestComponentQuery(Component2D query, object shape)
         {
-            Polygon[] polygons = (Polygon[])(shape);
+            Polygon[] polygons = (Polygon[])shape;
             if (queryRelation == QueryRelation.CONTAINS)
             {
                 return TestWithinPolygon(query, polygons);

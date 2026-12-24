@@ -11,7 +11,7 @@ public class TestVersion : LuceneTestCase
         {
             if (field.IsStatic && field.FieldType == typeof(Version))
             {
-                Version v = (Version)(field.GetValue(null));
+                Version v = (Version)field.GetValue(null);
                 AssertTrue("LATEST must be always onOrAfter(" + v + ")", Version.LATEST.OnOrAfter(v));
             }
         }
@@ -47,25 +47,25 @@ public class TestVersion : LuceneTestCase
 
     public virtual void TestParseLenientlyExceptions()
     {
-        ParseException expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        ParseException expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.ParseLeniently("LUCENE");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("LUCENE"));
-        expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.ParseLeniently("LUCENE_610");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("LUCENE_610"));
-        expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.ParseLeniently("LUCENE61");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("LUCENE61"));
-        expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.ParseLeniently("LUCENE_7.0.0");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("LUCENE_7.0.0"));
     }
 
@@ -77,7 +77,7 @@ public class TestVersion : LuceneTestCase
             if (field.IsStatic && field.FieldType == typeof(Version))
             {
                 atLeastOne = true;
-                Version v = (Version)(field.GetValue(null));
+                Version v = (Version)field.GetValue(null);
                 AssertEquals(v, Version.ParseLeniently(v.ToString()));
                 AssertEquals(v, Version.ParseLeniently(field.GetName()));
                 AssertEquals(v, Version.ParseLeniently(field.GetName().ToLowerCase(Locale.ROOT)));
@@ -105,65 +105,65 @@ public class TestVersion : LuceneTestCase
 
     public virtual void TestParseExceptions()
     {
-        ParseException expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        ParseException expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.Parse("LUCENE_7_0_0");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("LUCENE_7_0_0"));
-        expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.Parse("7.256");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("7.256"));
-        expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.Parse("7.-1");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("7.-1"));
-        expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.Parse("7.1.256");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("7.1.256"));
-        expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.Parse("7.1.-1");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("7.1.-1"));
-        expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.Parse("7.1.1.3");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("7.1.1.3"));
-        expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.Parse("7.1.1.-1");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("7.1.1.-1"));
-        expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.Parse("7.1.1.1");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("7.1.1.1"));
-        expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.Parse("7.1.1.2");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("7.1.1.2"));
-        expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.Parse("7.0.0.0");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("7.0.0.0"));
-        expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.Parse("7.0.0.1.42");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("7.0.0.1.42"));
-        expected = ExpectThrows<ParseException>(typeof(ParseException), (() =>
+        expected = ExpectThrows<ParseException>(typeof(ParseException), () =>
         {
             Version.Parse("7..0.1");
-        }));
+        });
         AssertTrue(expected.GetMessage().Contains("7..0.1"));
     }
 
@@ -176,7 +176,7 @@ public class TestVersion : LuceneTestCase
             if (field.IsStatic && field.FieldType == typeof(Version))
             {
                 atLeastOne = true;
-                Version v = (Version)(field.GetValue(null));
+                Version v = (Version)field.GetValue(null);
                 bool dep = field.IsAnnotationPresent(typeof(ObsoleteAttribute));
                 if (v.Equals(Version.LATEST) && field.GetName().Equals("LUCENE_CURRENT") == false)
                 {

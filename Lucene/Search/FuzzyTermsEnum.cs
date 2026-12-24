@@ -45,7 +45,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// <param name = "prefixLength">the length of the required common prefix</param>
     /// <param name = "transpositions">whether transpositions should count as a single edit</param>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public FuzzyTermsEnum(Terms terms, Term term, int maxEdits, int prefixLength, bool transpositions) : this(terms, new AttributeSource(), term, (() => new FuzzyAutomatonBuilder(term.Text(), maxEdits, prefixLength, transpositions)))
+    public FuzzyTermsEnum(Terms terms, Term term, int maxEdits, int prefixLength, bool transpositions) : this(terms, new AttributeSource(), term, () => new FuzzyAutomatonBuilder(term.Text(), maxEdits, prefixLength, transpositions))
     {
     }
 
@@ -64,7 +64,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
     /// <param name = "prefixLength">the length of the required common prefix</param>
     /// <param name = "transpositions">whether transpositions should count as a single edit</param>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    internal FuzzyTermsEnum(Terms terms, AttributeSource atts, Term term, int maxEdits, int prefixLength, bool transpositions) : this(terms, atts, term, (() => new FuzzyAutomatonBuilder(term.Text(), maxEdits, prefixLength, transpositions)))
+    internal FuzzyTermsEnum(Terms terms, AttributeSource atts, Term term, int maxEdits, int prefixLength, bool transpositions) : this(terms, atts, term, () => new FuzzyAutomatonBuilder(term.Text(), maxEdits, prefixLength, transpositions))
     {
     }
 
@@ -140,7 +140,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
         // for some edit distance, keep dropping the max edit distance.
         while (maxEdits > 0)
         {
-            float maxBoost = 1.0F - ((float)(maxEdits) / (float)(termLength));
+            float maxBoost = 1.0F - ((float)maxEdits / (float)termLength);
             if (bottom < maxBoost || (bottom == maxBoost && termAfter == false))
             {
                 break;
@@ -200,7 +200,7 @@ public sealed class FuzzyTermsEnum : BaseTermsEnum
         {
             int codePointCount = UnicodeUtil.CodePointCount(term);
             int minTermLength = Math.Min(codePointCount, termLength);
-            float similarity = 1.0F - (float)(ed) / (float)(minTermLength);
+            float similarity = 1.0F - (float)ed / (float)minTermLength;
             boostAtt.SetBoost(similarity);
         }
 

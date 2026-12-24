@@ -19,7 +19,7 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
 
     protected override void AssertSegmentInfos(MergePolicy policy, SegmentInfos infos)
     {
-        LogMergePolicy mp = (LogMergePolicy)(policy);
+        LogMergePolicy mp = (LogMergePolicy)policy;
         MergeContext mockMergeContext = new MockMergeContext(v => v.GetDelCount());
         foreach (SegmentCommitInfo info in infos)
         {
@@ -29,7 +29,7 @@ public class TestLogMergePolicy : BaseMergePolicyTestCase
 
     protected override void AssertMerge(MergePolicy policy, MergePolicy.MergeSpecification merge)
     {
-        LogMergePolicy lmp = (LogMergePolicy)(policy);
+        LogMergePolicy lmp = (LogMergePolicy)policy;
         MergeContext mockMergeContext = new MockMergeContext(v => v.GetDelCount());
         foreach (MergePolicy.OneMerge oneMerge in merge.merges)
         {

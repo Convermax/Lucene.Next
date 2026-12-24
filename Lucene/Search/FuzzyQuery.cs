@@ -149,7 +149,7 @@ public class FuzzyQuery : MultiTermQuery
     {
         if (visitor.AcceptField(field))
         {
-            visitor.ConsumeTermsMatching(this, term.Field(), (() => GetAutomata().runAutomaton));
+            visitor.ConsumeTermsMatching(this, term.Field(), () => GetAutomata().runAutomaton);
         }
     }
 
@@ -207,7 +207,7 @@ public class FuzzyQuery : MultiTermQuery
             return false;
         if (!SameClassAs(obj))
             return false;
-        FuzzyQuery other = (FuzzyQuery)(obj);
+        FuzzyQuery other = (FuzzyQuery)obj;
         return maxEdits == other.maxEdits && prefixLength == other.prefixLength && maxExpansions == other.maxExpansions && transpositions == other.transpositions && Objects.Equals(term, other.term);
     }
 
@@ -221,7 +221,7 @@ public class FuzzyQuery : MultiTermQuery
     {
         if (minimumSimilarity >= 1F)
         {
-            return (int)(Math.Min(minimumSimilarity, LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE));
+            return (int)Math.Min(minimumSimilarity, LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE);
         }
         else if (minimumSimilarity == 0.0F)
         {
@@ -230,7 +230,7 @@ public class FuzzyQuery : MultiTermQuery
         }
         else
         {
-            return Math.Min((int)(((1D - minimumSimilarity) * termLen)), LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE);
+            return Math.Min((int)((1D - minimumSimilarity) * termLen), LevenshteinAutomata.MAXIMUM_SUPPORTED_DISTANCE);
         }
     }
 }

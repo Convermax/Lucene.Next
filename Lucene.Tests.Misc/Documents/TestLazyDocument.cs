@@ -112,7 +112,7 @@ public class TestLazyDocument : LuceneTestCase
                     count++;
                     fieldValueCounts.Put(f.Name(), count);
                     AssertTrue(f.Name() + " is " + f.GetType(), f is LazyDocument.LazyField);
-                    LazyDocument.LazyField lf = (LazyDocument.LazyField)(f);
+                    LazyDocument.LazyField lf = (LazyDocument.LazyField)f;
                     AssertFalse(f.Name() + " is loaded", lf.HasBeenLoaded());
                 }
             }
@@ -122,7 +122,7 @@ public class TestLazyDocument : LuceneTestCase
             AssertEquals("numFieldValues", 1 + (NUM_VALUES * FIELDS.Length), numFieldValues);
             foreach (string subfieldName in fieldValueCounts.KeySet())
             {
-                AssertEquals("fieldName count: " + subfieldName, NUM_VALUES, (int)(fieldValueCounts[subfieldName]));
+                AssertEquals("fieldName count: " + subfieldName, NUM_VALUES, (int)fieldValueCounts[subfieldName]);
             }
 
             // pick a single field name to load a single value
@@ -151,7 +151,7 @@ public class TestLazyDocument : LuceneTestCase
                 else
                 {
                     AssertTrue(f.Name() + " is " + f.GetType(), f is LazyDocument.LazyField);
-                    LazyDocument.LazyField lf = (LazyDocument.LazyField)(f);
+                    LazyDocument.LazyField lf = (LazyDocument.LazyField)f;
                     AssertEquals(f.Name() + " is loaded?", lf.Name().Equals(fieldName), lf.HasBeenLoaded());
                 }
             }
@@ -177,7 +177,7 @@ public class TestLazyDocument : LuceneTestCase
                 else
                 {
                     AssertTrue(f.Name() + " is " + f.GetType(), f is LazyDocument.LazyField);
-                    LazyDocument.LazyField lf = (LazyDocument.LazyField)(f);
+                    LazyDocument.LazyField lf = (LazyDocument.LazyField)f;
                     AssertEquals(f.Name() + " is loaded?", lf.Name().Equals(fieldName), lf.HasBeenLoaded());
                 }
             }

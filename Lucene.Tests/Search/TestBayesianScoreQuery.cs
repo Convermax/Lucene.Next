@@ -126,10 +126,10 @@ public class TestBayesianScoreQuery : LuceneTestCase
     public virtual void TestIllegalParameters()
     {
         Query q = new TermQuery(new Term("body", "alpha"));
-        ExpectThrows(typeof(ArgumentException), (() => new BayesianScoreQuery(q, -1F, 5F)));
-        ExpectThrows(typeof(ArgumentException), (() => new BayesianScoreQuery(q, 0F, 5F)));
-        ExpectThrows(typeof(ArgumentException), (() => new BayesianScoreQuery(q, Float.POSITIVE_INFINITY, 5F)));
-        ExpectThrows(typeof(ArgumentException), (() => new BayesianScoreQuery(q, 1F, Float.NaN)));
+        ExpectThrows(typeof(ArgumentException), () => new BayesianScoreQuery(q, -1F, 5F));
+        ExpectThrows(typeof(ArgumentException), () => new BayesianScoreQuery(q, 0F, 5F));
+        ExpectThrows(typeof(ArgumentException), () => new BayesianScoreQuery(q, Float.POSITIVE_INFINITY, 5F));
+        ExpectThrows(typeof(ArgumentException), () => new BayesianScoreQuery(q, 1F, Float.NaN));
     }
 
     public virtual void TestRewrite()
@@ -318,8 +318,8 @@ public class TestBayesianScoreQuery : LuceneTestCase
     public virtual void TestIllegalBaseRate()
     {
         Query inner = new TermQuery(new Term("body", "alpha"));
-        ExpectThrows(typeof(ArgumentException), (() => new BayesianScoreQuery(inner, 0.5F, 3.0F, -0.1F)));
-        ExpectThrows(typeof(ArgumentException), (() => new BayesianScoreQuery(inner, 0.5F, 3.0F, 1.0F)));
+        ExpectThrows(typeof(ArgumentException), () => new BayesianScoreQuery(inner, 0.5F, 3.0F, -0.1F));
+        ExpectThrows(typeof(ArgumentException), () => new BayesianScoreQuery(inner, 0.5F, 3.0F, 1.0F));
     }
 
     public virtual void TestEstimatorReturnsFiniteValues()

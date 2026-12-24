@@ -48,7 +48,7 @@ public abstract class FieldComparator<T> : FieldComparator
             {
                 (double a, double b) => DoubleUtils.Compare(a, b),
                 (float a, float b) => FloatUtils.Compare(a, b),
-                _ => ((IComparable<T>)(first)).CompareTo(second)
+                _ => ((IComparable<T>)first).CompareTo(second)
             };
         }
     }

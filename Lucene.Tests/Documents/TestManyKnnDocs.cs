@@ -56,7 +56,7 @@ public class TestManyKnnDocs : LuceneTestCase
             doc.Add(new KnnFloatVectorField(fieldName, vector, similarityFunction));
             for (int i = 0; i < numVectors; i++)
             {
-                vector[0] = (i % 256);
+                vector[0] = i % 256;
                 iw.AddDocument(doc);
             }
 

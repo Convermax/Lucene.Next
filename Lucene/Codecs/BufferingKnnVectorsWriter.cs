@@ -76,17 +76,17 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
             switch (fieldData.fieldInfo.GetVectorEncoding())
             {
                 case VectorEncoding.FLOAT32:
-                    BufferedFloatVectorValues bufferedFloatVectorValues = new BufferedFloatVectorValues((((FieldWriter<float[]>)fieldData).vectors), fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
+                    BufferedFloatVectorValues bufferedFloatVectorValues = new BufferedFloatVectorValues(((FieldWriter<float[]>)fieldData).vectors, fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
                     FloatVectorValues floatVectorValues = sortMap != null ? new SortingFloatVectorValues(bufferedFloatVectorValues, fieldData.docsWithField, sortMap) : bufferedFloatVectorValues;
                     WriteField(fieldData.fieldInfo, floatVectorValues, maxDoc);
                     break;
                 case VectorEncoding.BYTE:
-                    BufferedByteVectorValues bufferedByteVectorValues = new BufferedByteVectorValues((((FieldWriter<byte[]>)fieldData).vectors), fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
+                    BufferedByteVectorValues bufferedByteVectorValues = new BufferedByteVectorValues(((FieldWriter<byte[]>)fieldData).vectors, fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
                     ByteVectorValues byteVectorValues = sortMap != null ? new SortingByteVectorValues(bufferedByteVectorValues, fieldData.docsWithField, sortMap) : bufferedByteVectorValues;
                     WriteField(fieldData.fieldInfo, byteVectorValues, maxDoc);
                     break;
                 case VectorEncoding.FLOAT16:
-                    BufferedFloat16VectorValues bufferedFloat16VectorValues = new BufferedFloat16VectorValues((((FieldWriter<short[]>)fieldData).vectors), fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
+                    BufferedFloat16VectorValues bufferedFloat16VectorValues = new BufferedFloat16VectorValues(((FieldWriter<short[]>)fieldData).vectors, fieldData.fieldInfo.GetVectorDimension(), fieldData.docsWithField);
                     Float16VectorValues float16VectorValues = sortMap != null ? new SortingFloat16VectorValues(bufferedFloat16VectorValues, fieldData.docsWithField, sortMap) : bufferedFloat16VectorValues;
                     WriteField(fieldData.fieldInfo, float16VectorValues, maxDoc);
                     break;
@@ -295,7 +295,7 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
                 return 0;
             }
 
-            return docsWithField.RamBytesUsed() + vectors.Count * (long)((RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER)) + vectors.Count * (long)(dim) * fieldInfo.GetVectorEncoding().ByteSize();
+            return docsWithField.RamBytesUsed() + vectors.Count * (long)(RamUsageEstimator.NUM_BYTES_OBJECT_REF + RamUsageEstimator.NUM_BYTES_ARRAY_HEADER) + vectors.Count * (long)dim * fieldInfo.GetVectorEncoding().ByteSize();
         }
     }
 

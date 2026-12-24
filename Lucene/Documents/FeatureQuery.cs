@@ -35,7 +35,7 @@ internal sealed class FeatureQuery : Query
             return false;
         }
 
-        FeatureQuery that = (FeatureQuery)(obj);
+        FeatureQuery that = (FeatureQuery)obj;
         return Objects.Equals(fieldName, that.fieldName) && Objects.Equals(featureName, that.featureName) && Objects.Equals(function, that.function);
     }
 

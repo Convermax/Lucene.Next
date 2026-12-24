@@ -16,10 +16,10 @@ public class TestScandinavianNormalizationFilterFactory : BaseTokenStreamFactory
     /// </summary>
     public virtual void TestBogusArguments()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             TokenFilterFactory("ScandinavianNormalization", "bogusArg", "bogusValue");
-        }));
+        });
         AssertTrue("Got " + expected.GetMessage(), expected.GetMessage().Contains("Unknown parameters"));
     }
 }

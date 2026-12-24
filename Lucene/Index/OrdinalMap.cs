@@ -66,7 +66,7 @@ public class OrdinalMap : Accountable
         {
             newToOld = Map(weights);
             oldToNew = Inverse(newToOld);
-            if (Asserts.Enabled && !(Arrays.Equals(newToOld, Inverse(oldToNew))))
+            if (Asserts.Enabled && !Arrays.Equals(newToOld, Inverse(oldToNew)))
                 throw new InvalidOperationException("Arrays.Equals(newToOld,Inverse(oldToNew))");
         }
 
@@ -338,7 +338,7 @@ public class OrdinalMap : Accountable
                 if (deltas.Size() <= int.MaxValue && packedBits <= monotonicBits * (1 + acceptableOverheadRatio))
                 {
                     // monotonic compression mostly adds overhead, let's keep the mapping in plain packed ints
-                    int size = (int)(deltas.Size());
+                    int size = (int)deltas.Size();
                     PackedInts.Mutable newDeltas = PackedInts.GetMutable(size, bitsRequired, acceptableOverheadRatio);
                     PackedLongValues.Iterator it = deltas.GetEnumerator();
                     for (int ord = 0; ord < size; ++ord)
@@ -368,7 +368,7 @@ public class OrdinalMap : Accountable
     {
         public override long Get(long ord)
         {
-            return ord + newDeltas[(int)(ord)];
+            return ord + newDeltas[(int)ord];
         }
 
         private readonly PackedInts.Mutable newDeltas;
@@ -415,7 +415,7 @@ public class OrdinalMap : Accountable
     /// </summary>
     public virtual int GetFirstSegmentNumber(long globalOrd)
     {
-        return segmentMap.NewToOld((int)(firstSegments[globalOrd]));
+        return segmentMap.NewToOld((int)firstSegments[globalOrd]);
     }
 
     /// <summary>

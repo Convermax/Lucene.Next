@@ -59,7 +59,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         for (int i = 0; i < 36; i++)
         {
             Document doc = new Document();
-            string term = "" + (char)((97 + i));
+            string term = "" + (char)(97 + i);
             terms.Add(term);
             if (VERBOSE)
             {
@@ -73,7 +73,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         for (int i = 0; i < 36; i++)
         {
             Document doc = new Document();
-            string term = "m" + (char)((97 + i));
+            string term = "m" + (char)(97 + i);
             terms.Add(term);
             if (VERBOSE)
             {
@@ -145,7 +145,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         for (int i = 0; i < 36; i++)
         {
             Document doc = new Document();
-            string term = "" + (char)((97 + i));
+            string term = "" + (char)(97 + i);
             terms.Add(term);
             if (VERBOSE)
             {
@@ -159,7 +159,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         for (int i = 0; i < 36; i++)
         {
             Document doc = new Document();
-            string term = "m" + (char)((97 + i));
+            string term = "m" + (char)(97 + i);
             terms.Add(term);
             if (VERBOSE)
             {
@@ -173,7 +173,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         for (int i = 0; i < 36; i++)
         {
             Document doc = new Document();
-            string term = "mo" + (char)((97 + i));
+            string term = "mo" + (char)(97 + i);
             terms.Add(term);
             if (VERBOSE)
             {
@@ -245,7 +245,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         for (int i = 0; i < 128; i++)
         {
             Document doc = new Document();
-            string term = "" + (char)(i);
+            string term = "" + (char)i;
             if (VERBOSE)
             {
                 JavaSystem.@out.Println("i=" + i + " term=" + term + " bytes=" + new BytesRef(term));
@@ -287,7 +287,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         for (int i = 0; i < 36; i++)
         {
             Document doc = new Document();
-            string firstterm = "" + (char)((97 + i));
+            string firstterm = "" + (char)(97 + i);
             terms.Add(firstterm);
             if (VERBOSE)
             {
@@ -301,7 +301,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         for (int i = 0; i < 128; i++)
         {
             Document doc = new Document();
-            string secondterm = "m" + (char)(i);
+            string secondterm = "m" + (char)i;
             terms.Add(secondterm);
             if (VERBOSE)
             {
@@ -345,7 +345,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             for (int j = 0; j < 30; j++)
             {
                 Document doc = new Document();
-                string term = "" + (char)((97 + i)) + (char)((97 + j));
+                string term = "" + (char)(97 + i) + (char)(97 + j);
                 terms.Add(term);
                 if (VERBOSE)
                 {
@@ -364,7 +364,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         {
             for (int j = 0; j < 30; j++)
             {
-                string term = "" + (char)((97 + i)) + (char)((97 + j));
+                string term = "" + (char)(97 + i) + (char)(97 + j);
                 if (VERBOSE)
                 {
                     JavaSystem.@out.Println("TEST: check term=" + term);
@@ -394,8 +394,8 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         for (int i = 0; i < 36; i++)
         {
             doc = new Document();
-            string term = "" + (char)((97 + i));
-            string term2 = "a" + (char)((97 + i));
+            string term = "" + (char)(97 + i);
+            string term2 = "a" + (char)(97 + i);
             doc.Add(NewStringField("field", term, Field.Store.NO));
             doc.Add(NewStringField("field", term2, Field.Store.NO));
             w.AddDocument(doc);

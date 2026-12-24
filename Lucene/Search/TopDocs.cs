@@ -15,11 +15,11 @@ public class TopDocs
     /// <summary>
     /// Internal comparator with shardIndex
     /// </summary>
-    private static readonly IComparer<ScoreDoc> SHARD_INDEX_TIE_BREAKER = Comparator.ComparingInt<ScoreDoc>(((d) => d.shardIndex));
+    private static readonly IComparer<ScoreDoc> SHARD_INDEX_TIE_BREAKER = Comparator.ComparingInt<ScoreDoc>((d) => d.shardIndex);
     /// <summary>
     /// Internal comparator with docID
     /// </summary>
-    private static readonly IComparer<ScoreDoc> DOC_ID_TIE_BREAKER = Comparator.ComparingInt<ScoreDoc>(((d) => d.doc));
+    private static readonly IComparer<ScoreDoc> DOC_ID_TIE_BREAKER = Comparator.ComparingInt<ScoreDoc>((d) => d.doc);
     /// <summary>
     /// Default comparator
     /// </summary>
@@ -138,7 +138,7 @@ public class TopDocs
                             throw new ArgumentException("shard " + shardIDX + " was not sorted by the provided Sort (expected FieldDoc but got ScoreDoc)");
                         }
 
-                        FieldDoc fd = (FieldDoc)(sd);
+                        FieldDoc fd = (FieldDoc)sd;
                         if (fd.fields == null)
                         {
                             throw new ArgumentException("shard " + shardIDX + " did not set sort field values (FieldDoc.fields is null)");
@@ -163,8 +163,8 @@ public class TopDocs
         {
             if (Asserts.Enabled && !(first != second))
                 throw new InvalidOperationException("first!=second");
-            FieldDoc firstFD = (FieldDoc)(shardHits[first.shardIndex][first.hitIndex]);
-            FieldDoc secondFD = (FieldDoc)(shardHits[second.shardIndex][second.hitIndex]);
+            FieldDoc firstFD = (FieldDoc)shardHits[first.shardIndex][first.hitIndex];
+            FieldDoc secondFD = (FieldDoc)shardHits[second.shardIndex][second.hitIndex];
             for (int compIDX = 0; compIDX < comparators.Length; compIDX++)
             {
                 FieldComparator comp = comparators[compIDX];
@@ -247,7 +247,7 @@ public class TopDocs
             throw new ArgumentException("sort must be non-null when merging field-docs");
         }
 
-        return (TopFieldDocs)(MergeAux(sort, start, topN, shardHits, DEFAULT_TIE_BREAKER));
+        return (TopFieldDocs)MergeAux(sort, start, topN, shardHits, DEFAULT_TIE_BREAKER);
     }
 
     /// <summary>
@@ -261,7 +261,7 @@ public class TopDocs
             throw new ArgumentException("sort must be non-null when merging field-docs");
         }
 
-        return (TopFieldDocs)(MergeAux(sort, start, topN, shardHits, tieBreaker));
+        return (TopFieldDocs)MergeAux(sort, start, topN, shardHits, tieBreaker);
     }
 
     /// <summary>
@@ -421,7 +421,7 @@ public class TopDocs
                 ScoreDoc scoreDoc = topDoc.scoreDocs[i];
                 int rank = i + 1;
                 double rrfScoreContribution = 1D / checked(k + rank);
-                rrfScore.Compute(new ShardIndexAndDoc(scoreDoc.shardIndex, scoreDoc.doc), ((_, score) => (score == null ? 0 : score) + rrfScoreContribution));
+                rrfScore.Compute(new ShardIndexAndDoc(scoreDoc.shardIndex, scoreDoc.doc), (_, score) => (score == null ? 0 : score) + rrfScoreContribution);
             }
         }
 

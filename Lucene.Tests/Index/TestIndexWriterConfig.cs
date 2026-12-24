@@ -111,10 +111,10 @@ public class TestIndexWriterConfig : LuceneTestCase
         IndexWriterConfig conf = NewIndexWriterConfig();
         new RandomIndexWriter(Random(), dir, conf).Dispose();
         // this should fail
-        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() =>
+        ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
         {
             AssertNotNull(new RandomIndexWriter(Random(), dir, conf));
-        }));
+        });
         dir.Dispose();
     }
 
@@ -186,60 +186,60 @@ public class TestIndexWriterConfig : LuceneTestCase
         AssertEquals(typeof(KeepOnlyLastCommitDeletionPolicy), conf.GetIndexDeletionPolicy().GetType());
         conf.SetIndexDeletionPolicy(new SnapshotDeletionPolicy(null));
         AssertEquals(typeof(SnapshotDeletionPolicy), conf.GetIndexDeletionPolicy().GetType());
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             conf.SetIndexDeletionPolicy(null);
-        }));
+        });
         // Test MergeScheduler
         AssertEquals(typeof(ConcurrentMergeScheduler), conf.GetMergeScheduler().GetType());
         conf.SetMergeScheduler(new SerialMergeScheduler());
         AssertEquals(typeof(SerialMergeScheduler), conf.GetMergeScheduler().GetType());
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             conf.SetMergeScheduler(null);
-        }));
+        });
         // Test Similarity:
         // we shouldnt assert what the default is, just that it's not null.
         AssertTrue(IndexSearcher.GetDefaultSimilarity() == conf.GetSimilarity());
         conf.SetSimilarity(new MySimilarity());
         AssertEquals(typeof(MySimilarity), conf.GetSimilarity().GetType());
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             conf.SetSimilarity(null);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             conf.SetMaxBufferedDocs(1);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             // Disable both MAX_BUF_DOCS and RAM_SIZE_MB
             conf.SetMaxBufferedDocs(4);
             conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
             conf.SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        }));
+        });
         conf.SetRAMBufferSizeMB(IndexWriterConfig.DEFAULT_RAM_BUFFER_SIZE_MB);
         conf.SetMaxBufferedDocs(IndexWriterConfig.DEFAULT_MAX_BUFFERED_DOCS);
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             conf.SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             conf.SetRAMPerThreadHardLimitMB(2048);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             conf.SetRAMPerThreadHardLimitMB(0);
-        }));
+        });
         // Test MergePolicy
         AssertEquals(typeof(TieredMergePolicy), conf.GetMergePolicy().GetType());
         conf.SetMergePolicy(new LogDocMergePolicy());
         AssertEquals(typeof(LogDocMergePolicy), conf.GetMergePolicy().GetType());
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             conf.SetMergePolicy(null);
-        }));
+        });
     }
 
     public virtual void TestLiveChangeToCFS()

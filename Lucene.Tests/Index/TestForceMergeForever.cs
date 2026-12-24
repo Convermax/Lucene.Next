@@ -53,11 +53,11 @@ public class TestForceMergeForever : LuceneTestCase
         int mergeAtOnce = 1 + w.CloneSegmentInfos().Count();
         if (mp is TieredMergePolicy)
         {
-            ((TieredMergePolicy)(mp)).SetSegmentsPerTier(mergeAtOnce);
+            ((TieredMergePolicy)mp).SetSegmentsPerTier(mergeAtOnce);
         }
         else if (mp is LogMergePolicy)
         {
-            ((LogMergePolicy)(mp)).SetMergeFactor(mergeAtOnce);
+            ((LogMergePolicy)mp).SetMergeFactor(mergeAtOnce);
         }
         else
         {

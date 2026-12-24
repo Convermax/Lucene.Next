@@ -177,7 +177,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
     private bool started = false;
     private DisjunctionMatchesIterator(IList<MatchesIterator> matches)
     {
-        queue = PriorityQueue<MatchesIterator>.UsingLessThan<MatchesIterator>(matches.Count, ((a, b) =>
+        queue = PriorityQueue<MatchesIterator>.UsingLessThan<MatchesIterator>(matches.Count, (a, b) =>
         {
             if (a.StartPosition() == -1 && b.StartPosition() == -1)
             {
@@ -192,7 +192,7 @@ internal sealed class DisjunctionMatchesIterator : MatchesIterator
             }
 
             return a.StartPosition() < b.StartPosition() || (a.StartPosition() == b.StartPosition() && a.EndPosition() <= b.EndPosition());
-        }));
+        });
         foreach (MatchesIterator mi in matches)
         {
             if (mi.Next())

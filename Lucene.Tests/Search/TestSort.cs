@@ -42,10 +42,10 @@ public class TestSort : LuceneTestCase
 
     public virtual void TestStringMissingValues()
     {
-        Exception e = ExpectThrows(typeof(ArgumentException), (() =>
+        Exception e = ExpectThrows(typeof(ArgumentException), () =>
         {
             new Sort(new SortField("foo", SortField.Type.STRING, false, "invalid value"));
-        }));
+        });
         AssertThat(e.GetMessage(), EqualTo("For Type.STRING, missing value must be either STRING_FIRST or STRING_LAST"));
     }
 
@@ -830,8 +830,8 @@ public class TestSort : LuceneTestCase
         Sort sort = new Sort(new SortField("value", SortField.Type.STRING));
         TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.value);
-        AssertNull(((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
-        AssertNull(((FieldDoc)(td.scoreDocs[1])).fields.GetValue(0));
+        AssertNull(((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
+        AssertNull(((FieldDoc)td.scoreDocs[1]).fields.GetValue(0));
         ir.Dispose();
         dir.Dispose();
     }
@@ -867,8 +867,8 @@ public class TestSort : LuceneTestCase
         Sort sort = new Sort(new SortField("value", SortField.Type.INT));
         TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.value);
-        AssertEquals(0, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
-        AssertEquals(0, ((FieldDoc)(td.scoreDocs[1])).fields.GetValue(0));
+        AssertEquals(0, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
+        AssertEquals(0, ((FieldDoc)td.scoreDocs[1]).fields.GetValue(0));
         ir.Dispose();
         dir.Dispose();
     }
@@ -904,8 +904,8 @@ public class TestSort : LuceneTestCase
         Sort sort = new Sort(new SortField("value", SortField.Type.LONG));
         TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.value);
-        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
-        AssertEquals(0L, ((FieldDoc)(td.scoreDocs[1])).fields.GetValue(0));
+        AssertEquals(0L, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
+        AssertEquals(0L, ((FieldDoc)td.scoreDocs[1]).fields.GetValue(0));
         ir.Dispose();
         dir.Dispose();
     }
@@ -941,8 +941,8 @@ public class TestSort : LuceneTestCase
         Sort sort = new Sort(new SortField("value", SortField.Type.DOUBLE));
         TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.value);
-        AssertEquals(0.0, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
-        AssertEquals(0.0, ((FieldDoc)(td.scoreDocs[1])).fields.GetValue(0));
+        AssertEquals(0.0, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
+        AssertEquals(0.0, ((FieldDoc)td.scoreDocs[1]).fields.GetValue(0));
         ir.Dispose();
         dir.Dispose();
     }
@@ -978,8 +978,8 @@ public class TestSort : LuceneTestCase
         Sort sort = new Sort(new SortField("value", SortField.Type.FLOAT));
         TopFieldDocs td = searcher.Search(MatchAllDocsQuery.INSTANCE, 10, sort);
         AssertEquals(2, td.totalHits.value);
-        AssertEquals(0.0F, ((FieldDoc)(td.scoreDocs[0])).fields.GetValue(0));
-        AssertEquals(0.0F, ((FieldDoc)(td.scoreDocs[1])).fields.GetValue(0));
+        AssertEquals(0.0F, ((FieldDoc)td.scoreDocs[0]).fields.GetValue(0));
+        AssertEquals(0.0F, ((FieldDoc)td.scoreDocs[1]).fields.GetValue(0));
         ir.Dispose();
         dir.Dispose();
     }

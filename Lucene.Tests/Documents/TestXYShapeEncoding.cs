@@ -7,12 +7,12 @@ public class TestXYShapeEncoding : BaseShapeEncodingTestCase
 {
     protected override int EncodeX(double x)
     {
-        return XYEncodingUtils.Encode((float)(x));
+        return XYEncodingUtils.Encode((float)x);
     }
 
     protected override int EncodeY(double y)
     {
-        return XYEncodingUtils.Encode((float)(y));
+        return XYEncodingUtils.Encode((float)y);
     }
 
     protected override double DecodeX(int xEncoded)
@@ -42,7 +42,7 @@ public class TestXYShapeEncoding : BaseShapeEncodingTestCase
 
     protected override Component2D CreatePolygon2D(object polygon)
     {
-        return XYGeometry.Create((XYPolygon)(polygon));
+        return XYGeometry.Create((XYPolygon)polygon);
     }
 
     public virtual void TestRotationChangesOrientation()

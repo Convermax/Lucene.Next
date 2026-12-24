@@ -115,7 +115,7 @@ internal class ReqExclScorer : Scorer
         }
         else
         {
-            ratio = (float)(Math.Min(reqApproximation.Cost(), exclApproximation.Cost())) / reqApproximation.Cost();
+            ratio = (float)Math.Min(reqApproximation.Cost(), exclApproximation.Cost()) / reqApproximation.Cost();
         }
 
         matchCost += ratio * exclMatchCost;

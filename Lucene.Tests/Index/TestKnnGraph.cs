@@ -96,7 +96,7 @@ public class TestKnnGraph : LuceneTestCase
             {
                 for (int i = 0; i < 3; i++)
                 {
-                    values[0][i] = (float)(Math.Floor(values[0][i] * 127));
+                    values[0][i] = (float)Math.Floor(values[0][i] * 127);
                 }
             }
 
@@ -212,7 +212,7 @@ public class TestKnnGraph : LuceneTestCase
         {
             for (int j = 0; j < dimension; j++)
             {
-                value[j] = (byte)(int)((value[j] * 127));
+                value[j] = (byte)(int)(value[j] * 127);
             }
         }
 
@@ -304,7 +304,7 @@ public class TestKnnGraph : LuceneTestCase
         CountDownLatch latch = new CountDownLatch(1);
         for (int i = 0; i < threads.Length; i++)
         {
-            threads[i] = new ThreadWrapper((() =>
+            threads[i] = new ThreadWrapper(() =>
             {
                 try
                 {
@@ -323,7 +323,7 @@ public class TestKnnGraph : LuceneTestCase
                 {
                     throw new Exception(nameof(Exception), e);
                 }
-            }));
+            });
             threads[i].Start();
         }
 
@@ -384,7 +384,7 @@ public class TestKnnGraph : LuceneTestCase
             foreach (LeafReaderContext ctx in dr.Leaves())
             {
                 LeafReader reader = ctx.Reader();
-                KnnVectorsReader knnFieldReader = ((CodecReader)(reader)).GetVectorReader();
+                KnnVectorsReader knnFieldReader = ((CodecReader)reader).GetVectorReader();
                 if (knnFieldReader == null)
                 {
                     continue;
@@ -526,7 +526,7 @@ public class TestKnnGraph : LuceneTestCase
         {
             if (ints != null)
             {
-                if (Asserts.Enabled && !((ints.Length <= maxConn)))
+                if (Asserts.Enabled && !(ints.Length <= maxConn))
                     throw new InvalidOperationException("(ints.length<=maxConn)");
                 foreach (int k in ints)
                 {

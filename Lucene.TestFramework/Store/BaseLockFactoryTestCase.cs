@@ -26,10 +26,10 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
         Directory dir = GetDirectory(tempPath);
         Lucene.Store.Lock l = dir.ObtainLock("commit");
         // shouldn't be able to get the lock twice
-        ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), (() =>
+        ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), () =>
         {
             dir.ObtainLock("commit");
-        }));
+        });
         l.Dispose();
         // Make sure we can obtain first one again:
         l = dir.ObtainLock("commit");
@@ -74,10 +74,10 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
         Directory dir = GetDirectory(tempPath);
         Lucene.Store.Lock l = dir.ObtainLock("commit");
         l.Dispose();
-        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), (() =>
+        ExpectThrows<ObjectDisposedException>(typeof(ObjectDisposedException), () =>
         {
             l.EnsureValid();
-        }));
+        });
         dir.Dispose();
     }
 

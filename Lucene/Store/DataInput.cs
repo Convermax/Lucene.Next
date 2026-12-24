@@ -46,7 +46,7 @@ public abstract class DataInput : ICloneable
     {
         byte b1 = ReadByte();
         byte b2 = ReadByte();
-        return (short)((((b2 & 0xFF) << 8) | (b1 & 0xFF)));
+        return (short)(((b2 & 0xFF) << 8) | (b1 & 0xFF));
     }
 
     /// <summary>
@@ -122,7 +122,7 @@ public abstract class DataInput : ICloneable
     /// </remarks>
     public virtual long ReadLong()
     {
-        return (ReadInt() & 0xFFFFFFFFL) | (((long)(ReadInt())) << 32);
+        return (ReadInt() & 0xFFFFFFFFL) | (((long)ReadInt()) << 32);
     }
 
     /// <summary>
@@ -182,7 +182,7 @@ public abstract class DataInput : ICloneable
         for (int shift = 0; shift < 64; shift += 7)
         {
             byte b = ReadByte();
-            i |= (long)((b & 0x7F)) << shift;
+            i |= (long)(b & 0x7F) << shift;
             if ((b & 0x80) == 0)
             {
                 break;
@@ -229,7 +229,7 @@ public abstract class DataInput : ICloneable
     {
         try
         {
-            return (DataInput)(base.MemberwiseClone());
+            return (DataInput)base.MemberwiseClone();
         }
         catch (CloneNotSupportedException e)
         {

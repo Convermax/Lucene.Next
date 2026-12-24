@@ -22,7 +22,7 @@ public abstract class BaseLatLonDocValueTestCase : BaseLatLonSpatialTestCase
 
     protected override Query NewDistanceQuery(string field, ShapeField.QueryRelation queryRelation, object circle)
     {
-        return LatLonDocValuesField.NewSlowGeometryQuery(field, queryRelation, (Circle)(circle));
+        return LatLonDocValuesField.NewSlowGeometryQuery(field, queryRelation, (Circle)circle);
     }
 
     protected override Query NewPointsQuery(string field, ShapeField.QueryRelation queryRelation, params object[] points)
@@ -30,7 +30,7 @@ public abstract class BaseLatLonDocValueTestCase : BaseLatLonSpatialTestCase
         Point[] pointsArray = new Point[points.Length];
         for (int i = 0; i < points.Length; i++)
         {
-            double[] point = (double[])(points[i]);
+            double[] point = (double[])points[i];
             pointsArray[i] = new Point(point[0], point[1]);
         }
 

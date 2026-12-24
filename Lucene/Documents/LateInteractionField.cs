@@ -31,7 +31,7 @@ public class LateInteractionField : BinaryDocValuesField
     /// </summary>
     public virtual float[][] GetValue()
     {
-        return Decode((BytesRef)(fieldsData));
+        return Decode((BytesRef)fieldsData);
     }
 
     /// <summary>

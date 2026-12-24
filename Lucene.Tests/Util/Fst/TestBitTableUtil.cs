@@ -62,7 +62,7 @@ public class TestBitTableUtil : LuceneTestCase
         for (int i = 0; i < bits.Length; i++)
         {
             // Bias towards zeros which require special logic.
-            bits[i] = Random().NextInt(4) == 0 ? (byte)0 : (byte)(Random().NextInt());
+            bits[i] = Random().NextInt(4) == 0 ? (byte)0 : (byte)Random().NextInt();
         }
 
         return bits;
@@ -89,7 +89,7 @@ public class TestBitTableUtil : LuceneTestCase
 
         public override void SetPosition(long pos)
         {
-            position = (int)(pos);
+            position = (int)pos;
         }
 
         public override byte ReadByte()

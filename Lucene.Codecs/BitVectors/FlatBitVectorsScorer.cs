@@ -51,7 +51,7 @@ public class FlatBitVectorsScorer : FlatVectorsScorer
 
         public virtual float Score(int node)
         {
-            return (bitDimensions - VectorUtil.XorBitCount(query, vectorValues.VectorValue(node))) / (float)(bitDimensions);
+            return (bitDimensions - VectorUtil.XorBitCount(query, vectorValues.VectorValue(node))) / (float)bitDimensions;
         }
 
         public virtual int MaxOrd()

@@ -58,6 +58,6 @@ public sealed class JavaLoggingInfoStream : InfoStream
 
     private Logger GetLogger(string component)
     {
-        return cache.ComputeIfAbsent(Objects.RequireNonNull(component, "component"), ((c) => Logger.GetLogger(componentToLoggerName.Apply(c))));
+        return cache.ComputeIfAbsent(Objects.RequireNonNull(component, "component"), (c) => Logger.GetLogger(componentToLoggerName.Apply(c)));
     }
 }

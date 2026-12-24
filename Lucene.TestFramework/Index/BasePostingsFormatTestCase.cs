@@ -1634,7 +1634,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         w2.Commit();
         DirectoryReader reader = DirectoryReader.Open(w1);
         w1.Dispose();
-        w2.AddIndexes(new MismatchedCodecReader((CodecReader)(GetOnlyLeafReader(reader)), Random()));
+        w2.AddIndexes(new MismatchedCodecReader((CodecReader)GetOnlyLeafReader(reader), Random()));
         reader.Dispose();
         w2.ForceMerge(1);
         reader = DirectoryReader.Open(w2);

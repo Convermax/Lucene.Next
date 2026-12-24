@@ -13,7 +13,7 @@ public interface Unwrappable<T>
     {
         while (o is Unwrappable<T>)
         {
-            o = ((Unwrappable<T>)(o)).Unwrap();
+            o = ((Unwrappable<T>)o).Unwrap();
         }
 
         return o;

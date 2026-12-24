@@ -13,9 +13,9 @@ public class Hunspell
     internal readonly Stemmer stemmer;
     private readonly TimeoutPolicy policy;
     internal readonly Runnable checkCanceled;
-    public Hunspell(Dictionary dictionary) : this(dictionary, RETURN_PARTIAL_RESULT, (() =>
+    public Hunspell(Dictionary dictionary) : this(dictionary, RETURN_PARTIAL_RESULT, () =>
     {
-    }))
+    })
     {
     }
 
@@ -73,9 +73,9 @@ public class Hunspell
         }
 
         WordCase wc = stemmer.CaseOf(wordChars, wordChars.Length);
-        if ((wc == WordCase.UPPER || wc == WordCase.TITLE))
+        if (wc == WordCase.UPPER || wc == WordCase.TITLE)
         {
-            Stemmer.CaseVariationProcessor variationProcessor = ((variant, varLength, originalCase) => !CheckWord(variant, varLength, originalCase));
+            Stemmer.CaseVariationProcessor variationProcessor = (variant, varLength, originalCase) => !CheckWord(variant, varLength, originalCase);
             if (!stemmer.VaryCase(wordChars, wordChars.Length, wc, variationProcessor))
             {
                 return true;
@@ -148,7 +148,7 @@ public class Hunspell
         checkCanceled();
         WordCase? toCheck = context != COMPOUND_MIDDLE && context != COMPOUND_END ? originalCase : null;
         Root<CharsRef>[] result = new Root<CharsRef>[1];
-        stemmer.DoStem(wordChars, offset, length, context, ((stem, formID, _, _, _, _, _) =>
+        stemmer.DoStem(wordChars, offset, length, context, (stem, formID, _, _, _, _, _) =>
         {
             if (!AcceptCase(toCheck, formID, stem))
             {
@@ -161,7 +161,7 @@ public class Hunspell
             }
 
             return false;
-        }));
+        });
         return result[0];
     }
 
@@ -314,7 +314,7 @@ public class Hunspell
     public virtual IList<AffixedWord> AnalyzeSimpleWord(string word)
     {
         IList<AffixedWord> result = new List<AffixedWord>();
-        stemmer.Analyze(word.ToCharArray(), word.Length, ((stem, formID, morphDataId, outerPrefix, innerPrefix, outerSuffix, innerSuffix) =>
+        stemmer.Analyze(word.ToCharArray(), word.Length, (stem, formID, morphDataId, outerPrefix, innerPrefix, outerSuffix, innerSuffix) =>
         {
             IList<AffixedWord.Affix> prefixes = new List<AffixedWord.Affix>();
             IList<AffixedWord.Affix> suffixes = new List<AffixedWord.Affix>();
@@ -329,7 +329,7 @@ public class Hunspell
             DictEntry entry = dictionary.DictEntry(stem.ToString(), formID, morphDataId);
             result.Add(new AffixedWord(word, entry, prefixes, suffixes));
             return true;
-        }));
+        });
         return result;
     }
 
@@ -379,7 +379,7 @@ public class Hunspell
 
         internal virtual bool MayCompound(Root<CharsRef> nextRoot, int nextPartLength, WordCase? originalCase)
         {
-            bool patternsOk = enablingPattern != null ? enablingPattern.ProhibitsCompounding(tail, length, root, nextRoot) : this.pclass.dictionary.checkCompoundPatterns.Stream().NoneMatch(((p) => p.ProhibitsCompounding(tail, length, root, nextRoot)));
+            bool patternsOk = enablingPattern != null ? enablingPattern.ProhibitsCompounding(tail, length, root, nextRoot) : this.pclass.dictionary.checkCompoundPatterns.Stream().NoneMatch((p) => p.ProhibitsCompounding(tail, length, root, nextRoot));
             if (!patternsOk)
             {
                 return false;
@@ -493,7 +493,7 @@ public class Hunspell
     {
         IntsRef @ref = new IntsRef(new int[1], 0, 1);
         words.Add(@ref);
-        Stemmer.RootProcessor stopOnMatching = ((_, formID, _, _, _, _, _) =>
+        Stemmer.RootProcessor stopOnMatching = (_, formID, _, _, _, _, _) =>
         {
             @ref.ints[0] = formID;
             foreach (CompoundRule r in dictionary.compoundRules)
@@ -505,7 +505,7 @@ public class Hunspell
             }
 
             return true;
-        });
+        };
         bool found = !stemmer.DoStem(wordChars, start, length, COMPOUND_RULE_END, stopOnMatching);
         words.Remove(words.Count - 1);
         return found;

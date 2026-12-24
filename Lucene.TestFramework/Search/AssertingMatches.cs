@@ -33,7 +33,7 @@ public class AssertingMatches : Matches
     {
         while (m is AssertingMatches)
         {
-            m = (((AssertingMatches)(m)).@in);
+            m = ((AssertingMatches)m).@in;
         }
 
         return m;

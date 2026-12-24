@@ -81,7 +81,7 @@ public class BayesianScoreEstimator
             // Base rate: fraction of docs above 95th percentile
             float[] sorted = (float[])scores.Clone();
             Arrays.Sort(sorted);
-            int pIdx = (int)((sorted.Length * PERCENTILE_THRESHOLD));
+            int pIdx = (int)(sorted.Length * PERCENTILE_THRESHOLD);
             pIdx = Math.Min(pIdx, sorted.Length - 1);
             float threshold = sorted[pIdx];
             int highCount = 0;
@@ -93,7 +93,7 @@ public class BayesianScoreEstimator
                 }
             }
 
-            baseRateFractions.Add((float)(highCount) / maxDoc);
+            baseRateFractions.Add((float)highCount / maxDoc);
         }
 
         if (allScoreArrays.IsEmpty())
@@ -136,7 +136,7 @@ public class BayesianScoreEstimator
 
         variance /= allScores.Length;
         double std = Math.Sqrt(variance);
-        float alpha = std > 0 ? (float)((1.0 / std)) : 1.0F;
+        float alpha = std > 0 ? (float)(1.0 / std) : 1.0F;
         // base rate = mean of per-query fractions, clamped
         float baseRate = 0;
         foreach (float f in baseRateFractions)
@@ -185,7 +185,7 @@ public class BayesianScoreEstimator
                 long replacement = NextLong(rng, seen);
                 if (replacement < sampleSize)
                 {
-                    reservoir[(int)(replacement)] = BytesRef.DeepCopyOf(term);
+                    reservoir[(int)replacement] = BytesRef.DeepCopyOf(term);
                 }
             }
         }

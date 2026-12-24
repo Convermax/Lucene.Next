@@ -21,7 +21,7 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         byte[] flushBytesArr = new byte[expectedFlushBytes];
         for (int i = 0; i < expectedFlushBytes; i++)
         {
-            flushBytesArr[i] = (byte)(Random().NextInt(127));
+            flushBytesArr[i] = (byte)Random().NextInt(127);
         }
 
         output.WriteBytes(flushBytesArr, flushBytesArr.Length);
@@ -33,7 +33,7 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         byte[] mergeBytesArr = new byte[expectedMergeBytes];
         for (int i = 0; i < expectedMergeBytes; i++)
         {
-            mergeBytesArr[i] = (byte)(Random().NextInt(127));
+            mergeBytesArr[i] = (byte)Random().NextInt(127);
         }
 
         output.WriteBytes(mergeBytesArr, mergeBytesArr.Length);
@@ -53,7 +53,7 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         byte[] flushBytesArr = new byte[expectedFlushBytes];
         for (int i = 0; i < expectedFlushBytes; i++)
         {
-            flushBytesArr[i] = (byte)(Random().NextInt(127));
+            flushBytesArr[i] = (byte)Random().NextInt(127);
         }
 
         output.WriteBytes(flushBytesArr, flushBytesArr.Length);
@@ -65,7 +65,7 @@ public class TestByteWritesTrackingDirectoryWrapper : BaseDirectoryTestCase
         byte[] mergeBytesArr = new byte[expectedMergeBytes];
         for (int i = 0; i < expectedMergeBytes; i++)
         {
-            mergeBytesArr[i] = (byte)(Random().NextInt(127));
+            mergeBytesArr[i] = (byte)Random().NextInt(127);
         }
 
         output.WriteBytes(mergeBytesArr, mergeBytesArr.Length);

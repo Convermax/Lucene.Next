@@ -47,10 +47,10 @@ public class TestAttributeSource : LuceneTestCase
         termAtt = src3.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         // The third instance is missing the TypeAttribute, so restoreState() should throw
         // IllegalArgumentException
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             src3.RestoreState(state);
-        }));
+        });
     }
 
     public virtual void TestCloneAttributes()
@@ -99,22 +99,22 @@ public class TestAttributeSource : LuceneTestCase
 
     public virtual void TestInvalidArguments()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AttributeSource src = new AttributeSource();
             src.AddAttribute<Token>(typeof(Token));
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AttributeSource src = new AttributeSource(Token.TOKEN_ATTRIBUTE_FACTORY);
             src.AddAttribute<Token>(typeof(Token));
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             AttributeSource src = new AttributeSource();
             // break this by unsafe cast
-            src.AddAttribute<Token>((Type)(typeof(IEnumerator<Token>)));
-        }));
+            src.AddAttribute<Token>((Type)typeof(IEnumerator<Token>));
+        });
     }
 
     public virtual void TestLUCENE_3042()

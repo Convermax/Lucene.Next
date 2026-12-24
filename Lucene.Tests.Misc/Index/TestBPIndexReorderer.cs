@@ -20,7 +20,7 @@ public class TestBPIndexReorderer : LuceneTestCase
         int concurrency = TestUtil.NextInt(Random(), 1, 8);
         // The default ForkJoinPool implementation uses a thread factory that removes all permissions on
         // threads, so we need to create our own to avoid tests failing with FS-based directories.
-        ForkJoinPool pool = new ForkJoinPool(concurrency, ((p) => new ForkJoinWorkerThread(p)), null, Random().NextBoolean());
+        ForkJoinPool pool = new ForkJoinPool(concurrency, (p) => new ForkJoinWorkerThread(p), null, Random().NextBoolean());
         try
         {
             DoTestSingleTerm(pool);
@@ -97,7 +97,7 @@ public class TestBPIndexReorderer : LuceneTestCase
         int concurrency = TestUtil.NextInt(Random(), 1, 8);
         // The default ForkJoinPool implementation uses a thread factory that removes all permissions on
         // threads, so we need to create our own to avoid tests failing with FS-based directories.
-        ForkJoinPool pool = new ForkJoinPool(concurrency, ((p) => new ForkJoinWorkerThread(p)), null, Random().NextBoolean());
+        ForkJoinPool pool = new ForkJoinPool(concurrency, (p) => new ForkJoinWorkerThread(p), null, Random().NextBoolean());
         try
         {
             DoTestSingleTermWithBlocks(pool);
@@ -266,7 +266,7 @@ public class TestBPIndexReorderer : LuceneTestCase
         // Test non powers of 2
         for (int i = 3; i < 100000; ++i)
         {
-            AssertEquals("" + i, (float)((Math.Log(i) / Math.Log(2))), FastLog2(i), 0.01F);
+            AssertEquals("" + i, (float)(Math.Log(i) / Math.Log(2)), FastLog2(i), 0.01F);
         }
     }
 
@@ -340,7 +340,7 @@ public class TestBPIndexReorderer : LuceneTestCase
                             AssertTrue(doc >= 0);
                             docNum++;
                             entryList.Add(new Entry(doc, termId));
-                            @out.WriteLong((((long)(ulong)(uint)(termId)) << 32) | (long)(ulong)(uint)(doc));
+                            @out.WriteLong((((long)(ulong)(uint)termId) << 32) | (long)(ulong)(uint)doc);
                         }
                     }
 
@@ -389,8 +389,8 @@ public class TestBPIndexReorderer : LuceneTestCase
 
         public void Accept(long value)
         {
-            int doc = (int)(value);
-            int term = (int)((value >>> 32));
+            int doc = (int)value;
+            int term = (int)(value >>> 32);
             Entry entry = entryList[total];
             AssertEquals(entry.docId, doc);
             AssertEquals(entry.termId, term);

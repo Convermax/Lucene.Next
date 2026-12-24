@@ -51,7 +51,7 @@ public class TestLockableConcurrentApproximatePriorityQueue : LuceneTestCase
             CountDownLatch startingGun = new CountDownLatch(1);
             for (int t = 0; t < threads.Length; ++t)
             {
-                threads[t] = new ThreadWrapper((() =>
+                threads[t] = new ThreadWrapper(() =>
                 {
                     try
                     {
@@ -73,7 +73,7 @@ public class TestLockableConcurrentApproximatePriorityQueue : LuceneTestCase
                         AssertNotNull(@lock);
                         queue.AddAndUnlock(@lock, @lock.GetHashCode());
                     }
-                }));
+                });
             }
 
             foreach (ThreadWrapper thread in threads)

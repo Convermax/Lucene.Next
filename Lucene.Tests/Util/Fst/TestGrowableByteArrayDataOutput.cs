@@ -33,7 +33,7 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
                     case 0:
                         {
                             // write random byte
-                            byte b = (byte)(Random().NextInt(256));
+                            byte b = (byte)Random().NextInt(256);
                             if (VERBOSE)
                             {
                                 JavaSystem.@out.Println("    writeByte b=" + b);
@@ -70,14 +70,14 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
                     int len = Tests.Util.TestUtil.NextInt(Random(), 1, Math.Min(pos, 100));
                     bytes.SetPosition(pos - len);
                     pos -= len;
-                    Arrays.Fill(expected, pos, pos + len, (byte)(0));
+                    Arrays.Fill(expected, pos, pos + len, (byte)0);
                     if (VERBOSE)
                     {
                         JavaSystem.@out.Println("    truncate len=" + len + " newPos=" + pos);
                     }
                 }
 
-                if ((pos > 0 && Random().NextInt(200) == 17))
+                if (pos > 0 && Random().NextInt(200) == 17)
                 {
                     Verify(bytes, expected, pos);
                 }

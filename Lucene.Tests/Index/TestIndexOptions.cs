@@ -37,7 +37,7 @@ public class TestIndexOptions : LuceneTestCase
         }
         else
         {
-            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(Collections.Singleton(new Field("foo", "bar", ft2)))));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(Collections.Singleton(new Field("foo", "bar", ft2))));
             AssertEquals("Inconsistency of field data structures across documents for field [foo] of doc [1]." + " index options: expected '" + from + "', but it has '" + to + "'.", e.GetMessage());
         }
 
@@ -68,7 +68,7 @@ public class TestIndexOptions : LuceneTestCase
         FieldType ft2 = new FieldType(TextField.TYPE_STORED);
         ft2.SetIndexOptions(to);
         w2.AddDocument(Collections.Singleton(new Field("foo", "bar", ft2)));
-        using (CodecReader cr = (CodecReader)(GetOnlyLeafReader(DirectoryReader.Open(w2))))
+        using (CodecReader cr = (CodecReader)GetOnlyLeafReader(DirectoryReader.Open(w2)))
         {
             if (from == to)
             {
@@ -83,7 +83,7 @@ public class TestIndexOptions : LuceneTestCase
             }
             else
             {
-                ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w1.AddIndexes(cr)));
+                ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w1.AddIndexes(cr));
                 AssertEquals("cannot change field \"foo\" from index options=" + from + " to inconsistent index options=" + to, e.GetMessage());
             }
         }
@@ -128,7 +128,7 @@ public class TestIndexOptions : LuceneTestCase
         }
         else
         {
-            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w1.AddIndexes(dir2)));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w1.AddIndexes(dir2));
             AssertEquals("cannot change field \"foo\" from index options=" + from + " to inconsistent index options=" + to, e.GetMessage());
         }
 
@@ -227,7 +227,7 @@ public class TestIndexOptions : LuceneTestCase
         doc.Add(new Field("foo", "bar1", frozenFt));
         doc.Add(new Field("foo", "bar2", differentFt));
         // throw exception because of intra-document inconsistency
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("index options"));
         w.Dispose();
         dir.Dispose();
@@ -246,7 +246,7 @@ public class TestIndexOptions : LuceneTestCase
         FieldType ft2 = new FieldType(TextField.TYPE_STORED);
         ft2.SetIndexOptions(IndexOptions.DOCS);
         ft2.Freeze();
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(Collections.Singleton(new Field("foo", "bar", ft2)))));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(Collections.Singleton(new Field("foo", "bar", ft2))));
         AssertEquals("Inconsistency of field data structures across documents for field [foo] of doc [1]." + " index options: expected '" + IndexOptions.DOCS_AND_FREQS + "', but it has '" + IndexOptions.DOCS + "'.", e.GetMessage());
         w.Dispose();
         dir.Dispose();
@@ -323,7 +323,7 @@ public class TestIndexOptions : LuceneTestCase
         FieldType ft2 = new FieldType(TextField.TYPE_STORED);
         ft2.SetIndexOptions(IndexOptions.DOCS);
         ft2.Freeze();
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(Collections.Singleton(new Field("foo", "bar", ft2)))));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(Collections.Singleton(new Field("foo", "bar", ft2))));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("index options"));
         w.Dispose();
         dir.Dispose();
@@ -362,7 +362,7 @@ public class TestIndexOptions : LuceneTestCase
         Document doc4 = new Document();
         doc4.Add(new Field("foo", "val4a", ftB));
         doc4.Add(new Field("foo", "val4b", ftC));
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc4)));
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddDocument(doc4));
         AssertTrue(e.GetMessage(), e.GetMessage().Contains("store term vector"));
         w.Dispose();
         dir.Dispose();

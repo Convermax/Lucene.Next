@@ -51,7 +51,7 @@ internal sealed class DisjunctionMaxScorer : DisjunctionScorer
             }
         }
 
-        return (float)((scoreMax + otherScoreSum * tieBreakerMultiplier));
+        return (float)(scoreMax + otherScoreSum * tieBreakerMultiplier);
     }
 
     public override int AdvanceShallow(int target)
@@ -96,7 +96,7 @@ internal sealed class DisjunctionMaxScorer : DisjunctionScorer
             // the sum may take. If the max relative error is b, then it means that two
             // sums are always within 2*b of each other.
             otherScoreSum *= (1 + 2 * MathUtil.SumRelativeErrorBound(subScorers.Count - 1));
-            return (float)((scoreMax + otherScoreSum * tieBreakerMultiplier));
+            return (float)(scoreMax + otherScoreSum * tieBreakerMultiplier);
         }
     }
 

@@ -9,26 +9,26 @@ public class TestIndexMergeTool : LuceneTestCase
 {
     public virtual void TestNoParameters()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             Options.Parse(new string[] { });
-        }));
+        });
     }
 
     public virtual void TestOneParameter()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             Options.Parse(new string[] { "target" });
-        }));
+        });
     }
 
     public virtual void TestTwoParameters()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             Options.Parse(new string[] { "target", "source1" });
-        }));
+        });
     }
 
     public virtual void TestThreeParameters()

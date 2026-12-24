@@ -108,7 +108,7 @@ public class TrieBuilder
                 buffer.WriteVInt(suffixLen);
                 buffer.WriteBytes(other.minKey.bytes, other.minKey.offset + mismatch, suffixLen);
                 buffer.WriteVLong(other.minOutput.fp);
-                buffer.WriteByte((byte)((other.minOutput.hasTerms ? 1 : 0)));
+                buffer.WriteByte((byte)(other.minOutput.hasTerms ? 1 : 0));
                 if (other.minOutput.floorData != null)
                 {
                     BytesRef floorData = other.minOutput.floorData;
@@ -174,7 +174,7 @@ public class TrieBuilder
             key = new byte[Math.Max(this.pclass.maxKeyDepth, 1)];
             Array.Copy(this.pclass.minKey.bytes, this.pclass.minKey.offset, key, 0, this.pclass.minKey.length);
             keyLen = 0;
-            minKeyConsumed = (this.pclass.minOutput == null);
+            minKeyConsumed = this.pclass.minOutput == null;
             @in = this.pclass.buffer.Size() > 0 ? this.pclass.buffer.ToDataInput() : null;
         }
 
@@ -351,7 +351,7 @@ public class TrieBuilder
             Output output = node.output;
             int outputFpBytes = BytesRequiredVLong(output.fp);
             int headerOne = SIGN_NO_CHILDREN | ((outputFpBytes - 1) << 2) | (output.hasTerms ? LEAF_NODE_HAS_TERMS : 0) | (output.floorData != null ? LEAF_NODE_HAS_FLOOR : 0);
-            index.WriteByte(((byte)(headerOne)));
+            index.WriteByte((byte)headerOne);
             WriteLongNBytes(output.fp, outputFpBytes, index);
             if (output.floorData != null)
             {
@@ -371,8 +371,8 @@ public class TrieBuilder
             int encodedOutputFpBytesAnother = node.output == null ? 0 : BytesRequiredVLong(node.output.fp << 2);
             int sign = node.output != null ? SIGN_SINGLE_CHILD_WITH_OUTPUT : SIGN_SINGLE_CHILD_WITHOUT_OUTPUT;
             int headerAnother = sign | ((childFpBytes - 1) << 2) | ((encodedOutputFpBytesAnother - 1) << 5);
-            index.WriteByte((byte)(headerAnother));
-            index.WriteByte((byte)(node.childLabels[0]));
+            index.WriteByte((byte)headerAnother);
+            index.WriteByte((byte)node.childLabels[0]);
             WriteLongNBytes(childDeltaFp, childFpBytes, index);
             if (node.output != null)
             {
@@ -412,7 +412,7 @@ public class TrieBuilder
             WriteLongNBytes(encodedFp, encodedOutputFpBytes, index);
             if (output.floorData != null)
             {
-                index.WriteByte((byte)((childrenNum - 1)));
+                index.WriteByte((byte)(childrenNum - 1));
             }
         }
 
@@ -458,7 +458,7 @@ public class TrieBuilder
     {
         for (int i = 0; i < n; i++)
         {
-            @out.WriteByte((byte)(v));
+            @out.WriteByte((byte)v);
             v >>>= 8;
         }
 

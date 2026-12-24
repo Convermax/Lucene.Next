@@ -50,7 +50,7 @@ public class InetAddressPoint : Field
         InetAddressPointBase();
         MIN_VALUE = Decode(new byte[BYTES]);
         byte[] maxValueBytes = new byte[BYTES];
-        Arrays.Fill(maxValueBytes, (byte)(0xFF));
+        Arrays.Fill(maxValueBytes, (byte)0xFF);
         MAX_VALUE = Decode(maxValueBytes);
     }
 
@@ -129,7 +129,7 @@ public class InetAddressPoint : Field
         result.Append(name);
         result.Append(':');
         // IPv6 addresses are bracketed, to not cause confusion with historic field:value representation
-        BytesRef bytes = (BytesRef)(fieldsData);
+        BytesRef bytes = (BytesRef)fieldsData;
         IPAddress address = Decode(BytesRef.DeepCopyOf(bytes).bytes);
         if (address.GetAddress().Length == 16)
         {

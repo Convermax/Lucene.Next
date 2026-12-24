@@ -181,7 +181,7 @@ public class TestSloppyPhraseQuery2 : SearchEquivalenceTestBase
             Term[] terms = new Term[depth];
             for (int j = 0; j < depth; j++)
             {
-                terms[j] = new Term("field", "" + (char)(TestUtil.NextInt(random, 'a', 'z')));
+                terms[j] = new Term("field", "" + (char)TestUtil.NextInt(random, 'a', 'z'));
             }
 
             pqb.Add(terms, position);

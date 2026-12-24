@@ -15,8 +15,8 @@ internal class TrigramAutomaton
         Dictionary<string, int> substringCounts = new Dictionary<string, int>();
         Automaton.Builder builder = new Automaton.Builder(s1.Length * N, s1.Length * N);
         int initialState = builder.CreateState();
-        minChar = (char)(s1.Min());
-        maxChar = (char)(s1.Max());
+        minChar = (char)s1.Min();
+        maxChar = (char)s1.Max();
         for (int start = 0; start < s1.Length; start++)
         {
             int limit = Math.Min(s1.Length, start + N);

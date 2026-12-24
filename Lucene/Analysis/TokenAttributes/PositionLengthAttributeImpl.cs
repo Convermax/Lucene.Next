@@ -54,7 +54,7 @@ public class PositionLengthAttributeImpl : AttributeImpl, PositionLengthAttribut
 
     public override void CopyTo(AttributeImpl target)
     {
-        PositionLengthAttribute t = (PositionLengthAttribute)(target);
+        PositionLengthAttribute t = (PositionLengthAttribute)target;
         t.SetPositionLength(positionLength);
     }
 

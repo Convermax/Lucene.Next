@@ -98,7 +98,7 @@ public class DirectReader
                 this.blockIndex = blockIndex;
             }
 
-            return buffer[(int)((index & MERGE_BUFFER_MASK))];
+            return buffer[(int)(index & MERGE_BUFFER_MASK)];
         }
 
         private void FillBuffer(long index)
@@ -136,7 +136,7 @@ public class DirectReader
                     }
                     else
                     {
-                        buffer[i] = (long)(ulong)(slice.ReadByte(offset));
+                        buffer[i] = (long)(ulong)slice.ReadByte(offset);
                     }
 
                     offset += bytesPerValue;
@@ -213,7 +213,7 @@ public class DirectReader
         {
             try
             {
-                int shift = (int)((index & 7));
+                int shift = (int)(index & 7);
                 return (@in.ReadByte(offset + (index >>> 3)) >>> shift) & 0x1;
             }
             catch (IOException e)
@@ -237,7 +237,7 @@ public class DirectReader
         {
             try
             {
-                int shift = ((int)((index & 3))) << 1;
+                int shift = ((int)(index & 3)) << 1;
                 return (@in.ReadByte(offset + (index >>> 2)) >>> shift) & 0x3;
             }
             catch (IOException e)
@@ -261,7 +261,7 @@ public class DirectReader
         {
             try
             {
-                int shift = (int)((index & 1)) << 2;
+                int shift = (int)(index & 1) << 2;
                 return (@in.ReadByte(offset + (index >>> 1)) >>> shift) & 0xF;
             }
             catch (IOException e)
@@ -309,7 +309,7 @@ public class DirectReader
             try
             {
                 long offset = (index * 12) >>> 3;
-                int shift = (int)((index & 1)) << 2;
+                int shift = (int)(index & 1) << 2;
                 return (@in.ReadShort(this.offset + offset) >>> shift) & 0xFFF;
             }
             catch (IOException e)
@@ -357,7 +357,7 @@ public class DirectReader
             try
             {
                 long offset = (index * 20) >>> 3;
-                int shift = (int)((index & 1)) << 2;
+                int shift = (int)(index & 1) << 2;
                 return (@in.ReadInt(this.offset + offset) >>> shift) & 0xFFFFF;
             }
             catch (IOException e)
@@ -405,7 +405,7 @@ public class DirectReader
             try
             {
                 long offset = (index * 28) >>> 3;
-                int shift = (int)((index & 1)) << 2;
+                int shift = (int)(index & 1) << 2;
                 return (@in.ReadInt(this.offset + offset) >>> shift) & 0xFFFFFFF;
             }
             catch (IOException e)

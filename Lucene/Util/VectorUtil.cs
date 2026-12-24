@@ -27,7 +27,7 @@ public sealed class VectorUtil
         }
 
         float r = IMPL.DotProduct(a, b);
-        if (Asserts.Enabled && !(float.IsFinite(r)))
+        if (Asserts.Enabled && !float.IsFinite(r))
             throw new InvalidOperationException("not finite: " + r + " from <" + Arrays.ToString(a) + "," + Arrays.ToString(b) + ">");
         return r;
     }
@@ -40,7 +40,7 @@ public sealed class VectorUtil
         }
 
         float result = IMPL.DotProduct(a, b);
-        if (Asserts.Enabled && !(float.IsFinite(result)))
+        if (Asserts.Enabled && !float.IsFinite(result))
             throw new InvalidOperationException("not finite: " + JavaText.Format(result) + " from <" + Arrays.ToString(a) + "," + Arrays.ToString(b) + ">");
         return result;
     }
@@ -57,7 +57,7 @@ public sealed class VectorUtil
         }
 
         float r = IMPL.Cosine(a, b);
-        if (Asserts.Enabled && !(float.IsFinite(r)))
+        if (Asserts.Enabled && !float.IsFinite(r))
             throw new InvalidOperationException("Float.IsFinite(r)");
         return r;
     }
@@ -100,7 +100,7 @@ public sealed class VectorUtil
         }
 
         float r = IMPL.SquareDistance(a, b);
-        if (Asserts.Enabled && !(float.IsFinite(r)))
+        if (Asserts.Enabled && !float.IsFinite(r))
             throw new InvalidOperationException("Float.IsFinite(r)");
         return r;
     }
@@ -117,7 +117,7 @@ public sealed class VectorUtil
         }
 
         float result = IMPL.SquareDistance(a, b);
-        if (Asserts.Enabled && !(float.IsFinite(result)))
+        if (Asserts.Enabled && !float.IsFinite(result))
             throw new InvalidOperationException("float.IsFinite(result)");
         return result;
     }
@@ -537,7 +537,7 @@ public sealed class VectorUtil
     public static float DotProductScore(byte[] a, byte[] b)
     {
         // divide by 2 * 2^14 (maximum absolute value of product of 2 signed bytes) * len
-        float denom = (float)((a.Length * (1 << 15)));
+        float denom = (float)(a.Length * (1 << 15));
         return 0.5F + DotProduct(a, b) / denom;
     }
 

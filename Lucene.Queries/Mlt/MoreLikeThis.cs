@@ -286,7 +286,7 @@ public sealed class MoreLikeThis
     ///     be still considered relevant.</param>
     public void SetMaxDocFreqPct(int maxPercentage)
     {
-        SetMaxDocFreq(checked((int)((long)(maxPercentage) * ir.MaxDoc() / 100)));
+        SetMaxDocFreq(checked((int)((long)maxPercentage * ir.MaxDoc() / 100)));
     }
 
     /// <summary>
@@ -494,10 +494,10 @@ public sealed class MoreLikeThis
             {
                 if (bestScore == -1)
                 {
-                    bestScore = (scoreTerm.score);
+                    bestScore = scoreTerm.score;
                 }
 
-                float myScore = (scoreTerm.score);
+                float myScore = scoreTerm.score;
                 tq = new BoostQuery(tq, boostFactor * myScore / bestScore);
             }
 
@@ -523,7 +523,7 @@ public sealed class MoreLikeThis
     {
         // have collected all words in doc and their freqs
         int limit = Math.Min(maxQueryTerms, this.GetTermsCount(perFieldTermFrequencies));
-        PriorityQueue<ScoreTerm> queue = PriorityQueue.UsingComparator(limit, FloatComparator.Comparing<ScoreTerm>(((st) => st.score)));
+        PriorityQueue<ScoreTerm> queue = PriorityQueue.UsingComparator(limit, FloatComparator.Comparing<ScoreTerm>((st) => st.score));
         foreach (KeyValuePair<string, Dictionary<string, Int>> entry in perFieldTermFrequencies.EntrySet())
         {
             Dictionary<string, Int> perWordTermFrequencies = entry.GetValue();
@@ -698,7 +698,7 @@ public sealed class MoreLikeThis
     /// <param name = "vector">List of terms and their frequencies for a doc/field</param>
     private void AddTermFrequencies(Dictionary<string, Dictionary<string, Int>> field2termFreqMap, Terms vector, string fieldName)
     {
-        Dictionary<string, Int> termFreqMap = field2termFreqMap.ComputeIfAbsent(fieldName, ((_) => new Dictionary<string, Int>()));
+        Dictionary<string, Int> termFreqMap = field2termFreqMap.ComputeIfAbsent(fieldName, (_) => new Dictionary<string, Int>());
         TermsEnum termsEnum = vector.GetEnumerator();
         CharsRefBuilder spare = new CharsRefBuilder();
         BytesRef text;
@@ -711,7 +711,7 @@ public sealed class MoreLikeThis
                 continue;
             }
 
-            int freq = (int)(termsEnum.TotalTermFreq());
+            int freq = (int)termsEnum.TotalTermFreq();
             // increment frequency
             Int cnt = termFreqMap.GetValueOrDefault(term);
             if (cnt == null)
@@ -740,7 +740,7 @@ public sealed class MoreLikeThis
             throw new NotSupportedException("To use MoreLikeThis without " + "term vectors, you must provide an Analyzer");
         }
 
-        Dictionary<string, Int> termFreqMap = perFieldTermFrequencies.ComputeIfAbsent(fieldName, ((_) => new Dictionary<string, Int>()));
+        Dictionary<string, Int> termFreqMap = perFieldTermFrequencies.ComputeIfAbsent(fieldName, (_) => new Dictionary<string, Int>());
         TokenStream ts = analyzer.TokenStream(fieldName, r);
         try
         {

@@ -33,7 +33,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     internal const int NUMERIC_LONG = 0x04;
     internal const int NUMERIC_DOUBLE = 0x05;
     internal static readonly int TYPE_BITS = PackedInts.BitsRequired(NUMERIC_DOUBLE);
-    internal static readonly int TYPE_MASK = (int)(PackedInts.MaxValue(TYPE_BITS));
+    internal static readonly int TYPE_MASK = (int)PackedInts.MaxValue(TYPE_BITS);
     internal static readonly int VERSION_START = 1;
     internal static readonly int VERSION_CURRENT = VERSION_START;
     internal static readonly int META_VERSION_START = 0;
@@ -126,7 +126,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
 
         this.numStoredFields[numBufferedDocs] = numStoredFieldsInDoc;
         numStoredFieldsInDoc = 0;
-        endOffsets[numBufferedDocs] = checked((int)(bufferedDocs.Size()));
+        endOffsets[numBufferedDocs] = checked((int)bufferedDocs.Size());
         ++numBufferedDocs;
         if (TriggerFlush())
         {
@@ -194,7 +194,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         if (sliced)
         {
             // big chunk, slice it, using ByteBuffersDataInput ignore memory copy
-            int capacity = (int)(bytebuffers.Length());
+            int capacity = (int)bytebuffers.Length();
             for (int compressed = 0; compressed < capacity; compressed += chunkSize)
             {
                 int l = Math.Min(chunkSize, capacity - compressed);
@@ -216,7 +216,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, int value)
     {
         ++numStoredFieldsInDoc;
-        long infoAndBits = (((long)(info.number)) << TYPE_BITS) | NUMERIC_INT;
+        long infoAndBits = (((long)info.number) << TYPE_BITS) | NUMERIC_INT;
         bufferedDocs.WriteVLong(infoAndBits);
         bufferedDocs.WriteZInt(value);
     }
@@ -224,7 +224,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, long value)
     {
         ++numStoredFieldsInDoc;
-        long infoAndBits = (((long)(info.number)) << TYPE_BITS) | NUMERIC_LONG;
+        long infoAndBits = (((long)info.number) << TYPE_BITS) | NUMERIC_LONG;
         bufferedDocs.WriteVLong(infoAndBits);
         WriteTLong(bufferedDocs, value);
     }
@@ -232,7 +232,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, float value)
     {
         ++numStoredFieldsInDoc;
-        long infoAndBits = (((long)(info.number)) << TYPE_BITS) | NUMERIC_FLOAT;
+        long infoAndBits = (((long)info.number) << TYPE_BITS) | NUMERIC_FLOAT;
         bufferedDocs.WriteVLong(infoAndBits);
         WriteZFloat(bufferedDocs, value);
     }
@@ -240,7 +240,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, double value)
     {
         ++numStoredFieldsInDoc;
-        long infoAndBits = (((long)(info.number)) << TYPE_BITS) | NUMERIC_DOUBLE;
+        long infoAndBits = (((long)info.number) << TYPE_BITS) | NUMERIC_DOUBLE;
         bufferedDocs.WriteVLong(infoAndBits);
         WriteZDouble(bufferedDocs, value);
     }
@@ -248,7 +248,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, BytesRef value)
     {
         ++numStoredFieldsInDoc;
-        long infoAndBits = (((long)(info.number)) << TYPE_BITS) | BYTE_ARR;
+        long infoAndBits = (((long)info.number) << TYPE_BITS) | BYTE_ARR;
         bufferedDocs.WriteVLong(infoAndBits);
         bufferedDocs.WriteVInt(value.length);
         bufferedDocs.WriteBytes(value.bytes, value.offset, value.length);
@@ -258,7 +258,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     {
         int length = value.GetLength();
         ++numStoredFieldsInDoc;
-        long infoAndBits = (((long)(info.number)) << TYPE_BITS) | BYTE_ARR;
+        long infoAndBits = (((long)info.number) << TYPE_BITS) | BYTE_ARR;
         bufferedDocs.WriteVLong(infoAndBits);
         bufferedDocs.WriteVInt(length);
         bufferedDocs.CopyBytes(value.GetDataInput(), length);
@@ -267,7 +267,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     public override void WriteField(FieldInfo info, string value)
     {
         ++numStoredFieldsInDoc;
-        long infoAndBits = (((long)(info.number)) << TYPE_BITS) | STRING;
+        long infoAndBits = (((long)info.number) << TYPE_BITS) | STRING;
         bufferedDocs.WriteVLong(infoAndBits);
         bufferedDocs.WriteString(value);
     }
@@ -299,24 +299,24 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     /// </summary>
     internal static void WriteZFloat(DataOutput @out, float f)
     {
-        int intVal = (int)(f);
+        int intVal = (int)f;
         int floatBits = FloatUtils.FloatToIntBits(f);
         if (f == intVal && intVal >= -1 && intVal <= 0x7D && floatBits != NEGATIVE_ZERO_FLOAT)
         {
             // small integer value [-1..125]: single byte
-            @out.WriteByte((byte)((0x80 | (1 + intVal))));
+            @out.WriteByte((byte)(0x80 | (1 + intVal)));
         }
         else if ((floatBits >>> 31) == 0)
         {
             // other positive floats: 4 bytes
-            @out.WriteByte((byte)((floatBits >> 24)));
-            @out.WriteShort((short)((floatBits >>> 8)));
-            @out.WriteByte((byte)(floatBits));
+            @out.WriteByte((byte)(floatBits >> 24));
+            @out.WriteShort((short)(floatBits >>> 8));
+            @out.WriteByte((byte)floatBits);
         }
         else
         {
             // other negative float: 5 bytes
-            @out.WriteByte((byte)(0xFF));
+            @out.WriteByte((byte)0xFF);
             @out.WriteInt(floatBits);
         }
     }
@@ -339,32 +339,32 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     /// </summary>
     internal static void WriteZDouble(DataOutput @out, double d)
     {
-        int intVal = (int)(d);
+        int intVal = (int)d;
         long doubleBits = DoubleUtils.DoubleToInt64Bits(d);
         if (d == intVal && intVal >= -1 && intVal <= 0x7C && doubleBits != NEGATIVE_ZERO_DOUBLE)
         {
             // small integer value [-1..124]: single byte
-            @out.WriteByte((byte)((0x80 | (intVal + 1))));
+            @out.WriteByte((byte)(0x80 | (intVal + 1)));
             return;
         }
-        else if (d == (float)(d))
+        else if (d == (float)d)
         {
             // d has an accurate float representation: 5 bytes
-            @out.WriteByte((byte)(0xFE));
-            @out.WriteInt(FloatUtils.FloatToIntBits((float)(d)));
+            @out.WriteByte((byte)0xFE);
+            @out.WriteInt(FloatUtils.FloatToIntBits((float)d));
         }
         else if ((doubleBits >>> 63) == 0)
         {
             // other positive doubles: 8 bytes
-            @out.WriteByte((byte)((doubleBits >> 56)));
-            @out.WriteInt((int)((doubleBits >>> 24)));
-            @out.WriteShort((short)((doubleBits >>> 8)));
-            @out.WriteByte((byte)((doubleBits)));
+            @out.WriteByte((byte)(doubleBits >> 56));
+            @out.WriteInt((int)(doubleBits >>> 24));
+            @out.WriteShort((short)(doubleBits >>> 8));
+            @out.WriteByte((byte)doubleBits);
         }
         else
         {
             // other negative doubles: 9 bytes
-            @out.WriteByte((byte)(0xFF));
+            @out.WriteByte((byte)0xFF);
             @out.WriteLong(doubleBits);
         }
     }
@@ -429,7 +429,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
             header |= 0x20;
         }
 
-        @out.WriteByte((byte)(header));
+        @out.WriteByte((byte)header);
         if (upperBits != 0)
         {
             @out.WriteVLong(upperBits);
@@ -495,7 +495,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
 
     private void CopyChunks(MergeState mergeState, CompressingStoredFieldsMergeSub sub, int fromDocID, int toDocID)
     {
-        Lucene90CompressingStoredFieldsReader reader = (Lucene90CompressingStoredFieldsReader)(mergeState.storedFieldsReaders[sub.readerIndex]);
+        Lucene90CompressingStoredFieldsReader reader = (Lucene90CompressingStoredFieldsReader)mergeState.storedFieldsReaders[sub.readerIndex];
         if (Asserts.Enabled && !(reader.GetVersion() == VERSION_CURRENT))
             throw new InvalidOperationException("reader.GetVersion()==VERSION_CURRENT");
         if (Asserts.Enabled && !(reader.GetChunkSize() == chunkSize))
@@ -637,7 +637,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
             }
             else if (sub.mergeStrategy == MergeStrategy.DOC)
             {
-                CopyOneDoc((Lucene90CompressingStoredFieldsReader)(reader), sub.docID);
+                CopyOneDoc((Lucene90CompressingStoredFieldsReader)reader, sub.docID);
                 ++docCount;
                 sub = docIDMerger.Next();
             }
@@ -695,12 +695,12 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
     private MergeStrategy GetMergeStrategy(MergeState mergeState, MatchingReaders matchingReaders, int readerIndex)
     {
         StoredFieldsReader candidate = mergeState.storedFieldsReaders[readerIndex];
-        if (matchingReaders.matchingReaders[readerIndex] == false || candidate is Lucene90CompressingStoredFieldsReader == false || ((Lucene90CompressingStoredFieldsReader)(candidate)).GetVersion() != VERSION_CURRENT)
+        if (matchingReaders.matchingReaders[readerIndex] == false || candidate is Lucene90CompressingStoredFieldsReader == false || ((Lucene90CompressingStoredFieldsReader)candidate).GetVersion() != VERSION_CURRENT)
         {
             return MergeStrategy.VISITOR;
         }
 
-        Lucene90CompressingStoredFieldsReader reader = (Lucene90CompressingStoredFieldsReader)(candidate);
+        Lucene90CompressingStoredFieldsReader reader = (Lucene90CompressingStoredFieldsReader)candidate;
         if (BULK_MERGE_ENABLED && reader.GetCompressionMode() == compressionMode && reader.GetChunkSize() == chunkSize && mergeState.liveDocs[readerIndex] == null && !TooDirty(reader))
         {
             return MergeStrategy.BULK;
@@ -740,6 +740,6 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
 
     public override long RamBytesUsed()
     {
-        return bufferedDocs.RamBytesUsed() + numStoredFields.Length * (long)(sizeof(int)) + endOffsets.Length * (long)(sizeof(int));
+        return bufferedDocs.RamBytesUsed() + numStoredFields.Length * (long)sizeof(int) + endOffsets.Length * (long)sizeof(int);
     }
 }

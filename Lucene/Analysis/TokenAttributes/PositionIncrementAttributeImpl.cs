@@ -59,7 +59,7 @@ public class PositionIncrementAttributeImpl : AttributeImpl, PositionIncrementAt
 
     public override void CopyTo(AttributeImpl target)
     {
-        PositionIncrementAttribute t = (PositionIncrementAttribute)(target);
+        PositionIncrementAttribute t = (PositionIncrementAttribute)target;
         t.SetPositionIncrement(positionIncrement);
     }
 

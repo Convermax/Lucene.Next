@@ -84,7 +84,7 @@ public sealed class ByteSliceReader : DataInput
     public void NextSlice()
     {
         // Skip to our next slice
-        int nextIndex = (int)(BitUtil.VH_LE_INT.Get(buffer, limit));
+        int nextIndex = (int)BitUtil.VH_LE_INT.Get(buffer, limit);
         level = ByteSlicePool.NEXT_LEVEL_ARRAY[level];
         int newSize = ByteSlicePool.LEVEL_SIZE_ARRAY[level];
         bufferUpto = nextIndex / ByteBlockPool.BYTE_BLOCK_SIZE;

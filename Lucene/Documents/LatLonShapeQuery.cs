@@ -33,7 +33,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
 
     protected override Component2D CreateComponent2D(params Geometry[] geometries)
     {
-        return LatLonGeometry.Create((LatLonGeometry[])(geometries));
+        return LatLonGeometry.Create((LatLonGeometry[])geometries);
     }
 
     internal static SpatialVisitor GetSpatialVisitor(Component2D component2D)
@@ -56,7 +56,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
         protected override Predicate<byte[]> Intersects()
         {
             ShapeField.DecodedTriangle scratchTriangle = new ShapeField.DecodedTriangle();
-            return ((triangle) =>
+            return (triangle) =>
             {
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
@@ -91,13 +91,13 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
                 }
-            });
+            };
         }
 
         protected override Predicate<byte[]> Within()
         {
             ShapeField.DecodedTriangle scratchTriangle = new ShapeField.DecodedTriangle();
-            return ((triangle) =>
+            return (triangle) =>
             {
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
@@ -132,13 +132,13 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
                 }
-            });
+            };
         }
 
         internal override Func<byte[], Component2D.WithinRelation> Contains()
         {
             ShapeField.DecodedTriangle scratchTriangle = new ShapeField.DecodedTriangle();
-            return ((triangle) =>
+            return (triangle) =>
             {
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
@@ -173,7 +173,7 @@ internal sealed class LatLonShapeQuery : SpatialQuery
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
                 }
-            });
+            };
         }
 
         private readonly Component2D component2D;

@@ -102,7 +102,7 @@ public abstract class ByteVectorSimilarityQuery : AbstractVectorSimilarityQuery
 
     public override bool Equals(Query o)
     {
-        return SameClassAs(o) && base.Equals(o) && Arrays.Equals(target, ((ByteVectorSimilarityQuery)(o)).target);
+        return SameClassAs(o) && base.Equals(o) && Arrays.Equals(target, ((ByteVectorSimilarityQuery)o).target);
     }
 
     public override int GetHashCode()

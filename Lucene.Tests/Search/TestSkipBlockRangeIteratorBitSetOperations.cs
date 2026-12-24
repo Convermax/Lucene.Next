@@ -60,7 +60,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         ScorerSupplier ss = weight.ScorerSupplier(ctx);
         AssertNotNull("ScorerSupplier must not be null", ss);
         AssertTrue("ScorerSupplier must be a ConstantScoreScorerSupplier", ss is ConstantScoreScorerSupplier);
-        DocIdSetIterator iter = ((ConstantScoreScorerSupplier)(ss)).GetEnumerator(long.MaxValue);
+        DocIdSetIterator iter = ((ConstantScoreScorerSupplier)ss).GetEnumerator(long.MaxValue);
         TwoPhaseIterator twoPhase = TwoPhaseIterator.Unwrap(iter);
         AssertTrue("Range query on single-valued field with skip index must use a DocValuesRangeIterator," + " but got: " + (twoPhase == null ? iter.GetType() : twoPhase.GetType()).GetSimpleName(), twoPhase is DocValuesRangeIterator);
     }
@@ -73,7 +73,7 @@ public class TestSkipBlockRangeIteratorBitSetOperations : BaseDocValuesSkipperTe
         ScorerSupplier ss = weight.ScorerSupplier(ctx);
         AssertNotNull("ScorerSupplier must not be null", ss);
         AssertTrue("ScorerSupplier must be a ConstantScoreScorerSupplier", ss is ConstantScoreScorerSupplier);
-        DocIdSetIterator iter = ((ConstantScoreScorerSupplier)(ss)).GetEnumerator(long.MaxValue);
+        DocIdSetIterator iter = ((ConstantScoreScorerSupplier)ss).GetEnumerator(long.MaxValue);
         TwoPhaseIterator twoPhase = TwoPhaseIterator.Unwrap(iter);
         AssertTrue("Range query on multi-valued field with skip index must use a DocValuesRangeIterator," + " but got: " + (twoPhase == null ? iter.GetType() : twoPhase.GetType()).GetSimpleName(), twoPhase is DocValuesRangeIterator);
         AssertEquals(searcher.Count(SortedNumericDocValuesField.NewSlowRangeQuery("age", 20, 40)), searcher.Count(q));

@@ -546,7 +546,7 @@ public class TestPointQueries : LuceneTestCase
                 for (int docID = 0; docID < r.MaxDoc(); docID++)
                 {
                     AssertEquals(docID, docIDToID.NextDoc());
-                    int id = (int)(docIDToID.LongValue());
+                    int id = (int)docIDToID.LongValue();
                     bool expected = missing[id] == false && deleted[id] == false && values[id] >= lower && values[id] <= upper;
                     if (hits[docID] != expected)
                     {
@@ -852,7 +852,7 @@ public class TestPointQueries : LuceneTestCase
                 for (int docID = 0; docID < r.MaxDoc(); docID++)
                 {
                     AssertEquals(docID, docIDToID.NextDoc());
-                    int id = (int)(docIDToID.LongValue());
+                    int id = (int)docIDToID.LongValue();
                     if (hits[docID] != expected[id])
                     {
                         JavaSystem.@out.Println("FAIL: iter=" + iter + " id=" + id + " docID=" + docID + " expected=" + expected[id] + " but got " + hits[docID] + " deleted?=" + deleted[id] + " missing?=" + missing[id]);
@@ -1003,7 +1003,7 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(1, s.Count(BinaryPoint.NewRangeQuery("value", ToUTF8("a", 3), ToUTF8("abc"))));
         AssertEquals(0, s.Count(BinaryPoint.NewRangeQuery("value", ToUTF8("a", 3), ToUTF8("abb"))));
         AssertEquals(1, s.Count(BinaryPoint.NewRangeQuery("value", ToUTF8("def"), ToUTF8("zzz"))));
-        AssertEquals(1, s.Count(BinaryPoint.NewRangeQuery("value", ToUTF8(("def")), ToUTF8("z", 3))));
+        AssertEquals(1, s.Count(BinaryPoint.NewRangeQuery("value", ToUTF8("def"), ToUTF8("z", 3))));
         AssertEquals(0, s.Count(BinaryPoint.NewRangeQuery("value", ToUTF8("deg"), ToUTF8("z", 3))));
         IOUtils.Dispose(r, w, dir);
     }
@@ -1114,10 +1114,10 @@ public class TestPointQueries : LuceneTestCase
         byte[][] point = new byte[2][];
         point[0] = new byte[8];
         point[1] = new byte[8];
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             s.Count(BinaryPoint.NewRangeQuery("value", point, point));
-        }));
+        });
         AssertEquals("field=\"value\" was indexed with numIndexDimensions=1 but this query has numDims=2", expected.GetMessage());
         IOUtils.Dispose(r, w, dir);
     }
@@ -1136,10 +1136,10 @@ public class TestPointQueries : LuceneTestCase
         IndexSearcher s = new IndexSearcher(r);
         byte[][] point = new byte[1][];
         point[0] = new byte[10];
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             s.Count(BinaryPoint.NewRangeQuery("value", point, point));
-        }));
+        });
         AssertEquals("field=\"value\" was indexed with bytesPerDim=8 but this query has bytesPerDim=10", expected.GetMessage());
         IOUtils.Dispose(r, w, dir);
     }
@@ -1638,10 +1638,10 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestInvalidMultiDimPointInSetQuery()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             NewMultiDimIntSetQuery("int", 2, 3, 4, 5);
-        }));
+        });
         AssertEquals("incongruent number of values: valuesIn.length=3 but numDims=2", expected.GetMessage());
     }
 
@@ -1812,10 +1812,10 @@ public class TestPointQueries : LuceneTestCase
 
             Document doc = new Document();
             doc.Add(new IntPoint("int", x));
-            doc.Add(new LongPoint("long", (long)(x)));
-            doc.Add(new FloatPoint("float", (float)(x)));
-            doc.Add(new DoublePoint("double", (double)(x)));
-            doc.Add(new BinaryPoint("bytes", new byte[] { (byte)(x) }));
+            doc.Add(new LongPoint("long", (long)x));
+            doc.Add(new FloatPoint("float", (float)x));
+            doc.Add(new DoublePoint("double", (double)x));
+            doc.Add(new BinaryPoint("bytes", new byte[] { (byte)x }));
             w.AddDocument(doc);
         }
 
@@ -1874,10 +1874,10 @@ public class TestPointQueries : LuceneTestCase
 
             Document doc = new Document();
             doc.Add(new IntPoint("int", x));
-            doc.Add(new LongPoint("long", (long)(x)));
-            doc.Add(new FloatPoint("float", (float)(x)));
-            doc.Add(new DoublePoint("double", (double)(x)));
-            doc.Add(new BinaryPoint("bytes", new byte[] { (byte)(x) }));
+            doc.Add(new LongPoint("long", (long)x));
+            doc.Add(new FloatPoint("float", (float)x));
+            doc.Add(new DoublePoint("double", (double)x));
+            doc.Add(new BinaryPoint("bytes", new byte[] { (byte)x }));
             w.AddDocument(doc);
         }
 
@@ -1902,7 +1902,7 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(zeroCount, s.Count(BinaryPoint.NewRangeQuery("bytes", new byte[] { 0 }, new byte[] { 0 })));
         AssertEquals(oneCount, s.Count(BinaryPoint.NewRangeQuery("bytes", new byte[] { 1 }, new byte[] { 1 })));
         AssertEquals(zeroCount + oneCount, s.Count(BinaryPoint.NewRangeQuery("bytes", new byte[] { 0 }, new byte[] { 1 })));
-        AssertEquals(10000 - zeroCount - oneCount, s.Count(BinaryPoint.NewRangeQuery("bytes", new byte[] { 2 }, new byte[] { (byte)(cardinality) })));
+        AssertEquals(10000 - zeroCount - oneCount, s.Count(BinaryPoint.NewRangeQuery("bytes", new byte[] { 2 }, new byte[] { (byte)cardinality })));
         w.Dispose();
         r.Dispose();
         dir.Dispose();
@@ -1925,10 +1925,10 @@ public class TestPointQueries : LuceneTestCase
 
             Document doc = new Document();
             doc.Add(new IntPoint("int", x));
-            doc.Add(new LongPoint("long", (long)(x)));
-            doc.Add(new FloatPoint("float", (float)(x)));
-            doc.Add(new DoublePoint("double", (double)(x)));
-            doc.Add(new BinaryPoint("bytes", new byte[] { (byte)(x) }));
+            doc.Add(new LongPoint("long", (long)x));
+            doc.Add(new FloatPoint("float", (float)x));
+            doc.Add(new DoublePoint("double", (double)x));
+            doc.Add(new BinaryPoint("bytes", new byte[] { (byte)x }));
             w.AddDocument(doc);
         }
 
@@ -1957,7 +1957,7 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0 })));
         AssertEquals(zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 0 }, new byte[] { unchecked((byte)-7) })));
         AssertEquals(zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 7 }, new byte[] { 0 })));
-        AssertEquals(10000 - zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { (byte)(200) })));
+        AssertEquals(10000 - zeroCount, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { (byte)200 })));
         AssertEquals(0, s.Count(BinaryPoint.NewSetQuery("bytes", new byte[] { 2 })));
         w.Dispose();
         r.Dispose();
@@ -1966,10 +1966,10 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestInvalidPointInSetQuery()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new AnonymousPointInSetQuery1("foo", 3, 4, new AnonymousStream1());
-        }));
+        });
         AssertEquals("packed point length should be 12 but got 3; field=\"foo\" numDims=3 bytesPerDim=4", expected.GetMessage());
     }
 
@@ -1995,10 +1995,10 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestInvalidPointInSetBinaryQuery()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             BinaryPoint.NewSetQuery("bytes", new byte[] { 2 }, new byte[0]);
-        }));
+        });
         AssertEquals("all byte[] must be the same length, but saw 1 and 0", expected.GetMessage());
     }
 
@@ -2025,7 +2025,7 @@ public class TestPointQueries : LuceneTestCase
             values.Add(new byte[] { i });
         }
 
-        PointInSetQuery query = (PointInSetQuery)(BinaryPoint.NewSetQuery("field", values.ToArray()));
+        PointInSetQuery query = (PointInSetQuery)BinaryPoint.NewSetQuery("field", values.ToArray());
         ICollection<byte[]> packedPoints = query.GetPackedPoints();
         AssertEquals(numValues, packedPoints.Count);
         IEnumerator<byte[]> iterator = packedPoints.GetEnumerator();
@@ -2034,7 +2034,7 @@ public class TestPointQueries : LuceneTestCase
             AssertArrayEquals(expectedValue, iterator.Next());
         }
 
-        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), (() => iterator.Next()));
+        ExpectThrows<NoSuchElementException>(typeof(NoSuchElementException), () => iterator.Next());
         AssertFalse(iterator.MoveNext());
     }
 
@@ -2168,13 +2168,13 @@ public class TestPointQueries : LuceneTestCase
         AssertFalse(q1.Equals(DoublePoint.NewRangeQuery("a", 1, 1000)));
         byte[] zeros = new byte[5];
         byte[] ones = new byte[5];
-        Arrays.Fill(ones, (byte)(0xff));
+        Arrays.Fill(ones, (byte)0xff);
         q1 = BinaryPoint.NewRangeQuery("a", new byte[][] { zeros }, new byte[][] { ones });
         q2 = BinaryPoint.NewRangeQuery("a", new byte[][] { zeros }, new byte[][] { ones });
         AssertEquals(q1, q2);
         AssertEquals(q1.GetHashCode(), q2.GetHashCode());
         byte[] other = (byte[])ones.Clone();
-        other[2] = (byte)(5);
+        other[2] = (byte)5;
         AssertFalse(q1.Equals(BinaryPoint.NewRangeQuery("a", new byte[][] { zeros }, new byte[][] { other })));
     }
 
@@ -2188,8 +2188,8 @@ public class TestPointQueries : LuceneTestCase
         AssertFalse(q1.Equals(IntPoint.NewExactQuery("a", 1)));
         AssertFalse(q1.Equals(IntPoint.NewExactQuery("b", 1000)));
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
-        PointRangeQuery pq1 = (PointRangeQuery)(q1);
-        PointRangeQuery pq2 = (PointRangeQuery)(q2);
+        PointRangeQuery pq1 = (PointRangeQuery)q1;
+        PointRangeQuery pq2 = (PointRangeQuery)q2;
         AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
         AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
         q1 = LongPoint.NewExactQuery("a", 1000);
@@ -2198,8 +2198,8 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(q1.GetHashCode(), q2.GetHashCode());
         AssertFalse(q1.Equals(LongPoint.NewExactQuery("a", 1)));
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
-        pq1 = (PointRangeQuery)(q1);
-        pq2 = (PointRangeQuery)(q2);
+        pq1 = (PointRangeQuery)q1;
+        pq2 = (PointRangeQuery)q2;
         AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
         AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
         q1 = FloatPoint.NewExactQuery("a", 1000);
@@ -2208,8 +2208,8 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(q1.GetHashCode(), q2.GetHashCode());
         AssertFalse(q1.Equals(FloatPoint.NewExactQuery("a", 1)));
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
-        pq1 = (PointRangeQuery)(q1);
-        pq2 = (PointRangeQuery)(q2);
+        pq1 = (PointRangeQuery)q1;
+        pq2 = (PointRangeQuery)q2;
         AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
         AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
         q1 = DoublePoint.NewExactQuery("a", 1000);
@@ -2218,22 +2218,22 @@ public class TestPointQueries : LuceneTestCase
         AssertEquals(q1.GetHashCode(), q2.GetHashCode());
         AssertFalse(q1.Equals(DoublePoint.NewExactQuery("a", 1)));
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
-        pq1 = (PointRangeQuery)(q1);
-        pq2 = (PointRangeQuery)(q2);
+        pq1 = (PointRangeQuery)q1;
+        pq2 = (PointRangeQuery)q2;
         AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
         AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
         byte[] ones = new byte[5];
-        Arrays.Fill(ones, (byte)(0xff));
+        Arrays.Fill(ones, (byte)0xff);
         q1 = BinaryPoint.NewExactQuery("a", ones);
         q2 = BinaryPoint.NewExactQuery("a", ones);
         AssertEquals(q1, q2);
         AssertEquals(q1.GetHashCode(), q2.GetHashCode());
         byte[] other = (byte[])ones.Clone();
-        other[2] = (byte)(5);
+        other[2] = (byte)5;
         AssertFalse(q1.Equals(BinaryPoint.NewExactQuery("a", other)));
         AssertTrue(q1 is PointRangeQuery && q2 is PointRangeQuery);
-        pq1 = (PointRangeQuery)(q1);
-        pq2 = (PointRangeQuery)(q2);
+        pq1 = (PointRangeQuery)q1;
+        pq2 = (PointRangeQuery)q2;
         AssertTrue(Arrays.Equals(pq1.GetLowerPoint(), pq2.GetLowerPoint()));
         AssertTrue(Arrays.Equals(pq1.GetUpperPoint(), pq2.GetUpperPoint()));
     }
@@ -2264,22 +2264,22 @@ public class TestPointQueries : LuceneTestCase
         AssertFalse(q1.Equals(DoublePoint.NewSetQuery("a", 1, 17, 1000)));
         byte[] zeros = new byte[5];
         byte[] ones = new byte[5];
-        Arrays.Fill(ones, (byte)(0xff));
+        Arrays.Fill(ones, (byte)0xff);
         q1 = BinaryPoint.NewSetQuery("a", new byte[][] { zeros, ones });
         q2 = BinaryPoint.NewSetQuery("a", new byte[][] { zeros, ones });
         AssertEquals(q1, q2);
         AssertEquals(q1.GetHashCode(), q2.GetHashCode());
         byte[] other = (byte[])ones.Clone();
-        other[2] = (byte)(5);
+        other[2] = (byte)5;
         AssertFalse(q1.Equals(BinaryPoint.NewSetQuery("a", new byte[][] { zeros, other })));
     }
 
     public virtual void TestInvalidPointLength()
     {
-        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new AnonymousPointRangeQuery("field", new byte[4], new byte[8], 1);
-        }));
+        });
         AssertEquals("lowerPoint has length=4 but upperPoint has different length=8", e.GetMessage());
     }
 
@@ -2470,10 +2470,10 @@ public class TestPointQueries : LuceneTestCase
 
     public virtual void TestOutOfOrderValuesInPointInSetQuery()
     {
-        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new AnonymousPointInSetQuery2("foo", 1, 1, new AnonymousStream2());
-        }));
+        });
         AssertEquals("values are out of order: saw [2] before [1]", expected.GetMessage());
     }
 

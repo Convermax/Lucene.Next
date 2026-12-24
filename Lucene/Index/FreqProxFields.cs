@@ -109,7 +109,7 @@ internal class FreqProxFields : Fields
             sortedTermIDs = terms.GetSortedTermIDs();
             if (Asserts.Enabled && !(sortedTermIDs != null))
                 throw new InvalidOperationException("sortedTermIDs!=null");
-            postingsArray = (FreqProxTermsWriterPerField.FreqProxPostingsArray)(terms.postingsArray);
+            postingsArray = (FreqProxTermsWriterPerField.FreqProxPostingsArray)terms.postingsArray;
         }
 
         public virtual void Reset()
@@ -166,7 +166,7 @@ internal class FreqProxFields : Fields
 
         public override void SeekExact(long ord)
         {
-            this.ord = (int)(ord);
+            this.ord = (int)ord;
             int textStart = postingsArray.textStarts[sortedTermIDs[this.ord]];
             termsPool.FillBytesRef(scratch, textStart);
         }
@@ -450,9 +450,9 @@ internal class FreqProxFields : Fields
             this.terms = terms;
             this.postingsArray = postingsArray;
             this.readOffsets = terms.hasOffsets;
-            if (Asserts.Enabled && !(terms.hasProx))
+            if (Asserts.Enabled && !terms.hasProx)
                 throw new InvalidOperationException("terms.hasProx");
-            if (Asserts.Enabled && !(terms.hasFreq))
+            if (Asserts.Enabled && !terms.hasFreq)
                 throw new InvalidOperationException("terms.hasFreq");
         }
 

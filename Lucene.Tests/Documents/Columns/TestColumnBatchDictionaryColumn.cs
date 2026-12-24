@@ -254,7 +254,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         ArrayDictionaryColumn col = new ArrayDictionaryColumn("color", SortedDocValuesField.TYPE, COLORS, new int[] { 0 }, new int[] { 5 }); // ord 5 is out of range
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, col))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, col)));
         w.Dispose();
         dir.Dispose();
     }
@@ -264,20 +264,20 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         Directory dir = NewDirectory();
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         ArrayDenseDictionaryColumn col = new ArrayDenseDictionaryColumn("color", SortedDocValuesField.TYPE, COLORS, new int[] { 0, 99 }); // ord 99 out of range
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(2, col))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(2, col)));
         w.Dispose();
         dir.Dispose();
     }
 
     public virtual void TestEmptyDictionaryThrows()
     {
-        ExpectThrows(typeof(ArgumentException), (() => new ArrayDictionaryColumn("f", SortedDocValuesField.TYPE, ListUtils.Of<BytesRef>(), new int[0], new int[0])));
+        ExpectThrows(typeof(ArgumentException), () => new ArrayDictionaryColumn("f", SortedDocValuesField.TYPE, ListUtils.Of<BytesRef>(), new int[0], new int[0]));
     }
 
     public virtual void TestNullDictionaryEntryThrows()
     {
         IList<BytesRef> dict = Arrays.AsList(new BytesRef("a"), null);
-        ExpectThrows(typeof(ArgumentException), (() => new ArrayDictionaryColumn("f", SortedDocValuesField.TYPE, dict, new int[0], new int[0])));
+        ExpectThrows(typeof(ArgumentException), () => new ArrayDictionaryColumn("f", SortedDocValuesField.TYPE, dict, new int[0], new int[0]));
     }
 
     public virtual void TestIncompatibleDocValuesTypeThrows()
@@ -290,7 +290,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", numericType, COLORS, new int[] { 0 }, new int[] { 0 });
-            ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, col))));
+            ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, col)));
         }
 
         dir.Dispose();
@@ -307,7 +307,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", binaryType, COLORS, new int[] { 0 }, new int[] { 0 });
-            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, col))));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, col)));
             AssertTrue(e.GetMessage(), e.GetMessage().Contains("BinaryColumn"));
         }
 
@@ -323,7 +323,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         using (IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig()))
         {
             ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", pointType, COLORS, new int[] { 0 }, new int[] { 0 });
-            ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, col))));
+            ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, col)));
         }
 
         dir.Dispose();
@@ -339,7 +339,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
         IndexWriter w = new IndexWriter(dir, NewIndexWriterConfig());
         // Override storedType() to return INTEGER — rejected by validateDictionaryColumn
         ArrayDictionaryColumn col = new ArrayDictionaryColumn("f", storedSorted, COLORS, new int[] { 0 }, new int[] { 0 }, StoredValue.Type.INTEGER);
-        ExpectThrows(typeof(ArgumentException), (() => w.AddBatch(SimpleBatch(1, col))));
+        ExpectThrows(typeof(ArgumentException), () => w.AddBatch(SimpleBatch(1, col)));
         w.Dispose();
         dir.Dispose();
     }
@@ -688,7 +688,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
             int docID;
             while ((docID = ids.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
             {
-                int insertionId = (int)(ids.LongValue());
+                int insertionId = (int)ids.LongValue();
                 BytesRef want = expected[insertionId];
                 BytesRef got = (dv != null && dv.AdvanceExact(docID)) ? dv.LookupOrd(dv.OrdValue()) : null;
                 AssertEquals(label + " at insertionId " + insertionId, want, got);
@@ -703,7 +703,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
     {
         AssertEquals(expected.Count, dictR.MaxDoc());
         AssertEquals(expected.Count, plainR.MaxDoc());
-        bool anyValue = expected.Stream().AnyMatch(((s) => !s.IsEmpty()));
+        bool anyValue = expected.Stream().AnyMatch((s) => !s.IsEmpty());
         if (!anyValue)
         {
             return;
@@ -725,7 +725,7 @@ public class TestColumnBatchDictionaryColumn : LuceneTestCase
             int docID;
             while ((docID = ids.NextDoc()) != DocIdSetIterator.NO_MORE_DOCS)
             {
-                int insertionId = (int)(ids.LongValue());
+                int insertionId = (int)ids.LongValue();
                 HashSet<BytesRef> want = expected[insertionId];
                 HashSet<BytesRef> got = (dv != null && dv.AdvanceExact(docID)) ? Collect(dv) : Set.Of<BytesRef>();
                 AssertEquals(label + " at insertionId " + insertionId, want, got);

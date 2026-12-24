@@ -50,7 +50,7 @@ public class TestStringSorter : LuceneTestCase
         BytesRef[] expected = ArrayUtil.CopyOfSubArray(refs, 0, len);
         Arrays.Sort(expected);
         int[] ord = new int[len];
-        IntStream.Range(0, len).ForEach(((i) => ord[i] = i));
+        IntStream.Range(0, len).ForEach((i) => ord[i] = i);
         new AnonymousStableStringSorter(comparator, len, ord, refs).Sort(0, len);
         for (int i = 0; i < len; i++)
         {

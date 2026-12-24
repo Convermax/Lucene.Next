@@ -31,7 +31,7 @@ public class TestHandleLimitFS : MockFileSystemTestCase
         }
 
         // now exceed
-        IOException e = ExpectThrows<IOException>(typeof(IOException), (() => Files.NewOutputStream(Files.CreateTempFile(dir, null, null))));
+        IOException e = ExpectThrows<IOException>(typeof(IOException), () => Files.NewOutputStream(Files.CreateTempFile(dir, null, null)));
         AssertTrue(e.GetMessage().Contains("Too many open files"));
         IOUtils.Dispose(toClose);
     }

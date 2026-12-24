@@ -28,10 +28,10 @@ public abstract class SegmentOrder
 
         return type switch
         {
-            INT => NumericSorter(primarySort.GetField(), missingValue == null ? null : ((int)(missingValue)), primarySort.GetReverse(), ((b) => NumericUtils.SortableBytesToInt(b, 0))),
-            LONG => NumericSorter(primarySort.GetField(), missingValue == null ? null : (long)(missingValue), primarySort.GetReverse(), ((b) => NumericUtils.SortableBytesToLong(b, 0))),
-            FLOAT => NumericSorter(primarySort.GetField(), missingValue == null ? null : (long)(NumericUtils.FloatToSortableInt((float)(missingValue))), primarySort.GetReverse(), ((b) => NumericUtils.SortableBytesToInt(b, 0))),
-            DOUBLE => NumericSorter(primarySort.GetField(), missingValue == null ? null : NumericUtils.DoubleToSortableLong((double)(missingValue)), primarySort.GetReverse(), ((b) => NumericUtils.SortableBytesToLong(b, 0))),
+            INT => NumericSorter(primarySort.GetField(), missingValue == null ? null : ((int)missingValue), primarySort.GetReverse(), (b) => NumericUtils.SortableBytesToInt(b, 0)),
+            LONG => NumericSorter(primarySort.GetField(), missingValue == null ? null : (long)missingValue, primarySort.GetReverse(), (b) => NumericUtils.SortableBytesToLong(b, 0)),
+            FLOAT => NumericSorter(primarySort.GetField(), missingValue == null ? null : (long)NumericUtils.FloatToSortableInt((float)missingValue), primarySort.GetReverse(), (b) => NumericUtils.SortableBytesToInt(b, 0)),
+            DOUBLE => NumericSorter(primarySort.GetField(), missingValue == null ? null : NumericUtils.DoubleToSortableLong((double)missingValue), primarySort.GetReverse(), (b) => NumericUtils.SortableBytesToLong(b, 0)),
             _ => new AnonymousSegmentOrder()
         };
     }

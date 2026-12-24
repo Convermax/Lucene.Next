@@ -238,7 +238,7 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
         // Doc 512: (512/2)%3 = 1 → values [queryMin, queryMax+1]
         // First value is in range → immediate match.
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(512);
         AssertTrue(iter.Matches());
     }
@@ -248,7 +248,7 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
         // Doc 514: (514/2)%3 = 2 → values [queryMin-1, mid]
         // First value below range (skipped), second value in range → match.
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(514);
         AssertTrue(iter.Matches());
     }
@@ -260,7 +260,7 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
         // The sorted-value optimization correctly rejects: first value < min
         // is skipped, second value >= min but > max → no match.
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(516);
         AssertFalse(iter.Matches());
     }
@@ -268,21 +268,21 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
     public virtual void TestApproximationSkipsAboveRangeBlock()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         AssertEquals(512, approx.Advance(128));
     }
 
     public virtual void TestApproximationSkipsBelowRangeBlock()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         AssertEquals(512, approx.Advance(300));
     }
 
     public virtual void TestApproximationSkipsFromEndOfMatchingBlock()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         AssertEquals(100, approx.Advance(100));
         AssertEquals(512, approx.Advance(128));
     }
@@ -290,7 +290,7 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
     public virtual void TestApproximationIteratesWithinMatchingBlock()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         AssertEquals(10, approx.Advance(10));
         AssertEquals(11, approx.NextDoc());
         AssertEquals(12, approx.NextDoc());
@@ -300,21 +300,21 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
     public virtual void TestApproximationSkipsSparseNonMatchingBlocks()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         AssertEquals(1536, approx.Advance(1200));
     }
 
     public virtual void TestApproximationExhausted()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         AssertEquals(DocIdSetIterator.NO_MORE_DOCS, approx.Advance(2048));
     }
 
     public virtual void TestYesMatchInDenseBlock()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(0);
         AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
         AssertTrue(iter.Matches());
@@ -325,7 +325,7 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
         SortedNumericDocValues values = SortedNumericDocValues(QUERY_MIN, QUERY_MAX);
         DocValuesSkipper skipper = DocValuesSkipper(QUERY_MIN, QUERY_MAX, true);
         DocValuesRangeIterator iter = DocValuesRangeIterator.ForRange(values, skipper, QUERY_MIN, QUERY_MAX);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(100);
         AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
         AssertTrue(iter.Matches());
@@ -335,7 +335,7 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
     public virtual void TestMaybeMatchClassification()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(512);
         AssertEquals(SkipBlockRangeIterator.Match.MAYBE, approx.GetMatch());
     }
@@ -343,7 +343,7 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
     public virtual void TestMaybeMatchChecksMultipleValues()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         // d=512: case 1 → [queryMin, queryMax+1] → match on first value
         approx.Advance(512);
         AssertTrue(iter.Matches());
@@ -361,7 +361,7 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
     public virtual void TestYesIfPresentInSparseBlock()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(1088);
         AssertEquals(SkipBlockRangeIterator.Match.YES_IF_PRESENT, approx.GetMatch());
         // Even doc has a value → match
@@ -375,7 +375,7 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
     public virtual void TestDocIdRunEndYesBlockMultipleLevels()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(0);
         AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
         AssertEquals(128, iter.DocIDRunEnd());
@@ -384,7 +384,7 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
     public virtual void TestDocIdRunEndExtendsFromMiddleOfBlock()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         approx.Advance(64);
         AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
         AssertEquals(128, iter.DocIDRunEnd());
@@ -395,7 +395,7 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
     public virtual void TestDocIdRunEndConsistentAcrossYesBlock()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         for (int doc = 0; doc < 128; doc++)
         {
             approx.Advance(doc);
@@ -407,7 +407,7 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
     public virtual void TestDocIdRunEndMaybeBlock()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
 
         // MAYBE block, match: docIDRunEnd returns docID to signal an empty run.
         approx.Advance(512);
@@ -425,7 +425,7 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
     public virtual void TestDocIdRunEndYesIfPresentBlock()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         // YES block in second repetition (dense up to DENSE_END=1088)
         approx.Advance(1024);
         AssertEquals(SkipBlockRangeIterator.Match.YES, approx.GetMatch());
@@ -447,7 +447,7 @@ public class TestSortedNumericDocValuesRangeIterator : BaseDocValuesSkipperTests
     public virtual void TestIntoBitSetAfterMatchesOnSparseRegion()
     {
         DocValuesRangeIterator iter = CreateIterator(true);
-        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)(iter.Approximation());
+        SkipBlockRangeIterator approx = (SkipBlockRangeIterator)iter.Approximation();
         // Doc 1537 is in the sparse region, in a block with mixed values -> MAYBE
         approx.Advance(1537);
         AssertEquals(SkipBlockRangeIterator.Match.MAYBE, approx.GetMatch());

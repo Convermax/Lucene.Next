@@ -570,7 +570,7 @@ public class FSTTermsReader : FieldsProducer
                     }
 
                     // target must be fetched from automaton
-                    if (Asserts.Enabled && !(IsValid(frame)))
+                    if (Asserts.Enabled && !IsValid(frame))
                         throw new InvalidOperationException("IsValid(frame)");
                     PushFrame(frame);
                     upto++;
@@ -774,7 +774,7 @@ public class FSTTermsReader : FieldsProducer
                 }
                 else
                 {
-                    term.Append((byte)(label));
+                    term.Append((byte)label);
                 }
 
                 return term;
@@ -813,9 +813,9 @@ public class FSTTermsReader : FieldsProducer
             FST.Arc<T> arc = queue.Remove(0);
             long node = arc.Target();
             // System.out.println(arc);
-            if (FST<T>.TargetHasArcs(arc) && !seen[(int)(node)])
+            if (FST<T>.TargetHasArcs(arc) && !seen[(int)node])
             {
-                seen.Set((int)(node));
+                seen.Set((int)node);
                 fst.ReadFirstRealTargetArc(node, arc, reader);
                 while (true)
                 {

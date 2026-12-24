@@ -53,7 +53,7 @@ public sealed class XYRectangle : XYGeometry
             return true;
         if (o == null || GetType() != o.GetType())
             return false;
-        XYRectangle rectangle = (XYRectangle)(o);
+        XYRectangle rectangle = (XYRectangle)o;
         if (FloatUtils.Compare(rectangle.minX, minX) != 0)
             return false;
         if (FloatUtils.Compare(rectangle.minY, minY) != 0)
@@ -95,13 +95,13 @@ public sealed class XYRectangle : XYGeometry
         int result;
         long temp;
         temp = FloatUtils.FloatToIntBits(minX);
-        result = (int)((temp ^ (temp >>> 32)));
+        result = (int)(temp ^ (temp >>> 32));
         temp = FloatUtils.FloatToIntBits(minY);
-        result = 31 * result + (int)((temp ^ (temp >>> 32)));
+        result = 31 * result + (int)(temp ^ (temp >>> 32));
         temp = FloatUtils.FloatToIntBits(maxX);
-        result = 31 * result + (int)((temp ^ (temp >>> 32)));
+        result = 31 * result + (int)(temp ^ (temp >>> 32));
         temp = FloatUtils.FloatToIntBits(maxY);
-        result = 31 * result + (int)((temp ^ (temp >>> 32)));
+        result = 31 * result + (int)(temp ^ (temp >>> 32));
         return result;
     }
 

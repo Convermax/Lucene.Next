@@ -159,7 +159,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
     public override void DecodeTerm(DataInput @in, FieldInfo fieldInfo, BlockTermState _termState, bool absolute)
     {
-        IntBlockTermState termState = (IntBlockTermState)(_termState);
+        IntBlockTermState termState = (IntBlockTermState)_termState;
         if (absolute)
         {
             termState.docStartFP = 0;
@@ -210,12 +210,12 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
     public override PostingsEnum Postings(FieldInfo fieldInfo, BlockTermState termState, PostingsEnum reuse, int flags)
     {
-        return (reuse is BlockPostingsEnum everythingEnum && everythingEnum.CanReuse(docIn, fieldInfo, flags, false) ? everythingEnum : new BlockPostingsEnum(fieldInfo, flags, false, this)).Reset((IntBlockTermState)(termState), flags);
+        return (reuse is BlockPostingsEnum everythingEnum && everythingEnum.CanReuse(docIn, fieldInfo, flags, false) ? everythingEnum : new BlockPostingsEnum(fieldInfo, flags, false, this)).Reset((IntBlockTermState)termState, flags);
     }
 
     public override ImpactsEnum Impacts(FieldInfo fieldInfo, BlockTermState state, int flags)
     {
-        return new BlockPostingsEnum(fieldInfo, flags, true, this).Reset((IntBlockTermState)(state), flags);
+        return new BlockPostingsEnum(fieldInfo, flags, true, this).Reset((IntBlockTermState)state, flags);
     }
 
     private static int SumOverRange(int[] arr, int start, int end)
@@ -649,7 +649,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 if (needsFreq)
                 {
                     // freqBuffer is shared and must not be modified otherwise
-                    freqBuffer[0] = (int)(totalTermFreq);
+                    freqBuffer[0] = (int)totalTermFreq;
                 }
 
                 docBuffer[1] = NO_MORE_DOCS;
@@ -1167,7 +1167,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             // +1 to make FixedBitSet#intoArray perform a bit faster, it uses a slower path if it doesn't
             // have a free slot after the last element
             buffer.GrowNoCopy(BLOCK_SIZE + 1);
-            upTo = (int)(Math.Min(upTo, level0LastDocID + 1L));
+            upTo = (int)Math.Min(upTo, level0LastDocID + 1L);
             // Frequencies are decoded lazily, calling freq() makes sure that the freq block is decoded
             Freq();
             int start = docBufferUpto - 1;
@@ -1322,7 +1322,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
         private void RefillLastPositionBlock()
         {
-            int count = (int)((totalTermFreq % BLOCK_SIZE));
+            int count = (int)(totalTermFreq % BLOCK_SIZE);
             int payloadLength = 0;
             int offsetLength = 0;
             payloadByteUpto = 0;
@@ -1621,7 +1621,7 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
         public override Impacts GetImpacts()
         {
-            if (Asserts.Enabled && !(needsImpacts))
+            if (Asserts.Enabled && !needsImpacts)
                 throw new InvalidOperationException("needsImpacts");
             return impacts;
         }

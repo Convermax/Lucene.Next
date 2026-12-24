@@ -328,7 +328,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             }
 
             skip = sum;
-            numFields = (int)(reader.Next());
+            numFields = (int)reader.Next();
             sum += numFields;
             for (int i = doc + 1; i < docBase + chunkDocs; ++i)
             {
@@ -363,7 +363,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             fieldNums = new int[totalDistinctFields];
             for (int i = 0; i < totalDistinctFields; ++i)
             {
-                fieldNums[i] = (int)(it.Next());
+                fieldNums[i] = (int)it.Next();
             }
         }
 
@@ -382,7 +382,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                     DirectWriter writer = DirectWriter.GetInstance(@out, totalFields, FLAGS_BITS);
                     for (int i = 0; i < totalFields; ++i)
                     {
-                        int fieldNumOff = (int)(allFieldNumOffs[i]);
+                        int fieldNumOff = (int)allFieldNumOffs[i];
                         if (Asserts.Enabled && !(fieldNumOff >= 0 && fieldNumOff < fieldNums.Length))
                             throw new InvalidOperationException("fieldNumOff>=0&&fieldNumOff<fieldNums.length");
                         writer.Add(fieldFlagsInst[fieldNumOff]);
@@ -401,7 +401,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
 
             for (int i = 0; i < numFields; ++i)
             {
-                fieldNumOffs[i] = (int)(allFieldNumOffs[skip + i]);
+                fieldNumOffs[i] = (int)allFieldNumOffs[skip + i];
             }
         }
 
@@ -438,7 +438,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             // read prefix lengths
             for (int i = 0; i < numFields; ++i)
             {
-                int termCount = (int)(numTerms[skip + i]);
+                int termCount = (int)numTerms[skip + i];
                 int[] fieldPrefixLengths = new int[termCount];
                 prefixLengths[i] = fieldPrefixLengths;
                 for (int j = 0; j < termCount;)
@@ -446,7 +446,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                     LongsRef next = reader.Next(termCount - j);
                     for (int k = 0; k < next.length; ++k)
                     {
-                        fieldPrefixLengths[j++] = (int)(next.longs[next.offset + k]);
+                        fieldPrefixLengths[j++] = (int)next.longs[next.offset + k];
                     }
                 }
             }
@@ -465,7 +465,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
 
             for (int i = 0; i < numFields; ++i)
             {
-                int termCount = (int)(numTerms[skip + i]);
+                int termCount = (int)numTerms[skip + i];
                 int[] fieldSuffixLengths = new int[termCount];
                 suffixLengths[i] = fieldSuffixLengths;
                 for (int j = 0; j < termCount;)
@@ -473,7 +473,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                     LongsRef next = reader.Next(termCount - j);
                     for (int k = 0; k < next.length; ++k)
                     {
-                        fieldSuffixLengths[j++] = (int)(next.longs[next.offset + k]);
+                        fieldSuffixLengths[j++] = (int)next.longs[next.offset + k];
                     }
                 }
 
@@ -500,7 +500,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                 LongsRef next = reader.Next(totalTerms - i);
                 for (int k = 0; k < next.length; ++k)
                 {
-                    termFreqs[i++] = 1 + (int)(next.longs[next.offset + k]);
+                    termFreqs[i++] = 1 + (int)next.longs[next.offset + k];
                 }
             }
         }
@@ -509,8 +509,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         int totalPositions = 0, totalOffsets = 0, totalPayloads = 0;
         for (int i = 0, termIndex = 0; i < totalFields; ++i)
         {
-            int f = (int)(flags[i]);
-            int termCount = (int)(numTerms[i]);
+            int f = (int)flags[i];
+            int termCount = (int)numTerms[i];
             for (int j = 0; j < termCount; ++j)
             {
                 int freq = termFreqs[termIndex++];
@@ -566,7 +566,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                     float fieldCharsPerTerm = charsPerTerm[fieldNumOffs[i]];
                     for (int j = 0; j < startOffsets[i].Length; ++j)
                     {
-                        fStartOffsets[j] += (int)((fieldCharsPerTerm * fPositions[j]));
+                        fStartOffsets[j] += (int)(fieldCharsPerTerm * fPositions[j]);
                     }
                 }
 
@@ -575,7 +575,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                     int[] fPrefixLengths = prefixLengths[i];
                     int[] fSuffixLengths = suffixLengths[i];
                     int[] fLengths = lengths[i];
-                    for (int j = 0, end = (int)(numTerms[skip + i]); j < end; ++j)
+                    for (int j = 0, end = (int)numTerms[skip + i]; j < end; ++j)
                     {
                         // delta-decode start offsets and  patch lengths using term lengths
                         int termLength = fPrefixLengths[j] + fSuffixLengths[j];
@@ -603,7 +603,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                 int[] fpositionIndex = positionIndex[i];
                 if (fPositions != null)
                 {
-                    for (int j = 0, end = (int)(numTerms[skip + i]); j < end; ++j)
+                    for (int j = 0, end = (int)numTerms[skip + i]; j < end; ++j)
                     {
                         // delta-decode start offsets
                         for (int k = fpositionIndex[j] + 1; k < fpositionIndex[j + 1]; ++k)
@@ -627,8 +627,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             int termIndex = 0;
             for (int i = 0; i < skip; ++i)
             {
-                int f = (int)(flags[i]);
-                int termCount = (int)(numTerms[i]);
+                int f = (int)flags[i];
+                int termCount = (int)numTerms[i];
                 if ((f & PAYLOADS) != 0)
                 {
                     for (int j = 0; j < termCount; ++j)
@@ -636,7 +636,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                         int freq = termFreqs[termIndex + j];
                         for (int k = 0; k < freq; ++k)
                         {
-                            int l = (int)(reader.Next());
+                            int l = (int)reader.Next();
                             payloadOff += l;
                         }
                     }
@@ -649,8 +649,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             // read doc payload lengths
             for (int i = 0; i < numFields; ++i)
             {
-                int f = (int)(flags[skip + i]);
-                int termCount = (int)(numTerms[skip + i]);
+                int f = (int)flags[skip + i];
+                int termCount = (int)numTerms[skip + i];
                 if ((f & PAYLOADS) != 0)
                 {
                     int totalFreq = positionIndex[i][termCount];
@@ -662,7 +662,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                         int freq = termFreqs[termIndex + j];
                         for (int k = 0; k < freq; ++k)
                         {
-                            int payloadLength = (int)(reader.Next());
+                            int payloadLength = (int)reader.Next();
                             payloadLen += payloadLength;
                             payloadIndex[i][posIdx + 1] = payloadLen;
                             ++posIdx;
@@ -679,8 +679,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
             totalPayloadLength += payloadLen;
             for (int i = skip + numFields; i < totalFields; ++i)
             {
-                int f = (int)(flags[i]);
-                int termCount = (int)(numTerms[i]);
+                int f = (int)flags[i];
+                int termCount = (int)numTerms[i];
                 if ((f & PAYLOADS) != 0)
                 {
                     for (int j = 0; j < termCount; ++j)
@@ -715,13 +715,13 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         int[] fieldFlags = new int[numFields];
         for (int i = 0; i < numFields; ++i)
         {
-            fieldFlags[i] = (int)(flags[skip + i]);
+            fieldFlags[i] = (int)flags[skip + i];
         }
 
         int[] fieldNumTerms = new int[numFields];
         for (int i = 0; i < numFields; ++i)
         {
-            fieldNumTerms[i] = (int)(numTerms[skip + i]);
+            fieldNumTerms[i] = (int)numTerms[skip + i];
         }
 
         int[][] fieldTermFreqs = new int[numFields][];
@@ -734,7 +734,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
 
             for (int i = 0; i < numFields; ++i)
             {
-                int termCount = (int)(numTerms[skip + i]);
+                int termCount = (int)numTerms[skip + i];
                 fieldTermFreqs[i] = new int[termCount];
                 for (int j = 0; j < termCount; ++j)
                 {
@@ -755,13 +755,13 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         int termIndex = 0;
         for (int i = 0; i < skip; ++i)
         {
-            int termCount = (int)(numTerms[i]);
+            int termCount = (int)numTerms[i];
             termIndex += termCount;
         }
 
         for (int i = 0; i < numFields; ++i)
         {
-            int termCount = (int)(numTerms[skip + i]);
+            int termCount = (int)numTerms[skip + i];
             positionIndex[i] = new int[termCount + 1];
             for (int j = 0; j < termCount; ++j)
             {
@@ -784,8 +784,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         int termIndex = 0;
         for (int i = 0; i < skip; ++i)
         {
-            int f = (int)(flags[i]);
-            int termCount = (int)(numTerms[i]);
+            int f = (int)flags[i];
+            int termCount = (int)numTerms[i];
             if ((f & flag) != 0)
             {
                 for (int j = 0; j < termCount; ++j)
@@ -802,8 +802,8 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         // read doc positions
         for (int i = 0; i < numFields; ++i)
         {
-            int f = (int)(flags[skip + i]);
-            int termCount = (int)(numTerms[skip + i]);
+            int f = (int)flags[skip + i];
+            int termCount = (int)numTerms[skip + i];
             if ((f & flag) != 0)
             {
                 int totalFreq = positionIndex[i][termCount];
@@ -814,7 +814,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                     LongsRef nextPositions = reader.Next(totalFreq - j);
                     for (int k = 0; k < nextPositions.length; ++k)
                     {
-                        fieldPositions[j++] = (int)(nextPositions.longs[nextPositions.offset + k]);
+                        fieldPositions[j++] = (int)nextPositions.longs[nextPositions.offset + k];
                     }
                 }
             }

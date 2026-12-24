@@ -37,7 +37,7 @@ public interface DocValuesRangeSupport
     {
         for (int doc = fromDoc; doc < toDoc; doc++)
         {
-            long valueOffset = (long)(doc) * cardinality;
+            long valueOffset = (long)doc * cardinality;
             for (int i = 0; i < cardinality; i++)
             {
                 long value = values[valueOffset + i];

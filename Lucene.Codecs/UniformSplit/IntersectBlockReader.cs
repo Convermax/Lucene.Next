@@ -232,7 +232,7 @@ public class IntersectBlockReader : BlockReader
                         {
                             // The automaton accepts the current term. Record the number of matched bytes and
                             // return the term.
-                            if (Asserts.Enabled && !(byteRunnable.Run(lineTerm.bytes, 0, lineTerm.length)))
+                            if (Asserts.Enabled && !byteRunnable.Run(lineTerm.bytes, 0, lineTerm.length))
                                 throw new InvalidOperationException("byteRunnable.Run(lineTerm.bytes,0,lineTerm.length)");
                             numMatchedBytes = index;
                             if (numConsecutivelyRejectedTerms > 0)
@@ -519,7 +519,7 @@ public class IntersectBlockReader : BlockReader
             }
 
             Array.Copy(seekBytesRef.Bytes(), 0, linearUpperBound.bytes, 0, position);
-            linearUpperBound.bytes[position] = (byte)(maxInterval);
+            linearUpperBound.bytes[position] = (byte)maxInterval;
             linearUpperBound.length = length;
             linear = true;
         }
@@ -544,7 +544,7 @@ public class IntersectBlockReader : BlockReader
                 {
                     // Clear the visited states every time curGen wraps (so very infrequently to not impact
                     // average perf).
-                    Arrays.Fill(visited, (short)(-1));
+                    Arrays.Fill(visited, (short)-1);
                 }
 
                 linear = false;
@@ -634,7 +634,7 @@ public class IntersectBlockReader : BlockReader
                 {
                     int nextChar = Math.Max(c, transition.min);
                     // append either the next sequential char, or the minimum transition
-                    seekBytesRef.Append((byte)(nextChar));
+                    seekBytesRef.Append((byte)nextChar);
                     state = transition.dest;
                     /*
                      * as long as is possible, continue down the minimal path in
@@ -652,7 +652,7 @@ public class IntersectBlockReader : BlockReader
                         this.pclass.transitionAccessor.GetNextTransition(transition);
                         state = transition.dest;
                         // append the minimum transition
-                        seekBytesRef.Append((byte)(transition.min));
+                        seekBytesRef.Append((byte)transition.min);
                         // we found a loop, record it for faster enumeration
                         if (!linear && IsVisited(state))
                         {
@@ -682,7 +682,7 @@ public class IntersectBlockReader : BlockReader
                 // because there is no higher character in binary sort order.
                 if (nextChar++ != 0xff)
                 {
-                    seekBytesRef.SetByteAt(position, (byte)(nextChar));
+                    seekBytesRef.SetByteAt(position, (byte)nextChar);
                     seekBytesRef.SetLength(position + 1);
                     return position;
                 }

@@ -655,7 +655,7 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
                 throw new InvalidOperationException(" read " + s + " when expecting " + value.Length + " floats");
             for (int i = 0; i < floatStrings.Length; i++)
             {
-                value[i] = (byte)(int)(float.Parse(floatStrings[i], CultureInfo.InvariantCulture));
+                value[i] = (byte)(int)float.Parse(floatStrings[i], CultureInfo.InvariantCulture);
             }
         }
 
@@ -690,14 +690,14 @@ public class SimpleTextKnnVectorsReader : KnnVectorsReader
 
     private int ParseInt(BytesRef prefix)
     {
-        if (Asserts.Enabled && !(StartsWith(prefix)))
+        if (Asserts.Enabled && !StartsWith(prefix))
             throw new InvalidOperationException("StartsWith(prefix)");
         return int.Parse(StripPrefix(prefix), CultureInfo.InvariantCulture);
     }
 
     private long ParseLong(BytesRef prefix)
     {
-        if (Asserts.Enabled && !(StartsWith(prefix)))
+        if (Asserts.Enabled && !StartsWith(prefix))
             throw new InvalidOperationException("StartsWith(prefix)");
         return long.Parse(StripPrefix(prefix), CultureInfo.InvariantCulture);
     }

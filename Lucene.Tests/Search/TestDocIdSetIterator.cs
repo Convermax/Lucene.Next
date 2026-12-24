@@ -30,26 +30,26 @@ public class TestDocIdSetIterator : LuceneTestCase
 
     public virtual void TestInvalidRange()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             DocIdSetIterator.Range(5, 4);
-        }));
+        });
     }
 
     public virtual void TestInvalidRangeMin()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             DocIdSetIterator.Range(-1, 4);
-        }));
+        });
     }
 
     public virtual void TestEmptyRange()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             DocIdSetIterator.Range(7, 7);
-        }));
+        });
     }
 
     public virtual void TestRangeAdvance()

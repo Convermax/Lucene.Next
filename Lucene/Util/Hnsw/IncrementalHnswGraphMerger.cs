@@ -142,7 +142,7 @@ public class IncrementalHnswGraphMerger : HnswGraphMerger
         HnswGraph[] graphs = new HnswGraph[graphReaders.Count];
         for (int i = 0; i < graphReaders.Count; i++)
         {
-            HnswGraph graph = ((HnswGraphProvider)(graphReaders[i].reader)).GetGraph(fieldInfo.name);
+            HnswGraph graph = ((HnswGraphProvider)graphReaders[i].reader).GetGraph(fieldInfo.name);
             if (graph.Size() == 0)
             {
                 throw new InvalidOperationException("Graph should not be empty");

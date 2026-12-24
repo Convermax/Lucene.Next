@@ -40,40 +40,40 @@ public class TestSynonymQuery : LuceneTestCase
 
     public virtual void TestBogusParams()
     {
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a")).AddTerm(new Term("field2", "b"));
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), 1.3F);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), float.NaN);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), float.PositiveInfinity);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), float.NegativeInfinity);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), -0.3F);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), 0F);
-        }));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
+        });
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), () =>
         {
             new SynonymQuery.Builder("field1").AddTerm(new Term("field1", "a"), -0F);
-        }));
-        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => new SynonymQuery.Builder(null).AddTerm(new Term("field1", "a"), -0F)));
-        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() => new SynonymQuery.Builder(null).Build()));
+        });
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () => new SynonymQuery.Builder(null).AddTerm(new Term("field1", "a"), -0F));
+        ExpectThrows<NullReferenceException>(typeof(NullReferenceException), () => new SynonymQuery.Builder(null).Build());
     }
 
     public virtual void TestToString()
@@ -267,7 +267,7 @@ public class TestSynonymQuery : LuceneTestCase
             public override FreqAndNormBuffer GetImpacts(int level)
             {
                 FreqAndNormBuffer buffer = new FreqAndNormBuffer();
-                Arrays.Stream(this.pclass.impacts[level]).ForEach(((impact) => buffer.Add(impact.freq, impact.norm)));
+                Arrays.Stream(this.pclass.impacts[level]).ForEach((impact) => buffer.Add(impact.freq, impact.norm));
                 return buffer;
             }
 

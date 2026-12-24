@@ -16,7 +16,7 @@ public class TestCharArrayMap : LuceneTestCase
             key = new char[len];
             for (int j = 0; j < key.Length; j++)
             {
-                key[j] = (char)(Random().NextInt(127));
+                key[j] = (char)Random().NextInt(127);
             }
 
             string keyStr = new string(key);
@@ -61,7 +61,7 @@ public class TestCharArrayMap : LuceneTestCase
         foreach (object o in cs)
         {
             AssertTrue(cm.ContainsKey(o));
-            char[] co = (char[])(o);
+            char[] co = (char[])o;
             AssertTrue(cm.ContainsKey(co, 0, co.Length));
             n++;
         }
@@ -73,10 +73,10 @@ public class TestCharArrayMap : LuceneTestCase
         AssertEquals(0, cs.Count);
         AssertEquals(0, cm.Count);
         // keySet() should not allow adding new keys
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() =>
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () =>
         {
             cs.Add("test");
-        }));
+        });
         cm.PutAll(hm);
         AssertEquals(hm.Count, cs.Count);
         AssertEquals(cm.Count, cs.Count);
@@ -89,7 +89,7 @@ public class TestCharArrayMap : LuceneTestCase
             int val = entry.GetValue();
             AssertEquals(cm.GetValueOrDefaultNullable(key, null), val);
             entry.SetValue(val * 100);
-            AssertEquals(val * 100, (int)(cm.GetValueOrDefaultNullable(key, null)));
+            AssertEquals(val * 100, (int)cm.GetValueOrDefaultNullable(key, null));
             n++;
         }
 
@@ -105,7 +105,7 @@ public class TestCharArrayMap : LuceneTestCase
             int val = iter2.CurrentValue();
             AssertEquals(hm[new string(keyc)], val);
             iter2.SetValue(val * 100);
-            AssertEquals(val * 100, (int)(cm.GetValueOrDefaultNullable(keyc, null)));
+            AssertEquals(val * 100, (int)cm.GetValueOrDefaultNullable(keyc, null));
             n++;
         }
 
@@ -133,29 +133,29 @@ public class TestCharArrayMap : LuceneTestCase
         string NOT_IN_MAP = "SirGallahad";
         AssertFalse("Test String already exists in map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
         AssertNull("Test String already exists in map", unmodifiableMap.GetValueOrDefaultNullable(NOT_IN_MAP, null));
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.Put(NOT_IN_MAP.ToCharArray(), 3)));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => unmodifiableMap.Put(NOT_IN_MAP.ToCharArray(), 3));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
         AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefaultNullable(NOT_IN_MAP, null));
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.Put(NOT_IN_MAP, 3)));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => unmodifiableMap.Put(NOT_IN_MAP, 3));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
         AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefaultNullable(NOT_IN_MAP, null));
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.Put(new StringBuilder(NOT_IN_MAP), 3)));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => unmodifiableMap.Put(new StringBuilder(NOT_IN_MAP), 3));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
         AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefaultNullable(NOT_IN_MAP, null));
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
         ExpectThrows<NotSupportedException>(typeof(NotSupportedException), unmodifiableMap.Clear);
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.EntrySet().Clear()));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => unmodifiableMap.EntrySet().Clear());
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.KeySet().Clear()));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => unmodifiableMap.KeySet().Clear());
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.Put((object)(NOT_IN_MAP), 3)));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => unmodifiableMap.Put((object)NOT_IN_MAP, 3));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
         AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefaultNullable(NOT_IN_MAP, null));
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);
-        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), (() => unmodifiableMap.PutAll(Collections.SingletonMap(NOT_IN_MAP, 3))));
+        ExpectThrows<NotSupportedException>(typeof(NotSupportedException), () => unmodifiableMap.PutAll(Collections.SingletonMap(NOT_IN_MAP, 3)));
         AssertFalse("Test String has been added to unmodifiable map", unmodifiableMap.ContainsKey(NOT_IN_MAP));
         AssertNull("Test String has been added to unmodifiable map", unmodifiableMap.GetValueOrDefaultNullable(NOT_IN_MAP, null));
         AssertEquals("Size of unmodifiable map has changed", size, unmodifiableMap.Count);

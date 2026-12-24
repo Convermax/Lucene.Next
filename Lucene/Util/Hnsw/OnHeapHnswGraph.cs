@@ -42,7 +42,7 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
         // Neighbours' size on upper levels (nsize) and level 0 (nsize0)
         // We allocate extra space for neighbours, but then prune them to keep allowed maximum
         this.nsize = M + 1;
-        this.nsize0 = (M * 2 + 1);
+        this.nsize0 = M * 2 + 1;
         noGrowth = numNodes != -1;
         if (noGrowth == false)
         {
@@ -128,12 +128,12 @@ public sealed class OnHeapHnswGraph : HnswGraph, Accountable
             graph[node] = ArrayUtil.GrowExact(graph[node], level + 1);
         }
 
-        graph[node][level] = new NeighborArray(level == 0 ? nsize0 : nsize, true, ((l) =>
+        graph[node][level] = new NeighborArray(level == 0 ? nsize0 : nsize, true, (l) =>
         {
             if (Asserts.Enabled && !(l > 0))
                 throw new InvalidOperationException("l>0");
             graphRamBytesUsed.Add(l);
-        }));
+        });
         maxNodeId.AccumulateAndGet(node, Math.Max);
     }
 

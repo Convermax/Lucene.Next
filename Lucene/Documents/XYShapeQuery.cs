@@ -17,7 +17,7 @@ internal sealed class XYShapeQuery : SpatialQuery
 
     protected override Component2D CreateComponent2D(params Geometry[] geometries)
     {
-        return XYGeometry.Create((XYGeometry[])(geometries));
+        return XYGeometry.Create((XYGeometry[])geometries);
     }
 
     internal static SpatialVisitor GetSpatialVisitor(Component2D component2D)
@@ -40,7 +40,7 @@ internal sealed class XYShapeQuery : SpatialQuery
         protected override Predicate<byte[]> Intersects()
         {
             ShapeField.DecodedTriangle scratchTriangle = new ShapeField.DecodedTriangle();
-            return ((triangle) =>
+            return (triangle) =>
             {
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
@@ -75,13 +75,13 @@ internal sealed class XYShapeQuery : SpatialQuery
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
                 }
-            });
+            };
         }
 
         protected override Predicate<byte[]> Within()
         {
             ShapeField.DecodedTriangle scratchTriangle = new ShapeField.DecodedTriangle();
-            return ((triangle) =>
+            return (triangle) =>
             {
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
@@ -116,13 +116,13 @@ internal sealed class XYShapeQuery : SpatialQuery
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
                 }
-            });
+            };
         }
 
         internal override Func<byte[], Component2D.WithinRelation> Contains()
         {
             ShapeField.DecodedTriangle scratchTriangle = new ShapeField.DecodedTriangle();
-            return ((triangle) =>
+            return (triangle) =>
             {
                 ShapeField.DecodeTriangle(triangle, scratchTriangle);
                 switch (scratchTriangle.type)
@@ -157,7 +157,7 @@ internal sealed class XYShapeQuery : SpatialQuery
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
                 }
-            });
+            };
         }
 
         private readonly Component2D component2D;

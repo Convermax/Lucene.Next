@@ -90,7 +90,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
                     using (IndexInput @in = dir.OpenInput(name, IOContext.READONCE))
                     {
                         @out.CopyBytes(@in, flipOffset);
-                        @out.WriteByte((byte)((@in.ReadByte() + TestUtil.NextInt(Random(), 0x01, 0xFF))));
+                        @out.WriteByte((byte)(@in.ReadByte() + TestUtil.NextInt(Random(), 0x01, 0xFF)));
                         @out.CopyBytes(@in, victimLength - flipOffset - 1);
                     }
                 }
@@ -99,7 +99,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
             }
 
             // corruption must be detected
-            ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), (() =>
+            ExpectThrows<CorruptIndexException>(typeof(CorruptIndexException), () =>
             {
                 using (IndexReader reader = DirectoryReader.Open(dirCopy))
                 {
@@ -108,7 +108,7 @@ public class TestAllFilesDetectMismatchedChecksum : LuceneTestCase
                         context.Reader().CheckIntegrity();
                     }
                 }
-            }));
+            });
         }
     }
 }

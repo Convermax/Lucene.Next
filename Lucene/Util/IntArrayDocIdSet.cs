@@ -15,7 +15,7 @@ public sealed class IntArrayDocIdSet : DocIdSet
         }
 
         this.docs = docs;
-        if (Asserts.Enabled && !(AssertArraySorted(docs, length)))
+        if (Asserts.Enabled && !AssertArraySorted(docs, length))
             throw new InvalidOperationException("IntArrayDocIdSet need docs to be sorted" + Arrays.ToString(ArrayUtil.CopyOfSubArray(docs, 0, length)));
         this.length = length;
     }

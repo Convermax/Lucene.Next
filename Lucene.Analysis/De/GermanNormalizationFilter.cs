@@ -62,7 +62,7 @@ public sealed class GermanNormalizationFilter : TokenFilter
                         buffer[i++] = 's';
                         buffer = termAtt.ResizeBuffer(1 + length);
                         if (i < length)
-                            Array.Copy(buffer, i, buffer, i + 1, (length - i));
+                            Array.Copy(buffer, i, buffer, i + 1, length - i);
                         buffer[i] = 's';
                         length++;
                         state = N;
