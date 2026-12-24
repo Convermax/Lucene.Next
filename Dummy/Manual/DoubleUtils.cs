@@ -27,13 +27,11 @@ public class DoubleUtils
     }
     public static long DoubleToRawInt64Bits(double value)
     {
-        var bytes = BitConverter.GetBytes(value);
-        return BitConverter.ToInt64(bytes, 0);
+        return BitConverter.DoubleToInt64Bits(value);
     }
 
     internal static double LongBitsToDouble(long v)
     {
-        var bytes = BitConverter.GetBytes(v);
-        return BitConverter.ToDouble(bytes);
+        return BitConverter.Int64BitsToDouble(v);
     }
 }
