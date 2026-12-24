@@ -1,4 +1,4 @@
-// Generated from hindi.sbl by Snowball 3.0.0 - https://snowballstem.org/
+// Generated from hindi.sbl by Snowball 3.2.1 - https://snowballstem.org/
 // Translated to C# by tools/port/snowball2cs.py.
 
 namespace Snowball;

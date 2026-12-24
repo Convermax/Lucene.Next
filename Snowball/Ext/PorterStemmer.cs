@@ -1,4 +1,4 @@
-// Generated from porter.sbl by Snowball 3.0.0 - https://snowballstem.org/
+// Generated from porter.sbl by Snowball 3.2.1 - https://snowballstem.org/
 // Translated to C# by tools/port/snowball2cs.py.
 
 namespace Snowball;
@@ -74,32 +74,30 @@ public class PorterStemmer : SnowballStemmer
 
     private static readonly Among[] a_5 =
     {
-        new Among("ic", -1, 1),
-        new Among("ance", -1, 1),
-        new Among("ence", -1, 1),
-        new Among("able", -1, 1),
-        new Among("ible", -1, 1),
-        new Among("ate", -1, 1),
-        new Among("ive", -1, 1),
-        new Among("ize", -1, 1),
-        new Among("iti", -1, 1),
-        new Among("al", -1, 1),
-        new Among("ism", -1, 1),
-        new Among("ion", -1, 2),
-        new Among("er", -1, 1),
-        new Among("ous", -1, 1),
-        new Among("ant", -1, 1),
-        new Among("ent", -1, 1),
-        new Among("ment", 15, 1),
-        new Among("ement", 16, 1),
-        new Among("ou", -1, 1)
+        new Among("ic", -1, -1),
+        new Among("ance", -1, -1),
+        new Among("ence", -1, -1),
+        new Among("able", -1, -1),
+        new Among("ible", -1, -1),
+        new Among("ate", -1, -1),
+        new Among("ive", -1, -1),
+        new Among("ize", -1, -1),
+        new Among("iti", -1, -1),
+        new Among("al", -1, -1),
+        new Among("ism", -1, -1),
+        new Among("ion", -1, 1),
+        new Among("er", -1, -1),
+        new Among("ous", -1, -1),
+        new Among("ant", -1, -1),
+        new Among("ent", -1, -1),
+        new Among("ment", 15, -1),
+        new Among("ement", 16, -1),
+        new Among("ou", -1, -1)
     };
 
     private static readonly char[] g_v = { (char)17, (char)65, (char)16, (char)1 };
 
     private static readonly char[] g_v_WXY = { (char)1, (char)17, (char)65, (char)208, (char)1 };
-    private int I_p2;
-    private int I_p1;
 
     private bool r_shortv()
     {
@@ -114,337 +112,12 @@ public class PorterStemmer : SnowballStemmer
         return out_grouping_b(g_v, 97, 121);
     }
 
-    private bool r_R1()
-    {
-        return I_p1 <= cursor;
-    }
-
-    private bool r_R2()
-    {
-        return I_p2 <= cursor;
-    }
-
-    private bool r_Step_1a()
-    {
-        int among_var;
-        ket = cursor;
-        among_var = find_among_b(a_0);
-        if (among_var == 0)
-        {
-            return false;
-        }
-        bra = cursor;
-        switch (among_var)
-        {
-            case 1:
-                slice_from("ss");
-                break;
-            case 2:
-                slice_from("i");
-                break;
-            case 3:
-                slice_del();
-                break;
-        }
-        return true;
-    }
-
-    private bool r_Step_1b()
-    {
-        int among_var;
-        ket = cursor;
-        among_var = find_among_b(a_2);
-        if (among_var == 0)
-        {
-            return false;
-        }
-        bra = cursor;
-        switch (among_var)
-        {
-            case 1:
-                if (!r_R1())
-                {
-                    return false;
-                }
-                slice_from("ee");
-                break;
-            case 2:
-                int v_1 = limit - cursor;
-                if (!go_out_grouping_b(g_v, 97, 121))
-                {
-                    return false;
-                }
-                cursor--;
-                cursor = limit - v_1;
-                slice_del();
-                int v_2 = limit - cursor;
-                among_var = find_among_b(a_1);
-                cursor = limit - v_2;
-                switch (among_var)
-                {
-                    case 1:
-                        {
-                            int c = cursor;
-                            insert(cursor, cursor, "e");
-                            cursor = c;
-                        }
-                        break;
-                    case 2:
-                        ket = cursor;
-                        if (cursor <= limit_backward)
-                        {
-                            return false;
-                        }
-                        cursor--;
-                        bra = cursor;
-                        slice_del();
-                        break;
-                    case 3:
-                        if (cursor != I_p1)
-                        {
-                            return false;
-                        }
-                        int v_3 = limit - cursor;
-                        if (!r_shortv())
-                        {
-                            return false;
-                        }
-                        cursor = limit - v_3;
-                        {
-                            int c = cursor;
-                            insert(cursor, cursor, "e");
-                            cursor = c;
-                        }
-                        break;
-                }
-                break;
-        }
-        return true;
-    }
-
-    private bool r_Step_1c()
-    {
-        ket = cursor;
-        {
-            int v_1 = limit - cursor;
-            {
-                if (!(eq_s_b("y")))
-                {
-                    goto lab1_1;
-                }
-                goto lab0_0;
-            }
-            lab1_1: ;
-            cursor = limit - v_1;
-            if (!(eq_s_b("Y")))
-            {
-                return false;
-            }
-        }
-        lab0_0: ;
-        bra = cursor;
-        if (!go_out_grouping_b(g_v, 97, 121))
-        {
-            return false;
-        }
-        cursor--;
-        slice_from("i");
-        return true;
-    }
-
-    private bool r_Step_2()
-    {
-        int among_var;
-        ket = cursor;
-        among_var = find_among_b(a_3);
-        if (among_var == 0)
-        {
-            return false;
-        }
-        bra = cursor;
-        if (!r_R1())
-        {
-            return false;
-        }
-        switch (among_var)
-        {
-            case 1:
-                slice_from("tion");
-                break;
-            case 2:
-                slice_from("ence");
-                break;
-            case 3:
-                slice_from("ance");
-                break;
-            case 4:
-                slice_from("able");
-                break;
-            case 5:
-                slice_from("ent");
-                break;
-            case 6:
-                slice_from("e");
-                break;
-            case 7:
-                slice_from("ize");
-                break;
-            case 8:
-                slice_from("ate");
-                break;
-            case 9:
-                slice_from("al");
-                break;
-            case 10:
-                slice_from("ful");
-                break;
-            case 11:
-                slice_from("ous");
-                break;
-            case 12:
-                slice_from("ive");
-                break;
-            case 13:
-                slice_from("ble");
-                break;
-        }
-        return true;
-    }
-
-    private bool r_Step_3()
-    {
-        int among_var;
-        ket = cursor;
-        among_var = find_among_b(a_4);
-        if (among_var == 0)
-        {
-            return false;
-        }
-        bra = cursor;
-        if (!r_R1())
-        {
-            return false;
-        }
-        switch (among_var)
-        {
-            case 1:
-                slice_from("al");
-                break;
-            case 2:
-                slice_from("ic");
-                break;
-            case 3:
-                slice_del();
-                break;
-        }
-        return true;
-    }
-
-    private bool r_Step_4()
-    {
-        int among_var;
-        ket = cursor;
-        among_var = find_among_b(a_5);
-        if (among_var == 0)
-        {
-            return false;
-        }
-        bra = cursor;
-        if (!r_R2())
-        {
-            return false;
-        }
-        switch (among_var)
-        {
-            case 1:
-                slice_del();
-                break;
-            case 2:
-                {
-                    int v_1 = limit - cursor;
-                    {
-                        if (!(eq_s_b("s")))
-                        {
-                            goto lab1_1;
-                        }
-                        goto lab0_0;
-                    }
-                    lab1_1: ;
-                    cursor = limit - v_1;
-                    if (!(eq_s_b("t")))
-                    {
-                        return false;
-                    }
-                }
-                lab0_0: ;
-                slice_del();
-                break;
-        }
-        return true;
-    }
-
-    private bool r_Step_5a()
-    {
-        ket = cursor;
-        if (!(eq_s_b("e")))
-        {
-            return false;
-        }
-        bra = cursor;
-        {
-            {
-                if (!r_R2())
-                {
-                    goto lab1_1;
-                }
-                goto lab0_0;
-            }
-            lab1_1: ;
-            if (!r_R1())
-            {
-                return false;
-            }
-            {
-                int v_1 = limit - cursor;
-                {
-                    if (!r_shortv())
-                    {
-                        goto lab2_2;
-                    }
-                    return false;
-                }
-                lab2_2: ;
-                cursor = limit - v_1;
-            }
-        }
-        lab0_0: ;
-        slice_del();
-        return true;
-    }
-
-    private bool r_Step_5b()
-    {
-        ket = cursor;
-        if (!(eq_s_b("l")))
-        {
-            return false;
-        }
-        bra = cursor;
-        if (!r_R2())
-        {
-            return false;
-        }
-        if (!(eq_s_b("l")))
-        {
-            return false;
-        }
-        slice_del();
-        return true;
-    }
-
     public override bool Stem()
     {
+        int among_var;
         bool B_Y_found;
+        int I_p2;
+        int I_p1;
         B_Y_found = false;
         int v_1 = cursor;
         {
@@ -533,72 +206,354 @@ public class PorterStemmer : SnowballStemmer
         limit_backward = cursor;
         cursor = limit;
         int v_6 = limit - cursor;
-        r_Step_1a();
-        cursor = limit - v_6;
-        int v_7 = limit - cursor;
-        r_Step_1b();
-        cursor = limit - v_7;
-        int v_8 = limit - cursor;
-        r_Step_1c();
-        cursor = limit - v_8;
-        int v_9 = limit - cursor;
-        r_Step_2();
-        cursor = limit - v_9;
-        int v_10 = limit - cursor;
-        r_Step_3();
-        cursor = limit - v_10;
-        int v_11 = limit - cursor;
-        r_Step_4();
-        cursor = limit - v_11;
-        int v_12 = limit - cursor;
-        r_Step_5a();
-        cursor = limit - v_12;
-        int v_13 = limit - cursor;
-        r_Step_5b();
-        cursor = limit - v_13;
-        cursor = limit_backward;
-        int v_14 = cursor;
         {
-            if (!B_Y_found)
+            ket = cursor;
+            among_var = find_among_b(a_0);
+            if (among_var == 0)
             {
                 goto lab6_6;
             }
+            bra = cursor;
+            switch (among_var)
+            {
+                case 1:
+                    slice_from("ss");
+                    break;
+                case 2:
+                    slice_from("i");
+                    break;
+                case 3:
+                    slice_del();
+                    break;
+            }
+        }
+        lab6_6: ;
+        cursor = limit - v_6;
+        int v_7 = limit - cursor;
+        {
+            ket = cursor;
+            among_var = find_among_b(a_2);
+            if (among_var == 0)
+            {
+                goto lab7_7;
+            }
+            bra = cursor;
+            switch (among_var)
+            {
+                case 1:
+                    if (I_p1 > cursor)
+                    {
+                        goto lab7_7;
+                    }
+                    slice_from("ee");
+                    break;
+                case 2:
+                    int v_8 = limit - cursor;
+                    if (!go_out_grouping_b(g_v, 97, 121))
+                    {
+                        goto lab7_7;
+                    }
+                    cursor--;
+                    cursor = limit - v_8;
+                    slice_del();
+                    int v_9 = limit - cursor;
+                    among_var = find_among_b(a_1);
+                    cursor = limit - v_9;
+                    switch (among_var)
+                    {
+                        case 1:
+                            {
+                                int c = cursor;
+                                insert(cursor, cursor, "e");
+                                cursor = c;
+                            }
+                            break;
+                        case 2:
+                            ket = cursor;
+                            if (cursor <= limit_backward)
+                            {
+                                goto lab7_7;
+                            }
+                            cursor--;
+                            bra = cursor;
+                            slice_del();
+                            break;
+                        case 3:
+                            if (cursor != I_p1)
+                            {
+                                goto lab7_7;
+                            }
+                            int v_10 = limit - cursor;
+                            if (!r_shortv())
+                            {
+                                goto lab7_7;
+                            }
+                            cursor = limit - v_10;
+                            {
+                                int c = cursor;
+                                insert(cursor, cursor, "e");
+                                cursor = c;
+                            }
+                            break;
+                    }
+                    break;
+            }
+        }
+        lab7_7: ;
+        cursor = limit - v_7;
+        int v_11 = limit - cursor;
+        {
+            ket = cursor;
+            {
+                {
+                    if (!(eq_s_b("y")))
+                    {
+                        goto lab10_10;
+                    }
+                    goto lab9_9;
+                }
+                lab10_10: ;
+                if (!(eq_s_b("Y")))
+                {
+                    goto lab8_8;
+                }
+            }
+            lab9_9: ;
+            bra = cursor;
+            if (!go_out_grouping_b(g_v, 97, 121))
+            {
+                goto lab8_8;
+            }
+            cursor--;
+            slice_from("i");
+        }
+        lab8_8: ;
+        cursor = limit - v_11;
+        int v_12 = limit - cursor;
+        {
+            ket = cursor;
+            among_var = find_among_b(a_3);
+            if (among_var == 0)
+            {
+                goto lab11_11;
+            }
+            bra = cursor;
+            if (I_p1 > cursor)
+            {
+                goto lab11_11;
+            }
+            switch (among_var)
+            {
+                case 1:
+                    slice_from("tion");
+                    break;
+                case 2:
+                    slice_from("ence");
+                    break;
+                case 3:
+                    slice_from("ance");
+                    break;
+                case 4:
+                    slice_from("able");
+                    break;
+                case 5:
+                    slice_from("ent");
+                    break;
+                case 6:
+                    slice_from("e");
+                    break;
+                case 7:
+                    slice_from("ize");
+                    break;
+                case 8:
+                    slice_from("ate");
+                    break;
+                case 9:
+                    slice_from("al");
+                    break;
+                case 10:
+                    slice_from("ful");
+                    break;
+                case 11:
+                    slice_from("ous");
+                    break;
+                case 12:
+                    slice_from("ive");
+                    break;
+                case 13:
+                    slice_from("ble");
+                    break;
+            }
+        }
+        lab11_11: ;
+        cursor = limit - v_12;
+        int v_13 = limit - cursor;
+        {
+            ket = cursor;
+            among_var = find_among_b(a_4);
+            if (among_var == 0)
+            {
+                goto lab12_12;
+            }
+            bra = cursor;
+            if (I_p1 > cursor)
+            {
+                goto lab12_12;
+            }
+            switch (among_var)
+            {
+                case 1:
+                    slice_from("al");
+                    break;
+                case 2:
+                    slice_from("ic");
+                    break;
+                case 3:
+                    slice_del();
+                    break;
+            }
+        }
+        lab12_12: ;
+        cursor = limit - v_13;
+        int v_14 = limit - cursor;
+        {
+            ket = cursor;
+            among_var = find_among_b(a_5);
+            if (among_var == 0)
+            {
+                goto lab13_13;
+            }
+            bra = cursor;
+            if (I_p2 > cursor)
+            {
+                goto lab13_13;
+            }
+            switch (among_var)
+            {
+                case 1:
+                    {
+                        {
+                            if (!(eq_s_b("s")))
+                            {
+                                goto lab15_15;
+                            }
+                            goto lab14_14;
+                        }
+                        lab15_15: ;
+                        if (!(eq_s_b("t")))
+                        {
+                            goto lab13_13;
+                        }
+                    }
+                    lab14_14: ;
+                    break;
+            }
+            slice_del();
+        }
+        lab13_13: ;
+        cursor = limit - v_14;
+        int v_15 = limit - cursor;
+        {
+            ket = cursor;
+            if (!(eq_s_b("e")))
+            {
+                goto lab16_16;
+            }
+            bra = cursor;
+            {
+                {
+                    if (I_p2 > cursor)
+                    {
+                        goto lab18_18;
+                    }
+                    goto lab17_17;
+                }
+                lab18_18: ;
+                if (I_p1 > cursor)
+                {
+                    goto lab16_16;
+                }
+                {
+                    int v_16 = limit - cursor;
+                    {
+                        if (!r_shortv())
+                        {
+                            goto lab19_19;
+                        }
+                        goto lab16_16;
+                    }
+                    lab19_19: ;
+                    cursor = limit - v_16;
+                }
+            }
+            lab17_17: ;
+            slice_del();
+        }
+        lab16_16: ;
+        cursor = limit - v_15;
+        int v_17 = limit - cursor;
+        {
+            ket = cursor;
+            if (!(eq_s_b("l")))
+            {
+                goto lab20_20;
+            }
+            bra = cursor;
+            if (I_p2 > cursor)
+            {
+                goto lab20_20;
+            }
+            if (!(eq_s_b("l")))
+            {
+                goto lab20_20;
+            }
+            slice_del();
+        }
+        lab20_20: ;
+        cursor = limit - v_17;
+        cursor = limit_backward;
+        int v_18 = cursor;
+        {
+            if (!B_Y_found)
+            {
+                goto lab21_21;
+            }
             while (true)
             {
-                int v_15 = cursor;
+                int v_19 = cursor;
                 {
                     while (true)
                     {
-                        int v_16 = cursor;
+                        int v_20 = cursor;
                         {
                             bra = cursor;
                             if (!(eq_s("Y")))
                             {
-                                goto lab9_9;
+                                goto lab24_24;
                             }
                             ket = cursor;
-                            cursor = v_16;
-                            goto golab8_8;
+                            cursor = v_20;
+                            goto golab23_23;
                         }
-                        lab9_9: ;
-                        cursor = v_16;
+                        lab24_24: ;
+                        cursor = v_20;
                         if (cursor >= limit)
                         {
-                            goto lab7_7;
+                            goto lab22_22;
                         }
                         cursor++;
                     }
-                    golab8_8: ;
+                    golab23_23: ;
                     slice_from("y");
                     continue;
                 }
-                lab7_7: ;
-                cursor = v_15;
+                lab22_22: ;
+                cursor = v_19;
                 break;
             }
         }
-        lab6_6: ;
-        cursor = v_14;
+        lab21_21: ;
+        cursor = v_18;
         return true;
     }
 

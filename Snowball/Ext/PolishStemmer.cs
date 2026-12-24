@@ -1,4 +1,4 @@
-// Generated from polish.sbl by Snowball 3.0.0 - https://snowballstem.org/
+// Generated from polish.sbl by Snowball 3.2.1 - https://snowballstem.org/
 // Translated to C# by tools/port/snowball2cs.py.
 
 namespace Snowball;
@@ -7,11 +7,11 @@ public class PolishStemmer : SnowballStemmer
 {
     private static readonly Among[] a_0 =
     {
-        new Among("by\u015Bcie", -1, 1),
-        new Among("bym", -1, 1),
-        new Among("by", -1, 1),
-        new Among("by\u015Bmy", -1, 1),
-        new Among("by\u015B", -1, 1)
+        new Among("by\u015Bcie", -1, -1),
+        new Among("bym", -1, -1),
+        new Among("by", -1, -1),
+        new Among("by\u015Bmy", -1, -1),
+        new Among("by\u015B", -1, -1)
     };
 
     private static readonly Among[] a_1 =
@@ -160,156 +160,30 @@ public class PolishStemmer : SnowballStemmer
     };
     private int I_p1;
 
-    private bool r_mark_regions()
-    {
-        I_p1 = limit;
-        if (!go_out_grouping(g_v, 97, 281))
-        {
-            return false;
-        }
-        cursor++;
-        if (!go_in_grouping(g_v, 97, 281))
-        {
-            return false;
-        }
-        cursor++;
-        I_p1 = cursor;
-        return true;
-    }
-
     private bool r_R1()
     {
         return I_p1 <= cursor;
     }
 
-    private bool r_remove_endings()
-    {
-        int among_var;
-        int v_1 = limit - cursor;
-        {
-            if (cursor < I_p1)
-            {
-                goto lab0_0;
-            }
-            int v_2 = limit_backward;
-            limit_backward = I_p1;
-            ket = cursor;
-            if (find_among_b(a_0) == 0)
-            {
-                limit_backward = v_2;
-                goto lab0_0;
-            }
-            bra = cursor;
-            limit_backward = v_2;
-            slice_del();
-        }
-        lab0_0: ;
-        cursor = limit - v_1;
-        ket = cursor;
-        among_var = find_among_b(a_2);
-        if (among_var == 0)
-        {
-            return false;
-        }
-        bra = cursor;
-        switch (among_var)
-        {
-            case 1:
-                slice_del();
-                break;
-            case 2:
-                slice_from("s");
-                break;
-            case 3:
-                {
-                    int v_3 = limit - cursor;
-                    {
-                        int v_4 = limit - cursor;
-                        if (!r_R1())
-                        {
-                            goto lab2_2;
-                        }
-                        cursor = limit - v_4;
-                        slice_del();
-                        goto lab1_1;
-                    }
-                    lab2_2: ;
-                    cursor = limit - v_3;
-                    slice_from("s");
-                }
-                lab1_1: ;
-                break;
-            case 4:
-                slice_from("\u0142");
-                break;
-            case 5:
-                slice_del();
-                int v_5 = limit - cursor;
-                {
-                    ket = cursor;
-                    among_var = find_among_b(a_1);
-                    if (among_var == 0)
-                    {
-                        cursor = limit - v_5;
-                        goto lab3_3;
-                    }
-                    bra = cursor;
-                    switch (among_var)
-                    {
-                        case 1:
-                            slice_del();
-                            break;
-                        case 2:
-                            slice_from("s");
-                            break;
-                    }
-                }
-                lab3_3: ;
-                break;
-        }
-        return true;
-    }
-
-    private bool r_normalize_consonant()
-    {
-        int among_var;
-        ket = cursor;
-        among_var = find_among_b(a_3);
-        if (among_var == 0)
-        {
-            return false;
-        }
-        bra = cursor;
-        {
-            if (cursor > limit_backward)
-            {
-                goto lab0_0;
-            }
-            return false;
-        }
-        lab0_0: ;
-        switch (among_var)
-        {
-            case 1:
-                slice_from("c");
-                break;
-            case 2:
-                slice_from("n");
-                break;
-            case 3:
-                slice_from("s");
-                break;
-            case 4:
-                slice_from("z");
-                break;
-        }
-        return true;
-    }
-
     public override bool Stem()
     {
+        int among_var;
         int v_1 = cursor;
-        r_mark_regions();
+        {
+            I_p1 = limit;
+            if (!go_out_grouping(g_v, 97, 281))
+            {
+                goto lab0_0;
+            }
+            cursor++;
+            if (!go_in_grouping(g_v, 97, 281))
+            {
+                goto lab0_0;
+            }
+            cursor++;
+            I_p1 = cursor;
+        }
+        lab0_0: ;
         cursor = v_1;
         {
             int v_2 = cursor;
@@ -318,30 +192,140 @@ public class PolishStemmer : SnowballStemmer
                     int c = cursor + 2;
                     if (c > limit)
                     {
-                        goto lab1_1;
+                        goto lab2_2;
                     }
                     cursor = c;
                 }
                 limit_backward = cursor;
                 cursor = limit;
-                if (!r_remove_endings())
+                int v_3 = limit - cursor;
                 {
-                    goto lab1_1;
+                    if (cursor < I_p1)
+                    {
+                        goto lab3_3;
+                    }
+                    int v_4 = limit_backward;
+                    limit_backward = I_p1;
+                    ket = cursor;
+                    if (find_among_b(a_0) == 0)
+                    {
+                        limit_backward = v_4;
+                        goto lab3_3;
+                    }
+                    bra = cursor;
+                    limit_backward = v_4;
+                    slice_del();
                 }
+                lab3_3: ;
+                cursor = limit - v_3;
+                ket = cursor;
+                among_var = find_among_b(a_2);
+                if (among_var == 0)
+                {
+                    goto lab2_2;
+                }
+                bra = cursor;
+                switch (among_var)
+                {
+                    case 1:
+                        slice_del();
+                        break;
+                    case 2:
+                        slice_from("s");
+                        break;
+                    case 3:
+                        {
+                            int v_5 = limit - cursor;
+                            {
+                                if (I_p1 > cursor)
+                                {
+                                    goto lab5_5;
+                                }
+                                slice_del();
+                                goto lab4_4;
+                            }
+                            lab5_5: ;
+                            cursor = limit - v_5;
+                            slice_from("s");
+                        }
+                        lab4_4: ;
+                        break;
+                    case 4:
+                        slice_from("\u0142");
+                        break;
+                    case 5:
+                        slice_del();
+                        int v_6 = limit - cursor;
+                        {
+                            ket = cursor;
+                            among_var = find_among_b(a_1);
+                            if (among_var == 0)
+                            {
+                                cursor = limit - v_6;
+                                goto lab6_6;
+                            }
+                            bra = cursor;
+                            switch (among_var)
+                            {
+                                case 1:
+                                    slice_del();
+                                    break;
+                                case 2:
+                                    slice_from("s");
+                                    break;
+                            }
+                        }
+                        lab6_6: ;
+                        break;
+                }
+                int v_7 = limit - cursor;
+                {
+                    ket = cursor;
+                    if (!(eq_s_b("'")))
+                    {
+                        cursor = limit - v_7;
+                        goto lab7_7;
+                    }
+                    bra = cursor;
+                    slice_del();
+                }
+                lab7_7: ;
                 cursor = limit_backward;
-                goto lab0_0;
+                goto lab1_1;
             }
-            lab1_1: ;
+            lab2_2: ;
             cursor = v_2;
             limit_backward = cursor;
             cursor = limit;
-            if (!r_normalize_consonant())
+            ket = cursor;
+            among_var = find_among_b(a_3);
+            if (among_var == 0)
             {
                 return false;
             }
+            bra = cursor;
+            if (cursor <= limit_backward)
+            {
+                return false;
+            }
+            switch (among_var)
+            {
+                case 1:
+                    slice_from("c");
+                    break;
+                case 2:
+                    slice_from("n");
+                    break;
+                case 3:
+                    slice_from("s");
+                    break;
+                case 4:
+                    slice_from("z");
+                    break;
+            }
             cursor = limit_backward;
         }
-        lab0_0: ;
+        lab1_1: ;
         return true;
     }
 
