@@ -937,7 +937,7 @@ id	kind	what	verdict	reviewed	version	note	title
 16241	issue	feature	no	2026-12-24	0 comments	nori analyzer is not ported	analysis-nori cannot analyze NFD-form Hangul as Korean morphemes
 16245	pull	format	no	2026-12-24	07d0deb4	Simple64 for term suffix lengths: changes the terms dictionary format; slower in author's runs	Simple64
 16246	pull	other	no	2026-12-24	531a9d99	touches nothing we have, only highlighter	Fix FVH StringIndexOutOfBoundsException with overlapping token offsets
-16248	pull	memory	take	2026-12-24	beea9543	Payload buffers are allocated and filled for enums that did not ask for payloads; 3-line change in Lucene104PostingsReader	Allocate postings payload buffers only when the query requests them
+16248	pull	memory	taken	2026-12-24	beea9543	payload buffers only for queries that ask for payloads; together with #17024	Allocate postings payload buffers only when the query requests them
 16261	pull	bug	have	2026-12-24	b3257df0	Our AbstractSet stand-in has no Equals/GetHashCode override, so CharArraySet compares by reference and the contract holds (Java compares content)	Fix CharArraySet equals/hashCode contract
 16263	issue	feature	no	2026-12-24	10 comments	Length-aware vector score normalization; benwtrent advises changing the vectors instead	Bias Towards Short Text Segments in Vector Search Results
 16265	issue	test	no	2026-12-24	0 comments	Test of a sandbox query; sandbox is not ported	TestSortedDvMultiRangeQuery.testDuelWithStandardDisjunction failure
@@ -1126,7 +1126,7 @@ id	kind	what	verdict	reviewed	version	note	title
 17013	pull	speed	no	2026-12-24	c2497127	off-heap bulk scoring of quantized vectors with Java memory segments; we do not quantize	Off-heap bulk scoring for Lucene104 scalar quantized vectors
 17015	issue	api	have	2026-12-24	1 comments	SynonymFilter and WordDelimiterFilter are still in our code; only their deprecation is discussed	Should we un-deprecate synonym filter and word delimiter filter?
 17016	issue	api	no	2026-12-24	5 comments	Filter was removed by #16964, which we have; nothing of ours uses it. If Java restores it, it comes with branch_11x	Restore and un-deprecate FixBrokenOffsetsFilter
-17024	pull	memory	take	2026-12-24	649a0933	Each postings enum allocates a 1 KB bit set and a freq array it may never use; no format change, no objection. Measure before keeping	Allocate postings enum buffers lazily
+17024	pull	memory	taken	2026-12-24	649a0933	1 KB less per enum. Counting 4,000 values from postings takes 17 percent less time and a quarter less memory	Allocate postings enum buffers lazily
 17025	pull	feature	no	2026-12-24	ab6f6f27	Opt-in cache of fuzzy automata; rmuir: not worth the complexity, the query could build them in its constructor	Add FuzzyAutomatonCache to share Levenshtein automata across fuzzy queries
 17031	commit	speed	no	2026-12-24	c20ee1349da	only the postings format with Bloom filters, which we do not use	Reuse delegate term states in BloomFilteringPostingsFormat (#17031)
 17033	pull	other	no	2026-12-24	74168409	touches nothing we have, only suggest	Fix completion dictionary integrity checks

@@ -13,6 +13,27 @@ namespace Lucene.Codecs.Lucene104;
 public sealed class Lucene104PostingsReader : PostingsReaderBase
 {
     internal static readonly VectorizationProvider VECTORIZATION_PROVIDER = VectorizationProvider.GetInstance();
+
+    /// <summary>
+    /// Frequencies returned by postings enums that do not need frequencies. This array is shared
+    /// across all such postings enums and must never be modified.
+    /// </summary>
+    // Ahead of Java: #17024, a postings enum allocates its buffers when it needs them
+    private static readonly int[] ALL_ONES_FREQS = System.Linq.Enumerable.Repeat(1, BLOCK_SIZE).ToArray();
+
+    private static bool AllOnes(int[] buffer)
+    {
+        foreach (int v in buffer)
+        {
+            if (v != 1)
+            {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
     private readonly IndexInput docIn;
     private readonly IndexInput posIn;
     private readonly IndexInput payIn;
@@ -237,7 +258,9 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         /* Variables when the block is stored as a bit set */
         // Since we use a bit set when it's more storage-efficient, the bit set cannot have more than
         // BLOCK_SIZE*32 bits, which is the maximum possible storage requirement with FOR.
-        private readonly FixedBitSet docBitSet = new FixedBitSet(BLOCK_SIZE * (sizeof(int) * 8));
+        // Ahead of Java: #17024. Lazily allocated: only needed if at least one block of the postings list is encoded as a bit
+        // set, which requires at least BLOCK_SIZE docs and is unlikely for low-frequency terms.
+        private FixedBitSet docBitSet;
         private int docBitSetBase;
         // Reuse docBuffer for cumulative pop counts of the words of the bit set.
         private readonly int[] docCumulativeWordPopCounts;
@@ -262,7 +285,9 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
         private int docBufferUpto;
         private IndexInput docIn;
         private PostingDecodingUtil docInUtil;
-        private readonly int[] freqBuffer = new int[BLOCK_SIZE];
+
+        // Shared and read-only (ALL_ONES_FREQS) if frequencies are not needed.
+        private readonly int[] freqBuffer;
         private readonly int[] posDeltaBuffer;
         private readonly int[] payloadLengthBuffer;
         private readonly int[] offsetStartDeltaBuffer;
@@ -339,10 +364,9 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             needsOffsetsOrPayloads = needsOffsets || needsPayloads;
             this.needsImpacts = needsImpacts;
             needsDocsAndFreqsOnly = needsPos == false && needsImpacts == false;
-            if (needsFreq == false)
-            {
-                DummyArrays.Fill(freqBuffer, 1);
-            }
+            // Ahead of Java: #17024. If frequencies are not needed, #freq() always returns 1. Use a shared read-only buffer
+            // rather than allocating and filling one buffer per postings enum.
+            freqBuffer = needsFreq ? new int[BLOCK_SIZE] : ALL_ONES_FREQS;
 
             if (needsImpacts)
             {
@@ -410,7 +434,8 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 endOffset = -1;
             }
 
-            if (indexHasPayloads)
+            // Ahead of Java: #16248, only if the query asks for payloads, not whenever the field has them
+            if (needsPayloads)
             {
                 payloadLengthBuffer = new int[BLOCK_SIZE];
                 payloadBytes = new byte[128];
@@ -432,6 +457,8 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
 
         public BlockPostingsEnum Reset(IntBlockTermState termState, int flags)
         {
+            if (Asserts.Enabled && !(needsFreq || (freqBuffer == ALL_ONES_FREQS && AllOnes(freqBuffer))))
+                throw new InvalidOperationException("shared read-only freq buffer was modified");
             docFreq = termState.docFreq;
             singletonDocID = termState.singletonDocID;
             if (docFreq > 1)
@@ -558,6 +585,11 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 // block is encoded as a bit set
                 if (Asserts.Enabled && !(level0LastDocID != NO_MORE_DOCS))
                     throw new InvalidOperationException("level0LastDocID!=NO_MORE_DOCS");
+                if (docBitSet == null)
+                {
+                    docBitSet = new FixedBitSet(BLOCK_SIZE * (sizeof(int) * 8));
+                }
+
                 docBitSetBase = prevDocID + 1;
                 int numLongs;
                 if (bitsPerValue == 0)
@@ -615,7 +647,12 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
             if (docFreq == 1)
             {
                 docBuffer[0] = singletonDocID;
-                freqBuffer[0] = (int)(totalTermFreq);
+                if (needsFreq)
+                {
+                    // freqBuffer is shared and must not be modified otherwise
+                    freqBuffer[0] = (int)(totalTermFreq);
+                }
+
                 docBuffer[1] = NO_MORE_DOCS;
                 if (Asserts.Enabled && !(freqFP == -1))
                     throw new InvalidOperationException("freqFP==-1");
@@ -1295,16 +1332,16 @@ public sealed class Lucene104PostingsReader : PostingsReaderBase
                 int code = posIn.ReadVInt();
                 if (indexHasPayloads)
                 {
+                    posDeltaBuffer[i] = code >>> 1;
                     if ((code & 1) != 0)
                     {
                         payloadLength = posIn.ReadVInt();
                     }
 
-                    if (payloadLengthBuffer != null)
+                    if (needsPayloads)
                     {
                         // needs payloads
                         payloadLengthBuffer[i] = payloadLength;
-                        posDeltaBuffer[i] = code >>> 1;
                         if (payloadLength != 0)
                         {
                             if (payloadByteUpto + payloadLength > payloadBytes.Length)
