@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
 
 namespace Lucene.Support;
@@ -478,11 +479,18 @@ public class Arrays
 
     private static void CheckRange(int arrayLength, int fromIndex, int toIndex)
     {
+        if (fromIndex < 0 || fromIndex > toIndex || toIndex > arrayLength)
+            ThrowRange(fromIndex, toIndex);
+    }
+
+    // Apart from the check: for a composed text .NET clears a piece of the stack at every call, also when nothing is thrown
+    [DoesNotReturn]
+    private static void ThrowRange(int fromIndex, int toIndex)
+    {
         if (fromIndex > toIndex)
             throw new ArgumentException($"fromIndex({fromIndex}) > toIndex({toIndex})");
         if (fromIndex < 0)
             throw new IndexOutOfRangeException($"fromIndex({fromIndex})");
-        if (toIndex > arrayLength)
-            throw new IndexOutOfRangeException($"toIndex({toIndex})");
+        throw new IndexOutOfRangeException($"toIndex({toIndex})");
     }
 }
