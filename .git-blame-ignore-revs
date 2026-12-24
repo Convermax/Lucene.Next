@@ -1,4 +1,4 @@
-# Commits that changed only using lines and white space. The compiled assemblies stayed the same.
+# Commits that changed only how the code looks. But for the names of namespaces, the compiled assemblies stayed the same.
 # git blame --ignore-revs-file .git-blame-ignore-revs <file>
 
 # Remove the using lines that no file needs
@@ -9,3 +9,9 @@ ff5a76c032a386eec0db78585cd61d3d9be0be9d
 1622ae90ef94f951d5c0487bcba363d2efb51973
 # Give the stand-ins a project and a namespace of their own
 dfe35b8ab518faf791fb282777345b3877c61efa
+# Give namespaces the capitals of .NET
+2cf3ed6fdfe427afb367b30e6dec8aaf9980d700
+# Write the names of types as short as Java does
+33b6e0d071168f26aaf7f27bd2a4f3176320c474
+# Drop the parentheses that the conversion added
+67e359df8c16b3a793c3dc9a686731a38960a53c
