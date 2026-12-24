@@ -1,10 +1,10 @@
 #### The commit of Apache Lucene that this port mirrors:
 
 ```
-commit 3c4ff900f802e5e245fbe0700b449ea94110e661 (branch_11x)
+commit 02ea8d1dd88666b731e700bd911795341236f58c (branch_11x)
 Author: Martijn van Groningen
-Date:   Tue Dec 22 14:46:57 2026 +0100
+Date:   Tue Dec 22 19:37:22 2026 +0100
 
-    [branch_11x] Deprecate BinaryDocValues#binaryValues
+    [11.x] Remove BinaryDocValues#binaryValues(...) methods (#17205)
 ```
-https://github.com/apache/lucene/commit/3c4ff900f802e5e245fbe0700b449ea94110e661
+https://github.com/apache/lucene/commit/02ea8d1dd88666b731e700bd911795341236f58c

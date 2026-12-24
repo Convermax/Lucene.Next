@@ -10,7 +10,7 @@ How Java became C# here, where the translation goes wrong, and what is different
 | `getFoo()`, `size()` | `GetFoo()`, `Count()` or `Count` |
 | `in`, `out`, `delegate` | `@in`, `@out`, `@delegate` |
 | An anonymous class | A nested `Anonymous<Base>` that gets the outer instance as `pclass` |
-| JDK and JUnit classes | On the port `Lucene.Support/` and `Lucene.TestSupport/`, in the namespace `Lucene.Support`, which every project imports (`Directory.Build.props`). On `main` `Dummy/` and `Dummy.Test/`, in the namespaces `J2N`, `System` and `Special` |
+| JDK and JUnit classes | On the port `Lucene.Support/`, and `Lucene.TestSupport/` for JUnit and what only tests call, both in the namespace `Lucene.Support`, which every project imports (`Directory.Build.props`). On `main` `Dummy/` and `Dummy.Test/`, in the namespaces `J2N`, `System` and `Special` |
 | `System`, `Arrays`, `Number`, `BitSet` and `PriorityQueue` of `java.util`, where another class has the name | `JavaSystem`, `Arrays`, `Number`, `JavaBitSet`, `JavaPriorityQueue`; `Support.Semaphore`. On `main` `DummySystem`, `DummyArrays` and so on |
 | `System.getProperty("tests.locale")` | The environment variable of the same name, dots included |
 
@@ -107,7 +107,7 @@ On `main` the namespace `J2N` holds both our stand-ins and the NuGet package J2N
 
 ## Stand-ins
 
-`Lucene.Support/`, on `main` `Dummy/`, implements only what the ported code calls, and its members come in three kinds: ported ones; ones that throw `NotImplementedException`, which means not ported, not unsupported; and ones that **do less than Java without a word**. The worst bugs were of the third kind: `FileChannel.Force` never reached the disk, `NanoTime` counted milliseconds, `SynchronizedSet` did not lock, a weak set kept its items for good. No test complained. So when ported code starts to use a stand-in, read it, and when the C# reads like the Java and still misbehaves, look at the stand-ins it calls.
+`Lucene.Support/`, on `main` `Dummy/`, implements only what the ported code calls: add what a new commit needs, and take out what nobody calls any more. Its members come in three kinds: ported ones; ones that throw `NotImplementedException`, which means not ported, not unsupported; and ones that **do less than Java without a word**. The worst bugs were of the third kind: `FileChannel.Force` never reached the disk, `NanoTime` counted milliseconds, `SynchronizedSet` did not lock, a weak set kept its items for good. No test complained. So when ported code starts to use a stand-in, read it, and when the C# reads like the Java and still misbehaves, look at the stand-ins it calls.
 
 Known to do less, and accepted:
 
@@ -128,7 +128,7 @@ Known to do less, and accepted:
 - Asserts run where the program sets the switch `Lucene.Asserts`, which is to us what `-ea` is to Java: `Directory.Build.props` sets it for the tests and the check programs. The JIT drops the checks when it is off. To look for a fault in a running program, set it in its `runtimeconfig.template.json`, `"configProperties": { "Lucene.Asserts": true }`. On `main` asserts always run.
 - A failed assert throws `InvalidOperationException`. Its message is the condition without spaces, such as `lastField==null||lastField.CompareTo(field)<0`: that is how to recognise one in a log.
 - `IsBad()` names the exceptions that stand for Java's `Error`: out of memory, broken type loading and the stand-ins `LinkageError`, `UnknownError` and `ServiceConfigurationError`. Only these close an `IndexWriter` for good.
-- Mapped files are read through pointers. Java makes a read of a closed arena throw; here it would end the process. So every thread notes which arena it reads (`Stubs/MappedReads.cs`), and closing one waits for these reads before it unmaps the memory. Reach mapped memory only through `MemorySegment`.
+- Mapped files are read through pointers. Java makes a read of a closed arena throw; here it would end the process. So every thread notes which arena it reads (`MappedReads.cs`), and closing one waits for these reads before it unmaps the memory. Reach mapped memory only through `MemorySegment`.
 - Two places keep memory that Java lets go, because clearing new memory costs more here. `TermVectorsConsumer` keeps its first blocks from one document to the next. Every clone of a mapped input has a `MemorySegment` of its own, because a segment remembers which thread reads it.
 - `Lucene/Internal/Vectorization/Simd*.cs` stand in for Java's Panama classes: `System.Numerics.Vector` for floats, on the port also instructions of x86 and ARM for bytes, four bits and quantization, with exactly the results of the scalar code. On `main` bytes use the scalar code.
 - `main` labels its indexes 10.1.0 (`Version.LATEST`), where its Java says 11.0.0. The indexes in use carry that label, so it stays. The port says 11.0.0.

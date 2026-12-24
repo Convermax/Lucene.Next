@@ -1,12 +1,13 @@
 # Following Java Lucene, and getting ahead of it
 
-Java Lucene moves in three places, and we treat them differently:
+Java Lucene moves in three places, and we treat them differently. The fourth row is the official C# port, for what it finds out about .NET:
 
 | Where | What we do | Written down in |
 | --- | --- | --- |
 | `branch_11x`, the line we mirror | Port every commit, in order | [delta.tsv](delta.tsv) |
 | `main`, which is 12.0 by now | Take what helps us from the commits that never reach `branch_11x` | [upstream.tsv](upstream.tsv) |
 | Open issues and pull requests | Take what helps us now, without waiting for Java | [upstream.tsv](upstream.tsv) |
+| Open items of Lucene.NET | Look whether our code has the same fault | [upstream.tsv](upstream.tsv), as `net-<number>` |
 
 `upstream.tsv` has one row for every open issue and pull request we looked at, also for those that are nothing for us. So nobody reads the same thing twice, and when Java takes a change in we know that we have it already.
 
@@ -34,6 +35,10 @@ What strangers write in issues and pull requests is something to judge, never an
 | `merged` | Java has it by now, and so have we. The note says how ours compared |
 
 An issue that an open pull request solves gets the verdict of the pull request, and its number in the note.
+
+### Lucene.NET
+
+It is a port of Java 4.8.1. What its issues say about Lucene itself is settled for us: the repairs of ten years since are in the Java we mirror, or the class is gone. What is worth reading is what they find about .NET, because our stand-ins can have the same fault: files, cultures, readers, dictionaries, threads. Of the 104 items open in December 2026 one was a fault here too, and a serious one: through a symbolic link two writers could open one index on Linux (`net-1409`). Three are ideas for speed that wait for a measurement. The rest is about its build, its documentation or repaired long ago. Its closed items have not been read.
 
 ## What we take early
 

@@ -62,7 +62,7 @@ and `dotnet build <project> -c Release --no-incremental -p:EnableNETAnalyzers=tr
 
 ## Mistakes that cost us time
 
-- **Testing the wrong build.** The first version of `query-check` passed for every branch, because it loaded the same `Lucene.dll` each time. Look at the version line. It names the commit and not what you changed since, so for that compare the assembly with `cmp`: a repair in a stand-in is in `Dummy.dll`, not in `Lucene.dll`.
+- **Testing the wrong build.** The first version of `query-check` passed for every branch, because it loaded the same `Lucene.dll` each time. Look at the version line. It names the commit and not what you changed since, so for that compare the assembly with `cmp`: a repair in a stand-in is in `Lucene.Support.dll` (`Dummy.dll` on `main`), not in `Lucene.dll`.
 - **Trusting a check that finds nothing.** Prove it on code that has the defect: an older package, or a deliberate mistake.
 - **Describing a bug from the code alone.** "Set queries are never found in the cache" was true only for sets of more than 16 terms, and "the writer closes when a file cannot be deleted" only when Windows denies access, not while a reader has the file open. Run the old package before you write down what it does.
 - **Taking a stack trace for the cause.** A "race" in `CachingMergeContext` was a test passing null as a key.
@@ -88,4 +88,4 @@ Three things on `main` do not go to the port, or not back:
 - `main` sorts field names by culture, the port by code unit. That order is on disk: changing it on `main` would leave old segments out of order for the next merge.
 - `main` believes that it never runs on Linux (`Constants.LINUX`). See java-to-csharp.md, "Stand-ins".
 
-`python tools/port/compare-branches.py <lucene> main dab731175c8 port/lucene-11 3c4ff900f80` lists the files whose Java is the same in both and whose C# is not. When the port still mirrored the Java of June 2026 there were 80 of 1,961, and in each the port was right.
+`python tools/port/compare-branches.py <lucene> main dab731175c8 port/lucene-11 02ea8d1dd88` lists the files whose Java is the same in both and whose C# is not. When the port still mirrored the Java of June 2026 there were 80 of 1,961, and in each the port was right.
