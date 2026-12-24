@@ -31,6 +31,17 @@ public static class StringUtils
         return true;
     }
 
+    /// <summary>
+    /// Java's hashCode(). GetHashCode gives another number in every process, so nothing that is written or has to come out the same again may follow it
+    /// </summary>
+    public static int HashCode(this string str)
+    {
+        int hash = 0;
+        foreach (char c in str)
+            hash = 31 * hash + c;
+        return hash;
+    }
+
     public static string ReplaceAll(this string str, string before, string after)
     {
         return new Matcher(new Regex(before), str).ReplaceAll(after);

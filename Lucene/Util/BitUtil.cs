@@ -22,7 +22,7 @@ public sealed class BitUtil
             var prop = JavaSystem.GetProperty("tests.seed");
             if (prop != null)
             {
-                return (prop.GetHashCode() % 2 == 0) ? ByteOrder.LittleEndian : ByteOrder.BigEndian;
+                return (prop.HashCode() % 2 == 0) ? ByteOrder.LittleEndian : ByteOrder.BigEndian;
             }
         }
         catch (SecurityException)

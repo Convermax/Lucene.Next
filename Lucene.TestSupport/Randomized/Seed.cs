@@ -58,7 +58,7 @@ public static class SysProps
 
 public static class Hashing
 {
-    public static long Hash(string s) => s.GetHashCode(StringComparison.Ordinal);
+    public static long Hash(string s) => s.HashCode();
 }
 
 public enum HierarchyTraversalMode

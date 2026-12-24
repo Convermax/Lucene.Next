@@ -539,7 +539,7 @@ internal sealed class IndexingChain : Accountable
             PerField fp0 = fieldHash[j];
             while (fp0 != null)
             {
-                int hashPos2 = fp0.fieldName.GetHashCode() & newHashMask;
+                int hashPos2 = fp0.fieldName.HashCode() & newHashMask;
                 PerField nextFP0 = fp0.next;
                 fp0.next = newHashArray[hashPos2];
                 newHashArray[hashPos2] = fp0;
@@ -1645,7 +1645,7 @@ internal sealed class IndexingChain : Accountable
     /// </summary>
     private PerField GetOrAddPerField(string fieldName)
     {
-        int hashPos = fieldName.GetHashCode() & hashMask;
+        int hashPos = fieldName.HashCode() & hashMask;
         PerField pf = fieldHash[hashPos];
         while (pf != null && pf.fieldName.Equals(fieldName) == false)
         {
@@ -1883,7 +1883,7 @@ internal sealed class IndexingChain : Accountable
     /// </summary>
     private PerField GetPerField(string name)
     {
-        int hashPos = name.GetHashCode() & hashMask;
+        int hashPos = name.HashCode() & hashMask;
         PerField fp = fieldHash[hashPos];
         while (fp != null && !fp.fieldName.Equals(name))
         {

@@ -108,7 +108,7 @@ public abstract class StringHelper
         {
             // So if there is a test failure that relied on hash
             // order, we remain reproducible based on the test seed:
-            GOOD_FAST_HASH_SEED = prop.GetHashCode();
+            GOOD_FAST_HASH_SEED = prop.HashCode();
         }
         else
         {

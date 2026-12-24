@@ -223,7 +223,7 @@ public class FilterPath : VirtualFileSystemInfo, /*System.IO.FileSystemInfo,*/ U
 
     public override int GetHashCode()
     {
-        return @delegate is FilterPath ? @delegate.GetHashCode() : TestUtil.StableHashCode(@delegate.FullName);
+        return @delegate is FilterPath ? @delegate.GetHashCode() : @delegate.FullName.HashCode();
     }
 
     public override bool Equals(object obj)

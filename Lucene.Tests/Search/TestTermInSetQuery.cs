@@ -317,7 +317,7 @@ public class TestTermInSetQuery : LuceneTestCase
     public virtual void TestSimpleEquals()
     {
         // Two terms with the same hash code
-        AssertEquals(TestUtil.StableHashCode("AaAaBB"), TestUtil.StableHashCode("BBBBBB"));
+        AssertEquals("AaAaBB".HashCode(), "BBBBBB".HashCode());
         TermInSetQuery left = new TermInSetQuery("id", ListUtils.Of(NewBytesRef("AaAaAa"), NewBytesRef("AaAaBB")));
         TermInSetQuery right = new TermInSetQuery("id", ListUtils.Of(NewBytesRef("AaAaAa"), NewBytesRef("BBBBBB")));
         AssertFalse(left.Equals(right));

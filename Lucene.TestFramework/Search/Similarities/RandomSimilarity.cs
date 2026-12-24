@@ -23,7 +23,7 @@ public class RandomSimilarity : PerFieldSimilarityWrapper
         {
             if (Asserts.Enabled && !(field != null))
                 throw new InvalidOperationException("field!=null");
-            return previousMappings.ComputeIfAbsent(field, ((f) => knownSims[Math.Max(0, Math.Abs(perFieldSeed ^ TestUtil.StableHashCode(f))) % knownSims.Count]));
+            return previousMappings.ComputeIfAbsent(field, ((f) => knownSims[Math.Max(0, Math.Abs(perFieldSeed ^ f.HashCode())) % knownSims.Count]));
         }
     }
 
