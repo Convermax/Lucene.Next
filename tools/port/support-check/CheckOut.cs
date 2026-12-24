@@ -130,6 +130,13 @@ internal sealed class CheckOut
         AccessDeniedException => "ADE",
         DataFormatException => "DFE",
         ParseException => "PE",
+        ExecutionException => "EE",
+        CompletionException => "CE",
+        TimeoutException => "TE",
+        RejectedExecutionException => "REE",
+        OperationCanceledException => "CANC",
+        SynchronizationLockException => "IMSE",
+        ThreadInterruptedException => "IE",
         IOException => "IOE",
         _ => "EX:" + ex.GetType().Name,
     };

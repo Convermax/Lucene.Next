@@ -11,6 +11,7 @@ internal static class Program
         ("group3", Group3BuffersFiles.Run),
         ("group4", Group4TextsTime.Run),
         ("group5", Group5StreamsOptional.Run),
+        ("group6", Group6Threads.Run),
     ];
 
     public static int Main(string[] args)

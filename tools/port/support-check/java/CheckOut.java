@@ -13,6 +13,11 @@ import java.nio.file.NoSuchFileException;
 import java.text.ParseException;
 import java.util.ConcurrentModificationException;
 import java.util.NoSuchElementException;
+import java.util.concurrent.CancellationException;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.ExecutionException;
+import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeoutException;
 import java.util.zip.DataFormatException;
 
 final class CheckOut {
@@ -139,6 +144,7 @@ final class CheckOut {
         if (ex instanceof IllegalArgumentException) return "IAE";
         if (ex instanceof NoSuchElementException) return "NSEE";
         if (ex instanceof UnsupportedOperationException) return "UOE";
+        if (ex instanceof CancellationException) return "CANC";
         if (ex instanceof IllegalStateException) return "ISE";
         if (ex instanceof ArithmeticException) return "OVF";
         if (ex instanceof ConcurrentModificationException) return "CME";
@@ -152,6 +158,12 @@ final class CheckOut {
         if (ex instanceof DirectoryNotEmptyException) return "DNEE";
         if (ex instanceof DataFormatException) return "DFE";
         if (ex instanceof ParseException) return "PE";
+        if (ex instanceof ExecutionException) return "EE";
+        if (ex instanceof CompletionException) return "CE";
+        if (ex instanceof TimeoutException) return "TE";
+        if (ex instanceof RejectedExecutionException) return "REE";
+        if (ex instanceof IllegalMonitorStateException) return "IMSE";
+        if (ex instanceof InterruptedException) return "IE";
         if (ex instanceof ClosedChannelException) return "CCE_CH";
         if (ex instanceof NonReadableChannelException) return "NRCE";
         if (ex instanceof NonWritableChannelException) return "NWCE";
