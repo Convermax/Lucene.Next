@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Codecs.Compressing;
@@ -41,7 +41,7 @@ public class Test4GBStoredFields : LuceneTestCase
             ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
         }
 
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType();
         ft.SetStored(true);
         ft.Freeze();
@@ -53,7 +53,7 @@ public class Test4GBStoredFields : LuceneTestCase
             value[i] = (byte)(Random().NextInt(256));
         }
 
-        Lucene.Document.Field f = new Lucene.Document.Field("fld", value, ft);
+        Lucene.Documents.Field f = new Lucene.Documents.Field("fld", value, ft);
         doc.Add(f);
         int numDocs = (int)(((1L << 32) / valueLength + 100));
         for (int i = 0; i < numDocs; ++i)
@@ -91,7 +91,7 @@ public class Test4GBStoredFields : LuceneTestCase
         }
 
         Lucene.Index.DirectoryReader rd = DirectoryReader.Open(dir);
-        Lucene.Document.Document sd = rd.StoredFields().Document(numDocs - 1);
+        Lucene.Documents.Document sd = rd.StoredFields().Document(numDocs - 1);
         AssertNotNull(sd);
         AssertEquals(1, sd.GetFields().Count);
         BytesRef valueRef = sd.GetBinaryValue("fld");

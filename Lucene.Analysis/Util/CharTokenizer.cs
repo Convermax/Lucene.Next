@@ -1,4 +1,4 @@
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Util;
 using static Lucene.Analysis.CharacterUtils;
 using static Lucene.Analysis.Standard.StandardTokenizer;

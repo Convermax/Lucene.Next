@@ -1,6 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene90.Compressing;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -43,7 +43,7 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document document = reader.Document(i);
+                    Lucene.Documents.Document document = reader.Document(i);
                     AssertNotNull(document);
                     AssertTrue(document.GetFields().IsEmpty());
                 }
@@ -127,12 +127,12 @@ public class TestSortingStoredFieldsConsumer : LuceneTestCase
             {
                 for (int i = 0; i < 10; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new NumericDocValuesField("sort", 10 - i));
                     doc.Add(new StoredField("stored", i));
                     FieldType withVectors = new FieldType(TextField.TYPE_NOT_STORED);
                     withVectors.SetStoreTermVectors(true);
-                    doc.Add(new Lucene.Document.Field("vectors", "a b c", withVectors));
+                    doc.Add(new Lucene.Documents.Field("vectors", "a b c", withVectors));
                     writer.AddDocument(doc);
                 }
 

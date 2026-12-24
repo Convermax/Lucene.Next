@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
@@ -80,7 +80,7 @@ public class TestLockFactory : LuceneTestCase
 
     private void AddDoc(Lucene.Index.IndexWriter writer)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         writer.AddDocument(doc);
     }

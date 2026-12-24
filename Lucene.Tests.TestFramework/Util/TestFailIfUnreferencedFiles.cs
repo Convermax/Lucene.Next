@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Store;
@@ -33,7 +33,7 @@ public class TestFailIfUnreferencedFiles : WithNestedTests
             MockDirectoryWrapper dir = LuceneTestCase.NewMockDirectory();
             dir.SetAssertNoUnrefencedFilesOnClose(true);
             Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
             iw.Dispose();
             Lucene.Store.IndexOutput output = dir.CreateOutput("_hello.world", IOContext.DEFAULT);
             output.WriteString("i am unreferenced!");

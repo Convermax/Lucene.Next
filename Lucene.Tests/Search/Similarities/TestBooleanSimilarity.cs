@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search.Similarities;
@@ -12,11 +12,11 @@ public class TestBooleanSimilarity : BaseSimilarityTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         w.AddDocument(doc);
@@ -42,7 +42,7 @@ public class TestBooleanSimilarity : BaseSimilarityTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetSimilarity(new BooleanSimilarity()));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("foo", "bar baz quux", Field.Store.NO));
         w.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = w.GetReader();

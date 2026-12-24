@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -79,7 +79,7 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
                 IList<BytesRef> asList = new List<BytesRef>(randomIds);
                 foreach (BytesRef @ref in randomIds)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StringField("field", @ref, Field.Store.NO));
                     array.Append(@ref);
                     if (duplicates && Rarely())

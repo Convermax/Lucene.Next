@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -134,7 +134,7 @@ public class TestBooleanQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "a b c d", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -166,14 +166,14 @@ public class TestBooleanQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir1 = NewDirectory();
         RandomIndexWriter iw1 = new RandomIndexWriter(Random(), dir1);
-        Lucene.Document.Document doc1 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
         doc1.Add(NewTextField("field", "foo bar", Field.Store.NO));
         iw1.AddDocument(doc1);
         IndexReader reader1 = iw1.GetReader();
         iw1.Dispose();
         Lucene.Store.Directory dir2 = NewDirectory();
         RandomIndexWriter iw2 = new RandomIndexWriter(Random(), dir2);
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         doc2.Add(NewTextField("field", "foo baz", Field.Store.NO));
         iw2.AddDocument(doc2);
         IndexReader reader2 = iw2.GetReader();
@@ -233,7 +233,7 @@ public class TestBooleanQuery : LuceneTestCase
                 contents += " f";
             }
 
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new TextField("field", contents, Field.Store.NO));
             w.AddDocument(doc);
         }
@@ -337,7 +337,7 @@ public class TestBooleanQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "a b c d", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
@@ -362,8 +362,8 @@ public class TestBooleanQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field f = NewTextField("field", "a b c d", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field f = NewTextField("field", "a b c d", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         f.SetStringValue("b d");
@@ -480,8 +480,8 @@ public class TestBooleanQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field f = NewTextField("field", "a b c d", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field f = NewTextField("field", "a b c d", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         f.SetStringValue("b d");
@@ -536,8 +536,8 @@ public class TestBooleanQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field f = NewTextField("field", "a b c", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
@@ -564,8 +564,8 @@ public class TestBooleanQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field f = NewTextField("field", "a b c", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
@@ -590,8 +590,8 @@ public class TestBooleanQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field f = NewTextField("field", "a b c", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
@@ -618,8 +618,8 @@ public class TestBooleanQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field f = NewTextField("field", "a b c", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
@@ -644,8 +644,8 @@ public class TestBooleanQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field f = NewTextField("field", "a b c", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field f = NewTextField("field", "a b c", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
@@ -675,8 +675,8 @@ public class TestBooleanQuery : LuceneTestCase
         int numMatchingDocs = 0;
         for (int i = 0; i < randomNumDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            Lucene.Document.Field f;
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Lucene.Documents.Field f;
             if (Random().NextBoolean())
             {
                 f = NewTextField("field", "a b c " + Random().NextInt(), Field.Store.NO);
@@ -706,7 +706,7 @@ public class TestBooleanQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         LongPoint longPoint = new LongPoint("long", 3L);
         doc.Add(longPoint);
         StringField stringField = new StringField("string", "abc", Field.Store.NO);
@@ -746,7 +746,7 @@ public class TestBooleanQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         LongPoint longPoint = new LongPoint("long", 3L);
         LongPoint longPoint3dim = new LongPoint("long3dim", 3L, 4L, 5L);
         doc.Add(longPoint);
@@ -845,7 +845,7 @@ public class TestBooleanQuery : LuceneTestCase
             {
                 foreach (string[] values in docContent)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -982,7 +982,7 @@ public class TestBooleanQuery : LuceneTestCase
             {
                 foreach (string[] values in docContent)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -1029,7 +1029,7 @@ public class TestBooleanQuery : LuceneTestCase
                 {
                     for (int j = 0; j < numDocsPerFieldValue[i]; j++)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         doc.Add(new StringField("field", Convert.ToString(i), Field.Store.NO));
                         w.AddDocument(doc);
                     }
@@ -1063,7 +1063,7 @@ public class TestBooleanQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         LongPoint longPoint = new LongPoint("long", 3L);
         doc.Add(longPoint);
         StringField stringField = new StringField("string", "abc", Field.Store.NO);
@@ -1105,7 +1105,7 @@ public class TestBooleanQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         LongPoint longPoint = new LongPoint("long", 3L);
         doc.Add(longPoint);
         StringField stringField = new StringField("string", "abc", Field.Store.NO);

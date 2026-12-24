@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Codecs.Compressing.Dummy;
@@ -69,8 +69,8 @@ public class TestLucene90TermVectorsFormat : BaseTermVectorsFormatTestCase
                 ft.SetStoreTermVectors(true);
                 for (int i = 0; i < 100; ++i)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
-                    doc.Add(new Lucene.Document.Field("content", Convert.ToString(i), ft));
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                    doc.Add(new Lucene.Documents.Field("content", Convert.ToString(i), ft));
                     w.AddDocument(doc);
                 }
 

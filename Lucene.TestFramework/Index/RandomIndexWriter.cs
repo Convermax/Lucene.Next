@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Internal.Tests;
 using Lucene.Search;
@@ -400,7 +400,7 @@ public class RandomIndexWriter : IDisposable
         return w.UpdateBinaryDocValue(term, field, value);
     }
 
-    public virtual long UpdateDocValues(Term term, params Lucene.Document.Field[] updates)
+    public virtual long UpdateDocValues(Term term, params Lucene.Documents.Field[] updates)
     {
         LuceneTestCase.MaybeChangeLiveIndexWriterConfig(r, config);
         return w.UpdateDocValues(term, updates);

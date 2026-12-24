@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -53,7 +53,7 @@ public class TestLimitTokenCountAnalyzer : BaseTokenStreamTestCase
             mock.SetEnableChecks(consumeAll);
             Analyzer a = new LimitTokenCountAnalyzer(mock, limit, consumeAll);
             Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(a));
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             StringBuilder b = new StringBuilder();
             for (int i = 1; i < limit; i++)
                 b.Append(" a");

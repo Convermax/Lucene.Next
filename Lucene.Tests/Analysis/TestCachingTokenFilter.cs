@@ -1,5 +1,5 @@
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -21,7 +21,7 @@ public class TestCachingTokenFilter : BaseTokenStreamTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         AtomicInt32 resetCount = new AtomicInt32(0);
         TokenStream stream = new AnonymousTokenStream(this, resetCount);
         stream = new CachingTokenFilter(stream);

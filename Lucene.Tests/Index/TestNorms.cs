@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -20,7 +20,7 @@ public class TestNorms : LuceneTestCase
         StoredFields storedFields = open.StoredFields();
         for (int i = 0; i < open.MaxDoc(); i++)
         {
-            Lucene.Document.Document document = storedFields.Document(i);
+            Lucene.Documents.Document document = storedFields.Document(i);
             int expected = int.Parse(document[BYTE_TEST_FIELD].Split(" ")[0]);
             AssertEquals(i, normValues.NextDoc());
             AssertEquals(expected, normValues.LongValue());
@@ -43,10 +43,10 @@ public class TestNorms : LuceneTestCase
         int num = AtLeast(100);
         for (int i = 0; i < num; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int boost = TestUtil.NextInt(random, 1, 255);
             string value = IntStream.Range(0, boost).MapToObj(((_) => Convert.ToString(boost))).Collect(Collectors.Joining(" "));
-            Lucene.Document.Field f = new TextField(BYTE_TEST_FIELD, value, Field.Store.YES);
+            Lucene.Documents.Field f = new TextField(BYTE_TEST_FIELD, value, Field.Store.YES);
             doc.Add(f);
             writer.AddDocument(doc);
             doc.RemoveField(BYTE_TEST_FIELD);
@@ -90,7 +90,7 @@ public class TestNorms : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig cfg = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, cfg);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         w.AddDocument(doc);
         doc.Add(NewTextField("foo", "", Field.Store.NO));
         w.AddDocument(doc);

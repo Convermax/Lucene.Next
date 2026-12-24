@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -25,7 +25,7 @@ public class TestTryDelete : LuceneTestCase
         Lucene.Index.IndexWriter writer = GetWriter(directory);
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("foo", Convert.ToString(i), Field.Store.YES));
             writer.AddDocument(doc);
         }

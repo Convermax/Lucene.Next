@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -17,10 +17,10 @@ public class TestRegexpRandom : LuceneTestCase
         base.SetUp();
         dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetOmitNorms(true);
-        Lucene.Document.Field field = NewField("field", "", customType);
+        Lucene.Documents.Field field = NewField("field", "", customType);
         doc.Add(field);
         NumberFormat df = new DecimalFormat("000", new DecimalFormatSymbols(Locale.ROOT));
         for (int i = 0; i < 1000; i++)

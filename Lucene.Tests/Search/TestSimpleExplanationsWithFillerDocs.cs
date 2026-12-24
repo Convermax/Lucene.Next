@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -21,7 +21,7 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
     /// this as both field name &amp; field value
     /// </summary>
     private static string EXTRA = null;
-    private static readonly Lucene.Document.Document EMPTY_DOC = new Lucene.Document.Document();
+    private static readonly Lucene.Documents.Document EMPTY_DOC = new Lucene.Documents.Document();
     /// <summary>
     /// Replaces the index created by our superclass with a new one that includes a lot of docs filler
     /// docs. {@link #qtest} will account for these extra filler docs.
@@ -57,14 +57,14 @@ public class TestSimpleExplanationsWithFillerDocs : TestSimpleExplanations
         }
     }
 
-    private static Lucene.Document.Document MakeFillerDoc()
+    private static Lucene.Documents.Document MakeFillerDoc()
     {
         if (null == EXTRA)
         {
             return EMPTY_DOC;
         }
 
-        Lucene.Document.Document doc = CreateDoc(TestUtil.NextInt(Random(), 0, docFields.Length - 1));
+        Lucene.Documents.Document doc = CreateDoc(TestUtil.NextInt(Random(), 0, docFields.Length - 1));
         doc.Add(NewStringField(EXTRA, EXTRA, Field.Store.NO));
         return doc;
     }

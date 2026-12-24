@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -9,7 +9,7 @@ namespace Lucene.Index;
 
 public class TestSegmentTermDocs : LuceneTestCase
 {
-    private Lucene.Document.Document testDoc = new Lucene.Document.Document();
+    private Lucene.Documents.Document testDoc = new Lucene.Documents.Document();
     private Lucene.Store.Directory dir;
     private SegmentCommitInfo info;
     public override void SetUp()
@@ -181,7 +181,7 @@ public class TestSegmentTermDocs : LuceneTestCase
 
     private void AddDoc(Lucene.Index.IndexWriter writer, string value)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("content", value, Field.Store.NO));
         writer.AddDocument(doc);
     }

@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -127,7 +127,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
         {
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewTextField(FIELD, text, Field.Store.NO));
                 writer.AddDocument(doc);
             }
@@ -150,7 +150,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
         {
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewTextField(FIELD, text, Field.Store.NO));
                 writer.AddDocument(doc);
             }
@@ -174,7 +174,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
         {
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewTextField(FIELD, text, Field.Store.NO));
                 writer.AddDocument(doc);
             }
@@ -208,7 +208,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
         {
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewTextField(FIELD, text, Field.Store.NO));
                 writer.AddDocument(doc);
             }
@@ -246,7 +246,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
         {
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false))))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewTextField(FIELD, text, Field.Store.NO));
                 writer.AddDocument(doc);
             }
@@ -461,7 +461,7 @@ public class TestRandomDisjunctionEquivalence : LuceneTestCase
                     text.Append(VOCAB[Random().NextInt(VOCAB.Length)]).Append(' ');
                 }
 
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewTextField(FIELD, text.ToString(), Field.Store.NO));
                 writer.AddDocument(doc);
             }

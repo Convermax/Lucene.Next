@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -20,15 +20,15 @@ internal class FieldToType : BeforeAfterCallback
         }
     }
 
-    private static Lucene.Document.Field CreateField(string name, object value, FieldType fieldType)
+    private static Lucene.Documents.Field CreateField(string name, object value, FieldType fieldType)
     {
         if (value is string)
         {
-            return new Lucene.Document.Field(name, (string)(value), fieldType);
+            return new Lucene.Documents.Field(name, (string)(value), fieldType);
         }
         else if (value is BytesRef)
         {
-            return new Lucene.Document.Field(name, (BytesRef)(value), fieldType);
+            return new Lucene.Documents.Field(name, (BytesRef)(value), fieldType);
         }
         else
         {
@@ -36,7 +36,7 @@ internal class FieldToType : BeforeAfterCallback
         }
     }
 
-    public virtual Lucene.Document.Field NewField(Random random, string name, object value, FieldType type)
+    public virtual Lucene.Documents.Field NewField(Random random, string name, object value, FieldType type)
     {
         lock (this)
         {

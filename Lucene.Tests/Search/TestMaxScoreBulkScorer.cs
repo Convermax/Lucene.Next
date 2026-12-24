@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
@@ -15,7 +15,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         {
             foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 foreach (string value in values)
                 {
                     doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -24,7 +24,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                 w.AddDocument(doc);
                 for (int i = 1; i < MaxScoreBulkScorer.INNER_WINDOW_SIZE; ++i)
                 {
-                    w.AddDocument(new Lucene.Document.Document());
+                    w.AddDocument(new Lucene.Documents.Document());
                 }
             }
 
@@ -433,12 +433,12 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc1 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
         doc1.Add(new StringField("field", "foo", Field.Store.NO));
         doc1.Add(new StringField("field", "bar", Field.Store.NO));
         doc1.Add(new StringField("field", "quux", Field.Store.NO));
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
-        Lucene.Document.Document doc3 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Lucene.Documents.Document doc3 = new Lucene.Documents.Document();
         foreach (IndexableField field in doc1)
         {
             doc2.Add(field);
@@ -536,7 +536,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     // Dense filter: every doc matches
                     doc.Add(new StringField("foo", "F", Field.Store.NO));
                     if (i == 0 || i == 1)
@@ -622,7 +622,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StringField("foo", "F", Field.Store.NO));
                     if (i == 0 || i == 1 || i == 2)
                     {
@@ -875,7 +875,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     if (i < MaxScoreBulkScorer.INNER_WINDOW_SIZE)
                     {
                         // Dense filter: matches only in the first window
@@ -947,7 +947,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         for (int i = 0; i < 10000; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new TextField("body", "high", Field.Store.NO));
             if (i % 50 == 0)
             {
@@ -1019,7 +1019,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         for (int i = 0; i < 10000; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             if (i % 2 == 0)
             {
@@ -1294,7 +1294,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         int filterStart = numDocs - 100; // filter only matches the last 100 docs
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new TextField("body", "dense1", Field.Store.NO));
             doc.Add(new TextField("body", "dense2", Field.Store.NO));
             if (i >= filterStart)
@@ -1363,7 +1363,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         for (int i = 0; i < 10000; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new TextField("body", "dense1", Field.Store.NO));
             doc.Add(new TextField("body", "dense2", Field.Store.NO));
             doc.Add(SortedNumericDocValuesField.IndexedField("filter", i % 20));

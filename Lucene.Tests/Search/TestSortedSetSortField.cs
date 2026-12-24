@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -39,11 +39,11 @@ public class TestSortedSetSortField : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.NO));
         doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
@@ -65,12 +65,12 @@ public class TestSortedSetSortField : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.NO));
         doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
@@ -91,16 +91,16 @@ public class TestSortedSetSortField : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.NO));
         doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
@@ -123,16 +123,16 @@ public class TestSortedSetSortField : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("value", NewBytesRef("foo"), Field.Store.NO));
         doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader ir = writer.GetReader();
@@ -155,11 +155,11 @@ public class TestSortedSetSortField : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("value", NewBytesRef("baz"), Field.Store.NO));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("value", NewBytesRef("bar"), Field.Store.NO));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         writer.AddDocument(doc);

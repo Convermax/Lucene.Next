@@ -79,7 +79,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         {
             for (int i = 0; i < 500; i++)
             {
-                iw.AddDocument(new Lucene.Document.Document());
+                iw.AddDocument(new Lucene.Documents.Document());
             }
 
             using (Lucene.Index.DirectoryReader reader = iw.GetReader())
@@ -185,7 +185,7 @@ public class TestTaskExecutor : LuceneTestCase, IDisposable
         {
             for (int i = 0; i < 500; i++)
             {
-                iw.AddDocument(new Lucene.Document.Document());
+                iw.AddDocument(new Lucene.Documents.Document());
             }
 
             using (Lucene.Index.DirectoryReader reader = iw.GetReader())

@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Queries.Spans;
 using Lucene.Search;
@@ -77,7 +77,7 @@ public class TestPayloadSpans : LuceneTestCase
         SpanNotQuery snq = new SpanNotQuery(spq, new SpanTermQuery(new Term(PayloadHelper.FIELD, "two")));
         Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new PayloadAnalyzer()).SetSimilarity(similarity));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField(PayloadHelper.FIELD, "one two three one four three", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader reader = GetOnlyLeafReader(writer.GetReader());
@@ -184,7 +184,7 @@ public class TestPayloadSpans : LuceneTestCase
     {
         Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new TestPayloadAnalyzer()));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("content", new System.IO.StringReader("a b c d e f g h i j a k")));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
@@ -229,7 +229,7 @@ public class TestPayloadSpans : LuceneTestCase
     {
         Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new TestPayloadAnalyzer()));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("content", new System.IO.StringReader("a b a d k f a h i k a k")));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
@@ -274,7 +274,7 @@ public class TestPayloadSpans : LuceneTestCase
     {
         Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new TestPayloadAnalyzer()));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("content", new System.IO.StringReader("j k a l f k k p a t a k l k t a")));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
@@ -384,10 +384,10 @@ public class TestPayloadSpans : LuceneTestCase
             "nine one two three four five six seven eight eleven ten"
         };
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new PayloadAnalyzer()).SetSimilarity(similarity));
-        Lucene.Document.Document doc = null;
+        Lucene.Documents.Document doc = null;
         for (int i = 0; i < docs.Length; i++)
         {
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             string docText = docs[i];
             doc.Add(NewTextField(PayloadHelper.FIELD, docText, Field.Store.YES));
             writer.AddDocument(doc);

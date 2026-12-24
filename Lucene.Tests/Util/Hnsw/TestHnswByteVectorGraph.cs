@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 
@@ -100,7 +100,7 @@ public class TestHnswByteVectorGraph : HnswGraphTestCase<byte[]>
         return MockByteVectorValues.FromValues(vectors);
     }
 
-    internal override Lucene.Document.Field KnnVectorField(string name, byte[] vector, VectorSimilarityFunction similarityFunction)
+    internal override Lucene.Documents.Field KnnVectorField(string name, byte[] vector, VectorSimilarityFunction similarityFunction)
     {
         return new KnnByteVectorField(name, vector, similarityFunction);
     }

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Store;
@@ -17,7 +17,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewFSDirectory(CreateTempDir("2BDocs3"));
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("field", "text", Field.Store.NO));
         for (int i = 0; i < IndexWriter.MAX_DOCS; i++)
         {
@@ -61,13 +61,13 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
             for (int i = 0; i < 10; i++)
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }
 
             // 11th document should fail:
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }));
             w.Dispose();
             dir.Dispose();
@@ -87,13 +87,13 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
             for (int i = 0; i < 10; i++)
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }
 
             // 11th document should fail:
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w.AddDocuments(Collections.SingletonList(new Lucene.Document.Document()));
+                w.AddDocuments(Collections.SingletonList(new Lucene.Documents.Document()));
             }));
             w.Dispose();
             dir.Dispose();
@@ -113,13 +113,13 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
             for (int i = 0; i < 10; i++)
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }
 
             // 11th document should fail:
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w.UpdateDocument(new Term("field", "foo"), new Lucene.Document.Document());
+                w.UpdateDocument(new Term("field", "foo"), new Lucene.Documents.Document());
             }));
             w.Dispose();
             dir.Dispose();
@@ -139,13 +139,13 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
             for (int i = 0; i < 10; i++)
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }
 
             // 11th document should fail:
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w.UpdateDocuments(new Term("field", "foo"), Collections.SingletonList(new Lucene.Document.Document()));
+                w.UpdateDocuments(new Term("field", "foo"), Collections.SingletonList(new Lucene.Documents.Document()));
             }));
             w.Dispose();
             dir.Dispose();
@@ -165,7 +165,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
             for (int i = 0; i < 10; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewStringField("id", "" + i, Field.Store.NO));
                 w.AddDocument(doc);
             }
@@ -181,13 +181,13 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             // Add 5 more docs
             for (int i = 0; i < 5; i++)
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }
 
             // 11th document should fail:
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }));
             w.Dispose();
             dir.Dispose();
@@ -211,7 +211,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
             for (int i = 0; i < 10; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewStringField("id", "" + i, Field.Store.NO));
                 w.AddDocument(doc);
                 if (i % 2 == 0)
@@ -232,13 +232,13 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             // Add 5 more docs
             for (int i = 0; i < 5; i++)
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }
 
             // 11th document should fail:
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }));
             w.Dispose();
             dir.Dispose();
@@ -258,13 +258,13 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
             for (int i = 0; i < 10; i++)
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }
 
             w.Dispose();
             Lucene.Store.Directory dir2 = NewDirectory();
             Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, new Lucene.Index.IndexWriterConfig(null));
-            w2.AddDocument(new Lucene.Document.Document());
+            w2.AddDocument(new Lucene.Documents.Document());
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
                 w2.AddIndexes(new Lucene.Store.Directory[] { dir });
@@ -290,7 +290,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
     public virtual void TestMultiReaderExactLimit()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
         for (int i = 0; i < 100000; i++)
         {
@@ -326,7 +326,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
     public virtual void TestMultiReaderBeyondLimit()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
         for (int i = 0; i < 100000; i++)
         {
@@ -370,7 +370,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
     {
         // we cheat and add the same one over again... IW wants a write lock on each
         Lucene.Store.Directory dir = NewDirectory(Random(), NoLockFactory.INSTANCE);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
         for (int i = 0; i < 100000; i++)
         {
@@ -436,7 +436,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
     {
         // we cheat and add the same one over again... IW wants a write lock on each
         Lucene.Store.Directory dir = NewDirectory(Random(), NoLockFactory.INSTANCE);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
         for (int i = 0; i < 100000; i++)
         {
@@ -507,16 +507,16 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }));
             w.DeleteAll();
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }));
             w.Dispose();
             dir.Dispose();
@@ -535,19 +535,19 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             DirectoryReader.Open(w).Dispose();
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }));
             w.DeleteAll();
-            w.AddDocument(new Lucene.Document.Document());
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }));
             w.Dispose();
             dir.Dispose();
@@ -566,19 +566,19 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Commit();
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }));
             w.DeleteAll();
-            w.AddDocument(new Lucene.Document.Document());
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }));
             w.Dispose();
             dir.Dispose();
@@ -614,17 +614,17 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
 
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }));
             w.DeleteAll();
             for (int i = 0; i < limit; i++)
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }
 
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }));
             w.Dispose();
             dir.Dispose();
@@ -642,7 +642,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             try
             {
                 startingGun.Await();
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
             }
             catch (Exception e)
             {
@@ -667,20 +667,20 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Dispose();
             Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-            w2.AddDocument(new Lucene.Document.Document());
+            w2.AddDocument(new Lucene.Documents.Document());
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w2.AddDocument(new Lucene.Document.Document());
+                w2.AddDocument(new Lucene.Documents.Document());
             }));
             w2.DeleteAll();
-            w2.AddDocument(new Lucene.Document.Document());
-            w2.AddDocument(new Lucene.Document.Document());
+            w2.AddDocument(new Lucene.Documents.Document());
+            w2.AddDocument(new Lucene.Documents.Document());
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w2.AddDocument(new Lucene.Document.Document());
+                w2.AddDocument(new Lucene.Documents.Document());
             }));
             w2.Dispose();
             dir.Dispose();
@@ -699,12 +699,12 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
         {
             Lucene.Store.Directory dir = NewDirectory();
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Dispose();
             Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
             {
-                w2.AddDocument(new Lucene.Document.Document());
+                w2.AddDocument(new Lucene.Documents.Document());
             }));
             w2.Dispose();
             dir.Dispose();
@@ -720,8 +720,8 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-        w.AddDocument(new Lucene.Document.Document());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Dispose();
         SetIndexWriterMaxDocs(1);
         try
@@ -744,8 +744,8 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null));
-        w.AddDocument(new Lucene.Document.Document());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Dispose();
         SetIndexWriterMaxDocs(1);
         try

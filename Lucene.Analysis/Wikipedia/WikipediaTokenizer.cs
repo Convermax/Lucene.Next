@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Wikipedia;
@@ -89,7 +89,7 @@ public sealed class WikipediaTokenizer : Tokenizer
     private TypeAttribute typeAtt;
     private PositionIncrementAttribute posIncrAtt;
     private CharTermAttribute termAtt;
-    private Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt;
+    private Lucene.Analysis.TokenAttributes.FlagsAttribute flagsAtt;
     private bool first;
     /// <summary>
     /// Creates a new instance of the {@link WikipediaTokenizer}. Attaches the <code>input</code> to a
@@ -128,7 +128,7 @@ public sealed class WikipediaTokenizer : Tokenizer
         typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        flagsAtt = AddAttribute<Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        flagsAtt = AddAttribute<TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
 
         // TODO: cutover to enum
         if (tokenOutput != TOKENS_ONLY && tokenOutput != UNTOKENIZED_ONLY && tokenOutput != BOTH)

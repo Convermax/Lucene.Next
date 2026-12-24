@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Index;
@@ -94,10 +94,10 @@ public class TestSynonymQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("f", "a", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("f", "b", Field.Store.NO));
         for (int i = 0; i < 10; ++i)
         {
@@ -136,32 +136,32 @@ public class TestSynonymQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetOmitNorms(true);
-        doc.Add(new Lucene.Document.Field("f", "c", ft));
+        doc.Add(new Lucene.Documents.Field("f", "c", ft));
         w.AddDocument(doc);
         for (int i = 0; i < 10; ++i)
         {
             doc.Clear();
-            doc.Add(new Lucene.Document.Field("f", "a a a a", ft));
+            doc.Add(new Lucene.Documents.Field("f", "a a a a", ft));
             w.AddDocument(doc);
             if (i % 2 == 0)
             {
                 doc.Clear();
-                doc.Add(new Lucene.Document.Field("f", "b b", ft));
+                doc.Add(new Lucene.Documents.Field("f", "b b", ft));
                 w.AddDocument(doc);
             }
             else
             {
                 doc.Clear();
-                doc.Add(new Lucene.Document.Field("f", "a a b", ft));
+                doc.Add(new Lucene.Documents.Field("f", "a a b", ft));
                 w.AddDocument(doc);
             }
         }
 
         doc.Clear();
-        doc.Add(new Lucene.Document.Field("f", "c", ft));
+        doc.Add(new Lucene.Documents.Field("f", "c", ft));
         w.AddDocument(doc);
         IndexReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
@@ -330,7 +330,7 @@ public class TestSynonymQuery : LuceneTestCase
         int numDocs = TEST_NIGHTLY ? AtLeast(128 * 8 * 8 * 3) : AtLeast(100); // at night, make sure some terms have skip data
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int numValues = Random().NextInt(1 << Random().NextInt(5));
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)
@@ -474,8 +474,8 @@ public class TestSynonymQuery : LuceneTestCase
         {
             for (int i = 0; i < 2048; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
-                doc.Add(new Lucene.Document.Field("f", i < 10 ? "a ".Repeat(10) : "a", ft));
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                doc.Add(new Lucene.Documents.Field("f", i < 10 ? "a ".Repeat(10) : "a", ft));
                 w.AddDocument(doc);
             }
 

@@ -1,0 +1,174 @@
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+
+namespace Lucene.Codecs.BlockTreeOrds;
+
+public sealed class OrdsBlockTreeTermsReader : FieldsProducer
+{
+    // Open input to the main terms dict file (_X.tio)
+    internal readonly IndexInput @in;
+    // private static final boolean DEBUG = BlockTreeTermsWriter.DEBUG;
+    // Reads the terms dict entries, to gather state to
+    // produce DocsEnum on demand
+    internal readonly PostingsReaderBase postingsReader;
+    private readonly TreeMap<string, OrdsFieldReader> fields = new TreeMap<string, OrdsFieldReader>();
+    /// <summary>
+    /// Sole constructor.
+    /// </summary>
+    public OrdsBlockTreeTermsReader(PostingsReaderBase postingsReader, SegmentReadState state)
+    {
+        this.postingsReader = postingsReader;
+        string termsFile = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, OrdsBlockTreeTermsWriter.TERMS_EXTENSION);
+        @in = state.directory.OpenInput(termsFile, state.context);
+        IndexInput indexIn = null;
+        try
+        {
+            int version = CodecUtil.CheckIndexHeader(@in, OrdsBlockTreeTermsWriter.TERMS_CODEC_NAME, OrdsBlockTreeTermsWriter.VERSION_START, OrdsBlockTreeTermsWriter.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            string indexFile = IndexFileNames.SegmentFileName(state.segmentInfo.name, state.segmentSuffix, OrdsBlockTreeTermsWriter.TERMS_INDEX_EXTENSION);
+            indexIn = state.directory.OpenInput(indexFile, state.context);
+            int indexVersion = CodecUtil.CheckIndexHeader(indexIn, OrdsBlockTreeTermsWriter.TERMS_INDEX_CODEC_NAME, OrdsBlockTreeTermsWriter.VERSION_START, OrdsBlockTreeTermsWriter.VERSION_CURRENT, state.segmentInfo.GetId(), state.segmentSuffix);
+            if (indexVersion != version)
+            {
+                throw new Lucene.Index.CorruptIndexException("mixmatched version files: " + @in + "=" + version + "," + indexIn + "=" + indexVersion, indexIn);
+            }
+
+            // verify
+            CodecUtil.ChecksumEntireFile(indexIn);
+            // Have PostingsReader init itself
+            postingsReader.Init(@in, state);
+            // NOTE: data file is too costly to verify checksum against all the bytes on open,
+            // but for now we at least verify proper structure of the checksum footer: which looks
+            // for FOOTER_MAGIC + algorithmID. This is cheap and can detect some forms of corruption
+            // such as file truncation.
+            CodecUtil.RetrieveChecksum(@in);
+            // Read per-field details
+            SeekDir(@in);
+            SeekDir(indexIn);
+            int numFields = @in.ReadVInt();
+            if (numFields < 0)
+            {
+                throw new Lucene.Index.CorruptIndexException("invalid numFields: " + numFields, @in);
+            }
+
+            for (int i = 0; i < numFields; i++)
+            {
+                int field = @in.ReadVInt();
+                long numTerms = @in.ReadVLong();
+                if (Asserts.Enabled && !(numTerms >= 0))
+                    throw new InvalidOperationException("numTerms>=0");
+                // System.out.println("read field=" + field + " numTerms=" + numTerms + " i=" + i);
+                int numBytes = @in.ReadVInt();
+                BytesRef code = new BytesRef(new byte[numBytes]);
+                @in.ReadBytes(code.bytes, 0, numBytes);
+                code.length = numBytes;
+                Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output rootCode = OrdsBlockTreeTermsWriter.FST_OUTPUTS.NewOutput(code, 0, numTerms);
+                FieldInfo fieldInfo = state.fieldInfos.FieldInfo(field);
+                if (Asserts.Enabled && !(fieldInfo != null))
+                    throw new InvalidOperationException("field=" + field);
+                if (Asserts.Enabled && !(numTerms <= int.MaxValue))
+                    throw new InvalidOperationException("numTerms<=int.MaxValue");
+                long sumTotalTermFreq = @in.ReadVLong();
+                // when frequencies are omitted, sumDocFreq=totalTermFreq and we only write one value
+                long sumDocFreq = fieldInfo.GetIndexOptions() == IndexOptions.DOCS ? sumTotalTermFreq : @in.ReadVLong();
+                int docCount = @in.ReadVInt();
+                BytesRef minTerm = ReadBytesRef(@in);
+                BytesRef maxTerm = ReadBytesRef(@in);
+                if (docCount < 0 || docCount > state.segmentInfo.MaxDoc())
+                {
+                    // #docs with field must be <= #docs
+                    throw new Lucene.Index.CorruptIndexException("invalid docCount: " + docCount + " maxDoc: " + state.segmentInfo.MaxDoc(), @in);
+                }
+
+                if (sumDocFreq < docCount)
+                {
+                    // #postings must be >= #docs with field
+                    throw new Lucene.Index.CorruptIndexException("invalid sumDocFreq: " + sumDocFreq + " docCount: " + docCount, @in);
+                }
+
+                if (sumTotalTermFreq < sumDocFreq)
+                {
+                    // #positions must be >= #postings
+                    throw new Lucene.Index.CorruptIndexException("invalid sumTotalTermFreq: " + sumTotalTermFreq + " sumDocFreq: " + sumDocFreq, @in);
+                }
+
+                long indexStartFP = indexIn.ReadVLong();
+                OrdsFieldReader previous = fields.Put(fieldInfo.name, new OrdsFieldReader(this, fieldInfo, numTerms, rootCode, sumTotalTermFreq, sumDocFreq, docCount, indexStartFP, indexIn, minTerm, maxTerm));
+                if (previous != null)
+                {
+                    throw new Lucene.Index.CorruptIndexException("duplicate field: " + fieldInfo.name, @in);
+                }
+            }
+
+            indexIn.Dispose();
+        }
+        catch (Exception t)
+        {
+            IOUtils.CloseWhileSuppressingExceptions(t, indexIn, this);
+            throw;
+        }
+    }
+
+    private static BytesRef ReadBytesRef(IndexInput @in)
+    {
+        BytesRef bytes = new BytesRef();
+        bytes.length = @in.ReadVInt();
+        bytes.bytes = new byte[bytes.length];
+        @in.ReadBytes(bytes.bytes, 0, bytes.length);
+        return bytes;
+    }
+
+    /// <summary>
+    /// Seek {@code input} to the directory offset.
+    /// </summary>
+    private void SeekDir(IndexInput input)
+    {
+        input.Seek(input.Length() - CodecUtil.FooterLength() - 8);
+        long dirOffset = input.ReadLong();
+        input.Seek(dirOffset);
+    }
+
+    public override void Dispose()
+    {
+        try
+        {
+            IOUtils.Dispose(@in, postingsReader);
+        }
+        finally
+        {
+            // Clear so refs to terms index is GCable even if
+            // app hangs onto us:
+            fields.Clear();
+        }
+    }
+
+    public override IEnumerator<string> GetEnumerator()
+    {
+        return Collections.UnmodifiableSet(fields.KeySet()).GetEnumerator();
+    }
+
+    public override Terms Terms(string field)
+    {
+        if (Asserts.Enabled && !(field != null))
+            throw new InvalidOperationException("field!=null");
+        return fields.GetValueOrDefault(field);
+    }
+
+    public override int Size()
+    {
+        return fields.Count();
+    }
+
+    public override void CheckIntegrity(MergePolicy.OneMerge merge)
+    {
+        // term dictionary
+        CodecUtil.ChecksumEntireFile(@in, merge);
+        // postings
+        postingsReader.CheckIntegrity(merge);
+    }
+
+    public override string ToString()
+    {
+        return GetType().GetSimpleName() + "(fields=" + fields.Count + ",delegate=" + postingsReader.ToString() + ")";
+    }
+}

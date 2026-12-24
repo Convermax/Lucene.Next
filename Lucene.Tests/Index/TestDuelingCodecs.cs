@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -69,7 +69,7 @@ public class TestDuelingCodecs : LuceneTestCase
         // because linefiledocs doesn't cover all the possibilities.
         for (int i = 0; i < numdocs; i++)
         {
-            Lucene.Document.Document document = lineFileDocs.NextDoc();
+            Lucene.Documents.Document document = lineFileDocs.NextDoc();
             // grab the title and add some SortedSet instances for fun
             string title = document["titleTokenized"];
             string[] split = title.SplitRegex("\\s+");

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
@@ -15,11 +15,11 @@ public class TestGetVectorCountCodecWrappers : LuceneTestCase
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[] { 1, 0, 0, 0 }, VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
                 w.Commit();
-                doc = new Lucene.Document.Document();
+                doc = new Lucene.Documents.Document();
                 doc.Add(new KnnFloatVectorField("f", new float[] { 0, 1, 0, 0 }, VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
                 w.Commit();

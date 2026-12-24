@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Util;
 
@@ -40,7 +40,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
             {
                 for (int doc = 0; doc < 10; doc++)
                 {
-                    Lucene.Document.Document d = new Lucene.Document.Document();
+                    Lucene.Documents.Document d = new Lucene.Documents.Document();
                     long timestamp = yearTimestamp + (segInYear * 1000000L) + (doc * 1000L);
                     d.Add(new LongPoint("timestamp_tl", timestamp * 1000));
                     d.Add(new NumericDocValuesField("timestamp_tl", timestamp * 1000));
@@ -104,7 +104,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
             {
                 for (int doc = 0; doc < 10; doc++)
                 {
-                    Lucene.Document.Document d = new Lucene.Document.Document();
+                    Lucene.Documents.Document d = new Lucene.Documents.Document();
                     long timestamp = yearTimestamp + (seg * 1000000L) + (doc * 1000L);
                     d.Add(new LongPoint("timestamp_tl", timestamp * 1000));
                     d.Add(new NumericDocValuesField("timestamp_tl", timestamp * 1000));
@@ -142,7 +142,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         long timestamp1970 = 0L;
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             // Old data
             long timestamp = timestamp1970 + (i * 1000L);
             doc.Add(new LongPoint("timestamp_tl", timestamp * 1000));
@@ -151,7 +151,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         }
 
         // Add one recent doc to set max_timestamp = 2024
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         d.Add(new LongPoint("timestamp_tl", timestamp2024 * 1000));
         d.Add(new NumericDocValuesField("timestamp_tl", timestamp2024 * 1000));
         writer.AddDocument(d);
@@ -162,7 +162,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         long timestamp2023 = 1704067200000L;
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Document.Document doc2 = new Lucene.Document.Document();
+            Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
             // Old data
             long timestamp = timestamp1970 + (i * 2000L);
             doc2.Add(new LongPoint("timestamp_tl", timestamp * 1000));
@@ -171,7 +171,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         }
 
         // Add one recent doc to set max_timestamp = 2023
-        Lucene.Document.Document d2 = new Lucene.Document.Document();
+        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
         d2.Add(new LongPoint("timestamp_tl", timestamp2023 * 1000));
         d2.Add(new NumericDocValuesField("timestamp_tl", timestamp2023 * 1000));
         writer.AddDocument(d2);
@@ -206,7 +206,7 @@ public class TestTemporalMergePolicyAcrossBuckets : LuceneTestCase
         {
             for (int i = 0; i < 10; i++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 long timestamp = fiveYearsAgo + (seg * 1000000L) + (i * 1000L);
                 d.Add(new LongPoint("timestamp_tl", timestamp * 1000));
                 d.Add(new NumericDocValuesField("timestamp_tl", timestamp * 1000));

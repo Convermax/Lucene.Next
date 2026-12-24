@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -168,7 +168,7 @@ public class TestHighFreqTerms : LuceneTestCase
          */
         for (int i = 1; i <= 10; i++)
         {
-            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
             string subcontent = GetContent(i);
             subdoc.Add(NewTextField(rnd, "FIELD_1", subcontent, Field.Store.YES));
             // add a different field
@@ -181,7 +181,7 @@ public class TestHighFreqTerms : LuceneTestCase
         // highest freq terms for a specific field.
         for (int i = 1; i <= 10; i++)
         {
-            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
             subdoc.Add(NewTextField(rnd, "different_field", "diff", Field.Store.YES));
             writer.AddDocument(subdoc);
         }
@@ -189,7 +189,7 @@ public class TestHighFreqTerms : LuceneTestCase
         // add some docs where tf < df so we can see if sorting works
         // highTF low df
         int highTF = 200;
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         string content = "";
         for (int i = 0; i < highTF; i++)
         {
@@ -203,7 +203,7 @@ public class TestHighFreqTerms : LuceneTestCase
         for (int i = 0; i < medium_df; i++)
         {
             int tf = 25;
-            Lucene.Document.Document newdoc = new Lucene.Document.Document();
+            Lucene.Documents.Document newdoc = new Lucene.Documents.Document();
             string newcontent = "";
             for (int j = 0; j < tf; j++)
             {
@@ -216,7 +216,7 @@ public class TestHighFreqTerms : LuceneTestCase
 
         // add a doc with high tf in field different_field
         int targetTF = 150;
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         content = "";
         for (int i = 0; i < targetTF; i++)
         {

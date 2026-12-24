@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
@@ -116,7 +116,7 @@ internal abstract class DocValuesBulkFuzz
     /// <summary>
     /// Adds the doc values of the doc with this id to a document.
     /// </summary>
-    internal abstract void AddFields(Lucene.Document.Document doc, int id);
+    internal abstract void AddFields(Lucene.Documents.Document doc, int id);
 
     /// <summary>
     /// Updates some values of the index, and the model.
@@ -146,7 +146,7 @@ internal abstract class DocValuesBulkFuzz
             RandomIndexWriter writer = new RandomIndexWriter(random, dir, NewIndexWriterConfig());
             for (int id = 0; id < numDocs; id++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField(ID_FIELD, Convert.ToString(id), Field.Store.YES));
                 AddFields(doc, id);
                 writer.AddDocument(doc);

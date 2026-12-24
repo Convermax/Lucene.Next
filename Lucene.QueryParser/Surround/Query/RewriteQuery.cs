@@ -1,6 +1,6 @@
 using Lucene.Search;
 
-namespace Lucene.Queryparser.Surround.Query;
+namespace Lucene.QueryParsers.Surround.Query;
 
 internal abstract class RewriteQuery<SQ> : Lucene.Search.Query
 {

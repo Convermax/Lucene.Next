@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Util;
 
@@ -35,7 +35,7 @@ public class TestSegmentCacheables : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("field3", 1));
         doc.Add(NewTextField("text", "text", Field.Store.NO));
         w.AddDocument(doc);

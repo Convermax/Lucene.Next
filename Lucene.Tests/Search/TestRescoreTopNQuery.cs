@@ -1,5 +1,5 @@
 using Lucene.Codecs.Lucene104;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -33,7 +33,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
     {
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new KnnFloatVectorField(FIELD, RandomFloatVector(VECTOR_DIMENSION, Random()), VECTOR_SIMILARITY_FUNCTION));
             writer.AddDocument(doc);
         }
@@ -70,7 +70,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 for (int i = 0; i < numVectors; i++)
                 {
                     float[] vector = RandomFloatVector(VECTOR_DIMENSION, random);
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     int id = j * numVectors + i;
                     doc.Add(new IntField("id", id, Field.Store.YES));
                     doc.Add(new KnnFloatVectorField(FIELD, vector, VECTOR_SIMILARITY_FUNCTION));
@@ -95,7 +95,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
             // Step 3: Verify that TopDocs scores match similarity with unquantized vectors
             foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
             {
-                Lucene.Document.Document retrievedDoc = searcher.StoredFields().Document(scoreDoc.doc);
+                Lucene.Documents.Document retrievedDoc = searcher.StoredFields().Document(scoreDoc.doc);
                 int id = retrievedDoc.GetField("id").NumericValue().IntValue();
                 float[] docVector = vectors[id];
                 if (Asserts.Enabled && !(docVector != null))
@@ -112,7 +112,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config))
         {
             float[] vector = RandomFloatVector(VECTOR_DIMENSION, random);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new KnnFloatVectorField(FIELD, vector, VECTOR_SIMILARITY_FUNCTION));
             writer.AddDocument(doc);
         }
@@ -153,7 +153,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 for (int i = 0; i < numVectors; i++)
                 {
                     short[] vector = RandomFloat16Vector(VECTOR_DIMENSION, random);
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     int id = j * numVectors + i;
                     doc.Add(new IntField("id", id, Field.Store.YES));
                     doc.Add(new KnnFloat16VectorField(FIELD, vector, VECTOR_SIMILARITY_FUNCTION));
@@ -182,7 +182,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
             // Step 3: Verify that TopDocs scores match similarity with the raw FLOAT16 vectors
             foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
             {
-                Lucene.Document.Document retrievedDoc = searcher.StoredFields().Document(scoreDoc.doc);
+                Lucene.Documents.Document retrievedDoc = searcher.StoredFields().Document(scoreDoc.doc);
                 int id = retrievedDoc.GetField("id").NumericValue().IntValue();
                 short[] docVector = vectors.GetValueOrDefault(id);
                 if (Asserts.Enabled && !(docVector != null))
@@ -200,7 +200,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config))
         {
             short[] vector = RandomFloat16Vector(VECTOR_DIMENSION, random);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new KnnFloat16VectorField(FIELD, vector, VECTOR_SIMILARITY_FUNCTION));
             writer.AddDocument(doc);
         }
@@ -243,7 +243,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 {
                     for (int i = 0; i < numDocs; i++)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         if (Random().NextInt(100) < 30)
                         {
                             // skip value for some docs to create sparse field
@@ -268,7 +268,7 @@ public class TestRescoreTopNQuery : LuceneTestCase
                 // add a segment with no vectors
                 for (int i = 0; i < 100; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new IntField("has_li_vector", 0, Field.Store.YES));
                     w.AddDocument(doc);
                 }

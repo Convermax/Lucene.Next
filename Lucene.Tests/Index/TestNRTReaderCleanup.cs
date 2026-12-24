@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Store;
@@ -21,7 +21,7 @@ public class TestNRTReaderCleanup : LuceneTestCase
         lmp.SetMergeFactor(2);
         iwc.SetMergePolicy(lmp);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("a", "foo", Field.Store.NO));
         w.AddDocument(doc);
         w.Commit();

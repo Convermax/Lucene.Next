@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -46,7 +46,7 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
                 {
                     for (int i = 0; i < numDocs; i++)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         if (Random().NextInt(100) < 30)
                         {
                             // skip value for some docs to create sparse field
@@ -69,7 +69,7 @@ public class TestLateInteractionFloatValuesSource : LuceneTestCase
                 // add a segment with no vectors
                 for (int i = 0; i < 10; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new IntField("has_li_vector", 0, Field.Store.YES));
                     w.AddDocument(doc);
                 }

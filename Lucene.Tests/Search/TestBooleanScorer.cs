@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -27,7 +27,7 @@ public class TestBooleanScorer : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         for (int i = 0; i < values.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField(FIELD, values[i], Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -141,7 +141,7 @@ public class TestBooleanScorer : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "doctors are people who prescribe medicines of which they know little, to cure diseases of which they know less, in human beings of whom they know nothing", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -164,7 +164,7 @@ public class TestBooleanScorer : LuceneTestCase
         // directly
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader reader = w.GetReader();
@@ -261,7 +261,7 @@ public class TestBooleanScorer : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         for (int doc = 0; doc < maxDoc; ++doc)
         {
-            Lucene.Document.Document document = new Lucene.Document.Document();
+            Lucene.Documents.Document document = new Lucene.Documents.Document();
             document.Add(new StringField("filter", "yes", Field.Store.NO));
             if (doc % 50 == 1)
             {
@@ -318,7 +318,7 @@ public class TestBooleanScorer : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         for (int doc = 0; doc < maxDoc; ++doc)
         {
-            Lucene.Document.Document document = new Lucene.Document.Document();
+            Lucene.Documents.Document document = new Lucene.Documents.Document();
             document.Add(new StringField("filter", "yes", Field.Store.NO));
             if (doc % 50 == 1)
             {
@@ -722,11 +722,11 @@ public class TestBooleanScorer : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -769,7 +769,7 @@ public class TestBooleanScorer : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 200; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (i == 1)
             {
                 doc.Add(new StringField("tag", "rare", Field.Store.NO));
@@ -920,7 +920,7 @@ public class TestBooleanScorer : LuceneTestCase
         // directly call the collector in this window
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document emptyDoc = new Lucene.Document.Document();
+        Lucene.Documents.Document emptyDoc = new Lucene.Documents.Document();
         int numDocs = AtLeast(10);
         int numEmptyDocs = AtLeast(200);
         for (int d = 0; d < numDocs; ++d)
@@ -930,7 +930,7 @@ public class TestBooleanScorer : LuceneTestCase
                 w.AddDocument(emptyDoc);
             }
 
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             foreach (string value in Arrays.AsList("foo", "bar", "baz"))
             {
                 if (Random().NextBoolean())
@@ -965,7 +965,7 @@ public class TestBooleanScorer : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         doc.Add(new StringField("foo", "bat", Field.Store.NO));
         doc.Add(new StringField("foo", "baz", Field.Store.NO));
@@ -1035,8 +1035,8 @@ public class TestBooleanScorer : LuceneTestCase
         fieldType.SetIndexOptions(IndexOptions.DOCS);
         for (int i = 0; i < 50; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new Lucene.Document.Field("foo", "bar" + (i % 2), fieldType));
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            doc.Add(new Lucene.Documents.Field("foo", "bar" + (i % 2), fieldType));
             doc.Add(new LongPoint("field", i % 4));
             w.AddDocument(doc);
         }
@@ -1068,7 +1068,7 @@ public class TestBooleanScorer : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 100; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("foo", "bar", Field.Store.NO));
             doc.Add(new StringField("foo", "baz", Field.Store.NO));
             doc.Add(new StringField("foo", "qux", Field.Store.NO));

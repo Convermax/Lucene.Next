@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -15,8 +15,8 @@ public class TestReaderClosed : LuceneTestCase
         base.SetUp();
         dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.KEYWORD, false)).SetMaxBufferedDocs(TestUtil.NextInt(Random(), 50, 1000)));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field field = NewStringField("field", "", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field field = NewStringField("field", "", Field.Store.NO);
         doc.Add(field);
         // we generate awful prefixes: good for testing.
         // but for preflex codec, the test can be very slow, so use less iterations.

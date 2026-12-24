@@ -9,9 +9,9 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
-using Lucene.Document;
+using Lucene.Documents;
 
-namespace Lucene.Queryparser.Flexible.Standard.Config;
+namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
 public class NumberDateFormat : NumberFormat
 {

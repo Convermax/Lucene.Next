@@ -1,4 +1,4 @@
-namespace Lucene.Queryparser.Classic;
+namespace Lucene.QueryParsers.Classic;
 
 public class Token /*: java.io.Serializable*/
 {

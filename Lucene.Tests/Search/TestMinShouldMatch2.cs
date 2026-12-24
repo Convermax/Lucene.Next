@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Index;
@@ -66,7 +66,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         int numDocs = AtLeast(300);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             AddSome(doc, alwaysTerms);
             if (Random().NextInt(100) < 90)
             {
@@ -105,7 +105,7 @@ public class TestMinShouldMatch2 : LuceneTestCase
         dir = null;
     }
 
-    private static void AddSome(Lucene.Document.Document doc, string[] values)
+    private static void AddSome(Lucene.Documents.Document doc, string[] values)
     {
         IList<string> list = Arrays.AsList(values);
         Collections.Shuffle(list, Random());

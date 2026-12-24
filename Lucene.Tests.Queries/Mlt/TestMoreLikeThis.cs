@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -71,14 +71,14 @@ public class TestMoreLikeThis : LuceneTestCase
 
     private void AddDoc(RandomIndexWriter writer, string fieldName, string text)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField(fieldName, text, Field.Store.YES));
         writer.AddDocument(doc);
     }
 
     private void AddDoc(RandomIndexWriter writer, string fieldName, string[] texts)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         foreach (string text in texts)
         {
             doc.Add(NewTextField(fieldName, text, Field.Store.YES));
@@ -94,21 +94,21 @@ public class TestMoreLikeThis : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 1980; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("text", "filler", Field.Store.YES));
             writer.AddDocument(doc);
         }
 
         for (int i = 0; i < 18; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("one_percent", "all", Field.Store.YES));
             writer.AddDocument(doc);
         }
 
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("one_percent", "all", Field.Store.YES));
             doc.Add(NewTextField("one_percent", "tenth", Field.Store.YES));
             writer.AddDocument(doc);
@@ -373,7 +373,7 @@ public class TestMoreLikeThis : LuceneTestCase
 
     private int AddShopDoc(RandomIndexWriter writer, string type, string[] weSell, string[] weDontSell)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField(SHOP_TYPE, type, Field.Store.YES));
         foreach (string item in weSell)
         {

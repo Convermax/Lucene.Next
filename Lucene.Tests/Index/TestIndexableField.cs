@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -176,7 +176,7 @@ public class TestIndexableField : LuceneTestCase
 
         public virtual InvertableType? InvertableType()
         {
-            return Document.InvertableType.TOKEN_STREAM;
+            return Documents.InvertableType.TOKEN_STREAM;
         }
     }
 
@@ -226,7 +226,7 @@ public class TestIndexableField : LuceneTestCase
             TopDocs hits = s.Search(new TermQuery(new Term("id", "" + id)), 1);
             AssertEquals(1, hits.totalHits.value);
             int docID = hits.scoreDocs[0].doc;
-            Lucene.Document.Document doc = storedFields.Document(docID);
+            Lucene.Documents.Document doc = storedFields.Document(docID);
             int endCounter = counter + fieldsPerDoc[id];
             while (counter < endCounter)
             {
@@ -425,7 +425,7 @@ public class TestIndexableField : LuceneTestCase
 
         public virtual InvertableType? InvertableType()
         {
-            return Document.InvertableType.TOKEN_STREAM;
+            return Documents.InvertableType.TOKEN_STREAM;
         }
     }
 

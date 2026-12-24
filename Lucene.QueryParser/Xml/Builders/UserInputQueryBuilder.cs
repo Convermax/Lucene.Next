@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Queryparser.Classic;
-using Lucene.Queryparser.Xml;
+using Lucene.QueryParsers.Classic;
+using Lucene.QueryParsers.Xml;
 using Lucene.Search;
 using Org.W3c.Dom;
 using System;
@@ -15,7 +15,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Xml.Builders;
+namespace Lucene.QueryParsers.Xml.Builders;
 
 public class UserInputQueryBuilder : QueryBuilder
 {

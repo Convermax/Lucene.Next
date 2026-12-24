@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -80,7 +80,7 @@ public class TestBinarySortField : LuceneTestCase
             iwc.SetIndexSort(new Sort(new BinarySortField("dv", Random().NextBoolean())));
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new BinaryDocValuesField("dv", new BytesRef("only")));
                 w.AddDocument(doc);
                 w.ForceMerge(1);
@@ -112,7 +112,7 @@ public class TestBinarySortField : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StoredField("ord", i));
                     w.AddDocument(doc);
                 }
@@ -141,7 +141,7 @@ public class TestBinarySortField : LuceneTestCase
             // a plain (unsorted) index
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new BinaryDocValuesField("dv", new BytesRef("a")));
                 w.AddDocument(doc);
                 w.Commit();
@@ -157,7 +157,7 @@ public class TestBinarySortField : LuceneTestCase
             // a new index created with the binary sort
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetIndexSort(new Sort(new BinarySortField("dv", false)))))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new BinaryDocValuesField("dv", new BytesRef("a")));
                 w.AddDocument(doc);
                 w.Commit();
@@ -216,7 +216,7 @@ public class TestBinarySortField : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     int r = Random().NextInt(3);
                     if (r == 0)
                     {
@@ -263,17 +263,17 @@ public class TestBinarySortField : LuceneTestCase
             {
                 for (int b = 0; b < numBlocks; b++)
                 {
-                    IList<Lucene.Document.Document> block = new List<Lucene.Document.Document>();
+                    IList<Lucene.Documents.Document> block = new List<Lucene.Documents.Document>();
                     int numChildren = Random().NextInt(3);
                     for (int c = 0; c < numChildren; c++)
                     {
-                        Lucene.Document.Document child = new Lucene.Document.Document();
+                        Lucene.Documents.Document child = new Lucene.Documents.Document();
                         child.Add(new StoredField("block", b));
                         child.Add(new StoredField("role", "child"));
                         block.Add(child);
                     }
 
-                    Lucene.Document.Document parent = new Lucene.Document.Document();
+                    Lucene.Documents.Document parent = new Lucene.Documents.Document();
                     byte[] val = new byte[TestUtil.NextInt(Random(), 1, 10)];
                     Random().NextBytes(val);
                     parent.Add(new BinaryDocValuesField("sort", new BytesRef(val)));
@@ -353,7 +353,7 @@ public class TestBinarySortField : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
                     byte[] b = new byte[TestUtil.NextInt(Random(), 1, 8)];
                     Random().NextBytes(b);
@@ -405,7 +405,7 @@ public class TestBinarySortField : LuceneTestCase
                 {
                     for (int i = 0; i < numDocs; i++)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         // low cardinality on both so ties on the primary are common, exercising the secondary
                         byte[] b = new[]
                         {
@@ -477,7 +477,7 @@ public class TestBinarySortField : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     // low cardinality so ties on 'a' exercise 'b'
                     byte[] a = new[]
                     {
@@ -543,7 +543,7 @@ public class TestBinarySortField : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     IList<byte[]> aValues = new List<byte[]>();
                     // low-card first value -> ties
                     aValues.Add(new byte[] { (byte)(Random().NextInt(3)) });
@@ -692,7 +692,7 @@ public class TestBinarySortField : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     if (Random().NextInt(5) != 0)
                     {
                         byte[] b = new byte[TestUtil.NextInt(Random(), 0, 8)];
@@ -756,7 +756,7 @@ public class TestBinarySortField : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new BinaryDocValuesField("dv", EncodeValues(RandomValues())));
                     w.AddDocument(doc);
                     if (Random().NextInt(30) == 0)
@@ -859,7 +859,7 @@ public class TestBinarySortField : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     int count = TestUtil.NextInt(Random(), 1, 4);
                     IList<byte[]> values = new List<byte[]>();
                     for (int v = 0; v < count; v++)
@@ -931,7 +931,7 @@ public class TestBinarySortField : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     byte[] b = new byte[TestUtil.NextInt(Random(), 1, 8)];
                     Random().NextBytes(b);
                     doc.Add(new BinaryDocValuesField("dv", new BytesRef(b)));
@@ -1035,7 +1035,7 @@ public class TestBinarySortField : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
                     if (Random().NextInt(8) != 0)
                     {
@@ -1076,7 +1076,7 @@ public class TestBinarySortField : LuceneTestCase
         {
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 byte[] b = new byte[TestUtil.NextInt(Random(), 1, 8)];
                 Random().NextBytes(b);
                 doc.Add(new BinaryDocValuesField("dv", new BytesRef(b)));
@@ -1153,7 +1153,7 @@ public class TestBinarySortField : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     if (missing == false || Random().NextInt(5) != 0)
                     {
                         byte[] b = new byte[TestUtil.NextInt(Random(), 0, 12)];
@@ -1219,7 +1219,7 @@ public class TestBinarySortField : LuceneTestCase
             {
                 for (int i = 0; i < values.Count; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     BytesRef v = new BytesRef(values[i]);
                     if (binary)
                     {

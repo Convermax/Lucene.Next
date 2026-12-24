@@ -1,6 +1,6 @@
 using Lucene.Analysis.En;
 using Lucene.Analysis.Standard;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Tests.Analysis;
 using Lucene.Util;
 

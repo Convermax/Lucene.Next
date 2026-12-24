@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -21,7 +21,7 @@ public class TestBasics : LuceneTestCase
         // writer.infoStream = System.out;
         for (int i = 0; i < 2000; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -288,7 +288,7 @@ public class TestBasics : LuceneTestCase
         Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig(indexerAnalyzer);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config);
         string FIELD = "content";
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         d.Add(new TextField(FIELD, "clockwork orange", Field.Store.YES));
         writer.AddDocument(d);
         writer.Dispose();
@@ -322,7 +322,7 @@ public class TestBasics : LuceneTestCase
         Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig(indexerAnalyzer);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, config);
         string FIELD = "content";
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         d.Add(new TextField(FIELD, "clockwork orange", Field.Store.YES));
         writer.AddDocument(d);
         writer.Dispose();

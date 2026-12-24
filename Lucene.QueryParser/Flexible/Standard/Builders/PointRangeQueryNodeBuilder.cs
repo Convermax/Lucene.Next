@@ -1,12 +1,12 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Messages;
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Core.Util;
-using Lucene.Queryparser.Flexible.Messages;
-using Lucene.Queryparser.Flexible.Standard.Config;
-using Lucene.Queryparser.Flexible.Standard.Nodes;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Messages;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core.Util;
+using Lucene.QueryParsers.Flexible.Messages;
+using Lucene.QueryParsers.Flexible.Standard.Config;
+using Lucene.QueryParsers.Flexible.Standard.Nodes;
 using Lucene.Search;
 using System;
 using System.Collections.Generic;
@@ -20,7 +20,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Builders;
+namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
 public class PointRangeQueryNodeBuilder : StandardQueryBuilder
 {
@@ -154,7 +154,7 @@ public class PointRangeQueryNodeBuilder : StandardQueryBuilder
         }
     }
 
-    object Lucene.Queryparser.Flexible.Core.Builders.QueryBuilder.Build(Lucene.Queryparser.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
     {
         return Build(queryNode);
     }

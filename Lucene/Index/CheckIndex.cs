@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Text;
 using Lucene.Codecs;
 using Lucene.Codecs.Hnsw;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Internal.Hppc;
 using Lucene.Search;
 using Lucene.Store;
@@ -1165,7 +1165,7 @@ public sealed class CheckIndex : IDisposable
                 segInfoStat.storedFieldStatus = TestStoredFields(reader, infoStream, failFast);
                 // Test Term Vectors
                 segInfoStat.termVectorStatus = TestTermVectors(reader, infoStream, verbose, level, failFast);
-                // Test Docvalues
+                // Test DocValues
                 segInfoStat.docValuesStatus = TestDocValues(reader, infoStream, failFast);
                 // Test PointValues
                 segInfoStat.pointsStatus = TestPoints(reader, infoStream, failFast);
@@ -3397,7 +3397,7 @@ public sealed class CheckIndex : IDisposable
                 }
 
                 storedFields.Document(j, visitor);
-                Lucene.Document.Document doc = visitor.GetDocument();
+                Lucene.Documents.Document doc = visitor.GetDocument();
                 if (liveDocs == null || liveDocs[j])
                 {
                     status.docCount++;

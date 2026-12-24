@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -726,7 +726,7 @@ public class TestDeletionPolicy : LuceneTestCase
 
     private void AddDocWithID(Lucene.Index.IndexWriter writer, int id)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         doc.Add(NewStringField("id", "" + id, Field.Store.NO));
         writer.AddDocument(doc);
@@ -734,7 +734,7 @@ public class TestDeletionPolicy : LuceneTestCase
 
     private void AddDoc(Lucene.Index.IndexWriter writer)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         writer.AddDocument(doc);
     }

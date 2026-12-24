@@ -5,7 +5,7 @@ using Lucene.Search;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 
-namespace Lucene.Queryparser.Simple;
+namespace Lucene.QueryParsers.Simple;
 
 public class SimpleQueryParser : QueryBuilder
 {

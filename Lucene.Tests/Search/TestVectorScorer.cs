@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -89,7 +89,7 @@ public class TestVectorScorer : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         for (int i = 0; i < contents.Length; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (encoding == VectorEncoding.BYTE)
             {
                 byte[] v = new byte[contents[i].Length];
@@ -122,7 +122,7 @@ public class TestVectorScorer : LuceneTestCase
         // Add some documents without a vector
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("other", "value", Field.Store.NO));
             writer.AddDocument(doc);
         }

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -21,7 +21,7 @@ public class TestSpanContainQuery : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < docFields.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField(field, docFields[i], Field.Store.YES));
             writer.AddDocument(doc);
         }

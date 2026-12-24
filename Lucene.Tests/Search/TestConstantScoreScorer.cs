@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -153,7 +153,7 @@ public class TestConstantScoreScorer : LuceneTestCase
             writer.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
             foreach (string VALUE in VALUES)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewTextField(FIELD, VALUE, Field.Store.YES));
                 writer.AddDocument(doc);
             }
@@ -357,8 +357,8 @@ public class TestConstantScoreScorer : LuceneTestCase
         int numDocs = 50;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            Lucene.Document.Field f = NewTextField("key", i % 2 == 0 ? "foo bar" : "baz", Field.Store.YES);
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Lucene.Documents.Field f = NewTextField("key", i % 2 == 0 ? "foo bar" : "baz", Field.Store.YES);
             doc.Add(f);
             iw.AddDocument(doc);
         }

@@ -1,7 +1,7 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -85,7 +85,7 @@ public class TestTermVectorsReader : LuceneTestCase
         dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MyAnalyzer(this)).SetMaxBufferedDocs(-1).SetMergePolicy(NewLogMergePolicy(10)).SetUseCompoundFile(false));
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         for (int i = 0; i < testFields.Length; i++)
         {
             FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
@@ -111,7 +111,7 @@ public class TestTermVectorsReader : LuceneTestCase
                 customType.SetStoreTermVectors(true);
             }
 
-            doc.Add(new Lucene.Document.Field(testFields[i], "", customType));
+            doc.Add(new Lucene.Documents.Field(testFields[i], "", customType));
         }
 
         // Create 5 documents for testing, they all have the same
@@ -378,8 +378,8 @@ public class TestTermVectorsReader : LuceneTestCase
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPayloads(true);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new Lucene.Document.Field("field", "value", ft));
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        doc.Add(new Lucene.Documents.Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -398,8 +398,8 @@ public class TestTermVectorsReader : LuceneTestCase
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(false);
         ft.SetStoreTermVectorOffsets(true);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new Lucene.Document.Field("field", "value", ft));
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        doc.Add(new Lucene.Documents.Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -418,8 +418,8 @@ public class TestTermVectorsReader : LuceneTestCase
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(false);
         ft.SetStoreTermVectorPositions(true);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new Lucene.Document.Field("field", "value", ft));
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        doc.Add(new Lucene.Documents.Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -438,8 +438,8 @@ public class TestTermVectorsReader : LuceneTestCase
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(false);
         ft.SetStoreTermVectorPayloads(true);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new Lucene.Document.Field("field", "value", ft));
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        doc.Add(new Lucene.Documents.Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -457,8 +457,8 @@ public class TestTermVectorsReader : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(StoredField.TYPE);
         ft.SetStoreTermVectors(true);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new Lucene.Document.Field("field", "value", ft));
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        doc.Add(new Lucene.Documents.Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -476,8 +476,8 @@ public class TestTermVectorsReader : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(StoredField.TYPE);
         ft.SetStoreTermVectorPositions(true);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new Lucene.Document.Field("field", "value", ft));
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        doc.Add(new Lucene.Documents.Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -495,8 +495,8 @@ public class TestTermVectorsReader : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(StoredField.TYPE);
         ft.SetStoreTermVectorOffsets(true);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new Lucene.Document.Field("field", "value", ft));
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        doc.Add(new Lucene.Documents.Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);
@@ -514,8 +514,8 @@ public class TestTermVectorsReader : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, a);
         FieldType ft = new FieldType(StoredField.TYPE);
         ft.SetStoreTermVectorPayloads(true);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        doc.Add(new Lucene.Document.Field("field", "value", ft));
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        doc.Add(new Lucene.Documents.Field("field", "value", ft));
         ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             w.AddDocument(doc);

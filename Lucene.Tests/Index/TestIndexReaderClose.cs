@@ -10,7 +10,7 @@ public class TestIndexReaderClose : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(Random(), new MockAnalyzer(Random())));
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Commit();
         writer.Dispose();
         int iters = 1000 + 1 + Random().NextInt(20);
@@ -107,7 +107,7 @@ public class TestIndexReaderClose : LuceneTestCase
         int numDocs = TestUtil.NextInt(Random(), 1, 5);
         for (int i = 0; i < numDocs; ++i)
         {
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             if (Random().NextBoolean())
             {
                 w.Commit();
@@ -179,7 +179,7 @@ public class TestIndexReaderClose : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         w.Dispose();
         // The reader is open, everything should work

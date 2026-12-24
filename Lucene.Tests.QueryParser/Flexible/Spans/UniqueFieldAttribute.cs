@@ -1,4 +1,4 @@
-using Lucene.Queryparser.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.Util;
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Spans;
+namespace Lucene.QueryParsers.Flexible.Spans;
 
 public interface UniqueFieldAttribute : Lucene.Util.Attribute
 {

@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene99;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -145,7 +145,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             {
                 for (int i = 0; i < vectors.Length; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     for (int f = 0; f < 5; f++)
                     {
                         doc.Add(new StringField("s" + f, Convert.ToString(i % 7), Field.Store.NO));
@@ -378,7 +378,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             float[][] vectors = RandomVectors(2 * DOCS_PER_SEGMENT, VectorSimilarityFunction.EUCLIDEAN);
             for (int i = 0; i < vectors.Length; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new KnnFloatVectorField("v", vectors[i], VectorSimilarityFunction.EUCLIDEAN));
                 if (singleField == false)
                 {
@@ -485,7 +485,7 @@ public class TestLucene104ScalarQuantizedMergeScorer : LuceneTestCase
             {
                 for (int i = 0; i < vectors.Length; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new KnnFloatVectorField("v", vectors[i], similarity));
                     writer.AddDocument(doc);
                     if (i == docsPerSegment - 1)

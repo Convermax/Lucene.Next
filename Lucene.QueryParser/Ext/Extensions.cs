@@ -1,7 +1,7 @@
 using System.Text;
-using Lucene.Queryparser.Classic;
+using Lucene.QueryParsers.Classic;
 
-namespace Lucene.Queryparser.Ext;
+namespace Lucene.QueryParsers.Ext;
 
 public class Extensions
 {

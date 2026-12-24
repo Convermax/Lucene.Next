@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -21,7 +21,7 @@ public class TestPostingsOffsets : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         if (Random().NextBoolean())
@@ -38,7 +38,7 @@ public class TestPostingsOffsets : LuceneTestCase
             MakeToken("a", 1, 9, 17),
             MakeToken("c", 1, 19, 50)
         };
-        doc.Add(new Lucene.Document.Field("content", new CannedTokenStream(tokens), ft));
+        doc.Add(new Lucene.Documents.Field("content", new CannedTokenStream(tokens), ft));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
         w.Dispose();
@@ -103,9 +103,9 @@ public class TestPostingsOffsets : LuceneTestCase
         int numDocs = AtLeast(500);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new Lucene.Document.Field("numbers", English.IntToEnglish(i), ft));
-            doc.Add(new Lucene.Document.Field("oddeven", (i % 2) == 0 ? "even" : "odd", ft));
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            doc.Add(new Lucene.Documents.Field("numbers", English.IntToEnglish(i), ft));
+            doc.Add(new Lucene.Documents.Field("oddeven", (i % 2) == 0 ? "even" : "odd", ft));
             doc.Add(new StringField("id", "" + i, Field.Store.NO));
             w.AddDocument(doc);
         }
@@ -220,7 +220,7 @@ public class TestPostingsOffsets : LuceneTestCase
 
         for (int docCount = 0; docCount < numDocs; docCount++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", docCount));
             IList<Token> tokens = new List<Token>();
             int numTokens = AtLeast(100);
@@ -278,7 +278,7 @@ public class TestPostingsOffsets : LuceneTestCase
                                                  // postingsByDoc.get(docCount).size() + ")");
             }
 
-            doc.Add(new Lucene.Document.Field("content", new CannedTokenStream(tokens.ToArray()), ft));
+            doc.Add(new Lucene.Documents.Field("content", new CannedTokenStream(tokens.ToArray()), ft));
             w.AddDocument(doc);
         }
 
@@ -374,14 +374,14 @@ public class TestPostingsOffsets : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType3 = new FieldType(TextField.TYPE_STORED);
         customType3.SetStoreTermVectors(true);
         customType3.SetStoreTermVectorPositions(true);
         customType3.SetStoreTermVectorOffsets(true);
         customType3.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
-        doc.Add(new Lucene.Document.Field("content3", "here is more content with aaa aaa aaa", customType3));
-        doc.Add(new Lucene.Document.Field("content3", "here is more content with aaa aaa aaa", customType3));
+        doc.Add(new Lucene.Documents.Field("content3", "here is more content with aaa aaa aaa", customType3));
+        doc.Add(new Lucene.Documents.Field("content3", "here is more content with aaa aaa aaa", customType3));
         iw.AddDocument(doc);
         iw.Dispose();
         // checkindex
@@ -432,14 +432,14 @@ public class TestPostingsOffsets : LuceneTestCase
         Analyzer analyzer = new AnonymousAnalyzer();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer));
         // add good document
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         iw.AddDocument(doc);
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
             ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
-            doc.Add(new Lucene.Document.Field("foo", "bar", ft));
-            doc.Add(new Lucene.Document.Field("foo", "bar", ft));
+            doc.Add(new Lucene.Documents.Field("foo", "bar", ft));
+            doc.Add(new Lucene.Documents.Field("foo", "bar", ft));
             iw.AddDocument(doc);
         }));
         iw.Commit();
@@ -468,7 +468,7 @@ public class TestPostingsOffsets : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         Token t1 = new Token("foo", 0, int.MaxValue - 500);
         if (Random().NextBoolean())
         {
@@ -483,7 +483,7 @@ public class TestPostingsOffsets : LuceneTestCase
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
         ft.SetStoreTermVectorOffsets(true);
-        Lucene.Document.Field field = new Lucene.Document.Field("foo", tokenStream, ft);
+        Lucene.Documents.Field field = new Lucene.Documents.Field("foo", tokenStream, ft);
         doc.Add(field);
         iw.AddDocument(doc);
         iw.Dispose();
@@ -503,9 +503,9 @@ public class TestPostingsOffsets : LuceneTestCase
             ft.SetStoreTermVectors(true);
             ft.SetStoreTermVectorPositions(true);
             ft.SetStoreTermVectorOffsets(true);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new Lucene.Document.Field("body", new CannedTokenStream(field1), ft));
-            doc.Add(new Lucene.Document.Field("body", new CannedTokenStream(field2), ft));
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            doc.Add(new Lucene.Documents.Field("body", new CannedTokenStream(field1), ft));
+            doc.Add(new Lucene.Documents.Field("body", new CannedTokenStream(field2), ft));
             riw.AddDocument(doc);
             riw.Dispose();
             success = true;
@@ -536,8 +536,8 @@ public class TestPostingsOffsets : LuceneTestCase
             ft.SetStoreTermVectors(true);
             ft.SetStoreTermVectorPositions(true);
             ft.SetStoreTermVectorOffsets(true);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new Lucene.Document.Field("body", new CannedTokenStream(tokens), ft));
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            doc.Add(new Lucene.Documents.Field("body", new CannedTokenStream(tokens), ft));
             riw.AddDocument(doc);
             riw.Dispose();
             success = true;

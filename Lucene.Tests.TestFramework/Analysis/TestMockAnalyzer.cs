@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -266,15 +266,15 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
         Analyzer @delegate = new MockAnalyzer(Random());
         Analyzer a = new AnonymousDelegatingAnalyzerWrapper(@delegate.GetReuseStrategy(), @delegate, positionGap, offsetGap);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), NewDirectory(), a);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType();
         ft.SetIndexOptions(IndexOptions.DOCS);
         ft.SetTokenized(true);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorPositions(true);
         ft.SetStoreTermVectorOffsets(true);
-        doc.Add(new Lucene.Document.Field("f", "a", ft));
-        doc.Add(new Lucene.Document.Field("f", "a", ft));
+        doc.Add(new Lucene.Documents.Field("f", "a", ft));
+        doc.Add(new Lucene.Documents.Field("f", "a", ft));
         writer.AddDocument(doc);
         LeafReader reader = GetOnlyLeafReader(writer.GetReader());
         Fields fields = reader.TermVectors()[0];

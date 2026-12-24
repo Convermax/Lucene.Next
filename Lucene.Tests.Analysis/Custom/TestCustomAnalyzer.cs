@@ -1,4 +1,4 @@
-using Lucene.Analysis.Charfilter;
+using Lucene.Analysis.CharFilters;
 using Lucene.Analysis.Classic;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.Miscellaneous;

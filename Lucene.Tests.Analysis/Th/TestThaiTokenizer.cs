@@ -71,7 +71,7 @@ public class TestThaiTokenizer : BaseTokenStreamTestCase
         tokenizer.SetReader(new System.IO.StringReader(sb.ToString()));
         tokenizer.Reset();
         bool foundCrossingWord = false;
-        Lucene.Analysis.Tokenattributes.CharTermAttribute termAtt = tokenizer.AddAttribute<Lucene.Analysis.Tokenattributes.CharTermAttribute>(typeof(Lucene.Analysis.Tokenattributes.CharTermAttribute));
+        Lucene.Analysis.TokenAttributes.CharTermAttribute termAtt = tokenizer.AddAttribute<Lucene.Analysis.TokenAttributes.CharTermAttribute>(typeof(Lucene.Analysis.TokenAttributes.CharTermAttribute));
         while (tokenizer.IncrementToken())
         {
             string term = termAtt.ToString();

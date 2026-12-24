@@ -1,7 +1,7 @@
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Messages;
-using Lucene.Queryparser.Flexible.Core.Parser;
-using Lucene.Queryparser.Flexible.Messages;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Messages;
+using Lucene.QueryParsers.Flexible.Core.Parser;
+using Lucene.QueryParsers.Flexible.Messages;
 // javadocs
 using Lucene.Search;
 using System;
@@ -16,7 +16,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Core.Nodes;
+namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
 public class PhraseSlopQueryNode : QueryNodeImpl, FieldableNode
 {

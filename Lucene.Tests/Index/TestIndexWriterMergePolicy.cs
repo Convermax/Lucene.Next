@@ -1,9 +1,9 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
-using Lucene.Tests.Mockfile;
+using Lucene.Tests.MockFile;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using static Lucene.Index.IndexWriterConfig;
@@ -246,7 +246,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
     private void AddDoc(Lucene.Index.IndexWriter writer)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         writer.AddDocument(doc);
     }
@@ -366,11 +366,11 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             CountDownLatch waitForUpdate = new CountDownLatch(1);
             using (Lucene.Index.IndexWriter writer = new AnonymousLuceneIndexIndexWriter(directory, NewIndexWriterConfig().SetMergePolicy(new MergeOnXMergePolicy(NoMergePolicy.INSTANCE, MergeTrigger.COMMIT)).SetMaxFullFlushMergeWaitMillis(30 * 1000).SetSoftDeletesField("soft_delete").SetMaxBufferedDocs(int.MaxValue).SetRAMBufferSizeMB(100).SetMergeScheduler(new ConcurrentMergeScheduler()), waitForMerge, waitForUpdate))
             {
-                Lucene.Document.Document d1 = new Lucene.Document.Document();
+                Lucene.Documents.Document d1 = new Lucene.Documents.Document();
                 d1.Add(new StringField("id", "1", Field.Store.NO));
-                Lucene.Document.Document d2 = new Lucene.Document.Document();
+                Lucene.Documents.Document d2 = new Lucene.Documents.Document();
                 d2.Add(new StringField("id", "2", Field.Store.NO));
-                Lucene.Document.Document d3 = new Lucene.Document.Document();
+                Lucene.Documents.Document d3 = new Lucene.Documents.Document();
                 d3.Add(new StringField("id", "3", Field.Store.NO));
                 writer.AddDocument(d1);
                 writer.Flush();
@@ -479,11 +479,11 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             CountDownLatch waitForDeleteAll = new CountDownLatch(1);
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig().SetMergePolicy(new MergeOnXMergePolicy(NewMergePolicy(), useGetReader ? MergeTrigger.GET_READER : MergeTrigger.COMMIT)).SetMaxFullFlushMergeWaitMillis(30 * 1000).SetMergeScheduler(new AnonymousSerialMergeScheduler(waitForMerge, waitForDeleteAll))))
             {
-                Lucene.Document.Document d1 = new Lucene.Document.Document();
+                Lucene.Documents.Document d1 = new Lucene.Documents.Document();
                 d1.Add(new StringField("id", "1", Field.Store.NO));
-                Lucene.Document.Document d2 = new Lucene.Document.Document();
+                Lucene.Documents.Document d2 = new Lucene.Documents.Document();
                 d2.Add(new StringField("id", "2", Field.Store.NO));
-                Lucene.Document.Document d3 = new Lucene.Document.Document();
+                Lucene.Documents.Document d3 = new Lucene.Documents.Document();
                 d3.Add(new StringField("id", "3", Field.Store.NO));
                 writer.AddDocument(d1);
                 writer.Flush();
@@ -563,11 +563,11 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             CountDownLatch waitForForceMergeCalled = new CountDownLatch(1);
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig().SetMergePolicy(new MergeOnXMergePolicy(NewMergePolicy(), MergeTrigger.GET_READER)).SetMaxFullFlushMergeWaitMillis(30 * 1000).SetMergeScheduler(new AnonymousSerialMergeScheduler1(waitForMerge, waitForForceMergeCalled))))
             {
-                Lucene.Document.Document d1 = new Lucene.Document.Document();
+                Lucene.Documents.Document d1 = new Lucene.Documents.Document();
                 d1.Add(new StringField("id", "1", Field.Store.NO));
                 writer.AddDocument(d1);
                 writer.Flush();
-                Lucene.Document.Document d2 = new Lucene.Document.Document();
+                Lucene.Documents.Document d2 = new Lucene.Documents.Document();
                 d2.Add(new StringField("id", "2", Field.Store.NO));
                 writer.AddDocument(d2);
                 ThreadWrapper t = new ThreadWrapper((() =>
@@ -586,7 +586,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                 }));
                 t.Start();
                 waitForMerge.Await();
-                Lucene.Document.Document d3 = new Lucene.Document.Document();
+                Lucene.Documents.Document d3 = new Lucene.Documents.Document();
                 d3.Add(new StringField("id", "3", Field.Store.NO));
                 writer.AddDocument(d3);
                 waitForForceMergeCalled.CountDown();
@@ -630,11 +630,11 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             AtomicBoolean mergeAndFail = new AtomicBoolean(false);
             using (Lucene.Index.IndexWriter writer = new AnonymousLuceneIndexIndexWriter1(directory, NewIndexWriterConfig().SetMergePolicy(new MergeOnXMergePolicy(NoMergePolicy.INSTANCE, MergeTrigger.GET_READER)).SetMaxFullFlushMergeWaitMillis(30 * 1000).SetMergeScheduler(new SerialMergeScheduler()), mergeAndFail))
             {
-                Lucene.Document.Document d1 = new Lucene.Document.Document();
+                Lucene.Documents.Document d1 = new Lucene.Documents.Document();
                 d1.Add(new StringField("id", "1", Field.Store.NO));
                 writer.AddDocument(d1);
                 writer.Flush();
-                Lucene.Document.Document d2 = new Lucene.Document.Document();
+                Lucene.Documents.Document d2 = new Lucene.Documents.Document();
                 d2.Add(new StringField("id", "2", Field.Store.NO));
                 writer.AddDocument(d2);
                 writer.Flush();
@@ -693,7 +693,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         {
             using (RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig().SetMergePolicy(new MergeOnXMergePolicy(NewMergePolicy(), useGetReader ? MergeTrigger.GET_READER : MergeTrigger.COMMIT)).SetMaxFullFlushMergeWaitMillis(10 + Random().NextInt(2000)).SetSoftDeletesField("soft_delete").SetMergeScheduler(new ConcurrentMergeScheduler())))
             {
-                Lucene.Document.Document d1 = new Lucene.Document.Document();
+                Lucene.Documents.Document d1 = new Lucene.Documents.Document();
                 d1.Add(new StringField("id", "1", Field.Store.NO));
                 writer.UpdateDocument(new Term("id", "1"), d1);
                 writer.Commit();
@@ -712,7 +712,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
                                 writer.UpdateDocument(new Term("id", "1"), d1);
                                 if (Random().NextBoolean())
                                 {
-                                    writer.AddDocument(new Lucene.Document.Document());
+                                    writer.AddDocument(new Lucene.Documents.Document());
                                 }
                             }
                         }
@@ -845,7 +845,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         MergePolicy myMergePolicy = new AnonymousFilterMergePolicy(logMp);
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(myMergePolicy).SetMaxBufferedDocs(2));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         for (int i = 0; i < 20; ++i)
         {
             w.AddDocument(doc);
@@ -989,19 +989,19 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         Lucene.Store.Directory mockDirectory = new AnonymousFilterDirectory(NewFSDirectory(path), path);
         MergePolicy mockMergePolicy = new OneMergeWrappingMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.INSTANCE, new AnonymousLogDocMergePolicy()), ((merge) => new AnonymousLuceneIndexMergePolicyOneMerge1(merge.segments, waitForInitMergeReader, waitForDVUpdate)));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mockDirectory, NewIndexWriterConfig().SetMergePolicy(mockMergePolicy).SetSoftDeletesField("soft_delete"));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(doc);
         writer.Flush();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         doc.Add(new StringField("version", "2", Field.Store.YES));
-        Lucene.Document.Field field = new NumericDocValuesField("soft_delete", 1);
+        Lucene.Documents.Field field = new NumericDocValuesField("soft_delete", 1);
         writer.SoftUpdateDocument(new Term("id", "2"), doc, field);
         writer.Flush();
         ThreadWrapper t = new ThreadWrapper((() =>
@@ -1021,7 +1021,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }));
         t.Start();
         waitForInitMergeReader.Await();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         doc.Add(new StringField("version", "3", Field.Store.YES));
         field = new NumericDocValuesField("soft_delete", 1);
@@ -1096,19 +1096,19 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         System.IO.FileSystemInfo path = CreateTempDir("testMergeDVUpdateFileOnGetReaderWithConcurrentFlush");
         Lucene.Store.Directory mockDirectory = new AnonymousFilterDirectory1(NewFSDirectory(path), path);
         Lucene.Index.IndexWriter firstWriter = new Lucene.Index.IndexWriter(mockDirectory, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         firstWriter.AddDocument(doc);
         firstWriter.Flush();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         firstWriter.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         doc.Add(new StringField("version", "2", Field.Store.YES));
-        Lucene.Document.Field field = new NumericDocValuesField("soft_delete", 1);
+        Lucene.Documents.Field field = new NumericDocValuesField("soft_delete", 1);
         firstWriter.SoftUpdateDocument(new Term("id", "2"), doc, field);
         firstWriter.Flush();
         Lucene.Index.DirectoryReader firstReader = DirectoryReader.Open(firstWriter);
@@ -1123,10 +1123,10 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             try
             {
                 waitForInitMergeReader.Await();
-                Lucene.Document.Document updateDoc = new Lucene.Document.Document();
+                Lucene.Documents.Document updateDoc = new Lucene.Documents.Document();
                 updateDoc.Add(new StringField("id", "2", Field.Store.YES));
                 updateDoc.Add(new StringField("version", "3", Field.Store.YES));
-                Lucene.Document.Field softDeleteField = new NumericDocValuesField("soft_delete", 1);
+                Lucene.Documents.Field softDeleteField = new NumericDocValuesField("soft_delete", 1);
                 writerWithMergePolicy.SoftUpdateDocument(new Term("id", "2"), updateDoc, softDeleteField);
                 Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writerWithMergePolicy, true, false);
                 reader.Dispose();
@@ -1196,19 +1196,19 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         System.IO.FileSystemInfo path = CreateTempDir("testMergeDVUpdateFileOnCommitWithConcurrentFlush");
         Lucene.Store.Directory mockDirectory = new AnonymousFilterDirectory2(NewFSDirectory(path), path);
         Lucene.Index.IndexWriter firstWriter = new Lucene.Index.IndexWriter(mockDirectory, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         firstWriter.AddDocument(doc);
         firstWriter.Flush();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         firstWriter.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         doc.Add(new StringField("version", "2", Field.Store.YES));
-        Lucene.Document.Field field = new NumericDocValuesField("soft_delete", 1);
+        Lucene.Documents.Field field = new NumericDocValuesField("soft_delete", 1);
         firstWriter.SoftUpdateDocument(new Term("id", "2"), doc, field);
         firstWriter.Flush();
         Lucene.Index.DirectoryReader firstReader = DirectoryReader.Open(firstWriter);
@@ -1223,10 +1223,10 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             try
             {
                 waitForInitMergeReader.Await();
-                Lucene.Document.Document updateDoc = new Lucene.Document.Document();
+                Lucene.Documents.Document updateDoc = new Lucene.Documents.Document();
                 updateDoc.Add(new StringField("id", "2", Field.Store.YES));
                 updateDoc.Add(new StringField("version", "3", Field.Store.YES));
-                Lucene.Document.Field softDeleteField = new NumericDocValuesField("soft_delete", 1);
+                Lucene.Documents.Field softDeleteField = new NumericDocValuesField("soft_delete", 1);
                 writerWithMergePolicy.SoftUpdateDocument(new Term("id", "2"), updateDoc, softDeleteField);
                 Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writerWithMergePolicy, true, false);
                 reader.Dispose();
@@ -1292,41 +1292,41 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         Lucene.Store.Directory mockDirectory = new AnonymousFilterDirectory3(NewFSDirectory(path), path);
         MergePolicy mockMergePolicy = new OneMergeWrappingMergePolicy(new AnonymousTieredMergePolicy(), ((merge) => new MergePolicy.OneMerge(merge.segments)));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(mockDirectory, NewIndexWriterConfig().SetMergePolicy(mockMergePolicy));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(doc);
         writer.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "3", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "4", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "5", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(doc);
         writer.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         doc.Add(new StringField("version", "2", Field.Store.YES));
         writer.UpdateDocument(new Term("id", "2"), doc);
         writer.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "3", Field.Store.YES));
         doc.Add(new StringField("version", "2", Field.Store.YES));
         writer.UpdateDocument(new Term("id", "3"), doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "4", Field.Store.YES));
         doc.Add(new StringField("version", "2", Field.Store.YES));
-        Lucene.Document.Field field = new NumericDocValuesField("soft_delete", 1);
+        Lucene.Documents.Field field = new NumericDocValuesField("soft_delete", 1);
         writer.SoftUpdateDocument(new Term("id", "4"), doc, field);
         Lucene.Index.DirectoryReader reader = writer.GetReader(true, false);
         reader.Dispose();

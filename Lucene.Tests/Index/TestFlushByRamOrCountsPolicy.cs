@@ -284,7 +284,7 @@ public class TestFlushByRamOrCountsPolicy : LuceneTestCase
                 long ramSize = 0;
                 while (pendingDocs.DecrementAndGet() > -1)
                 {
-                    Lucene.Document.Document doc = docs.NextDoc();
+                    Lucene.Documents.Document doc = docs.NextDoc();
                     writer.AddDocument(doc);
                     long newRamSize = writer.RamBytesUsed();
                     if (newRamSize != ramSize)

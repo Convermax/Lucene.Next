@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -36,7 +36,7 @@ public class TestTermInSetQuery : LuceneTestCase
         int numDocs = 10 * otherTerms.Length;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField(field, denseTerm, Field.Store.NO));
             BytesRef sparseTerm = otherTerms[i % otherTerms.Length];
             doc.Add(new StringField(field, sparseTerm, Field.Store.NO));
@@ -46,7 +46,7 @@ public class TestTermInSetQuery : LuceneTestCase
         // Make sure there are some docs in the index that don't contain a value for the field at all:
         for (int i = 0; i < 100; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("foo", "bar", Field.Store.NO));
         }
 
@@ -83,7 +83,7 @@ public class TestTermInSetQuery : LuceneTestCase
             int numDocs = AtLeast(10000);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 BytesRef term = allTerms[Random().NextInt(allTerms.Count)];
                 doc.Add(new StringField(field, term, Field.Store.NO));
                 // Also include a doc values field with a skip-list so we can test doc-value rewrite as
@@ -147,7 +147,7 @@ public class TestTermInSetQuery : LuceneTestCase
             {
                 for (char ch = 'a'; ch <= 'z'; ch++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new KeywordField("id", Convert.ToString(ch), Field.Store.YES));
                     doc.Add(new KeywordField("content", Convert.ToString(ch), Field.Store.YES));
                     writer.AddDocument(doc);
@@ -216,7 +216,7 @@ public class TestTermInSetQuery : LuceneTestCase
         // [b, b]:
         for (int i = 0; i < 10000; i++)
         {
-            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
             BytesRef subterm = new BytesRef("b");
             subdoc.Add(new SortedSetDocValuesField("field", subterm));
             subdoc.Add(SortedSetDocValuesField.IndexedField("idx_field", subterm));
@@ -224,12 +224,12 @@ public class TestTermInSetQuery : LuceneTestCase
         }
 
         // Index a couple more docs with terms "a" and "c":
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         BytesRef term = new BytesRef("a");
         doc.Add(new SortedSetDocValuesField("field", term));
         doc.Add(SortedSetDocValuesField.IndexedField("idx_field", term));
         iw.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         term = new BytesRef("c");
         doc.Add(new SortedSetDocValuesField("field", term));
         doc.Add(SortedSetDocValuesField.IndexedField("idx_field", term));
@@ -444,7 +444,7 @@ public class TestTermInSetQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "1", Field.Store.NO));
         w.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = w.GetReader();

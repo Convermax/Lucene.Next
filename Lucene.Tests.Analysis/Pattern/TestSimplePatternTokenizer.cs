@@ -1,6 +1,6 @@
 using System.Text;
-using Lucene.Analysis.Charfilter;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.CharFilters;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Tests.Util.Automaton;

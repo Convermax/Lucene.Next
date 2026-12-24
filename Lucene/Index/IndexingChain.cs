@@ -1,13 +1,13 @@
 using System.Runtime.CompilerServices;
 using Lucene.Analysis;
 using Lucene.Codecs;
-using Lucene.Document;
-using Lucene.Document.Column;
+using Lucene.Documents;
+using Lucene.Documents.Columns;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Store;
 using Lucene.Util;
-using static Lucene.Document.Column.LongColumn.NumericKindEnum;
+using static Lucene.Documents.Columns.LongColumn.NumericKindEnum;
 using static Lucene.Index.DocValuesType;
 using static Lucene.Util.BytesRefHash;
 

@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
@@ -9,7 +9,7 @@ namespace Lucene.Tests.Search;
 
 public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
 {
-    protected abstract Lucene.Document.Field NewRangeField(Range box);
+    protected abstract Lucene.Documents.Field NewRangeField(Range box);
     protected abstract Query NewIntersectsQuery(Range box);
     protected abstract Query NewContainsQuery(Range box);
     protected abstract Query NewWithinQuery(Range box);
@@ -224,7 +224,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         for (int id = 0; id < ranges.Length; ++id)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "" + id, Field.Store.NO));
             doc.Add(new NumericDocValuesField("id", id));
             if (ranges[id][0].isMissing == false)
@@ -350,7 +350,7 @@ public abstract class BaseRangeFieldQueryTestCase : LuceneTestCase
         IOUtils.Dispose(r, dir);
     }
 
-    protected virtual void AddRange(Lucene.Document.Document doc, Range box)
+    protected virtual void AddRange(Lucene.Documents.Document doc, Range box)
     {
         doc.Add(NewRangeField(box));
     }

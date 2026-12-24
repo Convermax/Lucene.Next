@@ -9,12 +9,12 @@
 using System.Globalization;
 using System.Reflection;
 using Lucene.Analysis.Standard;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
-using Doc = Lucene.Document.Document;
-using Field = Lucene.Document.Field;
+using Doc = Lucene.Documents.Document;
+using Field = Lucene.Documents.Field;
 using LDir = Lucene.Store.Directory;
 
 Console.WriteLine($"Lucene {typeof(IndexWriter).Assembly.GetCustomAttribute<AssemblyInformationalVersionAttribute>()!.InformationalVersion} on .NET {Environment.Version}");

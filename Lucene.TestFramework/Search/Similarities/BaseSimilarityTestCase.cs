@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Search.Similarities;
@@ -40,7 +40,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
             writer = new RandomIndexWriter(Random(), DIR);
         }
 
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(field);
         writer.AddDocument(doc);
         READER = GetOnlyLeafReader(writer.GetReader());

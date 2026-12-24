@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -56,7 +56,7 @@ public abstract class MatchesTestBase : LuceneTestCase
         string[] docFields = GetDocuments();
         for (int i = 0; i < docFields.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewField(FIELD_WITH_OFFSETS, docFields[i], OFFSETS));
             doc.Add(NewField(FIELD_NO_OFFSETS, docFields[i], TextField.TYPE_STORED));
             doc.Add(NewField(FIELD_DOCS_ONLY, docFields[i], DOCS));

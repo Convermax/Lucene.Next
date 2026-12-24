@@ -34,7 +34,7 @@ public class TestFilterDirectoryReader : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
         Lucene.Index.DirectoryReader wrapped = new DummyFilterDirectoryReader(reader);
         // Calling close() on the original reader and wrapped reader should only close
@@ -111,7 +111,7 @@ public class TestFilterDirectoryReader : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader directoryReader = DirectoryReader.Open(w);
         w.Dispose();
         AtomicInt64 numDocsCallCount = new AtomicInt64();
@@ -149,7 +149,7 @@ public class TestFilterDirectoryReader : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
         Lucene.Index.DirectoryReader wrapped = new DummyLastingFilterDirectoryReader(reader);
         AssertNotEquals(reader.GetReaderCacheHelper(), wrapped.GetReaderCacheHelper());

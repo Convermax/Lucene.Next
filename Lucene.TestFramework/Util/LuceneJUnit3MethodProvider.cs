@@ -9,7 +9,7 @@ using Xunit.Sdk;
 using Xunit.v3;
 using static Lucene.Tests.Util.LuceneTestCase;
 
-namespace Lucene.Net.Tests.TestFramework;
+namespace Lucene.Tests.Util;
 
 public class LuceneXunitFramework : XunitTestFramework
 {

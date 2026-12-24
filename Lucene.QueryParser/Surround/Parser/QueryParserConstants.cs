@@ -1,4 +1,4 @@
-namespace Lucene.Queryparser.Surround.Parser;
+namespace Lucene.QueryParsers.Surround.Parser;
 
 public interface QueryParserConstants
 {

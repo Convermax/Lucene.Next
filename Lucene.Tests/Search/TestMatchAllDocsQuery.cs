@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -60,8 +60,8 @@ public class TestMatchAllDocsQuery : LuceneTestCase
 
     private void AddDoc(string text, Lucene.Index.IndexWriter iw)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field f = NewTextField("key", text, Field.Store.YES);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field f = NewTextField("key", text, Field.Store.YES);
         doc.Add(f);
         iw.AddDocument(doc);
     }

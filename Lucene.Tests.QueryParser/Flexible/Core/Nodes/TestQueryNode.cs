@@ -13,7 +13,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Core.Nodes;
+namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
 public class TestQueryNode : LuceneTestCase
 {

@@ -1,16 +1,16 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
-using Lucene.Queryparser.Classic;
-using Lucene.Queryparser.Flexible.Standard;
+using Lucene.QueryParsers.Classic;
+using Lucene.QueryParsers.Flexible.Standard;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util.Automaton;
 using static Lucene.Search.BooleanClause;
 
-namespace Lucene.Queryparser.Util;
+namespace Lucene.QueryParsers.Util;
 
 public abstract class QueryParserTestBase : LuceneTestCase
 {
@@ -552,12 +552,12 @@ public abstract class QueryParserTestBase : LuceneTestCase
         AssertQueryEquals("[A TO B]", a, "[a TO b]");
         if (this is TestQueryParser)
         {
-            TestRangeQueryRequiresTOExceptions<Lucene.Queryparser.Classic.ParseException>(typeof(Lucene.Queryparser.Classic.ParseException));
+            TestRangeQueryRequiresTOExceptions<Lucene.QueryParsers.Classic.ParseException>(typeof(Lucene.QueryParsers.Classic.ParseException));
         }
         else
         {
             throw new NotImplementedException();
-            //TestRangeQueryRequiresTOExceptions<Lucene.Queryparser.Classic.ParseException>(typeof(Lucene.Queryparser.Flexible.Standard.ParseException));
+            //TestRangeQueryRequiresTOExceptions<Lucene.QueryParsers.Classic.ParseException>(typeof(Lucene.QueryParsers.Flexible.Standard.ParseException));
         }
     }
 
@@ -1022,7 +1022,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Analyzer a = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, MockTokenFilter.ENGLISH_STOPSET);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(a));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "the wizard of ozzy", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);

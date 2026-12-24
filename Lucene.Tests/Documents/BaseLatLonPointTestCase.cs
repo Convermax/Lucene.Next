@@ -1,0 +1,107 @@
+using Lucene.Geo;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Tests.Geo;
+using Lucene.Tests.Index;
+using Lucene.Tests.Search;
+using Lucene.Util;
+using static Lucene.Documents.ShapeField;
+
+namespace Lucene.Documents;
+
+public abstract class BaseLatLonPointTestCase : BaseLatLonSpatialTestCase
+{
+    protected override Query NewRectQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, double minLon, double maxLon, double minLat, double maxLat)
+    {
+        return LatLonPoint.NewGeometryQuery(field, queryRelation, new Rectangle(minLat, maxLat, minLon, maxLon));
+    }
+
+    protected override Query NewLineQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params object[] lines)
+    {
+        return LatLonPoint.NewGeometryQuery(field, queryRelation, Arrays.Stream(lines.Cast<LatLonGeometry>()).ToArray());
+    }
+
+    protected override Query NewPolygonQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params object[] polygons)
+    {
+        return LatLonPoint.NewGeometryQuery(field, queryRelation, Arrays.Stream(polygons.Cast<LatLonGeometry>()).ToArray());
+    }
+
+    protected override Query NewDistanceQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, object circle)
+    {
+        return LatLonPoint.NewGeometryQuery(field, queryRelation, (Circle)(circle));
+    }
+
+    protected override Query NewPointsQuery(string field, Lucene.Documents.ShapeField.QueryRelation queryRelation, params object[] points)
+    {
+        Point[] pointsArray = new Point[points.Length];
+        for (int i = 0; i < points.Length; i++)
+        {
+            double[] point = (double[])(points[i]);
+            pointsArray[i] = new Point(point[0], point[1]);
+        }
+
+        return LatLonPoint.NewGeometryQuery(field, queryRelation, pointsArray);
+    }
+
+    public virtual void TestBoundingBoxQueriesEquivalence()
+    {
+        int numShapes = AtLeast(20);
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        for (int i = 0; i < numShapes; i++)
+        {
+            IndexRandomShapes(w.w, NextShape());
+        }
+
+        if (Random().NextBoolean())
+        {
+            w.ForceMerge(1);
+        }
+
+        ///// search //////
+        IndexReader reader = w.GetReader();
+        w.Dispose();
+        IndexSearcher searcher = NewSearcher(reader);
+        Rectangle box = GeoTestUtil.NextBox();
+        Query q1 = LatLonPoint.NewBoxQuery(FIELD_NAME, box.minLat, box.maxLat, box.minLon, box.maxLon);
+        Query q2 = new LatLonPointQuery(FIELD_NAME, QueryRelation.INTERSECTS, box);
+        AssertEquals(searcher.Count(q1), searcher.Count(q2));
+        IOUtils.Dispose(w, reader, dir);
+    }
+
+    public virtual void TestQueryEqualsAndHashcode()
+    {
+        Polygon polygon = GeoTestUtil.NextPolygon();
+        Lucene.Documents.ShapeField.QueryRelation queryRelation = RandomPicks.RandomFrom(Random(), new Lucene.Documents.ShapeField.QueryRelation[] { QueryRelation.INTERSECTS, QueryRelation.DISJOINT });
+        string fieldName = "foo";
+        Query q1 = NewPolygonQuery(fieldName, queryRelation, polygon);
+        Query q2 = NewPolygonQuery(fieldName, queryRelation, polygon);
+        QueryUtils.CheckEqual(q1, q2);
+        // different field name
+        Query q3 = NewPolygonQuery("bar", queryRelation, polygon);
+        QueryUtils.CheckUnequal(q1, q3);
+        // different query relation
+        Lucene.Documents.ShapeField.QueryRelation newQueryRelation = RandomPicks.RandomFrom(Random(), new Lucene.Documents.ShapeField.QueryRelation[] { QueryRelation.INTERSECTS, QueryRelation.DISJOINT });
+        Query q4 = NewPolygonQuery(fieldName, newQueryRelation, polygon);
+        if (queryRelation == newQueryRelation)
+        {
+            QueryUtils.CheckEqual(q1, q4);
+        }
+        else
+        {
+            QueryUtils.CheckUnequal(q1, q4);
+        }
+
+        // different shape
+        Polygon newPolygon = GeoTestUtil.NextPolygon();
+        Query q5 = NewPolygonQuery(fieldName, queryRelation, newPolygon);
+        if (polygon.Equals(newPolygon))
+        {
+            QueryUtils.CheckEqual(q1, q5);
+        }
+        else
+        {
+            QueryUtils.CheckUnequal(q1, q5);
+        }
+    }
+}

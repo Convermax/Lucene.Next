@@ -1,8 +1,8 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Standard.Config;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Standard.Config;
 using Lucene.Search;
 using static Lucene.Search.BooleanClause;
 using Lucene.Store;
@@ -23,7 +23,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Standard;
+namespace Lucene.QueryParsers.Flexible.Standard;
 
 public class TestMultiFieldQPHelper : LuceneTestCase
 {
@@ -373,7 +373,7 @@ public class TestMultiFieldQPHelper : LuceneTestCase
         Analyzer analyzer = new MockAnalyzer(Random());
         Lucene.Store.Directory ramDir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(ramDir, NewIndexWriterConfig(analyzer));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("body", "blah the footest blah", Field.Store.NO));
         iw.AddDocument(doc);
         iw.Dispose();

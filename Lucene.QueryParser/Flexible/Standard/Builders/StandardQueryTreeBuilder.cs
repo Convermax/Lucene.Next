@@ -1,8 +1,8 @@
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Builders;
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Standard.Nodes;
-using Lucene.Queryparser.Flexible.Standard.Processors;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Builders;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Standard.Nodes;
+using Lucene.QueryParsers.Flexible.Standard.Processors;
 using Lucene.Search;
 using System;
 using System.Collections.Generic;
@@ -16,7 +16,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Builders;
+namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
 public class StandardQueryTreeBuilder : QueryTreeBuilder, StandardQueryBuilder
 {

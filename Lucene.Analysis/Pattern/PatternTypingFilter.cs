@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Analysis.Pattern;
 
@@ -7,12 +7,12 @@ public class PatternTypingFilter : TokenFilter
 {
     private readonly PatternTypingRule[] replacementAndFlagByPattern;
     private readonly CharTermAttribute termAtt;
-    private readonly Lucene.Analysis.Tokenattributes.FlagsAttribute flagAtt;
+    private readonly Lucene.Analysis.TokenAttributes.FlagsAttribute flagAtt;
     private readonly TypeAttribute typeAtt;
     public PatternTypingFilter(TokenStream input, params PatternTypingRule[] replacementAndFlagByPattern) : base(input)
     {
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
-        flagAtt = AddAttribute<Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        flagAtt = AddAttribute<TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
         typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         if (replacementAndFlagByPattern == null || Stream<PatternTypingRule>.Of(replacementAndFlagByPattern).AnyMatch(Objects.IsNull))
         {

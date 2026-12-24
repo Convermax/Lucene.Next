@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Queryparser.Xml;
+using Lucene.QueryParsers.Xml;
 using Lucene.Sandbox.Queries;
 using Lucene.Search;
 using Org.W3c.Dom;
@@ -15,7 +15,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Xml.Builders;
+namespace Lucene.QueryParsers.Xml.Builders;
 
 public class FuzzyLikeThisQueryBuilder : QueryBuilder
 {

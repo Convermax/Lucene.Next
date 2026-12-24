@@ -1,12 +1,12 @@
 using System.Globalization;
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene104;
-using Lucene.Codecs.Simpletext;
+using Lucene.Codecs.SimpleText;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Codecs.Asserting;
-using Lucene.Tests.Codecs.Cheapbastard;
+using Lucene.Tests.Codecs.CheapBastard;
 using Lucene.Tests.Codecs.Compressing;
-using Lucene.Tests.Codecs.Mockrandom;
+using Lucene.Tests.Codecs.MockRandom;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search.Similarities;
 using Lucene.Util;

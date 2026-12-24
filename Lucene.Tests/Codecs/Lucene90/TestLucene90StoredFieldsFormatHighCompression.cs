@@ -1,5 +1,5 @@
 using Lucene.Codecs.Lucene104;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 
@@ -23,7 +23,7 @@ public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFor
             Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
             iwc.SetCodec(new Lucene104Codec(RandomPicks.RandomFrom(Random(), Enum.GetValues<Lucene104Codec.Mode>())));
             Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StoredField("field1", "value1"));
             doc.Add(new StoredField("field2", "value2"));
             iw.AddDocument(doc);
@@ -41,7 +41,7 @@ public class TestLucene90StoredFieldsFormatHighCompression : BaseStoredFieldsFor
         StoredFields storedFields = ir.StoredFields();
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Document.Document doc = storedFields.Document(i);
+            Lucene.Documents.Document doc = storedFields.Document(i);
             AssertEquals("value1", doc["field1"]);
             AssertEquals("value2", doc["field2"]);
         }

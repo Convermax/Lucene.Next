@@ -1,7 +1,7 @@
-using Lucene.Queryparser.Flexible.Core.Messages;
-using Lucene.Queryparser.Flexible.Core.Parser;
-using Lucene.Queryparser.Flexible.Core.Util;
-using Lucene.Queryparser.Flexible.Messages;
+using Lucene.QueryParsers.Flexible.Core.Messages;
+using Lucene.QueryParsers.Flexible.Core.Parser;
+using Lucene.QueryParsers.Flexible.Core.Util;
+using Lucene.QueryParsers.Flexible.Messages;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -14,7 +14,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Parser;
+namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 
 public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
 {
@@ -346,7 +346,7 @@ public class EscapeQuerySyntaxImpl : EscapeQuerySyntax
         }
     }
 
-    public ICharSequence Escape(ICharSequence text, Locale locale, Lucene.Queryparser.Flexible.Core.Parser.EscapeQuerySyntax.Type type)
+    public ICharSequence Escape(ICharSequence text, Locale locale, Lucene.QueryParsers.Flexible.Core.Parser.EscapeQuerySyntax.Type type)
     {
         throw new NotImplementedException();
     }

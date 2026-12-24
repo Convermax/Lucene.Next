@@ -1,10 +1,10 @@
 using Lucene.Analysis;
 using Lucene.Internal.Hppc;
-using Lucene.Queryparser.Charstream;
+using Lucene.QueryParsers.CharStreams;
 using Lucene.Search;
-using static Lucene.Queryparser.Classic.QueryParserConstants;
+using static Lucene.QueryParsers.Classic.QueryParserConstants;
 
-namespace Lucene.Queryparser.Classic;
+namespace Lucene.QueryParsers.Classic;
 
 public class QueryParser : QueryParserBase, QueryParserConstants
 {

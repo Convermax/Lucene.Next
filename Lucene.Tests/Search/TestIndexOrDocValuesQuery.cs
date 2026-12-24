@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
@@ -14,7 +14,7 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()));
         for (int i = 0; i < 2000; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (i == 42)
             {
                 doc.Add(new StringField("f1", "bar", Field.Store.NO));
@@ -69,7 +69,7 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (i < numDocs / 2)
             {
                 doc.Add(new StringField("f1", "bar", Field.Store.NO));
@@ -133,7 +133,7 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
         int numDocs = Random().NextInt(5000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new LongPoint("f2", 42L));
             doc.Add(new SortedNumericDocValuesField("f2", 42L));
             w.AddDocument(doc);
@@ -167,7 +167,7 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
             int numDocs = TestUtil.NextInt(Random(), 1, 100);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new LongPoint("f2", i));
                 doc.Add(new SortedNumericDocValuesField("f2", i));
                 w.AddDocument(doc);
@@ -197,7 +197,7 @@ public class TestIndexOrDocValuesQuery : LuceneTestCase
         {
             for (int i = 0; i < 10; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 // sparse field: a value on every doc but one, so it can't rewrite to MatchAllDocsQuery
                 if (i != 5)
                 {

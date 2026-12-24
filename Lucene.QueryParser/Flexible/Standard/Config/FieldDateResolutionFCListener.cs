@@ -1,7 +1,7 @@
-using Lucene.Document;
-using static Lucene.Document.DateTools;
-using Lucene.Queryparser.Flexible.Core.Config;
-using static Lucene.Queryparser.Flexible.Standard.Config.StandardQueryConfigHandler;
+using Lucene.Documents;
+using static Lucene.Documents.DateTools;
+using Lucene.QueryParsers.Flexible.Core.Config;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -14,7 +14,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Config;
+namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
 public class FieldDateResolutionFCListener : FieldConfigListener
 {

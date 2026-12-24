@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Search.Similarities;
@@ -112,7 +112,7 @@ public class PayloadHelper
         // writer.infoStream = System.out;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new TextField(FIELD, English.IntToEnglish(i), Field.Store.YES));
             doc.Add(new TextField(MULTI_FIELD, English.IntToEnglish(i) + "  " + English.IntToEnglish(i), Field.Store.YES));
             doc.Add(new TextField(NO_PAYLOAD_FIELD, English.IntToEnglish(i), Field.Store.YES));

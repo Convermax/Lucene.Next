@@ -1,5 +1,5 @@
 using Lucene.Codecs.Lucene90;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -19,9 +19,9 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
     private RandomIndexWriter iw;
     private IndexReader reader;
     private static readonly int FORCE_MERGE_MAX_SEGMENT_COUNT = 5;
-    private Lucene.Document.Document RandomDocument()
+    private Lucene.Documents.Document RandomDocument()
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("ndv1", Random().NextInt(10)));
         doc.Add(new NumericDocValuesField("ndv2", Random().NextInt(10)));
         doc.Add(new StringField("s", RandomPicks.RandomFrom(Random(), terms), Field.Store.YES));
@@ -56,7 +56,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         iw.SetDoRandomForceMerge(false);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = RandomDocument();
+            Lucene.Documents.Document doc = RandomDocument();
             iw.AddDocument(doc);
             if (i == numDocs / 2 || (i != numDocs - 1 && Random().NextInt(8) == 0))
             {
@@ -82,7 +82,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         reader = iw.GetReader();
         if (reader.NumDocs() == 0)
         {
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
             reader.Dispose();
             reader = iw.GetReader();
         }
@@ -245,7 +245,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         {
             for (int i = 0; i < 20; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new NumericDocValuesField("ndv", 50L));
                 w.AddDocument(doc);
             }
@@ -263,12 +263,12 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         {
             for (int i = 0; i < 20; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new NumericDocValuesField("ndv", 90L));
                 w.AddDocument(doc);
             }
 
-            Lucene.Document.Document winner = new Lucene.Document.Document();
+            Lucene.Documents.Document winner = new Lucene.Documents.Document();
             winner.Add(new NumericDocValuesField("ndv", 1L)); // the smallest value overall
             w.AddDocument(winner);
             w.ForceMerge(1);
@@ -327,7 +327,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         {
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NumericDocValuesField.IndexedField("a", a(i)));
                 doc.Add(new NumericDocValuesField("b", i));
                 w.AddDocument(doc);
@@ -403,9 +403,9 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         {
             for (int i = 0; i < numBlocks; i++)
             {
-                Lucene.Document.Document child1 = new Lucene.Document.Document();
-                Lucene.Document.Document child2 = new Lucene.Document.Document();
-                Lucene.Document.Document parent = new Lucene.Document.Document();
+                Lucene.Documents.Document child1 = new Lucene.Documents.Document();
+                Lucene.Documents.Document child2 = new Lucene.Documents.Document();
+                Lucene.Documents.Document parent = new Lucene.Documents.Document();
                 parent.Add(new NumericDocValuesField("b", i + 1));
                 w.AddDocuments(ListUtils.Of(child1, child2, parent));
             }
@@ -444,9 +444,9 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
         {
             for (int i = 0; i < numBlocks; i++)
             {
-                Lucene.Document.Document child1 = new Lucene.Document.Document();
-                Lucene.Document.Document child2 = new Lucene.Document.Document();
-                Lucene.Document.Document parent = new Lucene.Document.Document();
+                Lucene.Documents.Document child1 = new Lucene.Documents.Document();
+                Lucene.Documents.Document child2 = new Lucene.Documents.Document();
+                Lucene.Documents.Document parent = new Lucene.Documents.Document();
                 child1.Add(NumericDocValuesField.IndexedField("b", 1000 + i));
                 child2.Add(NumericDocValuesField.IndexedField("b", 1000 + i));
                 parent.Add(NumericDocValuesField.IndexedField("b", i));
@@ -508,7 +508,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
             {
                 for (int i = 0; i < docsPerSegment; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new NumericDocValuesField("b", i));
                     w.AddDocument(doc);
                 }
@@ -554,7 +554,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
             // segment A: exactly numHits docs, all worse than those in B
             for (int i = 0; i < numHits; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new NumericDocValuesField("b", 1000 + i));
                 w.AddDocument(doc);
             }
@@ -563,7 +563,7 @@ public class TestTopFieldCollectorEarlyTermination : LuceneTestCase
             // segment B: the threshold (numHits) is crossed on its first doc
             for (int i = 0; i < 50; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new NumericDocValuesField("b", i));
                 w.AddDocument(doc);
             }

@@ -1,6 +1,6 @@
 using System.Reflection;
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -253,7 +253,7 @@ public class TestIndexWriterConfig : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         // Change to true:
         w.GetConfig().SetUseCompoundFile(true);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("field", "foo", Field.Store.NO));
         w.AddDocument(doc);
         w.Commit();

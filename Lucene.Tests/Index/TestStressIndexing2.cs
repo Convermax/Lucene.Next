@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -37,7 +37,7 @@ public class TestStressIndexing2 : LuceneTestCase
         Lucene.Store.Directory dir2 = NewMaybeVirusCheckingDirectory();
         // mergeFactor=2; maxBufferedDocs=2; Map docs = indexRandom(1, 3, 2, dir1);
         bool doReaderPooling = Random().NextBoolean();
-        Dictionary<string, Lucene.Document.Document> docs = IndexRandom(5, 3, 100, dir1, doReaderPooling);
+        Dictionary<string, Lucene.Documents.Document> docs = IndexRandom(5, 3, 100, dir1, doReaderPooling);
         IndexSerial(Random(), docs, dir2);
         VerifyEquals(dir1, dir2, "id");
         dir1.Dispose();
@@ -70,7 +70,7 @@ public class TestStressIndexing2 : LuceneTestCase
                 JavaSystem.@out.Println("  nThreads=" + nThreads + " iter=" + iter + " range=" + range + " doPooling=" + doReaderPooling + " sameFieldOrder=" + sameFieldOrder + " mergeFactor=" + mergeFactor + " maxBufferedDocs=" + maxBufferedDocs);
             }
 
-            Dictionary<string, Lucene.Document.Document> docs = IndexRandom(nThreads, iter, range, dir1, doReaderPooling);
+            Dictionary<string, Lucene.Documents.Document> docs = IndexRandom(nThreads, iter, range, dir1, doReaderPooling);
             if (VERBOSE)
             {
                 JavaSystem.@out.Println("TEST: index serial");
@@ -92,13 +92,13 @@ public class TestStressIndexing2 : LuceneTestCase
     private static readonly IComparer<IndexableField> fieldNameComparator = Comparator.Comparing<IndexableField, string>((f) => f.Name());
     public class DocsAndWriter
     {
-        internal Dictionary<string, Lucene.Document.Document> docs;
+        internal Dictionary<string, Lucene.Documents.Document> docs;
         internal Lucene.Index.IndexWriter writer;
     }
 
     public virtual DocsAndWriter IndexRandomIWReader(int nThreads, int iterations, int range, Lucene.Store.Directory dir)
     {
-        Dictionary<string, Lucene.Document.Document> docs = new Dictionary<string, Lucene.Document.Document>();
+        Dictionary<string, Lucene.Documents.Document> docs = new Dictionary<string, Lucene.Documents.Document>();
         Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetMergePolicy(NewLogMergePolicy()), Random());
         w.Commit();
         LogMergePolicy lmp = (LogMergePolicy)(w.GetConfig().GetMergePolicy());
@@ -141,9 +141,9 @@ public class TestStressIndexing2 : LuceneTestCase
         return dw;
     }
 
-    public virtual Dictionary<string, Lucene.Document.Document> IndexRandom(int nThreads, int iterations, int range, Lucene.Store.Directory dir, bool doReaderPooling)
+    public virtual Dictionary<string, Lucene.Documents.Document> IndexRandom(int nThreads, int iterations, int range, Lucene.Store.Directory dir, bool doReaderPooling)
     {
-        Dictionary<string, Lucene.Document.Document> docs = new Dictionary<string, Lucene.Document.Document>();
+        Dictionary<string, Lucene.Documents.Document> docs = new Dictionary<string, Lucene.Documents.Document>();
         Lucene.Index.IndexWriter w = RandomIndexWriter.MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetRAMBufferSizeMB(0.1).SetMaxBufferedDocs(maxBufferedDocs).SetReaderPooling(doReaderPooling).SetMergePolicy(NewLogMergePolicy()), Random());
         LogMergePolicy lmp = (LogMergePolicy)(w.GetConfig().GetMergePolicy());
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
@@ -185,19 +185,19 @@ public class TestStressIndexing2 : LuceneTestCase
         return docs;
     }
 
-    public static void IndexSerial(Random random, Dictionary<string, Lucene.Document.Document> docs, Lucene.Store.Directory dir)
+    public static void IndexSerial(Random random, Dictionary<string, Lucene.Documents.Document> docs, Lucene.Store.Directory dir)
     {
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, LuceneTestCase.NewIndexWriterConfig(random, new MockAnalyzer(random)).SetMergePolicy(NewLogMergePolicy()));
         // index all docs in a single thread
-        IEnumerator<Lucene.Document.Document> iter = docs.Values().GetEnumerator();
+        IEnumerator<Lucene.Documents.Document> iter = docs.Values().GetEnumerator();
         while (iter.MoveNext())
         {
-            Lucene.Document.Document d = iter.Current;
+            Lucene.Documents.Document d = iter.Current;
             List<IndexableField> fields = new List<IndexableField>();
             fields.AddAll(d.GetFields());
             // put fields in same order each time
             Collections.Sort(fields, fieldNameComparator);
-            Lucene.Document.Document d1 = new Lucene.Document.Document();
+            Lucene.Documents.Document d1 = new Lucene.Documents.Document();
             for (int i = 0; i < fields.Count; i++)
             {
                 d1.Add(fields[i]);
@@ -236,7 +236,7 @@ public class TestStressIndexing2 : LuceneTestCase
             JavaSystem.@out.Println("  " + ((SegmentReader)(sub)).GetSegmentInfo());
             for (int docID = 0; docID < sub.MaxDoc(); docID++)
             {
-                Lucene.Document.Document doc = storedFields.Document(docID);
+                Lucene.Documents.Document doc = storedFields.Document(docID);
                 if (liveDocs == null || liveDocs[docID])
                 {
                     JavaSystem.@out.Println("    docID=" + docID + " id:" + doc["id"]);
@@ -585,7 +585,7 @@ public class TestStressIndexing2 : LuceneTestCase
         }
     }
 
-    public static void VerifyEquals(Lucene.Document.Document d1, Lucene.Document.Document d2)
+    public static void VerifyEquals(Lucene.Documents.Document d1, Lucene.Documents.Document d2)
     {
         IList<IndexableField> ff1 = new List<IndexableField>(d1.GetFields());
         IList<IndexableField> ff2 = new List<IndexableField>(d2.GetFields());
@@ -707,7 +707,7 @@ public class TestStressIndexing2 : LuceneTestCase
         internal int @base;
         internal int range;
         internal int iterations;
-        internal Dictionary<string, Lucene.Document.Document> docs = new Dictionary<string, Lucene.Document.Document>();
+        internal Dictionary<string, Lucene.Documents.Document> docs = new Dictionary<string, Lucene.Documents.Document>();
         internal Random r;
         public virtual int NextInt(int lim)
         {
@@ -789,13 +789,13 @@ public class TestStressIndexing2 : LuceneTestCase
 
         public virtual void IndexDoc()
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             FieldType customType1 = new FieldType(TextField.TYPE_STORED);
             customType1.SetTokenized(false);
             customType1.SetOmitNorms(true);
-            List<Lucene.Document.Field> fields = new List<Lucene.Document.Field>();
+            List<Lucene.Documents.Field> fields = new List<Lucene.Documents.Field>();
             string idString = GetIdString();
-            Lucene.Document.Field idField = NewField("id", idString, customType1);
+            Lucene.Documents.Field idField = NewField("id", idString, customType1);
             fields.Add(idField);
             int nFields = NextInt(this.pclass.maxFields);
             for (int i = 0; i < nFields; i++)

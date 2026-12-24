@@ -1,7 +1,7 @@
-using Lucene.Analysis.Charfilter;
+using Lucene.Analysis.CharFilters;
 using Lucene.Analysis.Compound.Hyphenation;
 using Lucene.Analysis.Core;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Tests.Analysis;
 using Lucene.Util;
 

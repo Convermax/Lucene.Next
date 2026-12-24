@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Util;
 
@@ -43,7 +43,7 @@ public class TestBlockMaxConjunctionBulkScorer : LuceneTestCase
                         f2 = (i % 2 == 0 ? "a" : "b") + longTail; // frequent in f2, never both
                     }
 
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new TextField("f1", f1, Field.Store.NO));
                     doc.Add(new TextField("f2", f2, Field.Store.NO));
                     w.AddDocument(doc);

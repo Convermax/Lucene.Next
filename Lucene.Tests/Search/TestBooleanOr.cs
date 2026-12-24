@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -105,7 +105,7 @@ public class TestBooleanOr : LuceneTestCase
         //
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         //
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         d.Add(NewField(FIELD_T, "Optimize not deleting all files", TextField.TYPE_STORED));
         d.Add(NewField(FIELD_C, "Deleted When I run an optimize in our production environment.", TextField.TYPE_STORED));
         //
@@ -130,7 +130,7 @@ public class TestBooleanOr : LuceneTestCase
         int docCount = AtLeast(10000);
         for (int i = 0; i < docCount; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewField("field", "a", TextField.TYPE_NOT_STORED));
             riw.AddDocument(doc);
         }

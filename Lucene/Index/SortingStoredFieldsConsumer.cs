@@ -1,7 +1,7 @@
 using Lucene.Codecs;
 using Lucene.Codecs.Compressing;
 using Lucene.Codecs.Lucene90.Compressing;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Util;
 

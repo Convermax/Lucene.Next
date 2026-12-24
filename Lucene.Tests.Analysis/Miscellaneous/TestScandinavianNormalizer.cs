@@ -1,4 +1,4 @@
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Tests.Analysis;
 using static Lucene.Analysis.Miscellaneous.ScandinavianNormalizer;
 

@@ -1,0 +1,78 @@
+using Lucene.Geo;
+using Lucene.Tests.Geo;
+using static Lucene.Documents.ShapeField;
+
+namespace Lucene.Documents;
+
+public class TestXYLineShapeQueries : BaseXYShapeTestCase
+{
+    protected override ShapeType GetShapeType()
+    {
+        return ShapeType.LINE;
+    }
+
+    protected override XYLine RandomQueryLine(params object[] shapes)
+    {
+        Random random = Random();
+        if (random.NextInt(100) == 42)
+        {
+            // we want to ensure some cross, so randomly generate lines that share vertices with the
+            // indexed point set
+            int maxBound = (int)(Math.Floor(shapes.Length * 0.1D));
+            if (maxBound < 2)
+            {
+                maxBound = shapes.Length;
+            }
+
+            float[] x = new float[RandomNumbers.RandomIntBetween(random, 2, maxBound)];
+            float[] y = new float[x.Length];
+            for (int i = 0, j = 0; j < x.Length && i < shapes.Length; ++i, ++j)
+            {
+                XYLine l = (XYLine)((shapes[i]));
+                if (random.NextBoolean() && l != null)
+                {
+                    int v = random.NextInt(l.NumPoints() - 1);
+                    x[j] = l.GetX(v);
+                    y[j] = l.GetY(v);
+                }
+                else
+                {
+                    x[j] = ShapeTestUtil.NextFloat(random);
+                    y[j] = ShapeTestUtil.NextFloat(random);
+                }
+            }
+
+            return new XYLine(x, y);
+        }
+
+        return NextLine();
+    }
+
+    protected override Lucene.Documents.Field[] CreateIndexableFields(string field, object line)
+    {
+        return XYShape.CreateIndexableFields(field, (XYLine)(line));
+    }
+
+    protected override Validator GetValidator()
+    {
+        return new LineValidator(this.ENCODER);
+    }
+
+    public class LineValidator : Validator
+    {
+        public LineValidator(Encoder encoder) : base(encoder)
+        {
+        }
+
+        public override bool TestComponentQuery(Component2D query, object shape)
+        {
+            XYLine line = (XYLine)(shape);
+            if (queryRelation == QueryRelation.CONTAINS)
+            {
+                return TestWithinQuery(query, XYShape.CreateIndexableFields("dummy", line)) == Component2D.WithinRelation.CANDIDATE;
+            }
+
+            return TestComponentQuery(query, XYShape.CreateIndexableFields("dummy", line));
+        }
+    }
+}

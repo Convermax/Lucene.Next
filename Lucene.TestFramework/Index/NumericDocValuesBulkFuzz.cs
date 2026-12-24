@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
@@ -51,7 +51,7 @@ internal sealed class NumericDocValuesBulkFuzz : DocValuesBulkFuzz
         return values[id].Length > 0;
     }
 
-    internal override void AddFields(Lucene.Document.Document doc, int id)
+    internal override void AddFields(Lucene.Documents.Document doc, int id)
     {
         foreach (long value in values[id])
         {

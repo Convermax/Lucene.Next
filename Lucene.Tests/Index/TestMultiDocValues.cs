@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -12,8 +12,8 @@ public class TestMultiDocValues : LuceneTestCase
     public virtual void TestNumerics()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field field = new NumericDocValuesField("numbers", 0);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field field = new NumericDocValuesField("numbers", 0);
         doc.Add(field);
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
         iwc.SetMergePolicy(NewLogMergePolicy());
@@ -54,8 +54,8 @@ public class TestMultiDocValues : LuceneTestCase
     public virtual void TestBinary()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field field = new BinaryDocValuesField("bytes", new BytesRef());
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field field = new BinaryDocValuesField("bytes", new BytesRef());
         doc.Add(field);
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
         iwc.SetMergePolicy(NewLogMergePolicy());
@@ -98,8 +98,8 @@ public class TestMultiDocValues : LuceneTestCase
     public virtual void TestSorted()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field field = new SortedDocValuesField("bytes", new BytesRef());
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field field = new SortedDocValuesField("bytes", new BytesRef());
         doc.Add(field);
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
         iwc.SetMergePolicy(NewLogMergePolicy());
@@ -111,7 +111,7 @@ public class TestMultiDocValues : LuceneTestCase
             field.SetBytesValue(@ref);
             if (Random().NextInt(7) == 0)
             {
-                iw.AddDocument(new Lucene.Document.Document());
+                iw.AddDocument(new Lucene.Documents.Document());
             }
 
             iw.AddDocument(doc);
@@ -156,8 +156,8 @@ public class TestMultiDocValues : LuceneTestCase
     public virtual void TestSortedWithLotsOfDups()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field field = new SortedDocValuesField("bytes", new BytesRef());
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field field = new SortedDocValuesField("bytes", new BytesRef());
         doc.Add(field);
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(Random(), null);
         iwc.SetMergePolicy(NewLogMergePolicy());
@@ -210,7 +210,7 @@ public class TestMultiDocValues : LuceneTestCase
         int numDocs = TEST_NIGHTLY ? AtLeast(500) : AtLeast(50);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int numValues = Random().NextInt(5);
             for (int j = 0; j < numValues; j++)
             {
@@ -281,7 +281,7 @@ public class TestMultiDocValues : LuceneTestCase
         int numDocs = TEST_NIGHTLY ? AtLeast(500) : AtLeast(50);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int numValues = Random().NextInt(5);
             for (int j = 0; j < numValues; j++)
             {
@@ -352,7 +352,7 @@ public class TestMultiDocValues : LuceneTestCase
         RandomLongValues values = RandomLongValues.Random(Random());
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int numValues = Random().NextInt(5);
             for (int j = 0; j < numValues; j++)
             {

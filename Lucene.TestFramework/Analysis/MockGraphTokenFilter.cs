@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Tests.Util;
 using static Lucene.Tests.Analysis.LookaheadTokenFilter;
 

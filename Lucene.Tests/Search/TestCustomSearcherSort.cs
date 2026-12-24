@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -29,7 +29,7 @@ public class TestCustomSearcherSort : LuceneTestCase
         {
             // don't decrease; if to low the
             // problem doesn't show up
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if ((i % 5) != 0)
             {
                 // some documents must not have an entry in the first

@@ -1,4 +1,4 @@
-using Lucene.Document.Column;
+using Lucene.Documents.Columns;
 using static Lucene.Util.Packed.PackedInts;
 
 namespace Lucene.Util.Packed;

@@ -1,9 +1,9 @@
 using Lucene.Analysis;
-using Lucene.Document;
-using static Lucene.Document.DateTools;
-using Lucene.Queryparser.Flexible.Core.Config;
-using Lucene.Queryparser.Flexible.Standard;
-using Lucene.Queryparser.Flexible.Standard.Processors;
+using Lucene.Documents;
+using static Lucene.Documents.DateTools;
+using Lucene.QueryParsers.Flexible.Core.Config;
+using Lucene.QueryParsers.Flexible.Standard;
+using Lucene.QueryParsers.Flexible.Standard.Processors;
 using Lucene.Search;
 using static Lucene.Search.MultiTermQuery;
 using System;
@@ -18,7 +18,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Config;
+namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
 public class StandardQueryConfigHandler : QueryConfigHandler
 {

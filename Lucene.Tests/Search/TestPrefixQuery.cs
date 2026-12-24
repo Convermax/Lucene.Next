@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -22,7 +22,7 @@ public class TestPrefixQuery : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
         for (int i = 0; i < categories.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("category", categories[i], Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -54,7 +54,7 @@ public class TestPrefixQuery : LuceneTestCase
 
         foreach (string category in categories)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -86,7 +86,7 @@ public class TestPrefixQuery : LuceneTestCase
 
         foreach (string category in categories)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -111,7 +111,7 @@ public class TestPrefixQuery : LuceneTestCase
     {
         Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("field", "field", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
@@ -140,7 +140,7 @@ public class TestPrefixQuery : LuceneTestCase
         Collections.Shuffle(termsList, Random());
         foreach (BytesRef term in termsList)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("field", term, Field.Store.NO));
             w.AddDocument(doc);
         }

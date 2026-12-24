@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -14,7 +14,7 @@ public class TestMultiTermsEnum : LuceneTestCase
     {
         Lucene.Store.Directory directory = new ByteBuffersDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         document.Add(new StringField("deleted", "0", Field.Store.YES));
         writer.AddDocument(document);
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);

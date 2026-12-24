@@ -1,6 +1,6 @@
 using Lucene.Analysis;
 using Lucene.Analysis.Standard;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -21,7 +21,7 @@ public class TestDemo : LuceneTestCase
             Analyzer analyzer = new StandardAnalyzer();
             using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer)))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewTextField("fieldname", text, Field.Store.YES));
                 iw.AddDocument(doc);
             }
@@ -38,7 +38,7 @@ public class TestDemo : LuceneTestCase
                 StoredFields storedFields = searcher.StoredFields();
                 for (int i = 0; i < hits.scoreDocs.Length; i++)
                 {
-                    Lucene.Document.Document hitDoc = storedFields.Document(hits.scoreDocs[i].doc);
+                    Lucene.Documents.Document hitDoc = storedFields.Document(hits.scoreDocs[i].doc);
                     AssertEquals(text, hitDoc["fieldname"]);
                 }
 

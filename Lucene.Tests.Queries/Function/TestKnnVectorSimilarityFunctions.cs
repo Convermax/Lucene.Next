@@ -1,19 +1,19 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
-using Lucene.Queries.Function.Valuesource;
+using Lucene.Queries.Function.ValueSources;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using ByteKnnVectorFieldSource = Lucene.Queries.Function.Valuesource.ByteKnnVectorFieldSource;
-using ByteVectorSimilarityFunction = Lucene.Queries.Function.Valuesource.ByteVectorSimilarityFunction;
-using ConstKnnByteVectorValueSource = Lucene.Queries.Function.Valuesource.ConstKnnByteVectorValueSource;
-using ConstKnnFloatValueSource = Lucene.Queries.Function.Valuesource.ConstKnnFloatValueSource;
-using FloatKnnVectorFieldSource = Lucene.Queries.Function.Valuesource.FloatKnnVectorFieldSource;
-using FloatVectorSimilarityFunction = Lucene.Queries.Function.Valuesource.FloatVectorSimilarityFunction;
+using ByteKnnVectorFieldSource = Lucene.Queries.Function.ValueSources.ByteKnnVectorFieldSource;
+using ByteVectorSimilarityFunction = Lucene.Queries.Function.ValueSources.ByteVectorSimilarityFunction;
+using ConstKnnByteVectorValueSource = Lucene.Queries.Function.ValueSources.ConstKnnByteVectorValueSource;
+using ConstKnnFloatValueSource = Lucene.Queries.Function.ValueSources.ConstKnnFloatValueSource;
+using FloatKnnVectorFieldSource = Lucene.Queries.Function.ValueSources.FloatKnnVectorFieldSource;
+using FloatVectorSimilarityFunction = Lucene.Queries.Function.ValueSources.FloatVectorSimilarityFunction;
 
 namespace Lucene.Queries.Function;
 
@@ -31,7 +31,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwConfig = NewIndexWriterConfig(analyzer);
         iwConfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         document.Add(new StringField("id", "1", Field.Store.NO));
         document.Add(new SortedDocValuesField("id", new BytesRef("1")));
         document.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.0F, 2.0F, 3.0F }));
@@ -47,7 +47,7 @@ public class TestKnnVectorSimilarityFunctions : LuceneTestCase
             iw.Commit();
         }
 
-        Lucene.Document.Document document2 = new Lucene.Document.Document();
+        Lucene.Documents.Document document2 = new Lucene.Documents.Document();
         document2.Add(new StringField("id", "2", Field.Store.NO));
         document2.Add(new SortedDocValuesField("id", new BytesRef("2")));
         document2.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.0F, 2.0F, 3.0F }));

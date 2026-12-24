@@ -1,7 +1,7 @@
 using System.Text;
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene90;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Geo;
 using Lucene.Index;
 using Lucene.Search;
@@ -73,7 +73,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestIndexExtremeValues()
     {
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         AddPointToDoc("foo", document, 90.0, 180.0);
         AddPointToDoc("foo", document, 90.0, -180.0);
         AddPointToDoc("foo", document, -90.0, 180.0);
@@ -85,7 +85,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestIndexOutOfRangeValues()
     {
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         ArgumentException expected;
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -114,7 +114,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestIndexNaNValues()
     {
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         ArgumentException expected;
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -133,7 +133,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestIndexInfValues()
     {
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         ArgumentException expected;
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -166,7 +166,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         AddPointToDoc("field", document, 18.313694, -65.227444);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -207,7 +207,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a location
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         AddPointToDoc("field", document, 18.313694, -65.227444);
         writer.AddDocument(document);
         // search within 50km and verify we found our doc
@@ -296,7 +296,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         AddPointToDoc("field", document, 18.313694, -65.227444);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -316,7 +316,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         AddPointToDoc("field", document, 18.313694, -65.227444);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -338,7 +338,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         AddPointToDoc("field", document, 18.313694, -65.227444);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -360,7 +360,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         AddPointToDoc("field", document, 18.313694, -65.227444);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -554,7 +554,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         for (int id = 0; id < numPoints; id++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             lats[2 * id] = QuantizeLat(NextLatitude());
             lons[2 * id] = QuantizeLon(NextLongitude());
             doc.Add(new StringField("id", "" + id, Field.Store.YES));
@@ -754,7 +754,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         return lon;
     }
 
-    protected abstract void AddPointToDoc(string field, Lucene.Document.Document doc, double lat, double lon);
+    protected abstract void AddPointToDoc(string field, Lucene.Documents.Document doc, double lat, double lon);
     protected abstract Query NewRectQuery(string field, double minLat, double maxLat, double minLon, double maxLon);
     protected abstract Query NewDistanceQuery(string field, double centerLat, double centerLon, double radiusMeters);
     protected abstract Query NewPolygonQuery(string field, params Polygon[] polygon);
@@ -1176,7 +1176,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
     {
         for (int id = 0; id < lats.Length; id++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "" + id, Field.Store.NO));
             doc.Add(new NumericDocValuesField("id", id));
             if (double.IsNaN(lats[id]) == false)
@@ -1292,7 +1292,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                     lon = rect.maxLon;
                 }
 
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 AddPointToDoc(FIELD_NAME, doc, lat, lon);
                 w.AddDocument(doc);
             }
@@ -1380,7 +1380,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             // comparisons
             double lat = QuantizeLat(latRaw);
             double lon = QuantizeLon(lonRaw);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             AddPointToDoc("field", doc, lat, lon);
             doc.Add(new StoredField("lat", lat));
             doc.Add(new StoredField("lon", lon));
@@ -1611,7 +1611,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         foreach (double[] p in pts)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             AddPointToDoc("point", doc, p[0], p[1]);
             writer.AddDocument(doc);
         }
@@ -1619,7 +1619,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         // add explicit multi-valued docs
         for (int i = 0; i < pts.Length; i += 2)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             AddPointToDoc("point", doc, pts[i][0], pts[i][1]);
             AddPointToDoc("point", doc, pts[i + 1][0], pts[i + 1][1]);
             writer.AddDocument(doc);
@@ -1628,7 +1628,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         // index random string documents
         for (int i = 0; i < Random().NextInt(10); ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("string", Convert.ToString(i), Field.Store.NO));
             writer.AddDocument(doc);
         }
@@ -1722,7 +1722,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         // index point closes to Lat 90
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         int @base = int.MaxValue;
         AddPointToDoc(FIELD_NAME, doc, GeoEncodingUtils.DecodeLatitude(@base - 2), GeoEncodingUtils.DecodeLongitude(@base - 2));
         w.AddDocument(doc);

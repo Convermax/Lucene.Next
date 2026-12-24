@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -14,7 +14,7 @@ public class BaseTestCheckIndex : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
         for (int i = 0; i < 19; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             FieldType customType = new FieldType(TextField.TYPE_STORED);
             customType.SetStoreTermVectors(true);
             customType.SetStoreTermVectorPositions(true);
@@ -81,7 +81,7 @@ public class BaseTestCheckIndex : LuceneTestCase
             iw.AddDocument(lf.NextDoc());
         }
 
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Commit();
         iw.Dispose();
         lf.Dispose();
@@ -109,7 +109,7 @@ public class BaseTestCheckIndex : LuceneTestCase
             iw.AddDocument(lf.NextDoc());
         }
 
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Commit();
         iw.Dispose();
         lf.Dispose();
@@ -129,7 +129,7 @@ public class BaseTestCheckIndex : LuceneTestCase
     protected virtual void TestObtainsLock(Lucene.Store.Directory dir)
     {
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Commit();
         // keep IW open... should not be able to obtain write lock
         ExpectThrows<LockObtainFailedException>(typeof(LockObtainFailedException), (() => new CheckIndex(dir)));

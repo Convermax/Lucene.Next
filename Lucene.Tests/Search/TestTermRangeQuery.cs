@@ -1,7 +1,7 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -60,7 +60,7 @@ public class TestTermRangeQuery : LuceneTestCase
 
         foreach (string category in categories)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -93,7 +93,7 @@ public class TestTermRangeQuery : LuceneTestCase
 
         foreach (string category in categories)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -297,7 +297,7 @@ public class TestTermRangeQuery : LuceneTestCase
 
     private void InsertDoc(Lucene.Index.IndexWriter writer, string content)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "id" + docCount, Field.Store.YES));
         doc.Add(NewTextField("content", content, Field.Store.NO));
         writer.AddDocument(doc);

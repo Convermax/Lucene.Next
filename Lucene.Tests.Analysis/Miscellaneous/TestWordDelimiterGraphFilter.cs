@@ -1,7 +1,7 @@
 using System.Text;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.En;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;

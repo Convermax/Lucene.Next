@@ -1,6 +1,6 @@
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Config;
-using Lucene.Queryparser.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Config;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -13,7 +13,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Core.Processors;
+namespace Lucene.QueryParsers.Flexible.Core.Processors;
 
 public interface QueryNodeProcessor
 {

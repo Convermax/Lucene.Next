@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
@@ -19,7 +19,7 @@ public abstract class CollationTestBase : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("content", "ساب", Field.Store.YES));
         doc.Add(new StringField("body", "body", Field.Store.YES));
         writer.AddDocument(doc);
@@ -50,7 +50,7 @@ public abstract class CollationTestBase : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         // Unicode order would include U+0633 in [ U+062F - U+0698 ], but Farsi
         // orders the U+0698 character before the U+0633 character, so the single
         // index Term below should NOT be returned by a TermRangeQuery with a Farsi
@@ -74,7 +74,7 @@ public abstract class CollationTestBase : LuceneTestCase
     {
         Lucene.Store.Directory farsiIndex = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(farsiIndex, new Lucene.Index.IndexWriterConfig(analyzer));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("content", "ساب", Field.Store.YES));
         doc.Add(new StringField("body", "body", Field.Store.YES));
         writer.AddDocument(doc);

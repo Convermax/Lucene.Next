@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Geo;
 using Lucene.Tests.Geo;
 
@@ -6,7 +6,7 @@ namespace Lucene.Search;
 
 public class TestLatLonDocValuesQueries : BaseGeoPointTestCase
 {
-    protected override void AddPointToDoc(string field, Lucene.Document.Document doc, double lat, double lon)
+    protected override void AddPointToDoc(string field, Lucene.Documents.Document doc, double lat, double lon)
     {
         doc.Add(new LatLonDocValuesField(field, lat, lon));
     }

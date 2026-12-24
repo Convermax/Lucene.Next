@@ -1,9 +1,9 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
 
-namespace Lucene.Queryparser.Surround.Query;
+namespace Lucene.QueryParsers.Surround.Query;
 
 public class SingleFieldTestDb
 {
@@ -20,7 +20,7 @@ public class SingleFieldTestDb
             Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(db, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(random)));
             for (int j = 0; j < docs.Length; j++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 d.Add(new TextField(fieldName, docs[j], Field.Store.NO));
                 writer.AddDocument(d);
             }

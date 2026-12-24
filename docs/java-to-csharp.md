@@ -7,6 +7,7 @@ How Java became C# here, where the translation goes wrong, and what is different
 | Java | Here |
 | --- | --- |
 | `org.apache.lucene.search.TermQuery` in `lucene/core` | `Lucene.Search.TermQuery` in `Lucene/Search/TermQuery.cs`. Same file name, same members in the same order |
+| The package `analysis.tokenattributes` | The namespace `Lucene.Analysis.TokenAttributes`, in the folder of that name: every word with a capital. The plural where the namespace would hide a class: `CharFilters`, `CharStreams`, `Columns`, `Documents`, `QueryParsers`, `ValueSources`. Lucene.NET has the same names. The list is in `tools/port/shared/Modules.cs`, where the tools take them from |
 | `getFoo()`, `size()` | `GetFoo()`, `Count()` or `Count` |
 | `in`, `out`, `delegate` | `@in`, `@out`, `@delegate` |
 | An anonymous class | A nested `Anonymous<Base>` that gets the outer instance as `pclass` |

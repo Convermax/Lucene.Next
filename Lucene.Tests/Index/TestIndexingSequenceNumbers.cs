@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -12,8 +12,8 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        long a = w.AddDocument(new Lucene.Document.Document());
-        long b = w.AddDocument(new Lucene.Document.Document());
+        long a = w.AddDocument(new Lucene.Documents.Document());
+        long b = w.AddDocument(new Lucene.Documents.Document());
         AssertTrue(b > a);
         w.Dispose();
         dir.Dispose();
@@ -23,9 +23,9 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        long a = w.AddDocument(new Lucene.Document.Document());
+        long a = w.AddDocument(new Lucene.Documents.Document());
         DirectoryReader.Open(w).Dispose();
-        long b = w.AddDocument(new Lucene.Document.Document());
+        long b = w.AddDocument(new Lucene.Documents.Document());
         AssertTrue(b > a);
         w.Dispose();
         dir.Dispose();
@@ -35,9 +35,9 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        long a = w.AddDocument(new Lucene.Document.Document());
+        long a = w.AddDocument(new Lucene.Documents.Document());
         w.Commit();
-        long b = w.AddDocument(new Lucene.Document.Document());
+        long b = w.AddDocument(new Lucene.Documents.Document());
         AssertTrue(b > a);
         w.Dispose();
         dir.Dispose();
@@ -87,7 +87,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             IndexSearcher s = NewSearcher(r);
             TopDocs hits = s.Search(new TermQuery(id), 1);
             AssertEquals("maxDoc: " + r.MaxDoc(), 1, hits.totalHits.value);
-            Lucene.Document.Document doc = r.StoredFields().Document(hits.scoreDocs[0].doc);
+            Lucene.Documents.Document doc = r.StoredFields().Document(hits.scoreDocs[0].doc);
             AssertEquals(maxThread, doc.GetField("thread").NumericValue().IntValue());
             r.Dispose();
             w.Dispose();
@@ -101,7 +101,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
         {
             try
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StoredField("thread", threadID));
                 doc.Add(new StringField("id", "id", Field.Store.NO));
                 startingGun.Await();
@@ -234,7 +234,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                 if (expectedThreadIDs[id] != -1)
                 {
                     AssertEquals(1, hits.totalHits.value);
-                    Lucene.Document.Document doc = r.StoredFields().Document(hits.scoreDocs[0].doc);
+                    Lucene.Documents.Document doc = r.StoredFields().Document(hits.scoreDocs[0].doc);
                     int actualThreadID = doc.GetField("thread").NumericValue().IntValue();
                     if (expectedThreadIDs[id] != actualThreadID)
                     {
@@ -319,12 +319,12 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                         }
                         else
                         {
-                            Lucene.Document.Document doc = new Lucene.Document.Document();
+                            Lucene.Documents.Document doc = new Lucene.Documents.Document();
                             doc.Add(new StoredField("thread", threadID));
                             doc.Add(new StringField("id", "" + op.id, Field.Store.NO));
                             if (Random().NextBoolean())
                             {
-                                IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
+                                IList<Lucene.Documents.Document> docs = new List<Lucene.Documents.Document>();
                                 docs.Add(doc);
                                 op.seqNo = w.UpdateDocuments(idTerm, docs);
                             }
@@ -405,7 +405,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
             Operation op = new Operation();
             op.threadID = threadID;
             op.id = id;
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StoredField("thread", threadID));
             doc.Add(new NumericDocValuesField("thread", threadID));
             doc.Add(new StringField("id", "" + id, Field.Store.NO));
@@ -763,12 +763,12 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
                         }
                         else
                         {
-                            Lucene.Document.Document doc = new Lucene.Document.Document();
+                            Lucene.Documents.Document doc = new Lucene.Documents.Document();
                             doc.Add(new StoredField("threadop", threadID + "-" + ops.Count));
                             doc.Add(new StringField("id", "" + op.id, Field.Store.NO));
                             if (Random().NextBoolean())
                             {
-                                IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
+                                IList<Lucene.Documents.Document> docs = new List<Lucene.Documents.Document>();
                                 docs.Add(doc);
                                 op.seqNo = w.AddDocuments(docs);
                             }
@@ -821,7 +821,7 @@ public class TestIndexingSequenceNumbers : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        long a = w.AddDocument(new Lucene.Document.Document());
+        long a = w.AddDocument(new Lucene.Documents.Document());
         long b = w.DeleteAll();
         AssertTrue(a < b);
         long c = w.Commit();

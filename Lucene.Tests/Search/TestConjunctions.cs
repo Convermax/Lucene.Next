@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -35,9 +35,9 @@ public class TestConjunctions : LuceneTestCase
         searcher.SetSimilarity(new RawTFSimilarity());
     }
 
-    internal static Lucene.Document.Document Doc(string v1, string v2)
+    internal static Lucene.Documents.Document Doc(string v1, string v2)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField(F1, v1, Field.Store.YES));
         doc.Add(new TextField(F2, v2, Field.Store.YES));
         return doc;
@@ -65,7 +65,7 @@ public class TestConjunctions : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "a b", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);

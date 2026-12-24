@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -81,7 +81,7 @@ public class TestSimilarity2 : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("foo", "bar", Field.Store.NO));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
@@ -107,7 +107,7 @@ public class TestSimilarity2 : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("foo", "bar", Field.Store.NO));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
@@ -133,7 +133,7 @@ public class TestSimilarity2 : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetOmitNorms(true);
         ft.Freeze();
@@ -163,7 +163,7 @@ public class TestSimilarity2 : LuceneTestCase
         // an evil merge policy could reorder our docs for no reason
         Lucene.Index.IndexWriterConfig iwConfig = NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("foo", "bar baz somethingelse", Field.Store.NO));
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
@@ -185,7 +185,7 @@ public class TestSimilarity2 : LuceneTestCase
         int numExtraDocs = TestUtil.NextInt(Random(), 1, 1000);
         for (int i = 0; i < numExtraDocs; i++)
         {
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
         }
 
         // check scores are the same
@@ -211,11 +211,11 @@ public class TestSimilarity2 : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS);
         ft.Freeze();
-        Lucene.Document.Field f = NewField("foo", "bar", ft);
+        Lucene.Documents.Field f = NewField("foo", "bar", ft);
         doc.Add(f);
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();
@@ -240,12 +240,12 @@ public class TestSimilarity2 : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS);
         ft.SetOmitNorms(true);
         ft.Freeze();
-        Lucene.Document.Field f = NewField("foo", "bar", ft);
+        Lucene.Documents.Field f = NewField("foo", "bar", ft);
         doc.Add(f);
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();

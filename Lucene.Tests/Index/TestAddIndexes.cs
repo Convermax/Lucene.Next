@@ -1,6 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Codecs.Memory;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -112,7 +112,7 @@ public class TestAddIndexes : LuceneTestCase
         // docs, so 10 pending deletes:
         for (int i = 0; i < 20; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + (i % 10), Field.Store.NO));
             doc.Add(NewTextField("content", "bbb " + i, Field.Store.NO));
             doc.Add(new IntPoint("doc", i));
@@ -146,7 +146,7 @@ public class TestAddIndexes : LuceneTestCase
         // docs, so 10 pending deletes:
         for (int i = 0; i < 20; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + (i % 10), Field.Store.NO));
             doc.Add(NewTextField("content", "bbb " + i, Field.Store.NO));
             doc.Add(new IntPoint("doc", i));
@@ -181,7 +181,7 @@ public class TestAddIndexes : LuceneTestCase
         // docs, so 10 pending deletes:
         for (int i = 0; i < 20; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + (i % 10), Field.Store.NO));
             doc.Add(NewTextField("content", "bbb " + i, Field.Store.NO));
             doc.Add(new IntPoint("doc", i));
@@ -391,7 +391,7 @@ public class TestAddIndexes : LuceneTestCase
     {
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("content", "aaa", Field.Store.NO));
             doc.Add(new IntPoint("doc", i));
             doc.Add(new IntPoint("doc2d", i, i));
@@ -404,7 +404,7 @@ public class TestAddIndexes : LuceneTestCase
     {
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("content", "bbb", Field.Store.NO));
             doc.Add(new IntPoint("doc", i));
             doc.Add(new IntPoint("doc2d", i, i));
@@ -486,7 +486,7 @@ public class TestAddIndexes : LuceneTestCase
         lmp.SetMergeFactor(100);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(5).SetMergePolicy(lmp));
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -494,7 +494,7 @@ public class TestAddIndexes : LuceneTestCase
         doc.Add(NewField("content", "aaa bbb ccc ddd eee fff ggg hhh iii", customType));
         for (int i = 0; i < 60; i++)
             writer.AddDocument(doc);
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         FieldType customType2 = new FieldType();
         customType2.SetStored(true);
         doc2.Add(NewField("content", "aaa bbb ccc ddd eee fff ggg hhh iii", customType2));
@@ -520,7 +520,7 @@ public class TestAddIndexes : LuceneTestCase
     // like this to LuceneTestCase?
     private void AddDoc(Lucene.Index.IndexWriter writer)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         writer.AddDocument(doc);
     }
@@ -1246,7 +1246,7 @@ public class TestAddIndexes : LuceneTestCase
             dirs[i] = NewDirectory();
             Lucene.Index.IndexWriterConfig subconf = NewIndexWriterConfig(new MockAnalyzer(Random()));
             Lucene.Index.IndexWriter subwriter = new Lucene.Index.IndexWriter(dirs[i], subconf);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "myid", Field.Store.NO));
             subwriter.AddDocument(doc);
             subwriter.Dispose();
@@ -1275,7 +1275,7 @@ public class TestAddIndexes : LuceneTestCase
     {
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("content", "aaa", Field.Store.NO));
             doc.Add(NewTextField("id", "" + (docStart + i), Field.Store.YES));
             doc.Add(new IntPoint("doc", i));
@@ -1350,10 +1350,10 @@ public class TestAddIndexes : LuceneTestCase
         {
             dirs[i] = new ByteBuffersDirectory();
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dirs[i], new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             FieldType customType = new FieldType(TextField.TYPE_STORED);
             customType.SetStoreTermVectors(true);
-            d.Add(new Lucene.Document.Field("c", "v", customType));
+            d.Add(new Lucene.Documents.Field("c", "v", customType));
             w.AddDocument(d);
             w.Dispose();
         }
@@ -1399,7 +1399,7 @@ public class TestAddIndexes : LuceneTestCase
             Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
             conf.SetCodec(new UnRegisteredCodec());
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(toAdd, conf);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             FieldType customType = new FieldType();
             customType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
             doc.Add(NewField("foo", "bar", customType));
@@ -1435,7 +1435,7 @@ public class TestAddIndexes : LuceneTestCase
     {
         Lucene.Store.Directory d1 = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d1);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("f1", "doc1 field1", Field.Store.YES));
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         w.AddDocument(doc);
@@ -1443,7 +1443,7 @@ public class TestAddIndexes : LuceneTestCase
         w.Dispose();
         Lucene.Store.Directory d2 = NewDirectory();
         w = new RandomIndexWriter(Random(), d2);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("f2", "doc2 field2", Field.Store.YES));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         w.AddDocument(doc);
@@ -1462,7 +1462,7 @@ public class TestAddIndexes : LuceneTestCase
         StoredFields storedFields = r3.StoredFields();
         for (int docID = 0; docID < 2; docID++)
         {
-            Lucene.Document.Document d = storedFields.Document(docID);
+            Lucene.Documents.Document d = storedFields.Document(docID);
             if (d["id"].Equals("1"))
             {
                 AssertEquals("doc1 field1", d["f1"]);
@@ -1501,7 +1501,7 @@ public class TestAddIndexes : LuceneTestCase
     {
         Lucene.Store.Directory src = NewDirectory(), dest = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), src);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         LeafReader allDeletedReader = new AllDeletedFilterReader(w.GetReader().Leaves()[0].Reader());
         w.Dispose();
         w = new RandomIndexWriter(Random(), dest);
@@ -1526,7 +1526,7 @@ public class TestAddIndexes : LuceneTestCase
     {
         Lucene.Store.Directory src = NewDirectory();
         RandomIndexWriter w1 = new RandomIndexWriter(Random(), src);
-        w1.AddDocument(new Lucene.Document.Document());
+        w1.AddDocument(new Lucene.Documents.Document());
         w1.Commit();
         Lucene.Store.Directory dest = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
@@ -1546,9 +1546,9 @@ public class TestAddIndexes : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc1.SetIndexSort(new Sort(new SortField("foo", SortField.Type.INT)));
         RandomIndexWriter w1 = new RandomIndexWriter(Random(), dir1, iwc1);
-        w1.AddDocument(new Lucene.Document.Document());
+        w1.AddDocument(new Lucene.Documents.Document());
         w1.Commit();
-        w1.AddDocument(new Lucene.Document.Document());
+        w1.AddDocument(new Lucene.Documents.Document());
         w1.Commit();
         // so the index sort is in fact burned into the index:
         w1.ForceMerge(1);
@@ -1571,9 +1571,9 @@ public class TestAddIndexes : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc1.SetIndexSort(new Sort(new SortField("foo", SortField.Type.INT)));
         RandomIndexWriter w1 = new RandomIndexWriter(Random(), dir1, iwc1);
-        w1.AddDocument(new Lucene.Document.Document());
+        w1.AddDocument(new Lucene.Documents.Document());
         w1.Commit();
-        w1.AddDocument(new Lucene.Document.Document());
+        w1.AddDocument(new Lucene.Documents.Document());
         w1.Commit();
         // so the index sort is in fact burned into the index:
         w1.ForceMerge(1);
@@ -1596,7 +1596,7 @@ public class TestAddIndexes : LuceneTestCase
         Lucene.Store.Directory dir1 = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, iwc1);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         doc.Add(new NumericDocValuesField("soft_delete", 1));
@@ -1636,7 +1636,7 @@ public class TestAddIndexes : LuceneTestCase
         Lucene.Store.Directory dir1 = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, iwc1);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         doc.Add(new NumericDocValuesField("soft_delete", 1));
@@ -1648,7 +1648,7 @@ public class TestAddIndexes : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc2 = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Store.Directory dir2 = NewDirectory();
         Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, iwc2);
-        w2.AddDocument(new Lucene.Document.Document());
+        w2.AddDocument(new Lucene.Documents.Document());
         w2.Commit();
         w2.AddIndexes(dir1);
         w2.Commit();
@@ -1680,7 +1680,7 @@ public class TestAddIndexes : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir1, iwc1);
         for (int i = 0; i < 30; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int docID = Random().NextInt(5);
             doc.Add(new StringField("id", "" + docID, Field.Store.YES));
             writer.SoftUpdateDocument(new Term("id", "" + docID), doc, new NumericDocValuesField("soft_delete", 1));
@@ -1759,10 +1759,10 @@ public class TestAddIndexes : LuceneTestCase
                     for (int i = 0; i < numBlocks; i++)
                     {
                         int numDocs = baseHasBlocks ? Random().NextInt(2, 10) : 1;
-                        IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
+                        IList<Lucene.Documents.Document> docs = new List<Lucene.Documents.Document>();
                         for (int j = 0; j < numDocs; j++)
                         {
-                            Lucene.Document.Document doc = new Lucene.Document.Document();
+                            Lucene.Documents.Document doc = new Lucene.Documents.Document();
                             int value = Random().NextInt(5);
                             doc.Add(new StringField("value", "" + value, Field.Store.YES));
                             docs.Add(doc);
@@ -1782,10 +1782,10 @@ public class TestAddIndexes : LuceneTestCase
                         for (int i = 0; i < numBlocks; i++)
                         {
                             int numDocs = addHasBlocks ? Random().NextInt(2, 10) : 1;
-                            IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
+                            IList<Lucene.Documents.Document> docs = new List<Lucene.Documents.Document>();
                             for (int j = 0; j < numDocs; j++)
                             {
-                                Lucene.Document.Document doc = new Lucene.Document.Document();
+                                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                                 int value = Random().NextInt(5);
                                 doc.Add(new StringField("value", "" + value, Field.Store.YES));
                                 docs.Add(doc);
@@ -1844,7 +1844,7 @@ public class TestAddIndexes : LuceneTestCase
         Lucene.Store.Directory sourceDir = NewDirectory();
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(sourceDir, NewIndexWriterConfig()))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             w.AddDocument(doc);
         }
 
@@ -1912,10 +1912,10 @@ public class TestAddIndexes : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc1.SetParentField("foobar");
         RandomIndexWriter w1 = new RandomIndexWriter(Random(), dir1, iwc1);
-        Lucene.Document.Document parent = new Lucene.Document.Document();
-        w1.AddDocuments(Arrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document(), parent));
+        Lucene.Documents.Document parent = new Lucene.Documents.Document();
+        w1.AddDocuments(Arrays.AsList(new Lucene.Documents.Document(), new Lucene.Documents.Document(), parent));
         w1.Commit();
-        w1.AddDocuments(Arrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document(), parent));
+        w1.AddDocuments(Arrays.AsList(new Lucene.Documents.Document(), new Lucene.Documents.Document(), parent));
         w1.Commit();
         // so the index sort is in fact burned into the index:
         w1.ForceMerge(1);
@@ -1949,7 +1949,7 @@ public class TestAddIndexes : LuceneTestCase
         Lucene.Store.Directory dir1 = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc1 = NewIndexWriterConfig(new MockAnalyzer(Random()));
         RandomIndexWriter w1 = new RandomIndexWriter(Random(), dir1, iwc1);
-        Lucene.Document.Document parent = new Lucene.Document.Document();
+        Lucene.Documents.Document parent = new Lucene.Documents.Document();
         parent.Add(new StringField("foo", "XXX", Field.Store.NO));
         w1.AddDocument(parent);
         w1.Dispose();

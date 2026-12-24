@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Index;
@@ -18,7 +18,7 @@ public class TestQueryUtils : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("f", "v", Field.Store.NO));
             iw.AddDocument(doc);
         }
@@ -89,7 +89,7 @@ public class TestQueryUtils : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), localDir);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("f", "v", Field.Store.NO));
             iw.AddDocument(doc);
         }
@@ -116,7 +116,7 @@ public class TestQueryUtils : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), localDir);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("f", "v", Field.Store.NO));
             iw.AddDocument(doc);
         }

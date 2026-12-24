@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
@@ -13,18 +13,18 @@ public class TestOmitNorms : LuceneTestCase
         Lucene.Store.Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy(2)));
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         // this field will have norms
         FieldType fieldType1 = new FieldType(TextField.TYPE_NOT_STORED);
         fieldType1.SetOmitNorms(false);
         fieldType1.SetStoreTermVectors(false);
-        Lucene.Document.Field f1 = new Lucene.Document.Field("f1", "This field has norms", fieldType1);
+        Lucene.Documents.Field f1 = new Lucene.Documents.Field("f1", "This field has norms", fieldType1);
         d.Add(f1);
         // this field will NOT have norms
         FieldType fieldType2 = new FieldType(TextField.TYPE_NOT_STORED);
         fieldType2.SetOmitNorms(true);
         fieldType2.SetStoreTermVectors(false);
-        Lucene.Document.Field f2 = new Lucene.Document.Field("f2", "This field has NO norms in all docs", fieldType2);
+        Lucene.Documents.Field f2 = new Lucene.Documents.Field("f2", "This field has NO norms in all docs", fieldType2);
         d.Add(f2);
         for (int i = 0; i < 30; i++)
         {
@@ -32,9 +32,9 @@ public class TestOmitNorms : LuceneTestCase
         }
 
         // reverse omitNorms options for f1 and f2
-        Lucene.Document.Document d2 = new Lucene.Document.Document();
-        d2.Add(new Lucene.Document.Field("f1", "This field has NO norms", fieldType2));
-        d2.Add(new Lucene.Document.Field("f2", "This field has norms", fieldType1));
+        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
+        d2.Add(new Lucene.Documents.Field("f1", "This field has NO norms", fieldType2));
+        d2.Add(new Lucene.Documents.Field("f2", "This field has norms", fieldType1));
         ArgumentException exception = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(d2)));
         AssertEquals("cannot change field \"f1\" from omitNorms=false to inconsistent omitNorms=true", exception.GetMessage());
         writer.ForceMerge(1);
@@ -56,13 +56,13 @@ public class TestOmitNorms : LuceneTestCase
         Lucene.Store.Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2)));
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         // this field will have norms
-        Lucene.Document.Field f1 = NewTextField("f1", "This field has norms", Field.Store.NO);
+        Lucene.Documents.Field f1 = NewTextField("f1", "This field has norms", Field.Store.NO);
         d.Add(f1);
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetOmitNorms(true);
-        Lucene.Document.Field f2 = NewField("f2", "This field has NO norms in all docs", customType);
+        Lucene.Documents.Field f2 = NewField("f2", "This field has NO norms in all docs", customType);
         d.Add(f2);
         for (int i = 0; i < 5; i++)
         {
@@ -105,10 +105,10 @@ public class TestOmitNorms : LuceneTestCase
         LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
         lmp.SetMergeFactor(2);
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetOmitNorms(true);
-        Lucene.Document.Field f1 = NewField("f1", "This field has no norms", customType);
+        Lucene.Documents.Field f1 = NewField("f1", "This field has no norms", customType);
         d.Add(f1);
         for (int i = 0; i < 30; i++)
         {

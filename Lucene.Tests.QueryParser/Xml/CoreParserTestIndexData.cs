@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -18,7 +18,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Xml;
+namespace Lucene.QueryParsers.Xml;
 
 internal class CoreParserTestIndexData : IDisposable
 {
@@ -36,7 +36,7 @@ internal class CoreParserTestIndexData : IDisposable
             int endOfDate = line.IndexOf('\t');
             string date = line.Substring(0, endOfDate).Trim();
             string content = line.Substring(endOfDate).Trim();
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(LuceneTestCase.NewTextField("date", date, Field.Store.YES));
             doc.Add(LuceneTestCase.NewTextField("contents", content, Field.Store.YES));
             doc.Add(new IntPoint("date3", int.Parse(date)));

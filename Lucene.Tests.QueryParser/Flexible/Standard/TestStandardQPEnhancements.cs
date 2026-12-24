@@ -1,9 +1,9 @@
 using Lucene.Analysis;
-using Lucene.Queryparser.Charstream;
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Standard.Config;
-using Lucene.Queryparser.Flexible.Standard.Nodes;
-using Lucene.Queryparser.Flexible.Standard.Parser;
+using Lucene.QueryParsers.CharStreams;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Standard.Config;
+using Lucene.QueryParsers.Flexible.Standard.Nodes;
+using Lucene.QueryParsers.Flexible.Standard.Parser;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Standard;
+namespace Lucene.QueryParsers.Flexible.Standard;
 
 public class TestStandardQPEnhancements : LuceneTestCase
 {

@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Queries.Spans;
 using Lucene.Search;
@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Xml;
+namespace Lucene.QueryParsers.Xml;
 
 public class TestCoreParser : LuceneTestCase
 {
@@ -328,7 +328,7 @@ public class TestCoreParser : LuceneTestCase
             StoredFields storedFields = searcher.StoredFields();
             for (int i = 0; i < Math.Min(numDocs, hits.totalHits.Value()); i++)
             {
-                Lucene.Document.Document ldoc = storedFields.Document(scoreDocs[i].doc);
+                Lucene.Documents.Document ldoc = storedFields.Document(scoreDocs[i].doc);
                 System.@out.Println("[" + ldoc["date"] + "]" + ldoc["contents"]);
             }
 

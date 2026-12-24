@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Util;
 
@@ -9,17 +9,17 @@ public class TestFieldReuse : BaseTokenStreamTestCase
 {
     public virtual void TestStringField()
     {
-        Lucene.Document.Field stringField = new Lucene.Document.Field("foo", "bar", StringField.TYPE_NOT_STORED);
+        Lucene.Documents.Field stringField = new Lucene.Documents.Field("foo", "bar", StringField.TYPE_NOT_STORED);
         // passing null
         TokenStream ts = stringField.TokenStream(null, null);
         AssertTokenStreamContents(ts, new string[] { "bar" }, new int[] { 0 }, new int[] { 3 });
         // now reuse previous stream
-        stringField = new Lucene.Document.Field("foo", "baz", StringField.TYPE_NOT_STORED);
+        stringField = new Lucene.Documents.Field("foo", "baz", StringField.TYPE_NOT_STORED);
         TokenStream ts2 = stringField.TokenStream(null, ts);
         AssertSame(ts, ts2);
         AssertTokenStreamContents(ts, new string[] { "baz" }, new int[] { 0 }, new int[] { 3 });
         // pass a bogus stream and ensure it's still ok
-        stringField = new Lucene.Document.Field("foo", "beer", StringField.TYPE_NOT_STORED);
+        stringField = new Lucene.Documents.Field("foo", "beer", StringField.TYPE_NOT_STORED);
         TokenStream bogus = new CannedTokenStream();
         ts = stringField.TokenStream(null, bogus);
         AssertNotSame(ts, bogus);
@@ -73,7 +73,7 @@ public class TestFieldReuse : BaseTokenStreamTestCase
 
         public virtual InvertableType? InvertableType()
         {
-            return Document.InvertableType.TOKEN_STREAM;
+            return Documents.InvertableType.TOKEN_STREAM;
         }
     }
 

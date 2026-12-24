@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -33,7 +33,7 @@ public class TestSortRandom : LuceneTestCase
         // TODO: deletions
         while (numDocs < NUM_DOCS)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             // 10% of the time, the document is missing the value:
             BytesRef br;
             if (Random().NextInt(10) != 7)

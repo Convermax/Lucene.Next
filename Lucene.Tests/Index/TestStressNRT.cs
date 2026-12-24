@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -273,7 +273,7 @@ public class TestStressNRT : LuceneTestCase
                                 // add tombstone first
                                 if (tombstones)
                                 {
-                                    Lucene.Document.Document d = new Lucene.Document.Document();
+                                    Lucene.Documents.Document d = new Lucene.Documents.Document();
                                     d.Add(NewStringField("id", "-" + Convert.ToString(id), Field.Store.YES));
                                     d.Add(NewField(this.pclass.field, Convert.ToString(nextVal), storedOnlyType));
                                     writer.UpdateDocument(new Term("id", "-" + Convert.ToString(id)), d);
@@ -293,7 +293,7 @@ public class TestStressNRT : LuceneTestCase
                                 // add tombstone first
                                 if (tombstones)
                                 {
-                                    Lucene.Document.Document d = new Lucene.Document.Document();
+                                    Lucene.Documents.Document d = new Lucene.Documents.Document();
                                     d.Add(NewStringField("id", "-" + Convert.ToString(id), Field.Store.YES));
                                     d.Add(NewField(this.pclass.field, Convert.ToString(nextVal), storedOnlyType));
                                     writer.UpdateDocument(new Term("id", "-" + Convert.ToString(id)), d);
@@ -310,7 +310,7 @@ public class TestStressNRT : LuceneTestCase
                             else
                             {
                                 // assertU(adoc("id",Integer.toString(id), field, Long.toString(nextVal)));
-                                Lucene.Document.Document d = new Lucene.Document.Document();
+                                Lucene.Documents.Document d = new Lucene.Documents.Document();
                                 d.Add(NewStringField("id", Convert.ToString(id), Field.Store.YES));
                                 d.Add(NewField(this.pclass.field, Convert.ToString(nextVal), storedOnlyType));
                                 if (VERBOSE)
@@ -453,14 +453,14 @@ public class TestStressNRT : LuceneTestCase
                             JavaSystem.@out.Println("FAIL: hits id:" + id + " val=" + val);
                             foreach (ScoreDoc sd in results.scoreDocs)
                             {
-                                Lucene.Document.Document subdoc = r.StoredFields().Document(sd.doc);
+                                Lucene.Documents.Document subdoc = r.StoredFields().Document(sd.doc);
                                 JavaSystem.@out.Println("  docID=" + sd.doc + " id:" + subdoc["id"] + " foundVal=" + subdoc[this.pclass.field]);
                             }
 
                             Fail("id=" + id + " reader=" + r + " totalHits=" + results.totalHits.value);
                         }
 
-                        Lucene.Document.Document doc = searcher.StoredFields().Document(results.scoreDocs[0].doc);
+                        Lucene.Documents.Document doc = searcher.StoredFields().Document(results.scoreDocs[0].doc);
                         long foundVal = long.Parse(doc[this.pclass.field]);
                         if (foundVal < Math.Abs(val))
                         {

@@ -1,0 +1,138 @@
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Util;
+using Lucene.Util.Automaton;
+using Lucene.Util.Fst;
+using static Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs;
+
+namespace Lucene.Codecs.BlockTreeOrds;
+
+internal sealed class OrdsFieldReader : Terms
+{
+    internal readonly long numTerms;
+    internal readonly FieldInfo fieldInfo;
+    internal readonly long sumTotalTermFreq;
+    internal readonly long sumDocFreq;
+    internal readonly int docCount;
+    internal readonly long indexStartFP;
+    internal readonly long rootBlockFP;
+    internal readonly Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output rootCode;
+    internal readonly BytesRef minTerm;
+    internal readonly BytesRef maxTerm;
+    internal readonly OrdsBlockTreeTermsReader parent;
+    internal readonly FST<Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output> index;
+    internal OrdsFieldReader(OrdsBlockTreeTermsReader parent, FieldInfo fieldInfo, long numTerms, Lucene.Codecs.BlockTreeOrds.FSTOrdsOutputs.Output rootCode, long sumTotalTermFreq, long sumDocFreq, int docCount, long indexStartFP, IndexInput indexIn, BytesRef minTerm, BytesRef maxTerm)
+    {
+        if (Asserts.Enabled && !(numTerms > 0))
+            throw new InvalidOperationException("numTerms>0");
+        this.fieldInfo = fieldInfo;
+        // DEBUG = BlockTreeTermsReader.DEBUG && fieldInfo.name.equals("id");
+        this.parent = parent;
+        this.numTerms = numTerms;
+        this.sumTotalTermFreq = sumTotalTermFreq;
+        this.sumDocFreq = sumDocFreq;
+        this.docCount = docCount;
+        this.indexStartFP = indexStartFP;
+        this.rootCode = rootCode;
+        this.minTerm = minTerm;
+        this.maxTerm = maxTerm;
+        rootBlockFP = (new ByteArrayDataInput(rootCode.bytes.bytes, rootCode.bytes.offset, rootCode.bytes.length)).ReadVLong() >>> OrdsBlockTreeTermsWriter.OUTPUT_FLAGS_NUM_BITS;
+        if (indexIn != null)
+        {
+            IndexInput clone = indexIn.Clone();
+            // System.out.println("start=" + indexStartFP + " field=" + fieldInfo.name);
+            clone.Seek(indexStartFP);
+            index = new FST<Output>(FST<Output>.ReadMetadata(clone, OrdsBlockTreeTermsWriter.FST_OUTPUTS), clone);
+        }
+        else
+        {
+            index = null;
+        }
+    }
+
+    public override BytesRef GetMin()
+    {
+        if (minTerm == null)
+        {
+            // Older index that didn't store min/maxTerm
+            return base.GetMin();
+        }
+        else
+        {
+            return minTerm;
+        }
+    }
+
+    public override BytesRef GetMax()
+    {
+        if (maxTerm == null)
+        {
+            // Older index that didn't store min/maxTerm
+            return base.GetMax();
+        }
+        else
+        {
+            return maxTerm;
+        }
+    }
+
+    public override bool HasFreqs()
+    {
+        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS);
+    }
+
+    public override bool HasOffsets()
+    {
+        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
+    }
+
+    public override bool HasPositions()
+    {
+        return fieldInfo.GetIndexOptions().Subsumes(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
+    }
+
+    public override bool HasPayloads()
+    {
+        return fieldInfo.HasPayloads();
+    }
+
+    public override Lucene.Index.TermsEnum GetEnumerator()
+    {
+        return new OrdsSegmentTermsEnum(this);
+    }
+
+    public override long Size()
+    {
+        return numTerms;
+    }
+
+    public override long GetSumTotalTermFreq()
+    {
+        return sumTotalTermFreq;
+    }
+
+    public override long GetSumDocFreq()
+    {
+        return sumDocFreq;
+    }
+
+    public override int GetDocCount()
+    {
+        return docCount;
+    }
+
+    public override Lucene.Index.TermsEnum Intersect(CompiledAutomaton compiled, BytesRef startTerm)
+    {
+        if (compiled.type != CompiledAutomaton.AUTOMATON_TYPE.NORMAL)
+        {
+            throw new ArgumentException("please use CompiledAutomaton.getTermsEnum instead");
+        }
+
+        return new OrdsIntersectTermsEnum(this, compiled, startTerm);
+    }
+
+    public override string ToString()
+    {
+        return "OrdsBlockTreeTerms(terms=" + numTerms + ",postings=" + sumDocFreq + ",positions=" + sumTotalTermFreq + ",docs=" + docCount + ")";
+    }
+}

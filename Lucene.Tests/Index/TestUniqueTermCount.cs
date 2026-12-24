@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -23,8 +23,8 @@ public class TestUniqueTermCount : LuceneTestCase
         config.SetMergePolicy(NewLogMergePolicy());
         config.SetSimilarity(new TestSimilarity());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, config);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field foo = NewTextField("foo", "", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field foo = NewTextField("foo", "", Field.Store.NO);
         doc.Add(foo);
         for (int i = 0; i < 100; i++)
         {

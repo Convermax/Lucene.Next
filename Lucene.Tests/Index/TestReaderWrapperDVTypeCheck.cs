@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -22,7 +22,7 @@ public class TestReaderWrapperDVTypeCheck : LuceneTestCase
             docs = TestUtil.NextInt(indexRandom, 1, 4);
             for (int i = 0; i < docs; i++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 d.Add(NewStringField("id", "" + i, Field.Store.NO));
                 if (Rarely(indexRandom))
                 {

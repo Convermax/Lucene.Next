@@ -1,8 +1,8 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Index;
 using Lucene.Queries.Spans;
-using Lucene.Queryparser.Xml;
+using Lucene.QueryParsers.Xml;
 using Org.W3c.Dom;
 using System;
 using System.Collections.Generic;
@@ -16,7 +16,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Xml.Builders;
+namespace Lucene.QueryParsers.Xml.Builders;
 
 public class SpanOrTermsBuilder : SpanBuilderBase
 {

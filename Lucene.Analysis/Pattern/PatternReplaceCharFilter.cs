@@ -1,6 +1,6 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using Lucene.Analysis.Charfilter;
+using Lucene.Analysis.CharFilters;
 
 namespace Lucene.Analysis.Pattern;
 

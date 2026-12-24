@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -106,7 +106,7 @@ public class TestIntervalBuilder : LuceneTestCase
         IntervalsSource source = IntervalBuilder.AnalyzeText(new CachingTokenFilter(ts), -1, true);
         Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), directory);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("field", "value", Field.Store.NO));
         w.AddDocument(doc);
         w.Dispose();

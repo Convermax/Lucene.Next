@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -19,10 +19,10 @@ public class TestSimilarityProvider : LuceneTestCase
         PerFieldSimilarityWrapper sim = new ExampleSimilarityProvider();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetSimilarity(sim);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field field = NewTextField("foo", "", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field field = NewTextField("foo", "", Field.Store.NO);
         doc.Add(field);
-        Lucene.Document.Field field2 = NewTextField("bar", "", Field.Store.NO);
+        Lucene.Documents.Field field2 = NewTextField("bar", "", Field.Store.NO);
         doc.Add(field2);
         field.SetStringValue("quick brown fox");
         field2.SetStringValue("quick brown fox");

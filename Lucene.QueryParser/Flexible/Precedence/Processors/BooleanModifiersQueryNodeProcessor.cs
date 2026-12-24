@@ -1,10 +1,10 @@
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using static Lucene.Queryparser.Flexible.Core.Nodes.ModifierQueryNode;
-using Lucene.Queryparser.Flexible.Core.Processors;
-using Lucene.Queryparser.Flexible.Precedence;
-using Lucene.Queryparser.Flexible.Standard.Config;
-using static Lucene.Queryparser.Flexible.Standard.Config.StandardQueryConfigHandler;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using static Lucene.QueryParsers.Flexible.Core.Nodes.ModifierQueryNode;
+using Lucene.QueryParsers.Flexible.Core.Processors;
+using Lucene.QueryParsers.Flexible.Precedence;
+using Lucene.QueryParsers.Flexible.Standard.Config;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -17,7 +17,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Precedence.Processors;
+namespace Lucene.QueryParsers.Flexible.Precedence.Processors;
 
 public class BooleanModifiersQueryNodeProcessor : QueryNodeProcessorImpl
 {

@@ -1,8 +1,8 @@
 using Lucene.Index;
 using Lucene.Queries.Spans;
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Standard.Builders;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Standard.Builders;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -17,7 +17,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Spans;
+namespace Lucene.QueryParsers.Flexible.Spans;
 
 public class SpanTermQueryNodeBuilder : StandardQueryBuilder
 {
@@ -27,12 +27,12 @@ public class SpanTermQueryNodeBuilder : StandardQueryBuilder
         return new SpanTermQuery(new Term(fieldQueryNode.GetFieldAsString(), fieldQueryNode.GetTextAsString()));
     }
 
-    Lucene.Search.Query Lucene.Queryparser.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.Queryparser.Flexible.Core.Nodes.QueryNode queryNode)
+    Lucene.Search.Query Lucene.QueryParsers.Flexible.Standard.Builders.StandardQueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
     {
         return Build(queryNode);
     }
 
-    object Lucene.Queryparser.Flexible.Core.Builders.QueryBuilder.Build(Lucene.Queryparser.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
     {
         return Build(queryNode);
     }

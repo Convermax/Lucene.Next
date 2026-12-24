@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -155,7 +155,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     private void Add(string s, RandomIndexWriter writer)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("body", s, Field.Store.YES));
         writer.AddDocument(doc);
     }
@@ -259,7 +259,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
 
     private void Add(string s, string type, RandomIndexWriter writer)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("body", s, Field.Store.YES));
         doc.Add(NewStringField("type", type, Field.Store.NO));
         writer.AddDocument(doc);
@@ -285,10 +285,10 @@ public class TestMultiPhraseQuery : LuceneTestCase
         tokens[2].Append("c");
         tokens[2].SetPositionIncrement(0);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("field", new CannedTokenStream(tokens)));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new TextField("field", new CannedTokenStream(tokens)));
         writer.AddDocument(doc);
         IndexReader r = writer.GetReader();
@@ -427,7 +427,7 @@ public class TestMultiPhraseQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig cfg = NewIndexWriterConfig();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, cfg);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("field", new CannedTokenStream(INCR_0_DOC_TOKENS)));
         writer.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(writer);

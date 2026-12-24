@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -49,7 +49,7 @@ public class TestSearchForDuplicates : LuceneTestCase
 
         for (int j = 0; j < MAX_DOCS; j++)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(NewTextField(PRIORITY_FIELD, HIGH_PRIORITY, Field.Store.YES));
             d.Add(new StoredField(ID_FIELD, j));
             d.Add(new NumericDocValuesField(ID_FIELD, j));
@@ -93,7 +93,7 @@ public class TestSearchForDuplicates : LuceneTestCase
         {
             if (i < 10 || (i > 94 && i < 105))
             {
-                Lucene.Document.Document d = storedFields.Document(hits[i].doc);
+                Lucene.Documents.Document d = storedFields.Document(hits[i].doc);
                 @out.Println(i + " " + d[ID_FIELD]);
             }
         }
@@ -107,7 +107,7 @@ public class TestSearchForDuplicates : LuceneTestCase
         {
             if (i < 10 || (i > 94 && i < 105))
             {
-                Lucene.Document.Document d = storedFields.Document(hits[i].doc);
+                Lucene.Documents.Document d = storedFields.Document(hits[i].doc);
                 AssertEquals("check " + i, Convert.ToString(i), d[ID_FIELD]);
             }
         }

@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -172,7 +172,7 @@ public class TestTermsEnum : LuceneTestCase
 
     private void AddDoc(RandomIndexWriter w, ICollection<string> terms, Dictionary<BytesRef, int> termToID, int id)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", id));
         if (VERBOSE)
         {
@@ -415,8 +415,8 @@ public class TestTermsEnum : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc);
         foreach (string term in terms)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            Lucene.Document.Field f = NewStringField(FIELD, term, Field.Store.NO);
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Lucene.Documents.Field f = NewStringField(FIELD, term, Field.Store.NO);
             doc.Add(f);
             w.AddDocument(doc);
         }
@@ -542,9 +542,9 @@ public class TestTermsEnum : LuceneTestCase
     {
         d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "one two three", Field.Store.NO));
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field2", "one two three", Field.Store.NO));
         w.AddDocument(doc);
         w.Commit();
@@ -824,13 +824,13 @@ public class TestTermsEnum : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMergePolicy(new LogDocMergePolicy());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "aaa", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "bbb", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "ccc", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -870,16 +870,16 @@ public class TestTermsEnum : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMergePolicy(new LogDocMergePolicy());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("field", "abc", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("field", "abd", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("field", "acd", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("field", "bcd", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -920,11 +920,11 @@ public class TestTermsEnum : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMergePolicy(new LogDocMergePolicy());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("field", "", Field.Store.NO));
         doc.Add(NewStringField("field", "abc", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         // add empty string to both documents, so that singletonDocID == -1.
         // For a FST-based term dict, we'll expect to see the first arc is
         // flagged with HAS_FINAL_OUTPUT
@@ -983,7 +983,7 @@ public class TestTermsEnum : LuceneTestCase
 
         foreach (string term in terms)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", term, Field.Store.YES));
             w.AddDocument(doc);
         }
@@ -1030,7 +1030,7 @@ public class TestTermsEnum : LuceneTestCase
                 int docID = postingsEnum.NextDoc();
                 AssertTrue(docID != PostingsEnum.NO_MORE_DOCS);
                 AssertEquals(docID, pkLookup.Lookup(termBytesRef));
-                Lucene.Document.Document doc = storedFields.Document(docID);
+                Lucene.Documents.Document doc = storedFields.Document(docID);
                 AssertEquals(term, doc["id"]);
                 if (Random().NextInt(7) == 1)
                 {
@@ -1087,7 +1087,7 @@ public class TestTermsEnum : LuceneTestCase
             Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
             iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("field", sb.ToString(), Field.Store.NO));
             w.AddDocument(doc);
             IndexReader r = w.GetReader();
@@ -1115,7 +1115,7 @@ public class TestTermsEnum : LuceneTestCase
     {
         Lucene.Store.Directory d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("field", "foobar", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();

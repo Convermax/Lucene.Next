@@ -1,5 +1,5 @@
-using Lucene.Document;
-using Lucene.Queryparser.Flexible.Standard.Config;
+using Lucene.Documents;
+using Lucene.QueryParsers.Flexible.Standard.Config;
 using Lucene.Tests.Util;
 using System;
 using System.Collections.Generic;
@@ -15,7 +15,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Standard;
+namespace Lucene.QueryParsers.Flexible.Standard;
 
 public class TestPointQueryParser : LuceneTestCase
 {

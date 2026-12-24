@@ -1,0 +1,414 @@
+using Lucene.Documents;
+using Lucene.Index;
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using Lucene.Util;
+
+namespace Lucene.Codecs.BlockTreeOrds;
+
+public class TestOrdsBlockTree : BasePostingsFormatTestCase
+{
+    private readonly Codec codec = TestUtil.AlwaysPostingsFormat(new BlockTreeOrdsPostingsFormat());
+    protected override Codec GetCodec()
+    {
+        return codec;
+    }
+
+    public virtual void TestBasic()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        doc.Add(NewTextField("field", "a b c", Field.Store.NO));
+        w.AddDocument(doc);
+        IndexReader r = w.GetReader();
+        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        // Test next()
+        AssertEquals(new BytesRef("a"), te.Next());
+        AssertEquals(0L, te.Ord());
+        AssertEquals(new BytesRef("b"), te.Next());
+        AssertEquals(1L, te.Ord());
+        AssertEquals(new BytesRef("c"), te.Next());
+        AssertEquals(2L, te.Ord());
+        AssertNull(te.Next());
+        // Test seekExact by term
+        AssertTrue(te.SeekExact(new BytesRef("b")));
+        AssertEquals(1, te.Ord());
+        AssertTrue(te.SeekExact(new BytesRef("a")));
+        AssertEquals(0, te.Ord());
+        AssertTrue(te.SeekExact(new BytesRef("c")));
+        AssertEquals(2, te.Ord());
+        // Test seekExact by ord
+        te.SeekExact(1);
+        AssertEquals(new BytesRef("b"), te.Term());
+        te.SeekExact(0);
+        AssertEquals(new BytesRef("a"), te.Term());
+        te.SeekExact(2);
+        AssertEquals(new BytesRef("c"), te.Term());
+        r.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestTwoBlocks()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        IList<string> terms = new List<string>();
+        for (int i = 0; i < 36; i++)
+        {
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            string term = "" + (char)((97 + i));
+            terms.Add(term);
+            if (VERBOSE)
+            {
+                JavaSystem.@out.Println("i=" + i + " term=" + term);
+            }
+
+            doc.Add(NewTextField("field", term, Field.Store.NO));
+            w.AddDocument(doc);
+        }
+
+        for (int i = 0; i < 36; i++)
+        {
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            string term = "m" + (char)((97 + i));
+            terms.Add(term);
+            if (VERBOSE)
+            {
+                JavaSystem.@out.Println("i=" + i + " term=" + term);
+            }
+
+            doc.Add(NewTextField("field", term, Field.Store.NO));
+            w.AddDocument(doc);
+        }
+
+        if (VERBOSE)
+        {
+            JavaSystem.@out.Println("TEST: now forceMerge");
+        }
+
+        w.ForceMerge(1);
+        IndexReader r = w.GetReader();
+        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        AssertTrue(te.SeekExact(new BytesRef("mo")));
+        AssertEquals(27, te.Ord());
+        te.SeekExact(54);
+        AssertEquals(new BytesRef("s"), te.Term());
+        Collections.Sort(terms);
+        for (int i = terms.Count - 1; i >= 0; i--)
+        {
+            te.SeekExact(i);
+            AssertEquals(i, te.Ord());
+            AssertEquals(terms[i], te.Term().Utf8ToString());
+        }
+
+        int iters = AtLeast(1000);
+        for (int iter = 0; iter < iters; iter++)
+        {
+            int ord = Random().NextInt(terms.Count);
+            BytesRef term = new BytesRef(terms[ord]);
+            if (Random().NextBoolean())
+            {
+                if (VERBOSE)
+                {
+                    JavaSystem.@out.Println("TEST: iter=" + iter + " seek to ord=" + ord + " of " + terms.Count);
+                }
+
+                te.SeekExact(ord);
+            }
+            else
+            {
+                if (VERBOSE)
+                {
+                    JavaSystem.@out.Println("TEST: iter=" + iter + " seek to term=" + terms[ord] + " ord=" + ord + " of " + terms.Count);
+                }
+
+                te.SeekExact(term);
+            }
+
+            AssertEquals(ord, te.Ord());
+            AssertEquals(term, te.Term());
+        }
+
+        r.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestThreeBlocks()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        IList<string> terms = new List<string>();
+        for (int i = 0; i < 36; i++)
+        {
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            string term = "" + (char)((97 + i));
+            terms.Add(term);
+            if (VERBOSE)
+            {
+                JavaSystem.@out.Println("i=" + i + " term=" + term);
+            }
+
+            doc.Add(NewTextField("field", term, Field.Store.NO));
+            w.AddDocument(doc);
+        }
+
+        for (int i = 0; i < 36; i++)
+        {
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            string term = "m" + (char)((97 + i));
+            terms.Add(term);
+            if (VERBOSE)
+            {
+                JavaSystem.@out.Println("i=" + i + " term=" + term);
+            }
+
+            doc.Add(NewTextField("field", term, Field.Store.NO));
+            w.AddDocument(doc);
+        }
+
+        for (int i = 0; i < 36; i++)
+        {
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            string term = "mo" + (char)((97 + i));
+            terms.Add(term);
+            if (VERBOSE)
+            {
+                JavaSystem.@out.Println("i=" + i + " term=" + term);
+            }
+
+            doc.Add(NewTextField("field", term, Field.Store.NO));
+            w.AddDocument(doc);
+        }
+
+        w.ForceMerge(1);
+        IndexReader r = w.GetReader();
+        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        if (VERBOSE)
+        {
+            while (te.Next() != null)
+            {
+                JavaSystem.@out.Println("TERM: " + te.Ord() + " " + te.Term().Utf8ToString());
+            }
+        }
+
+        AssertTrue(te.SeekExact(new BytesRef("mo")));
+        AssertEquals(27, te.Ord());
+        te.SeekExact(90);
+        AssertEquals(new BytesRef("s"), te.Term());
+        TestEnum(te, terms);
+        r.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    private void TestEnum(Lucene.Index.TermsEnum te, IList<string> terms)
+    {
+        Collections.Sort(terms);
+        for (int i = terms.Count - 1; i >= 0; i--)
+        {
+            if (VERBOSE)
+            {
+                JavaSystem.@out.Println("TEST: seek to ord=" + i);
+            }
+
+            te.SeekExact(i);
+            AssertEquals(i, te.Ord());
+            AssertEquals(terms[i], te.Term().Utf8ToString());
+        }
+
+        int iters = AtLeast(1000);
+        for (int iter = 0; iter < iters; iter++)
+        {
+            int ord = Random().NextInt(terms.Count);
+            if (Random().NextBoolean())
+            {
+                te.SeekExact(ord);
+                AssertEquals(terms[ord], te.Term().Utf8ToString());
+            }
+            else
+            {
+                te.SeekExact(new BytesRef(terms[ord]));
+                AssertEquals(ord, te.Ord());
+            }
+        }
+    }
+
+    public virtual void TestFloorBlocks()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        for (int i = 0; i < 128; i++)
+        {
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            string term = "" + (char)(i);
+            if (VERBOSE)
+            {
+                JavaSystem.@out.Println("i=" + i + " term=" + term + " bytes=" + new BytesRef(term));
+            }
+
+            doc.Add(NewStringField("field", term, Field.Store.NO));
+            w.AddDocument(doc);
+        }
+
+        w.ForceMerge(1);
+        IndexReader r = DirectoryReader.Open(w);
+        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        if (VERBOSE)
+        {
+            BytesRef term;
+            while ((term = te.Next()) != null)
+            {
+                JavaSystem.@out.Println("  " + te.Ord() + ": " + term.Utf8ToString());
+            }
+        }
+
+        AssertTrue(te.SeekExact(new BytesRef("a")));
+        AssertEquals(97, te.Ord());
+        te.SeekExact(98);
+        AssertEquals(new BytesRef("b"), te.Term());
+        AssertTrue(te.SeekExact(new BytesRef("z")));
+        AssertEquals(122, te.Ord());
+        r.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestNonRootFloorBlocks()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IList<string> terms = new List<string>();
+        for (int i = 0; i < 36; i++)
+        {
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            string firstterm = "" + (char)((97 + i));
+            terms.Add(firstterm);
+            if (VERBOSE)
+            {
+                JavaSystem.@out.Println("i=" + i + " term=" + firstterm);
+            }
+
+            doc.Add(NewStringField("field", firstterm, Field.Store.NO));
+            w.AddDocument(doc);
+        }
+
+        for (int i = 0; i < 128; i++)
+        {
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            string secondterm = "m" + (char)(i);
+            terms.Add(secondterm);
+            if (VERBOSE)
+            {
+                JavaSystem.@out.Println("i=" + i + " term=" + secondterm + " bytes=" + new BytesRef(secondterm));
+            }
+
+            doc.Add(NewStringField("field", secondterm, Field.Store.NO));
+            w.AddDocument(doc);
+        }
+
+        w.ForceMerge(1);
+        IndexReader r = DirectoryReader.Open(w);
+        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        BytesRef term;
+        int ord = 0;
+        while ((term = te.Next()) != null)
+        {
+            if (VERBOSE)
+            {
+                JavaSystem.@out.Println("TEST: " + te.Ord() + ": " + term.Utf8ToString());
+            }
+
+            AssertEquals(ord, te.Ord());
+            ord++;
+        }
+
+        TestEnum(te, terms);
+        r.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestSeveralNonRootBlocks()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
+        Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
+        IList<string> terms = new List<string>();
+        for (int i = 0; i < 30; i++)
+        {
+            for (int j = 0; j < 30; j++)
+            {
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                string term = "" + (char)((97 + i)) + (char)((97 + j));
+                terms.Add(term);
+                if (VERBOSE)
+                {
+                    JavaSystem.@out.Println("term=" + term);
+                }
+
+                doc.Add(NewTextField("body", term, Field.Store.NO));
+                w.AddDocument(doc);
+            }
+        }
+
+        w.ForceMerge(1);
+        IndexReader r = DirectoryReader.Open(w);
+        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "body").GetEnumerator();
+        for (int i = 0; i < 30; i++)
+        {
+            for (int j = 0; j < 30; j++)
+            {
+                string term = "" + (char)((97 + i)) + (char)((97 + j));
+                if (VERBOSE)
+                {
+                    JavaSystem.@out.Println("TEST: check term=" + term);
+                }
+
+                AssertEquals(term, te.Next().Utf8ToString());
+                AssertEquals(30 * i + j, te.Ord());
+            }
+        }
+
+        TestEnum(te, terms);
+        te.SeekExact(0);
+        AssertEquals("aa", te.Term().Utf8ToString());
+        r.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestSeekCeilNotFound()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        // Get empty string in there!
+        doc.Add(NewStringField("field", "", Field.Store.NO));
+        w.AddDocument(doc);
+        for (int i = 0; i < 36; i++)
+        {
+            doc = new Lucene.Documents.Document();
+            string term = "" + (char)((97 + i));
+            string term2 = "a" + (char)((97 + i));
+            doc.Add(NewStringField("field", term, Field.Store.NO));
+            doc.Add(NewStringField("field", term2, Field.Store.NO));
+            w.AddDocument(doc);
+        }
+
+        w.ForceMerge(1);
+        IndexReader r = w.GetReader();
+        Lucene.Index.TermsEnum te = MultiTerms.GetTerms(r, "field").GetEnumerator();
+        AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef(new byte[] { 0x22 })));
+        AssertEquals("a", te.Term().Utf8ToString());
+        AssertEquals(1L, te.Ord());
+        r.Dispose();
+        w.Dispose();
+        dir.Dispose();
+    }
+}

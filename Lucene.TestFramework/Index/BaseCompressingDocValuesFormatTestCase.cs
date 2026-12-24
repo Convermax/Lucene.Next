@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -29,7 +29,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
             Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(dir, iwc);
             int uniqueValueCount = TestUtil.NextInt(Random(), 1, 256);
             IList<long> values = new List<long>();
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             NumericDocValuesField dvf = new NumericDocValuesField("dv", 0);
             doc.Add(dvf);
             for (int i = 0; i < 300; ++i)
@@ -74,7 +74,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
             // prime
             long @base = 13;
             long day = 1000L * 60 * 60 * 24;
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             NumericDocValuesField dvf = new NumericDocValuesField("dv", 0);
             doc.Add(dvf);
             for (int i = 0; i < 300; ++i)
@@ -105,7 +105,7 @@ public abstract class BaseCompressingDocValuesFormatTestCase : BaseDocValuesForm
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
             iwc.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
             Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             NumericDocValuesField dvf = new NumericDocValuesField("dv", 0);
             doc.Add(dvf);
             for (int i = 0; i < 20000; ++i)

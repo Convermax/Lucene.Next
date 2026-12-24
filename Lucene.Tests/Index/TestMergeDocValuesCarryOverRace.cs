@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -94,9 +94,9 @@ public class TestMergeDocValuesCarryOverRace : LuceneTestCase
         }
     }
 
-    private static Lucene.Document.Document Doc(string key)
+    private static Lucene.Documents.Document Doc(string key)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("key", key, Field.Store.NO));
         doc.Add(new NumericDocValuesField("n", 0));
         return doc;

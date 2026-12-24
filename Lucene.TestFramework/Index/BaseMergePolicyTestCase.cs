@@ -45,7 +45,7 @@ public abstract class BaseMergePolicyTestCase : LuceneTestCase
                 int numDocs = TestUtil.NextInt(Random(), 1, 5);
                 for (int j = 0; j < numDocs; ++j)
                 {
-                    writer.AddDocument(new Lucene.Document.Document());
+                    writer.AddDocument(new Lucene.Documents.Document());
                 }
 
                 DirectoryReader.Open(writer).Dispose();

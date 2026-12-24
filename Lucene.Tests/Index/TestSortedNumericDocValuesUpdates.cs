@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -15,9 +15,9 @@ namespace Lucene.Index;
 /// </summary>
 public class TestSortedNumericDocValuesUpdates : LuceneTestCase
 {
-    private Lucene.Document.Document Doc(int id, params long[] values)
+    private Lucene.Documents.Document Doc(int id, params long[] values)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "doc-" + id, Field.Store.NO));
         foreach (long v in values)
         {
@@ -581,7 +581,7 @@ public class TestSortedNumericDocValuesUpdates : LuceneTestCase
             bool multiValued = (s % 2 == 1);
             for (int d = 0; d < docsPerSegment; d++, id++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("id", "doc-" + id, Field.Store.NO));
                 long sv = id * 7L;
                 doc.Add(new SortedNumericDocValuesField("sv", sv));

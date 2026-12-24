@@ -1,8 +1,8 @@
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using static Lucene.Queryparser.Flexible.Core.Nodes.ModifierQueryNode;
-using Lucene.Queryparser.Flexible.Core.Processors;
-using Lucene.Queryparser.Flexible.Standard.Nodes;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using static Lucene.QueryParsers.Flexible.Core.Nodes.ModifierQueryNode;
+using Lucene.QueryParsers.Flexible.Core.Processors;
+using Lucene.QueryParsers.Flexible.Standard.Nodes;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -15,7 +15,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Processors;
+namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 public class BooleanSingleChildOptimizationQueryNodeProcessor : QueryNodeProcessorImpl
 {

@@ -20,7 +20,7 @@ public class TestSameScoresWithThreads : LuceneTestCase
         // System.out.println("bytesToIndex=" + charsToIndex);
         while (charsIndexed < charsToIndex)
         {
-            Lucene.Document.Document doc = docs.NextDoc();
+            Lucene.Documents.Document doc = docs.NextDoc();
             charsIndexed += doc["body"].Length;
             w.AddDocument(doc); // System.out.println("  bytes=" + charsIndexed + " add: " + doc);
         }

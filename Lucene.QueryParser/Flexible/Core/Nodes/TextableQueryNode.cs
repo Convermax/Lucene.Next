@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Core.Nodes;
+namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
 public interface TextableQueryNode
 {

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -195,7 +195,7 @@ public class TestParallelCompositeReader : LuceneTestCase
         // one document only:
         Lucene.Store.Directory dir2 = NewDirectory();
         Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document d3 = new Lucene.Document.Document();
+        Lucene.Documents.Document d3 = new Lucene.Documents.Document();
         d3.Add(NewTextField("f3", "v1", Field.Store.YES));
         w2.AddDocument(d3);
         w2.Dispose();
@@ -329,8 +329,8 @@ public class TestParallelCompositeReader : LuceneTestCase
         for (int i = 0; i < parallelHits.Length; i++)
         {
             AssertEquals(parallelHits[i].score, singleHits[i].score, 0.001F);
-            Lucene.Document.Document docParallel = parallelFields.Document(parallelHits[i].doc);
-            Lucene.Document.Document docSingle = singleFields.Document(singleHits[i].doc);
+            Lucene.Documents.Document docParallel = parallelFields.Document(parallelHits[i].doc);
+            Lucene.Documents.Document docSingle = singleFields.Document(singleHits[i].doc);
             AssertEquals(docParallel["f1"], docSingle["f1"]);
             AssertEquals(docParallel["f2"], docSingle["f2"]);
             AssertEquals(docParallel["f3"], docSingle["f3"]);
@@ -343,25 +343,25 @@ public class TestParallelCompositeReader : LuceneTestCase
     {
         dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(random)));
-        Lucene.Document.Document d1 = new Lucene.Document.Document();
+        Lucene.Documents.Document d1 = new Lucene.Documents.Document();
         d1.Add(NewTextField("f1", "v1", Field.Store.YES));
         d1.Add(NewTextField("f2", "v1", Field.Store.YES));
         d1.Add(NewTextField("f3", "v1", Field.Store.YES));
         d1.Add(NewTextField("f4", "v1", Field.Store.YES));
         w.AddDocument(d1);
-        Lucene.Document.Document d2 = new Lucene.Document.Document();
+        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
         d2.Add(NewTextField("f1", "v2", Field.Store.YES));
         d2.Add(NewTextField("f2", "v2", Field.Store.YES));
         d2.Add(NewTextField("f3", "v2", Field.Store.YES));
         d2.Add(NewTextField("f4", "v2", Field.Store.YES));
         w.AddDocument(d2);
-        Lucene.Document.Document d3 = new Lucene.Document.Document();
+        Lucene.Documents.Document d3 = new Lucene.Documents.Document();
         d3.Add(NewTextField("f1", "v3", Field.Store.YES));
         d3.Add(NewTextField("f2", "v3", Field.Store.YES));
         d3.Add(NewTextField("f3", "v3", Field.Store.YES));
         d3.Add(NewTextField("f4", "v3", Field.Store.YES));
         w.AddDocument(d3);
-        Lucene.Document.Document d4 = new Lucene.Document.Document();
+        Lucene.Documents.Document d4 = new Lucene.Documents.Document();
         d4.Add(NewTextField("f1", "v4", Field.Store.YES));
         d4.Add(NewTextField("f2", "v4", Field.Store.YES));
         d4.Add(NewTextField("f3", "v4", Field.Store.YES));
@@ -411,21 +411,21 @@ public class TestParallelCompositeReader : LuceneTestCase
     {
         Lucene.Store.Directory dir1 = NewDirectory();
         Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig(new MockAnalyzer(random), NoMergePolicy.INSTANCE));
-        Lucene.Document.Document d1 = new Lucene.Document.Document();
+        Lucene.Documents.Document d1 = new Lucene.Documents.Document();
         d1.Add(NewTextField("f1", "v1", Field.Store.YES));
         d1.Add(NewTextField("f2", "v1", Field.Store.YES));
         w1.AddDocument(d1);
         w1.Commit();
-        Lucene.Document.Document d2 = new Lucene.Document.Document();
+        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
         d2.Add(NewTextField("f1", "v2", Field.Store.YES));
         d2.Add(NewTextField("f2", "v2", Field.Store.YES));
         w1.AddDocument(d2);
-        Lucene.Document.Document d3 = new Lucene.Document.Document();
+        Lucene.Documents.Document d3 = new Lucene.Documents.Document();
         d3.Add(NewTextField("f1", "v3", Field.Store.YES));
         d3.Add(NewTextField("f2", "v3", Field.Store.YES));
         w1.AddDocument(d3);
         w1.Commit();
-        Lucene.Document.Document d4 = new Lucene.Document.Document();
+        Lucene.Documents.Document d4 = new Lucene.Documents.Document();
         d4.Add(NewTextField("f1", "v4", Field.Store.YES));
         d4.Add(NewTextField("f2", "v4", Field.Store.YES));
         w1.AddDocument(d4);
@@ -438,21 +438,21 @@ public class TestParallelCompositeReader : LuceneTestCase
     {
         Lucene.Store.Directory dir2 = NewDirectory();
         Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(random), NoMergePolicy.INSTANCE));
-        Lucene.Document.Document d1 = new Lucene.Document.Document();
+        Lucene.Documents.Document d1 = new Lucene.Documents.Document();
         d1.Add(NewTextField("f3", "v1", Field.Store.YES));
         d1.Add(NewTextField("f4", "v1", Field.Store.YES));
         w2.AddDocument(d1);
         w2.Commit();
-        Lucene.Document.Document d2 = new Lucene.Document.Document();
+        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
         d2.Add(NewTextField("f3", "v2", Field.Store.YES));
         d2.Add(NewTextField("f4", "v2", Field.Store.YES));
         w2.AddDocument(d2);
-        Lucene.Document.Document d3 = new Lucene.Document.Document();
+        Lucene.Documents.Document d3 = new Lucene.Documents.Document();
         d3.Add(NewTextField("f3", "v3", Field.Store.YES));
         d3.Add(NewTextField("f4", "v3", Field.Store.YES));
         w2.AddDocument(d3);
         w2.Commit();
-        Lucene.Document.Document d4 = new Lucene.Document.Document();
+        Lucene.Documents.Document d4 = new Lucene.Documents.Document();
         d4.Add(NewTextField("f3", "v4", Field.Store.YES));
         d4.Add(NewTextField("f4", "v4", Field.Store.YES));
         w2.AddDocument(d4);
@@ -465,21 +465,21 @@ public class TestParallelCompositeReader : LuceneTestCase
     {
         Lucene.Store.Directory dir2 = NewDirectory();
         Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig(new MockAnalyzer(random), NoMergePolicy.INSTANCE));
-        Lucene.Document.Document d1 = new Lucene.Document.Document();
+        Lucene.Documents.Document d1 = new Lucene.Documents.Document();
         d1.Add(NewTextField("f3", "v1", Field.Store.YES));
         d1.Add(NewTextField("f4", "v1", Field.Store.YES));
         w2.AddDocument(d1);
         w2.Commit();
-        Lucene.Document.Document d2 = new Lucene.Document.Document();
+        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
         d2.Add(NewTextField("f3", "v2", Field.Store.YES));
         d2.Add(NewTextField("f4", "v2", Field.Store.YES));
         w2.AddDocument(d2);
         w2.Commit();
-        Lucene.Document.Document d3 = new Lucene.Document.Document();
+        Lucene.Documents.Document d3 = new Lucene.Documents.Document();
         d3.Add(NewTextField("f3", "v3", Field.Store.YES));
         d3.Add(NewTextField("f4", "v3", Field.Store.YES));
         w2.AddDocument(d3);
-        Lucene.Document.Document d4 = new Lucene.Document.Document();
+        Lucene.Documents.Document d4 = new Lucene.Documents.Document();
         d4.Add(NewTextField("f3", "v4", Field.Store.YES));
         d4.Add(NewTextField("f4", "v4", Field.Store.YES));
         w2.AddDocument(d4);

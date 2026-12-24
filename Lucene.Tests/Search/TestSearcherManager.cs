@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -217,7 +217,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         Lucene.Store.Directory dir = NewDirectory();
         // Test can deadlock if we use SMS:
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()));
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Commit();
         CountDownLatch awaitEnterWarm = new CountDownLatch(1);
         CountDownLatch awaitClose = new CountDownLatch(1);
@@ -240,7 +240,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             searcherManager.Release(searcher);
         }
 
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Commit();
         AtomicBoolean success = new AtomicBoolean(false);
         Exception[] exc = new Exception[1];
@@ -370,7 +370,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new ConcurrentMergeScheduler()));
         SearcherManager sm = new SearcherManager(writer, false, false, new SearcherFactory());
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Commit();
         sm.MaybeRefreshBlocking();
         IndexSearcher acquire = sm.Acquire();
@@ -418,7 +418,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         AtomicBoolean afterRefreshCalled = new AtomicBoolean(false);
         SearcherManager sm = new SearcherManager(iw, false, false, new SearcherFactory());
         sm.AddListener(new AnonymousRefreshListener(afterRefreshCalled));
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Commit();
         AssertFalse(afterRefreshCalled.Get());
         sm.MaybeRefreshBlocking();
@@ -580,7 +580,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         SearcherManager mgr = new SearcherManager(reader, null);
         for (int i = 0; i < 10; i++)
         {
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             mgr.MaybeRefresh();
             IndexSearcher s = mgr.Acquire();
             try
@@ -606,7 +606,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         MySearcherFactory factory = new MySearcherFactory();
         SearcherManager sm = new SearcherManager(w, Random().NextBoolean(), false, factory);
         AssertEquals(1, factory.called);
@@ -617,7 +617,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         sm.Release(acquire);
         IndexReader lastReader = factory.lastReader;
         // refresh
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         AssertTrue(sm.MaybeRefresh());
         acquire = sm.Acquire();
         AssertSame(factory.lastReader, acquire.GetIndexReader());
@@ -682,7 +682,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                 for (int i = 0; i < numDocs; i++)
                 {
                     Lucene.Index.IndexWriter w = writerRef.Get();
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(NewTextField("field", TestUtil.RandomAnalysisString(Random(), 256, false), Field.Store.YES));
                     w.AddDocument(doc);
                     if (Random().NextInt(1000) == 17)
@@ -906,7 +906,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         // create initial commit
         for (int i = 0; i < 20; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("docId", "doc-" + docId++, Field.Store.YES));
             w.AddDocument(doc);
         }
@@ -918,7 +918,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         {
             for (int j = 0; j < 20; j++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewStringField("docId", "doc-" + docId++, Field.Store.YES));
                 w.AddDocument(doc);
             }

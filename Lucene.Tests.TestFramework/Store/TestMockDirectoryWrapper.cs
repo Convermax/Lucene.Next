@@ -69,7 +69,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 20; i++)
         {
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
         }
 
         iw.Commit();
@@ -115,7 +115,7 @@ public class TestMockDirectoryWrapper : BaseDirectoryTestCase
             wrapped.alwaysCorrupt = true;
             // MDW will only try to corrupt things if it sees an index:
             RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
             iw.Dispose();
             // not sync'd!
             using (Lucene.Store.IndexOutput @out = wrapped.CreateOutput("foo", IOContext.DEFAULT))

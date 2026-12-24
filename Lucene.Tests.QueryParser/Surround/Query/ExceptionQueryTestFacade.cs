@@ -1,7 +1,7 @@
 using System.Text;
-using Lucene.Queryparser.Surround.Parser;
+using Lucene.QueryParsers.Surround.Parser;
 
-namespace Lucene.Queryparser.Surround.Query;
+namespace Lucene.QueryParsers.Surround.Query;
 
 public class ExceptionQueryTestFacade
 {
@@ -25,7 +25,7 @@ public class ExceptionQueryTestFacade
                 JavaSystem.@out.Println("Query: " + queryText + "\nParsed as: " + lq.ToString());
             }
         }
-        catch (Lucene.Queryparser.Surround.Parser.ParseException e)
+        catch (Lucene.QueryParsers.Surround.Parser.ParseException e)
         {
             if (verbose)
             {

@@ -1,6 +1,6 @@
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Builders;
-using Lucene.Queryparser.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Builders;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.Search;
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Builders;
+namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
 public class ModifierQueryNodeBuilder : StandardQueryBuilder
 {
@@ -28,7 +28,7 @@ public class ModifierQueryNodeBuilder : StandardQueryBuilder
         return (Query)((modifierNode).GetChild().GetTag(QueryTreeBuilder.QUERY_TREE_BUILDER_TAGID));
     }
 
-    object Lucene.Queryparser.Flexible.Core.Builders.QueryBuilder.Build(Lucene.Queryparser.Flexible.Core.Nodes.QueryNode queryNode)
+    object Lucene.QueryParsers.Flexible.Core.Builders.QueryBuilder.Build(Lucene.QueryParsers.Flexible.Core.Nodes.QueryNode queryNode)
     {
         return Build(queryNode);
     }

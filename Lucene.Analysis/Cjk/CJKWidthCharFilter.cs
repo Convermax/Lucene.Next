@@ -1,4 +1,4 @@
-using Lucene.Analysis.Charfilter;
+using Lucene.Analysis.CharFilters;
 
 namespace Lucene.Analysis.Cjk;
 

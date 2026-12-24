@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 
 namespace Lucene.Tests.Analysis;
 

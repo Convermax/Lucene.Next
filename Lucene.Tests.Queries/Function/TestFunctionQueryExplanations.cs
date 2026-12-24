@@ -1,4 +1,4 @@
-using Lucene.Queries.Function.Valuesource;
+using Lucene.Queries.Function.ValueSources;
 using Lucene.Search;
 using Lucene.Tests.Search;
 

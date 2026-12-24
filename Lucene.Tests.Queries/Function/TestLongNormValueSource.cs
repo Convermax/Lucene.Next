@@ -1,5 +1,5 @@
-using Lucene.Document;
-using Lucene.Queries.Function.Valuesource;
+using Lucene.Documents;
+using Lucene.Queries.Function.ValueSources;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -26,11 +26,11 @@ public class TestLongNormValueSource : LuceneTestCase
             {
                 // the leading number is the number of terms / positions for that value
                 var store = Field.Store.YES;
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("id", "6", store));
                 doc.Add(new TextField(field, "this is a test test test", store));
                 iw.AddDocument(doc);
-                doc = new Lucene.Document.Document();
+                doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("id", "2", store));
                 doc.Add(new TextField(field, "second test", store));
                 iw.AddDocument(doc);

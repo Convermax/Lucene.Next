@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -26,7 +26,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
                 // Create two source segments with the same id so each update affects both documents.
                 for (int segment = 0; segment < 2; segment++)
                 {
-                    Lucene.Document.Document document = new Lucene.Document.Document();
+                    Lucene.Documents.Document document = new Lucene.Documents.Document();
                     document.Add(new StringField("id", "0", StringField.Store.NO));
                     document.Add(new NumericDocValuesField("ndv", 0));
                     writer.AddDocument(document);
@@ -54,7 +54,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
                     writer.Flush();
                     // Crating another update without writing all pending DV updates to disk.
                     writer.UpdateNumericDocValue(new Term("id", "0"), "ndv", 200);
-                    writer.AddDocument(new Lucene.Document.Document());
+                    writer.AddDocument(new Lucene.Documents.Document());
                     // Only flush the empty document buffer, without written DV to disk, to make sure we can
                     // trigger the written DV updates to disk in merge thread.
                     AssertTrue(writer.FlushNextBuffer());
@@ -118,7 +118,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
         }
     }
 
-    private static Lucene.Document.Document Doc(int id, long ndv, string bdv)
+    private static Lucene.Documents.Document Doc(int id, long ndv, string bdv)
     {
         return Doc(id, ndv, bdv, ndv);
     }
@@ -126,9 +126,9 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
     /// <summary>
     /// As {@link #doc(int, long, String)} but with an explicit, possibly multi-valued, snv set.
     /// </summary>
-    private static Lucene.Document.Document Doc(int id, long ndv, string bdv, params long[] snv)
+    private static Lucene.Documents.Document Doc(int id, long ndv, string bdv, params long[] snv)
     {
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         d.Add(new StringField("id", Convert.ToString(id), StringField.Store.NO));
         d.Add(new NumericDocValuesField("ndv", ndv));
         d.Add(new BinaryDocValuesField("bdv", new BytesRef(bdv)));
@@ -416,7 +416,7 @@ public class TestMergeCarryOverFromDisk : LuceneTestCase
 
         // Replace doc id=1 (in the merging segment): adds a new doc and soft-deletes the old one via a
         // doc-values update to the soft-deletes field. Resolve it onto the merging segment.
-        Lucene.Document.Document replacement = Doc(1, 101, "updated-1");
+        Lucene.Documents.Document replacement = Doc(1, 101, "updated-1");
         writer.SoftUpdateDocument(new Term("id", "1"), replacement, new NumericDocValuesField("__soft", 1));
         // Also update a sorted-numeric value on a surviving multi-valued doc (id 5, in segment 2), to
         // confirm the update collapses it to a single value and is carried over alongside the

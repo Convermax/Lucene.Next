@@ -1,7 +1,7 @@
 using System.Text;
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene90;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Geo;
 using Lucene.Index;
 using Lucene.Search;
@@ -65,7 +65,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestIndexExtremeValues()
     {
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         AddPointToDoc("foo", document, float.MaxValue, float.MaxValue);
         AddPointToDoc("foo", document, float.MaxValue, -float.MaxValue);
         AddPointToDoc("foo", document, -float.MaxValue, float.MaxValue);
@@ -77,7 +77,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestIndexNaNValues()
     {
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         ArgumentException expected;
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -96,7 +96,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     /// </summary>
     public virtual void TestIndexInfValues()
     {
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         ArgumentException expected;
         expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
@@ -128,7 +128,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         AddPointToDoc("field", document, 18.313694F, -65.227444F);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -169,7 +169,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a location
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         AddPointToDoc("field", document, 18.313694F, -65.227444F);
         writer.AddDocument(document);
         // search within 50km and verify we found our doc
@@ -257,7 +257,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         AddPointToDoc("field", document, 18.313694F, -65.227444F);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -277,7 +277,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         AddPointToDoc("field", document, 18.313694F, -65.227444F);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -299,7 +299,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         AddPointToDoc("field", document, 18.313694F, -65.227444F);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -321,7 +321,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // add a doc with a point
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         AddPointToDoc("field", document, 18.313694F, -65.227444F);
         writer.AddDocument(document);
         // search and verify we found our doc
@@ -515,7 +515,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         for (int id = 0; id < numPoints; id++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             xs[2 * id] = NextX();
             ys[2 * id] = NextY();
             doc.Add(new StringField("id", "" + id, Field.Store.YES));
@@ -697,7 +697,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         Verify(xs, ys);
     }
 
-    protected abstract void AddPointToDoc(string field, Lucene.Document.Document doc, float x, float y);
+    protected abstract void AddPointToDoc(string field, Lucene.Documents.Document doc, float x, float y);
     protected abstract Query NewRectQuery(string field, float minX, float maxX, float minY, float maxY);
     protected abstract Query NewDistanceQuery(string field, float centerX, float centerY, float radius);
     protected abstract Query NewPolygonQuery(string field, params XYPolygon[] polygon);
@@ -1105,7 +1105,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
     {
         for (int id = 0; id < xs.Length; id++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "" + id, Field.Store.NO));
             doc.Add(new NumericDocValuesField("id", id));
             if (float.IsNaN(xs[id]) == false && float.IsNaN(ys[id]) == false)
@@ -1208,7 +1208,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
                     x = rect.maxX;
                 }
 
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 AddPointToDoc(FIELD_NAME, doc, x, y);
                 w.AddDocument(doc);
             }
@@ -1282,7 +1282,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         {
             float x = NextX();
             float y = NextY();
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             AddPointToDoc("field", doc, x, y);
             doc.Add(new StoredField("x", x));
             doc.Add(new StoredField("y", y));
@@ -1506,7 +1506,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, iwc);
         foreach (double[] p in pts)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             AddPointToDoc("point", doc, (float)(p[0]), (float)(p[1]));
             writer.AddDocument(doc);
         }
@@ -1514,7 +1514,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         // add explicit multi-valued docs
         for (int i = 0; i < pts.Length; i += 2)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             AddPointToDoc("point", doc, (float)(pts[i][0]), (float)(pts[i][1]));
             AddPointToDoc("point", doc, (float)(pts[i + 1][0]), (float)(pts[i + 1][1]));
             writer.AddDocument(doc);
@@ -1523,7 +1523,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
         // index random string documents
         for (int i = 0; i < Random().NextInt(10); ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("string", Convert.ToString(i), Field.Store.NO));
             writer.AddDocument(doc);
         }

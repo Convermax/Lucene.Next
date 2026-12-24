@@ -1,8 +1,8 @@
-using Lucene.Queryparser.Surround.Parser;
+using Lucene.QueryParsers.Surround.Parser;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
 
-namespace Lucene.Queryparser.Surround.Query;
+namespace Lucene.QueryParsers.Surround.Query;
 
 public class TestSrndQuery : LuceneTestCase
 {

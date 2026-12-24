@@ -15,7 +15,7 @@ public class TestFilterCodecReader : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))
             {
                 FilterCodecReader r = FilterCodecReader.WrapLiveDocs((CodecReader)(reader.GetSequentialSubReaders()[0]), null, 1);

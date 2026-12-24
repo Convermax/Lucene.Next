@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Store;
@@ -724,8 +724,8 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             for (int i = 0; i < maxDoc; i++)
             {
                 // TODO: is this still O(blockSize^2)?
-                Lucene.Document.Document oldDoc = storedFields.Document(i);
-                Lucene.Document.Document newDoc = new Lucene.Document.Document();
+                Lucene.Documents.Document oldDoc = storedFields.Document(i);
+                Lucene.Documents.Document newDoc = new Lucene.Documents.Document();
                 long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                 newDoc.Add(new NumericDocValuesField("number", value));
                 newDoc.Add(new LongPoint("number", value));
@@ -784,8 +784,8 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 for (int i = 0; i < maxDoc; i++)
                 {
                     // TODO: is this still O(blockSize^2)?
-                    Lucene.Document.Document oldDoc = storedFields.Document(i);
-                    Lucene.Document.Document newDoc = new Lucene.Document.Document();
+                    Lucene.Documents.Document oldDoc = storedFields.Document(i);
+                    Lucene.Documents.Document newDoc = new Lucene.Documents.Document();
                     long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                     newDoc.Add(new NumericDocValuesField("number_" + newSchemaGen, value));
                     newDoc.Add(new LongPoint("number", value));
@@ -802,7 +802,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     // TODO: is this still O(blockSize^2)?
                     AssertEquals(i, oldValues.NextDoc());
                     storedFields.Document(i);
-                    Lucene.Document.Document newDoc = new Lucene.Document.Document();
+                    Lucene.Documents.Document newDoc = new Lucene.Documents.Document();
                     newDoc.Add(new NumericDocValuesField("number_" + newSchemaGen, oldValues.LongValue()));
                     w.AddDocument(newDoc);
                 }
@@ -833,7 +833,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             bool failed = false;
             for (int i = 0; i < maxDoc; i++)
             {
-                Lucene.Document.Document oldDoc = storedFields.Document(i);
+                Lucene.Documents.Document oldDoc = storedFields.Document(i);
                 long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                 AssertEquals(i, numbers.NextDoc());
                 if (value != numbers.LongValue())
@@ -909,8 +909,8 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 for (int i = 0; i < maxDoc; i++)
                 {
                     // TODO: is this still O(blockSize^2)?
-                    Lucene.Document.Document oldDoc = storedFields.Document(i);
-                    Lucene.Document.Document newDoc = new Lucene.Document.Document();
+                    Lucene.Documents.Document oldDoc = storedFields.Document(i);
+                    Lucene.Documents.Document newDoc = new Lucene.Documents.Document();
                     long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                     newDoc.Add(new NumericDocValuesField("number", newSchemaGen * value));
                     newDoc.Add(new LongPoint("number", value));
@@ -925,7 +925,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 {
                     // TODO: is this still O(blockSize^2)?
                     storedFields.Document(i);
-                    Lucene.Document.Document newDoc = new Lucene.Document.Document();
+                    Lucene.Documents.Document newDoc = new Lucene.Documents.Document();
                     AssertEquals(i, oldValues.NextDoc());
                     long value = newSchemaGen * (oldValues.LongValue() / oldSchemaGen);
                     newDoc.Add(new NumericDocValuesField("number", value));
@@ -963,7 +963,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
             bool failed = false;
             for (int i = 0; i < maxDoc; i++)
             {
-                Lucene.Document.Document oldDoc = storedFields.Document(i);
+                Lucene.Documents.Document oldDoc = storedFields.Document(i);
                 long value = long.Parse(oldDoc["text"].Split(" ")[1]);
                 value *= schemaGen;
                 AssertEquals(i, numbers.NextDoc());
@@ -999,7 +999,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         System.IO.FileSystemInfo root = CreateTempDir();
         ReindexingReader reindexer = GetReindexerNewDVFields(root, currentSchemaGen);
         reindexer.Commit();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("text", "number " + Random().NextLong(), Field.Store.YES));
         reindexer.w.AddDocument(doc);
         if (DEBUG)
@@ -1023,7 +1023,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         if (DEBUG)
             JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": TEST: commit");
         reindexer.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("text", "number " + Random().NextLong(), Field.Store.YES));
         reindexer.w.AddDocument(doc);
         if (DEBUG)
@@ -1086,7 +1086,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 reindexer = GetReindexerNewDVFields(root, currentSchemaGen);
             }
 
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             string id;
             string updateID;
             if (maxID > 0 && Random().NextInt(10) == 7)
@@ -1197,7 +1197,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 reindexer = GetReindexerSameDVField(root, currentSchemaGen, mergingSchemaGen);
             }
 
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             string id;
             string updateID;
             if (maxID > 0 && Random().NextInt(10) == 7)
@@ -1303,7 +1303,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                     StoredFields storedFields = leaf.StoredFields();
                     for (int i = 0; i < maxDoc; i++)
                     {
-                        Lucene.Document.Document doc = storedFields.Document(i);
+                        Lucene.Documents.Document doc = storedFields.Document(i);
                         long value = long.Parse(doc["text"].Split(" ")[1]);
                         AssertEquals(i, numbers.NextDoc());
                         long dvValue = numbers.LongValue();
@@ -1328,7 +1328,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         ReindexingReader reindexer = GetReindexer(tempPath);
         // Start with initial empty commit:
         reindexer.Commit();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("text", "number " + Random().NextLong(), Field.Store.YES));
         reindexer.w.AddDocument(doc);
         if (DEBUG)
@@ -1352,7 +1352,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         if (DEBUG)
             JavaSystem.@out.Println("TEST: commit");
         reindexer.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("text", "number " + Random().NextLong(), Field.Store.YES));
         reindexer.w.AddDocument(doc);
         if (DEBUG)
@@ -1419,7 +1419,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
                 reindexer = GetReindexer(root);
             }
 
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             string id;
             string updateID;
             if (maxID > 0 && Random().NextInt(10) == 7)
@@ -1512,7 +1512,7 @@ public class TestDemoParallelLeafReader : LuceneTestCase
         bool failed = false;
         for (int i = 0; i < maxDoc; i++)
         {
-            Lucene.Document.Document oldDoc = storedFields.Document(i);
+            Lucene.Documents.Document oldDoc = storedFields.Document(i);
             long value = multiplier * long.Parse(oldDoc["text"].Split(" ")[1]);
             AssertEquals(i, numbers.NextDoc());
             if (value != numbers.LongValue())

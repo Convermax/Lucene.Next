@@ -1,4 +1,4 @@
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Analysis.Util;
 
 namespace Lucene.Analysis.De;

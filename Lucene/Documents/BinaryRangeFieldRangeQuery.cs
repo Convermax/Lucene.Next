@@ -1,0 +1,132 @@
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Util;
+
+namespace Lucene.Documents;
+
+internal abstract class BinaryRangeFieldRangeQuery : Query
+{
+    private readonly string field;
+    private byte[] queryPackedValue;
+    private readonly int numBytesPerDimension;
+    private readonly Lucene.Util.ArrayUtil.ByteArrayComparator comparator;
+    private readonly int numDims;
+    private readonly RangeFieldQuery.QueryType queryType;
+    internal BinaryRangeFieldRangeQuery(string field, byte[] queryPackedValue, int numBytesPerDimension, int numDims, RangeFieldQuery.QueryType queryType)
+    {
+        this.field = field;
+        this.queryPackedValue = queryPackedValue;
+        this.numBytesPerDimension = numBytesPerDimension;
+        this.comparator = ArrayUtil.GetUnsignedComparator(numBytesPerDimension);
+        this.numDims = numDims;
+        if (!(queryType == RangeFieldQuery.QueryType.INTERSECTS))
+        {
+            throw new NotSupportedException("INTERSECTS is the only query type supported for this field type right now");
+        }
+
+        this.queryType = queryType;
+    }
+
+    public override bool Equals(Query obj)
+    {
+        if (SameClassAs(obj) == false)
+        {
+            return false;
+        }
+
+        BinaryRangeFieldRangeQuery that = (BinaryRangeFieldRangeQuery)(obj);
+        return Objects.Equals(field, that.field) && Arrays.Equals(queryPackedValue, that.queryPackedValue);
+    }
+
+    public override int GetHashCode()
+    {
+        int h = ClassHash();
+        h = 31 * h + field.GetHashCode();
+        h = 31 * h + Arrays.GetHashCode(queryPackedValue);
+        return h;
+    }
+
+    public override void Visit(QueryVisitor visitor)
+    {
+        if (visitor.AcceptField(field))
+        {
+            visitor.VisitLeaf(this);
+        }
+    }
+
+    public override Query Rewrite(IndexSearcher indexSearcher)
+    {
+        return base.Rewrite(indexSearcher);
+    }
+
+    private BinaryRangeDocValues GetValues(LeafReader reader, string field)
+    {
+        if (reader.GetFieldInfos().FieldInfo(field) == null)
+        {
+            // Returning null when the field doesn't exist in the segment allows us to return a null
+            // Scorer, which is
+            // just a bit more efficient:
+            return null;
+        }
+
+        return new BinaryRangeDocValues(DocValues.GetBinary(reader, field), numDims, numBytesPerDimension);
+    }
+
+    public override Weight CreateWeight(IndexSearcher searcher, ScoreMode scoreMode, float boost)
+    {
+        return new AnonymousConstantScoreWeight(this, boost, this, scoreMode);
+    }
+
+    private sealed class AnonymousTwoPhaseIterator : TwoPhaseIterator
+    {
+        public override bool Matches()
+        {
+            return this.pclass.queryType.Matches(this.pclass.queryPackedValue, values.GetPackedValue(), this.pclass.numDims, this.pclass.numBytesPerDimension, this.pclass.comparator);
+        }
+
+        public override float MatchCost()
+        {
+            return this.pclass.queryPackedValue.Length;
+        }
+
+        private readonly BinaryRangeFieldRangeQuery pclass;
+        private readonly BinaryRangeDocValues values;
+        public AnonymousTwoPhaseIterator(BinaryRangeFieldRangeQuery pclass, BinaryRangeDocValues values) : base(values)
+        {
+            this.pclass = pclass;
+            this.values = values;
+        }
+    }
+
+    private sealed class AnonymousConstantScoreWeight : ConstantScoreWeight
+    {
+        public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
+        {
+            BinaryRangeDocValues values = this.pclass.GetValues(context.Reader(), this.pclass.field);
+            if (values == null)
+            {
+                return null;
+            }
+
+            TwoPhaseIterator iterator;
+            iterator = new AnonymousTwoPhaseIterator(this.pclass, values);
+            return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), Score(), scoreMode, context.Reader().MaxDoc());
+        }
+
+        public override bool IsCacheable(LeafReaderContext ctx)
+        {
+            return DocValues.IsCacheable(ctx, this.pclass.field);
+        }
+
+        private readonly Lucene.Search.Query query;
+        private readonly float boost;
+        private readonly BinaryRangeFieldRangeQuery pclass;
+        private readonly ScoreMode scoreMode;
+        public AnonymousConstantScoreWeight(Lucene.Search.Query query, float boost, BinaryRangeFieldRangeQuery pclass, ScoreMode scoreMode) : base(query, boost)
+        {
+            this.boost = boost;
+            this.pclass = pclass;
+            this.scoreMode = scoreMode;
+        }
+    }
+}

@@ -18,7 +18,7 @@ public class TestSwappedIndexFiles : LuceneTestCase
         // Use LineFileDocs so we (hopefully) get most Lucene features
         // tested, e.g. IntPoint was recently added to it:
         LineFileDocs docs = new LineFileDocs(Random());
-        Lucene.Document.Document doc = docs.NextDoc();
+        Lucene.Documents.Document doc = docs.NextDoc();
         int seed = Random().NextInt();
         IndexOneDoc(seed, dir1, doc, useCFS);
         IndexOneDoc(seed, dir2, doc, useCFS);
@@ -27,7 +27,7 @@ public class TestSwappedIndexFiles : LuceneTestCase
         dir2.Dispose();
     }
 
-    private void IndexOneDoc(int seed, Lucene.Store.Directory dir, Lucene.Document.Document doc, bool useCFS)
+    private void IndexOneDoc(int seed, Lucene.Store.Directory dir, Lucene.Documents.Document doc, bool useCFS)
     {
         Random random = new Random(seed);
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(random, new MockAnalyzer(random));

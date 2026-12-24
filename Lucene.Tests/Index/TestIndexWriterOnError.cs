@@ -1,6 +1,6 @@
 using System.Text;
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
@@ -48,7 +48,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                 dir.FailOn(failOn);
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.NO));
                     doc.Add(new NumericDocValuesField("dv", i));
                     doc.Add(new BinaryDocValuesField("dv2", new BytesRef(Convert.ToString(i))));
@@ -99,7 +99,7 @@ public class TestIndexWriterOnError : LuceneTestCase
                     else
                     {
                         // block docs
-                        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
                         doc2.Add(NewStringField("id", Convert.ToString(-i), Field.Store.NO));
                         doc2.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.NO));
                         doc2.Add(new StoredField("stored1", "foo"));

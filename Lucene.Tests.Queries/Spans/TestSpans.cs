@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -21,7 +21,7 @@ public class TestSpans : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < docFields.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField(field, docFields[i], Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -254,7 +254,7 @@ public class TestSpans : LuceneTestCase
     // LUCENE-1404
     private void AddDoc(Lucene.Index.IndexWriter writer, string id, string text)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", id, Field.Store.YES));
         doc.Add(NewTextField("text", text, Field.Store.YES));
         writer.AddDocument(doc);

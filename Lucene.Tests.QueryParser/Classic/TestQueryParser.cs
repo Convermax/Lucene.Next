@@ -1,17 +1,17 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
-using Lucene.Queryparser.Charstream;
-using Lucene.Queryparser.Flexible.Standard;
-using Lucene.Queryparser.Util;
+using Lucene.QueryParsers.CharStreams;
+using Lucene.QueryParsers.Flexible.Standard;
+using Lucene.QueryParsers.Util;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
-using static Lucene.Document.DateTools;
-using static Lucene.Queryparser.Classic.QueryParser;
+using static Lucene.Documents.DateTools;
+using static Lucene.QueryParsers.Classic.QueryParser;
 
-namespace Lucene.Queryparser.Classic;
+namespace Lucene.QueryParsers.Classic;
 
 public class TestQueryParser : QueryParserTestBase
 {
@@ -890,12 +890,12 @@ public class TestQueryParser : QueryParserTestBase
     {
         Lucene.Store.Directory ramDir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), ramDir, analyzer);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType fieldType = new FieldType();
         fieldType.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         fieldType.SetTokenized(true);
         fieldType.SetStored(true);
-        Lucene.Document.Field field = new Lucene.Document.Field(FIELD, content, fieldType);
+        Lucene.Documents.Field field = new Lucene.Documents.Field(FIELD, content, fieldType);
         doc.Add(field);
         writer.AddDocument(doc);
         writer.Dispose();

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -90,7 +90,7 @@ public class TestMultiCollector : LuceneTestCase
             Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
             int numDocs = TestUtil.NextInt(Random(), 100, 1000);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             for (int i = 0; i < numDocs; ++i)
             {
                 w.AddDocument(doc);
@@ -182,7 +182,7 @@ public class TestMultiCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         Scorable scorer = new AnonymousScorable();
@@ -234,7 +234,7 @@ public class TestMultiCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         IndexReader reader = DirectoryReader.Open(w);
         w.Dispose();
         Scorable scorer = new AnonymousScorable1();
@@ -423,7 +423,7 @@ public class TestMultiCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Commit();
         Lucene.Index.DirectoryReader reader = iw.GetReader();
         iw.Dispose();
@@ -456,7 +456,7 @@ public class TestMultiCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
@@ -518,7 +518,7 @@ public class TestMultiCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
@@ -562,7 +562,7 @@ public class TestMultiCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
@@ -630,7 +630,7 @@ public class TestMultiCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
@@ -669,7 +669,7 @@ public class TestMultiCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
@@ -720,7 +720,7 @@ public class TestMultiCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
@@ -759,7 +759,7 @@ public class TestMultiCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         DirectoryReader reader = iw.GetReader();
         iw.Dispose();
         LeafReaderContext ctx = reader.Leaves()[0];
@@ -835,7 +835,7 @@ public class TestMultiCollector : LuceneTestCase
         int numDocs = AtLeast(5000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (Random().NextBoolean())
             {
                 doc.Add(new StringField("f", "a", Field.Store.NO));

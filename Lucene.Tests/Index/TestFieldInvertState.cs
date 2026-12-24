@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -38,8 +38,8 @@ public class TestFieldInvertState : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetSimilarity(NeverForgetsSimilarity.INSTANCE);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTokenStream(new Token("a", 0, 1), new Token("b", 2, 3), new Token("c", 4, 5)), TextField.TYPE_NOT_STORED);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field field = new Lucene.Documents.Field("field", new CannedTokenStream(new Token("a", 0, 1), new Token("b", 2, 3), new Token("c", 4, 5)), TextField.TYPE_NOT_STORED);
         doc.Add(field);
         w.AddDocument(doc);
         FieldInvertState fis = NeverForgetsSimilarity.INSTANCE.lastState;
@@ -57,7 +57,7 @@ public class TestFieldInvertState : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetSimilarity(NeverForgetsSimilarity.INSTANCE);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         int numTokens = AtLeast(10000);
         Token[] tokens = new Token[numTokens];
         Dictionary<char, int> counts = new Dictionary<char, int>();
@@ -94,7 +94,7 @@ public class TestFieldInvertState : LuceneTestCase
             tokens[i] = token;
         }
 
-        Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedTokenStream(tokens), TextField.TYPE_NOT_STORED);
+        Lucene.Documents.Field field = new Lucene.Documents.Field("field", new CannedTokenStream(tokens), TextField.TYPE_NOT_STORED);
         doc.Add(field);
         w.AddDocument(doc);
         FieldInvertState fis = NeverForgetsSimilarity.INSTANCE.lastState;

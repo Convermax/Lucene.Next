@@ -1,7 +1,7 @@
 using System.Text;
 using Lucene.Analysis;
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Codecs.Asserting;
 using Lucene.Tests.Codecs.Cranky;
@@ -50,7 +50,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
             for (int i = 0; i < numDocs; i++)
             {
                 // TODO: add crankyDocValuesFields, etc
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewStringField("id", System.Convert.ToString(i), Field.Store.NO));
                 doc.Add(new NumericDocValuesField("dv", i));
                 doc.Add(new BinaryDocValuesField("dv2", new BytesRef(System.Convert.ToString(i))));
@@ -121,7 +121,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                 else
                 {
                     // block docs
-                    Lucene.Document.Document doc2 = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
                     doc2.Add(NewStringField("id", System.Convert.ToString(-i), Field.Store.NO));
                     doc2.Add(NewTextField("text1", TestUtil.RandomAnalysisString(Random(), 20, true), Field.Store.NO));
                     doc2.Add(new StoredField("stored1", "foo"));

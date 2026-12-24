@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -94,8 +94,8 @@ public class TestBagOfPostings : LuceneTestCase
         {
             try
             {
-                Lucene.Document.Document document = new Lucene.Document.Document();
-                Lucene.Document.Field field = NewTextField("field", "", Field.Store.NO);
+                Lucene.Documents.Document document = new Lucene.Documents.Document();
+                Lucene.Documents.Field field = NewTextField("field", "", Field.Store.NO);
                 document.Add(field);
                 startingGun.Await();
                 while (!postings.IsEmpty())

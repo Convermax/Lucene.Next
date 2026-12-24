@@ -1,7 +1,7 @@
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Core.Parser;
-using Lucene.Queryparser.Flexible.Core.Util;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core.Parser;
+using Lucene.QueryParsers.Flexible.Core.Util;
 using Lucene.Tests.Util;
 using System;
 using System.Collections.Generic;
@@ -17,7 +17,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Core.Builders;
+namespace Lucene.QueryParsers.Flexible.Core.Builders;
 
 public class TestQueryTreeBuilder : LuceneTestCase
 {

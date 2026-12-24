@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -39,7 +39,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
         customType.SetTokenized(false);
         for (int i = 0; i < data.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewField("id", Convert.ToString(i), customType)); // Field.Keyword("id",String.valueOf(i)));
             // Field.Keyword("all","all"));
             doc.Add(NewField("all", "all", customType));

@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Core.Util;
+namespace Lucene.QueryParsers.Flexible.Core.Util;
 
 public sealed class UnescapedCharSequence : ICharSequence
 {

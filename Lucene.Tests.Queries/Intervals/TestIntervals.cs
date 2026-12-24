@@ -1,6 +1,6 @@
 using Lucene.Analysis;
 using Lucene.Analysis.Standard;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Index;
@@ -53,9 +53,9 @@ public class TestIntervals : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < field1_docs.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new Lucene.Document.Field("field1", field1_docs[i], FIELD_TYPE));
-            doc.Add(new Lucene.Document.Field("field2", field2_docs[i], FIELD_TYPE));
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            doc.Add(new Lucene.Documents.Field("field1", field1_docs[i], FIELD_TYPE));
+            doc.Add(new Lucene.Documents.Field("field2", field2_docs[i], FIELD_TYPE));
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             doc.Add(new NumericDocValuesField("id", i));
             writer.AddDocument(doc);

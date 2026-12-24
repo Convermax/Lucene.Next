@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -25,8 +25,8 @@ public class TestMultiThreadTermVectors : LuceneTestCase
         customType.SetStoreTermVectors(true);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            Lucene.Document.Field fld = NewField("field", English.IntToEnglish(i), customType);
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Lucene.Documents.Field fld = NewField("field", English.IntToEnglish(i), customType);
             doc.Add(fld);
             writer.AddDocument(doc);
         }

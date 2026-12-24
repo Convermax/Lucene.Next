@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Index;
@@ -24,7 +24,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
             int numDocs = TestUtil.NextInt(Random(), 1, 100);
             for (int i = 0; i < numDocs; i++)
             {
-                indexWriter.AddDocument(new Lucene.Document.Document());
+                indexWriter.AddDocument(new Lucene.Documents.Document());
             }
 
             using (Lucene.Index.DirectoryReader reader = indexWriter.GetReader())
@@ -43,7 +43,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
         using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), dir))
         {
             string field = "numeric";
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField(field, 1));
             doc.Add(new StringField("id", "doc1", Field.Store.NO));
             indexWriter.AddDocument(doc);
@@ -75,7 +75,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 int nextVal = 1;
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     if (Random().NextBoolean())
                     {
                         doc.Add(new NumericDocValuesField(field, nextVal));
@@ -136,7 +136,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 double nextVal = 1.0;
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     if (Random().NextBoolean())
                     {
                         doc.Add(new DoubleDocValuesField(field, nextVal));
@@ -196,7 +196,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 {
                     foreach (double value in values)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         doc.Add(sorted ? new SortedNumericDocValuesField("double", BitConverter.DoubleToInt64Bits(value)) : new DoubleDocValuesField("double", value));
                         writer.AddDocument(doc);
                     }
@@ -226,7 +226,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 long nextVal = 1;
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     if (Random().NextBoolean())
                     {
                         int numValues = TestUtil.NextInt(Random(), 1, 5);
@@ -293,7 +293,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
                 double nextVal = 1;
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     if (Random().NextBoolean())
                     {
                         int numValues = TestUtil.NextInt(Random(), 1, 5);
@@ -358,7 +358,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
             BytesRef[] docValues = new BytesRef[numDocs];
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 if (Random().NextBoolean())
                 {
                     // not all documents have a value
@@ -411,7 +411,7 @@ public class TestDocValuesStatsCollector : LuceneTestCase
             BytesRef[][] docValues = new BytesRef[numDocs][];
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 if (Random().NextBoolean())
                 {
                     // not all documents have a value

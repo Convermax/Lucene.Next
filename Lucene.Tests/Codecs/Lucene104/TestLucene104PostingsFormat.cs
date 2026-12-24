@@ -1,5 +1,5 @@
-using Lucene.Codecs.Lucene103.Blocktree;
-using Lucene.Document;
+using Lucene.Codecs.Lucene103.BlockTree;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -77,7 +77,7 @@ public class TestLucene104PostingsFormat : BasePostingsFormatTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         for (int i = 0; i < 25; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("field", Convert.ToString((char)((97 + i))), Field.Store.NO));
             doc.Add(NewStringField("field", "z" + Convert.ToString((char)((97 + i))), Field.Store.NO));
             w.AddDocument(doc);

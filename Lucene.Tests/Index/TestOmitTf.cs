@@ -1,6 +1,6 @@
 using System.Text;
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -51,12 +51,12 @@ public class TestOmitTf : LuceneTestCase
         Lucene.Store.Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy(2)));
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         // this field will have Tf
-        Lucene.Document.Field f1 = NewField("f1", "This field has term freqs", normalType);
+        Lucene.Documents.Field f1 = NewField("f1", "This field has term freqs", normalType);
         d.Add(f1);
         // this field will NOT have Tf
-        Lucene.Document.Field f2 = NewField("f2", "This field has NO Tf in all docs", omitType);
+        Lucene.Documents.Field f2 = NewField("f2", "This field has NO Tf in all docs", omitType);
         d.Add(f2);
         for (int i = 0; i < 5; i++)
             writer.AddDocument(d);
@@ -92,9 +92,9 @@ public class TestOmitTf : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(3).SetMergePolicy(NewLogMergePolicy()));
         LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
         lmp.SetMergeFactor(2);
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        Lucene.Document.Field f1 = NewField("f1", "This field has term freqs", omitType);
+        Lucene.Documents.Field f1 = NewField("f1", "This field has term freqs", omitType);
         d.Add(f1);
         for (int i = 0; i < 30; i++)
             writer.AddDocument(d);
@@ -114,12 +114,12 @@ public class TestOmitTf : LuceneTestCase
         string term = "term";
         for (int i = 0; i < 30; i++)
         {
-            Lucene.Document.Document subd = new Lucene.Document.Document();
+            Lucene.Documents.Document subd = new Lucene.Documents.Document();
             sb.Append(term).Append(" ");
             string content = sb.ToString();
-            Lucene.Document.Field noTf = NewField("noTf", content + (i % 2 == 0 ? "" : " notf"), omitType);
+            Lucene.Documents.Field noTf = NewField("noTf", content + (i % 2 == 0 ? "" : " notf"), omitType);
             subd.Add(noTf);
-            Lucene.Document.Field tf = NewField("tf", content + (i % 2 == 0 ? " tf" : ""), normalType);
+            Lucene.Documents.Field tf = NewField("tf", content + (i % 2 == 0 ? " tf" : ""), normalType);
             subd.Add(tf);
             writer.AddDocument(subd);
         }
@@ -269,11 +269,11 @@ public class TestOmitTf : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS);
         ft.Freeze();
-        Lucene.Document.Field f = NewField("foo", "bar", ft);
+        Lucene.Documents.Field f = NewField("foo", "bar", ft);
         doc.Add(f);
         iw.AddDocument(doc);
         IndexReader ir = iw.GetReader();

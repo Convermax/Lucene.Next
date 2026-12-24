@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -178,10 +178,10 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         Lucene.Store.Directory dir = NewDirectory();
         // riw should sometimes create docvalues fields, etc
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         // these fields should sometimes get term vectors, etc
-        Lucene.Document.Field idField = NewStringField("id", "", Field.Store.NO);
-        Lucene.Document.Field bodyField = NewTextField("body", "", Field.Store.NO);
+        Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.NO);
+        Lucene.Documents.Field bodyField = NewTextField("body", "", Field.Store.NO);
         doc.Add(idField);
         doc.Add(bodyField);
         for (int i = 0; i < 100; i++)
@@ -742,7 +742,7 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
         return cfs;
     }
 
-    protected override void AddRandomFields(Lucene.Document.Document doc)
+    protected override void AddRandomFields(Lucene.Documents.Document doc)
     {
         doc.Add(new StoredField("foobar", TestUtil.RandomSimpleString(Random())));
     }

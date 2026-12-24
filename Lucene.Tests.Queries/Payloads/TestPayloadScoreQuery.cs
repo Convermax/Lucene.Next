@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Queries.Spans;
 using Lucene.Search;
@@ -208,7 +208,7 @@ public class TestPayloadScoreQuery : LuceneTestCase
         // writer.infoStream = System.out;
         for (int i = 0; i < 300; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
             string txt = English.IntToEnglish(i) + ' ' + English.IntToEnglish(i + 1);
             doc.Add(NewTextField("field2", txt, Field.Store.YES));

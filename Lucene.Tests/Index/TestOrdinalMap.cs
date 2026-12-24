@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -51,7 +51,7 @@ public class TestOrdinalMap : LuceneTestCase
         int maxTermLength = TestUtil.NextInt(Random(), 1, 4);
         for (int i = 0; i < maxDoc; ++i)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             if (Random().NextBoolean())
             {
                 d.Add(new SortedDocValuesField("sdv", new BytesRef(TestUtil.RandomSimpleString(Random(), maxTermLength))));
@@ -103,7 +103,7 @@ public class TestOrdinalMap : LuceneTestCase
         int numTerms = 1000;
         for (int i = 0; i < numTerms; ++i)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             string term = Convert.ToString(i);
             d.Add(new SortedDocValuesField("sdv", new BytesRef(term)));
             iw.AddDocument(d);
@@ -112,7 +112,7 @@ public class TestOrdinalMap : LuceneTestCase
         iw.ForceMerge(1);
         for (int i = 0; i < 10; ++i)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             string term = Convert.ToString(Random().NextInt(numTerms));
             d.Add(new SortedDocValuesField("sdv", new BytesRef(term)));
             iw.AddDocument(d);

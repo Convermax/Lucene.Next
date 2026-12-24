@@ -1,6 +1,6 @@
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Builders;
-using Lucene.Queryparser.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Builders;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
 using Lucene.Search;
 using System;
 using System.Collections.Generic;
@@ -14,7 +14,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Builders;
+namespace Lucene.QueryParsers.Flexible.Standard.Builders;
 
 public interface StandardQueryBuilder : QueryBuilder
 {

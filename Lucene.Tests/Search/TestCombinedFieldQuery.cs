@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Store;
@@ -62,10 +62,10 @@ public class TestCombinedFieldQuery : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
         iwc.SetSimilarity(similarity);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("f", "a", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("g", "a", Field.Store.NO));
         for (int i = 0; i < 10; ++i)
         {
@@ -104,7 +104,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         // adding potentially matching doc
         for (int i = 0; i < numMatchDoc; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int freqA = Random().NextInt(20) + 1;
             for (int j = 0; j < freqA; j++)
             {
@@ -168,13 +168,13 @@ public class TestCombinedFieldQuery : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig();
         iwc.SetSimilarity(similarity);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("a", "value", Field.Store.NO));
         doc.Add(new StringField("b", "value", Field.Store.NO));
         doc.Add(new TextField("c", "value", Field.Store.NO));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("a", "value", Field.Store.NO));
         doc.Add(new TextField("c", "value", Field.Store.NO));
         w.AddDocument(doc);
@@ -206,7 +206,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         int boost2 = Math.Max(1, Random().NextInt(5));
         for (int i = 0; i < numMatch; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (Random().NextBoolean())
             {
                 doc.Add(new TextField("a", "baz", Field.Store.NO));
@@ -262,7 +262,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         int numMatch = AtLeast(10);
         for (int i = 0; i < numMatch; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int freqA = Random().NextInt(5) + 1;
             for (int j = 0; j < freqA; j++)
             {
@@ -300,7 +300,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         int numMatch = AtLeast(10);
         for (int i = 0; i < numMatch; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int freqA = Random().NextInt(5) + 1;
             for (int j = 0; j < freqA; j++)
             {
@@ -355,7 +355,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         iwc.SetSimilarity(new NegativeNormSimilarity());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         string queryString = "foo";
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         // both fields must contain tokens that match the query string "foo"
         doc.Add(new TextField("f", "foo", Field.Store.NO));
         doc.Add(new TextField("g", "foo baz", Field.Store.NO));
@@ -378,11 +378,11 @@ public class TestCombinedFieldQuery : LuceneTestCase
         iwc.SetSimilarity(new NegativeNormSimilarity());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         string queryString = "foo";
-        Lucene.Document.Document doc0 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc0 = new Lucene.Documents.Document();
         doc0.Add(new TextField("f", "foo", Field.Store.NO));
         doc0.Add(new TextField("g", "foo baz", Field.Store.NO));
         w.AddDocument(doc0);
-        Lucene.Document.Document doc1 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
         // add another match on the query string to the second doc
         doc1.Add(new TextField("f", "foo is foo", Field.Store.NO));
         doc1.Add(new TextField("g", "foo baz", Field.Store.NO));
@@ -422,7 +422,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         int numMatch = AtLeast(10);
         for (int i = 0; i < numMatch; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (Random().NextBoolean())
             {
                 doc.Add(new TextField("a", "baz", Field.Store.NO));
@@ -531,7 +531,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
         // adding potentially matching doc
         for (int i = 0; i < numMatchDoc; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int freqA = Random().NextInt(20) + 1;
             for (int j = 0; j < freqA; j++)
             {

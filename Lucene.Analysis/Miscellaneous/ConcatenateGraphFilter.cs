@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 

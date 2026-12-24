@@ -1,8 +1,8 @@
 using System.Text;
 using Lucene.Analysis;
 using Lucene.Codecs;
-using Lucene.Codecs.Perfield;
-using Lucene.Document;
+using Lucene.Codecs.PerField;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
@@ -16,7 +16,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
     public virtual void TestPartialMerge()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("content", "aaa", Field.Store.NO));
         int incrMin = TEST_NIGHTLY ? 15 : 40;
         for (int numDocs = 10; numDocs < 500; numDocs += TestUtil.NextInt(Random(), incrMin, 5 * incrMin))
@@ -49,7 +49,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
     public virtual void TestMaxNumSegments2()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("content", "aaa", Field.Store.NO));
         LogDocMergePolicy ldmp = new LogDocMergePolicy();
         ldmp.SetMinMergeDocs(1);
@@ -203,7 +203,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         for (int pass = 0; pass < 2; pass++)
         {
             Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(51)));
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("field", "aaa", Field.Store.NO));
             for (int i = 0; i < 100; i++)
             {
@@ -253,7 +253,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             int numFields = 5 + Random().NextInt(5);
             for (int d = 0; d < numDocs; d++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 for (int f = 0; f < numFields * 2; f++)
                 {
                     string field = "f" + f;

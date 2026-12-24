@@ -1,6 +1,6 @@
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene104;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -451,7 +451,7 @@ public class TestVectorsMergeReadAdvice : LuceneTestCase
         {
             for (int i = 0; i < 16; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new KnnFloatVectorField("field", Vector(), VectorSimilarityFunction.DOT_PRODUCT));
                 w.AddDocument(doc);
             }

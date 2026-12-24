@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Queryparser.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core;
 using Lucene.Search;
 using System;
 using System.Collections.Generic;
@@ -13,7 +13,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard;
+namespace Lucene.QueryParsers.Flexible.Standard;
 
 public sealed class QueryParserUtil
 {

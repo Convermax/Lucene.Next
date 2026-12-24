@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Tests.Mockfile;
+using Lucene.Tests.MockFile;
 using Lucene.Tests.Util;
 
 using static Lucene.Support.MatcherAssert.Matchers;

@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -17,7 +17,7 @@ public class TestPKIndexSplitter : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false), NoMergePolicy.INSTANCE).SetOpenMode(OpenMode.CREATE));
         for (int x = 0; x < 11; x++)
         {
-            Lucene.Document.Document doc = CreateDocument(x, "1", 3, format);
+            Lucene.Documents.Document doc = CreateDocument(x, "1", 3, format);
             w.AddDocument(doc);
             if (x % 3 == 0)
                 w.Commit();
@@ -25,7 +25,7 @@ public class TestPKIndexSplitter : LuceneTestCase
 
         for (int x = 11; x < 20; x++)
         {
-            Lucene.Document.Document doc = CreateDocument(x, "2", 3, format);
+            Lucene.Documents.Document doc = CreateDocument(x, "2", 3, format);
             w.AddDocument(doc);
             if (x % 3 == 0)
                 w.Commit();
@@ -73,10 +73,10 @@ public class TestPKIndexSplitter : LuceneTestCase
         }
     }
 
-    private Lucene.Document.Document CreateDocument(int n, string indexName, int numFields, NumberFormat format)
+    private Lucene.Documents.Document CreateDocument(int n, string indexName, int numFields, NumberFormat format)
     {
         StringBuilder sb = new StringBuilder();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         string id = format.Format(n);
         doc.Add(NewStringField("id", id, Field.Store.YES));
         doc.Add(NewStringField("indexname", indexName, Field.Store.YES));

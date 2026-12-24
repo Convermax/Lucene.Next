@@ -1,8 +1,8 @@
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Messages;
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Core.Processors;
-using Lucene.Queryparser.Flexible.Messages;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Messages;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core.Processors;
+using Lucene.QueryParsers.Flexible.Messages;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -17,7 +17,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Spans;
+namespace Lucene.QueryParsers.Flexible.Spans;
 
 public class SpansValidatorQueryNodeProcessor : QueryNodeProcessorImpl
 {

@@ -2,7 +2,7 @@ using System.Globalization;
 using System.Reflection;
 using Xunit.v3;
 
-namespace Lucene.TestFramework.Util;
+namespace Lucene.Tests.Util;
 
 [AttributeUsage(AttributeTargets.Class | AttributeTargets.Method)]
 public class UseCultureAttribute : BeforeAfterTestAttribute

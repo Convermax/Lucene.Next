@@ -1,6 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Store;
-using Lucene.Tests.Mockfile;
+using Lucene.Tests.MockFile;
 using Lucene.Tests.Store;
 using Lucene.Util;
 

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Search;
@@ -18,21 +18,21 @@ public class TestBayesianScoreQuery : LuceneTestCase
         dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
         // doc0: high tf for "alpha"
-        Lucene.Document.Document doc0 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc0 = new Lucene.Documents.Document();
         doc0.Add(new TextField("body", "alpha alpha alpha alpha alpha beta", Field.Store.NO));
         writer.AddDocument(doc0);
         // doc1: low tf for "alpha"
-        Lucene.Document.Document doc1 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
         doc1.Add(new TextField("body", "alpha gamma delta epsilon", Field.Store.NO));
         writer.AddDocument(doc1);
         // doc2: no "alpha"
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         doc2.Add(new TextField("body", "beta gamma delta epsilon zeta", Field.Store.NO));
         writer.AddDocument(doc2);
         // Filler docs for meaningful IDF
         for (int i = 0; i < 50; i++)
         {
-            Lucene.Document.Document filler = new Lucene.Document.Document();
+            Lucene.Documents.Document filler = new Lucene.Documents.Document();
             filler.Add(new TextField("body", "filler content number " + i, Field.Store.NO));
             writer.AddDocument(filler);
         }
@@ -337,7 +337,7 @@ public class TestBayesianScoreQuery : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(prefixDir, new Lucene.Index.IndexWriterConfig());
         for (int i = 0; i < 20; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new TextField("body", "license header boilerplate sharedprefix topic" + i, Field.Store.NO));
             writer.AddDocument(doc);
         }

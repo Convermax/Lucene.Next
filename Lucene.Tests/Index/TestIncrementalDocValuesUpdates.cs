@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -45,7 +45,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             Dictionary<string, long> expectedB = new Dictionary<string, long>();
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new NumericDocValuesField("a", i));
                 d.Add(new NumericDocValuesField("b", -i));
@@ -124,7 +124,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             Dictionary<string, long> expected = new Dictionary<string, long>();
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new NumericDocValuesField("val", i));
                 expected.Put("d" + i, (long)i);
@@ -170,7 +170,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         {
             for (int i = 0; i < 20; i++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new NumericDocValuesField("val", i));
                 w.AddDocument(d);
@@ -204,7 +204,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(new StringField("id", "d0", StringField.Store.NO));
             d.Add(new NumericDocValuesField("val", 5));
             w.AddDocument(d);
@@ -230,7 +230,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             {
                 for (int i = 0; i < 10; i++)
                 {
-                    Lucene.Document.Document d = new Lucene.Document.Document();
+                    Lucene.Documents.Document d = new Lucene.Documents.Document();
                     d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                     d.Add(new NumericDocValuesField("val", i));
                     w.AddDocument(d);
@@ -275,7 +275,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             int numDocs = 40;
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new NumericDocValuesField("val", i));
                 w.AddDocument(d);
@@ -324,7 +324,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
 
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 for (int f = 0; f < numFields; f++)
                 {
@@ -382,7 +382,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             Dictionary<string, long> expected = new Dictionary<string, long>();
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new NumericDocValuesField("val", i));
                 expected.Put("d" + i, (long)i);
@@ -437,7 +437,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
                 Dictionary<string, long> expected = new Dictionary<string, long>();
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document d = new Lucene.Document.Document();
+                    Lucene.Documents.Document d = new Lucene.Documents.Document();
                     d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                     d.Add(new NumericDocValuesField("sortkey", Random().NextInt(1000)));
                     d.Add(new NumericDocValuesField("val", i));
@@ -484,7 +484,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
                 int numDocs = AtLeast(30);
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document d = new Lucene.Document.Document();
+                    Lucene.Documents.Document d = new Lucene.Documents.Document();
                     d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                     d.Add(new NumericDocValuesField("val", i));
                     expected.Put("d" + i, (long)i);
@@ -532,7 +532,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             Dictionary<string, string> expected = new Dictionary<string, string>();
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new BinaryDocValuesField("val", new BytesRef("v" + i)));
                 expected.Put("d" + i, "v" + i);
@@ -588,7 +588,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(new StringField("id", "0", StringField.Store.NO));
             d.Add(NumericDocValuesField.IndexedField("val", 1L));
             w.AddDocument(d);
@@ -607,7 +607,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, IncrementalConfig()))
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(new StringField("id", "0", StringField.Store.NO));
             d.Add(new NumericDocValuesField("val", 1L));
             w.AddDocument(d);
@@ -635,7 +635,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         {
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new NumericDocValuesField("val", i));
                 w.AddDocument(d);
@@ -696,7 +696,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
         {
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                 d.Add(new NumericDocValuesField("val", i));
                 w.AddDocument(d);
@@ -738,7 +738,7 @@ public class TestIncrementalDocValuesUpdates : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document d = new Lucene.Document.Document();
+                    Lucene.Documents.Document d = new Lucene.Documents.Document();
                     d.Add(new StringField("id", "d" + i, StringField.Store.NO));
                     d.Add(new NumericDocValuesField("val", i));
                     w.AddDocument(d);

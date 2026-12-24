@@ -27,21 +27,21 @@ public class TestIndexSplitter : LuceneTestCase
         iw.GetConfig().GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
         for (int x = 0; x < 100; x++)
         {
-            Lucene.Document.Document doc = DocHelper.CreateDocument(x, "index", 5);
+            Lucene.Documents.Document doc = DocHelper.CreateDocument(x, "index", 5);
             iw.AddDocument(doc);
         }
 
         iw.Commit();
         for (int x = 100; x < 150; x++)
         {
-            Lucene.Document.Document doc = DocHelper.CreateDocument(x, "index2", 5);
+            Lucene.Documents.Document doc = DocHelper.CreateDocument(x, "index2", 5);
             iw.AddDocument(doc);
         }
 
         iw.Commit();
         for (int x = 150; x < 200; x++)
         {
-            Lucene.Document.Document doc = DocHelper.CreateDocument(x, "index3", 5);
+            Lucene.Documents.Document doc = DocHelper.CreateDocument(x, "index3", 5);
             iw.AddDocument(doc);
         }
 

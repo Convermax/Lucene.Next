@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -33,7 +33,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
                 string[] values = new string[] { "a".Repeat(512), "b".Repeat(512), null, "c".Repeat(512), "d".Repeat(512), "e".Repeat(512), "f".Repeat(512) };
                 foreach (string value in values)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     if (value != null)
                     {
                         doc.Add(new StoredField("text", value));
@@ -286,7 +286,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         Lucene.Index.DirectoryReader ir = DirectoryReader.Open(iw);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
             subdoc.Add(new StoredField("text", "not very long at all"));
             iw.AddDocument(subdoc);
             // force flush
@@ -309,7 +309,7 @@ public class TestCompressingStoredFieldsFormat : BaseStoredFieldsFormatTestCase
         iw.GetConfig().SetMergePolicy(NewLogMergePolicy());
         iw.ForceMerge(1);
         // add a single doc and merge again
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StoredField("text", "not very long at all"));
         iw.AddDocument(doc);
         iw.ForceMerge(1);

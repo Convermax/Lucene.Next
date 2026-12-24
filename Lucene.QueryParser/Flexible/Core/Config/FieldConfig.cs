@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Core.Config;
+namespace Lucene.QueryParsers.Flexible.Core.Config;
 
 public class FieldConfig : AbstractQueryConfig
 {

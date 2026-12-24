@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document.Column;
+using Lucene.Documents.Columns;
 using Lucene.Util;
 using Lucene.Util.Bkd;
 

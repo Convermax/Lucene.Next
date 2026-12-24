@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -82,13 +82,13 @@ public class TestExitableDirectoryReader : LuceneTestCase
     {
         Lucene.Store.Directory directory = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document d1 = new Lucene.Document.Document();
+        Lucene.Documents.Document d1 = new Lucene.Documents.Document();
         d1.Add(NewTextField("default", "one two", Field.Store.YES));
         writer.AddDocument(d1);
-        Lucene.Document.Document d2 = new Lucene.Document.Document();
+        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
         d2.Add(NewTextField("default", "one three", Field.Store.YES));
         writer.AddDocument(d2);
-        Lucene.Document.Document d3 = new Lucene.Document.Document();
+        Lucene.Documents.Document d3 = new Lucene.Documents.Document();
         d3.Add(NewTextField("default", "ones two four", Field.Store.YES));
         writer.AddDocument(d3);
         writer.ForceMerge(1);
@@ -147,7 +147,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
             {
                 for (int i = 0; i < 50; i++)
                 {
-                    Lucene.Document.Document d1 = new Lucene.Document.Document();
+                    Lucene.Documents.Document d1 = new Lucene.Documents.Document();
                     d1.Add(NewTextField("default", "term" + i, Field.Store.YES));
                     writer.AddDocument(d1);
                 }
@@ -186,13 +186,13 @@ public class TestExitableDirectoryReader : LuceneTestCase
     {
         Lucene.Store.Directory directory = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document d1 = new Lucene.Document.Document();
+        Lucene.Documents.Document d1 = new Lucene.Documents.Document();
         d1.Add(new IntPoint("default", 10));
         writer.AddDocument(d1);
-        Lucene.Document.Document d2 = new Lucene.Document.Document();
+        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
         d2.Add(new IntPoint("default", 100));
         writer.AddDocument(d2);
-        Lucene.Document.Document d3 = new Lucene.Document.Document();
+        Lucene.Documents.Document d3 = new Lucene.Documents.Document();
         d3.Add(new IntPoint("default", 1000));
         writer.AddDocument(d3);
         writer.ForceMerge(1);
@@ -253,7 +253,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
             {
                 for (int i = 0; i < numTerms; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StringField("f", String.Format(Locale.ROOT, "{0:D10}", i), Field.Store.NO));
                     writer.AddDocument(doc);
                 }
@@ -301,7 +301,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
     {
         Lucene.Store.Directory directory = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         StringField fooField = new StringField("foo", "bar", Field.Store.NO);
         doc.Add(fooField);
         w.AddDocument(doc);
@@ -362,13 +362,13 @@ public class TestExitableDirectoryReader : LuceneTestCase
         using (Lucene.Store.Directory directory = NewDirectory())
         {
             Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
-            Lucene.Document.Document d1 = new Lucene.Document.Document();
+            Lucene.Documents.Document d1 = new Lucene.Documents.Document();
             AddDVs(d1, 10);
             writer.AddDocument(d1);
-            Lucene.Document.Document d2 = new Lucene.Document.Document();
+            Lucene.Documents.Document d2 = new Lucene.Documents.Document();
             AddDVs(d2, 100);
             writer.AddDocument(d2);
-            Lucene.Document.Document d3 = new Lucene.Document.Document();
+            Lucene.Documents.Document d3 = new Lucene.Documents.Document();
             AddDVs(d3, 1000);
             writer.AddDocument(d3);
             writer.ForceMerge(1);
@@ -433,7 +433,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
         int dimension = AtLeast(3);
         for (int i = 0; i < numDoc; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             float[] value = new float[dimension];
             for (int j = 0; j < dimension; j++)
             {
@@ -499,7 +499,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
         int dimension = AtLeast(3);
         for (int i = 0; i < numDoc; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             byte[] value = new byte[dimension];
             Random().NextBytes(value);
             doc.Add(new KnnByteVectorField("vector", value, VectorSimilarityFunction.COSINE));
@@ -602,7 +602,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
         }
     }
 
-    private void AddDVs(Lucene.Document.Document d1, int i)
+    private void AddDVs(Lucene.Documents.Document d1, int i)
     {
         d1.Add(new NumericDocValuesField("numeric", i));
         d1.Add(new BinaryDocValuesField("binary", new BytesRef("" + i)));

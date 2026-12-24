@@ -1,7 +1,7 @@
 using Lucene.Index;
 using Lucene.Util;
 
-namespace Lucene.Queryparser.Surround.Query;
+namespace Lucene.QueryParsers.Surround.Query;
 
 public class SrndTermQuery : SimpleTerm
 {

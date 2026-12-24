@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -27,7 +27,7 @@ public class TestWildcardQuery : LuceneTestCase
 
         foreach (string category in categories)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -61,7 +61,7 @@ public class TestWildcardQuery : LuceneTestCase
 
         foreach (string category in categories)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -298,7 +298,7 @@ public class TestWildcardQuery : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
         for (int i = 0; i < contents.Length; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField(field, contents[i], Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -410,7 +410,7 @@ public class TestWildcardQuery : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
         for (int i = 0; i < docs.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField(field, docs[i], Field.Store.NO));
             iw.AddDocument(doc);
         }
@@ -477,7 +477,7 @@ public class TestWildcardQuery : LuceneTestCase
         string big = "{group-bm-http-server-02083.node.dm.reg,group-bm-http-server-02082.node.dm.reg,group-bm-http-server-02081.node.dm.reg,group-bm-http-server-02080.node.dm.reg,group-bm-http-server-02079.node.dm.reg,group-bm-http-server-02078.node.dm.reg,group-bm-http-server-02077.node.dm.reg,group-bm-http-server-02076.node.dm.reg,group-bm-http-server-02073.node.dm.reg,group-bm-http-server-02070.node.dm.reg,group-bm-http-server-02067.node.dm.reg,group-bm-http-server-02064.node.dm.reg,group-bm-http-server-02029.node.dm.reg,group-bm-http-server-02028.node.dm.reg,group-bm-http-server-02027.node.dm.reg,group-bm-http-server-02026.node.dm.reg,group-bm-http-server-02025.node.dm.reg,group-bm-http-server-02023.node.dm.reg,group-bm-http-server-02022.node.dm.reg,group-bm-http-server-02021.node.dm.reg,group-bm-http-server-02020.node.dm.reg,group-bm-http-server-02019.node.dm.reg,group-bm-http-server-02018.node.dm.reg,group-bm-http-server-02016.node.dm.reg,group-bm-http-server-02015.node.dm.reg,group-bm-http-server-02014.node.dm.reg,group-bm-http-server-02009.node.dm.reg,group-bm-http-server-02007.node.dm.reg,group-bm-http-server-02004.node.dm.reg,group-bm-http-server-02003.node.dm.reg,group-bm-http-server-02002.node.dm.reg,group-bm-http-server-01311.node.dm.reg,group-bm-http-server-01309.node.dm.reg,group-bm-http-server-01307.node.dm.reg}";
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("body", big, Field.Store.YES));
         writer.AddDocument(doc);
         writer.Dispose();
@@ -495,13 +495,13 @@ public class TestWildcardQuery : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 1000; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("body", "foo bar", Field.Store.NO));
             writer.AddDocument(doc);
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("body", "foo wuzzle", Field.Store.NO));
             writer.AddDocument(doc);
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("body", "bar " + i, Field.Store.NO));
             writer.AddDocument(doc);
         }
@@ -541,7 +541,7 @@ public class TestWildcardQuery : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 1000; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("body", "foo " + i, Field.Store.NO));
             writer.AddDocument(doc);
         }

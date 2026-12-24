@@ -1,4 +1,4 @@
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Tests.Analysis;
 using Lucene.Util;
 
@@ -40,9 +40,9 @@ public class TestConcatenatingTokenStream : BaseTokenStreamTestCase
         first.AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         MockTokenizer second = new MockTokenizer(factory, MockTokenizer.WHITESPACE, false);
         second.SetReader(new System.IO.StringReader("second words"));
-        second.AddAttribute<Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        second.AddAttribute<TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
         TokenStream ts = new ConcatenatingTokenStream(first, second);
-        AssertTrue(ts.HasAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute)));
+        AssertTrue(ts.HasAttribute(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute)));
         AssertTrue(ts.HasAttribute(typeof(PayloadAttribute)));
         AssertTokenStreamContents(ts, new string[] { "first", "words", "second", "words" }, new int[] { 0, 6, 12, 19 }, new int[] { 5, 11, 18, 24 });
     }

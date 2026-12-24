@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
@@ -11,10 +11,10 @@ public class TestSumDocFreq : LuceneTestCase
         int numDocs = AtLeast(500);
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field id = NewStringField("id", "", Field.Store.NO);
-        Lucene.Document.Field field1 = NewTextField("foo", "", Field.Store.NO);
-        Lucene.Document.Field field2 = NewTextField("bar", "", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field id = NewStringField("id", "", Field.Store.NO);
+        Lucene.Documents.Field field1 = NewTextField("foo", "", Field.Store.NO);
+        Lucene.Documents.Field field2 = NewTextField("bar", "", Field.Store.NO);
         doc.Add(id);
         doc.Add(field1);
         doc.Add(field2);

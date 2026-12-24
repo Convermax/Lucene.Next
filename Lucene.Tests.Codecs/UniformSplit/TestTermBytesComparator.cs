@@ -1,0 +1,156 @@
+using Lucene.Index;
+using Lucene.Store;
+using Lucene.Tests.Util;
+using Lucene.Util;
+
+namespace Lucene.Codecs.UniformSplit;
+
+public class TestTermBytesComparator : LuceneTestCase
+{
+    public virtual void TestComparison()
+    {
+        TermBytes[] vocab = new TermBytes[]
+        {
+            TermBytes(1, "abaco"),
+            TermBytes(2, "amiga"),
+            TermBytes(5, "amigo"),
+            TermBytes(2, "arco"),
+            TermBytes(1, "bloom"),
+            TermBytes(1, "frien"),
+            TermBytes(6, "frienchies"),
+            TermBytes(6, "friend"),
+            TermBytes(7, "friendalan"),
+            TermBytes(7, "friende"),
+            TermBytes(8, "friendez")
+        };
+        IList<BlockLine> lines = GenerateBlockLines(vocab);
+        Lucene.Store.Directory directory = new ByteBuffersDirectory();
+        using (Lucene.Store.IndexOutput indexOutput = directory.CreateOutput("temp.bin", IOContext.DEFAULT))
+        {
+            indexOutput.WriteVInt(5);
+        }
+
+        MockBlockReader blockReader = new MockBlockReader(lines, directory);
+        AssertAlwaysGreater(blockReader, new BytesRef("z"));
+        AssertGreaterUntil(1, blockReader, new BytesRef("abacu"));
+        AssertGreaterUntil(4, blockReader, new BytesRef("bar"));
+        AssertGreaterUntil(2, blockReader, new BytesRef("amigas"));
+        AssertGreaterUntil(10, blockReader, new BytesRef("friendez"));
+    }
+
+    private TermsEnum.SeekStatus AssertGreaterUntil(int expectedPosition, MockBlockReader blockReader, BytesRef lookedTerm)
+    {
+        TermsEnum.SeekStatus seekStatus = blockReader.SeekInBlock(lookedTerm);
+        AssertEquals("looked Term: " + lookedTerm.Utf8ToString(), expectedPosition, blockReader.lineIndexInBlock - 1);
+        // reset the state
+        blockReader.Reset();
+        return seekStatus;
+    }
+
+    private void AssertAlwaysGreater(MockBlockReader blockReader, BytesRef lookedTerm)
+    {
+        TermsEnum.SeekStatus seekStatus = AssertGreaterUntil(-1, blockReader, lookedTerm);
+        AssertEquals(TermsEnum.SeekStatus.END, seekStatus);
+    }
+
+    private IList<BlockLine> GenerateBlockLines(TermBytes[] words)
+    {
+        IList<BlockLine> lines = new List<BlockLine>(words.Length);
+        foreach (TermBytes word in words)
+        {
+            lines.Add(new BlockLine(word, null));
+        }
+
+        return lines;
+    }
+
+    internal class MockBlockReader : BlockReader
+    {
+        private IList<BlockLine> lines;
+        internal MockBlockReader(IList<BlockLine> lines, Lucene.Store.Directory directory) : base(null, directory.OpenInput("temp.bin", IOContext.DEFAULT), CreateMockPostingReaderBase(), new FieldMetadata(null, 1), null)
+        {
+            this.lines = lines;
+        }
+
+        protected override int CompareToMiddleAndJump(BytesRef searchedTerm)
+        {
+            // Do not jump in test.
+            return -1;
+        }
+
+        protected override BlockLine ReadLineInBlock()
+        {
+            if (lineIndexInBlock >= lines.Count)
+            {
+                lineIndexInBlock = 0;
+                return blockLine = null;
+            }
+
+            return blockLine = lines[lineIndexInBlock++];
+        }
+
+        protected override void InitializeHeader(BytesRef searchedTerm, long targetBlockStartFP)
+        {
+            // Force blockStartFP to an impossible value so we never trigger the optimization
+            // that keeps the current block with our mock block reader.
+            blockStartFP = long.MinValue;
+            base.InitializeHeader(searchedTerm, targetBlockStartFP);
+        }
+
+        protected override BlockHeader ReadHeader()
+        {
+            return blockHeader = lineIndexInBlock >= lines.Count ? null : new BlockHeader(lines.Count, 0, 0, 0, 0, 0);
+        }
+
+        internal virtual void Reset()
+        {
+            lineIndexInBlock = 0;
+            blockHeader = null;
+            blockLine = null;
+        }
+    }
+
+    private static TermBytes TermBytes(int mdpLength, string term)
+    {
+        return new TermBytes(mdpLength, new BytesRef(term));
+    }
+
+    private static PostingsReaderBase CreateMockPostingReaderBase()
+    {
+        return new AnonymousPostingsReaderBase();
+    }
+
+    private sealed class AnonymousPostingsReaderBase : PostingsReaderBase
+    {
+        public override void Init(IndexInput termsIn, SegmentReadState state)
+        {
+        }
+
+        public override BlockTermState NewTermState()
+        {
+            return null;
+        }
+
+        public override void DecodeTerm(Lucene.Store.DataInput @in, FieldInfo fieldInfo, BlockTermState state, bool absolute)
+        {
+        }
+
+        public override PostingsEnum Postings(FieldInfo fieldInfo, BlockTermState state, PostingsEnum reuse, int flags)
+        {
+            return null;
+        }
+
+        public override ImpactsEnum Impacts(FieldInfo fieldInfo, BlockTermState state, int flags)
+        {
+            return null;
+        }
+
+        public override void CheckIntegrity(MergePolicy.OneMerge merge)
+        {
+        }
+
+        public override void Dispose()
+        {
+        }
+    }
+}

@@ -1,6 +1,6 @@
 using System.Text;
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -124,7 +124,7 @@ public class TestDoc : LuceneTestCase
     private SegmentCommitInfo IndexDoc(Lucene.Index.IndexWriter writer, string fileName)
     {
         System.IO.FileSystemInfo path = workDir.Resolve(fileName);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         System.IO.StreamReader @is = new System.IO.StreamReader(Files.NewInputStream(path), Encoding.UTF8);
         doc.Add(new TextField("contents", @is));
         writer.AddDocument(doc);

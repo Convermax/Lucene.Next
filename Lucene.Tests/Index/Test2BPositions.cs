@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
@@ -32,10 +32,10 @@ public class Test2BPositions : LuceneTestCase
             ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
         }
 
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetOmitNorms(true);
-        Lucene.Document.Field field = new Lucene.Document.Field("field", new MyTokenStream(), ft);
+        Lucene.Documents.Field field = new Lucene.Documents.Field("field", new MyTokenStream(), ft);
         doc.Add(field);
         int numDocs = (int.MaxValue / 26) + 1;
         for (int i = 0; i < numDocs; i++)

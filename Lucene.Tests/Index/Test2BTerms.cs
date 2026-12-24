@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
@@ -138,12 +138,12 @@ public class Test2BTerms : LuceneTestCase
                 ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
             }
 
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             MyTokenStream ts = new MyTokenStream(Random(), TERMS_PER_DOC);
             FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
             customType.SetIndexOptions(IndexOptions.DOCS);
             customType.SetOmitNorms(true);
-            Lucene.Document.Field field = new Lucene.Document.Field("field", ts, customType);
+            Lucene.Documents.Field field = new Lucene.Documents.Field("field", ts, customType);
             doc.Add(field);
             // w.setInfoStream(System.out);
             int numDocs = (int)((TERM_COUNT / TERMS_PER_DOC));

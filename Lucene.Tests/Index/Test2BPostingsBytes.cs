@@ -1,8 +1,8 @@
 using System.Text.RegularExpressions;
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Codecs.Compressing;
 using Lucene.Tests.Store;
@@ -44,12 +44,12 @@ public class Test2BPostingsBytes : LuceneTestCase
             ((LogByteSizeMergePolicy)(mp)).SetMaxMergeMB(1024 * 1024 * 1024);
         }
 
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
         ft.SetOmitNorms(true);
         MyTokenStream tokenStream = new MyTokenStream();
-        Lucene.Document.Field field = new Lucene.Document.Field("field", tokenStream, ft);
+        Lucene.Documents.Field field = new Lucene.Documents.Field("field", tokenStream, ft);
         doc.Add(field);
         int numDocs = 1000;
         for (int i = 0; i < numDocs; i++)

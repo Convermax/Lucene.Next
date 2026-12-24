@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -30,7 +30,7 @@ public class Test2BPoints : LuceneTestCase
         int counter = 0;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             for (int j = 0; j < 26; j++)
             {
                 long x = (((long)(Random().NextInt()) << 32)) | (long)(counter);
@@ -75,7 +75,7 @@ public class Test2BPoints : LuceneTestCase
         int counter = 0;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             for (int j = 0; j < 26; j++)
             {
                 long x = (((long)(Random().NextInt()) << 32)) | (long)(counter);

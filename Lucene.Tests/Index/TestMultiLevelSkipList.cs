@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
@@ -40,7 +40,7 @@ public class TestMultiLevelSkipList : LuceneTestCase
         Term term = new Term("test", "a");
         for (int i = 0; i < 5000; i++)
         {
-            Lucene.Document.Document d1 = new Lucene.Document.Document();
+            Lucene.Documents.Document d1 = new Lucene.Documents.Document();
             d1.Add(NewTextField(term.Field(), term.Text(), Field.Store.NO));
             writer.AddDocument(d1);
         }

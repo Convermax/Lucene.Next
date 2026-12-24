@@ -1,7 +1,7 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Standard.Config;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Standard.Config;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using System;
@@ -18,7 +18,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Standard;
+namespace Lucene.QueryParsers.Flexible.Standard;
 
 public class TestMultiAnalyzerQPHelper : LuceneTestCase
 {

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -107,7 +107,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         int totalValues = 0;
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (i == numDocs / 2)
             {
                 totalValues++;
@@ -242,7 +242,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         int totalValues = 0;
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (i == numDocs / 2)
             {
                 doc.Add(new BinaryPoint("f", uniquePointValue));

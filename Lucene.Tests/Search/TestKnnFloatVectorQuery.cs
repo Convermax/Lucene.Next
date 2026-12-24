@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Knn;
 using Lucene.Tests.Index;
@@ -31,12 +31,12 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         return TestVectorUtil.RandomVector(dim);
     }
 
-    internal override Lucene.Document.Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
+    internal override Lucene.Documents.Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
     {
         return new KnnFloatVectorField(name, vector, similarityFunction);
     }
 
-    internal override Lucene.Document.Field GetKnnVectorField(string name, float[] vector)
+    internal override Lucene.Documents.Field GetKnnVectorField(string name, float[] vector)
     {
         return new KnnFloatVectorField(name, vector);
     }
@@ -91,10 +91,10 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         {
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig()))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(GetKnnVectorField("field", new float[] { -1, 0 }, DOT_PRODUCT));
                 w.AddDocument(doc);
-                doc = new Lucene.Document.Document();
+                doc = new Lucene.Documents.Document();
                 doc.Add(GetKnnVectorField("field", new float[] { 1, 0 }, DOT_PRODUCT));
                 w.AddDocument(doc);
             }
@@ -126,7 +126,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
             {
                 for (int j = 1; j <= 5; j++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(GetKnnVectorField("field", VectorUtil.L2normalize(new float[] { j, j * j }), DOT_PRODUCT));
                     w.AddDocument(doc);
                 }
@@ -177,7 +177,7 @@ public class TestKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
             {
                 for (int i = 0; i < 50; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StringField("field", "value" + i, Field.Store.NO));
                     iw.AddDocument(doc);
                     if (i % 10 == 0)

@@ -1,15 +1,15 @@
-using static Lucene.Queryparser.Flexible.Standard.Parser.EscapeQuerySyntaxImpl;
-using Lucene.Queryparser.Charstream;
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Messages;
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Core.Parser;
-using Lucene.Queryparser.Flexible.Messages;
-using Lucene.Queryparser.Flexible.Standard.Nodes;
-using Lucene.Queryparser.Flexible.Standard.Nodes.Intervalfn;
-using Lucene.Queryparser.Charstream;
-using static Lucene.Queryparser.Flexible.Standard.Parser.EscapeQuerySyntaxImpl;
-using static Lucene.Queryparser.Flexible.Standard.Parser.StandardSyntaxParserConstants;
+using static Lucene.QueryParsers.Flexible.Standard.Parser.EscapeQuerySyntaxImpl;
+using Lucene.QueryParsers.CharStreams;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Messages;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core.Parser;
+using Lucene.QueryParsers.Flexible.Messages;
+using Lucene.QueryParsers.Flexible.Standard.Nodes;
+using Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
+using Lucene.QueryParsers.CharStreams;
+using static Lucene.QueryParsers.Flexible.Standard.Parser.EscapeQuerySyntaxImpl;
+using static Lucene.QueryParsers.Flexible.Standard.Parser.StandardSyntaxParserConstants;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -22,7 +22,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Parser;
+namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 
 public class StandardSyntaxParser : SyntaxParser, StandardSyntaxParserConstants
 {

@@ -1,7 +1,7 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
-using Lucene.Tests.Mockfile;
+using Lucene.Tests.MockFile;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -52,7 +52,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             // System.out.println("TEST: round=" + i + ", numDocs=" + numDocs);
             for (int j = 0; j < numDocs; j++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("id", "doc-" + docID, Field.Store.NO));
                 // update key
                 doc.Add(new StringField("key", "all", Field.Store.NO));
@@ -168,7 +168,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         int numDocs = AtLeast(2000);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
             double group = Random().NextDouble();
             string g;
@@ -371,7 +371,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         int numDocs = AtLeast(10);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
             long value = randomValues.NextValue();
             doc.Add(new BinaryDocValuesField("f", TestBinaryDocValuesUpdates.ToBytes(value)));
@@ -443,7 +443,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         // build a large index with many BDV fields and update terms
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int numUpdateTerms = TestUtil.NextInt(random, 1, numTerms / 10);
             for (int j = 0; j < numUpdateTerms; j++)
             {
@@ -505,7 +505,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         int numDocs = 1 + Random().NextInt(128);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
             subdoc.Add(new StringField("id", "" + i, Field.Store.YES));
             subdoc.Add(new NumericDocValuesField("numericId", i));
             subdoc.Add(new BinaryDocValuesField("binaryId", new BytesRef(new byte[] { (byte)(i) })));
@@ -557,7 +557,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         for (int i = 0; i < locks.Length; i++)
         {
             locks[i] = new System.Threading.Lock();
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             values[i] = randomValues.NextValue();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             doc.Add(new NumericDocValuesField("value", values[i]));
@@ -659,7 +659,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         IOUtils.Dispose(writer, dir);
     }
 
-    internal static void DoUpdate(Term doc, Lucene.Index.IndexWriter writer, params Lucene.Document.Field[] fields)
+    internal static void DoUpdate(Term doc, Lucene.Index.IndexWriter writer, params Lucene.Documents.Field[] fields)
     {
         long seqId = -1;
         do
@@ -681,7 +681,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         doc.Add(new NumericDocValuesField("val", 5));
         doc.Add(new BinaryDocValuesField("val-bin", new BytesRef(new byte[] { (byte)(5) })));
@@ -738,7 +738,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         };
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int id = Random().NextInt(5);
             seqId[id] = currentSeqId;
             doc.Add(new StringField("id", "" + id, Field.Store.YES));
@@ -799,7 +799,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "1", Field.Store.YES));
             doc.Add(new NumericDocValuesField("test", 1));
             writer.AddDocument(doc);
@@ -809,7 +809,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
             }
 
             writer.UpdateDocValues(new Term("id", "1"), new NumericDocValuesField("not_existing", 1));
-            Lucene.Document.Document doc1 = new Lucene.Document.Document();
+            Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
             doc1.Add(new StringField("id", "2", Field.Store.YES));
             doc1.Add(new BinaryDocValuesField("not_existing", new BytesRef()));
             ArgumentException iae = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc1)));
@@ -825,7 +825,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "1", Field.Store.YES));
             writer.AddDocument(doc);
             if (Random().NextBoolean())
@@ -853,7 +853,7 @@ public class TestMixedDocValuesUpdates : LuceneTestCase
         int numDocs = AtLeast(65536);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             if (i == 0 || i == numDocs - 1 || Random().NextBoolean())
             {

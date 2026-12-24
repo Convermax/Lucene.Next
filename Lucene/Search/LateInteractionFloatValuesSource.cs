@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using static Lucene.Search.LateInteractionFloatValuesSource;
 

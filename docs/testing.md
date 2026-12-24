@@ -48,7 +48,7 @@ node tools/port/run-tests.mjs merge tools/port/baseline/Lucene.Tests.tsv .tmp/ru
 ```
 cd Lucene.Tests/bin/Release/net11.0
 ./Lucene.Tests.exe -class Lucene.Index.TestIndexWriter -noColor -noLogo
-./Lucene.Tests.exe -method Lucene.Document.TestDoubleRange.TestToString -noColor -noLogo
+./Lucene.Tests.exe -method Lucene.Documents.TestDoubleRange.TestToString -noColor -noLogo
 ```
 
 Each run draws a codec, a directory, a locale and a time zone. Environment variables fix them. Their names have dots, so in Git Bash only `env` can set them:

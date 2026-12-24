@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -39,7 +39,7 @@ public class TestQueryAutoStopWordAnalyzer : BaseTokenStreamTestCase
         int numDocs = 200;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             string variedFieldValue = variedFieldValues[i % variedFieldValues.Length];
             string repetitiveFieldValue = repetitiveFieldValues[i % repetitiveFieldValues.Length];
             doc.Add(new TextField("variedField", variedFieldValue, Field.Store.YES));

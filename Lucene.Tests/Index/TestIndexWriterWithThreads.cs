@@ -1,9 +1,9 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
-using Lucene.Tests.Mockfile;
+using Lucene.Tests.MockFile;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -46,7 +46,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 throw new Exception(nameof(System.Threading.ThreadInterruptedException), e);
             }
 
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             FieldType customType = new FieldType(TextField.TYPE_STORED);
             customType.SetStoreTermVectors(true);
             customType.SetStoreTermVectorPositions(true);
@@ -344,7 +344,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         }
 
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -535,8 +535,8 @@ public class TestIndexWriterWithThreads : LuceneTestCase
         {
             try
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
-                Lucene.Document.Field field = NewTextField("field", "testData", Field.Store.YES);
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Lucene.Documents.Field field = NewTextField("field", "testData", Field.Store.YES);
                 doc.Add(field);
                 syncStart.Await();
                 Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
@@ -716,7 +716,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             ThreadWrapper[] threads = new ThreadWrapper[numThreads];
             AtomicInt32 done = new AtomicInt32(0);
             CyclicBarrier barrier = new CyclicBarrier(threads.Length + 1);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "1", Field.Store.NO));
             writer.UpdateDocument(new Term("id", "1"), doc);
             int itersPerThread = 100 + Random().NextInt(2000);
@@ -729,7 +729,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                         barrier.Await();
                         for (int iters = 0; iters < itersPerThread; iters++)
                         {
-                            Lucene.Document.Document d = new Lucene.Document.Document();
+                            Lucene.Documents.Document d = new Lucene.Documents.Document();
                             d.Add(new StringField("id", "1", Field.Store.NO));
                             writer.UpdateDocument(new Term("id", "1"), d);
                         }

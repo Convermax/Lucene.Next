@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -22,10 +22,10 @@ public class TestAutomatonQuery : LuceneTestCase
         base.SetUp();
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field titleField = NewTextField("title", "some title", Field.Store.NO);
-        Lucene.Document.Field field = NewTextField(FN, "this is document one 2345", Field.Store.NO);
-        Lucene.Document.Field footerField = NewTextField("footer", "a footer", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field titleField = NewTextField("title", "some title", Field.Store.NO);
+        Lucene.Documents.Field field = NewTextField(FN, "this is document one 2345", Field.Store.NO);
+        Lucene.Documents.Field footerField = NewTextField("footer", "a footer", Field.Store.NO);
         doc.Add(titleField);
         doc.Add(field);
         doc.Add(footerField);
@@ -50,7 +50,7 @@ public class TestAutomatonQuery : LuceneTestCase
 
         foreach (string category in categories)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -84,7 +84,7 @@ public class TestAutomatonQuery : LuceneTestCase
 
         foreach (string category in categories)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("category", category, Field.Store.YES));
             writer.AddDocument(doc);
         }

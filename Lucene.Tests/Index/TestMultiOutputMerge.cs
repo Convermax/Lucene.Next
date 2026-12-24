@@ -1,6 +1,6 @@
 using Lucene.Analysis;
 using Lucene.Analysis.Standard;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
@@ -53,9 +53,9 @@ public class TestMultiOutputMerge : LuceneTestCase
         return iwc;
     }
 
-    private static Lucene.Document.Document Doc(string id, long val)
+    private static Lucene.Documents.Document Doc(string id, long val)
     {
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         d.Add(new StringField("id", id, Field.Store.NO));
         d.Add(new SortedDocValuesField("sort", new BytesRef(id)));
         d.Add(new StoredField("id", id));
@@ -66,9 +66,9 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// <summary>
     /// A document whose vector is derived from its id, so a mismatch after a merge is detectable.
     /// </summary>
-    private static Lucene.Document.Document VectorDoc(string id, float[] vector)
+    private static Lucene.Documents.Document VectorDoc(string id, float[] vector)
     {
-        Lucene.Document.Document d = Doc(id, 0);
+        Lucene.Documents.Document d = Doc(id, 0);
         d.Add(new KnnFloatVectorField("vec", vector, VectorSimilarityFunction.EUCLIDEAN));
         return d;
     }
@@ -82,9 +82,9 @@ public class TestMultiOutputMerge : LuceneTestCase
     /// Every value here is derived from {@code ord}, so any value that ends up on the wrong document
     /// after a partitioned merge is a mismatch rather than merely a plausible-looking number.
     /// </summary>
-    private static Lucene.Document.Document EveryTypeDoc(string id, int ord)
+    private static Lucene.Documents.Document EveryTypeDoc(string id, int ord)
     {
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         d.Add(new StringField("id", id, Field.Store.NO));
         d.Add(new StoredField("id", id));
         d.Add(new SortedDocValuesField("sort", new BytesRef(id)));
@@ -96,7 +96,7 @@ public class TestMultiOutputMerge : LuceneTestCase
         text.SetStoreTermVectorPositions(true);
         text.SetStoreTermVectorOffsets(true);
         text.Freeze();
-        d.Add(new Lucene.Document.Field("text", TextFor(ord), text));
+        d.Add(new Lucene.Documents.Field("text", TextFor(ord), text));
 
         d.Add(new NumericDocValuesField("num", ord));
         d.Add(new BinaryDocValuesField("bin", new BytesRef(BinFor(ord))));
@@ -696,7 +696,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                 {
                     for (int d = 3; d < PER_SEGMENT; d += 23)
                     {
-                        Lucene.Document.Document tomb = Doc(Id(seg, d), 0);
+                        Lucene.Documents.Document tomb = Doc(Id(seg, d), 0);
                         tomb.Add(new NumericDocValuesField(SOFT, 1));
                         w.SoftUpdateDocument(new Term("id", Id(seg, d)), tomb, new NumericDocValuesField(SOFT, 1));
                     }
@@ -747,7 +747,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                 {
                     for (int d = 3; d < PER_SEGMENT; d += 23)
                     {
-                        Lucene.Document.Document tomb = Doc(Id(seg, d), 0);
+                        Lucene.Documents.Document tomb = Doc(Id(seg, d), 0);
                         tomb.Add(new NumericDocValuesField(SOFT, 1));
                         w.SoftUpdateDocument(new Term("id", Id(seg, d)), tomb, new NumericDocValuesField(SOFT, 1));
                     }
@@ -1518,17 +1518,17 @@ public class TestMultiOutputMerge : LuceneTestCase
         {
             for (int b = 0; b < PER_SEGMENT / blockSize; b++)
             {
-                IList<Lucene.Document.Document> block = new List<Lucene.Document.Document>();
+                IList<Lucene.Documents.Document> block = new List<Lucene.Documents.Document>();
                 string parentId = Id(seg, b);
                 for (int c = 0; c < blockSize - 1; c++)
                 {
-                    Lucene.Document.Document child = new Lucene.Document.Document();
+                    Lucene.Documents.Document child = new Lucene.Documents.Document();
                     child.Add(new StringField("kind", "child", Field.Store.NO));
                     child.Add(new StoredField("parent", parentId));
                     block.Add(child);
                 }
 
-                Lucene.Document.Document parent = new Lucene.Document.Document();
+                Lucene.Documents.Document parent = new Lucene.Documents.Document();
                 parent.Add(new StringField("kind", "parent", Field.Store.NO));
                 parent.Add(new StoredField("parent", parentId));
                 parent.Add(new SortedDocValuesField("sort", new BytesRef(parentId)));
@@ -1853,7 +1853,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                 {
                     for (int d = 0; d < PER_SEGMENT; d++)
                     {
-                        Lucene.Document.Document doc = Doc(Id(seg, d), 0);
+                        Lucene.Documents.Document doc = Doc(Id(seg, d), 0);
                         // Tenants land in every segment, so no input holds a key range of its own.
                         doc.Add(new SortedDocValuesField("tenant", new BytesRef(Tenant(random.NextInt(10)))));
                         w.AddDocument(doc);
@@ -1923,7 +1923,7 @@ public class TestMultiOutputMerge : LuceneTestCase
                 {
                     for (int d = 0; d < PER_SEGMENT; d++)
                     {
-                        Lucene.Document.Document doc = Doc(Id(seg, d), 0);
+                        Lucene.Documents.Document doc = Doc(Id(seg, d), 0);
                         doc.Add(new SortedDocValuesField("tenant", new BytesRef(Tenant(random.NextInt(10)))));
                         w.AddDocument(doc);
                         expected++;

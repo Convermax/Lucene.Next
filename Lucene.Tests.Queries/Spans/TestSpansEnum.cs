@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -20,7 +20,7 @@ public class TestSpansEnum : LuceneTestCase
         // writer.infoStream = System.out;
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
             writer.AddDocument(doc);
         }
@@ -28,7 +28,7 @@ public class TestSpansEnum : LuceneTestCase
         for (int i = 100; i < 110; i++)
         {
             // doc id 10-19 have 100-109
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
             writer.AddDocument(doc);
         }

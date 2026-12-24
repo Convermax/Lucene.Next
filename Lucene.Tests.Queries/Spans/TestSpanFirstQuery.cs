@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -19,10 +19,10 @@ public class TestSpanFirstQuery : LuceneTestCase
         CharacterRunAutomaton stopSet = new CharacterRunAutomaton(new RegExp("the|a|of").ToAutomaton());
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, stopSet);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, analyzer);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "the quick brown fox", Field.Store.NO));
         writer.AddDocument(doc);
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         doc2.Add(NewTextField("field", "quick brown fox", Field.Store.NO));
         writer.AddDocument(doc2);
         IndexReader reader = writer.GetReader();

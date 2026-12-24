@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -21,9 +21,9 @@ public class TestTermVectors : LuceneTestCase
         writer.Dispose();
     }
 
-    private Lucene.Document.Document CreateDoc()
+    private Lucene.Documents.Document CreateDoc()
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_STORED);
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorOffsets(true);
@@ -139,15 +139,15 @@ public class TestTermVectors : LuceneTestCase
             // create one segment with payloads, and another without payloads
             for (int i = 0; i < numDocsInSegment; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
-                doc.Add(new Lucene.Document.Field("c", tkg1.NewTokenStream(), ft1));
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                doc.Add(new Lucene.Documents.Field("c", tkg1.NewTokenStream(), ft1));
                 writer.AddDocument(doc);
             }
 
             for (int i = 0; i < numDocsInSegment; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
-                doc.Add(new Lucene.Document.Field("c", tkg2.NewTokenStream(), ft1));
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                doc.Add(new Lucene.Documents.Field("c", tkg2.NewTokenStream(), ft1));
                 writer.AddDocument(doc);
             }
 

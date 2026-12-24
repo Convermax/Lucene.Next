@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -95,8 +95,8 @@ public class TestMergeSchedulerExternal : LuceneTestCase
     {
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(new FailOnlyOnMerge(this));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field idField = NewStringField("id", "", Field.Store.YES);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.YES);
         doc.Add(idField);
         MyMergeScheduler mergeScheduler = new MyMergeScheduler(this);
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(mergeScheduler).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH).SetMergePolicy(NewLogMergePolicy());
@@ -167,10 +167,10 @@ public class TestMergeSchedulerExternal : LuceneTestCase
         Lucene.Index.IndexWriterConfig conf = new Lucene.Index.IndexWriterConfig(null);
         conf.SetMergeScheduler(new ReportingMergeScheduler());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         // trigger flush
         writer.Commit();
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         // trigger flush
         writer.Commit();
         writer.ForceMerge(1);

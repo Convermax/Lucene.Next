@@ -1,9 +1,9 @@
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Config;
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Core.Processors;
-using Lucene.Queryparser.Flexible.Core.Util;
-using static Lucene.Queryparser.Flexible.Standard.Config.StandardQueryConfigHandler;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Config;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core.Processors;
+using Lucene.QueryParsers.Flexible.Core.Util;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -16,7 +16,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Processors;
+namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 public class BoostQueryNodeProcessor : QueryNodeProcessorImpl
 {

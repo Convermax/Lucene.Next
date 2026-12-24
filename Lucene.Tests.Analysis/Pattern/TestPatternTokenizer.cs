@@ -1,7 +1,7 @@
 using System.Text;
 using System.Text.RegularExpressions;
-using Lucene.Analysis.Charfilter;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.CharFilters;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Pattern;

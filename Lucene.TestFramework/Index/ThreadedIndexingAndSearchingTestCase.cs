@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Internal.Tests;
 using Lucene.Search;
@@ -123,7 +123,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         }
                     }
 
-                    Lucene.Document.Document doc = docs.NextDoc();
+                    Lucene.Documents.Document doc = docs.NextDoc();
                     if (doc == null)
                     {
                         break;
@@ -178,10 +178,10 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                                 packID = this.pclass.packCount.GetAndIncrement() + "";
                             }
 
-                            Lucene.Document.Field packIDField = NewStringField("packID", packID, Field.Store.YES);
+                            Lucene.Documents.Field packIDField = NewStringField("packID", packID, Field.Store.YES);
                             IList<string> docIDs = new List<string>();
                             SubDocs subDocs = new SubDocs(packID, docIDs);
-                            List<Lucene.Document.Document> docsList = new List<Lucene.Document.Document>();
+                            List<Lucene.Documents.Document> docsList = new List<Lucene.Documents.Document>();
                             allSubDocs.Add(subDocs);
                             doc.Add(packIDField);
                             docsList.Add(TestUtil.CloneDocument(doc));
@@ -556,7 +556,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             {
                 if (liveDocs == null || liveDocs[docID])
                 {
-                    Lucene.Document.Document doc = storedFields.Document(docID);
+                    Lucene.Documents.Document doc = storedFields.Document(docID);
                     sum += doc.GetFields().Count;
                 }
             }
@@ -667,7 +667,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         }
 
                         lastDocID = docID;
-                        Lucene.Document.Document doc = storedFields.Document(docID);
+                        Lucene.Documents.Document doc = storedFields.Document(docID);
                         AssertEquals(subDocs.packID, doc["packID"]);
                     }
 

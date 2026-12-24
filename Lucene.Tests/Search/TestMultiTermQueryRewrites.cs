@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -22,7 +22,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         RandomIndexWriter swriter2 = new RandomIndexWriter(Random(), sdir2, new MockAnalyzer(Random()));
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("data", Convert.ToString(i), Field.Store.NO));
             writer.AddDocument(doc);
             ((i % 2 == 0) ? swriter1 : swriter2).AddDocument(doc);
@@ -283,7 +283,7 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
 
         )
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("text", s, Field.Store.NO));
             w.AddDocument(doc);
         }

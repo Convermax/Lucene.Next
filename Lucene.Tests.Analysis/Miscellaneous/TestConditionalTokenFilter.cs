@@ -3,11 +3,11 @@ using Lucene.Analysis.Classic;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.De;
 using Lucene.Analysis.In;
-using Lucene.Analysis.Ngram;
+using Lucene.Analysis.NGram;
 using Lucene.Analysis.Shingle;
 using Lucene.Analysis.Standard;
 using Lucene.Analysis.Synonym;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;

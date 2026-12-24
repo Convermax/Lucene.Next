@@ -2,7 +2,7 @@ using Lucene.Analysis;
 using Lucene.Index;
 using Lucene.Util;
 
-namespace Lucene.Document.Extensions
+namespace Lucene.Documents.Extensions
 {
     /*
      * Licensed to the Apache Software Foundation (ASF) under one or more

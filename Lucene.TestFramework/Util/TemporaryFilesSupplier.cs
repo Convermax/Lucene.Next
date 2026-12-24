@@ -1,4 +1,4 @@
-using Lucene.Tests.Mockfile;
+using Lucene.Tests.MockFile;
 using Lucene.Util;
 using static Lucene.Tests.Util.LuceneTestCase;
 

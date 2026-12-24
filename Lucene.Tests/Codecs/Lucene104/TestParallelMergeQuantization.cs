@@ -1,6 +1,6 @@
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene99;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -215,7 +215,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
         {
             for (int i = 0; i < vectors.Count; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(VectorField(vectors[i], sim, float16));
                 doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
                 w.AddDocument(doc);
@@ -247,11 +247,11 @@ public class TestParallelMergeQuantization : LuceneTestCase
         {
             float[] vector = new float[dim];
             vector[0] = 1;
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(VectorField(vector, sim, float16));
             doc.Add(new StringField("id", "gone", Field.Store.NO));
             w.AddDocument(doc);
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.DeleteDocuments(new Term("id", "gone"));
             w.ForceMerge(1);
         }
@@ -331,7 +331,7 @@ public class TestParallelMergeQuantization : LuceneTestCase
     /// <summary>
     /// A vector field "f", stored as fp16 or as fp32.
     /// </summary>
-    private static Lucene.Document.Field VectorField(float[] vector, VectorSimilarityFunction sim, bool float16)
+    private static Lucene.Documents.Field VectorField(float[] vector, VectorSimilarityFunction sim, bool float16)
     {
         if (float16 == false)
         {

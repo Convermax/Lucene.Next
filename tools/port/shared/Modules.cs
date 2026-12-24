@@ -7,6 +7,23 @@ static class Modules
         ["queryparser"] = "Lucene.QueryParser", ["analysis/common"] = "Lucene.Analysis", ["test-framework"] = "Lucene.TestFramework",
     };
 
+    /// <summary>
+    /// Packages that are more than Java's name with a capital: several words, which Java runs together, and those that would be called like one
+    /// of our classes and hide it. They are in the plural here, as in Lucene.NET.
+    /// </summary>
+    static readonly Dictionary<string, string> Packages = new()
+    {
+        ["bitvectors"] = "BitVectors", ["blockterms"] = "BlockTerms", ["blocktree"] = "BlockTree", ["blocktreeords"] = "BlockTreeOrds",
+        ["charfilter"] = "CharFilters", ["charstream"] = "CharStreams", ["cheapbastard"] = "CheapBastard", ["column"] = "Columns", ["commongrams"] = "CommonGrams",
+        ["document"] = "Documents", ["docvalues"] = "DocValues", ["intervalfn"] = "IntervalFn", ["minhash"] = "MinHash", ["mockfile"] = "MockFile", ["mockrandom"] = "MockRandom",
+        ["ngram"] = "NGram", ["perfield"] = "PerField", ["queryparser"] = "QueryParsers", ["ramonly"] = "RamOnly", ["sharedterms"] = "SharedTerms",
+        ["simpletext"] = "SimpleText", ["tokenattributes"] = "TokenAttributes", ["uniformsplit"] = "UniformSplit", ["valuesource"] = "ValueSources",
+        ["word2vec"] = "Word2Vec",
+    };
+
+    /// <summary>Our namespace and folder for a package of Java, both without what is around them.</summary>
+    public static string Package(string java) => Packages.GetValueOrDefault(java, char.ToUpperInvariant(java[0]) + java[1..]);
+
     /// <summary>Where Java keeps their code, for git.</summary>
     public static IEnumerable<string> Sources => Projects.Keys.Select(module => $"lucene/{module}/src");
 

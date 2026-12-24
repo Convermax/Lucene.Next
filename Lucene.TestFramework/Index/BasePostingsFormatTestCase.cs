@@ -1,7 +1,7 @@
 using System.Collections.Concurrent;
 using Lucene.Analysis;
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -124,7 +124,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("", "something", Field.Store.NO));
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader ir = iw.GetReader();
@@ -147,7 +147,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(GetCodec());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("", "", Field.Store.NO));
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader ir = iw.GetReader();
@@ -170,7 +170,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetCodec(GetCodec());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "value", Field.Store.NO));
         iw.AddDocument(doc);
         iw.AddDocument(doc);
@@ -194,7 +194,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetCodec(GetCodec());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("field", "value", Field.Store.NO));
         iw.AddDocument(doc);
         iw.AddDocument(doc);
@@ -221,7 +221,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         iwc.SetCodec(GetCodec());
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         iw.AddDocument(doc);
         doc.Add(NewStringField("ghostField", "something", Field.Store.NO));
         iw.AddDocument(doc);
@@ -261,7 +261,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
         for (int i = 0; i < 1000; i++)
         {
-            Lucene.Document.Document document = new Lucene.Document.Document();
+            Lucene.Documents.Document document = new Lucene.Documents.Document();
             document.Add(new StringField("id", i + "", Field.Store.NO));
             iw.AddDocument(document);
         }
@@ -303,7 +303,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
             // only add odd number
             if (i % 2 == 1)
             {
-                Lucene.Document.Document document = new Lucene.Document.Document();
+                Lucene.Documents.Document document = new Lucene.Documents.Document();
                 document.Add(new StringField("id", i + "", Field.Store.NO));
                 iw.AddDocument(document);
             }
@@ -363,14 +363,14 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         iwc.SetCodec(GetCodec());
         iwc.SetMergePolicy(NewLogMergePolicy());
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         document.Add(new StringField("id", "0", Field.Store.NO));
         document.Add(new StringField("suggest_field", "apples", Field.Store.NO));
         iw.AddDocument(document);
         // need another document so whole segment isn't deleted
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Commit();
-        document = new Lucene.Document.Document();
+        document = new Lucene.Documents.Document();
         document.Add(new StringField("id", "1", Field.Store.NO));
         document.Add(new StringField("suggest_field2", "apples", Field.Store.NO));
         iw.AddDocument(document);
@@ -381,7 +381,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         // second force merge creates a level 2 ghost field, causing MultiFields to include
         // "suggest_field" in its iteration, yet a null Terms is returned (no documents have
         // this field anymore)
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.ForceMerge(1);
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
         IndexSearcher indexSearcher = new IndexSearcher(reader);
@@ -419,8 +419,8 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         int bytesIndexed = 0;
         while (bytesIndexed < bytesToIndex)
         {
-            Lucene.Document.Document doc = docs.NextDoc();
-            Lucene.Document.Document justBodyDoc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = docs.NextDoc();
+            Lucene.Documents.Document justBodyDoc = new Lucene.Documents.Document();
             justBodyDoc.Add(doc.GetField("body"));
             w.AddDocument(justBodyDoc);
             bytesIndexed += (int)RamUsageTester.RamUsed(justBodyDoc);
@@ -699,7 +699,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
@@ -759,10 +759,10 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new AnonymousAnalyzer());
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
-        doc.Add(new Lucene.Document.Field("foo", "bar bar", ft));
+        doc.Add(new Lucene.Documents.Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
         // sugar method (FREQS)
@@ -854,7 +854,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new AnonymousAnalyzer1());
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("foo", "bar bar", Field.Store.NO));
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
@@ -1027,10 +1027,10 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new AnonymousAnalyzer2());
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
-        doc.Add(new Lucene.Document.Field("foo", "bar bar", ft));
+        doc.Add(new Lucene.Documents.Field("foo", "bar bar", ft));
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
         // sugar method (FREQS)
@@ -1210,7 +1210,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         Token token1 = new Token("bar", 0, 3);
         token1.SetPayload(new BytesRef("pay1"));
         Token token2 = new Token("bar", 4, 7);
@@ -1386,14 +1386,14 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         Token token1 = new Token("bar", 0, 3);
         token1.SetPayload(new BytesRef("pay1"));
         Token token2 = new Token("bar", 4, 7);
         token2.SetPayload(new BytesRef("pay2"));
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
-        doc.Add(new Lucene.Document.Field("foo", new CannedTokenStream(token1, token2), ft));
+        doc.Add(new Lucene.Documents.Field("foo", new CannedTokenStream(token1, token2), ft));
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(iw);
         // sugar method (FREQS)
@@ -1567,7 +1567,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
         dir.Dispose();
     }
 
-    protected override void AddRandomFields(Lucene.Document.Document doc)
+    protected override void AddRandomFields(Lucene.Documents.Document doc)
     {
         foreach (IndexOptions opts in Enum.GetValues<IndexOptions>())
         {
@@ -1582,7 +1582,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
             int numFields = Random().NextInt(5);
             for (int j = 0; j < numFields; ++j)
             {
-                doc.Add(new Lucene.Document.Field("f_" + opts, TestUtil.RandomSimpleString(Random(), 2), ft));
+                doc.Add(new Lucene.Documents.Field("f_" + opts, TestUtil.RandomSimpleString(Random(), 2), ft));
             }
         }
     }
@@ -1604,7 +1604,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
                 {
                     // Only keep the body field, and don't index term vectors on it, we only care about
                     // postings
-                    Lucene.Document.Document doc = docs.NextDoc();
+                    Lucene.Documents.Document doc = docs.NextDoc();
                     IndexableField body = doc.GetField("body");
                     AssertNotNull(body);
                     AssertNotNull(body.StringValue());
@@ -1624,7 +1624,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
     {
         Lucene.Store.Directory dir1 = NewDirectory();
         Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("f", "a", Field.Store.NO));
         doc.Add(new StringField("g", "b", Field.Store.NO));
         w1.AddDocument(doc);
@@ -1667,8 +1667,8 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
             }
 
             Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document emptyDoc = new Lucene.Document.Document();
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document emptyDoc = new Lucene.Documents.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("", "something", Field.Store.NO));
             int numEmptyDocs = TestUtil.NextInt(Random(), 0, 5000);
             int numDocs = TestUtil.NextInt(Random(), 4096, 20000);

@@ -1,6 +1,6 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
-using Lucene.Queries.Function.Valuesource;
+using Lucene.Queries.Function.ValueSources;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -18,11 +18,11 @@ public class TestSortedSetFieldSource : LuceneTestCase
         conf.SetMaxBufferedDocs(2);
         // prevent merges for this test
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new SortedSetDocValuesField("value", new BytesRef("baz")));
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new SortedSetDocValuesField("value", new BytesRef("foo")));
         doc.Add(new SortedSetDocValuesField("value", new BytesRef("bar")));
         doc.Add(NewStringField("id", "1", Field.Store.YES));

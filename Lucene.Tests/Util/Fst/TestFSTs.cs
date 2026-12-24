@@ -1,5 +1,5 @@
 //using Lucene.Tests.Util.Fst.FSTTester<Long>;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -317,7 +317,7 @@ public class TestFSTs : LuceneTestCase
         System.IO.FileSystemInfo tempDir = CreateTempDir("fstlines");
         Lucene.Store.Directory dir = NewFSDirectory(tempDir);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Document.Document doc;
+        Lucene.Documents.Document doc;
         int docCount = 0;
         while ((doc = docs.NextDoc()) != null && docCount < numDocs)
         {
@@ -900,8 +900,8 @@ public class TestFSTs : LuceneTestCase
             }
 
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE));
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            Lucene.Document.Field idField = NewStringField("id", "", Field.Store.NO);
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.NO);
             doc.Add(idField);
             int NUM_IDS = AtLeast(200);
             // final int NUM_IDS = (int) (377 * (1.0+random.nextDouble()));
@@ -1061,8 +1061,8 @@ public class TestFSTs : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field f = NewStringField("field", "", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field f = NewStringField("field", "", Field.Store.NO);
         doc.Add(f);
         int NUM_TERMS = (int)((1000 * RANDOM_MULTIPLIER * (1 + Random().NextDouble())));
         if (VERBOSE)

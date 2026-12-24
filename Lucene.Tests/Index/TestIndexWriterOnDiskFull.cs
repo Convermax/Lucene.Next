@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -619,7 +619,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         LogDocMergePolicy mp = new LogDocMergePolicy();
         mp.SetMergeFactor(2);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergeScheduler(new SerialMergeScheduler()).SetReaderPooling(true).SetMergePolicy(new AnonymousFilterMergePolicy(mp)));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("f", "doctor who", Field.Store.NO));
         w.AddDocument(doc);
         w.Commit();
@@ -666,7 +666,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
         // empty commit, to not create confusing situation with first commit
         writer.Commit();
         dir.SetMaxSizeInBytes(Math.Max(1, dir.SizeInBytes()));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         doc.Add(NewField("field", "aaa bbb ccc ddd eee fff ggg hhh iii jjj", customType));
         ExpectThrows<System.IO.IOException>(typeof(System.IO.IOException), (() =>
@@ -682,7 +682,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
     // like this to LuceneTestCase?
     private void AddDoc(Lucene.Index.IndexWriter writer)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         doc.Add(new NumericDocValuesField("numericdv", 1));
         doc.Add(new IntPoint("point", 1));
@@ -692,7 +692,7 @@ public class TestIndexWriterOnDiskFull : LuceneTestCase
 
     private void AddDocWithIndex(Lucene.Index.IndexWriter writer, int index)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("content", "aaa " + index, Field.Store.NO));
         doc.Add(NewTextField("id", "" + index, Field.Store.NO));
         doc.Add(new NumericDocValuesField("numericdv", 1));

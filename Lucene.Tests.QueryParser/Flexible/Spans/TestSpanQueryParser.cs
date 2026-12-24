@@ -1,10 +1,10 @@
 using Lucene.Queries.Spans;
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Core.Parser;
-using Lucene.Queryparser.Flexible.Core.Processors;
-using Lucene.Queryparser.Flexible.Standard.Parser;
-using Lucene.Queryparser.Flexible.Standard.Processors;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core.Parser;
+using Lucene.QueryParsers.Flexible.Core.Processors;
+using Lucene.QueryParsers.Flexible.Standard.Parser;
+using Lucene.QueryParsers.Flexible.Standard.Processors;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using System;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Spans;
+namespace Lucene.QueryParsers.Flexible.Spans;
 
 public class TestSpanQueryParser : LuceneTestCase
 {

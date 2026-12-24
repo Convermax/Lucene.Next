@@ -1,9 +1,9 @@
 using Lucene.Analysis;
-using Lucene.Queryparser.Classic;
+using Lucene.QueryParsers.Classic;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 
-namespace Lucene.Queryparser.Ext;
+namespace Lucene.QueryParsers.Ext;
 
 public class TestExtendableQueryParser : TestQueryParser
 {

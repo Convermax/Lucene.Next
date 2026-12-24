@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -110,7 +110,7 @@ public class TestSegmentTermEnum : LuceneTestCase
 
     private void AddDoc(Lucene.Index.IndexWriter writer, string value)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("content", value, Field.Store.NO));
         writer.AddDocument(doc);
     }

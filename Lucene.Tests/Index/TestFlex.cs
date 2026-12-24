@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -17,7 +17,7 @@ public class TestFlex : LuceneTestCase
         {
             if (iter == 0)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewTextField("field1", "this is field1", Field.Store.NO));
                 doc.Add(NewTextField("field2", "this is field2", Field.Store.NO));
                 doc.Add(NewTextField("field3", "aaa", Field.Store.NO));
@@ -46,7 +46,7 @@ public class TestFlex : LuceneTestCase
     {
         Lucene.Store.Directory d = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(TestUtil.AlwaysPostingsFormat(TestUtil.GetDefaultPostingsFormat())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("f", "a b c", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);

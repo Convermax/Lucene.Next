@@ -1,11 +1,11 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Standard.Config;
-using Lucene.Queryparser.Flexible.Standard.Parser;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Standard.Config;
+using Lucene.QueryParsers.Flexible.Standard.Parser;
 // javadocs
-using Lucene.Queryparser.Util;
+using Lucene.QueryParsers.Util;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -24,7 +24,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Precedence;
+namespace Lucene.QueryParsers.Flexible.Precedence;
 
 public class TestPrecedenceQueryParser : LuceneTestCase
 {

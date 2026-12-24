@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Util;
 
@@ -15,7 +15,7 @@ public class TestNumericComparator : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    var doc = new Lucene.Document.Document();
+                    var doc = new Lucene.Documents.Document();
                     doc.Add(NumericDocValuesField.IndexedField("long_field_1", i));
                     doc.Add(new LongPoint("long_field_2", i));
                     doc.Add(new NumericDocValuesField("long_field_2", i));
@@ -83,7 +83,7 @@ public class TestNumericComparator : LuceneTestCase
                 // index docs without missing values:
                 for (int i = 0; i < numDocs; i++)
                 {
-                    var doc = new Lucene.Document.Document();
+                    var doc = new Lucene.Documents.Document();
                     doc.Add(NumericDocValuesField.IndexedField("long_field_1", i));
                     doc.Add(new LongPoint("long_field_2", i));
                     doc.Add(new NumericDocValuesField("long_field_2", i));
@@ -95,7 +95,7 @@ public class TestNumericComparator : LuceneTestCase
                 }
 
                 // Index one doc with without long_field_1 and long_field_2 fields
-                var missingDoc = new Lucene.Document.Document();
+                var missingDoc = new Lucene.Documents.Document();
                 missingDoc.Add(new NumericDocValuesField("another_field", numDocs));
                 writer.AddDocument(missingDoc);
                 writer.Flush();
@@ -138,7 +138,7 @@ public class TestNumericComparator : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    var doc = new Lucene.Document.Document();
+                    var doc = new Lucene.Documents.Document();
                     doc.Add(NumericDocValuesField.IndexedField("field_1", i));
                     doc.Add(new LongPoint("field_2", i));
                     doc.Add(new NumericDocValuesField("field_2", i));

@@ -1,7 +1,7 @@
 using Lucene.Index;
 using Lucene.Search;
 
-namespace Lucene.Queryparser.Surround.Query;
+namespace Lucene.QueryParsers.Surround.Query;
 
 internal class SimpleTermRewriteQuery : RewriteQuery<SimpleTerm>
 {

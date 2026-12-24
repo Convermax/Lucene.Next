@@ -1,5 +1,5 @@
-using Lucene.Queryparser.Flexible.Core.Parser;
-using static Lucene.Queryparser.Flexible.Core.Parser.EscapeQuerySyntax;
+using Lucene.QueryParsers.Flexible.Core.Parser;
+using static Lucene.QueryParsers.Flexible.Core.Parser.EscapeQuerySyntax;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -12,7 +12,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Core.Nodes;
+namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
 public class PathQueryNode : QueryNodeImpl
 {

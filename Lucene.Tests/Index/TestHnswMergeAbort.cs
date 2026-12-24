@@ -1,7 +1,7 @@
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene104;
 using Lucene.Codecs.Lucene99;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using static Lucene.Util.Quantization.QuantizedByteVectorValues;
@@ -89,7 +89,7 @@ public class TestHnswMergeAbort : LuceneTestCase
                 {
                     for (int i = 0; i < DOCS_PER_SEGMENT; i++, id++)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         doc.Add(new StringField("id", Convert.ToString(id), Field.Store.NO));
                         float[] v = new float[DIM];
                         for (int j = 0; j < DIM; j++)

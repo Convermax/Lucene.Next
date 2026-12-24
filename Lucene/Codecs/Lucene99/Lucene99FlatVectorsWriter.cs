@@ -1,7 +1,7 @@
 using System.Runtime.InteropServices;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene95;
-using Lucene.Document.Column;
+using Lucene.Documents.Columns;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Util;

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -29,7 +29,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), index);
         for (int i = 0; i < data.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES)); // Field.Keyword("id",String.valueOf(i)));
             // Field.Keyword("all","all"));
             doc.Add(NewStringField("all", "all", Field.Store.YES));
@@ -490,7 +490,7 @@ public class TestBooleanMinShouldMatch : LuceneTestCase
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < h.Length; i++)
         {
-            Lucene.Document.Document d = storedFields.Document(h[i].doc);
+            Lucene.Documents.Document d = storedFields.Document(h[i].doc);
             float score = h[i].score;
             JavaSystem.err.Println("#" + i + ": " + f.Format(score) + " - " + d["id"] + " - " + d["data"]);
         }

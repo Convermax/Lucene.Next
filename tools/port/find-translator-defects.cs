@@ -34,14 +34,14 @@ foreach (string project in Modules.Projects.Values.Append("Lucene.Support"))
 foreach ((string module, string project) in Modules.Projects)
 {
     string root = Path.Combine(checkout, project) + Path.DirectorySeparatorChar;
-    ILookup<string, string> twins = texts.Keys.Where(path => path.StartsWith(root)).ToLookup(Key);
+    ILookup<string, string> twins = texts.Keys.Where(path => path.StartsWith(root)).ToLookup(path => Key(path, folder => folder));
     foreach (string path in twins.SelectMany(same => same)) CheckAlone(path, texts[path]);
     foreach (string path in Directory.EnumerateFiles(Path.Combine(java, "lucene", module, "src/java"), "*.java", SearchOption.AllDirectories))
     {
         string code = Regex.Replace(File.ReadAllText(path), @"/\*[\s\S]*?\*/|//.*", "");
         int jumps = Regex.Count(code, @"\b(?:break|continue)\s+([A-Za-z_]\w*)\s*;");
         int all = Regex.Count(code, @"catch \((?:final )?Error \w+\)|\binstanceof Error\b");
-        foreach (string twin in twins[Key(path)])
+        foreach (string twin in twins[Key(path, Modules.Package)])
         {
             int bad = Regex.Count(texts[twin], @"IsBad\(\)"), gotos = Regex.Count(texts[twin], @"\bgoto (?!case|default)\w+");
             if (bad < all) found["an Error is caught as any exception"].Add((twin, 0, $"Java has {all}, C# has {bad} IsBad"));
@@ -58,7 +58,8 @@ foreach ((string kind, var places) in found)
         Console.WriteLine($"{Path.GetRelativePath(checkout, path).Replace('\\', '/')}:{line} {note}");
 }
 
-static string Key(string path) => $"{Path.GetFileName(Path.GetDirectoryName(path))}/{Path.GetFileNameWithoutExtension(path)}".ToLowerInvariant();
+static string Key(string path, Func<string, string> ours) =>
+    $"{ours(Path.GetFileName(Path.GetDirectoryName(path))!)}/{Path.GetFileNameWithoutExtension(path)}".ToLowerInvariant();
 
 static int LineAt(string text, int index) => text.AsSpan(..index).Count('\n') + 1;
 

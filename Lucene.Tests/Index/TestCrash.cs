@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -23,7 +23,7 @@ public class TestCrash : LuceneTestCase
             writer.Commit();
         }
 
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         doc.Add(NewTextField("id", "0", Field.Store.NO));
         for (int i = 0; i < 157; i++)

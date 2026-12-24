@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -25,16 +25,16 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
         {
             // Two segments to merge. "tag" is absent from both.
-            Lucene.Document.Document a = new Lucene.Document.Document();
+            Lucene.Documents.Document a = new Lucene.Documents.Document();
             a.Add(new StringField("id", "a", Field.Store.NO));
             a.Add(new NumericDocValuesField("num", 0));
             w.AddDocument(a);
             w.Flush();
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Flush();
 
             w.UpdateNumericDocValue(new Term("id", "a"), "num", 7);
-            Lucene.Document.Document c = new Lucene.Document.Document();
+            Lucene.Documents.Document c = new Lucene.Documents.Document();
             c.Add(new BinaryDocValuesField("tag", new BytesRef("c")));
             w.AddDocument(c);
             w.FlushNextBuffer();
@@ -43,7 +43,7 @@ public class TestMergeDuringUnfinishedDocValuesUpdate : LuceneTestCase
             FutureTask<JavaVoid> lateUpdate = new FutureTask<JavaVoid>((Callable<JavaVoid>)(() =>
             {
                 w.UpdateBinaryDocValue(new Term("id", "a"), "tag", new BytesRef("a"));
-                w.AddDocument(new Lucene.Document.Document());
+                w.AddDocument(new Lucene.Documents.Document());
                 w.FlushNextBuffer();
                 return null;
             }));

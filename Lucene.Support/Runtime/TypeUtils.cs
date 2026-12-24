@@ -310,7 +310,7 @@ public static class TypeUtils
     private static List<string> GetNamespaceCandidates(string asmName, string ns)
     {
         // Try namespace verbatim and with its root replaced by the assembly name
-        // (e.g. Lucene.Tests.Util inside Lucene.TestFramework -> Lucene.TestFramework.Util).
+        // (e.g. Lucene.Tests.Util inside Lucene.TestFramework -> Lucene.Tests.Util).
         var nsCandidates = new List<string>(2) { ns };
         if (!string.IsNullOrEmpty(asmName) && !ns.StartsWith(asmName + ".", StringComparison.Ordinal) && !string.Equals(ns, asmName, StringComparison.Ordinal))
         {

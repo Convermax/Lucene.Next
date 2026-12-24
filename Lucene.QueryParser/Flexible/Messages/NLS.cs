@@ -11,7 +11,7 @@ using System.Threading;
 using System.Diagnostics;
 using System.Reflection;
 
-namespace Lucene.Queryparser.Flexible.Messages;
+namespace Lucene.QueryParsers.Flexible.Messages;
 
 public class NLS
 {
@@ -100,8 +100,8 @@ public class NLS
         FieldInfo[] fieldArray = clazz.GetDeclaredFields();
         // build a map of field names to Field objects
         int len = fieldArray.Length;
-        Dictionary<string, Lucene.Document.Field> fields = HashMap.NewHashMap(len);
-        foreach (Lucene.Document.Field field in fieldArray)
+        Dictionary<string, Lucene.Documents.Field> fields = HashMap.NewHashMap(len);
+        foreach (Lucene.Documents.Field field in fieldArray)
         {
             fields.Put(field.GetName(), field);
             LoadfieldValue(field, clazz);

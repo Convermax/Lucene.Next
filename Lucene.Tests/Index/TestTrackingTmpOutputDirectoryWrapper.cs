@@ -1,5 +1,5 @@
 using Lucene.Store;
-using Lucene.Tests.Mockfile;
+using Lucene.Tests.MockFile;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;

@@ -11,7 +11,7 @@ public class TestTermStates : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         IndexReader r = w.GetReader();
         IndexSearcher s = new IndexSearcher(r);
         TermStates states = TermStates.Build(s, new Term("foo", "bar"), Random().NextBoolean());

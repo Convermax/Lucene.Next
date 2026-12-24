@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using static Lucene.Index.IndexWriterConfig;
@@ -34,7 +34,7 @@ public class TestThreadedForceMerge : LuceneTestCase
             customType.SetOmitNorms(true);
             for (int i = 0; i < 200; i++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 d.Add(NewField("id", Convert.ToString(i), customType));
                 d.Add(NewField("contents", English.IntToEnglish(i), customType));
                 writer.AddDocument(d);
@@ -79,7 +79,7 @@ public class TestThreadedForceMerge : LuceneTestCase
                     writerFinal.ForceMerge(1, false);
                     for (int k = 0; k < 17 * (1 + iFinal); k++)
                     {
-                        Lucene.Document.Document d = new Lucene.Document.Document();
+                        Lucene.Documents.Document d = new Lucene.Documents.Document();
                         d.Add(NewField("id", iterFinal + "_" + iFinal + "_" + j + "_" + k, customType));
                         d.Add(NewField("contents", English.IntToEnglish(iFinal + k), customType));
                         writerFinal.AddDocument(d);

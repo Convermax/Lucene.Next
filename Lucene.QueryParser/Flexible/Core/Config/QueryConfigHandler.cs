@@ -1,5 +1,5 @@
-using Lucene.Queryparser.Flexible.Core.Processors;
-using Lucene.Queryparser.Flexible.Core.Util;
+using Lucene.QueryParsers.Flexible.Core.Processors;
+using Lucene.QueryParsers.Flexible.Core.Util;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -12,7 +12,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Core.Config;
+namespace Lucene.QueryParsers.Flexible.Core.Config;
 
 public abstract class QueryConfigHandler : AbstractQueryConfig
 {

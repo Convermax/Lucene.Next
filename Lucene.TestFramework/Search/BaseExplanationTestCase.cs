@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -50,12 +50,12 @@ public abstract class BaseExplanationTestCase : LuceneTestCase
         }
     }
 
-    public static Lucene.Document.Document CreateDoc(int index)
+    public static Lucene.Documents.Document CreateDoc(int index)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField(KEY, "" + index, Field.Store.NO));
         doc.Add(new SortedDocValuesField(KEY, new BytesRef("" + index)));
-        Lucene.Document.Field f = NewTextField(FIELD, docFields[index], Field.Store.NO);
+        Lucene.Documents.Field f = NewTextField(FIELD, docFields[index], Field.Store.NO);
         doc.Add(f);
         doc.Add(NewTextField(ALTFIELD, docFields[index], Field.Store.NO));
         return doc;

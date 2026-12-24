@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -128,7 +128,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, conf);
         for (int i = 0; i < 80; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("content", "aaa " + (i % 4), Field.Store.NO));
             w.AddDocument(doc);
         }
@@ -178,7 +178,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             int numDocs = TestUtil.NextInt(Random(), 20, 100);
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewTextField("content", "aaa " + (i % 4), Field.Store.NO));
                 w.AddDocument(doc);
             }
@@ -235,7 +235,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         int numDocs = AtLeast(200);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.NO));
             doc.Add(NewTextField("content", "aaa " + i, Field.Store.NO));
             w.AddDocument(doc);
@@ -286,7 +286,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         int numDocs = AtLeast(2400);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.NO));
             doc.Add(NewTextField("content", "aaa " + i, Field.Store.NO));
             w.AddDocument(doc);
@@ -352,7 +352,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         remainingDocs -= deletedThisPass;
         for (int i = 0; i < 50; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + (i + numDocs), Field.Store.NO));
             doc.Add(NewTextField("content", "aaa " + i, Field.Store.NO));
             w.AddDocument(doc);
@@ -672,7 +672,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         for (int i = 0; i < 15000 * RANDOM_MULTIPLIER; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             // Incompressible content so that merging 10 segments of size x creates a segment whose size
             // is about 10x
             byte[] idBytes = new byte[128];

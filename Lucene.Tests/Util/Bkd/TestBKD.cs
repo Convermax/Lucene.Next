@@ -3,7 +3,7 @@ using Lucene.Codecs;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
-using Lucene.Tests.Mockfile;
+using Lucene.Tests.MockFile;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using static Lucene.Index.PointValues;

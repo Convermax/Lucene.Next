@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -12,38 +12,38 @@ public class TestPerThreadPKLookup : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
-        Lucene.Document.Document doc;
-        doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc;
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("PK", "1", Field.Store.NO));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("PK", "2", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Flush();
         // Terms in PK is null.
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("PK2", "3", Field.Store.NO));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("PK2", "4", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Flush();
         Lucene.Index.DirectoryReader reader1 = DirectoryReader.Open(writer);
         PerThreadPKLookup pkLookup1 = new PerThreadPKLookup(reader1, "PK");
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("PK", "5", Field.Store.NO));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("PK", "6", Field.Store.NO));
         writer.AddDocument(doc);
         // Update liveDocs.
         writer.DeleteDocuments(new Term("PK", "1"));
         writer.Flush();
         // Terms in PK is null.
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("PK2", "7", Field.Store.NO));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("PK2", "8", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Flush();
@@ -57,10 +57,10 @@ public class TestPerThreadPKLookup : LuceneTestCase
         AssertEquals(1, pkLookup2.Lookup(NewBytesRef("2")));
         AssertEquals(4, pkLookup2.Lookup(NewBytesRef("5")));
         AssertEquals(-1, pkLookup2.Lookup(NewBytesRef("8")));
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("PK", "9", Field.Store.NO));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("PK", "10", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Flush();
@@ -81,16 +81,16 @@ public class TestPerThreadPKLookup : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE));
-        Lucene.Document.Document doc;
-        doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc;
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("PK", "1", Field.Store.NO));
         doc.Add(new KeywordField("version", "1", Field.Store.NO));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("PK", "1", Field.Store.NO));
         doc.Add(new KeywordField("version", "2", Field.Store.NO));
         writer.UpdateDocument(new Term("PK", "1"), doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new KeywordField("PK", "1", Field.Store.NO));
         doc.Add(new KeywordField("version", "3", Field.Store.NO));
         // PK updates will be merged to one update.

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -71,7 +71,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
             Random random = LuceneTestCase.Random();
             try
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new TextField("id", "1", Field.Store.NO));
                 writer.AddDocument(doc);
                 holder.reader = currentReader = DirectoryReader.Open(writer);

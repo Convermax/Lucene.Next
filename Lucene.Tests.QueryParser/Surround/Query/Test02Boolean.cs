@@ -1,6 +1,6 @@
 using Lucene.Tests.Util;
 
-namespace Lucene.Queryparser.Surround.Query;
+namespace Lucene.QueryParsers.Surround.Query;
 
 public class Test02Boolean : LuceneTestCase
 {

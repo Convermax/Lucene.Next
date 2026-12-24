@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -76,7 +76,7 @@ public class TestLiveFieldValues : LuceneTestCase
             }
             else
             {
-                Lucene.Document.Document doc = s.StoredFields().Document(hits.scoreDocs[0].doc);
+                Lucene.Documents.Document doc = s.StoredFields().Document(hits.scoreDocs[0].doc);
                 return (int)(doc.GetField("field").NumericValue());
             }
         }
@@ -94,7 +94,7 @@ public class TestLiveFieldValues : LuceneTestCase
                 for (int iter = 0; iter < iters; iter++)
                 {
                     // Add/update a document
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     // Threads must not update the same id at the
                     // same time:
                     if (threadRandom.NextDouble() <= addChance)

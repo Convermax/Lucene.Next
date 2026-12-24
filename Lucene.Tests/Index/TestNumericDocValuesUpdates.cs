@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -13,16 +13,16 @@ namespace Lucene.Index;
 
 public class TestNumericDocValuesUpdates : LuceneTestCase
 {
-    private Lucene.Document.Document Doc(int id)
+    private Lucene.Documents.Document Doc(int id)
     {
         // make sure we don't set the doc's value to 0, to not confuse with a document that's missing
         // values
         return Doc(id, id + 1);
     }
 
-    private Lucene.Document.Document Doc(int id, long val)
+    private Lucene.Documents.Document Doc(int id, long val)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "doc-" + id, Field.Store.NO));
         doc.Add(new NumericDocValuesField("val", val));
         return doc;
@@ -429,7 +429,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         for (int i = 0; i < 4; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.NO));
             doc.Add(new NumericDocValuesField("ndv", i));
             doc.Add(new BinaryDocValuesField("bdv", NewBytesRef(Convert.ToString(i))));
@@ -489,7 +489,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.NO));
             doc.Add(new NumericDocValuesField("ndv1", i));
             doc.Add(new NumericDocValuesField("ndv2", i));
@@ -523,7 +523,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("dvUpdateKey", "dv", Field.Store.NO));
             if (i == 0)
             {
@@ -578,7 +578,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("key", "doc", Field.Store.NO));
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         // flushed document
@@ -607,7 +607,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         conf.SetCodec(new AnonymousAssertingCodec());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("key", "doc", Field.Store.NO));
         doc.Add(new NumericDocValuesField("ndv", 5));
         doc.Add(new SortedDocValuesField("sorted", NewBytesRef("value")));
@@ -647,7 +647,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("key", "doc", Field.Store.NO));
         doc.Add(new NumericDocValuesField("ndv", 5));
         // flushed document
@@ -691,7 +691,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 JavaSystem.@out.Println("\nTEST: round=" + rnd);
             }
 
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("key", "doc", Field.Store.NO));
             doc.Add(new NumericDocValuesField("ndv", -1));
             int numDocs = AtLeast(30);
@@ -760,7 +760,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             // forceMerge is called, the index will be with one segment and deletes
             // and some MPs might now merge it, thereby invalidating test's
             // assumption that the reader has no deletes).
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(docid), Field.Store.YES));
             doc.Add(new StringField("key", "doc", Field.Store.NO));
             doc.Add(new NumericDocValuesField("ndv", value));
@@ -816,7 +816,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             StoredFields storedFields = r.StoredFields();
             for (int i = 0; i < r.MaxDoc(); i++)
             {
-                Lucene.Document.Document rdoc = storedFields.Document(i);
+                Lucene.Documents.Document rdoc = storedFields.Document(i);
                 AssertEquals(i, ndv.NextDoc());
                 AssertEquals("docid=" + i + " has wrong ndv value; doc=" + rdoc, value, ndv.LongValue());
             }
@@ -834,7 +834,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("k1", "v1", Field.Store.NO));
         doc.Add(new StringField("k2", "v2", Field.Store.NO));
         doc.Add(new NumericDocValuesField("ndv", 5));
@@ -906,7 +906,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 int id = docs.Count;
                 // add new doc
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewStringField("id", Convert.ToString(id), Field.Store.YES));
                 doc.Add(new NumericDocValuesField("number", value));
                 int sortValue = Random().NextInt(sortValueRange);
@@ -974,7 +974,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                     long lastSortValue = long.MinValue;
                     for (int i = 0; i < leafReader.MaxDoc(); i++)
                     {
-                        Lucene.Document.Document doc = storedFields.Document(i);
+                        Lucene.Documents.Document doc = storedFields.Document(i);
                         OneSortDoc sortDoc = docs[int.Parse(doc["id"])];
                         AssertEquals(i, values.NextDoc());
                         AssertEquals(i, sortValues.NextDoc());
@@ -1048,7 +1048,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
             for (int j = 0; j < numDocs; j++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("id", "doc-" + docID, Field.Store.YES));
                 // update key
                 doc.Add(new StringField("key", "all", Field.Store.NO));
@@ -1144,20 +1144,20 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // legit.
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // first segment with NDV
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "doc0", Field.Store.NO));
         doc.Add(new NumericDocValuesField("ndv", 3));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         // document without 'ndv' field
         doc.Add(new StringField("id", "doc4", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Commit();
         // second segment with no NDV
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "doc1", Field.Store.NO));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         // document that isn't updated
         doc.Add(new StringField("id", "doc2", Field.Store.NO));
         writer.AddDocument(doc);
@@ -1193,21 +1193,21 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // legit.
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // first segment with NDV
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "doc0", Field.Store.NO));
         doc.Add(new NumericDocValuesField("ndv", 3));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         // document without 'ndv' field
         doc.Add(new StringField("id", "doc4", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Commit();
         // second segment with no NDV, but another dv field "foo"
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "doc1", Field.Store.NO));
         doc.Add(new NumericDocValuesField("foo", 3));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         // document that isn't updated
         doc.Add(new StringField("id", "doc2", Field.Store.NO));
         writer.AddDocument(doc);
@@ -1266,7 +1266,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // legit.
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
         // first segment with ndv and ndv2 fields
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "doc0", Field.Store.NO));
         doc.Add(new NumericDocValuesField("ndv", 5));
         doc.Add(new StringField("ndv2", "10", Field.Store.NO));
@@ -1274,7 +1274,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.AddDocument(doc);
         writer.Commit();
         // second segment with no ndv and ndv2 fields
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "doc1", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Commit();
@@ -1310,7 +1310,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("f", "mock-value", Field.Store.NO));
         doc.Add(new NumericDocValuesField("f", 5));
         writer.AddDocument(doc);
@@ -1338,7 +1338,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         int numDocs = TEST_NIGHTLY ? AtLeast(2000) : AtLeast(200);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
             double group = Random().NextDouble();
             string g;
@@ -1517,7 +1517,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         int numDocs = AtLeast(10);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
             long value = randomValues.NextValue();
             doc.Add(new NumericDocValuesField("f", value));
@@ -1560,7 +1560,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // disable merges to simplify test assertions.
         conf.SetCodec(new AnonymousAssertingCodec1());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "d0", Field.Store.NO));
         doc.Add(new NumericDocValuesField("f1", 5L));
         doc.Add(new NumericDocValuesField("f2", 13L));
@@ -1571,7 +1571,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         conf = NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE);
         conf.SetCodec(new AnonymousAssertingCodec2());
         writer = new Lucene.Index.IndexWriter(dir, conf);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "d1", Field.Store.NO));
         doc.Add(new NumericDocValuesField("f1", 17L));
         doc.Add(new NumericDocValuesField("f2", 2L));
@@ -1626,7 +1626,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // create first index
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", RandomPicks.RandomFrom(Random(), randomTerms), Field.Store.NO));
             doc.Add(new NumericDocValuesField("ndv", 4L));
             doc.Add(new NumericDocValuesField("control", 8L));
@@ -1687,7 +1687,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             // create first index
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
                 doc.Add(new NumericDocValuesField("a1", 0L));
                 doc.Add(new NumericDocValuesField("a2", 1L));
@@ -1702,7 +1702,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             // create second index
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
                 doc.Add(new NumericDocValuesField("i1", 0L));
                 doc.Add(new NumericDocValuesField("i2", 1L));
@@ -1767,7 +1767,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             // create first index
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
                 doc.Add(new NumericDocValuesField("ndv", 4L));
                 doc.Add(new NumericDocValuesField("control", 8L));
@@ -1783,7 +1783,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             // create second index
             for (int i = numDocs; i < numDocs * 2; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
                 doc.Add(new NumericDocValuesField("ndv", 2L));
                 doc.Add(new NumericDocValuesField("control", 4L));
@@ -1862,7 +1862,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // time.
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxDocValuesOverlays(0);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "d0", Field.Store.NO));
         doc.Add(new NumericDocValuesField("f1", 1L));
         doc.Add(new NumericDocValuesField("f2", 1L));
@@ -1915,7 +1915,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // build a large index with many NDV fields and update terms
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int numUpdateTerms = TestUtil.NextInt(random, 1, numTerms / 10);
             for (int j = 0; j < numUpdateTerms; j++)
             {
@@ -1973,7 +1973,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("upd", "t1", Field.Store.NO));
         doc.Add(new StringField("upd", "t2", Field.Store.NO));
         doc.Add(new NumericDocValuesField("f1", 1L));
@@ -2011,7 +2011,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "doc", Field.Store.NO));
         doc.Add(new NumericDocValuesField("f1", 1L));
         writer.AddDocument(doc);
@@ -2036,7 +2036,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "doc", Field.Store.NO));
         doc.Add(new NumericDocValuesField("f1", 1L));
         writer.AddDocument(doc);
@@ -2094,7 +2094,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         int numDocs = 10;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "doc" + i, Field.Store.NO));
             doc.Add(new NumericDocValuesField("f", 1L));
             writer.AddDocument(doc);

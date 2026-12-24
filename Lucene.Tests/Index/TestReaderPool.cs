@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -296,7 +296,7 @@ public class TestReaderPool : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig());
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Document.Document document = new Lucene.Document.Document();
+            Lucene.Documents.Document document = new Lucene.Documents.Document();
             document.Add(new StringField("id", "" + i, Field.Store.YES));
             document.Add(new NumericDocValuesField("number", i));
             writer.AddDocument(document);

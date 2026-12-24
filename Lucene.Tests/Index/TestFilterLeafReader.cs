@@ -1,5 +1,5 @@
 using System.Reflection;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -142,13 +142,13 @@ public class TestFilterLeafReader : LuceneTestCase
     {
         Lucene.Store.Directory directory = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document d1 = new Lucene.Document.Document();
+        Lucene.Documents.Document d1 = new Lucene.Documents.Document();
         d1.Add(NewTextField("default", "one two", Field.Store.YES));
         writer.AddDocument(d1);
-        Lucene.Document.Document d2 = new Lucene.Document.Document();
+        Lucene.Documents.Document d2 = new Lucene.Documents.Document();
         d2.Add(NewTextField("default", "one three", Field.Store.YES));
         writer.AddDocument(d2);
-        Lucene.Document.Document d3 = new Lucene.Document.Document();
+        Lucene.Documents.Document d3 = new Lucene.Documents.Document();
         d3.Add(NewTextField("default", "two four", Field.Store.YES));
         writer.AddDocument(d3);
         writer.ForceMerge(1);
@@ -218,7 +218,7 @@ public class TestFilterLeafReader : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader dr = w.GetReader();
         LeafReader r = dr.Leaves()[0].Reader();
         FilterLeafReader r2 = new AnonymousFilterLeafReader(r);

@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -16,8 +16,8 @@ public class TestSearchWithThreads : LuceneTestCase
         int numDocs = TEST_NIGHTLY ? AtLeast(10000) : AtLeast(200);
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field body = NewTextField("body", "", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field body = NewTextField("body", "", Field.Store.NO);
         doc.Add(body);
         StringBuilder sb = new StringBuilder();
         for (int docCount = 0; docCount < numDocs; docCount++)

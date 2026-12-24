@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -158,7 +158,7 @@ public class TestTopDocsMerge : LuceneTestCase
 
             for (int docIDX = 0; docIDX < numDocs; docIDX++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new SortedDocValuesField("string", new BytesRef(TestUtil.RandomRealisticUnicodeString(Random()))));
                 doc.Add(NewTextField("text", content[Random().NextInt(content.Length)], Field.Store.NO));
                 doc.Add(new FloatDocValuesField("float", Random().NextFloat()));

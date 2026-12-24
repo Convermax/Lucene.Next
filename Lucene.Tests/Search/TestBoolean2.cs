@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Store;
@@ -80,7 +80,7 @@ public class TestBoolean2 : LuceneTestCase
         // we'll make a ton of docs, disable store/norms/vectors
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetOmitNorms(true);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         for (int filler = 0; filler < PRE_FILLER_DOCS; filler++)
         {
             writer.AddDocument(doc);
@@ -88,9 +88,9 @@ public class TestBoolean2 : LuceneTestCase
 
         for (int i = 0; i < docFields.Length; i++)
         {
-            doc.Add(new Lucene.Document.Field(field, docFields[i], ft));
+            doc.Add(new Lucene.Documents.Field(field, docFields[i], ft));
             writer.AddDocument(doc);
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             for (int filler = 0; filler < NUM_FILLER_DOCS; filler++)
             {
                 writer.AddDocument(doc);
@@ -171,15 +171,15 @@ public class TestBoolean2 : LuceneTestCase
         // randomized codecs are sometimes too costly for this test:
         iwc.SetCodec(TestUtil.GetDefaultCodec());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir2, iwc);
-        doc = new Lucene.Document.Document();
-        doc.Add(new Lucene.Document.Field("field2", "xxx", ft));
+        doc = new Lucene.Documents.Document();
+        doc.Add(new Lucene.Documents.Field("field2", "xxx", ft));
         for (int i = 0; i < NUM_EXTRA_DOCS / 2; i++)
         {
             w.AddDocument(doc);
         }
 
-        doc = new Lucene.Document.Document();
-        doc.Add(new Lucene.Document.Field("field2", "big bad bug", ft));
+        doc = new Lucene.Documents.Document();
+        doc.Add(new Lucene.Documents.Field("field2", "big bad bug", ft));
         for (int i = 0; i < NUM_EXTRA_DOCS / 2; i++)
         {
             w.AddDocument(doc);

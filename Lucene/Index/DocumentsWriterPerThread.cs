@@ -1,6 +1,6 @@
 using System.Runtime.CompilerServices;
 using Lucene.Codecs;
-using Lucene.Document.Column;
+using Lucene.Documents.Columns;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Util;

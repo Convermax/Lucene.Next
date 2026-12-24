@@ -1,6 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene99;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Util;
 
@@ -169,7 +169,7 @@ public class TestIncrementalHnswGraphMergerBaseSelection : LuceneTestCase
             {
                 for (int i = 0; i < docs[s]; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StringField(ID_FIELD, s + "_" + i, Field.Store.NO));
                     float[] v = new float[DIM];
                     for (int j = 0; j < DIM; j++)

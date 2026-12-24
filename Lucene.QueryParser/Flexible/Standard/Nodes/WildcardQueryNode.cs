@@ -1,5 +1,5 @@
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Core.Parser;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core.Parser;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -12,7 +12,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Nodes;
+namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
 public class WildcardQueryNode : FieldQueryNode
 {

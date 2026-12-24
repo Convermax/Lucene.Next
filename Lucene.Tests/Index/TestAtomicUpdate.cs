@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -50,7 +50,7 @@ public class TestAtomicUpdate : LuceneTestCase
             // Update all 100 docs...
             for (int i = 0; i < 100; i++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 d.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
                 d.Add(NewTextField("contents", English.IntToEnglish(i + 10 * currentIteration), Field.Store.NO));
                 d.Add(new IntPoint("doc", i));
@@ -92,7 +92,7 @@ public class TestAtomicUpdate : LuceneTestCase
         // Establish a base index of 100 docs:
         for (int i = 0; i < 100; i++)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
             d.Add(NewTextField("contents", English.IntToEnglish(i), Field.Store.NO));
             if ((i - 1) % 7 == 0)

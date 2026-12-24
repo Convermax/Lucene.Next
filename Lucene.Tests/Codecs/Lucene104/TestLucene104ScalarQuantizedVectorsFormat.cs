@@ -1,5 +1,5 @@
 using Lucene.Codecs.Lucene95;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -50,7 +50,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     knnField.SetVectorValue(RandomVector(dims));
                     doc.Add(knnField);
                     w.AddDocument(doc);
@@ -85,7 +85,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     knnField.SetVectorValue(RandomNormalizedFloat16Vector(dims));
                     doc.Add(knnField);
                     w.AddDocument(doc);
@@ -221,9 +221,9 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
         }
     }
 
-    private static Lucene.Document.Document CentroidDoc(string fieldName, string id, float[] vector, VectorSimilarityFunction similarityFunction)
+    private static Lucene.Documents.Document CentroidDoc(string fieldName, string id, float[] vector, VectorSimilarityFunction similarityFunction)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", id, Field.Store.NO));
         doc.Add(new KnnFloatVectorField(fieldName, vector, similarityFunction));
         return doc;
@@ -250,7 +250,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     knnField.SetVectorValue(RandomVector(dims));
                     doc.Add(knnField);
                     w.AddDocument(doc);
@@ -320,7 +320,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
             {
                 for (int i = 0; i < 2; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new KnnFloatVectorField("field", RandomVector(dims), VectorSimilarityFunction.EUCLIDEAN));
                     w.AddDocument(doc);
                 }
@@ -358,7 +358,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     knnField.SetVectorValue(RandomNormalizedFloat16Vector(dims));
                     doc.Add(knnField);
                     w.AddDocument(doc);
@@ -460,7 +460,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new KnnFloat16VectorField(vectorFieldName, vectors[i], similarityFunction));
                     w.AddDocument(doc);
                 }
@@ -530,7 +530,7 @@ public class TestLucene104ScalarQuantizedVectorsFormat : BaseKnnVectorsFormatTes
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new KnnFloat16VectorField(vectorFieldName, RandomNormalizedFloat16Vector(dim), similarityFunction));
                     w.AddDocument(doc);
                 }

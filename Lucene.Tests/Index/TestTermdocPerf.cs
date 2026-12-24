@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -57,7 +57,7 @@ public class TestTermdocPerf : LuceneTestCase
     internal virtual void AddDocs(Random random, Lucene.Store.Directory dir, int ndocs, string field, string val, int maxTF, float percentDocs)
     {
         Analyzer analyzer = new AnonymousAnalyzer(val, random, percentDocs, maxTF);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField(field, val, Field.Store.NO));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetOpenMode(OpenMode.CREATE).SetMaxBufferedDocs(100).SetMergePolicy(NewLogMergePolicy(100)));
         for (int i = 0; i < ndocs; i++)

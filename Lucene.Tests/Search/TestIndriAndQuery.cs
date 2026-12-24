@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -25,28 +25,28 @@ public class TestIndriAndQuery : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), index, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, true, MockTokenFilter.ENGLISH_STOPSET)).SetSimilarity(sim).SetMergePolicy(NewLogMergePolicy()));
         // Query is "President Washington"
         {
-            Lucene.Document.Document d1 = new Lucene.Document.Document();
+            Lucene.Documents.Document d1 = new Lucene.Documents.Document();
             d1.Add(NewField("id", "d1", TextField.TYPE_STORED));
             d1.Add(NewTextField("body", "President Washington was the first leader of the US", Field.Store.YES));
             writer.AddDocument(d1);
         }
 
         {
-            Lucene.Document.Document d2 = new Lucene.Document.Document();
+            Lucene.Documents.Document d2 = new Lucene.Documents.Document();
             d2.Add(NewField("id", "d2", TextField.TYPE_STORED));
             d2.Add(NewTextField("body", "The president is head of the executive branch of government", Field.Store.YES));
             writer.AddDocument(d2);
         }
 
         {
-            Lucene.Document.Document d3 = new Lucene.Document.Document();
+            Lucene.Documents.Document d3 = new Lucene.Documents.Document();
             d3.Add(NewField("id", "d3", TextField.TYPE_STORED));
             d3.Add(NewTextField("body", "George Washington was a general in the Revolutionary War", Field.Store.YES));
             writer.AddDocument(d3);
         }
 
         {
-            Lucene.Document.Document d4 = new Lucene.Document.Document();
+            Lucene.Documents.Document d4 = new Lucene.Documents.Document();
             d4.Add(NewField("id", "d4", TextField.TYPE_STORED));
             d4.Add(NewTextField("body", "A company or college can have a president", Field.Store.YES));
             writer.AddDocument(d4);
@@ -123,7 +123,7 @@ public class TestIndriAndQuery : LuceneTestCase
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < h.Length; i++)
         {
-            Lucene.Document.Document d = storedFields.Document(h[i].doc);
+            Lucene.Documents.Document d = storedFields.Document(h[i].doc);
             float score = h[i].score;
             JavaSystem.err.Println("#" + i + ": " + score + " - " + d["body"]);
         }

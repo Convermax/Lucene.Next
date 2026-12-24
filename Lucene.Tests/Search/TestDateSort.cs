@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -51,7 +51,7 @@ public class TestDateSort : LuceneTestCase
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < hits.Length; i++)
         {
-            Lucene.Document.Document document = storedFields.Document(hits[i].doc);
+            Lucene.Documents.Document document = storedFields.Document(hits[i].doc);
             string text = document[TEXT_FIELD];
             actualOrder[i] = text;
         }
@@ -66,15 +66,15 @@ public class TestDateSort : LuceneTestCase
         AssertEquals(Arrays.AsList(expectedOrder), Arrays.AsList(actualOrder));
     }
 
-    private Lucene.Document.Document CreateDocument(string text, long time)
+    private Lucene.Documents.Document CreateDocument(string text, long time)
     {
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         // Add the text field.
-        Lucene.Document.Field textField = NewTextField(TEXT_FIELD, text, Field.Store.YES);
+        Lucene.Documents.Field textField = NewTextField(TEXT_FIELD, text, Field.Store.YES);
         document.Add(textField);
         // Add the date/time field.
         string dateTimeString = DateTools.TimeToString(time, DateTools.Resolution.SECOND);
-        Lucene.Document.Field dateTimeField = NewStringField(DATE_TIME_FIELD, dateTimeString, Field.Store.YES);
+        Lucene.Documents.Field dateTimeField = NewStringField(DATE_TIME_FIELD, dateTimeString, Field.Store.YES);
         document.Add(dateTimeField);
         document.Add(new SortedDocValuesField(DATE_TIME_FIELD, NewBytesRef(dateTimeString)));
         return document;

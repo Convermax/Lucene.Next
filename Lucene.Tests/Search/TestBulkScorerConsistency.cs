@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
@@ -52,7 +52,7 @@ public class TestBulkScorerConsistency : LuceneTestCase
             {
                 for (int i = 0; i < 100; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StringField("f", i % 2 == 0 ? "even" : "odd", Field.Store.NO));
                     w.AddDocument(doc);
                 }
@@ -93,7 +93,7 @@ public class TestBulkScorerConsistency : LuceneTestCase
             {
                 for (int i = 0; i < maxDoc; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     // Most docs: "aaa" (ord 0). Every 100th: "ccc" (ord 2) to establish the 3-term vocab.
                     // Last doc: "bbb" (ord 1) — inside bounding range [0,2] but NOT in set {0,2}.
                     string val = (i == maxDoc - 1) ? "bbb" : (i % 100 == 0 ? "ccc" : "aaa");

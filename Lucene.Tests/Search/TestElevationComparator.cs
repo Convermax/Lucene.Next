@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -97,9 +97,9 @@ public class TestElevationComparator : LuceneTestCase
         return new BoostQuery(q, 0F);
     }
 
-    private Lucene.Document.Document Adoc(string[] vals)
+    private Lucene.Documents.Document Adoc(string[] vals)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         for (int i = 0; i < vals.Length - 2; i += 2)
         {
             doc.Add(NewTextField(vals[i], vals[i + 1], Field.Store.YES));

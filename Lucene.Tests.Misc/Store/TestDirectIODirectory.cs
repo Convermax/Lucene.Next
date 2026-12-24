@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -66,8 +66,8 @@ public class TestDirectIODirectory : BaseDirectoryTestCase
         {
             using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
-                Lucene.Document.Field field = NewField("field", "foo bar", TextField.TYPE_STORED);
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                Lucene.Documents.Field field = NewField("field", "foo bar", TextField.TYPE_STORED);
                 doc.Add(field);
                 iw.AddDocument(doc);
                 iw.Commit();

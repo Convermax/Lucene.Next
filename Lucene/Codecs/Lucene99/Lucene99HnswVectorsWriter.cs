@@ -1,5 +1,5 @@
 using Lucene.Codecs.Hnsw;
-using Lucene.Document.Column;
+using Lucene.Documents.Columns;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;

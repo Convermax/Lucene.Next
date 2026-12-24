@@ -1,6 +1,6 @@
 using System.Text;
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -101,9 +101,9 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
         AssertEquals(3, tfs[2]);
     }
 
-    internal static Lucene.Document.Document Doc(string v1, string v2)
+    internal static Lucene.Documents.Document Doc(string v1, string v2)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField(F1, v1, Field.Store.YES));
         doc.Add(new TextField(F2, v2, Field.Store.YES));
         return doc;

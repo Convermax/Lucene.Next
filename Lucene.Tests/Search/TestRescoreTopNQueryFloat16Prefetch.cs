@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using Lucene.Codecs.Lucene104;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -45,7 +45,7 @@ public class TestRescoreTopNQueryFloat16Prefetch : LuceneTestCase
                     {
                         int id = s * perSegment + i;
                         short[] vector = TestVectorUtil.RandomVectorFloat16(DIMS);
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         doc.Add(new IntField("id", id, Field.Store.YES));
                         doc.Add(new KnnFloat16VectorField(FIELD, vector, SIMILARITY));
                         writer.AddDocument(doc);
@@ -81,7 +81,7 @@ public class TestRescoreTopNQueryFloat16Prefetch : LuceneTestCase
                 // Deferring the scoring behind the prefetch window must not change the scores.
                 foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
                 {
-                    Lucene.Document.Document doc = searcher.StoredFields().Document(scoreDoc.doc);
+                    Lucene.Documents.Document doc = searcher.StoredFields().Document(scoreDoc.doc);
                     int id = doc.GetField("id").NumericValue().IntValue();
                     short[] docVector = vectors.GetValueOrDefault(id);
                     AssertNotNull("vector for id " + id + " not found", docVector);

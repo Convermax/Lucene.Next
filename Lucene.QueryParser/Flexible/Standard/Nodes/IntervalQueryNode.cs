@@ -1,9 +1,9 @@
 using Lucene.Analysis;
 using Lucene.Queries.Intervals;
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Core.Parser;
-using Lucene.Queryparser.Flexible.Standard.Nodes.Intervalfn;
-using Lucene.Queryparser.Flexible.Standard.Parser;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core.Parser;
+using Lucene.QueryParsers.Flexible.Standard.Nodes.IntervalFn;
+using Lucene.QueryParsers.Flexible.Standard.Parser;
 using Lucene.Search;
 using System;
 using System.Collections.Generic;
@@ -17,7 +17,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Nodes;
+namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
 public class IntervalQueryNode : QueryNodeImpl, FieldableNode
 {

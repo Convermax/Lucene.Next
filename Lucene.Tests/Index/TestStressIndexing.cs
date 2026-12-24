@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
@@ -67,7 +67,7 @@ public class TestStressIndexing : LuceneTestCase
             // Add 10 docs:
             for (int j = 0; j < 10; j++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 int n = Random().NextInt();
                 d.Add(NewStringField("id", Convert.ToString(nextID++), Field.Store.YES));
                 d.Add(NewTextField("contents", English.IntToEnglish(n), Field.Store.NO));

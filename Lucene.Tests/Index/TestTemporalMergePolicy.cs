@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -196,7 +196,7 @@ public class TestTemporalMergePolicy : LuceneTestCase
         {
             for (int doc = 0; doc < 10; doc++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 long timestamp = nowMicros + (doc * 1000000L);
                 d.Add(new LongPoint("timestamp_tl", timestamp));
                 d.Add(new NumericDocValuesField("timestamp_tl", timestamp));

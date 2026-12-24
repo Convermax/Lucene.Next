@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -65,10 +65,10 @@ public class TestConstantScoreQuery : LuceneTestCase
     {
         Lucene.Store.Directory d = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), d);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("field", "a", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("field", "b", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -92,8 +92,8 @@ public class TestConstantScoreQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field f = NewTextField("field", "a b", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field f = NewTextField("field", "a b", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();

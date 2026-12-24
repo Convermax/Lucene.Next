@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
@@ -181,7 +181,7 @@ public class TestTransactions : LuceneTestCase
             customType.SetStoreTermVectors(true);
             for (int j = 0; j < 10; j++)
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 int n = Random().NextInt();
                 d.Add(NewField("id", Convert.ToString(nextID++), customType));
                 d.Add(NewTextField("contents", English.IntToEnglish(n), Field.Store.NO));
@@ -248,7 +248,7 @@ public class TestTransactions : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         for (int j = 0; j < 7; j++)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             int n = Random().NextInt();
             d.Add(NewTextField("contents", English.IntToEnglish(n), Field.Store.NO));
             writer.AddDocument(d);

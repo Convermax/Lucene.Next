@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Knn;
 using Lucene.Util;
@@ -35,12 +35,12 @@ public class TestKnnByteVectorQuery : BaseKnnVectorQueryTestCase
         return v;
     }
 
-    internal override Lucene.Document.Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
+    internal override Lucene.Documents.Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
     {
         return new KnnByteVectorField(name, FloatToBytes(vector), similarityFunction);
     }
 
-    internal override Lucene.Document.Field GetKnnVectorField(string name, float[] vector)
+    internal override Lucene.Documents.Field GetKnnVectorField(string name, float[] vector)
     {
         return new KnnByteVectorField(name, FloatToBytes(vector), VectorSimilarityFunction.EUCLIDEAN);
     }

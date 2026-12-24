@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -62,7 +62,7 @@ internal class RandomIndexBuilder
         {
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
                 foreach (FieldSpec spec in specs)
                 {
@@ -88,7 +88,7 @@ internal class RandomIndexBuilder
                 for (int i = 0; i < toUpdate; i++)
                 {
                     int id = random.NextInt(numDocs);
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StringField("id", Convert.ToString(id), Field.Store.NO));
                     foreach (FieldSpec spec in specs)
                     {
@@ -165,7 +165,7 @@ internal class RandomIndexBuilder
         };
     }
 
-    private void AddFieldValue(Lucene.Document.Document doc, FieldSpec spec, int docId)
+    private void AddFieldValue(Lucene.Documents.Document doc, FieldSpec spec, int docId)
     {
         switch (spec.kind)
         {

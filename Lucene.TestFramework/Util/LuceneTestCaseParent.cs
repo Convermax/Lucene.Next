@@ -1,16 +1,16 @@
 using System.Text;
 using Lucene.Analysis;
 using Lucene.Codecs;
-using Lucene.Codecs.Bitvectors;
+using Lucene.Codecs.BitVectors;
 using Lucene.Codecs.Hnsw;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Internal.Tests;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
-using Lucene.Tests.Mockfile;
+using Lucene.Tests.MockFile;
 using Lucene.Tests.Search;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util.Automaton;
@@ -67,7 +67,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         public SetupAndRestoreStaticEnv GetClassEnv() => classEnv;
         public TemporaryFilesSupplier GetTempFilesSupplier() => tempFiles;
         public SuiteFailureState GetSuiteFailureState() => defaultSuiteFailureMarker;
-        public Lucene.Document.Field NewField(Random random, string name, object value, FieldType type) =>
+        public Lucene.Documents.Field NewField(Random random, string name, object value, FieldType type) =>
             defaultFieldToType.NewField(random, name, value, type);
     }
 
@@ -266,7 +266,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         SetupAndRestoreStaticEnv GetClassEnv();
         TemporaryFilesSupplier GetTempFilesSupplier();
         SuiteFailureState GetSuiteFailureState();
-        Lucene.Document.Field NewField(Random random, string name, object value, FieldType type);
+        Lucene.Documents.Field NewField(Random random, string name, object value, FieldType type);
     }
 
     private static TestFrameworkInfra? testFrameworkInfra;
@@ -305,7 +305,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         public SetupAndRestoreStaticEnv GetClassEnv() => classEnv;
         public TemporaryFilesSupplier GetTempFilesSupplier() => tempFiles;
         public SuiteFailureState GetSuiteFailureState() => failureMarker;
-        public Lucene.Document.Field NewField(Random random, string name, object value, FieldType type) =>
+        public Lucene.Documents.Field NewField(Random random, string name, object value, FieldType type) =>
             fieldToType.NewField(random, name, value, type);
     }
 
@@ -766,8 +766,8 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         StoredFields rightStoredFields = rightReader.StoredFields();
         for (int i = 0; i < leftReader.MaxDoc(); i++)
         {
-            Lucene.Document.Document leftDoc = leftStoredFields.Document(i);
-            Lucene.Document.Document rightDoc = rightStoredFields.Document(i);
+            Lucene.Documents.Document leftDoc = leftStoredFields.Document(i);
+            Lucene.Documents.Document rightDoc = rightStoredFields.Document(i);
             // TODO: I think this is bogus because we don't document what the order should be
             // from these iterators, etc. I think the codec/IndexReader should be free to order this stuff
             // in whatever way it wants (e.g. maybe it packs related fields together or something)
@@ -2242,42 +2242,42 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
         }
     }
 
-    public static Lucene.Document.Field NewStringField(string name, string value, Lucene.Document.Field.Store stored)
+    public static Lucene.Documents.Field NewStringField(string name, string value, Lucene.Documents.Field.Store stored)
     {
-        return NewField(Random(), name, value, stored == Lucene.Document.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
+        return NewField(Random(), name, value, stored == Lucene.Documents.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Document.Field NewStringField(string name, BytesRef value, Lucene.Document.Field.Store stored)
+    public static Lucene.Documents.Field NewStringField(string name, BytesRef value, Lucene.Documents.Field.Store stored)
     {
-        return NewField(Random(), name, value, stored == Lucene.Document.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
+        return NewField(Random(), name, value, stored == Lucene.Documents.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Document.Field NewTextField(string name, string value, Lucene.Document.Field.Store stored)
+    public static Lucene.Documents.Field NewTextField(string name, string value, Lucene.Documents.Field.Store stored)
     {
-        return NewField(Random(), name, value, stored == Lucene.Document.Field.Store.YES ? TextField.TYPE_STORED : TextField.TYPE_NOT_STORED);
+        return NewField(Random(), name, value, stored == Lucene.Documents.Field.Store.YES ? TextField.TYPE_STORED : TextField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Document.Field NewStringField(Random random, string name, string value, Lucene.Document.Field.Store stored)
+    public static Lucene.Documents.Field NewStringField(Random random, string name, string value, Lucene.Documents.Field.Store stored)
     {
-        return NewField(random, name, value, stored == Lucene.Document.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
+        return NewField(random, name, value, stored == Lucene.Documents.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Document.Field NewStringField(Random random, string name, BytesRef value, Lucene.Document.Field.Store stored)
+    public static Lucene.Documents.Field NewStringField(Random random, string name, BytesRef value, Lucene.Documents.Field.Store stored)
     {
-        return NewField(random, name, value, stored == Lucene.Document.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
+        return NewField(random, name, value, stored == Lucene.Documents.Field.Store.YES ? StringField.TYPE_STORED : StringField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Document.Field NewTextField(Random random, string name, string value, Lucene.Document.Field.Store stored)
+    public static Lucene.Documents.Field NewTextField(Random random, string name, string value, Lucene.Documents.Field.Store stored)
     {
-        return NewField(random, name, value, stored == Lucene.Document.Field.Store.YES ? TextField.TYPE_STORED : TextField.TYPE_NOT_STORED);
+        return NewField(random, name, value, stored == Lucene.Documents.Field.Store.YES ? TextField.TYPE_STORED : TextField.TYPE_NOT_STORED);
     }
 
-    public static Lucene.Document.Field NewField(string name, string value, FieldType type)
+    public static Lucene.Documents.Field NewField(string name, string value, FieldType type)
     {
         return NewField(Random(), name, value, type);
     }
 
-    public static Lucene.Document.Field NewField(Random random, string name, object value, FieldType type)
+    public static Lucene.Documents.Field NewField(Random random, string name, object value, FieldType type)
     {
         // TODO: if we can pull out the "make term vector options
         // consistent across all instances of the same field name"

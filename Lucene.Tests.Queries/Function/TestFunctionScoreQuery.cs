@@ -1,5 +1,5 @@
 using Lucene.Codecs.Lucene90;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Search;
@@ -153,7 +153,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("foo", -2));
         w.AddDocument(doc);
         IndexReader reader = DirectoryReader.Open(w);
@@ -172,7 +172,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("foo", BitConverter.DoubleToInt64Bits(double.NaN)));
         w.AddDocument(doc);
         IndexReader reader = DirectoryReader.Open(w);
@@ -249,7 +249,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
         {
             Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig();
             Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(dir, conf);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new TextField("ExampleText", "periodic function", Field.Store.NO));
             doc.Add(new TextField("ExampleText", "plot of the original function", Field.Store.NO));
             indexWriter.AddDocument(doc);
@@ -290,7 +290,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             {
                 for (int i = 1; i <= 500; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new TextField(TEXT_FIELD, "test doc", Field.Store.NO));
                     doc.Add(new NumericDocValuesField("val", i * 10));
                     indexWriter.AddDocument(doc);
@@ -339,7 +339,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             {
                 for (int i = 1; i <= 200; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new TextField(TEXT_FIELD, "prune search", Field.Store.NO));
                     doc.Add(new NumericDocValuesField("score_val", i));
                     indexWriter.AddDocument(doc);
@@ -374,7 +374,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             {
                 for (int i = 0; i < 512; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new TextField(TEXT_FIELD, "skipper", Field.Store.NO));
                     doc.Add(NumericDocValuesField.IndexedField("val", i - 256)); // -256..255
                     indexWriter.AddDocument(doc);
@@ -414,12 +414,12 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             {
                 for (int i = 0; i < 2000; i++)
                 {
-                    Lucene.Document.Document doc1 = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
                     doc1.Add(new TextField(TEXT_FIELD, "common", Field.Store.NO));
                     indexWriter.AddDocument(doc1);
                 }
                 // the best hit comes last
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new TextField(TEXT_FIELD, "rare", Field.Store.NO));
                 doc.Add(NumericDocValuesField.IndexedField("val", 1_000_000));
                 indexWriter.AddDocument(doc);
@@ -450,7 +450,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             {
                 for (int i = 1; i <= 100; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new TextField(TEXT_FIELD, "decreasing", Field.Store.NO));
                     doc.Add(new NumericDocValuesField("val", i * 10)); // 10..1000
                     indexWriter.AddDocument(doc);
@@ -496,7 +496,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             {
                 for (int i = 1; i <= 100; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new TextField(TEXT_FIELD, "custom test", Field.Store.NO));
                     doc.Add(new NumericDocValuesField("val", i * 5)); // 5..500
                     indexWriter.AddDocument(doc);
@@ -604,7 +604,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             {
                 for (int i = 1; i <= 100; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new TextField(TEXT_FIELD, "nonmonotonic", Field.Store.NO));
                     doc.Add(new NumericDocValuesField("val", i * 10));
                     indexWriter.AddDocument(doc);
@@ -651,7 +651,7 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             {
                 for (int i = 1; i <= 100; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new TextField(TEXT_FIELD, "constant test", Field.Store.NO));
                     doc.Add(new NumericDocValuesField("val", i * 10));
                     indexWriter.AddDocument(doc);

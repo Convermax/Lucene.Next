@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
@@ -60,7 +60,7 @@ public class TestWANDScorer : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             foreach (string value in values)
             {
                 doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -155,7 +155,7 @@ public class TestWANDScorer : LuceneTestCase
             {
                 foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -210,7 +210,7 @@ public class TestWANDScorer : LuceneTestCase
             {
                 foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B", "B" }, new string[] { "B", "C" }))
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -245,7 +245,7 @@ public class TestWANDScorer : LuceneTestCase
             {
                 foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B", "C" }, new string[] { "B" }, new string[] { "B", "C" }))
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -278,7 +278,7 @@ public class TestWANDScorer : LuceneTestCase
             {
                 foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B" }, new string[] { "C", "D" }))
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -322,7 +322,7 @@ public class TestWANDScorer : LuceneTestCase
             {
                 foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B" }, new string[] { "C", "D" }))
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -354,7 +354,7 @@ public class TestWANDScorer : LuceneTestCase
             {
                 foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B", "D" }, new string[] { "C", "D" }))
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -396,7 +396,7 @@ public class TestWANDScorer : LuceneTestCase
             {
                 foreach (string[] values in Arrays.AsList(new string[] { "A", "B" }, new string[] { "A", "C", "D" }, new string[] { }, new string[] { "A", "B", "C", "D" }, new string[] { "B", "D" }, new string[] { "C", "D" }))
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     foreach (string value in values)
                     {
                         doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -427,7 +427,7 @@ public class TestWANDScorer : LuceneTestCase
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int numValues = Random().NextInt(1 << Random().NextInt(5));
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)
@@ -475,7 +475,7 @@ public class TestWANDScorer : LuceneTestCase
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int numValues = Random().NextInt(1 << Random().NextInt(5));
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)
@@ -542,7 +542,7 @@ public class TestWANDScorer : LuceneTestCase
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int numValues = Random().NextInt(1 << Random().NextInt(5));
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)
@@ -596,7 +596,7 @@ public class TestWANDScorer : LuceneTestCase
         int numDocs = AtLeast(1000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int numValues = Random().NextInt(1 << Random().NextInt(5));
             int start = Random().NextInt(10);
             for (int j = 0; j < numValues; ++j)

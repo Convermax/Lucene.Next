@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -21,10 +21,10 @@ public class TestStressAdvance : LuceneTestCase
             Lucene.Store.Directory dir = NewDirectory();
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
             HashSet<int> aDocs = new HashSet<int>();
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            Lucene.Document.Field f = NewStringField("field", "", Field.Store.NO);
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Lucene.Documents.Field f = NewStringField("field", "", Field.Store.NO);
             doc.Add(f);
-            Lucene.Document.Field idField = NewStringField("id", "", Field.Store.YES);
+            Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.YES);
             doc.Add(idField);
             int num = AtLeast(4097);
             if (VERBOSE)

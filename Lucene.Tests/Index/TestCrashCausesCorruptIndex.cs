@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -85,9 +85,9 @@ public class TestCrashCausesCorruptIndex : LuceneTestCase
     /// <summary>
     /// Gets a document with content "my dog has fleas".
     /// </summary>
-    private Lucene.Document.Document GetDocument()
+    private Lucene.Documents.Document GetDocument()
     {
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         document.Add(NewTextField(TEXT_FIELD, "my dog has fleas", Field.Store.NO));
         return document;
     }

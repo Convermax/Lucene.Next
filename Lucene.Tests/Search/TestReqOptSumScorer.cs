@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -26,20 +26,20 @@ public class TestReqOptSumScorer : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("f", "foo", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("f", "foo", Field.Store.NO));
         doc.Add(new StringField("f", "bar", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("f", "foo", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("f", "bar", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("f", "foo", Field.Store.NO));
         doc.Add(new StringField("f", "bar", Field.Store.NO));
         w.AddDocument(doc);
@@ -111,11 +111,11 @@ public class TestReqOptSumScorer : LuceneTestCase
         for (int i = 0; i < 1024; i++)
         {
             // create documents with an increasing number of As and one B
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new Lucene.Document.Field("foo", new TermFreqTokenStream("a", i + 1), ft));
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            doc.Add(new Lucene.Documents.Field("foo", new TermFreqTokenStream("a", i + 1), ft));
             if (Random().NextFloat() < 0.5F)
             {
-                doc.Add(new Lucene.Document.Field("foo", new TermFreqTokenStream("b", 1), ft));
+                doc.Add(new Lucene.Documents.Field("foo", new TermFreqTokenStream("b", 1), ft));
             }
 
             w.AddDocument(doc);
@@ -152,7 +152,7 @@ public class TestReqOptSumScorer : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         foreach (string[] values in Arrays.AsList(new string[] { "A" }, new string[] { "A" }, new string[] { }, new string[] { "A", "B" }, new string[] { "A" }, new string[] { "B" }, new string[] { "A", "B" }, new string[] { "B" }))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             foreach (string value in values)
             {
                 doc.Add(new StringField("foo", value, Field.Store.NO));
@@ -235,7 +235,7 @@ public class TestReqOptSumScorer : LuceneTestCase
         {
             int numAs = Random().NextBoolean() ? 0 : 1 + Random().NextInt(5);
             int numBs = Random().NextDouble() < optFreq ? 0 : 1 + Random().NextInt(5);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             for (int j = 0; j < numAs; ++j)
             {
                 doc.Add(new StringField("f", "A", Field.Store.NO));

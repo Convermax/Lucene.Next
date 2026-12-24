@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -42,7 +42,7 @@ public class TestMixedCodecs : LuceneTestCase
                 docsLeftInThisSegment = TestUtil.NextInt(Random(), 10, 100);
             }
 
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", Convert.ToString(docUpto), Field.Store.YES));
             w.AddDocument(doc);
             docUpto++;

@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -7,7 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Util;
 using static Lucene.Search.BooleanClause;
 
-namespace Lucene.Queryparser.Classic;
+namespace Lucene.QueryParsers.Classic;
 
 public class TestMultiFieldQueryParser : LuceneTestCase
 {
@@ -346,7 +346,7 @@ public class TestMultiFieldQueryParser : LuceneTestCase
         Analyzer analyzer = new MockAnalyzer(Random());
         Lucene.Store.Directory ramDir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(ramDir, NewIndexWriterConfig(analyzer));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("body", "blah the footest blah", Field.Store.NO));
         iw.AddDocument(doc);
         iw.Dispose();

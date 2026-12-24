@@ -1,6 +1,6 @@
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Messages;
-using Lucene.Queryparser.Flexible.Messages;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Messages;
+using Lucene.QueryParsers.Flexible.Messages;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -12,9 +12,9 @@ using System.Text;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
-using Lucene.Queryparser.Flexible.Messages;
+using Lucene.QueryParsers.Flexible.Messages;
 
-namespace Lucene.Queryparser.Flexible.Standard.Parser;
+namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 
 public class ParseException : QueryNodeParseException
 {

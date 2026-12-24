@@ -1,6 +1,6 @@
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene99;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -114,7 +114,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                     }
 
                     vectors[i] = vector;
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new KnnFloatVectorField("f", vector, VectorSimilarityFunction.COSINE));
                     w.AddDocument(doc);
                     if (i == numDocs / 2)
@@ -161,7 +161,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
             using (Lucene.Store.Directory dir = NewDirectory())
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 float[] docVector = similarityFunction == VectorSimilarityFunction.DOT_PRODUCT ? VectorUtil.L2normalize(ArrayUtil.CopyArray(vector)) : vector;
                 doc.Add(new KnnFloatVectorField("f", docVector, similarityFunction));
                 w.AddDocument(doc);
@@ -217,7 +217,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new KnnFloatVectorField("f", vector, DOT_PRODUCT));
             w.AddDocument(doc);
             w.Commit();
@@ -269,7 +269,7 @@ public class TestLucene104HnswScalarQuantizedVectorsFormat : BaseKnnVectorsForma
                 {
                     for (int i = 0; i < 2; i++)
                     {
-                        Lucene.Document.Document document = new Lucene.Document.Document();
+                        Lucene.Documents.Document document = new Lucene.Documents.Document();
 
                         IndexableField field = vectorEncoding switch
                         {

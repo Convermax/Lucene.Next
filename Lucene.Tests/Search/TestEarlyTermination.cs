@@ -16,7 +16,7 @@ public class TestEarlyTermination : LuceneTestCase
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; i++)
         {
-            writer.AddDocument(new Lucene.Document.Document());
+            writer.AddDocument(new Lucene.Documents.Document());
             if (Rarely())
             {
                 writer.Commit();

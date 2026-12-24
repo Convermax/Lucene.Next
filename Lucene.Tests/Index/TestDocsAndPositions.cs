@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -26,7 +26,7 @@ public class TestDocsAndPositions : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())));
         for (int i = 0; i < 39; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
             customType.SetOmitNorms(true);
             doc.Add(NewField(fieldName, "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10 " + "1 2 3 4 5 6 7 8 9 10", customType));
@@ -102,7 +102,7 @@ public class TestDocsAndPositions : LuceneTestCase
         customType.SetOmitNorms(true);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             List<int> positions = new List<int>();
             StringBuilder builder = new StringBuilder();
             int subnum = AtLeast(131);
@@ -198,7 +198,7 @@ public class TestDocsAndPositions : LuceneTestCase
         customType.SetOmitNorms(true);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             StringBuilder builder = new StringBuilder();
             for (int j = 0; j < 199; j++)
             {
@@ -293,7 +293,7 @@ public class TestDocsAndPositions : LuceneTestCase
         customType.SetOmitNorms(true);
         for (int i = 0; i < 39; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             StringBuilder builder = new StringBuilder();
             for (int j = 0; j < howMany; j++)
             {
@@ -352,7 +352,7 @@ public class TestDocsAndPositions : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("foo", "bar", Field.Store.NO));
         writer.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = writer.GetReader();
@@ -377,7 +377,7 @@ public class TestDocsAndPositions : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("foo", "bar", Field.Store.NO));
         writer.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = writer.GetReader();

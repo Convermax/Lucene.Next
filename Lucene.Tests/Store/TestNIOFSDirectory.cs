@@ -1,4 +1,4 @@
-using Lucene.Tests.Mockfile;
+using Lucene.Tests.MockFile;
 using Lucene.Tests.Store;
 
 namespace Lucene.Store;

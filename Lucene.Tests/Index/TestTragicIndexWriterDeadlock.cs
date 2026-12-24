@@ -49,7 +49,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
                 startingGun.Await();
                 while (done.Get() == false)
                 {
-                    w.AddDocument(new Lucene.Document.Document());
+                    w.AddDocument(new Lucene.Documents.Document());
                     w.Commit();
                 }
             }
@@ -142,16 +142,16 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
         // so we write a segment every 2 indexed docs:
         iwc.SetMaxBufferedDocs(2);
         Lucene.Index.IndexWriter w = new AnonymousLuceneIndexIndexWriter(dir, iwc);
-        w.AddDocument(new Lucene.Document.Document());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         // w writes first segment
-        w.AddDocument(new Lucene.Document.Document());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         // w writes second segment, and kicks off merge, that takes forever (done.await)
-        w.AddDocument(new Lucene.Document.Document());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         // w writes third segment
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         InvalidOperationException e = ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => w.Commit()));
         AssertTrue(e.GetMessage(), e.GetMessage().StartsWith("this writer hit an unrecoverable error"));
         // w writes fourth segment, and commit flushes and kicks off merge that stalls

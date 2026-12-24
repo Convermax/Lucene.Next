@@ -1,7 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Search.Similarities;
@@ -647,7 +647,7 @@ public sealed class MoreLikeThis
             // field does not store term vector info
             if (vector == null)
             {
-                Lucene.Document.Document d = ir.StoredFields().Document(docNum);
+                Lucene.Documents.Document d = ir.StoredFields().Document(docNum);
                 IndexableField[] fields = d.GetFields(fieldName);
                 foreach (IndexableField field in fields)
                 {

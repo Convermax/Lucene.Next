@@ -1,0 +1,74 @@
+using Lucene.Tests.Analysis;
+using Lucene.Tests.Util;
+using Lucene.Util;
+
+namespace Lucene.Analysis.TokenAttributes;
+
+public class TestPackedTokenAttributeImpl : LuceneTestCase
+{
+    public virtual void TestClone()
+    {
+        PackedTokenAttributeImpl t = new PackedTokenAttributeImpl();
+        t.SetOffset(0, 5);
+        char[] content = "hello".ToCharArray();
+        t.CopyBuffer(content, 0, 5);
+        char[] buf = t.Buffer;
+        PackedTokenAttributeImpl copy = TestCharTermAttributeImpl.AssertCloneIsEqual(t);
+        AssertEquals(t.ToString(), copy.ToString());
+        AssertNotSame(buf, copy.Buffer);
+    }
+
+    public virtual void TestCopyTo()
+    {
+        PackedTokenAttributeImpl t = new PackedTokenAttributeImpl();
+        PackedTokenAttributeImpl copy = TestCharTermAttributeImpl.AssertCopyIsEqual(t);
+        AssertEquals("", t.ToString());
+        AssertEquals("", copy.ToString());
+        t = new PackedTokenAttributeImpl();
+        t.SetOffset(0, 5);
+        char[] content = "hello".ToCharArray();
+        t.CopyBuffer(content, 0, 5);
+        char[] buf = t.Buffer;
+        copy = TestCharTermAttributeImpl.AssertCopyIsEqual(t);
+        AssertEquals(t.ToString(), copy.ToString());
+        AssertNotSame(buf, copy.Buffer);
+    }
+
+    public virtual void TestPackedTokenAttributeFactory()
+    {
+        TokenStream ts = new MockTokenizer(TokenStream.DEFAULT_TOKEN_ATTRIBUTE_FACTORY, MockTokenizer.WHITESPACE, false, MockTokenizer.DEFAULT_MAX_TOKEN_LENGTH);
+        ((Tokenizer)(ts)).SetReader(new System.IO.StringReader("foo bar"));
+        AssertTrue("CharTermAttribute is not implemented by Token", ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute)) is PackedTokenAttributeImpl);
+        AssertTrue("OffsetAttribute is not implemented by Token", ts.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute)) is PackedTokenAttributeImpl);
+        AssertTrue("PositionIncrementAttribute is not implemented by Token", ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute)) is PackedTokenAttributeImpl);
+        AssertTrue("TypeAttribute is not implemented by Token", ts.AddAttribute<TypeAttribute>(typeof(TypeAttribute)) is PackedTokenAttributeImpl);
+        AssertTrue("FlagsAttribute is not implemented by FlagsAttributeImpl", ts.AddAttribute<Lucene.Analysis.TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute)) is FlagsAttributeImpl);
+    }
+
+    public virtual void TestAttributeReflection()
+    {
+        PackedTokenAttributeImpl t = new PackedTokenAttributeImpl();
+        t.Append("foobar");
+        t.SetOffset(6, 22);
+        t.SetPositionIncrement(3);
+        t.SetPositionLength(11);
+        t.SetType("foobar");
+        t.SetTermFrequency(42);
+        TestUtil.AssertAttributeReflection(t, new AnonymousDictionary());
+    }
+
+    private sealed class AnonymousDictionary : Dictionary<string, object>
+    {
+        internal AnonymousDictionary()
+        {
+            this.Put(typeof(CharTermAttribute).GetName() + "#term", "foobar");
+            this.Put(typeof(TermToBytesRefAttribute).GetName() + "#bytes", new BytesRef("foobar"));
+            this.Put(typeof(OffsetAttribute).GetName() + "#startOffset", 6);
+            this.Put(typeof(OffsetAttribute).GetName() + "#endOffset", 22);
+            this.Put(typeof(PositionIncrementAttribute).GetName() + "#positionIncrement", 3);
+            this.Put(typeof(PositionLengthAttribute).GetName() + "#positionLength", 11);
+            this.Put(typeof(TypeAttribute).GetName() + "#type", "foobar");
+            this.Put(typeof(TermFrequencyAttribute).GetName() + "#termFrequency", 42);
+        }
+    }
+}

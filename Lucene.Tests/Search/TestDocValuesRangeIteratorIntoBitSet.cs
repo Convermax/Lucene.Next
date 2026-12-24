@@ -1,5 +1,5 @@
 using Lucene.Codecs.Lucene104;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -31,7 +31,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         for (int i = 0; i < DOC_COUNT; i++)
         {
             values[i] = i % 100; // deterministic: 0..99 repeating
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NumericDocValuesField.IndexedField("age", values[i]));
             doc.Add(SortedNumericDocValuesField.IndexedField("multi_age", values[i] - 1000));
             doc.Add(SortedNumericDocValuesField.IndexedField("multi_age", values[i]));
@@ -345,7 +345,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
             IList<int> expectedDocs = new List<int>();
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 if (i % 2 == 0)
                 {
                     // All values within [20, 40] so blocks are YES_IF_PRESENT (not MAYBE)
@@ -493,7 +493,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
         {
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NumericDocValuesField.IndexedField("age", i % 100));
                 w.AddDocument(doc);
             }
@@ -601,7 +601,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
             {
                 for (int i = 0; i < DOC_COUNT; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     // ordinals = i % 100, deterministic, formatted as zero-padded strings
                     string val = String.Format(Locale.ROOT, "{0:D3}", i % 100);
                     doc.Add(SortedDocValuesField.IndexedField("ord", new BytesRef(val)));
@@ -663,7 +663,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
             {
                 for (int i = 0; i < 10000; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     string val = String.Format(Locale.ROOT, "{0:D3}", i % 100);
                     doc.Add(SortedDocValuesField.IndexedField("ord", new BytesRef(val)));
                     w.AddDocument(doc);
@@ -711,7 +711,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                 {
                     for (int i = 0; i < numDocs; i++)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         // Use string values so ordinal ordering is deterministic and independent of
                         // byte-value ordering.
                         string val = String.Format(Locale.ROOT, "{0:D5}", i % numUnique);
@@ -780,7 +780,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                 {
                     for (int i = 0; i < numDocs; i++)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         doc.Add(NumericDocValuesField.IndexedField("val", rng.NextLong(0, maxValue)));
                         w.AddDocument(doc);
                     }
@@ -950,7 +950,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
             {
                 for (int docID = 0; docID < numDocs; docID++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     if (dense || docID % 3 != 0)
                     {
                         int valueCount = fixedCardinality ? fixedCardinalityValue : 1 + (docID & 3);
@@ -1159,7 +1159,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                 {
                     long positiveValue = 2 + docID * 2;
                     long negativeValue = -20 + docID * 2;
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new NumericDocValuesField("positive", positiveValue));
                     doc.Add(new NumericDocValuesField("negative", negativeValue));
                     if (docID % 2 == 0)
@@ -1231,7 +1231,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                     4 => 1,
                     _ => docID
                 };
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new NumericDocValuesField("numeric", value));
                 doc.Add(new SortedNumericDocValuesField("sorted_numeric", value));
                 doc.Add(new SortedNumericDocValuesField("sorted_numeric", 1000 + docID));
@@ -1276,7 +1276,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
                 long[][] indexedValues = new long[numDocs][];
                 for (int doc = 0; doc < numDocs; doc++)
                 {
-                    Lucene.Document.Document document = new Lucene.Document.Document();
+                    Lucene.Documents.Document document = new Lucene.Documents.Document();
                     if (dense || Random().NextBoolean())
                     {
                         indexedValues[doc] = new long[valueCount];
@@ -1376,7 +1376,7 @@ public class TestDocValuesRangeIteratorIntoBitSet : BaseDocValuesSkipperTests
             {
                 foreach (long value in values)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(NumericDocValuesField.IndexedField("val", value));
                     w.AddDocument(doc);
                 }

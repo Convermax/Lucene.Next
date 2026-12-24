@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -46,7 +46,7 @@ public class TestNonPruningSortField : LuceneTestCase
         {
             for (int i = 0; i < 200; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NumericDocValuesField.IndexedField("f", Random().NextInt(50)));
                 w.AddDocument(doc);
             }

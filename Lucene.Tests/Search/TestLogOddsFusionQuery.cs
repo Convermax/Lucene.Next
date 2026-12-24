@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Search;
@@ -26,16 +26,16 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         base.SetUp();
         dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
-        Lucene.Document.Document doc0 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc0 = new Lucene.Documents.Document();
         doc0.Add(new TextField("body", "alpha beta gamma", Field.Store.YES));
         writer.AddDocument(doc0);
-        Lucene.Document.Document doc1 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
         doc1.Add(new TextField("body", "alpha gamma delta", Field.Store.YES));
         writer.AddDocument(doc1);
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         doc2.Add(new TextField("body", "beta gamma delta", Field.Store.YES));
         writer.AddDocument(doc2);
-        Lucene.Document.Document doc3 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc3 = new Lucene.Documents.Document();
         doc3.Add(new TextField("body", "gamma delta epsilon", Field.Store.YES));
         writer.AddDocument(doc3);
         writer.ForceMerge(1);
@@ -292,15 +292,15 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Lucene.Store.Directory hybridDir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(hybridDir, new Lucene.Index.IndexWriterConfig());
-        Lucene.Document.Document doc0 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc0 = new Lucene.Documents.Document();
         doc0.Add(new TextField("title", "lucene search engine", Field.Store.YES));
         doc0.Add(new TextField("body", "lucene is a full-text search library", Field.Store.YES));
         writer.AddDocument(doc0);
-        Lucene.Document.Document doc1 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
         doc1.Add(new TextField("title", "lucene search engine", Field.Store.YES));
         doc1.Add(new TextField("body", "this is about information retrieval", Field.Store.YES));
         writer.AddDocument(doc1);
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         doc2.Add(new TextField("title", "database systems overview", Field.Store.YES));
         doc2.Add(new TextField("body", "relational databases use SQL", Field.Store.YES));
         writer.AddDocument(doc2);
@@ -330,7 +330,7 @@ public class TestLogOddsFusionQuery : LuceneTestCase
     {
         Lucene.Store.Directory signalDir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(signalDir, new Lucene.Index.IndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("f1", "search engine optimization", Field.Store.NO));
         doc.Add(new TextField("f2", "search algorithms and data structures", Field.Store.NO));
         doc.Add(new TextField("f3", "search relevance tuning", Field.Store.NO));
@@ -368,29 +368,29 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         config.SetCodec(TestUtil.GetDefaultCodec());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(hybridDir, config);
         // doc0: text match + vector near queryA
-        Lucene.Document.Document doc0 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc0 = new Lucene.Documents.Document();
         doc0.Add(new TextField("body", "lucene search engine optimization library", Field.Store.NO));
         doc0.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.95F, 0.05F, 0.0F }), VectorSimilarityFunction.COSINE));
         writer.AddDocument(doc0);
         // doc1: text match + vector far from queryA
-        Lucene.Document.Document doc1 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
         doc1.Add(new TextField("body", "lucene full text search library index", Field.Store.NO));
         doc1.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.0F, 0.0F, 1.0F }), VectorSimilarityFunction.COSINE));
         writer.AddDocument(doc1);
         // doc2: no text match + vector near queryA
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         doc2.Add(new TextField("body", "unrelated topic about cooking recipes", Field.Store.NO));
         doc2.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.90F, 0.10F, 0.0F }), VectorSimilarityFunction.COSINE));
         writer.AddDocument(doc2);
         // doc3: neither
-        Lucene.Document.Document doc3 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc3 = new Lucene.Documents.Document();
         doc3.Add(new TextField("body", "gardening tips for spring planting", Field.Store.NO));
         doc3.Add(new KnnFloatVectorField("embedding", Normalize(new float[] { 0.0F, 1.0F, 0.0F }), VectorSimilarityFunction.COSINE));
         writer.AddDocument(doc3);
         // Filler docs with vectors away from queryA
         for (int i = 0; i < HYBRID_NUM_FILLER; i++)
         {
-            Lucene.Document.Document filler = new Lucene.Document.Document();
+            Lucene.Documents.Document filler = new Lucene.Documents.Document();
             filler.Add(new TextField("body", "filler document about topic " + i, Field.Store.NO));
             float y = (float)(Math.Sin(i * 0.1));
             float z = (float)(Math.Cos(i * 0.1));
@@ -489,15 +489,15 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig();
         config.SetCodec(TestUtil.GetDefaultCodec());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(testDir, config);
-        Lucene.Document.Document doc0 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc0 = new Lucene.Documents.Document();
         doc0.Add(new KnnFloatVectorField("emb_a", Normalize(new float[] { 0.95F, 0.05F }), VectorSimilarityFunction.COSINE));
         doc0.Add(new KnnFloatVectorField("emb_b", Normalize(new float[] { 0.05F, 0.95F }), VectorSimilarityFunction.COSINE));
         writer.AddDocument(doc0);
-        Lucene.Document.Document doc1 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
         doc1.Add(new KnnFloatVectorField("emb_a", Normalize(new float[] { 0.90F, 0.10F }), VectorSimilarityFunction.COSINE));
         doc1.Add(new KnnFloatVectorField("emb_b", Normalize(new float[] { 1.0F, 0.0F }), VectorSimilarityFunction.COSINE));
         writer.AddDocument(doc1);
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         doc2.Add(new KnnFloatVectorField("emb_a", Normalize(new float[] { 0.0F, 1.0F }), VectorSimilarityFunction.COSINE));
         doc2.Add(new KnnFloatVectorField("emb_b", Normalize(new float[] { 0.10F, 0.90F }), VectorSimilarityFunction.COSINE));
         writer.AddDocument(doc2);
@@ -600,13 +600,13 @@ public class TestLogOddsFusionQuery : LuceneTestCase
         Lucene.Index.IndexWriterConfig config = new Lucene.Index.IndexWriterConfig();
         config.SetCodec(TestUtil.GetDefaultCodec());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(testDir, config);
-        Lucene.Document.Document doc0 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc0 = new Lucene.Documents.Document();
         doc0.Add(new KnnFloatVectorField("emb", Normalize(new float[] { 0.7F, 0.7F }), VectorSimilarityFunction.COSINE));
         writer.AddDocument(doc0);
-        Lucene.Document.Document doc1 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
         doc1.Add(new KnnFloatVectorField("emb", Normalize(new float[] { 0.95F, 0.05F }), VectorSimilarityFunction.COSINE));
         writer.AddDocument(doc1);
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         doc2.Add(new KnnFloatVectorField("emb", Normalize(new float[] { 0.05F, 0.95F }), VectorSimilarityFunction.COSINE));
         writer.AddDocument(doc2);
         writer.ForceMerge(1);

@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -26,7 +26,7 @@ public class TestIndexReaderFunctions : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
         foreach (string[] doc in documents)
         {
-            Lucene.Document.Document document = new Lucene.Document.Document();
+            Lucene.Documents.Document document = new Lucene.Documents.Document();
             document.Add(new StringField("id", doc[0], Field.Store.NO));
             document.Add(new SortedDocValuesField("id", new BytesRef(doc[0])));
             document.Add(new StringField("string", doc[5], Field.Store.NO));

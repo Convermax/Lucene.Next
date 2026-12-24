@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Index;
@@ -389,14 +389,14 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         // populate an index with documents - artist, song and weeksAtNumberOne
         dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field yearField = NewTextField("year", "", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field yearField = NewTextField("year", "", Field.Store.NO);
         SortedDocValuesField artistField = new SortedDocValuesField("artist", new BytesRef(""));
-        Lucene.Document.Field weeksAtNumberOneField = new FloatDocValuesField("weeksAtNumberOne", 0.0F);
-        Lucene.Document.Field weeksStoredField = new StoredField("weeks", 0.0F);
-        Lucene.Document.Field idField = NewStringField("id", "", Field.Store.YES);
-        Lucene.Document.Field songField = NewTextField("song", "", Field.Store.NO);
-        Lucene.Document.Field storedArtistField = NewTextField("artistName", "", Field.Store.NO);
+        Lucene.Documents.Field weeksAtNumberOneField = new FloatDocValuesField("weeksAtNumberOne", 0.0F);
+        Lucene.Documents.Field weeksStoredField = new StoredField("weeks", 0.0F);
+        Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.YES);
+        Lucene.Documents.Field songField = NewTextField("song", "", Field.Store.NO);
+        Lucene.Documents.Field storedArtistField = NewTextField("artistName", "", Field.Store.NO);
         doc.Add(idField);
         doc.Add(weeksAtNumberOneField);
         doc.Add(storedArtistField);
@@ -444,7 +444,7 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
         Dictionary<string, int> artistCounts = new Dictionary<string, int>();
         for (int i = 0; i < sd.Length; i++)
         {
-            Lucene.Document.Document doc = reader.StoredFields().Document(sd[i].doc);
+            Lucene.Documents.Document doc = reader.StoredFields().Document(sd[i].doc);
             Record record = parsedRecords[doc["id"]];
             int? count = artistCounts.GetValueOrDefaultNullable(record.artist);
             int newCount = 1;

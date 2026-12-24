@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -18,8 +18,8 @@ public class TestSpanMultiTermQueryWrapper : LuceneTestCase
         base.SetUp();
         directory = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), directory);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field field = NewTextField("field", "", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field field = NewTextField("field", "", Field.Store.NO);
         doc.Add(field);
         field.SetStringValue("quick brown fox");
         iw.AddDocument(doc);
@@ -212,7 +212,7 @@ public class TestSpanMultiTermQueryWrapper : LuceneTestCase
         StringBuilder terms = new StringBuilder(" term1");
         for (int i = 0; i < 300; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             string value = "term8 term54";
             if (i % 2 == 0)
             {

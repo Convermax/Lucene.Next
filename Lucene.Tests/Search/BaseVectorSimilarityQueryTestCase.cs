@@ -1,5 +1,5 @@
 using Lucene.Codecs.Lucene99;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Knn;
 using Lucene.Tests.Index;
@@ -501,7 +501,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         {
             for (int i = 0; i < vectors.Length; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(GetVectorField(vectorField, vectors[i], function));
                 doc.Add(new IntField(idField, i, Field.Store.YES));
                 writer.AddDocument(doc);
@@ -520,7 +520,7 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
         {
             for (int i = 0; i < vectors.Length; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(GetVectorField(vectorField, vectors[i], function));
                 doc.Add(new IntField(idField, i, Field.Store.YES));
                 writer.AddDocument(doc);

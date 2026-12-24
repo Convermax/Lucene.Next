@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Search.Similarities;
 using Lucene.Tests.Util;
@@ -18,7 +18,7 @@ public class TestClassicSimilarity : BaseSimilarityTestCase
         directory = NewDirectory();
         using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig()))
         {
-            Lucene.Document.Document document = new Lucene.Document.Document();
+            Lucene.Documents.Document document = new Lucene.Documents.Document();
             document.Add(new StringField("test", "hit", Field.Store.NO));
             indexWriter.AddDocument(document);
             indexWriter.Commit();

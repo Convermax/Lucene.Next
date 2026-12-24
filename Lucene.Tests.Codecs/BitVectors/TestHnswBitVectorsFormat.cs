@@ -1,0 +1,124 @@
+using Lucene.Documents;
+using Lucene.Index;
+using Lucene.Search;
+using Lucene.Tests.Index;
+using Lucene.Tests.Util;
+using static Lucene.Tests.Index.BaseKnnVectorsFormatTestCase;
+
+namespace Lucene.Codecs.BitVectors;
+
+public class TestHnswBitVectorsFormat : BaseIndexFileFormatTestCase
+{
+    protected override Codec GetCodec()
+    {
+        return TestUtil.AlwaysKnnVectorsFormat(new HnswBitVectorsFormat());
+    }
+
+    protected override void AddRandomFields(Lucene.Documents.Document doc)
+    {
+        doc.Add(new KnnByteVectorField("v2", RandomVector8(30), VectorSimilarityFunction.DOT_PRODUCT));
+    }
+
+    public virtual void TestFloatVectorFails()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        {
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            doc.Add(new KnnFloatVectorField("f", new float[4], VectorSimilarityFunction.DOT_PRODUCT));
+            ArgumentException e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
+            e.GetMessage().Contains("HnswBitVectorsFormat only supports BYTE encoding");
+        }
+    }
+
+    public virtual void TestIndexAndSearchBitVectors()
+    {
+        byte[][] vectors = new byte[][]
+        {
+            new byte[]
+            {
+                (byte)(0b10101110),
+                (byte)(0b01010111)
+            },
+            new byte[]
+            {
+                (byte)(0b11111000),
+                (byte)(0b00001111)
+            },
+            new byte[]
+            {
+                (byte)(0b11001100),
+                (byte)(0b00110011)
+            },
+            new byte[]
+            {
+                (byte)(0b11111111),
+                (byte)(0b00000000)
+            },
+            new byte[]
+            {
+                (byte)(0b00000000),
+                (byte)(0b00000000)
+            }
+        };
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
+        {
+            int id = 0;
+            foreach (byte[] vector in vectors)
+            {
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                doc.Add(new KnnByteVectorField("v1", vector, VectorSimilarityFunction.DOT_PRODUCT));
+                doc.Add(new StringField("id", Convert.ToString(id++), Field.Store.YES));
+                w.AddDocument(doc);
+            }
+
+            w.Commit();
+            w.ForceMerge(1);
+            using (IndexReader reader = DirectoryReader.Open(w))
+            {
+                LeafReader r = GetOnlyLeafReader(reader);
+                TopKnnCollector collector = new TopKnnCollector(3, int.MaxValue);
+                r.SearchNearestVectors("v1", vectors[0], collector, AcceptDocs.FromLiveDocs(null, r.MaxDoc()));
+                TopDocs topDocs = collector.TopDocs();
+                AssertEquals(3, topDocs.scoreDocs.Length);
+                StoredFields fields = r.StoredFields();
+                AssertEquals("0", fields.Document(topDocs.scoreDocs[0].doc)["id"]);
+                AssertEquals(1.0, topDocs.scoreDocs[0].score, 1E-12);
+                AssertEquals("2", fields.Document(topDocs.scoreDocs[1].doc)["id"]);
+                AssertEquals(0.625, topDocs.scoreDocs[1].score, 1E-12);
+                AssertEquals("1", fields.Document(topDocs.scoreDocs[2].doc)["id"]);
+                AssertEquals(0.5625, topDocs.scoreDocs[2].score, 1E-12);
+            }
+        }
+    }
+
+    public virtual void TestToString()
+    {
+        FilterCodec customCodec = new AnonymousFilterCodec("foo", Codec.GetDefault());
+        string expectedString = "HnswBitVectorsFormat(name=HnswBitVectorsFormat, maxConn=10, beamWidth=20, flatVectorFormat=Lucene99FlatVectorsFormat(vectorsScorer=FlatBitVectorsScorer()))";
+        AssertEquals(expectedString, customCodec.KnnVectorsFormat().ToString());
+    }
+
+    private sealed class AnonymousFilterCodec : FilterCodec
+    {
+        public AnonymousFilterCodec(string name, Codec @delegate) : base(name, @delegate)
+        {
+        }
+
+        public override KnnVectorsFormat KnnVectorsFormat()
+        {
+            return new HnswBitVectorsFormat(10, 20);
+        }
+    }
+
+    public virtual void TestLimits()
+    {
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(-1, 20)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(0, 20)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(20, 0)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(20, -1)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(512 + 1, 20)));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => new HnswBitVectorsFormat(20, 3201)));
+    }
+}

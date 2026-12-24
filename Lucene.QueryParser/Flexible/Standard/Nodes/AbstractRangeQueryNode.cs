@@ -1,6 +1,6 @@
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Core.Parser;
-using Lucene.Queryparser.Flexible.Core.Util;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core.Parser;
+using Lucene.QueryParsers.Flexible.Core.Util;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -13,7 +13,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Nodes;
+namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
 public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValuePairQueryNode<object>>
 {
@@ -194,12 +194,12 @@ public class AbstractRangeQueryNode<T> : QueryNodeImpl, RangeQueryNode<FieldValu
         return sb.ToString();
     }
 
-    Lucene.Queryparser.Flexible.Core.Nodes.FieldValuePairQueryNode<object> Lucene.Queryparser.Flexible.Core.Nodes.RangeQueryNode<Lucene.Queryparser.Flexible.Core.Nodes.FieldValuePairQueryNode<object>>.GetLowerBound()
+    Lucene.QueryParsers.Flexible.Core.Nodes.FieldValuePairQueryNode<object> Lucene.QueryParsers.Flexible.Core.Nodes.RangeQueryNode<Lucene.QueryParsers.Flexible.Core.Nodes.FieldValuePairQueryNode<object>>.GetLowerBound()
     {
         return GetLowerBound();
     }
 
-    Lucene.Queryparser.Flexible.Core.Nodes.FieldValuePairQueryNode<object> Lucene.Queryparser.Flexible.Core.Nodes.RangeQueryNode<Lucene.Queryparser.Flexible.Core.Nodes.FieldValuePairQueryNode<object>>.GetUpperBound()
+    Lucene.QueryParsers.Flexible.Core.Nodes.FieldValuePairQueryNode<object> Lucene.QueryParsers.Flexible.Core.Nodes.RangeQueryNode<Lucene.QueryParsers.Flexible.Core.Nodes.FieldValuePairQueryNode<object>>.GetUpperBound()
     {
         return GetUpperBound();
     }

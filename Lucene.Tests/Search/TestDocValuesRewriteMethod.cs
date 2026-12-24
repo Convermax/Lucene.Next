@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -26,7 +26,7 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
         int num = AtLeast(200);
         for (int i = 0; i < num; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.NO));
             int numTerms = Random().NextInt(4);
             for (int j = 0; j < numTerms; j++)

@@ -1,7 +1,7 @@
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Core.Parser;
-using static Lucene.Queryparser.Flexible.Core.Parser.EscapeQuerySyntax;
-using Lucene.Queryparser.Flexible.Standard.Config;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core.Parser;
+using static Lucene.QueryParsers.Flexible.Core.Parser.EscapeQuerySyntax;
+using Lucene.QueryParsers.Flexible.Standard.Config;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -14,7 +14,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Nodes;
+namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
 public class PointQueryNode : QueryNodeImpl, FieldValuePairQueryNode<Number>
 {

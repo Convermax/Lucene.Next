@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -267,13 +267,13 @@ public class TestFuzzyQuery : LuceneTestCase
         {
             FuzzyQuery query = new FuzzyQuery(new Term("field", searchTerm), 2, 1);
             ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
-            Lucene.Document.Document bestDoc = storedFields.Document(hits[0].doc);
+            Lucene.Documents.Document bestDoc = storedFields.Document(hits[0].doc);
             AssertTrue(hits.Length > 0);
             string topMatch = bestDoc["field"];
             AssertEquals(searchTerm, topMatch);
             if (hits.Length > 1)
             {
-                Lucene.Document.Document worstDoc = storedFields.Document(hits[hits.Length - 1].doc);
+                Lucene.Documents.Document worstDoc = storedFields.Document(hits[hits.Length - 1].doc);
                 string worstMatch = worstDoc["field"];
                 AssertNotSame(searchTerm, worstMatch);
             }
@@ -312,13 +312,13 @@ public class TestFuzzyQuery : LuceneTestCase
         ScoreDoc[] hits = searcher.Search(query.Build(), 1000).scoreDocs;
         // Matches on the rare surname should be worth more than matches on the common forename
         AssertEquals(7, hits.Length);
-        Lucene.Document.Document bestDoc = searcher.StoredFields().Document(hits[0].doc);
+        Lucene.Documents.Document bestDoc = searcher.StoredFields().Document(hits[0].doc);
         string topMatch = bestDoc["field"];
         AssertTrue(topMatch.Contains(rareSearchTerm));
-        Lucene.Document.Document runnerUpDoc = searcher.StoredFields().Document(hits[1].doc);
+        Lucene.Documents.Document runnerUpDoc = searcher.StoredFields().Document(hits[1].doc);
         string runnerUpMatch = runnerUpDoc["field"];
         AssertTrue(runnerUpMatch.Contains("cuttin"));
-        Lucene.Document.Document worstDoc = searcher.StoredFields().Document(hits[hits.Length - 1].doc);
+        Lucene.Documents.Document worstDoc = searcher.StoredFields().Document(hits[hits.Length - 1].doc);
         string worstMatch = worstDoc["field"];
         // misspelling of common name
         AssertTrue(worstMatch.Contains("micheal"));
@@ -478,7 +478,7 @@ public class TestFuzzyQuery : LuceneTestCase
 
     private void AddDoc(string text, RandomIndexWriter writer)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", text, Field.Store.YES));
         writer.AddDocument(doc);
     }
@@ -512,7 +512,7 @@ public class TestFuzzyQuery : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         foreach (string term in terms)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("field", term, Field.Store.YES));
             w.AddDocument(doc);
         }
@@ -566,7 +566,7 @@ public class TestFuzzyQuery : LuceneTestCase
                 StoredFields storedFields = s.StoredFields();
                 foreach (ScoreDoc hit in hits.scoreDocs)
                 {
-                    Lucene.Document.Document doc = storedFields.Document(hit.doc);
+                    Lucene.Documents.Document doc = storedFields.Document(hit.doc);
                     actual.Add(doc["field"]); // System.out.println("   actual: " + doc.get("field") + " score=" + hit.score);
                 }
 

@@ -1,6 +1,6 @@
 using System.Net;
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Search;
 
 namespace Lucene.Search;

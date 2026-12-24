@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Util.Automaton;
 using static Lucene.Util.Automaton.Automata;
 

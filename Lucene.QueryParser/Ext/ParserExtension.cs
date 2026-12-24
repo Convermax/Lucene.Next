@@ -1,7 +1,7 @@
-using Lucene.Queryparser.Classic;
+using Lucene.QueryParsers.Classic;
 using Lucene.Search;
 
-namespace Lucene.Queryparser.Ext;
+namespace Lucene.QueryParsers.Ext;
 
 public abstract class ParserExtension
 {

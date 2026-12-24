@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -46,7 +46,7 @@ public class TestIndexTooManyDocs : LuceneTestCase
 
                             for (int d = 0; d < 100; d++)
                             {
-                                Lucene.Document.Document doc = new Lucene.Document.Document();
+                                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                                 string id = Convert.ToString(Random().NextInt(numMaxDoc * 2));
                                 doc.Add(new StringField("id", id, Field.Store.NO));
                                 try

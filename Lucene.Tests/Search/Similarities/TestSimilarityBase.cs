@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -83,7 +83,7 @@ public class TestSimilarityBase : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < docs.Length; i++)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             FieldType ft = new FieldType(TextField.TYPE_STORED);
             ft.SetIndexOptions(IndexOptions.NONE);
             d.Add(NewField(FIELD_ID, Convert.ToString(i), ft));

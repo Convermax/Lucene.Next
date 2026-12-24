@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -11,7 +11,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Commit();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.MaxDoc());
@@ -21,7 +21,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, iwc);
         r.Dispose();
         AssertEquals(1, w2.GetDocStats().maxDoc);
-        w2.AddDocument(new Lucene.Document.Document());
+        w2.AddDocument(new Lucene.Documents.Document());
         AssertEquals(2, w2.GetDocStats().maxDoc);
         w2.Dispose();
         IndexReader r2 = DirectoryReader.Open(dir);
@@ -35,7 +35,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Dispose();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(dir);
         AssertEquals(1, r.MaxDoc());
@@ -45,7 +45,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         AssertEquals(1, r.MaxDoc());
         r.Dispose();
         AssertEquals(1, w2.GetDocStats().maxDoc);
-        w2.AddDocument(new Lucene.Document.Document());
+        w2.AddDocument(new Lucene.Documents.Document());
         AssertEquals(2, w2.GetDocStats().maxDoc);
         w2.Dispose();
         IndexReader r2 = DirectoryReader.Open(dir);
@@ -59,7 +59,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         w.Rollback();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
@@ -78,9 +78,9 @@ public class TestIndexWriterFromReader : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Commit();
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(2, r.MaxDoc());
         w.Dispose();
@@ -100,12 +100,12 @@ public class TestIndexWriterFromReader : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Commit();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.MaxDoc());
         // Add another doc
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         AssertEquals(2, w.GetDocStats().maxDoc);
         w.Dispose();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
@@ -151,7 +151,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
                     }
 
                     // add doc
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(NewStringField("id", "" + op, Field.Store.NO));
                     w.AddDocument(doc);
                     liveIDs.Add(op);
@@ -283,12 +283,12 @@ public class TestIndexWriterFromReader : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         // Empty first commit:
         w.Commit();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("f0", "foo", Field.Store.NO));
         w.AddDocument(doc);
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.MaxDoc());
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("f1", "foo", Field.Store.NO));
         w.AddDocument(doc);
         Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
@@ -300,7 +300,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         iwc.SetIndexCommit(r2.GetIndexCommit());
         Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir, iwc);
         r2.Dispose();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("f1", "foo", Field.Store.NO));
         doc.Add(NewStringField("f0", "foo", Field.Store.NO));
         w2.AddDocument(doc);
@@ -312,7 +312,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Commit();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.MaxDoc());
@@ -332,7 +332,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Commit();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.MaxDoc());
@@ -352,11 +352,11 @@ public class TestIndexWriterFromReader : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Commit();
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(1, r.MaxDoc());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
         AssertNotNull(r2);
         r2.Dispose();
@@ -368,7 +368,7 @@ public class TestIndexWriterFromReader : LuceneTestCase
         r.Dispose();
         Lucene.Index.DirectoryReader r3 = DirectoryReader.Open(w);
         AssertEquals(1, r3.NumDocs());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader r4 = DirectoryReader.OpenIfChanged(r3);
         r3.Dispose();
         AssertEquals(2, r4.NumDocs());
@@ -381,9 +381,9 @@ public class TestIndexWriterFromReader : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Commit();
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(2, r.MaxDoc());
         w.Rollback();
@@ -406,12 +406,12 @@ public class TestIndexWriterFromReader : LuceneTestCase
         // Keep all commits:
         iwc.SetIndexDeletionPolicy(new AnonymousIndexDeletionPolicy());
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Commit();
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         AssertEquals(2, r.MaxDoc());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader r2 = DirectoryReader.Open(w);
         AssertEquals(3, r2.MaxDoc());
         IOUtils.Dispose(r2, w);

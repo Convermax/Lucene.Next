@@ -2,18 +2,18 @@ using System.Numerics;
 using System.Text;
 using System.Text.RegularExpressions;
 using Lucene.Codecs;
-using Lucene.Codecs.Blocktreeords;
+using Lucene.Codecs.BlockTreeOrds;
 using Lucene.Codecs.Lucene104;
 using Lucene.Codecs.Lucene90;
 using Lucene.Codecs.Lucene99;
-using Lucene.Codecs.Perfield;
-using Lucene.Document;
+using Lucene.Codecs.PerField;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Codecs.Asserting;
-using Lucene.Tests.Codecs.Blockterms;
-using Lucene.Tests.Mockfile;
+using Lucene.Tests.Codecs.BlockTerms;
+using Lucene.Tests.MockFile;
 using Lucene.Util;
 using static Lucene.Support.MatcherAssert;
 using static Lucene.Support.MatcherAssert.Matchers;
@@ -1994,13 +1994,13 @@ public sealed class TestUtil
     // NOTE: this is likely buggy, and cannot clone fields
     // with tokenStreamValues, etc.  Use at your own risk!!
     // TODO: is there a pre-existing way to do this!!!
-    public static Lucene.Document.Document CloneDocument(Lucene.Document.Document doc1)
+    public static Lucene.Documents.Document CloneDocument(Lucene.Documents.Document doc1)
     {
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         foreach (IndexableField f in doc1.GetFields())
         {
-            Lucene.Document.Field field1 = (Lucene.Document.Field)(f);
-            Lucene.Document.Field field2;
+            Lucene.Documents.Field field1 = (Lucene.Documents.Field)(f);
+            Lucene.Documents.Field field2;
             DocValuesType dvType = field1.FieldType().DocValuesType();
             int dimCount = field1.FieldType().PointDimensionCount();
             if (f is KeywordField)
@@ -2041,7 +2041,7 @@ public sealed class TestUtil
             }
             else
             {
-                field2 = new Lucene.Document.Field(field1.Name(), field1.StringValue(), field1.FieldType());
+                field2 = new Lucene.Documents.Field(field1.Name(), field1.StringValue(), field1.FieldType());
             }
 
             doc2.Add(field2);

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -18,7 +18,7 @@ public class TestBinaryTerms : LuceneTestCase
             bytes.bytes[0] = (byte)(i);
             bytes.bytes[1] = (byte)((255 - i));
             bytes.length = 2;
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             FieldType customType = new FieldType();
             customType.SetStored(true);
             doc.Add(NewField("id", "" + i, customType));

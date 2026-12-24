@@ -1,10 +1,10 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
 
-namespace Lucene.Queryparser.Classic;
+namespace Lucene.QueryParsers.Classic;
 
 public class TestMultiPhraseQueryParsing : LuceneTestCase
 {

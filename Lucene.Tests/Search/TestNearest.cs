@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Geo;
 using Lucene.Index;
 using Lucene.Tests.Geo;
@@ -14,11 +14,11 @@ public class TestNearest : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, GetIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new LatLonPoint("point", 40.0, 50.0));
         doc.Add(new StringField("id", "0", Field.Store.YES));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new LatLonPoint("point", 45.0, 55.0));
         doc.Add(new StringField("id", "1", Field.Store.YES));
         w.AddDocument(doc);
@@ -45,11 +45,11 @@ public class TestNearest : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, GetIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new LatLonPoint("point", 40.0, 50.0));
         doc.Add(new StringField("id", "0", Field.Store.YES));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new LatLonPoint("point", 45.0, 55.0));
         doc.Add(new StringField("id", "1", Field.Store.YES));
         w.AddDocument(doc);
@@ -76,11 +76,11 @@ public class TestNearest : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, GetIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new LatLonPoint("point", 40.0, 50.0));
         doc.Add(new StringField("id", "0", Field.Store.YES));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new LatLonPoint("point", 40.0, 50.0));
         doc.Add(new StringField("id", "1", Field.Store.YES));
         w.AddDocument(doc);
@@ -141,7 +141,7 @@ public class TestNearest : LuceneTestCase
         {
             lats[id] = QuantizeLat(GeoTestUtil.NextLatitude());
             lons[id] = QuantizeLon(GeoTestUtil.NextLongitude());
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new LatLonPoint("point", lats[id], lons[id]));
             doc.Add(new LatLonDocValuesField("point", lats[id], lons[id]));
             doc.Add(new StoredField("id", id));
@@ -197,7 +197,7 @@ public class TestNearest : LuceneTestCase
                 FieldDoc expected = expectedHits[i];
                 FieldDoc expected2 = (FieldDoc)(fieldDocs.scoreDocs[i]);
                 FieldDoc actual = (FieldDoc)(hits[i]);
-                Lucene.Document.Document actualDoc = storedFields.Document(actual.doc);
+                Lucene.Documents.Document actualDoc = storedFields.Document(actual.doc);
                 if (VERBOSE)
                 {
                     JavaSystem.@out.Println("hit " + i);

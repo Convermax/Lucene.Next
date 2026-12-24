@@ -1,7 +1,7 @@
 using System.Text;
 using Lucene.Search;
 
-namespace Lucene.Queryparser.Surround.Query;
+namespace Lucene.QueryParsers.Surround.Query;
 
 public abstract class SrndQuery : ICloneable
 {

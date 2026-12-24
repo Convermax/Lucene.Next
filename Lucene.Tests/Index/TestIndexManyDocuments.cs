@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -41,7 +41,7 @@ public class TestIndexManyDocuments : LuceneTestCase
         {
             while (count.GetAndIncrement() < numDocs)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewTextField("field", "text", Field.Store.NO));
                 try
                 {

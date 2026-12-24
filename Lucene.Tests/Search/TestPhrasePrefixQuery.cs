@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -14,11 +14,11 @@ public class TestPhrasePrefixQuery : LuceneTestCase
     {
         Lucene.Store.Directory indexStore = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), indexStore);
-        Lucene.Document.Document doc1 = new Lucene.Document.Document();
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
-        Lucene.Document.Document doc3 = new Lucene.Document.Document();
-        Lucene.Document.Document doc4 = new Lucene.Document.Document();
-        Lucene.Document.Document doc5 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
+        Lucene.Documents.Document doc3 = new Lucene.Documents.Document();
+        Lucene.Documents.Document doc4 = new Lucene.Documents.Document();
+        Lucene.Documents.Document doc5 = new Lucene.Documents.Document();
         doc1.Add(NewTextField("body", "blueberry pie", Field.Store.YES));
         doc2.Add(NewTextField("body", "blueberry strudel", Field.Store.YES));
         doc3.Add(NewTextField("body", "blueberry pizza", Field.Store.YES));

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -18,7 +18,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new DoubleDocValuesField("f", 2.0));
             doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Field.Store.NO));
             iw.AddDocument(doc);
@@ -39,7 +39,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
             doc.Add(new DoubleDocValuesField("dim", 2.0));
             iw.AddDocument(doc);
@@ -60,7 +60,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NumericDocValuesField.IndexedField("dim", 2));
             iw.AddDocument(doc);
         }
@@ -80,7 +80,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new DoubleDocValuesField("dim", 2.0));
             doc.Add(new BinaryPoint("dim", new byte[4], new byte[4]));
             iw.AddDocument(doc);
@@ -88,7 +88,7 @@ public class TestFieldExistsQuery : LuceneTestCase
 
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new DoubleDocValuesField("f", 2.0));
             doc.Add(new StringField("f", Random().NextBoolean() ? "yes" : "no", Field.Store.NO));
             iw.AddDocument(doc);
@@ -111,7 +111,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("dv1", 1));
             doc.Add(new SortedNumericDocValuesField("dv2", 1));
             doc.Add(new SortedNumericDocValuesField("dv2", 2));
@@ -139,7 +139,7 @@ public class TestFieldExistsQuery : LuceneTestCase
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 bool hasValue = Random().NextBoolean();
                 if (hasValue)
                 {
@@ -179,7 +179,7 @@ public class TestFieldExistsQuery : LuceneTestCase
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 bool hasValue = Random().NextBoolean();
                 if (hasValue)
                 {
@@ -228,7 +228,7 @@ public class TestFieldExistsQuery : LuceneTestCase
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 bool hasValue = Random().NextBoolean();
                 if (hasValue)
                 {
@@ -266,7 +266,7 @@ public class TestFieldExistsQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Commit();
         IndexReader reader = iw.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
@@ -280,7 +280,7 @@ public class TestFieldExistsQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("f", 1));
         iw.AddDocument(doc);
         iw.Commit();
@@ -297,11 +297,11 @@ public class TestFieldExistsQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         // 1st segment has the field, but 2nd one does not
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("f", 1));
         iw.AddDocument(doc);
         iw.Commit();
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Commit();
         IndexReader reader = iw.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
@@ -319,7 +319,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         int numMatchingDocs = 0;
         for (int i = 0; i < randomNumDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             // We select most documents randomly but keep two documents:
             //  * #0 ensures we will delete at least one document (with long between 0 and 9)
             //  * #10 ensures we will keep at least one document (with long greater than 9)
@@ -362,7 +362,7 @@ public class TestFieldExistsQuery : LuceneTestCase
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 bool hasValue = Random().NextBoolean();
                 if (hasValue)
                 {
@@ -399,7 +399,7 @@ public class TestFieldExistsQuery : LuceneTestCase
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 bool hasValue = Random().NextBoolean();
                 if (hasValue)
                 {
@@ -442,7 +442,7 @@ public class TestFieldExistsQuery : LuceneTestCase
             int numDocs = AtLeast(100);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 bool hasValue = Random().NextBoolean();
                 if (hasValue)
                 {
@@ -476,7 +476,7 @@ public class TestFieldExistsQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Commit();
         IndexReader reader = iw.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
@@ -490,7 +490,7 @@ public class TestFieldExistsQuery : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("f", "value", Field.Store.NO));
         iw.AddDocument(doc);
         iw.Commit();
@@ -507,11 +507,11 @@ public class TestFieldExistsQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         // 1st segment has the field, but 2nd one does not
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("f", "value", Field.Store.NO));
         iw.AddDocument(doc);
         iw.Commit();
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Commit();
         IndexReader reader = iw.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
@@ -529,17 +529,17 @@ public class TestFieldExistsQuery : LuceneTestCase
         FieldType noNormsFieldType = new FieldType();
         noNormsFieldType.SetOmitNorms(true);
         noNormsFieldType.SetIndexOptions(IndexOptions.DOCS);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("text", "always here", Field.Store.NO));
         doc.Add(new TextField("text_s", "", Field.Store.NO));
-        doc.Add(new Lucene.Document.Field("text_n", "always here", noNormsFieldType));
+        doc.Add(new Lucene.Documents.Field("text_n", "always here", noNormsFieldType));
         w.AddDocument(doc);
         for (int i = 1; i < randomNumDocs; i++)
         {
             doc.Clear();
             doc.Add(new TextField("text", "some text", Field.Store.NO));
             doc.Add(new TextField("text_s", "some text", Field.Store.NO));
-            doc.Add(new Lucene.Document.Field("text_n", "some here", noNormsFieldType));
+            doc.Add(new Lucene.Documents.Field("text_n", "some here", noNormsFieldType));
             w.AddDocument(doc);
         }
 
@@ -591,7 +591,7 @@ public class TestFieldExistsQuery : LuceneTestCase
                 int numDocs = AtLeast(100);
                 for (int i = 0; i < numDocs; ++i)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     bool hasValue = Random().NextBoolean();
                     if (hasValue)
                     {
@@ -625,7 +625,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
         {
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
             iw.Commit();
             using (IndexReader reader = iw.GetReader())
             {
@@ -642,7 +642,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         {
             for (int i = 0; i < 100; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new KnnFloatVectorField("vector", RandomVector(5)));
                 iw.AddDocument(doc);
             }
@@ -668,7 +668,7 @@ public class TestFieldExistsQuery : LuceneTestCase
             Lucene.Util.BitSet docWithVector = new FixedBitSet(numDocs);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 if (allDocsHaveVector || Random().NextBoolean())
                 {
                     doc.Add(new KnnFloatVectorField("vector", RandomVector(5)));
@@ -708,7 +708,7 @@ public class TestFieldExistsQuery : LuceneTestCase
             bool allDocsHaveVector = Random().NextBoolean();
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 if (allDocsHaveVector || Random().NextBoolean())
                 {
                     doc.Add(new KnnFloatVectorField("vector", RandomVector(5)));
@@ -740,11 +740,11 @@ public class TestFieldExistsQuery : LuceneTestCase
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
         {
             // 1st segment has the field, but 2nd one does not
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new KnnFloatVectorField("vector", RandomVector(3)));
             iw.AddDocument(doc);
             iw.Commit();
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
             iw.Commit();
             using (IndexReader reader = iw.GetReader())
             {
@@ -776,7 +776,7 @@ public class TestFieldExistsQuery : LuceneTestCase
             Lucene.Util.BitSet docWithValue = new FixedBitSet(numDocs);
             for (int i = 0; i < numDocs; ++i)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 if (allDocsHaveValue || Random().NextBoolean())
                 {
                     doc.Add(NumericDocValuesField.IndexedField("num", i));
@@ -812,7 +812,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "0", Field.Store.NO));
             doc.Add(new LongPoint("long", 17));
             doc.Add(new NumericDocValuesField("long", 17));
@@ -820,10 +820,10 @@ public class TestFieldExistsQuery : LuceneTestCase
             // add another document before the flush, otherwise the segment only has the document that
             // we are going to delete and the merge simply ignores the segment without carrying over its
             // field infos
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
             // make sure there are two segments or force merge will be a no-op
             iw.Flush();
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
             iw.Commit();
             iw.DeleteDocuments(new Term("id", "0"));
             iw.ForceMerge(1);
@@ -842,7 +842,7 @@ public class TestFieldExistsQuery : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (RandomIndexWriter iw = new RandomIndexWriter(Random(), dir))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "0", Field.Store.NO));
             doc.Add(new StringField("str", "foo", Field.Store.NO));
             doc.Add(new SortedDocValuesField("str", new BytesRef("foo")));
@@ -850,10 +850,10 @@ public class TestFieldExistsQuery : LuceneTestCase
             // add another document before the flush, otherwise the segment only has the document that
             // we are going to delete and the merge simply ignores the segment without carrying over its
             // field infos
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
             // make sure there are two segments or force merge will be a no-op
             iw.Flush();
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
             iw.Commit();
             iw.DeleteDocuments(new Term("id", "0"));
             iw.ForceMerge(1);

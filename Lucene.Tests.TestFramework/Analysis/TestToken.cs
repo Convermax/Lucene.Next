@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -94,7 +94,7 @@ public class TestToken : LuceneTestCase
         AssertTrue("SenselessAttribute is not implemented by SenselessAttributeImpl", ts.AddAttribute<SenselessAttribute>(typeof(SenselessAttribute)) is SenselessAttributeImpl);
         AssertTrue("CharTermAttribute is not implemented by Token", ts.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute)) is Token);
         AssertTrue("OffsetAttribute is not implemented by Token", ts.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute)) is Token);
-        AssertTrue("FlagsAttribute is not implemented by Token", ts.AddAttribute<Lucene.Analysis.Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute)) is Token);
+        AssertTrue("FlagsAttribute is not implemented by Token", ts.AddAttribute<Lucene.Analysis.TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute)) is Token);
         AssertTrue("PayloadAttribute is not implemented by Token", ts.AddAttribute<PayloadAttribute>(typeof(PayloadAttribute)) is Token);
         AssertTrue("PositionIncrementAttribute is not implemented by Token", ts.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute)) is Token);
         AssertTrue("TypeAttribute is not implemented by Token", ts.AddAttribute<TypeAttribute>(typeof(TypeAttribute)) is Token);
@@ -122,7 +122,7 @@ public class TestToken : LuceneTestCase
             this.Put(typeof(PositionLengthAttribute).GetName() + "#positionLength", 11);
             this.Put(typeof(PayloadAttribute).GetName() + "#payload", null);
             this.Put(typeof(TypeAttribute).GetName() + "#type", TypeAttribute.DEFAULT_TYPE);
-            this.Put(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute).GetName() + "#flags", 8);
+            this.Put(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute).GetName() + "#flags", 8);
             this.Put(typeof(TermFrequencyAttribute).GetName() + "#termFrequency", 42);
         }
     }

@@ -1,0 +1,116 @@
+using Lucene.Codecs;
+using Lucene.Codecs.BlockTerms;
+using Lucene.Codecs.Lucene104;
+using Lucene.Index;
+
+namespace Lucene.Tests.Codecs.BlockTerms;
+
+public sealed class LuceneVarGapFixedInterval : PostingsFormat
+{
+    internal readonly int termIndexInterval;
+    public LuceneVarGapFixedInterval() : this(FixedGapTermsIndexWriter.DEFAULT_TERM_INDEX_INTERVAL)
+    {
+    }
+
+    public LuceneVarGapFixedInterval(int termIndexInterval) : base("LuceneVarGapFixedInterval")
+    {
+        this.termIndexInterval = termIndexInterval;
+    }
+
+    public override FieldsConsumer FieldsConsumer(SegmentWriteState state)
+    {
+        PostingsWriterBase docs = new Lucene104PostingsWriter(state);
+        // TODO: should we make the terms index more easily
+        // pluggable?  Ie so that this codec would record which
+        // index impl was used, and switch on loading?
+        // Or... you must make a new Codec for this?
+        TermsIndexWriterBase indexWriter;
+        bool success = false;
+        try
+        {
+            indexWriter = new VariableGapTermsIndexWriter(state, new VariableGapTermsIndexWriter.EveryNTermSelector(termIndexInterval));
+            success = true;
+        }
+        finally
+        {
+            if (!success)
+            {
+                docs.Dispose();
+            }
+        }
+
+        success = false;
+        try
+        {
+            // Must use BlockTermsWriter (not BlockTree) because
+            // BlockTree doesn't support ords (yet)...
+            FieldsConsumer ret = new BlockTermsWriter(indexWriter, state, docs);
+            success = true;
+            return ret;
+        }
+        finally
+        {
+            if (!success)
+            {
+                try
+                {
+                    docs.Dispose();
+                }
+                finally
+                {
+                    indexWriter.Dispose();
+                }
+            }
+        }
+    }
+
+    public override FieldsProducer FieldsProducer(SegmentReadState state)
+    {
+        PostingsReaderBase postings = new Lucene104PostingsReader(state);
+        TermsIndexReaderBase indexReader;
+        bool success = false;
+        try
+        {
+            indexReader = new VariableGapTermsIndexReader(state);
+            success = true;
+        }
+        finally
+        {
+            if (!success)
+            {
+                postings.Dispose();
+            }
+        }
+
+        success = false;
+        try
+        {
+            FieldsProducer ret = new BlockTermsReader(indexReader, postings, state);
+            success = true;
+            return ret;
+        }
+        finally
+        {
+            if (!success)
+            {
+                try
+                {
+                    postings.Dispose();
+                }
+                finally
+                {
+                    indexReader.Dispose();
+                }
+            }
+        }
+    }
+
+    /// <summary>
+    /// Extension of freq postings file
+    /// </summary>
+    internal static readonly string FREQ_EXTENSION = "frq";
+    /// <summary>
+    /// Extension of prox postings file
+    /// </summary>
+    internal static readonly string PROX_EXTENSION = "prx";
+}

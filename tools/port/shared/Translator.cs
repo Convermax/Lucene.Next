@@ -711,7 +711,7 @@ sealed partial class Translator
             ["IndexOutOfBoundsException"] = "IndexOutOfRangeException", ["ArrayIndexOutOfBoundsException"] = "IndexOutOfRangeException",
             ["NullPointerException"] = "NullReferenceException", ["EOFException"] = "EndOfStreamException",
             ["AlreadyClosedException"] = "ObjectDisposedException", ["ArithmeticException"] = "OverflowException",
-            ["NumberFormatException"] = "FormatException", ["Directory"] = "Lucene.Store.Directory", ["Document"] = "Lucene.Document.Document",
+            ["NumberFormatException"] = "FormatException", ["Directory"] = "Lucene.Store.Directory", ["Document"] = "Lucene.Documents.Document",
             ["IndexWriter"] = "Lucene.Index.IndexWriter", ["IndexWriterConfig"] = "Lucene.Index.IndexWriterConfig",
             ["IndexOutput"] = "Lucene.Store.IndexOutput", ["Automaton"] = "Lucene.Util.Automaton.Automaton",
             ["SegmentInfo"] = "Lucene.Index.SegmentInfo",
@@ -1181,7 +1181,7 @@ sealed partial class Translator
             while (t[i].Text == "." && char.IsLower(t[i + 1].Text[0]))
             {
                 Sign(".");
-                Word(Capitalized(t[i + 1].Text.ToLowerInvariant()));
+                Word(Modules.Package(t[i + 1].Text));
                 i += 2;
             }
 
@@ -1264,7 +1264,7 @@ sealed partial class Translator
 
             if (name == "synchronized" && n == "(") return Put("lock", x, i + 1);
             if (name == "Occur" && (n == "." || i != 0)) return Put("BooleanClause.Occur", x, i + 1);
-            if (name == "Field" && n != ".") return Put("Lucene.Document.Field", x, i + 1);
+            if (name == "Field" && n != ".") return Put("Lucene.Documents.Field", x, i + 1);
             if ((Boxed.ContainsKey(name) || name == "Boolean") && i + 1 < t.Count && t[i + 1].Kind == Kind.Name && !IsStatementWord(t[i + 1].Text))
             {
                 return Put(TypeName(name) + "?", x, i + 1);

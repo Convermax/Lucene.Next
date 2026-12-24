@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Geo;
 using Lucene.Index;
 using Lucene.Tests.Geo;
@@ -8,7 +8,7 @@ namespace Lucene.Search;
 
 public class TestLatLonPointQueries : BaseGeoPointTestCase
 {
-    protected override void AddPointToDoc(string field, Lucene.Document.Document doc, double lat, double lon)
+    protected override void AddPointToDoc(string field, Lucene.Documents.Document doc, double lat, double lon)
     {
         doc.Add(new LatLonPoint(field, lat, lon));
     }
@@ -52,7 +52,7 @@ public class TestLatLonPointQueries : BaseGeoPointTestCase
             {
                 for (int i = 0; i < numMatchingDocs; ++i)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     AddPointToDoc("field", doc, 18.313694, -65.227444);
                     w.AddDocument(doc);
                 }
@@ -60,7 +60,7 @@ public class TestLatLonPointQueries : BaseGeoPointTestCase
                 // Add a handful of docs that don't match
                 for (int i = 0; i < 11; ++i)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     AddPointToDoc("field", doc, 10, -65.227444);
                     w.AddDocument(doc);
                 }

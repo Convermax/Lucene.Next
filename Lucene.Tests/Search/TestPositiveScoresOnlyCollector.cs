@@ -90,7 +90,7 @@ public class TestPositiveScoresOnlyCollector : LuceneTestCase
 
         Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Commit();
         IndexReader ir = writer.GetReader();
         writer.Dispose();

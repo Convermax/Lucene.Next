@@ -1,14 +1,14 @@
 using Lucene.Codecs;
-using Lucene.Codecs.Blocktreeords;
+using Lucene.Codecs.BlockTreeOrds;
 using Lucene.Codecs.Lucene104;
 using Lucene.Codecs.Lucene90;
 using Lucene.Codecs.Lucene99;
 using Lucene.Codecs.Memory;
 using Lucene.Index;
 using Lucene.Tests.Codecs.Asserting;
-using Lucene.Tests.Codecs.Blockterms;
+using Lucene.Tests.Codecs.BlockTerms;
 using Lucene.Tests.Codecs.Bloom;
-using Lucene.Tests.Codecs.Mockrandom;
+using Lucene.Tests.Codecs.MockRandom;
 using Lucene.Tests.Util;
 using Lucene.Util;
 using Lucene.Util.Bkd;

@@ -1,6 +1,6 @@
 # Coming from Lucene 4.8
 
-For programs that move here from Lucene.Net 4.8. What does not compile is easily found. This page lists what compiles and then does something else. Most rows were faults in a program that made the move.
+For programs that move here from Lucene.Net 4.8. What does not compile is easily found. The namespaces are those of Lucene.NET without the `.Net`. This page lists what compiles and then does something else. Most rows were faults in a program that made the move.
 
 ## Reading an index
 

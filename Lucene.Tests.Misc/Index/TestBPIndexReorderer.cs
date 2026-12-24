@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -36,7 +36,7 @@ public class TestBPIndexReorderer : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         StoredField idField = new StoredField("id", "");
         doc.Add(idField);
         StringField bodyField = new StringField("body", "", Field.Store.NO);
@@ -180,19 +180,19 @@ public class TestBPIndexReorderer : LuceneTestCase
         dir.Dispose();
     }
 
-    private IList<Lucene.Document.Document> CreateBlock(string parentID, params string[] values)
+    private IList<Lucene.Documents.Document> CreateBlock(string parentID, params string[] values)
     {
-        IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
+        IList<Lucene.Documents.Document> docs = new List<Lucene.Documents.Document>();
         for (int i = 0; i < values.Length - 1; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StoredField("parent_id", parentID));
             doc.Add(new StoredField("child_id", Convert.ToString(i)));
             doc.Add(new StringField("body", values[i], Field.Store.NO));
             docs.Add(doc);
         }
 
-        Lucene.Document.Document parentDoc = new Lucene.Document.Document();
+        Lucene.Documents.Document parentDoc = new Lucene.Documents.Document();
         parentDoc.Add(new StoredField("id", parentID));
         parentDoc.Add(new StringField("body", values[values.Length - 1], Field.Store.NO));
         docs.Add(parentDoc);
@@ -204,7 +204,7 @@ public class TestBPIndexReorderer : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
         w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(Random().NextBoolean());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         StoredField idField = new StoredField("id", "");
         doc.Add(idField);
         TextField bodyField = new TextField("body", "", Field.Store.NO);

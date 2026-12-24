@@ -14,7 +14,7 @@ public class TestInfoStream : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(null);
         iwc.SetInfoStream(new AnonymousInfoStream());
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Dispose();
         dir.Dispose();
     }
@@ -47,7 +47,7 @@ public class TestInfoStream : LuceneTestCase
         AtomicBoolean seenTestPoint = new AtomicBoolean();
         iwc.SetInfoStream(new AnonymousInfoStream1(seenTestPoint));
         Lucene.Index.IndexWriter iw = new AnonymousLuceneIndexIndexWriter(dir, iwc);
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Dispose();
         dir.Dispose();
         AssertTrue(seenTestPoint.Get());
@@ -102,10 +102,10 @@ public class TestInfoStream : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
         {
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
             iw.Commit();
-            iw.AddDocument(new Lucene.Document.Document());
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
             using (IndexReader reader = DirectoryReader.Open(iw))
             {
                 AssertTrue(iw.TryDeleteDocument(reader, 2) > 0);

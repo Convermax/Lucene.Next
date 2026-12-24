@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -59,7 +59,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             try
             {
                 startingGun.Await();
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewTextField("field", "here is some text", Field.Store.NO));
                 w.AddDocument(doc);
                 startDone.CountDown();
@@ -214,7 +214,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                         }
 
                         // We get to index on this cycle:
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         doc.Add(new TextField("field", "here is some text that is a bit longer than normal trivial text", Field.Store.NO));
                         for (int j = 0; j < 200; j++)
                         {
@@ -312,7 +312,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             try
             {
                 startingGun.Await();
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new TextField("field", "here is some text that is a bit longer than normal trivial text", Field.Store.NO));
                 for (int j = 0; j < 1000; j++)
                 {
@@ -374,7 +374,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
         long checkAt = 100;
         while (thread0Count < 1000 || thread1Count < 1000)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("field", "threadIDmain", Field.Store.NO));
             w.AddDocument(doc);
             if (counter++ == checkAt)
@@ -423,7 +423,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                 startingGun.Await();
                 for (int j = 0; j < 1000; j++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(NewStringField("field", "threadID" + threadID, Field.Store.NO));
                     w.AddDocument(doc);
                 }

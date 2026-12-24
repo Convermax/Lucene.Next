@@ -1,5 +1,5 @@
-using Lucene.Queryparser.Flexible.Core.Config;
-using static Lucene.Queryparser.Flexible.Standard.Config.StandardQueryConfigHandler;
+using Lucene.QueryParsers.Flexible.Core.Config;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -12,7 +12,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Config;
+namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
 public class FieldBoostMapFCListener : FieldConfigListener
 {

@@ -1,6 +1,6 @@
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene104;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Index;
@@ -274,7 +274,7 @@ public class TestVectorAccessHints : LuceneTestCase
     {
         for (int i = 0; i < count; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new KnnFloatVectorField(FIELD, BaseKnnVectorsFormatTestCase.RandomNormalizedVector(DIM), VectorSimilarityFunction.DOT_PRODUCT));
             w.AddDocument(doc);
         }

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Queries.Spans;
 using Lucene.Search;
@@ -30,7 +30,7 @@ public class TestPayloadSpanPositions : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, new MockPayloadAnalyzer());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("content", new System.IO.StringReader("a a b c d e a f g h i j a b k k")));
         writer.AddDocument(doc);
         IndexReader readerFromWriter = writer.GetReader();

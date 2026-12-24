@@ -1,7 +1,7 @@
 using Lucene.Codecs.Lucene90;
 using Lucene.Codecs.Lucene94;
 using Lucene.Codecs.Lucene99;
-using Lucene.Codecs.Perfield;
+using Lucene.Codecs.PerField;
 
 namespace Lucene.Codecs.Lucene104;
 

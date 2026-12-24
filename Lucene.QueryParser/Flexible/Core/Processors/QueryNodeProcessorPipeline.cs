@@ -1,6 +1,6 @@
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Config;
-using Lucene.Queryparser.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Config;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -13,7 +13,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Core.Processors;
+namespace Lucene.QueryParsers.Flexible.Core.Processors;
 
 public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodeProcessor>
 {
@@ -290,12 +290,12 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         return this.processors.ToArray();
     }
 
-    public int IndexOf(Lucene.Queryparser.Flexible.Core.Processors.QueryNodeProcessor item)
+    public int IndexOf(Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor item)
     {
         throw new NotImplementedException();
     }
 
-    public void Insert(int index, Lucene.Queryparser.Flexible.Core.Processors.QueryNodeProcessor item)
+    public void Insert(int index, Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor item)
     {
         throw new NotImplementedException();
     }
@@ -305,7 +305,7 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         throw new NotImplementedException();
     }
 
-    public Lucene.Queryparser.Flexible.Core.Processors.QueryNodeProcessor this[int index]
+    public Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor this[int index]
     {
         get
         {
@@ -317,22 +317,22 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         }
     }
 
-    public bool Contains(Lucene.Queryparser.Flexible.Core.Processors.QueryNodeProcessor item)
+    public bool Contains(Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor item)
     {
         throw new NotImplementedException();
     }
 
-    public void CopyTo(Lucene.Queryparser.Flexible.Core.Processors.QueryNodeProcessor[] array, int arrayIndex)
+    public void CopyTo(Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor[] array, int arrayIndex)
     {
         throw new NotImplementedException();
     }
 
-    public bool Remove(Lucene.Queryparser.Flexible.Core.Processors.QueryNodeProcessor item)
+    public bool Remove(Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor item)
     {
         throw new NotImplementedException();
     }
 
-    int System.Collections.Generic.ICollection<Lucene.Queryparser.Flexible.Core.Processors.QueryNodeProcessor>.Count
+    int System.Collections.Generic.ICollection<Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor>.Count
     {
         get
         {
@@ -340,7 +340,7 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         }
     }
 
-    bool System.Collections.Generic.ICollection<Lucene.Queryparser.Flexible.Core.Processors.QueryNodeProcessor>.IsReadOnly
+    bool System.Collections.Generic.ICollection<Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor>.IsReadOnly
     {
         get
         {
@@ -348,7 +348,7 @@ public class QueryNodeProcessorPipeline : QueryNodeProcessor, IList<QueryNodePro
         }
     }
 
-    void System.Collections.Generic.ICollection<Lucene.Queryparser.Flexible.Core.Processors.QueryNodeProcessor>.Add(Lucene.Queryparser.Flexible.Core.Processors.QueryNodeProcessor item)
+    void System.Collections.Generic.ICollection<Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor>.Add(Lucene.QueryParsers.Flexible.Core.Processors.QueryNodeProcessor item)
     {
         return Add(item);
     }

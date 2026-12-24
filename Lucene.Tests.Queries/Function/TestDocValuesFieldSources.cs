@@ -1,6 +1,6 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
-using Lucene.Queries.Function.Valuesource;
+using Lucene.Queries.Function.ValueSources;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -18,8 +18,8 @@ public class TestDocValuesFieldSources : LuceneTestCase
         Lucene.Store.Directory d = NewDirectory();
         Lucene.Index.IndexWriterConfig iwConfig = NewIndexWriterConfig(new MockAnalyzer(Random()));
         int nDocs = AtLeast(50);
-        Lucene.Document.Field id = new NumericDocValuesField("id", 0);
-        Lucene.Document.Field f;
+        Lucene.Documents.Field id = new NumericDocValuesField("id", 0);
+        Lucene.Documents.Field f;
         switch (type)
         {
             case BINARY:
@@ -41,7 +41,7 @@ public class TestDocValuesFieldSources : LuceneTestCase
                 break;
         }
 
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         document.Add(id);
         document.Add(f);
         object[] vals = new object[nDocs];

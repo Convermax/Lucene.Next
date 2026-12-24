@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -161,7 +161,7 @@ public class TestTopDocsCollector : LuceneTestCase
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 30; i++)
         {
-            writer.AddDocument(new Lucene.Document.Document());
+            writer.AddDocument(new Lucene.Documents.Document());
         }
 
         reader = writer.GetReader();
@@ -286,7 +286,7 @@ public class TestTopDocsCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
         w.Flush();
         w.AddDocuments(Arrays.AsList(doc, doc));
@@ -337,7 +337,7 @@ public class TestTopDocsCollector : LuceneTestCase
         Query q = MatchAllDocsQuery.INSTANCE;
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc));
         w.Flush();
         w.AddDocuments(Arrays.AsList(doc, doc));
@@ -356,7 +356,7 @@ public class TestTopDocsCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc));
         w.Flush();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc, doc));
@@ -396,7 +396,7 @@ public class TestTopDocsCollector : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE)))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new TextField("f", "foo bar", Field.Store.NO));
             w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
             w.Flush();
@@ -425,7 +425,7 @@ public class TestTopDocsCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
         w.Flush();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc, doc));
@@ -525,7 +525,7 @@ public class TestTopDocsCollector : LuceneTestCase
             int numAs = 1 + Random().NextInt(5);
             int numBs = Random().NextFloat() < 0.5F ? 0 : 1 + Random().NextInt(5);
             int numCs = Random().NextFloat() < 0.1F ? 0 : 1 + Random().NextInt(5);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             for (int j = 0; j < numAs; ++j)
             {
                 doc.Add(new StringField("f", "A", Field.Store.NO));

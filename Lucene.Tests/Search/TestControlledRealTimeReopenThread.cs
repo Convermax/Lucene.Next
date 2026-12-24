@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -333,7 +333,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         CountDownLatch signal = new CountDownLatch(1);
         LatchedIndexWriter writer = new LatchedIndexWriter(d, conf, latch, signal);
         SearcherManager manager = new SearcherManager(writer, false, false, null);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("test", "test", Field.Store.YES));
         writer.AddDocument(doc);
         manager.MaybeRefresh();
@@ -507,7 +507,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         AtomicBoolean afterRefreshCalled = new AtomicBoolean(false);
         SearcherManager sm = new SearcherManager(iw, new SearcherFactory());
         sm.AddListener(new AnonymousRefreshListener(afterRefreshCalled));
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Commit();
         AssertFalse(afterRefreshCalled.Get());
         sm.MaybeRefreshBlocking();
@@ -578,7 +578,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
                 commitThreads.Add(commitThread);
             }
 
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(new TextField("count", i + "", Field.Store.NO));
             d.Add(new TextField("content", content, Field.Store.YES));
             long start = JavaSystem.NanoTime();
@@ -645,7 +645,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         nrtDeletesThread.SetName("NRTDeletes Reopen Thread");
         nrtDeletesThread.SetDaemon(true);
         nrtDeletesThread.Start();
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         long gen2 = w.DeleteAll();
         nrtDeletesThread.WaitForGeneration(gen2);
         IOUtils.Dispose(nrtDeletesThread, nrtDeletes, w, dir);

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -19,7 +19,7 @@ public class TestIndexSearcher : LuceneTestCase
         Random random = Random();
         for (int i = 0; i < 100; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("field", Convert.ToString(i), Field.Store.NO));
             doc.Add(NewStringField("field2", Convert.ToString(i % 2 == 0), Field.Store.NO));
             doc.Add(new SortedDocValuesField("field2", NewBytesRef(Convert.ToString(i % 2 == 0))));
@@ -96,7 +96,7 @@ public class TestIndexSearcher : LuceneTestCase
         // LUCENE-5128: ensure we get a meaningful message if searchAfter exceeds maxDoc
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         IndexReader r = w.GetReader();
         w.Dispose();
         IndexSearcher s = new IndexSearcher(r);
@@ -114,7 +114,7 @@ public class TestIndexSearcher : LuceneTestCase
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (Random().NextBoolean())
             {
                 doc.Add(new StringField("foo", "bar", Field.Store.NO));
@@ -227,7 +227,7 @@ public class TestIndexSearcher : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 10; i++)
         {
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             // manually flush, so we get to create multiple segments almost all the times, as well as
             // multiple slices
             w.Flush();

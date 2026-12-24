@@ -1,4 +1,4 @@
-using Lucene.Queryparser.Charstream;
+using Lucene.QueryParsers.CharStreams;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Parser;
+namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 
 public class StandardSyntaxParserTokenManager : StandardSyntaxParserConstants
 {

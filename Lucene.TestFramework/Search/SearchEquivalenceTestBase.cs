@@ -1,6 +1,6 @@
 using System.Text;
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -28,9 +28,9 @@ public abstract class SearchEquivalenceTestBase : LuceneTestCase, IDisposable
         CharacterRunAutomaton stopset = new CharacterRunAutomaton(Automata.MakeString(stopword));
         analyzer = new MockAnalyzer(random, MockTokenizer.WHITESPACE, false, stopset);
         RandomIndexWriter iw = new RandomIndexWriter(random, directory, analyzer);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field id = new StringField("id", "", Field.Store.NO);
-        Lucene.Document.Field field = new TextField("field", "", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field id = new StringField("id", "", Field.Store.NO);
+        Lucene.Documents.Field field = new TextField("field", "", Field.Store.NO);
         doc.Add(id);
         doc.Add(field);
         // index some docs

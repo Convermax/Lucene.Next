@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -73,8 +73,8 @@ public class TestBagOfPositions : LuceneTestCase
         for (int threadID = 0; threadID < threadCount; threadID++)
         {
             Random threadRandom = new Random(Random().NextInt());
-            Lucene.Document.Document document = new Lucene.Document.Document();
-            Lucene.Document.Field field = new Lucene.Document.Field("field", "", fieldType);
+            Lucene.Documents.Document document = new Lucene.Documents.Document();
+            Lucene.Documents.Field field = new Lucene.Documents.Field("field", "", fieldType);
             document.Add(field);
             threads[threadID] = new AnonymousThreadWrapper(startingGun, postings, threadRandom, maxTermsPerDoc, field, iw, document);
             threads[threadID].Start();
@@ -145,10 +145,10 @@ public class TestBagOfPositions : LuceneTestCase
         private readonly ConcurrentQueue<string> postings;
         private readonly Random threadRandom;
         private readonly int maxTermsPerDoc;
-        private readonly Lucene.Document.Field field;
+        private readonly Lucene.Documents.Field field;
         private readonly RandomIndexWriter iw;
-        private readonly Lucene.Document.Document document;
-        public AnonymousThreadWrapper(CountDownLatch startingGun, ConcurrentQueue<string> postings, Random threadRandom, int maxTermsPerDoc, Lucene.Document.Field field, RandomIndexWriter iw, Lucene.Document.Document document)
+        private readonly Lucene.Documents.Document document;
+        public AnonymousThreadWrapper(CountDownLatch startingGun, ConcurrentQueue<string> postings, Random threadRandom, int maxTermsPerDoc, Lucene.Documents.Field field, RandomIndexWriter iw, Lucene.Documents.Document document)
         {
             this.startingGun = startingGun;
             this.postings = postings;

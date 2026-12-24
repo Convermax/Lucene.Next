@@ -1,4 +1,4 @@
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Util;
 
 namespace Lucene.Analysis.Miscellaneous;
@@ -8,7 +8,7 @@ public sealed class TypeAsSynonymFilter : TokenFilter
     private readonly CharTermAttribute termAtt;
     private readonly TypeAttribute typeAtt;
     private readonly PositionIncrementAttribute posIncrAtt;
-    private readonly Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt;
+    private readonly Lucene.Analysis.TokenAttributes.FlagsAttribute flagsAtt;
     private readonly string prefix;
     private readonly ISet<string> ignore;
     private readonly int synFlagsMask;
@@ -38,7 +38,7 @@ public sealed class TypeAsSynonymFilter : TokenFilter
         termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         posIncrAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        flagsAtt = AddAttribute<Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        flagsAtt = AddAttribute<TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
         this.prefix = prefix;
         this.ignore = ignore;
         this.synFlagsMask = synFlagsMask;

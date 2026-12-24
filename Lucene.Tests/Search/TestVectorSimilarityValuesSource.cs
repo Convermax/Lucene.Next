@@ -1,6 +1,6 @@
 using Lucene.Analysis;
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Codecs.Asserting;
@@ -25,7 +25,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         iwConfig.SetCodec(new AnonymousAssertingCodec());
         iwConfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         document.Add(new StringField("id", "1", Field.Store.NO));
         document.Add(new SortedDocValuesField("id", new BytesRef("1")));
         document.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.0F, 2.0F, 3.0F }));
@@ -38,7 +38,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         document.Add(new KnnByteVectorField("knnByteField3", new byte[] { unchecked((byte)-121), unchecked((byte)-64), unchecked((byte)-1) }, VectorSimilarityFunction.COSINE));
         document.Add(new KnnByteVectorField("knnByteField4", new byte[] { unchecked((byte)-127), 127, 127 }, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT));
         iw.AddDocument(document);
-        Lucene.Document.Document document2 = new Lucene.Document.Document();
+        Lucene.Documents.Document document2 = new Lucene.Documents.Document();
         document2.Add(new StringField("id", "2", Field.Store.NO));
         document2.Add(new SortedDocValuesField("id", new BytesRef("2")));
         document2.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.0F, 2.0F, 3.0F }));
@@ -50,7 +50,7 @@ public class TestVectorSimilarityValuesSource : LuceneTestCase
         document2.Add(new KnnByteVectorField("knnByteField3", new byte[] { 9, 2, 3 }, VectorSimilarityFunction.COSINE));
         document2.Add(new KnnByteVectorField("knnByteField4", new byte[] { 14, 29, 31 }, VectorSimilarityFunction.MAXIMUM_INNER_PRODUCT));
         iw.AddDocument(document2);
-        Lucene.Document.Document document3 = new Lucene.Document.Document();
+        Lucene.Documents.Document document3 = new Lucene.Documents.Document();
         document3.Add(new StringField("id", "3", Field.Store.NO));
         document3.Add(new SortedDocValuesField("id", new BytesRef("3")));
         document3.Add(new KnnFloatVectorField("knnFloatField1", new float[] { 1.0F, 2.0F, 3.0F }));

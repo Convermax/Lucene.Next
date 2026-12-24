@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Search.Similarities;
 using Lucene.Tests.Util;
@@ -22,9 +22,9 @@ public class TestRawTFSimilarity : BaseSimilarityTestCase
         directory = NewDirectory();
         using (Lucene.Index.IndexWriter indexWriter = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig()))
         {
-            Lucene.Document.Document document1 = new Lucene.Document.Document();
-            Lucene.Document.Document document2 = new Lucene.Document.Document();
-            Lucene.Document.Document document3 = new Lucene.Document.Document();
+            Lucene.Documents.Document document1 = new Lucene.Documents.Document();
+            Lucene.Documents.Document document2 = new Lucene.Documents.Document();
+            Lucene.Documents.Document document3 = new Lucene.Documents.Document();
             document1.Add(LuceneTestCase.NewTextField("test", "one", Field.Store.YES));
             document2.Add(LuceneTestCase.NewTextField("test", "two two", Field.Store.YES));
             document3.Add(LuceneTestCase.NewTextField("test", "three three three", Field.Store.YES));

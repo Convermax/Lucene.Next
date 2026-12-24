@@ -1,9 +1,9 @@
 using Lucene.Index;
-using Lucene.Queryparser.Surround.Parser;
+using Lucene.QueryParsers.Surround.Parser;
 using Lucene.Search;
 using Lucene.Util;
 
-namespace Lucene.Queryparser.Surround.Query;
+namespace Lucene.QueryParsers.Surround.Query;
 
 public class BooleanQueryTestFacade
 {

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -14,7 +14,7 @@ public class TestSegmentReordering : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
         for (int i = 0; i < 500; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new LongField("long_points", i, Field.Store.NO));
             doc.Add(NumericDocValuesField.IndexedField("long_skipper", i));
             doc.Add(new DoubleField("double_points", i * 1.5, Field.Store.NO));
@@ -59,7 +59,7 @@ public class TestSegmentReordering : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
         for (int i = 0; i < 1000; i += 2)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new LongField("long_points", i, Field.Store.NO));
             doc.Add(SortedNumericDocValuesField.IndexedField("long_skipper", i));
             doc.Add(new LongField("long_points", i + 1, Field.Store.NO));
@@ -128,7 +128,7 @@ public class TestSegmentReordering : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
         for (int i = 0; i < 500; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("string", "foo", Field.Store.NO));
             if (i != 200)
             {

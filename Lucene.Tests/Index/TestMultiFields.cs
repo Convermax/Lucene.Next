@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -24,10 +24,10 @@ public class TestMultiFields : LuceneTestCase
             HashSet<int> deleted = new HashSet<int>();
             IList<BytesRef> terms = new List<BytesRef>();
             int numDocs = TestUtil.NextInt(Random(), 1, 100 * RANDOM_MULTIPLIER);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            Lucene.Document.Field f = NewStringField("field", "", Field.Store.NO);
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Lucene.Documents.Field f = NewStringField("field", "", Field.Store.NO);
             doc.Add(f);
-            Lucene.Document.Field id = NewStringField("id", "", Field.Store.NO);
+            Lucene.Documents.Field id = NewStringField("id", "", Field.Store.NO);
             doc.Add(id);
             bool onlyUniqueTerms = Random().NextBoolean();
             if (VERBOSE)
@@ -155,7 +155,7 @@ public class TestMultiFields : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         d.Add(NewStringField("f", "j", Field.Store.NO));
         w.AddDocument(d);
         w.Commit();
@@ -174,7 +174,7 @@ public class TestMultiFields : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         d.Add(NewStringField("f", "j", Field.Store.NO));
         w.AddDocument(d);
         w.Commit();

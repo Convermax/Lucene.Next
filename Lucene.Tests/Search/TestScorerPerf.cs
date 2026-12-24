@@ -219,7 +219,7 @@ public class TestScorerPerf : LuceneTestCase
         using (Lucene.Store.Directory d = NewDirectory())
         {
             Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
             iw.Dispose();
             using (Lucene.Index.DirectoryReader r = DirectoryReader.Open(d))
             {

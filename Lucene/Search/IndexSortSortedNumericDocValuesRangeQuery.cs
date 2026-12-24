@@ -1,6 +1,6 @@
 using System.Globalization;
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Util;
 using Nito.Collections;

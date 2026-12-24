@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Lucene.Queryparser.Surround.Parser;
+namespace Lucene.QueryParsers.Surround.Parser;
 
 public class ParseException : Exception
 {

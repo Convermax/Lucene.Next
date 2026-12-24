@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Index;
@@ -37,8 +37,8 @@ public class TestBooleanRewrites : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field f = NewTextField("field", "a", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field f = NewTextField("field", "a", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
         w.Commit();
@@ -235,7 +235,7 @@ public class TestBooleanRewrites : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         TextField f = new TextField("body", "a b c", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);

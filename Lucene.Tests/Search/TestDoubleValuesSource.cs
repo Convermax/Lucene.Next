@@ -1,5 +1,5 @@
 using Lucene.Codecs.Lucene90;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -36,7 +36,7 @@ public class TestDoubleValuesSource : LuceneTestCase
 
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document document = new Lucene.Document.Document();
+            Lucene.Documents.Document document = new Lucene.Documents.Document();
             document.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.NO));
             document.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.NO));
             document.Add(new NumericDocValuesField("int", Random().NextInt()));
@@ -389,7 +389,7 @@ public class TestDoubleValuesSource : LuceneTestCase
         {
             for (int i = 0; i < 200; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NumericDocValuesField.IndexedField("field", i));
                 writer.AddDocument(doc);
             }
@@ -435,7 +435,7 @@ public class TestDoubleValuesSource : LuceneTestCase
             conf.SetCodec(TestUtil.AlwaysDocValuesFormat(new Lucene90DocValuesFormat(16)));
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, conf))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 // the nearest float to 2^24 + 1 is 2^24, which is less than the value
                 doc.Add(NumericDocValuesField.IndexedField("field", (1L << 24) + 1));
                 writer.AddDocument(doc);
@@ -464,7 +464,7 @@ public class TestDoubleValuesSource : LuceneTestCase
             {
                 for (int i = 0; i < 3; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     if (i != 1)
                     {
                         doc.Add(NumericDocValuesField.IndexedField("field", 5));

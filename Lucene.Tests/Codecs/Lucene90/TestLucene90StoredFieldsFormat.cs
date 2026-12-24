@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Codecs.Compressing.Dummy;
@@ -67,7 +67,7 @@ public class TestLucene90StoredFieldsFormat : BaseStoredFieldsFormatTestCase
             {
                 for (int i = 0; i < 100; ++i)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StoredField("content", TestUtil.RandomSimpleString(Random())));
                     w.AddDocument(doc);
                 }

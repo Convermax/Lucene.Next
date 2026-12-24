@@ -1,6 +1,6 @@
 using System.Text;
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -43,7 +43,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         custom1.SetStored(true);
         for (int i = 0; i < keywords.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", keywords[i], Field.Store.YES));
             doc.Add(NewField("country", unindexed[i], custom1));
             doc.Add(NewTextField("contents", unstored[i], Field.Store.NO));
@@ -341,7 +341,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                 latch.Await();
                 for (int j = 0; j < 1000; j++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(NewTextField("content", "aaa", Field.Store.NO));
                     doc.Add(NewStringField("id", Convert.ToString(id++), Field.Store.YES));
                     doc.Add(NewStringField("value", Convert.ToString(value), Field.Store.NO));
@@ -453,7 +453,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig().SetMaxBufferedDocs(1000).SetRAMBufferSizeMB(1000).SetRAMPerThreadHardLimitMB(1000).SetCheckPendingFlushUpdate(false);
             using (Lucene.Index.IndexWriter modifier = new Lucene.Index.IndexWriter(dir, conf))
             {
-                Lucene.Document.Document document = new Lucene.Document.Document();
+                Lucene.Documents.Document document = new Lucene.Documents.Document();
                 int fieldsPerDoc = 1000;
                 for (int i = 0; i < fieldsPerDoc; i++)
                 {
@@ -498,7 +498,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
     private void UpdateDoc(Lucene.Index.IndexWriter modifier, int id, int value)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         doc.Add(NewStringField("id", Convert.ToString(id), Field.Store.YES));
         doc.Add(NewStringField("value", Convert.ToString(value), Field.Store.NO));
@@ -508,7 +508,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
     private void AddDoc(Lucene.Index.IndexWriter modifier, int id, int value)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         doc.Add(NewStringField("id", Convert.ToString(id), Field.Store.YES));
         doc.Add(NewStringField("value", Convert.ToString(value), Field.Store.NO));
@@ -555,7 +555,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(startDir, NewIndexWriterConfig(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false)));
         for (int i = 0; i < 157; i++)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
             d.Add(NewTextField("content", "aaa " + i, Field.Store.NO));
             d.Add(new NumericDocValuesField("dv", i));
@@ -645,7 +645,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                         {
                             if (updates)
                             {
-                                Lucene.Document.Document d = new Lucene.Document.Document();
+                                Lucene.Documents.Document d = new Lucene.Documents.Document();
                                 d.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
                                 d.Add(NewTextField("content", "bbb " + i, Field.Store.NO));
                                 d.Add(new NumericDocValuesField("dv", i));
@@ -823,7 +823,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         custom1.SetStored(true);
         for (int i = 0; i < keywords.Length; i++)
         {
-            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
             subdoc.Add(NewStringField("id", keywords[i], Field.Store.YES));
             subdoc.Add(NewField("country", unindexed[i], custom1));
             subdoc.Add(NewTextField("contents", unstored[i], Field.Store.NO));
@@ -857,7 +857,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             JavaSystem.@out.Println("TEST: add empty doc");
         }
 
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         modifier.AddDocument(doc);
         if (VERBOSE)
         {
@@ -985,7 +985,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         custom1.SetStored(true);
         for (int i = 0; i < keywords.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", keywords[i], Field.Store.YES));
             doc.Add(NewField("country", unindexed[i], custom1));
             doc.Add(NewTextField("contents", unstored[i], Field.Store.NO));
@@ -1060,7 +1060,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         Collections.Shuffle(ids, Random());
         foreach (int id in ids)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + id, Field.Store.NO));
             w.AddDocument(doc);
         }
@@ -1110,7 +1110,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         // note this test explicitly disables payloads
         Analyzer analyzer = new AnonymousAnalyzer();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer).SetRAMBufferSizeMB(4.0).SetMaxBufferedDocs(IndexWriterConfig.DISABLE_AUTO_FLUSH));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "go 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20", Field.Store.NO));
         int num = AtLeast(1);
         for (int iter = 0; iter < num; iter++)
@@ -1171,7 +1171,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         int count = 0;
         while (true)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", count + "", Field.Store.NO));
             Term delTerm;
             if (count == 1010)
@@ -1240,7 +1240,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                 w.DeleteDocuments(new Term("id", "0"));
             }
 
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + id, Field.Store.NO));
             doc.Add(NewTextField("body", sb.ToString(), Field.Store.NO));
             w.UpdateDocument(new Term("id", "" + id), doc);
@@ -1300,10 +1300,10 @@ public class TestIndexWriterDelete : LuceneTestCase
         iwc.SetMergePolicy(NoMergePolicy.INSTANCE);
         iwc.SetMaxBufferedDocs(2);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewField("field", "0", StringField.TYPE_NOT_STORED));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewField("field", "1", StringField.TYPE_NOT_STORED));
         w.AddDocument(doc);
         w.Commit();
@@ -1341,7 +1341,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         Lucene.Store.Directory d = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         w.AddDocument(doc);
         w.AddDocument(doc);
         w.AddDocument(doc);
@@ -1368,7 +1368,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         Lucene.Store.Directory d = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         w.AddDocument(doc);
         w.AddDocument(doc);
         w.AddDocument(doc);
@@ -1400,7 +1400,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         for (int i = 0; i < 38; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.NO));
             w.AddDocument(doc);
         }
@@ -1430,7 +1430,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         for (int i = 0; i < 38; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.NO));
             w.AddDocument(doc);
         }
@@ -1472,7 +1472,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                 JavaSystem.@out.Println("TEST: add doc " + i);
             }
 
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.NO));
             w.AddDocument(doc);
         }
@@ -1514,7 +1514,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         for (int i = 0; i < 38; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.NO));
             w.AddDocument(doc);
         }
@@ -1546,7 +1546,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.NO));
             w.AddDocument(doc);
         }
@@ -1555,7 +1555,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         w.DeleteAll();
         for (int i = 0; i < 100; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.NO));
             w.AddDocument(doc);
         }
@@ -1568,9 +1568,9 @@ public class TestIndexWriterDelete : LuceneTestCase
         dir.Dispose();
     }
 
-    private static Lucene.Document.Document SoftUpdateDoc(Term term)
+    private static Lucene.Documents.Document SoftUpdateDoc(Term term)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", term.Bytes(), Field.Store.NO));
         return doc;
     }
@@ -1595,7 +1595,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                 long limit = 256 * 1024;
                 Volatile.Write(ref w.docWriter.flushControl.maxDeleteBytes, limit);
                 Term term = BigTerm(1024);
-                Lucene.Document.Document doc = SoftUpdateDoc(term);
+                Lucene.Documents.Document doc = SoftUpdateDoc(term);
                 long max = 0;
                 for (int i = 0; i < 2000; i++)
                 {
@@ -1623,7 +1623,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetRAMBufferSizeMB(1000).SetInfoStream(stallListener).SetSoftDeletesField("soft").SetMergePolicy(NoMergePolicy.INSTANCE);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
             Term term = BigTerm(1024);
-            Lucene.Document.Document doc = SoftUpdateDoc(term);
+            Lucene.Documents.Document doc = SoftUpdateDoc(term);
             w.AddDocument(doc);
             Volatile.Write(ref w.docWriter.flushControl.maxDeleteBytes, 256 * 1024);
             hold.Set(true);

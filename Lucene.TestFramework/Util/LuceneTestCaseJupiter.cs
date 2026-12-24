@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Util;
 using Xunit;
 
@@ -244,7 +244,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
                 return this.pclass.suiteFailureTracker;
             }
 
-            public Lucene.Document.Field NewField(Random random, string name, object value, FieldType type)
+            public Lucene.Documents.Field NewField(Random random, string name, object value, FieldType type)
             {
                 return this.pclass.fieldToType.NewField(random, name, value, type);
             }

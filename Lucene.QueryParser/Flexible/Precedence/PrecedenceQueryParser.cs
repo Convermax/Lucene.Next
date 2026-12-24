@@ -1,7 +1,7 @@
 using Lucene.Analysis;
-using Lucene.Queryparser.Flexible.Precedence.Processors;
-using Lucene.Queryparser.Flexible.Standard;
-using Lucene.Queryparser.Flexible.Standard.Processors;
+using Lucene.QueryParsers.Flexible.Precedence.Processors;
+using Lucene.QueryParsers.Flexible.Standard;
+using Lucene.QueryParsers.Flexible.Standard.Processors;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -14,7 +14,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Precedence;
+namespace Lucene.QueryParsers.Flexible.Precedence;
 
 public class PrecedenceQueryParser : StandardQueryParser
 {

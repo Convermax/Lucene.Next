@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Index;
@@ -28,17 +28,17 @@ public class TestTermQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         // segment that contains the term
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the term
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the field
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader reader = w.GetReader();
         FilterDirectoryReader noSeekReader = new NoSeekDirectoryReader(reader);
         IndexSearcher noSeekSearcher = new IndexSearcher(noSeekReader);
@@ -66,7 +66,7 @@ public class TestTermQuery : LuceneTestCase
         int numMatchingDocs = 0;
         for (int i = 0; i < randomNumDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (Random().NextBoolean())
             {
                 doc.Add(new StringField("foo", "bar", Field.Store.NO));
@@ -93,17 +93,17 @@ public class TestTermQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         // segment that contains the term
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the term
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "baz", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();
         // segment that does not contain the field
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = new IndexSearcher(reader);
         TermQuery queryWithContext = new TermQuery(new Term("foo", "bar"), TermStates.Build(searcher, new Term("foo", "bar"), true));
@@ -116,7 +116,7 @@ public class TestTermQuery : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
         // segment that contains the term
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         w.AddDocument(doc);
         w.GetReader().Dispose();

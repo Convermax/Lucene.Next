@@ -1,6 +1,6 @@
 using System.Text;
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 
 namespace Lucene.Index;

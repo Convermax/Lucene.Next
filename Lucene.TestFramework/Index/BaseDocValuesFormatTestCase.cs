@@ -1,6 +1,6 @@
 using System.Text;
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -20,10 +20,10 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(SortedDocValuesField.IndexedField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
@@ -54,10 +54,10 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(SortedSetDocValuesField.IndexedField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
@@ -88,10 +88,10 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(NumericDocValuesField.IndexedField("field", 5));
         iwriter.AddDocument(doc);
@@ -118,10 +118,10 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "0", Field.Store.NO));
         iwriter.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(SortedNumericDocValuesField.IndexedField("field", 5));
         iwriter.AddDocument(doc);
@@ -149,14 +149,14 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(SortedDocValuesField.IndexedField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
         {
-            iwriter.AddDocument(new Lucene.Document.Document());
+            iwriter.AddDocument(new Lucene.Documents.Document());
         }
 
         iwriter.Commit();
@@ -187,14 +187,14 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(SortedSetDocValuesField.IndexedField("field", NewBytesRef("hello")));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
         {
-            iwriter.AddDocument(new Lucene.Document.Document());
+            iwriter.AddDocument(new Lucene.Documents.Document());
         }
 
         iwriter.Commit();
@@ -225,14 +225,14 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(NumericDocValuesField.IndexedField("field", 42L));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
         {
-            iwriter.AddDocument(new Lucene.Document.Document());
+            iwriter.AddDocument(new Lucene.Documents.Document());
         }
 
         iwriter.Commit();
@@ -260,14 +260,14 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         Lucene.Index.IndexWriterConfig iwconfig = NewIndexWriterConfig(analyzer);
         iwconfig.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, iwconfig);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.NO));
         doc.Add(SortedNumericDocValuesField.IndexedField("field", 42L));
         iwriter.AddDocument(doc);
         int numEmptyDocs = AtLeast(1024);
         for (int i = 0; i < numEmptyDocs; ++i)
         {
-            iwriter.AddDocument(new Lucene.Document.Document());
+            iwriter.AddDocument(new Lucene.Documents.Document());
         }
 
         iwriter.Commit();
@@ -290,13 +290,13 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
     {
         Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NumericDocValuesField.IndexedField("numeric", 1));
         doc.Add(SortedDocValuesField.IndexedField("sorted", NewBytesRef("a")));
         doc.Add(SortedNumericDocValuesField.IndexedField("sorted_numeric", 1));
         doc.Add(SortedSetDocValuesField.IndexedField("sorted_set", NewBytesRef("a")));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NumericDocValuesField.IndexedField("numeric", 2));
         doc.Add(SortedDocValuesField.IndexedField("sorted", NewBytesRef("b")));
         doc.Add(SortedNumericDocValuesField.IndexedField("sorted_numeric", 1));
@@ -380,7 +380,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     private sealed class AnonymousTestDocValueSkipper : TestDocValueSkipper
     {
-        public void PopulateDoc(Lucene.Document.Document doc)
+        public void PopulateDoc(Lucene.Documents.Document doc)
         {
             doc.Add(NumericDocValuesField.IndexedField("test", values.NextValue()));
         }
@@ -492,7 +492,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     private sealed class AnonymousTestDocValueSkipper1 : TestDocValueSkipper
     {
-        public void PopulateDoc(Lucene.Document.Document doc)
+        public void PopulateDoc(Lucene.Documents.Document doc)
         {
             for (int j = 0; j < Random().NextInt(1, 3); j++)
             {
@@ -580,7 +580,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     private sealed class AnonymousTestDocValueSkipper2 : TestDocValueSkipper
     {
-        public void PopulateDoc(Lucene.Document.Document doc)
+        public void PopulateDoc(Lucene.Documents.Document doc)
         {
             doc.Add(SortedDocValuesField.IndexedField("test", TestUtil.RandomBinaryTerm(Random())));
         }
@@ -685,7 +685,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     private sealed class AnonymousTestDocValueSkipper3 : TestDocValueSkipper
     {
-        public void PopulateDoc(Lucene.Document.Document doc)
+        public void PopulateDoc(Lucene.Documents.Document doc)
         {
             for (int j = 0; j < Random().NextInt(1, 3); j++)
             {
@@ -729,7 +729,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         int numDocs = 0;
         for (int i = 0; i < totalDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (booleanSupplier.Get())
             {
                 testDocValueSkipper.PopulateDoc(doc);
@@ -867,7 +867,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
 
     private interface TestDocValueSkipper
     {
-        void PopulateDoc(Lucene.Document.Document doc);
+        void PopulateDoc(Lucene.Documents.Document doc);
         DocValuesWrapper DocValuesWrapper(LeafReader leafReader);
         DocValuesSkipper DocValuesSkipper(LeafReader leafReader);
     }
@@ -916,7 +916,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
     {
         Lucene.Store.Directory dir1 = NewDirectory();
         Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new BinaryDocValuesField("binary", new BytesRef("lucene")));
         doc.Add(new NumericDocValuesField("numeric", 0L));
         doc.Add(new SortedDocValuesField("sorted", new BytesRef("search")));
@@ -1053,7 +1053,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         }), ((reader) => reader.GetBinaryDocValues("num")), (() => Random().NextInt(n) == 0));
     }
 
-    public virtual void DoTestRandomIntoBitSet(Action<Lucene.Document.Document> consumer, IOFunction<LeafReader, DocIdSetIterator> producer, Func<bool> addDocument)
+    public virtual void DoTestRandomIntoBitSet(Action<Lucene.Documents.Document> consumer, IOFunction<LeafReader, DocIdSetIterator> producer, Func<bool> addDocument)
     {
         int numDocs = AtLeast(100);
         int docsWithField = 0;
@@ -1063,7 +1063,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     if (addDocument.Get())
                     {
                         docsWithField++;
@@ -1276,7 +1276,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         return expected;
     }
 
-    private delegate void RunEndDocPopulator(Lucene.Document.Document doc, long value);
+    private delegate void RunEndDocPopulator(Lucene.Documents.Document doc, long value);
 
     private delegate void RunEndChecker(LeafReader leaf, long domain);
 
@@ -1295,7 +1295,7 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
         {
             for (int i = 0; i < totalDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 if (missingOneIn == 0 || Random().NextInt(missingOneIn + 1) != 0)
                 {
                     int count = multiValued ? TestUtil.NextInt(Random(), 1, 2) : 1;

@@ -1,6 +1,6 @@
 using System.Text;
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Queries.Spans;
 using Lucene.Search;
@@ -25,7 +25,7 @@ public class TestPayloadCheckQuery : LuceneTestCase
         // writer.infoStream = System.out;
         for (int i = 0; i < 2000; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("field", English.IntToEnglish(i), Field.Store.YES));
             writer.AddDocument(doc);
         }

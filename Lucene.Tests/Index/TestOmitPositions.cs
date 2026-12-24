@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -14,10 +14,10 @@ public class TestOmitPositions : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
-        Lucene.Document.Field f = NewField("foo", "this is a test test", ft);
+        Lucene.Documents.Field f = NewField("foo", "this is a test test", ft);
         doc.Add(f);
         for (int i = 0; i < 100; i++)
         {
@@ -44,21 +44,21 @@ public class TestOmitPositions : LuceneTestCase
         Lucene.Store.Directory ram = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(ram, NewIndexWriterConfig(analyzer));
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         // f1: docs only
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS);
-        Lucene.Document.Field f1 = NewField("f1", "This field has docs only", ft);
+        Lucene.Documents.Field f1 = NewField("f1", "This field has docs only", ft);
         d.Add(f1);
         FieldType ft2 = new FieldType(TextField.TYPE_NOT_STORED);
         ft2.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
         // f2: docs and freqs
-        Lucene.Document.Field f2 = NewField("f2", "This field has docs and freqs", ft2);
+        Lucene.Documents.Field f2 = NewField("f2", "This field has docs and freqs", ft2);
         d.Add(f2);
         FieldType ft3 = new FieldType(TextField.TYPE_NOT_STORED);
         ft3.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         // f3: docs/freqs/positions
-        Lucene.Document.Field f3 = NewField("f3", "This field has docs and freqs and positions", ft3);
+        Lucene.Documents.Field f3 = NewField("f3", "This field has docs and freqs and positions", ft3);
         d.Add(f3);
         writer.AddDocument(d);
         writer.ForceMerge(1);
@@ -95,10 +95,10 @@ public class TestOmitPositions : LuceneTestCase
         LogMergePolicy lmp = (LogMergePolicy)(writer.GetConfig().GetMergePolicy());
         lmp.SetMergeFactor(2);
         writer.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
-        Lucene.Document.Field f1 = NewField("f1", "This field has term freqs", ft);
+        Lucene.Documents.Field f1 = NewField("f1", "This field has term freqs", ft);
         d.Add(f1);
         for (int i = 0; i < 30; i++)
             writer.AddDocument(d);

@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -89,21 +89,21 @@ public class TestBaseRangeFilter : LuceneTestCase
 
     private static IndexReader Build(Random random, TestIndex index)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field idField = NewStringField(random, "id", "", Field.Store.YES);
-        Lucene.Document.Field idDVField = new SortedDocValuesField("id", new BytesRef());
-        Lucene.Document.Field intIdField = new IntPoint("id_int", 0);
-        Lucene.Document.Field intDVField = new NumericDocValuesField("id_int", 0);
-        Lucene.Document.Field floatIdField = new FloatPoint("id_float", 0);
-        Lucene.Document.Field floatDVField = new NumericDocValuesField("id_float", 0);
-        Lucene.Document.Field longIdField = new LongPoint("id_long", 0);
-        Lucene.Document.Field longDVField = new NumericDocValuesField("id_long", 0);
-        Lucene.Document.Field doubleIdField = new DoublePoint("id_double", 0);
-        Lucene.Document.Field doubleDVField = new NumericDocValuesField("id_double", 0);
-        Lucene.Document.Field randField = NewStringField(random, "rand", "", Field.Store.YES);
-        Lucene.Document.Field randDVField = new SortedDocValuesField("rand", new BytesRef());
-        Lucene.Document.Field bodyField = NewStringField(random, "body", "", Field.Store.NO);
-        Lucene.Document.Field bodyDVField = new SortedDocValuesField("body", new BytesRef());
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field idField = NewStringField(random, "id", "", Field.Store.YES);
+        Lucene.Documents.Field idDVField = new SortedDocValuesField("id", new BytesRef());
+        Lucene.Documents.Field intIdField = new IntPoint("id_int", 0);
+        Lucene.Documents.Field intDVField = new NumericDocValuesField("id_int", 0);
+        Lucene.Documents.Field floatIdField = new FloatPoint("id_float", 0);
+        Lucene.Documents.Field floatDVField = new NumericDocValuesField("id_float", 0);
+        Lucene.Documents.Field longIdField = new LongPoint("id_long", 0);
+        Lucene.Documents.Field longDVField = new NumericDocValuesField("id_long", 0);
+        Lucene.Documents.Field doubleIdField = new DoublePoint("id_double", 0);
+        Lucene.Documents.Field doubleDVField = new NumericDocValuesField("id_double", 0);
+        Lucene.Documents.Field randField = NewStringField(random, "rand", "", Field.Store.YES);
+        Lucene.Documents.Field randDVField = new SortedDocValuesField("rand", new BytesRef());
+        Lucene.Documents.Field bodyField = NewStringField(random, "body", "", Field.Store.NO);
+        Lucene.Documents.Field bodyDVField = new SortedDocValuesField("body", new BytesRef());
         doc.Add(idField);
         doc.Add(idDVField);
         doc.Add(intIdField);

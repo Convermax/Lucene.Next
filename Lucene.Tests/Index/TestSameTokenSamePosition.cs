@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
@@ -16,7 +16,7 @@ public class TestSameTokenSamePosition : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("eng", new BugReproTokenStream()));
         riw.AddDocument(doc);
         riw.Dispose();
@@ -32,7 +32,7 @@ public class TestSameTokenSamePosition : LuceneTestCase
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 100; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new TextField("eng", new BugReproTokenStream()));
             riw.AddDocument(doc);
         }

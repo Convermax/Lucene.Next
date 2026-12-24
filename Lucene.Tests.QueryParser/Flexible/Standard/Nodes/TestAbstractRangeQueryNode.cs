@@ -1,8 +1,8 @@
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Core.Parser;
-using Lucene.Queryparser.Flexible.Standard;
-using Lucene.Queryparser.Flexible.Standard.Config;
-using Lucene.Queryparser.Flexible.Standard.Parser;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core.Parser;
+using Lucene.QueryParsers.Flexible.Standard;
+using Lucene.QueryParsers.Flexible.Standard.Config;
+using Lucene.QueryParsers.Flexible.Standard.Parser;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using System;
@@ -19,7 +19,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Standard.Nodes;
+namespace Lucene.QueryParsers.Flexible.Standard.Nodes;
 
 public class TestAbstractRangeQueryNode : LuceneTestCase
 {

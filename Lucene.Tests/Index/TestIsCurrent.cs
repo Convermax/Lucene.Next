@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 
@@ -15,7 +15,7 @@ public class TestIsCurrent : LuceneTestCase
         directory = NewDirectory();
         writer = new RandomIndexWriter(Random(), directory);
         // write document
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("UUID", "1", Field.Store.YES));
         writer.AddDocument(doc);
         writer.Commit();

@@ -1,8 +1,8 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
-using Lucene.Queries.Function.Docvalues;
-using Lucene.Queries.Function.Valuesource;
+using Lucene.Queries.Function.DocValues;
+using Lucene.Queries.Function.ValueSources;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -33,7 +33,7 @@ public class TestValueSources : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, iwConfig);
         foreach (string[] doc in documents)
         {
-            Lucene.Document.Document document = new Lucene.Document.Document();
+            Lucene.Documents.Document document = new Lucene.Documents.Document();
             document.Add(new StringField("id", doc[0], Field.Store.NO));
             document.Add(new SortedDocValuesField("id", new BytesRef(doc[0])));
             document.Add(new NumericDocValuesField("double", BitConverter.DoubleToInt64Bits(double.Parse(doc[1]))));

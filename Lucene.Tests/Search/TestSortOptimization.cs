@@ -1,6 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene90;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -30,7 +30,7 @@ public class TestSortOptimization : LuceneTestCase
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             foreach (IndexableField f in fieldsBuilder.Apply("my_field", i))
                 doc.Add(f);
             writer.AddDocument(doc);
@@ -115,7 +115,7 @@ public class TestSortOptimization : LuceneTestCase
         // my_field is not indexed with points
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("my_field", i));
             writer.AddDocument(doc);
         }
@@ -157,7 +157,7 @@ public class TestSortOptimization : LuceneTestCase
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if ((i % 500) != 0)
             {
                 // miss values on every 500th document
@@ -272,7 +272,7 @@ public class TestSortOptimization : LuceneTestCase
         int missValuesNumDocs = numDocs / 2;
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (i <= missValuesNumDocs)
             {
             }
@@ -353,7 +353,7 @@ public class TestSortOptimization : LuceneTestCase
         int numDocs = AtLeast(TEST_NIGHTLY ? 50000 : 10000);
         for (int i = 1; i <= numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             foreach (IndexableField f in fieldsBuilder.Apply("my_field1", 100))
                 doc.Add(f);
             doc.Add(new NumericDocValuesField("my_field2", numDocs - i)); // diff values for the field my_field2
@@ -451,7 +451,7 @@ public class TestSortOptimization : LuceneTestCase
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             foreach (IndexableField f in fieldsBuilder.Apply("my_field", 1F * i))
                 doc.Add(f);
             writer.AddDocument(doc);
@@ -498,7 +498,7 @@ public class TestSortOptimization : LuceneTestCase
             {
                 for (int docID = 0; docID < numDocsInIndex; docID++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new NumericDocValuesField("my_field", docID * numIndices + i));
                     writer.AddDocument(doc);
                 }
@@ -558,7 +558,7 @@ public class TestSortOptimization : LuceneTestCase
         int numDocs = AtLeast(150);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             writer.AddDocument(doc);
             if ((i > 0) && (i % 50 == 0))
             {
@@ -642,7 +642,7 @@ public class TestSortOptimization : LuceneTestCase
         int numDocsInSegment = numDocs / 10 + Random().NextInt(numDocs / 10);
         for (int i = 1; i <= numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             writer.AddDocument(doc);
             if (multipleSegments && (i % numDocsInSegment == 0))
             {
@@ -680,7 +680,7 @@ public class TestSortOptimization : LuceneTestCase
         int seg = 1;
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new LongPoint("lf", i));
             doc.Add(new StoredField("slf", i));
             doc.Add(new StringField("tf", "seg" + seg, Field.Store.YES));
@@ -720,7 +720,7 @@ public class TestSortOptimization : LuceneTestCase
             StoredFields storedFields = reader.StoredFields();
             for (int i = 0; i < numHits; i++)
             {
-                Lucene.Document.Document d = storedFields.Document(topDocs.scoreDocs[i].doc);
+                Lucene.Documents.Document d = storedFields.Document(topDocs.scoreDocs[i].doc);
                 AssertEquals(Convert.ToString(i + lowerRange), d["slf"]);
                 AssertEquals("seg1", d["tf"]);
             }
@@ -747,7 +747,7 @@ public class TestSortOptimization : LuceneTestCase
         int numDocs = 4;
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "id" + i, Field.Store.NO));
             if (i < 2)
             {
@@ -781,7 +781,7 @@ public class TestSortOptimization : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new IntPoint("intField", 4));
         doc.Add(new NumericDocValuesField("intField", 4));
         doc.Add(new LongPoint("longField", 42));
@@ -818,7 +818,7 @@ public class TestSortOptimization : LuceneTestCase
         bool flushed = false;
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("my_field", i + offset));
             doc.Add(new LongPoint("my_field", i + offset));
             writer.AddDocument(doc);
@@ -827,7 +827,7 @@ public class TestSortOptimization : LuceneTestCase
                 flushed = true;
                 writer.Flush();
                 // Index the smallest value to the first slot of the second segment
-                doc = new Lucene.Document.Document();
+                doc = new Lucene.Documents.Document();
                 doc.Add(new NumericDocValuesField("my_field", smallestValue));
                 doc.Add(new LongPoint("my_field", smallestValue));
                 writer.AddDocument(doc);
@@ -872,7 +872,7 @@ public class TestSortOptimization : LuceneTestCase
         int pendingDocs = 0;
         foreach (long seqNo in seqNos)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("seq_no", seqNo));
             doc.Add(new LongPoint("seq_no", seqNo));
             writer.AddDocument(doc);
@@ -943,7 +943,7 @@ public class TestSortOptimization : LuceneTestCase
         {
             int value = Random().NextInt();
             int value2 = Random().NextInt();
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new LongField("my_field", value, Field.Store.NO));
             doc.Add(new LongField("my_field", value2, Field.Store.NO));
             writer.AddDocument(doc);
@@ -1020,7 +1020,7 @@ public class TestSortOptimization : LuceneTestCase
         int docsInFirstSegment = numHits * 2;
         for (int i = 0; i < docsInFirstSegment; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             foreach (IndexableField f in fieldsBuilder.Apply("my_field", i))
                 doc.Add(f);
             writer.AddDocument(doc);
@@ -1033,7 +1033,7 @@ public class TestSortOptimization : LuceneTestCase
         int docsInNonCompetitiveBlocks = nonCompetitiveBlocks * blockSize;
         for (int i = 0; i < docsInNonCompetitiveBlocks; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             foreach (IndexableField f in fieldsBuilder.Apply("my_field", 1000 + i))
                 doc.Add(f);
             writer.AddDocument(doc);
@@ -1041,7 +1041,7 @@ public class TestSortOptimization : LuceneTestCase
 
         for (int i = 0; i < blockSize; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             foreach (IndexableField f in fieldsBuilder.Apply("my_field", i))
                 doc.Add(f);
             writer.AddDocument(doc);
@@ -1086,7 +1086,7 @@ public class TestSortOptimization : LuceneTestCase
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             // Random values that roughly correlate with index order, to make skipper implementation
             // useful
             BytesRef value = new BytesRef(Convert.ToString(Random().NextInt(i, i + 20)));
@@ -1123,13 +1123,13 @@ public class TestSortOptimization : LuceneTestCase
         // to have multiple skipper blocks of 4096 entries.
         int numDocs = AtLeast(30000);
         // one segment with all values missing to start with
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         for (int i = 0; i < numDocs - 2; ++i)
         {
             // multiple segments
             if (i == 7000)
                 writer.Flush();
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (Random().NextInt(2) == 0)
             {
                 // Random values that roughly correlate with index order, to make skipper implementation
@@ -1143,7 +1143,7 @@ public class TestSortOptimization : LuceneTestCase
 
         writer.Flush();
         // And one empty segment with all values missing to finish with
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         writer.Dispose();
         DoTestStringSortOptimization(reader);
@@ -1175,7 +1175,7 @@ public class TestSortOptimization : LuceneTestCase
         int docsWithField = 20;
         for (int i = 0; i < docsWithField; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(fieldsBuilder.Apply("my_field", new BytesRef(Convert.ToString(i))));
             writer.AddDocument(doc);
         }
@@ -1186,7 +1186,7 @@ public class TestSortOptimization : LuceneTestCase
         int docsWithoutField = AtLeast(10000);
         for (int i = 0; i < docsWithoutField; i++)
         {
-            writer.AddDocument(new Lucene.Document.Document());
+            writer.AddDocument(new Lucene.Documents.Document());
         }
 
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
@@ -1250,7 +1250,7 @@ public class TestSortOptimization : LuceneTestCase
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("other", Convert.ToString(i), Field.Store.NO));
             writer.AddDocument(doc);
         }
@@ -1289,7 +1289,7 @@ public class TestSortOptimization : LuceneTestCase
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new SortedDocValuesField("field", new BytesRef("the only value")));
             doc.Add(new StringField("field", "the only value", Field.Store.NO));
             doc.Add(new StringField("other", Convert.ToString(i), Field.Store.NO));
@@ -1332,7 +1332,7 @@ public class TestSortOptimization : LuceneTestCase
         int numDocs = AtLeast(10000);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (i % 1000 == 0)
             {
                 doc.Add(new SortedDocValuesField("field", new BytesRef("value" + i)));

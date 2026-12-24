@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Document;
-using Lucene.Queries.Function.Valuesource;
+using Lucene.Documents;
+using Lucene.Queries.Function.ValueSources;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -131,8 +131,8 @@ public abstract class FunctionTestSetup : LuceneTestCase
 
     private static void AddDoc(RandomIndexWriter iw, int i)
     {
-        Lucene.Document.Document d = new Lucene.Document.Document();
-        Lucene.Document.Field f;
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Lucene.Documents.Field f;
         int scoreAndID = i + 1;
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetTokenized(false);

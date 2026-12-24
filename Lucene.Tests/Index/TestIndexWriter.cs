@@ -1,14 +1,14 @@
 using System.Text;
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Codecs;
-using Lucene.Codecs.Simpletext;
-using Lucene.Document;
+using Lucene.Codecs.SimpleText;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
-using Lucene.Tests.Mockfile;
+using Lucene.Tests.MockFile;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -98,14 +98,14 @@ public class TestIndexWriter : LuceneTestCase
 
     internal static void AddDoc(Lucene.Index.IndexWriter writer)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("content", "aaa", Field.Store.NO));
         writer.AddDocument(doc);
     }
 
     internal static void AddDocWithIndex(Lucene.Index.IndexWriter writer, int index)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewField("content", "aaa " + index, storedTextType));
         doc.Add(NewField("id", "" + index, storedTextType));
         writer.AddDocument(doc);
@@ -189,7 +189,7 @@ public class TestIndexWriter : LuceneTestCase
         int lastNumSegments = GetSegmentCount(dir);
         for (int j = 0; j < 9; j++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewField("field", "aaa" + j, storedTextType));
             writer.AddDocument(doc);
             // Verify that with a tiny RAM buffer we see new segment after every doc
@@ -226,8 +226,8 @@ public class TestIndexWriter : LuceneTestCase
         int lastFlushCount = -1;
         for (int j = 1; j < 52; j++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new Lucene.Document.Field("field", "aaa" + j, storedTextType));
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            doc.Add(new Lucene.Documents.Field("field", "aaa" + j, storedTextType));
             writer.AddDocument(doc);
             TestUtil.SyncConcurrentMerges(writer);
             int flushCount = writer.GetFlushCount();
@@ -299,8 +299,8 @@ public class TestIndexWriter : LuceneTestCase
         customType.SetOmitNorms(true);
         for (int j = 0; j < 10; j++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            Lucene.Document.Field f;
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Lucene.Documents.Field f;
             if (j != 8)
             {
                 f = NewField("field", "aaa", customType);
@@ -325,8 +325,8 @@ public class TestIndexWriter : LuceneTestCase
         // Enable norms for only 1 doc, post flush
         for (int j = 0; j < 27; j++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            Lucene.Document.Field f;
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Lucene.Documents.Field f;
             if (j != 26)
             {
                 f = NewField("field", "aaa", customType);
@@ -365,7 +365,7 @@ public class TestIndexWriter : LuceneTestCase
             b.Append(" a a a a a a a a");
         }
 
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -389,7 +389,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy(10)));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -409,7 +409,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -422,7 +422,7 @@ public class TestIndexWriter : LuceneTestCase
             JavaSystem.@out.Println("\nTEST: now add empty doc");
         }
 
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Dispose();
         IndexReader reader = DirectoryReader.Open(dir);
         AssertEquals(2, reader.NumDocs());
@@ -438,7 +438,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetStoreTermVectors(true);
         document.Add(NewField("tvtest", "", customType));
@@ -457,7 +457,7 @@ public class TestIndexWriter : LuceneTestCase
             Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy());
             ((LogMergePolicy)(conf.GetMergePolicy())).SetMergeFactor(2);
             Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, conf);
-            Lucene.Document.Document document = new Lucene.Document.Document();
+            Lucene.Documents.Document document = new Lucene.Documents.Document();
             FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
             customType.SetStoreTermVectors(true);
             document.Add(NewField("tvtest", "a b c", customType));
@@ -487,7 +487,7 @@ public class TestIndexWriter : LuceneTestCase
             // LogMergePolicy lmp = (LogMergePolicy) writer.getConfig().getMergePolicy();
             // lmp.setMergeFactor(2);
             // lmp.setNoCFSRatio(0.0);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             string contents = "aa bb cc dd ee ff gg hh ii jj kk";
             FieldType customType = new FieldType(TextField.TYPE_STORED);
             if (i == 7)
@@ -534,7 +534,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", " a".Repeat(10000) + " x", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Dispose();
@@ -550,7 +550,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("", "a b c", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Dispose();
@@ -561,7 +561,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("", "a b c", Field.Store.NO));
         writer.AddDocument(doc);
         writer.Dispose();
@@ -580,7 +580,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("", "", Field.Store.NO));
         doc.Add(NewStringField("", "a", Field.Store.NO));
         doc.Add(NewStringField("", "b", Field.Store.NO));
@@ -623,7 +623,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         MockIndexWriter w = new MockIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         doc.Add(NewField("field", "a field", customType));
         w.AddDocument(doc);
@@ -649,7 +649,7 @@ public class TestIndexWriter : LuceneTestCase
         TokenStream tokens = new AnonymousTokenStream();
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("field", tokens));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
         w.Dispose();
@@ -688,12 +688,12 @@ public class TestIndexWriter : LuceneTestCase
         MockAnalyzer analyzer = new MockAnalyzer(Random());
         analyzer.SetPositionIncrementGap(100);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
-        Lucene.Document.Field f = NewField("field", "", customType);
-        Lucene.Document.Field f2 = NewField("field", "crunch man", customType);
+        Lucene.Documents.Field f = NewField("field", "", customType);
+        Lucene.Documents.Field f2 = NewField("field", "crunch man", customType);
         doc.Add(f);
         doc.Add(f2);
         w.AddDocument(doc);
@@ -722,7 +722,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -772,7 +772,7 @@ public class TestIndexWriter : LuceneTestCase
             }
 
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(adder, conf);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField(random, "id", "500", Field.Store.NO));
             doc.Add(NewField(random, "field", "some prepackaged text contents", storedTextType));
             doc.Add(new BinaryDocValuesField("binarydv", NewBytesRef("500")));
@@ -783,7 +783,7 @@ public class TestIndexWriter : LuceneTestCase
             doc.Add(new SortedNumericDocValuesField("sortednumericdv", 4));
             doc.Add(new SortedNumericDocValuesField("sortednumericdv", 3));
             w.AddDocument(doc);
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(NewStringField(random, "id", "501", Field.Store.NO));
             doc.Add(NewField(random, "field", "some more contents", storedTextType));
             doc.Add(new BinaryDocValuesField("binarydv", NewBytesRef("501")));
@@ -846,12 +846,12 @@ public class TestIndexWriter : LuceneTestCase
 
                         // conf.setInfoStream(log);
                         w = new Lucene.Index.IndexWriter(dir, conf);
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
-                        Lucene.Document.Field idField = NewStringField(random, "id", "", Field.Store.NO);
-                        Lucene.Document.Field binaryDVField = new BinaryDocValuesField("binarydv", NewBytesRef());
-                        Lucene.Document.Field numericDVField = new NumericDocValuesField("numericdv", 0);
-                        Lucene.Document.Field sortedDVField = new SortedDocValuesField("sorteddv", NewBytesRef());
-                        Lucene.Document.Field sortedSetDVField = new SortedSetDocValuesField("sortedsetdv", NewBytesRef());
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Lucene.Documents.Field idField = NewStringField(random, "id", "", Field.Store.NO);
+                        Lucene.Documents.Field binaryDVField = new BinaryDocValuesField("binarydv", NewBytesRef());
+                        Lucene.Documents.Field numericDVField = new NumericDocValuesField("numericdv", 0);
+                        Lucene.Documents.Field sortedDVField = new SortedDocValuesField("sorteddv", NewBytesRef());
+                        Lucene.Documents.Field sortedSetDVField = new SortedSetDocValuesField("sortedsetdv", NewBytesRef());
                         doc.Add(idField);
                         doc.Add(NewField(random, "field", "some text contents", storedTextType));
                         doc.Add(binaryDVField);
@@ -1090,17 +1090,17 @@ public class TestIndexWriter : LuceneTestCase
         byte[] b = new byte[50];
         for (int i = 0; i < 50; i++)
             b[i] = (byte)((i + 77));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(StoredField.TYPE);
         customType.SetTokenized(true);
         MockTokenizer field1 = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        Lucene.Document.Field f = new AnonymousLuceneDocumentField("binary", b, 10, 17, customType, field1);
+        Lucene.Documents.Field f = new AnonymousLuceneDocumentField("binary", b, 10, 17, customType, field1);
         // TODO: this is evil, changing the type after creating the field:
         customType.SetIndexOptions(IndexOptions.DOCS);
         field1.SetReader(new System.IO.StringReader("doc1field1"));
         FieldType customType2 = new FieldType(TextField.TYPE_STORED);
         MockTokenizer field2 = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        Lucene.Document.Field f2 = new AnonymousLuceneDocumentField1("string", "value", customType2, field2);
+        Lucene.Documents.Field f2 = new AnonymousLuceneDocumentField1("string", "value", customType2, field2);
         field2.SetReader(new System.IO.StringReader("doc1field2"));
         doc.Add(f);
         doc.Add(f2);
@@ -1120,7 +1120,7 @@ public class TestIndexWriter : LuceneTestCase
         w.Dispose();
         IndexReader ir = DirectoryReader.Open(dir);
         StoredFields storedFields = ir.StoredFields();
-        Lucene.Document.Document doc2 = storedFields.Document(0);
+        Lucene.Documents.Document doc2 = storedFields.Document(0);
         IndexableField f3 = doc2.GetField("binary");
         b = f3.BinaryValue().bytes;
         AssertNotNull(b);
@@ -1143,7 +1143,7 @@ public class TestIndexWriter : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneDocumentField : Lucene.Document.Field
+    private sealed class AnonymousLuceneDocumentField : Lucene.Documents.Field
     {
         public override TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
         {
@@ -1164,7 +1164,7 @@ public class TestIndexWriter : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneDocumentField1 : Lucene.Document.Field
+    private sealed class AnonymousLuceneDocumentField1 : Lucene.Documents.Field
     {
         public override TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
         {
@@ -1184,7 +1184,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Dispose();
         dir.Dispose();
     }
@@ -1206,7 +1206,7 @@ public class TestIndexWriter : LuceneTestCase
             // This test expects all of its segments to be in CFS
             w.GetConfig().GetCodec().CompoundFormat().SetShouldUseCompoundFile(true);
             w.GetConfig().GetCodec().CompoundFormat().SetMaxCFSSegmentSizeMB(double.PositiveInfinity);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewTextField("field", "go", Field.Store.NO));
             w.AddDocument(doc);
             Lucene.Index.DirectoryReader r;
@@ -1282,7 +1282,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(new SnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy())));
         SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         // First commit
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -1294,7 +1294,7 @@ public class TestIndexWriter : LuceneTestCase
         // Keep that commit
         IndexCommit id = sdp.Snapshot();
         // Second commit - now KeepOnlyLastCommit cannot delete the prev commit.
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewField("c", "val", customType));
         writer.AddDocument(doc);
         writer.Commit();
@@ -1341,7 +1341,7 @@ public class TestIndexWriter : LuceneTestCase
             AssertArrayEquals(origFiles, files);
         }
 
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -1363,7 +1363,7 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         AssertEquals("only the stored and term vector files should exist in the directory", extraFileCount, computedExtraFileCount);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewField("c", "val", customType));
         writer.AddDocument(doc);
         // The second document should cause a flush.
@@ -1395,11 +1395,11 @@ public class TestIndexWriter : LuceneTestCase
         customType3.SetOmitNorms(true);
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            doc.Add(new Lucene.Document.Field("id", i + BIG, customType3));
-            doc.Add(new Lucene.Document.Field("str", i + BIG, customType2));
-            doc.Add(new Lucene.Document.Field("str2", i + BIG, storedTextType));
-            doc.Add(new Lucene.Document.Field("str3", i + BIG, customType));
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            doc.Add(new Lucene.Documents.Field("id", i + BIG, customType3));
+            doc.Add(new Lucene.Documents.Field("str", i + BIG, customType2));
+            doc.Add(new Lucene.Documents.Field("str2", i + BIG, storedTextType));
+            doc.Add(new Lucene.Documents.Field("str3", i + BIG, customType));
             indexWriter.AddDocument(doc);
         }
 
@@ -1476,14 +1476,14 @@ public class TestIndexWriter : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, new StringSplitAnalyzer());
         char[] chars = new char[IndexWriter.MAX_TERM_LENGTH];
         Arrays.Fill(chars, 'x');
-        Lucene.Document.Document hugeDoc = new Lucene.Document.Document();
+        Lucene.Documents.Document hugeDoc = new Lucene.Documents.Document();
         string bigTerm = new string(chars);
         // This contents produces a too-long term:
         string contents = "abc xyz x" + bigTerm + " another term";
         hugeDoc.Add(new TextField("content", contents, Field.Store.NO));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(hugeDoc)));
         // Make sure we can add another normal document
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("content", "abc bbb ccc", Field.Store.NO));
         w.AddDocument(doc);
         // So we remove the deleted doc:
@@ -1501,10 +1501,10 @@ public class TestIndexWriter : LuceneTestCase
         dir = NewDirectory();
         // Make sure we can add a document with exactly the maximum length term,
         // and search on that term:
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetTokenized(false);
-        Lucene.Document.Field contentField = new Lucene.Document.Field("content", "", customType);
+        Lucene.Documents.Field contentField = new Lucene.Documents.Field("content", "", customType);
         doc.Add(contentField);
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetCodec(TestUtil.GetDefaultCodec());
@@ -1528,7 +1528,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         MockDirectoryWrapper d = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         for (int i = 0; i < 20; i++)
         {
             for (int j = 0; j < 100; ++j)
@@ -1552,7 +1552,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory d = new MockDirectoryWrapper(Random(), new ByteBuffersDirectory());
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "0", Field.Store.YES));
         w.AddDocument(doc);
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -1589,9 +1589,9 @@ public class TestIndexWriter : LuceneTestCase
 
     public virtual void TestHasBlocksMergeFullyDelSegments()
     {
-        Func<Lucene.Document.Document> documentSupplier = (() =>
+        Func<Lucene.Documents.Document> documentSupplier = (() =>
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("foo", "bar", Field.Store.NO));
             return doc;
         });
@@ -1599,7 +1599,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()))))
             {
-                IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
+                IList<Lucene.Documents.Document> docs = new List<Lucene.Documents.Document>();
                 docs.Add(documentSupplier.Get());
                 docs.Add(documentSupplier.Get());
                 writer.UpdateDocuments(new Term("foo", "bar"), docs);
@@ -1640,7 +1640,7 @@ public class TestIndexWriter : LuceneTestCase
                 int docs = Random().NextInt(1, 100);
                 for (int i = 0; i < docs; i++)
                 {
-                    Lucene.Document.Document subdoc = new Lucene.Document.Document();
+                    Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
                     subdoc.Add(new StringField("id", "" + i, Field.Store.NO));
                     w.AddDocuments(Arrays.AsList(subdoc));
                 }
@@ -1649,7 +1649,7 @@ public class TestIndexWriter : LuceneTestCase
                 SegmentInfos si = w.CloneSegmentInfos();
                 AssertEquals(1, si.Count());
                 AssertFalse(si.AsList()[0].info.GetHasBlocks());
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("id", "XXX", Field.Store.NO));
                 w.AddDocuments(Arrays.AsList(doc, doc));
                 w.Commit();
@@ -1672,8 +1672,8 @@ public class TestIndexWriter : LuceneTestCase
         {
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()))))
             {
-                IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
-                docs.Add(new Lucene.Document.Document());
+                IList<Lucene.Documents.Document> docs = new List<Lucene.Documents.Document>();
+                docs.Add(new Lucene.Documents.Document());
                 w.UpdateDocuments(new Term("foo", "bar"), docs);
                 w.Commit();
                 using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
@@ -1683,7 +1683,7 @@ public class TestIndexWriter : LuceneTestCase
                 }
 
                 // now we have 2 docs
-                docs.Add(new Lucene.Document.Document());
+                docs.Add(new Lucene.Documents.Document());
                 w.UpdateDocuments(new Term("foo", "bar"), docs);
                 w.Commit();
                 using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(dir))
@@ -1741,7 +1741,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
         w.Commit();
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.PrepareCommit();
         w.Rollback();
         AssertTrue(DirectoryReader.IndexExists(dir));
@@ -1756,15 +1756,15 @@ public class TestIndexWriter : LuceneTestCase
         Analyzer analyzer = new AnonymousAnalyzer();
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(StringField.TYPE_NOT_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
         customType.SetStoreTermVectorOffsets(true);
-        Lucene.Document.Field f = NewField("field", "abcd", customType);
+        Lucene.Documents.Field f = NewField("field", "abcd", customType);
         doc.Add(f);
         doc.Add(f);
-        Lucene.Document.Field f2 = NewField("field", "", customType);
+        Lucene.Documents.Field f2 = NewField("field", "", customType);
         doc.Add(f2);
         doc.Add(f);
         w.AddDocument(doc);
@@ -1794,7 +1794,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Dispose();
         try
         {
@@ -1817,7 +1817,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Analyzer a = new AnonymousAnalyzer1();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, a);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("body", "just a", Field.Store.NO));
         doc.Add(new TextField("body", "test of gaps", Field.Store.NO));
         iw.AddDocument(doc);
@@ -1852,7 +1852,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Util.Automaton.Automaton secondSet = Automata.MakeString("foobar");
         Analyzer a = new AnonymousAnalyzer2(secondSet);
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, a);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("body", "just a foobar", Field.Store.NO));
         doc.Add(new TextField("body", "test of gaps", Field.Store.NO));
         iw.AddDocument(doc);
@@ -2026,7 +2026,7 @@ public class TestIndexWriter : LuceneTestCase
         // add 3 good docs
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             iw.AddDocument(doc);
         }
@@ -2034,8 +2034,8 @@ public class TestIndexWriter : LuceneTestCase
         // add broken doc
         ExpectThrows<NullReferenceException>(typeof(NullReferenceException), (() =>
         {
-            Lucene.Document.Document broke = new Lucene.Document.Document();
-            broke.Add(new Lucene.Document.Field("test", "broken", TEXT_TYPE_STORED_WITH_TVS));
+            Lucene.Documents.Document broke = new Lucene.Documents.Document();
+            broke.Add(new Lucene.Documents.Field("test", "broken", TEXT_TYPE_STORED_WITH_TVS));
             iw.AddDocument(broke);
         }));
         // ensure good docs are still ok
@@ -2053,7 +2053,7 @@ public class TestIndexWriter : LuceneTestCase
         // add 3 good docs
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             iw.AddDocument(doc);
         }
@@ -2075,7 +2075,7 @@ public class TestIndexWriter : LuceneTestCase
         // add 3 good docs
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             iw.AddDocument(doc);
         }
@@ -2227,18 +2227,18 @@ public class TestIndexWriter : LuceneTestCase
         IOUtils.Dispose(dir);
     }
 
-    private sealed class AnonymousIEnumerator : IEnumerator<Lucene.Document.Document>
+    private sealed class AnonymousIEnumerator : IEnumerator<Lucene.Documents.Document>
     {
-        public Lucene.Document.Document Current => throw new Exception("boom");
+        public Lucene.Documents.Document Current => throw new Exception("boom");
         object System.Collections.IEnumerator.Current => Current;
         public bool MoveNext() => true;
         public void Reset() { }
         public void Dispose() { }
     }
 
-    private sealed class AnonymousIEnumerable : IEnumerable<Lucene.Document.Document>
+    private sealed class AnonymousIEnumerable : IEnumerable<Lucene.Documents.Document>
     {
-        public IEnumerator<Lucene.Document.Document> GetEnumerator()
+        public IEnumerator<Lucene.Documents.Document> GetEnumerator()
         {
             return new AnonymousIEnumerator();
         }
@@ -2375,7 +2375,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
         AssertTrue(writer.HasUncommittedChanges()); // this will be true because a commit will create an empty
         // index
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("myfield", "a b c", Field.Store.NO));
         writer.AddDocument(doc);
         AssertTrue(writer.HasUncommittedChanges());
@@ -2388,7 +2388,7 @@ public class TestIndexWriter : LuceneTestCase
         writer.AddDocument(doc);
         AssertTrue(writer.HasUncommittedChanges());
         writer.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "xyz", Field.Store.YES));
         writer.AddDocument(doc);
         AssertTrue(writer.HasUncommittedChanges());
@@ -2462,7 +2462,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("a", "foo", Field.Store.NO));
         w.AddDocument(doc);
         // Should not delete the document;
@@ -2485,7 +2485,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(analyzer);
         iwc.SetMergePolicy(NewLogMergePolicy());
         Lucene.Index.IndexWriter iwriter = new Lucene.Index.IndexWriter(directory, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo!")));
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("bar!")));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => iwriter.AddDocument(doc)));
@@ -2499,7 +2499,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo!")));
         w.AddDocument(doc);
         w.Dispose();
@@ -2512,7 +2512,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo!")));
         w.AddDocument(doc);
         w.Rollback();
@@ -2525,7 +2525,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo!")));
         w.AddDocument(doc);
         w.Dispose();
@@ -2546,7 +2546,7 @@ public class TestIndexWriter : LuceneTestCase
         iwc.SetInfoStream(new AnonymousInfoStream(closeStarted));
         iwc.SetMergeScheduler(new AnonymousConcurrentMergeScheduler(mergeStarted, closeStarted));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new SortedDocValuesField("dv", NewBytesRef("foo!")));
         w.AddDocument(doc);
         w.Commit();
@@ -2690,7 +2690,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory d = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Dispose();
         SegmentInfos sis = SegmentInfos.ReadLatestCommit(d);
         byte[] id1 = sis.GetId();
@@ -2729,7 +2729,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory d = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("foo", new CannedTokenStream()));
         w.AddDocument(doc);
         w.Commit();
@@ -2767,7 +2767,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         public override void Run()
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("foo", "bar", Field.Store.NO));
             try
             {
@@ -2804,7 +2804,7 @@ public class TestIndexWriter : LuceneTestCase
         AssertEquals("segments_1", r2.GetIndexCommit().GetSegmentsFileName());
         r2.Dispose();
         // make a change and another commit
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Commit();
         Lucene.Index.DirectoryReader r3 = DirectoryReader.OpenIfChanged(r);
         r.Dispose();
@@ -2829,7 +2829,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         w.Commit();
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         w.Commit();
         // commit even with no other changes counts as a "change" that NRT reader reopen will see:
@@ -2882,7 +2882,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         w.Commit();
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
         w.Commit();
         AssertFalse(r.IsCurrent());
@@ -2908,16 +2908,16 @@ public class TestIndexWriter : LuceneTestCase
                 throw new InvalidOperationException("closeable!=null");
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetUseCompoundFile(false).SetMergePolicy(NoMergePolicy.INSTANCE).SetMaxBufferedDocs(2).SetRAMBufferSizeMB(-1);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(new StringField("id", "1", Field.Store.YES));
             d.Add(new NumericDocValuesField("nvd", 1));
             w.AddDocument(d);
-            d = new Lucene.Document.Document();
+            d = new Lucene.Documents.Document();
             d.Add(new StringField("id", "2", Field.Store.YES));
             d.Add(new NumericDocValuesField("nvd", 2));
             w.AddDocument(d);
             w.Flush();
-            d = new Lucene.Document.Document();
+            d = new Lucene.Documents.Document();
             d.Add(new StringField("id", "1", Field.Store.YES));
             d.Add(new NumericDocValuesField("nvd", 1));
             w.UpdateDocument(new Term("id", "1"), d);
@@ -2928,7 +2928,7 @@ public class TestIndexWriter : LuceneTestCase
             {
                 if (Random().NextBoolean())
                 {
-                    d = new Lucene.Document.Document();
+                    d = new Lucene.Documents.Document();
                     d.Add(new StringField("id", "1", Field.Store.YES));
                     d.Add(new NumericDocValuesField("nvd", 1));
                     w.UpdateDocument(new Term("id", "1"), d);
@@ -2968,7 +2968,7 @@ public class TestIndexWriter : LuceneTestCase
             Lucene.Store.Directory dir = new AnonymousFilterDirectory1(_dir);
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(new StringField("id", "1", Field.Store.YES));
             d.Add(new NumericDocValuesField("numval", 1));
             w.AddDocument(d);
@@ -3017,7 +3017,7 @@ public class TestIndexWriter : LuceneTestCase
             indexCommit = reader.GetIndexCommit();
             w.Dispose();
             w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetIndexDeletionPolicy(NoDeletionPolicy.INSTANCE));
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Dispose();
             IndexInput @in = dir.OpenInput("segments_2", IOContext.DEFAULT);
             dir.DeleteFile("segments_2");
@@ -3026,7 +3026,7 @@ public class TestIndexWriter : LuceneTestCase
             ExpectThrows<System.IO.FileNotFoundException>(typeof(System.IO.FileNotFoundException), (() => dir.DeleteFile("segments_2")));
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetIndexCommit(indexCommit)))
             {
-                writer.AddDocument(new Lucene.Document.Document());
+                writer.AddDocument(new Lucene.Documents.Document());
                 writer.Commit();
                 AssertEquals(1, writer.GetDocStats().maxDoc);
                 // now check that we moved to 3
@@ -3053,7 +3053,7 @@ public class TestIndexWriter : LuceneTestCase
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
             w.Commit();
             IndexInput @in = dir.OpenInput("segments_1", IOContext.DEFAULT);
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Dispose();
             AssertTrue(dir.GetPendingDeletions().Count > 0);
             // make sure we get NoSuchFileException if we try to delete and already-pending-delete file:
@@ -3100,13 +3100,13 @@ public class TestIndexWriter : LuceneTestCase
             b.Append("x ");
         }
 
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         // doc.add(new TextField("big", b.toString(), Field.Store.YES));
         doc.Add(new StoredField("big", b.ToString()));
         Exception e = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
         AssertEquals("stored field \"big\" is too large (" + b.Length + " characters) to store", e.GetMessage());
         // make sure writer is still usable:
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         doc2.Add(new StringField("id", "foo", Field.Store.YES));
         w.AddDocument(doc2);
         Lucene.Index.DirectoryReader r = DirectoryReader.Open(w);
@@ -3169,7 +3169,7 @@ public class TestIndexWriter : LuceneTestCase
                     latch.Await();
                     for (int j = 0; j < numDocsPerThread; j++)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         doc.Add(new StringField("id", "foo", Field.Store.YES));
                         w.AddDocument(doc);
                     }
@@ -3260,7 +3260,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig()))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewField("id", "1", storedTextType));
                 w.AddDocument(doc);
                 w.UpdateDocument(new Term("id", "1"), doc);
@@ -3284,7 +3284,7 @@ public class TestIndexWriter : LuceneTestCase
 
                 deleteBytesUsed = w.docWriter.flushControl.GetDeleteBytesUsed();
                 AssertTrue("deletedBytesUsed: " + deleteBytesUsed, deleteBytesUsed > 0);
-                doc = new Lucene.Document.Document();
+                doc = new Lucene.Documents.Document();
                 doc.Add(NewField("id", "5", storedTextType));
                 w.AddDocument(doc);
                 AssertTrue(w.FlushNextBuffer());
@@ -3297,7 +3297,7 @@ public class TestIndexWriter : LuceneTestCase
                 int numDocs = Random().NextInt(1, 100);
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(NewField("id", "" + i, storedTextType));
                     w.AddDocument(doc);
                 }
@@ -3306,7 +3306,7 @@ public class TestIndexWriter : LuceneTestCase
                 {
                     if (Random().NextBoolean())
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         doc.Add(NewField("id", "" + i, storedTextType));
                         w.UpdateDocument(new Term("id", "" + i), doc);
                     }
@@ -3404,7 +3404,7 @@ public class TestIndexWriter : LuceneTestCase
                 int numDocs = 0;
                 while (done.Get() == false)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StringField("id", "foo", Field.Store.YES));
                     try
                     {
@@ -3513,28 +3513,28 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetSoftDeletesField("soft_delete"));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocument(null, new Lucene.Document.Document(), new NumericDocValuesField("soft_delete", 1))));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocument(new Term("id", "1"), new Lucene.Document.Document())));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocuments(null, Arrays.AsList(new Lucene.Document.Document()), new NumericDocValuesField("soft_delete", 1))));
-        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocuments(new Term("id", "1"), Arrays.AsList(new Lucene.Document.Document()))));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocument(null, new Lucene.Documents.Document(), new NumericDocValuesField("soft_delete", 1))));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocument(new Term("id", "1"), new Lucene.Documents.Document())));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocuments(null, Arrays.AsList(new Lucene.Documents.Document()), new NumericDocValuesField("soft_delete", 1))));
+        ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.SoftUpdateDocuments(new Term("id", "1"), Arrays.AsList(new Lucene.Documents.Document()))));
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "2", Field.Store.YES));
-        Lucene.Document.Field field = new NumericDocValuesField("soft_delete", 1);
+        Lucene.Documents.Field field = new NumericDocValuesField("soft_delete", 1);
         writer.SoftUpdateDocument(new Term("id", "1"), doc, field);
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
         AssertEquals(2, reader.DocFreq(new Term("id", "1")));
         IndexSearcher searcher = new IndexSearcher(reader);
         TopDocs topDocs = searcher.Search(new TermQuery(new Term("id", "1")), 10);
         AssertEquals(1, topDocs.totalHits.value);
-        Lucene.Document.Document document = reader.StoredFields().Document(topDocs.scoreDocs[0].doc);
+        Lucene.Documents.Document document = reader.StoredFields().Document(topDocs.scoreDocs[0].doc);
         AssertEquals("2", document["version"]);
         // update the on-disk version
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "3", Field.Store.YES));
         field = new NumericDocValuesField("soft_delete", 1);
@@ -3617,7 +3617,7 @@ public class TestIndexWriter : LuceneTestCase
                         string id = Convert.ToString(Random().NextInt(10));
                         if (updateSeveralDocs)
                         {
-                            Lucene.Document.Document doc = new Lucene.Document.Document();
+                            Lucene.Documents.Document doc = new Lucene.Documents.Document();
                             doc.Add(new StringField("id", id, Field.Store.YES));
                             if (mixDeletes && Random().NextBoolean())
                             {
@@ -3637,7 +3637,7 @@ public class TestIndexWriter : LuceneTestCase
                         }
                         else
                         {
-                            Lucene.Document.Document doc = new Lucene.Document.Document();
+                            Lucene.Documents.Document doc = new Lucene.Documents.Document();
                             doc.Add(new StringField("id", id, Field.Store.YES));
                             if (mixDeletes && Random().NextBoolean())
                             {
@@ -3698,7 +3698,7 @@ public class TestIndexWriter : LuceneTestCase
 
         mergeAwaySoftDeletes.Set(true);
         // add a dummy doc to trigger a segment here
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Flush();
         writer.ForceMerge(1);
         Lucene.Index.DirectoryReader oldReader = reader;
@@ -3831,7 +3831,7 @@ public class TestIndexWriter : LuceneTestCase
         using (Lucene.Store.Directory dir = new AnonymousFilterDirectory(NewDirectory(), inFlush, latch))
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig()))
         {
-            Lucene.Document.Document document = new Lucene.Document.Document();
+            Lucene.Documents.Document document = new Lucene.Documents.Document();
             document.Add(new StringField("id", "1", Field.Store.YES));
             writer.AddDocument(document);
             ThreadWrapper t = new ThreadWrapper((() =>
@@ -3915,11 +3915,11 @@ public class TestIndexWriter : LuceneTestCase
         // no auto flush
         config.SetMaxBufferedDocs(2);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         d.Add(new StringField("id", "doc-0", Field.Store.YES));
         writer.AddDocument(d);
         writer.Flush();
-        d = new Lucene.Document.Document();
+        d = new Lucene.Documents.Document();
         d.Add(new StringField("id", "doc-1", Field.Store.YES));
         writer.AddDocument(d);
         writer.DeleteDocuments(new Term("id", "doc-1"));
@@ -3940,10 +3940,10 @@ public class TestIndexWriter : LuceneTestCase
         // no auto flush
         config.SetMaxBufferedDocs(2);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, config);
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         d.Add(new StringField("id", "doc-0", Field.Store.YES));
         writer.AddDocument(d);
-        d = new Lucene.Document.Document();
+        d = new Lucene.Documents.Document();
         d.Add(new StringField("id", "doc-1", Field.Store.YES));
         writer.AddDocument(d);
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer);
@@ -3962,11 +3962,11 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetSoftDeletesField("my_deletes"));
-        Lucene.Document.Document v1 = new Lucene.Document.Document();
+        Lucene.Documents.Document v1 = new Lucene.Documents.Document();
         v1.Add(new StringField("id", "1", Field.Store.YES));
         v1.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(v1);
-        Lucene.Document.Document v2 = new Lucene.Document.Document();
+        Lucene.Documents.Document v2 = new Lucene.Documents.Document();
         v2.Add(new StringField("id", "1", Field.Store.YES));
         v2.Add(new StringField("version", "2", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "1"), v2, new NumericDocValuesField("my_deletes", 1));
@@ -3983,7 +3983,7 @@ public class TestIndexWriter : LuceneTestCase
         AssertEquals("cannot configure [your_deletes] as soft-deletes; " + "this index uses [my_deletes] as soft-deletes already", illegalError.GetMessage());
         Lucene.Index.IndexWriterConfig softDeleteConfig = NewIndexWriterConfig().SetSoftDeletesField("my_deletes").SetMergePolicy(new SoftDeletesRetentionMergePolicy("my_deletes", () => MatchAllDocsQuery.INSTANCE, NewMergePolicy()));
         writer = new Lucene.Index.IndexWriter(dir, softDeleteConfig);
-        Lucene.Document.Document tombstone = new Lucene.Document.Document();
+        Lucene.Documents.Document tombstone = new Lucene.Documents.Document();
         tombstone.Add(new StringField("id", "tombstone", Field.Store.YES));
         tombstone.Add(new NumericDocValuesField("my_deletes", 1));
         writer.AddDocument(tombstone);
@@ -4008,7 +4008,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig().SetSoftDeletesField("soft_deletes_1"));
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(new StringField("id", "1", Field.Store.YES));
             d.Add(new StringField("version", Convert.ToString(i), Field.Store.YES));
             w1.SoftUpdateDocument(new Term("id", "1"), d, new NumericDocValuesField("soft_deletes_1", 1));
@@ -4041,7 +4041,7 @@ public class TestIndexWriter : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(new StringField("id", "1", Field.Store.YES));
             if (Random().NextBoolean())
             {
@@ -4073,7 +4073,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory d = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         Token token = new Token("bar", 0, 3);
         BytesRef evil = NewBytesRef(new byte[1024]);
         // offset + length is now out of bounds.
@@ -4097,7 +4097,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             int docId = Random().NextInt(5);
             uniqueDocs.Add(docId);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(docId), Field.Store.YES));
             if (docId % 2 == 0)
             {
@@ -4262,7 +4262,7 @@ public class TestIndexWriter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig());
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         AssertEquals(1, w.docWriter.perThreadPool.Count());
         CountDownLatch latch = new CountDownLatch(1);
         ThreadWrapper thread = new ThreadWrapper((() =>
@@ -4305,7 +4305,7 @@ public class TestIndexWriter : LuceneTestCase
                 try
                 {
                     string id = Convert.ToString(Random().NextInt(100));
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StringField("id", id, Field.Store.YES));
                     w.UpdateDocument(new Term("id", id), doc);
                     indexedDocs.Release(1);
@@ -4451,7 +4451,7 @@ public class TestIndexWriter : LuceneTestCase
                         while (numOperations.TryAcquire())
                         {
                             string id = singleDoc ? "1" : Convert.ToString(Random().NextInt(10));
-                            Lucene.Document.Document doc = new Lucene.Document.Document();
+                            Lucene.Documents.Document doc = new Lucene.Documents.Document();
                             doc.Add(new StringField("id", id, Field.Store.YES));
                             if (Random().NextInt(10) <= 2)
                             {
@@ -4538,7 +4538,7 @@ public class TestIndexWriter : LuceneTestCase
                         while (numOperations.TryAcquire())
                         {
                             string id = singleDoc ? "1" : Convert.ToString(Random().NextInt(10));
-                            Lucene.Document.Document doc = new Lucene.Document.Document();
+                            Lucene.Documents.Document doc = new Lucene.Documents.Document();
                             doc.Add(new StringField("id", id, Field.Store.YES));
                             doc.Add(new LongPoint("seq_no", seqNo.GetAndIncrement()));
                             if (Random().NextInt(10) <= 2)
@@ -4601,16 +4601,16 @@ public class TestIndexWriter : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig()))
         {
-            AssertEquals(1, writer.AddDocument(new Lucene.Document.Document()));
-            AssertEquals(2, writer.UpdateDocument(new Term("foo", "bar"), new Lucene.Document.Document()));
+            AssertEquals(1, writer.AddDocument(new Lucene.Documents.Document()));
+            AssertEquals(2, writer.UpdateDocument(new Term("foo", "bar"), new Lucene.Documents.Document()));
             writer.FlushNextBuffer();
             AssertEquals(3, writer.Commit());
-            AssertEquals(4, writer.AddDocument(new Lucene.Document.Document()));
+            AssertEquals(4, writer.AddDocument(new Lucene.Documents.Document()));
             AssertEquals(4, writer.GetMaxCompletedSequenceNumber());
             // commit moves seqNo by 2 since there is one DWPT that could still be in-flight
             AssertEquals(6, writer.Commit());
             AssertEquals(6, writer.GetMaxCompletedSequenceNumber());
-            AssertEquals(7, writer.AddDocument(new Lucene.Document.Document()));
+            AssertEquals(7, writer.AddDocument(new Lucene.Documents.Document()));
             DirectoryReader.Open(writer).Dispose();
             // getReader moves seqNo by 2 since there is one DWPT that could still be in-flight
             AssertEquals(9, writer.GetMaxCompletedSequenceNumber());
@@ -4634,7 +4634,7 @@ public class TestIndexWriter : LuceneTestCase
                         start.Await();
                         for (int j = 0; j < numDocs; j++)
                         {
-                            Lucene.Document.Document doc = new Lucene.Document.Document();
+                            Lucene.Documents.Document doc = new Lucene.Documents.Document();
                             string id = idx + "-" + j;
                             doc.Add(new StringField("id", id, Field.Store.NO));
                             long seqNo = writer.AddDocument(doc);
@@ -4683,7 +4683,7 @@ public class TestIndexWriter : LuceneTestCase
         using (Lucene.Index.IndexWriter writer = new AnonymousLuceneIndexIndexWriter(dir, indexWriterConfig))
         {
             // we produce once DWPT with 1 doc
-            writer.AddDocument(new Lucene.Document.Document());
+            writer.AddDocument(new Lucene.Documents.Document());
             AssertEquals(1, writer.docWriter.perThreadPool.Count());
             long maxCompletedSequenceNumber = writer.GetMaxCompletedSequenceNumber();
             // safe the seqNo and use the latches to block this DWPT such that a refresh must wait for it
@@ -4693,7 +4693,7 @@ public class TestIndexWriter : LuceneTestCase
             {
                 try
                 {
-                    writer.AddDocument(new Lucene.Document.Document());
+                    writer.AddDocument(new Lucene.Documents.Document());
                 }
                 catch (System.IO.IOException e)
                 {
@@ -4793,11 +4793,11 @@ public class TestIndexWriter : LuceneTestCase
             SegmentInfos segmentCommitInfos;
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new NumericDocValuesField("num", 1));
                 doc.Add(new StringField("id", "1", Field.Store.NO));
                 writer.AddDocument(doc);
-                doc = new Lucene.Document.Document();
+                doc = new Lucene.Documents.Document();
                 doc.Add(new NumericDocValuesField("num", 1));
                 doc.Add(new StringField("id", "2", Field.Store.NO));
                 writer.AddDocument(doc);
@@ -4813,13 +4813,13 @@ public class TestIndexWriter : LuceneTestCase
                 AssertEquals(StringHelper.IdToString(segInfoId), StringHelper.IdToString(segmentCommitInfos.Info(0).info.GetId()));
                 id = segmentCommitInfos.Info(0).GetId();
                 // second segment
-                writer.AddDocument(new Lucene.Document.Document());
+                writer.AddDocument(new Lucene.Documents.Document());
                 writer.Commit();
                 segmentCommitInfos = SegmentInfos.ReadLatestCommit(dir);
                 AssertEquals(2, segmentCommitInfos.Count());
                 AssertEquals(StringHelper.IdToString(id), StringHelper.IdToString(segmentCommitInfos.Info(0).GetId()));
                 AssertEquals(StringHelper.IdToString(segInfoId), StringHelper.IdToString(segmentCommitInfos.Info(0).info.GetId()));
-                doc = new Lucene.Document.Document();
+                doc = new Lucene.Documents.Document();
                 doc.Add(new NumericDocValuesField("num", 5));
                 doc.Add(new StringField("id", "1", Field.Store.NO));
                 writer.UpdateDocument(new Term("id", "1"), doc);
@@ -4851,7 +4851,7 @@ public class TestIndexWriter : LuceneTestCase
             using (Lucene.Store.Directory dir = NewDirectory())
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE)))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new NumericDocValuesField("num", 1));
                 doc.Add(new StringField("id", "1", Field.Store.NO));
                 writer.AddDocument(doc);
@@ -4879,7 +4879,7 @@ public class TestIndexWriter : LuceneTestCase
                 return new AnonymousLuceneIndexMergePolicyOneMerge2(merge.segments, onlyFinishOnce);
             })))))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("id", "1", Field.Store.NO));
                 writer.AddDocument(doc);
                 writer.Flush();
@@ -4925,7 +4925,7 @@ public class TestIndexWriter : LuceneTestCase
         iwc.SetMaxFullFlushMergeWaitMillis(30 * 1000);
         iwc.mergePolicy = new AnonymousFilterMergePolicy3(NewMergePolicy());
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         d.Add(new StringField("id", "1", Field.Store.YES));
         w.AddDocument(d);
         w.Commit();
@@ -4973,7 +4973,7 @@ public class TestIndexWriter : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document d = new Lucene.Document.Document();
+                    Lucene.Documents.Document d = new Lucene.Documents.Document();
                     d.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                     writer.AddDocument(d);
                     AssertEquals(i + 1L, writer.GetPendingNumDocs());
@@ -5005,7 +5005,7 @@ public class TestIndexWriter : LuceneTestCase
                 {
                     threads[i] = new ThreadWrapper((() =>
                     {
-                        Lucene.Document.Document d = new Lucene.Document.Document();
+                        Lucene.Documents.Document d = new Lucene.Documents.Document();
                         d.Add(new StringField("id", Convert.ToString(0), Field.Store.YES));
                         try
                         {
@@ -5086,7 +5086,7 @@ public class TestIndexWriter : LuceneTestCase
 
     private static void AddDocWithField(Lucene.Index.IndexWriter writer, string field)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewField(field, "value", storedTextType));
         writer.AddDocument(doc);
     }
@@ -5110,7 +5110,7 @@ public class TestIndexWriter : LuceneTestCase
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc))
             {
-                Lucene.Document.Document d = new Lucene.Document.Document();
+                Lucene.Documents.Document d = new Lucene.Documents.Document();
                 d.Add(new TextField("f", "a", Field.Store.NO));
                 writer.AddDocument(d);
             }
@@ -5121,7 +5121,7 @@ public class TestIndexWriter : LuceneTestCase
             AssertEquals("can't add a parent field to an already existing index without a parent field", iae.GetMessage());
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetParentField("foo")))
             {
-                writer.AddDocument(new Lucene.Document.Document());
+                writer.AddDocument(new Lucene.Documents.Document());
             }
         }
     }
@@ -5136,11 +5136,11 @@ public class TestIndexWriter : LuceneTestCase
             {
                 if (Random().NextBoolean())
                 {
-                    Lucene.Document.Document child1 = new Lucene.Document.Document();
+                    Lucene.Documents.Document child1 = new Lucene.Documents.Document();
                     child1.Add(new StringField("id", Convert.ToString(1), Field.Store.YES));
-                    Lucene.Document.Document child2 = new Lucene.Document.Document();
+                    Lucene.Documents.Document child2 = new Lucene.Documents.Document();
                     child2.Add(new StringField("id", Convert.ToString(1), Field.Store.YES));
-                    Lucene.Document.Document parent = new Lucene.Document.Document();
+                    Lucene.Documents.Document parent = new Lucene.Documents.Document();
                     parent.Add(new StringField("id", Convert.ToString(1), Field.Store.YES));
                     writer.AddDocuments(Arrays.AsList(child1, child2, parent));
                     writer.Flush();
@@ -5151,7 +5151,7 @@ public class TestIndexWriter : LuceneTestCase
                 }
                 else
                 {
-                    writer.AddDocument(new Lucene.Document.Document());
+                    writer.AddDocument(new Lucene.Documents.Document());
                 }
 
                 writer.Commit();
@@ -5180,7 +5180,7 @@ public class TestIndexWriter : LuceneTestCase
             Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("parent", Convert.ToString(1), Field.Store.YES));
                 writer.AddDocument(doc);
                 writer.Commit();
@@ -5225,13 +5225,13 @@ public class TestIndexWriter : LuceneTestCase
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc))
             {
                 // Single-document "block" — the lone doc is both first and last in the block
-                Lucene.Document.Document single = new Lucene.Document.Document();
+                Lucene.Documents.Document single = new Lucene.Documents.Document();
                 single.Add(new StringField("id", "s0", Field.Store.YES));
                 writer.AddDocuments(ListUtils.Of(single));
                 // Multi-document block for comparison
-                Lucene.Document.Document child = new Lucene.Document.Document();
+                Lucene.Documents.Document child = new Lucene.Documents.Document();
                 child.Add(new StringField("id", "c0", Field.Store.YES));
-                Lucene.Document.Document parent = new Lucene.Document.Document();
+                Lucene.Documents.Document parent = new Lucene.Documents.Document();
                 parent.Add(new StringField("id", "p0", Field.Store.YES));
                 writer.AddDocuments(ListUtils.Of(child, parent));
             }
@@ -5261,10 +5261,10 @@ public class TestIndexWriter : LuceneTestCase
         {
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()))))
             {
-                Lucene.Document.Document doc1 = new Lucene.Document.Document();
+                Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
                 doc1.Add(SortedNumericDocValuesField.IndexedField("test", Random().NextLong()));
                 writer.AddDocument(doc1);
-                Lucene.Document.Document doc2 = new Lucene.Document.Document();
+                Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
                 doc2.Add(new SortedNumericDocValuesField("test", Random().NextLong()));
                 ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc2)));
                 AssertEquals("Inconsistency of field data structures across documents for field [test] of doc [1]. doc values skip index type: expected 'RANGE', but it has 'NONE'.", ex.GetMessage());
@@ -5275,10 +5275,10 @@ public class TestIndexWriter : LuceneTestCase
         {
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()))))
             {
-                Lucene.Document.Document doc1 = new Lucene.Document.Document();
+                Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
                 doc1.Add(new SortedSetDocValuesField("test", TestUtil.RandomBinaryTerm(Random())));
                 writer.AddDocument(doc1);
-                Lucene.Document.Document doc2 = new Lucene.Document.Document();
+                Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
                 doc2.Add(SortedSetDocValuesField.IndexedField("test", TestUtil.RandomBinaryTerm(Random())));
                 ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc2)));
                 AssertEquals("Inconsistency of field data structures across documents for field [test] of doc [1]. doc values skip index type: expected 'NONE', but it has 'RANGE'.", ex.GetMessage());
@@ -5305,8 +5305,8 @@ public class TestIndexWriter : LuceneTestCase
             {
                 using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()))))
                 {
-                    Lucene.Document.Document doc1 = new Lucene.Document.Document();
-                    doc1.Add(new Lucene.Document.Field("test", new byte[10], fieldType));
+                    Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
+                    doc1.Add(new Lucene.Documents.Field("test", new byte[10], fieldType));
                     ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => writer.AddDocument(doc1)));
                     AssertTrue(ex.GetMessage().StartsWith("field 'test' cannot have docValuesSkipIndexType=RANGE"));
                 }

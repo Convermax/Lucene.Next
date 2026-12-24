@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -43,13 +43,13 @@ public class TestExternalCodecs : LuceneTestCase
         // we use a custom codec provider
         dir.SetCheckIndexOnClose(false);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetCodec(new CustomPerFieldCodec()).SetMergePolicy(NewLogMergePolicy(3)));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         // uses default codec:
         doc.Add(NewTextField("field1", "this field uses the standard codec as the test", Field.Store.NO));
         // uses memory codec:
-        Lucene.Document.Field field2 = NewTextField("field2", "this field uses the memory codec as the test", Field.Store.NO);
+        Lucene.Documents.Field field2 = NewTextField("field2", "this field uses the memory codec as the test", Field.Store.NO);
         doc.Add(field2);
-        Lucene.Document.Field idField = NewStringField("id", "", Field.Store.NO);
+        Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.NO);
         doc.Add(idField);
         for (int i = 0; i < NUM_DOCS; i++)
         {

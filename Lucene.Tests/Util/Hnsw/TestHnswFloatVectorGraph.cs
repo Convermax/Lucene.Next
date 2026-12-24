@@ -1,7 +1,7 @@
 using System.Text;
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene99;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
@@ -354,18 +354,18 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
                 {
                     for (int i = 0; i < baseSize; i++)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         doc.Add(KnnVectorField(field, vectors.VectorValue(i), similarityFunction));
-                        doc.Add(new StringField(ID_FIELD, Convert.ToString(i), Lucene.Document.Field.Store.NO));
+                        doc.Add(new StringField(ID_FIELD, Convert.ToString(i), Lucene.Documents.Field.Store.NO));
                         w.AddDocument(doc);
                     }
 
                     w.Flush(); // segment 1 = the base graph
                     for (int i = baseSize; i < total; i++)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         doc.Add(KnnVectorField(field, vectors.VectorValue(i), similarityFunction));
-                        doc.Add(new StringField(ID_FIELD, Convert.ToString(i), Lucene.Document.Field.Store.NO));
+                        doc.Add(new StringField(ID_FIELD, Convert.ToString(i), Lucene.Documents.Field.Store.NO));
                         w.AddDocument(doc);
                     }
 
@@ -464,7 +464,7 @@ public class TestHnswFloatVectorGraph : HnswGraphTestCase<float[]>
         return MockVectorValues.FromValues(vectors);
     }
 
-    internal override Lucene.Document.Field KnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
+    internal override Lucene.Documents.Field KnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
     {
         return new KnnFloatVectorField(name, vector, similarityFunction);
     }

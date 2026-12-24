@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -234,10 +234,10 @@ public class TestIndexWriterUnicode : LuceneTestCase
     {
         Lucene.Store.Directory d = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(d, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "a a\uffffb", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "a", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = DirectoryReader.Open(w);
@@ -252,14 +252,14 @@ public class TestIndexWriterUnicode : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new TestIndexWriter.StringSplitAnalyzer()));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         int count = utf8Data.Length / 2;
         for (int i = 0; i < count; i++)
             doc.Add(NewTextField("f" + i, utf8Data[2 * i], Field.Store.YES));
         w.AddDocument(doc);
         w.Dispose();
         IndexReader ir = DirectoryReader.Open(dir);
-        Lucene.Document.Document doc2 = ir.StoredFields().Document(0);
+        Lucene.Documents.Document doc2 = ir.StoredFields().Document(0);
         for (int i = 0; i < count; i++)
         {
             AssertEquals("field " + i + " was not indexed correctly", 1, ir.DocFreq(new Term("f" + i, utf8Data[2 * i + 1])));
@@ -277,9 +277,9 @@ public class TestIndexWriterUnicode : LuceneTestCase
         Random rnd = Random();
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(rnd, dir);
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         // Single segment
-        Lucene.Document.Field f = NewStringField("f", "", Field.Store.NO);
+        Lucene.Documents.Field f = NewStringField("f", "", Field.Store.NO);
         d.Add(f);
         char[] chars = new char[2];
         HashSet<string> allTerms = new HashSet<string>();

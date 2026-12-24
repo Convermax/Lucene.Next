@@ -1,6 +1,6 @@
 using System.Text;
 
-namespace Lucene.Queryparser.Surround.Query;
+namespace Lucene.QueryParsers.Surround.Query;
 
 public abstract class ComposedQuery : SrndQuery
 {

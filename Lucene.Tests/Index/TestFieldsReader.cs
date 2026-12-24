@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -10,11 +10,11 @@ namespace Lucene.Index;
 public class TestFieldsReader : LuceneTestCase
 {
     private static Lucene.Store.Directory dir;
-    private static Lucene.Document.Document testDoc;
+    private static Lucene.Documents.Document testDoc;
     private static FieldInfos.Builder fieldInfos = null;
     public TestFieldsReader()
     {
-        testDoc = new Lucene.Document.Document();
+        testDoc = new Lucene.Documents.Document();
         fieldInfos = new FieldInfos.Builder(new FieldInfos.FieldNumbers(null, null));
         DocHelper.SetupDoc(testDoc);
         foreach (IndexableField field in testDoc.GetFields())
@@ -45,20 +45,20 @@ public class TestFieldsReader : LuceneTestCase
         AssertTrue(dir != null);
         AssertTrue(fieldInfos != null);
         IndexReader reader = DirectoryReader.Open(dir);
-        Lucene.Document.Document doc = reader.StoredFields().Document(0);
+        Lucene.Documents.Document doc = reader.StoredFields().Document(0);
         AssertTrue(doc != null);
         AssertTrue(doc.GetField(DocHelper.TEXT_FIELD_1_KEY) != null);
-        Lucene.Document.Field field = (Lucene.Document.Field)(doc.GetField(DocHelper.TEXT_FIELD_2_KEY));
+        Lucene.Documents.Field field = (Lucene.Documents.Field)(doc.GetField(DocHelper.TEXT_FIELD_2_KEY));
         AssertTrue(field != null);
         AssertTrue(field.FieldType().StoreTermVectors);
         AssertFalse(field.FieldType().OmitNorms);
         AssertTrue(field.FieldType().IndexOptions == IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        field = (Lucene.Document.Field)(doc.GetField(DocHelper.TEXT_FIELD_3_KEY));
+        field = (Lucene.Documents.Field)(doc.GetField(DocHelper.TEXT_FIELD_3_KEY));
         AssertTrue(field != null);
         AssertFalse(field.FieldType().StoreTermVectors);
         AssertTrue(field.FieldType().OmitNorms);
         AssertTrue(field.FieldType().IndexOptions == IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
-        field = (Lucene.Document.Field)(doc.GetField(DocHelper.NO_TF_KEY));
+        field = (Lucene.Documents.Field)(doc.GetField(DocHelper.NO_TF_KEY));
         AssertTrue(field != null);
         AssertFalse(field.FieldType().StoreTermVectors);
         AssertFalse(field.FieldType().OmitNorms);

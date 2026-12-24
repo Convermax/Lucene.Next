@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -89,35 +89,35 @@ public class TestLongRangeFieldQueries : BaseRangeFieldQueryTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
         // intersects (within)
-        Lucene.Document.Document document = new Lucene.Document.Document();
+        Lucene.Documents.Document document = new Lucene.Documents.Document();
         document.Add(new LongRange(FIELD_NAME, new long[] { -10, -10 }, new long[] { 9, 10 }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Lucene.Document.Document();
+        document = new Lucene.Documents.Document();
         document.Add(new LongRange(FIELD_NAME, new long[] { 10, -10 }, new long[] { 20, 10 }));
         writer.AddDocument(document);
         // intersects (contains, crosses)
-        document = new Lucene.Document.Document();
+        document = new Lucene.Documents.Document();
         document.Add(new LongRange(FIELD_NAME, new long[] { -20, -20 }, new long[] { 30, 30 }));
         writer.AddDocument(document);
         // intersects (within)
-        document = new Lucene.Document.Document();
+        document = new Lucene.Documents.Document();
         document.Add(new LongRange(FIELD_NAME, new long[] { -11, -11 }, new long[] { 1, 11 }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Lucene.Document.Document();
+        document = new Lucene.Documents.Document();
         document.Add(new LongRange(FIELD_NAME, new long[] { 12, 1 }, new long[] { 15, 29 }));
         writer.AddDocument(document);
         // disjoint
-        document = new Lucene.Document.Document();
+        document = new Lucene.Documents.Document();
         document.Add(new LongRange(FIELD_NAME, new long[] { -122, 1 }, new long[] { -115, 29 }));
         writer.AddDocument(document);
         // intersects (crosses)
-        document = new Lucene.Document.Document();
+        document = new Lucene.Documents.Document();
         document.Add(new LongRange(FIELD_NAME, new long[] { long.MinValue, 1 }, new long[] { -11, 29 }));
         writer.AddDocument(document);
         // equal (within, contains, intersects)
-        document = new Lucene.Document.Document();
+        document = new Lucene.Documents.Document();
         document.Add(new LongRange(FIELD_NAME, new long[] { -11, -15 }, new long[] { 15, 20 }));
         writer.AddDocument(document);
         // search

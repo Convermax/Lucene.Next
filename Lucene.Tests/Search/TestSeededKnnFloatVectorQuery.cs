@@ -1,5 +1,5 @@
 using Lucene.Codecs.Lucene99;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -34,12 +34,12 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
         return TestVectorUtil.RandomVector(dim);
     }
 
-    internal override Lucene.Document.Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
+    internal override Lucene.Documents.Field GetKnnVectorField(string name, float[] vector, VectorSimilarityFunction similarityFunction)
     {
         return new KnnFloatVectorField(name, vector, similarityFunction);
     }
 
-    internal override Lucene.Document.Field GetKnnVectorField(string name, float[] vector)
+    internal override Lucene.Documents.Field GetKnnVectorField(string name, float[] vector)
     {
         return new KnnFloatVectorField(name, vector);
     }
@@ -55,7 +55,7 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
             RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc);
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(GetKnnVectorField("field", RandomVector(dimension)));
                 doc.Add(new NumericDocValuesField("tag", i));
                 doc.Add(new IntPoint("tag", i));
@@ -104,7 +104,7 @@ public class TestSeededKnnFloatVectorQuery : BaseKnnVectorQueryTestCase
             RandomIndexWriter w = new RandomIndexWriter(Random(), d, iwc);
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 if (Random().NextBoolean())
                 {
                     // Randomly skip some vectors to test the mapping from docid to ordinals

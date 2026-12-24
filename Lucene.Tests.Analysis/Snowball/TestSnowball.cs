@@ -1,6 +1,6 @@
 using System.Text;
 using Lucene.Analysis.Core;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Tests.Analysis;
 using Lucene.Util;
 
@@ -32,7 +32,7 @@ public class TestSnowball : BaseTokenStreamTestCase
         TypeAttribute typeAtt = filter.GetAttribute<TypeAttribute>(typeof(TypeAttribute));
         PayloadAttribute payloadAtt = filter.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         PositionIncrementAttribute posIncAtt = filter.GetAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-        Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt = filter.GetAttribute<Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        Lucene.Analysis.TokenAttributes.FlagsAttribute flagsAtt = filter.GetAttribute<TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
         filter.IncrementToken();
         AssertEquals("accent", termAtt.ToString());
         AssertEquals(2, offsetAtt.StartOffset());
@@ -50,7 +50,7 @@ public class TestSnowball : BaseTokenStreamTestCase
         private readonly TypeAttribute typeAtt;
         private readonly PayloadAttribute payloadAtt;
         private readonly PositionIncrementAttribute posIncAtt;
-        private readonly Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt;
+        private readonly Lucene.Analysis.TokenAttributes.FlagsAttribute flagsAtt;
         internal TestTokenStream() : base()
         {
             termAtt = AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
@@ -58,7 +58,7 @@ public class TestSnowball : BaseTokenStreamTestCase
             typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
             payloadAtt = AddAttribute<PayloadAttribute>(typeof(PayloadAttribute));
             posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
-            flagsAtt = AddAttribute<Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+            flagsAtt = AddAttribute<TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
         }
 
         public override bool IncrementToken()

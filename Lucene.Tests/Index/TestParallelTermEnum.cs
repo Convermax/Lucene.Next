@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -15,17 +15,17 @@ public class TestParallelTermEnum : LuceneTestCase
     public override void SetUp()
     {
         base.SetUp();
-        Lucene.Document.Document doc;
+        Lucene.Documents.Document doc;
         rd1 = NewDirectory();
         Lucene.Index.IndexWriter iw1 = new Lucene.Index.IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field1", "the quick brown fox jumps", Field.Store.YES));
         doc.Add(NewTextField("field2", "the quick brown fox jumps", Field.Store.YES));
         iw1.AddDocument(doc);
         iw1.Dispose();
         rd2 = NewDirectory();
         Lucene.Index.IndexWriter iw2 = new Lucene.Index.IndexWriter(rd2, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field1", "the fox jumps over the lazy dog", Field.Store.YES));
         doc.Add(NewTextField("field3", "the fox jumps over the lazy dog", Field.Store.YES));
         iw2.AddDocument(doc);

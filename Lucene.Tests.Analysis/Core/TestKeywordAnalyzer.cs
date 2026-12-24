@@ -1,5 +1,5 @@
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
@@ -20,7 +20,7 @@ public class TestKeywordAnalyzer : BaseTokenStreamTestCase
         directory = NewDirectory();
         analyzer = new SimpleAnalyzer();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, new Lucene.Index.IndexWriterConfig(analyzer));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("partnum", "Q36", Field.Store.YES));
         doc.Add(new TextField("description", "Illidium Space Modulator", Field.Store.YES));
         writer.AddDocument(doc);
@@ -39,10 +39,10 @@ public class TestKeywordAnalyzer : BaseTokenStreamTestCase
         Lucene.Store.Directory dir = new ByteBuffersDirectory();
         Analyzer analyzer = new KeywordAnalyzer();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(analyzer));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("partnum", "Q36", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new TextField("partnum", "Q37", Field.Store.YES));
         writer.AddDocument(doc);
         writer.Dispose();

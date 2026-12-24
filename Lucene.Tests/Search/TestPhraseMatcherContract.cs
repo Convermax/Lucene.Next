@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Index;
@@ -14,7 +14,7 @@ public class TestPhraseMatcherContract : LuceneTestCase
         {
             using (RandomIndexWriter fw = new RandomIndexWriter(Random(), dir))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new TextField("body", "the quick brown fox", Field.Store.NO));
                 fw.AddDocument(doc);
             }
@@ -64,7 +64,7 @@ public class TestPhraseMatcherContract : LuceneTestCase
         {
             using (RandomIndexWriter fw = new RandomIndexWriter(Random(), dir))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new TextField("body", "the quick silver fox", Field.Store.NO));
                 fw.AddDocument(doc);
             }

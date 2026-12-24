@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Util;
 using Lucene.Util;
 
@@ -14,7 +14,7 @@ public class TestDocValues : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
         LeafReader r = GetOnlyLeafReader(dr);
         // ok
@@ -35,7 +35,7 @@ public class TestDocValues : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
@@ -73,7 +73,7 @@ public class TestDocValues : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("foo", 3));
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
@@ -106,7 +106,7 @@ public class TestDocValues : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new BinaryDocValuesField("foo", new BytesRef("bar")));
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
@@ -142,7 +142,7 @@ public class TestDocValues : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new SortedDocValuesField("foo", new BytesRef("bar")));
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
@@ -175,7 +175,7 @@ public class TestDocValues : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new SortedSetDocValuesField("foo", new BytesRef("bar")));
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
@@ -211,7 +211,7 @@ public class TestDocValues : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new SortedNumericDocValuesField("foo", 3));
         iw.AddDocument(doc);
         Lucene.Index.DirectoryReader dr = DirectoryReader.Open(iw);
@@ -244,7 +244,7 @@ public class TestDocValues : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         if (Random().NextBoolean())
         {
             doc.Add(new NumericDocValuesField("foo", null));

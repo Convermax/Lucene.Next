@@ -1,6 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Codecs.Memory;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Store;
@@ -38,7 +38,7 @@ public class TestRollingUpdates : LuceneTestCase
         // TODO: sometimes update ids not in order...
         for (int docIter = 0; docIter < numUpdates; docIter++)
         {
-            Lucene.Document.Document doc = docs.NextDoc();
+            Lucene.Documents.Document doc = docs.NextDoc();
             string myID = Convert.ToString(id);
             if (id == SIZE - 1)
             {
@@ -54,7 +54,7 @@ public class TestRollingUpdates : LuceneTestCase
                 JavaSystem.@out.Println("  docIter=" + docIter + " id=" + id);
             }
 
-            ((Lucene.Document.Field)(doc.GetField("docid"))).SetStringValue(myID);
+            ((Lucene.Documents.Field)(doc.GetField("docid"))).SetStringValue(myID);
             Term idTerm = new Term("docid", myID);
             bool doUpdate;
             if (s != null && updateCount < SIZE)
@@ -212,7 +212,7 @@ public class TestRollingUpdates : LuceneTestCase
                 for (int i = 0; i < num; i++)
                 {
                     // docs.nextDoc();
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     BytesRef br = new BytesRef("test");
                     doc.Add(NewStringField("id", br, Field.Store.NO));
                     writer.UpdateDocument(new Term("id", br), doc);

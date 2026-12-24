@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -77,7 +77,7 @@ public class TestStressDeletes : LuceneTestCase
                         bool? v = exists.GetValueOrDefaultNullable(id);
                         if (v == null || v == false)
                         {
-                            Lucene.Document.Document doc = new Lucene.Document.Document();
+                            Lucene.Documents.Document doc = new Lucene.Documents.Document();
                             doc.Add(NewStringField("id", "" + id, Field.Store.NO));
                             w.AddDocument(doc);
                             exists.Put(id, true);

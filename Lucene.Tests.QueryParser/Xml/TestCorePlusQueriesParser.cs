@@ -14,7 +14,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Xml;
+namespace Lucene.QueryParsers.Xml;
 
 public class TestCorePlusQueriesParser : TestCoreParser
 {

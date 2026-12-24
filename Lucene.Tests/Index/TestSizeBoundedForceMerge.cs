@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Util;
 
@@ -15,7 +15,7 @@ public class TestSizeBoundedForceMerge : LuceneTestCase
     {
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (withID)
             {
                 doc.Add(new StringField("id", "" + i, Field.Store.NO));

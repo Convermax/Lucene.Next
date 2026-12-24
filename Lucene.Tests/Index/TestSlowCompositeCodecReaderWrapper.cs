@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Util;
 
@@ -19,7 +19,7 @@ public class TestSlowCompositeCodecReaderWrapper : LuceneTestCase
                 w.AddDocument(VectorDoc(1));
                 w.Commit();
                 // a segment that has neither of the vector fields
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("id", "no-vectors", Field.Store.NO));
                 w.AddDocument(doc);
                 w.Commit();
@@ -59,9 +59,9 @@ public class TestSlowCompositeCodecReaderWrapper : LuceneTestCase
         }
     }
 
-    private static Lucene.Document.Document VectorDoc(int value)
+    private static Lucene.Documents.Document VectorDoc(int value)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new KnnFloatVectorField("float", new float[] { value, 0, 0, 0 }, VectorSimilarityFunction.EUCLIDEAN));
         doc.Add(new KnnByteVectorField("byte", new byte[] { (byte)value, 0, 0, 0 }, VectorSimilarityFunction.EUCLIDEAN));
         return doc;

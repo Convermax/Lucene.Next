@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Codecs.Asserting;
 using Xunit;
 
@@ -36,7 +36,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
         {
             if (JavaSystem.SystemPropertyAsBoolean(SYSPROP_NIGHTLY, false))
             {
-                Timeout = Lucene.Net.Tests.TestFramework.LuceneXunitMethodProvider.TestTimeoutMs;
+                Timeout = Lucene.Tests.Util.LuceneXunitMethodProvider.TestTimeoutMs;
             }
             else
             {
@@ -294,7 +294,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
             return suiteFailureMarker;
         }
 
-        public Lucene.Document.Field NewField(Random random, string name, object value, FieldType type)
+        public Lucene.Documents.Field NewField(Random random, string name, object value, FieldType type)
         {
             return fieldToType.NewField(random, name, value, type);
         }

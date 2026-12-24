@@ -1,6 +1,6 @@
 using Lucene.Search;
 
-namespace Lucene.Queryparser.Surround.Query;
+namespace Lucene.QueryParsers.Surround.Query;
 
 internal class DistanceRewriteQuery : RewriteQuery<DistanceQuery>
 {

@@ -1,5 +1,5 @@
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;
@@ -31,7 +31,7 @@ public class TestEmptyTokenStream : BaseTokenStreamTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, NewIndexWriterConfig());
         TokenStream ts = new EmptyTokenStream();
         AssertFalse(ts.HasAttribute(typeof(TermToBytesRefAttribute)));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "0", Field.Store.YES));
         doc.Add(new TextField("description", ts));
         // this should not fail because we have no TermToBytesRefAttribute

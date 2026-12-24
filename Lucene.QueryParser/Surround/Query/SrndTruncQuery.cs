@@ -3,7 +3,7 @@ using Lucene.Search;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 
-namespace Lucene.Queryparser.Surround.Query;
+namespace Lucene.QueryParsers.Surround.Query;
 
 public class SrndTruncQuery : SimpleTerm
 {

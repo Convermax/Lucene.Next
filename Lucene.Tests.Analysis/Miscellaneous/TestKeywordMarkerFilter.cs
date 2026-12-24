@@ -1,5 +1,5 @@
 using System.Text.RegularExpressions;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Miscellaneous;

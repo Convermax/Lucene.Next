@@ -1,18 +1,18 @@
 using System.Text;
 using System.Text.RegularExpressions;
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
-using Lucene.Queryparser.Charstream;
-using Lucene.Queryparser.Flexible.Standard;
+using Lucene.QueryParsers.CharStreams;
+using Lucene.QueryParsers.Flexible.Standard;
 using Lucene.Search;
 using Lucene.Util;
 using Lucene.Util.Automaton;
-using static Lucene.Queryparser.Classic.QueryParser;
+using static Lucene.QueryParsers.Classic.QueryParser;
 using static Lucene.Search.BooleanClause;
 using static Lucene.Search.IndexSearcher;
 
-namespace Lucene.Queryparser.Classic;
+namespace Lucene.QueryParsers.Classic;
 
 public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfiguration
 {

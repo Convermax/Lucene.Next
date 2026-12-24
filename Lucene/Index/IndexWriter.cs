@@ -4,7 +4,7 @@ using System.Runtime.CompilerServices;
 using System.Text;
 using Lucene.Analysis;
 using Lucene.Codecs;
-using Lucene.Document.Column;
+using Lucene.Documents.Columns;
 using Lucene.Internal.Hppc;
 using Lucene.Internal.Tests;
 using Lucene.Search;
@@ -1610,7 +1610,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <remarks>@lucene.experimental</remarks>
-    public virtual long SoftUpdateDocuments(Term term, IEnumerable<IEnumerable<IndexableField>> docs, params Lucene.Document.Field[] softDeletes)
+    public virtual long SoftUpdateDocuments(Term term, IEnumerable<IEnumerable<IndexableField>> docs, params Lucene.Documents.Field[] softDeletes)
     {
         if (term == null)
         {
@@ -1673,7 +1673,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// If you need to update documents indexed after opening the NRT reader you must use {@link
     /// #updateDocValues(Term, Field...)}.
     /// </summary>
-    public virtual long TryUpdateDocValue(IndexReader readerIn, int docID, params Lucene.Document.Field[] fields)
+    public virtual long TryUpdateDocValue(IndexReader readerIn, int docID, params Lucene.Documents.Field[] fields)
     {
         lock (this)
         {
@@ -1918,7 +1918,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
     /// <remarks>@lucene.experimental</remarks>
-    public virtual long SoftUpdateDocument(Term term, IEnumerable<IndexableField> doc, params Lucene.Document.Field[] softDeletes)
+    public virtual long SoftUpdateDocument(Term term, IEnumerable<IndexableField> doc, params Lucene.Documents.Field[] softDeletes)
     {
         if (term == null)
         {
@@ -2043,7 +2043,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     /// <returns>The <a href="#sequence_number">sequence number</a> for this operation</returns>
     /// <exception cref = "CorruptIndexException">if the index is corrupt</exception>
     /// <exception cref = "IOException">if there is a low-level IO error</exception>
-    public virtual long UpdateDocValues(Term term, params Lucene.Document.Field[] updates)
+    public virtual long UpdateDocValues(Term term, params Lucene.Documents.Field[] updates)
     {
         EnsureOpen();
         DocValuesUpdate[] dvUpdates = BuildDocValuesUpdate(term, updates);
@@ -2058,12 +2058,12 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         }
     }
 
-    private DocValuesUpdate[] BuildDocValuesUpdate(Term term, Lucene.Document.Field[] updates)
+    private DocValuesUpdate[] BuildDocValuesUpdate(Term term, Lucene.Documents.Field[] updates)
     {
         DocValuesUpdate[] dvUpdates = new DocValuesUpdate[updates.Length];
         for (int i = 0; i < updates.Length; i++)
         {
-            Lucene.Document.Field f = updates[i];
+            Lucene.Documents.Field f = updates[i];
             DocValuesType dvType = f.FieldType().DocValuesType();
             if (dvType == null)
             {

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -173,7 +173,7 @@ public class TestTermOrdValComparatorAdaptiveSkipping : LuceneTestCase
         {
             for (int i = 0; i < NUM_DOCS; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField(QUERY_FIELD, QUERY_VALUE, Field.Store.NO));
                 BytesRef value = valueSupplier(i);
                 doc.Add(new SortedDocValuesField(SORT_FIELD_NO_SKIP, value));

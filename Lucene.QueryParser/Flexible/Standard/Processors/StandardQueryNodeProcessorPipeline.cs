@@ -1,8 +1,8 @@
-using Lucene.Queryparser.Flexible.Core.Config;
-using Lucene.Queryparser.Flexible.Core.Processors;
-using Lucene.Queryparser.Flexible.Standard.Builders;
-using Lucene.Queryparser.Flexible.Standard.Config;
-using Lucene.Queryparser.Flexible.Standard.Parser;
+using Lucene.QueryParsers.Flexible.Core.Config;
+using Lucene.QueryParsers.Flexible.Core.Processors;
+using Lucene.QueryParsers.Flexible.Standard.Builders;
+using Lucene.QueryParsers.Flexible.Standard.Config;
+using Lucene.QueryParsers.Flexible.Standard.Parser;
 using Lucene.Search;
 using System;
 using System.Collections.Generic;
@@ -16,7 +16,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Processors;
+namespace Lucene.QueryParsers.Flexible.Standard.Processors;
 
 public class StandardQueryNodeProcessorPipeline : QueryNodeProcessorPipeline
 {

@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 
@@ -35,7 +35,7 @@ public class TestAttributeSource : LuceneTestCase
         // init a second instance (with attributes in different order and one additional attribute)
         AttributeSource src2 = new AttributeSource();
         typeAtt = src2.AddAttribute<TypeAttribute>(typeof(TypeAttribute));
-        Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt = src2.AddAttribute<Lucene.Analysis.Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        Lucene.Analysis.TokenAttributes.FlagsAttribute flagsAtt = src2.AddAttribute<Lucene.Analysis.TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
         termAtt = src2.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute));
         flagsAtt.SetFlags(12345);
         src2.RestoreState(state);
@@ -56,16 +56,16 @@ public class TestAttributeSource : LuceneTestCase
     public virtual void TestCloneAttributes()
     {
         AttributeSource src = new AttributeSource();
-        Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt = src.AddAttribute<Lucene.Analysis.Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        Lucene.Analysis.TokenAttributes.FlagsAttribute flagsAtt = src.AddAttribute<Lucene.Analysis.TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
         TypeAttribute typeAtt = src.AddAttribute<TypeAttribute>(typeof(TypeAttribute));
         flagsAtt.SetFlags(1234);
         typeAtt.SetType("TestType");
         AttributeSource clone = src.CloneAttributes();
         IEnumerator<Type> it = clone.GetAttributeClassesIterator();
-        AssertEquals("FlagsAttribute must be the first attribute", typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute), it.Next());
+        AssertEquals("FlagsAttribute must be the first attribute", typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute), it.Next());
         AssertEquals("TypeAttribute must be the second attribute", typeof(TypeAttribute), it.Next());
         AssertFalse("No more attributes", it.MoveNext());
-        Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt2 = clone.GetAttribute<Analysis.Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        Lucene.Analysis.TokenAttributes.FlagsAttribute flagsAtt2 = clone.GetAttribute<Analysis.TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
         AssertNotNull(flagsAtt2);
         TypeAttribute typeAtt2 = clone.GetAttribute<TypeAttribute>(typeof(TypeAttribute));
         AssertNotNull(typeAtt2);
@@ -91,7 +91,7 @@ public class TestAttributeSource : LuceneTestCase
         AttributeSource src = new AttributeSource();
         AssertTrue("CharTermAttribute is not implemented by CharTermAttributeImpl", src.AddAttribute<CharTermAttribute>(typeof(CharTermAttribute)) is CharTermAttributeImpl);
         AssertTrue("OffsetAttribute is not implemented by OffsetAttributeImpl", src.AddAttribute<OffsetAttribute>(typeof(OffsetAttribute)) is OffsetAttributeImpl);
-        AssertTrue("FlagsAttribute is not implemented by FlagsAttributeImpl", src.AddAttribute<Lucene.Analysis.Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute)) is FlagsAttributeImpl);
+        AssertTrue("FlagsAttribute is not implemented by FlagsAttributeImpl", src.AddAttribute<Lucene.Analysis.TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute)) is FlagsAttributeImpl);
         AssertTrue("PayloadAttribute is not implemented by PayloadAttributeImpl", src.AddAttribute<PayloadAttribute>(typeof(PayloadAttribute)) is PayloadAttributeImpl);
         AssertTrue("PositionIncrementAttribute is not implemented by PositionIncrementAttributeImpl", src.AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute)) is PositionIncrementAttributeImpl);
         AssertTrue("TypeAttribute is not implemented by TypeAttributeImpl", src.AddAttribute<TypeAttribute>(typeof(TypeAttribute)) is TypeAttributeImpl);
@@ -151,7 +151,7 @@ public class TestAttributeSource : LuceneTestCase
         IList<Type> attrClasses = new List<Type>();
         attrClasses.Add(typeof(CharTermAttribute));
         attrClasses.Add(typeof(OffsetAttribute));
-        attrClasses.Add(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+        attrClasses.Add(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
         attrClasses.Add(typeof(PayloadAttribute));
         attrClasses.Add(typeof(PositionIncrementAttribute));
         attrClasses.Add(typeof(TypeAttribute));

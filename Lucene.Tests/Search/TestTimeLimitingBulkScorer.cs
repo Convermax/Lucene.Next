@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -15,7 +15,7 @@ public class TestTimeLimitingBulkScorer : LuceneTestCase
         int n = 10000;
         for (int i = 0; i < n; i++)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(NewTextField("default", "ones ", Field.Store.YES));
             writer.AddDocument(d);
         }

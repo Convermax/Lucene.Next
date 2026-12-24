@@ -1,6 +1,6 @@
 using System.Numerics;
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Internal.Tests;
 using Lucene.Search;
@@ -16,7 +16,7 @@ namespace Lucene.Tests.Index;
 public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 {
     private static readonly ConcurrentMergeSchedulerAccess CONCURRENT_MERGE_SCHEDULER_ACCESS = TestSecrets.GetConcurrentMergeSchedulerAccess();
-    protected override void AddRandomFields(Lucene.Document.Document doc)
+    protected override void AddRandomFields(Lucene.Documents.Document doc)
     {
         int numValues = Random().NextInt(3);
         for (int i = 0; i < numValues; i++)
@@ -34,7 +34,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         byte[] point = new byte[4];
         for (int i = 0; i < 20; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             NumericUtils.IntToSortableBytes(i, point, 0);
             doc.Add(new BinaryPoint("dim", point));
             w.AddDocument(doc);
@@ -87,7 +87,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         byte[] point = new byte[4];
         for (int i = 0; i < 20; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             NumericUtils.IntToSortableBytes(i, point, 0);
             doc.Add(new BinaryPoint("dim", point));
             w.AddDocument(doc);
@@ -143,7 +143,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         byte[] point = new byte[4];
         for (int i = 0; i < 10; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             NumericUtils.IntToSortableBytes(i, point, 0);
             doc.Add(new BinaryPoint("dim", point));
             doc.Add(new NumericDocValuesField("id", i));
@@ -151,7 +151,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             w.AddDocument(doc);
         }
 
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.DeleteDocuments(new Term("x", "x"));
         if (Random().NextBoolean())
         {
@@ -468,7 +468,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 }
 
                 docs[docID] = values;
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new BinaryPoint("field", bytes));
                 w.AddDocument(doc);
             }
@@ -799,7 +799,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             FieldType fieldType = new FieldType();
             fieldType.SetDimensions(numDims, numIndexDims, numBytesPerDim);
             fieldType.Freeze();
-            Lucene.Document.Document doc = null;
+            Lucene.Documents.Document doc = null;
             int lastID = -1;
             for (int ord = 0; ord < numValues; ord++)
             {
@@ -827,7 +827,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                         }
                     }
 
-                    doc = new Lucene.Document.Document();
+                    doc = new Lucene.Documents.Document();
                     doc.Add(new NumericDocValuesField("id", id));
                 }
 
@@ -840,11 +840,11 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     // randomly index some documents without this field
                     if (useRealWriter)
                     {
-                        w.w.AddDocument(new Lucene.Document.Document());
+                        w.w.AddDocument(new Lucene.Documents.Document());
                     }
                     else
                     {
-                        w.AddDocument(new Lucene.Document.Document());
+                        w.AddDocument(new Lucene.Documents.Document());
                     }
 
                     if (VERBOSE)
@@ -856,7 +856,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 if (Random().NextInt(30) == 17)
                 {
                     // randomly index some documents with this field, but we will delete them:
-                    Lucene.Document.Document xdoc = new Lucene.Document.Document();
+                    Lucene.Documents.Document xdoc = new Lucene.Documents.Document();
                     val = FlattenBinaryPoint(docValues[ord], numDims, numBytesPerDim);
                     xdoc.Add(new BinaryPoint("field", val, fieldType));
                     xdoc.Add(new StringField("nukeme", "yes", Field.Store.NO));
@@ -1262,20 +1262,20 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     {
         Lucene.Store.Directory dir1 = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir1);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new IntPoint("int1", 17));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new IntPoint("int2", 42));
         w.AddDocument(doc);
         w.Dispose();
         // Different field number assignments:
         Lucene.Store.Directory dir2 = NewDirectory();
         w = new RandomIndexWriter(Random(), dir2);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new IntPoint("int2", 42));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new IntPoint("int1", 17));
         w.AddDocument(doc);
         w.Dispose();
@@ -1388,12 +1388,12 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         iwc.SetMaxBufferedDocs(2);
         for (int i = 0; i < 2; i++)
         {
-            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
             subdoc.Add(new IntPoint("int", i));
             w.AddDocument(subdoc);
         }
 
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new IntPoint("id", 0));
         w.AddDocument(doc);
         // now we write another segment where the id field does have points:
@@ -1592,7 +1592,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     {
         Lucene.Store.Directory dir1 = NewDirectory();
         Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new LongPoint("f", 1L));
         doc.Add(new LongPoint("g", 42L, 43L));
         w1.AddDocument(doc);

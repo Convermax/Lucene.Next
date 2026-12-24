@@ -2,7 +2,7 @@ using Lucene.Codecs;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene104;
 using Lucene.Codecs.Lucene99;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -163,7 +163,7 @@ public class TestKnnGraph : LuceneTestCase
         {
             for (int docID = 0; docID < numDoc; docID++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 for (int field = 0; field < numVectorFields; field++)
                 {
                     float[] vector = values[field][docID];
@@ -584,7 +584,7 @@ public class TestKnnGraph : LuceneTestCase
 
     private void Add(Lucene.Index.IndexWriter iw, int id, float[] vector, VectorSimilarityFunction similarityFunction)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         if (vector != null)
         {
             FieldType fieldType = KnnFloatVectorField.CreateFieldType(vector.Length, similarityFunction);

@@ -2,11 +2,11 @@ using System.Text;
 using Lucene.Analysis;
 using Lucene.Index;
 using Lucene.Queries.Spans;
-using Lucene.Queryparser.Classic;
+using Lucene.QueryParsers.Classic;
 using Lucene.Search;
 using static Lucene.Search.BooleanClause;
 
-namespace Lucene.Queryparser.ComplexPhrase;
+namespace Lucene.QueryParsers.ComplexPhrase;
 
 public class ComplexPhraseQueryParser : QueryParser
 {
@@ -101,7 +101,7 @@ public class ComplexPhraseQueryParser : QueryParser
             {
                 CheckPhraseClauseIsForSameField(term.Field());
             }
-            catch (Lucene.Queryparser.Classic.ParseException pe)
+            catch (Lucene.QueryParsers.Classic.ParseException pe)
             {
                 throw new Exception("Error parsing complex phrase", pe);
             }
@@ -115,7 +115,7 @@ public class ComplexPhraseQueryParser : QueryParser
     {
         if (!field.Equals(currentPhraseQuery.field))
         {
-            throw new Lucene.Queryparser.Classic.ParseException("Cannot have clause for field \"" + field + "\" nested in phrase " + " for field \"" + currentPhraseQuery.field + "\"");
+            throw new Lucene.QueryParsers.Classic.ParseException("Cannot have clause for field \"" + field + "\" nested in phrase " + " for field \"" + currentPhraseQuery.field + "\"");
         }
     }
 

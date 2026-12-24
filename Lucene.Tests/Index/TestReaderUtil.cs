@@ -9,8 +9,8 @@ public class TestReaderUtil : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig()))
         {
-            writer.AddDocument(new Lucene.Document.Document());
-            writer.AddDocument(new Lucene.Document.Document());
+            writer.AddDocument(new Lucene.Documents.Document());
+            writer.AddDocument(new Lucene.Documents.Document());
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
             {
                 IList<LeafReaderContext> leaves = reader.Leaves();
@@ -37,13 +37,13 @@ public class TestReaderUtil : LuceneTestCase
         {
             for (int i = 0; i < 10; i++)
             {
-                writer.AddDocument(new Lucene.Document.Document());
+                writer.AddDocument(new Lucene.Documents.Document());
             }
 
             writer.Commit();
             for (int i = 0; i < 10; i++)
             {
-                writer.AddDocument(new Lucene.Document.Document());
+                writer.AddDocument(new Lucene.Documents.Document());
             }
 
             writer.Commit();
@@ -94,7 +94,7 @@ public class TestReaderUtil : LuceneTestCase
             {
                 for (int i = 0; i < 10; i++)
                 {
-                    writer.AddDocument(new Lucene.Document.Document());
+                    writer.AddDocument(new Lucene.Documents.Document());
                 }
 
                 writer.Commit();
@@ -132,7 +132,7 @@ public class TestReaderUtil : LuceneTestCase
         {
             for (int i = 0; i < 10; i++)
             {
-                writer.AddDocument(new Lucene.Document.Document());
+                writer.AddDocument(new Lucene.Documents.Document());
             }
 
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(writer))
@@ -166,7 +166,7 @@ public class TestReaderUtil : LuceneTestCase
                 {
                     for (int i = 0; i < docsPerSegment[seg]; i++)
                     {
-                        writer.AddDocument(new Lucene.Document.Document());
+                        writer.AddDocument(new Lucene.Documents.Document());
                     }
 
                     writer.Commit();

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -22,7 +22,7 @@ public class TestLongValuesSource : LuceneTestCase
         int numDocs = TestUtil.NextInt(Random(), 2049, 4000);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document document = new Lucene.Document.Document();
+            Lucene.Documents.Document document = new Lucene.Documents.Document();
             document.Add(NewTextField("english", English.IntToEnglish(i), Field.Store.NO));
             document.Add(NewTextField("oddeven", (i % 2 == 0) ? "even" : "odd", Field.Store.NO));
             document.Add(new NumericDocValuesField("int", Random().NextInt()));

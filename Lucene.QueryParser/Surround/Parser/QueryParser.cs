@@ -1,9 +1,9 @@
 using System.Globalization;
-using Lucene.Queryparser.Charstream;
-using Lucene.Queryparser.Surround.Query;
-using static Lucene.Queryparser.Surround.Parser.QueryParserConstants;
+using Lucene.QueryParsers.CharStreams;
+using Lucene.QueryParsers.Surround.Query;
+using static Lucene.QueryParsers.Surround.Parser.QueryParserConstants;
 
-namespace Lucene.Queryparser.Surround.Parser;
+namespace Lucene.QueryParsers.Surround.Parser;
 
 public class QueryParser : QueryParserConstants
 {

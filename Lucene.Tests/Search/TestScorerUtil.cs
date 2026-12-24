@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -21,10 +21,10 @@ public class TestScorerUtil : LuceneTestCase
         using (Lucene.Store.Directory dir = new ByteBuffersDirectory())
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(NoMergePolicy.INSTANCE)))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "1", Field.Store.NO));
             w.AddDocument(doc);
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "2", Field.Store.NO));
             w.AddDocument(doc);
             w.DeleteDocuments(new Term("id", "1"));
@@ -45,7 +45,7 @@ public class TestScorerUtil : LuceneTestCase
         using (Lucene.Store.Directory dir = new ByteBuffersDirectory())
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec())))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new FeatureField("field", "value", 1F));
             w.AddDocument(doc);
             using (Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w))

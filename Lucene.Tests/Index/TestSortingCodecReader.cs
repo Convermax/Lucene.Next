@@ -1,6 +1,6 @@
 using Lucene.Codecs;
 using Lucene.Codecs.Hnsw;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -18,8 +18,8 @@ public class TestSortingCodecReader : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(tmpDir, iwc);
-        Lucene.Document.Document doc;
-        doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc;
+        doc = new Lucene.Documents.Document();
         doc.Add(new SortedSetDocValuesField("foo", new BytesRef("b")));
         w.AddDocument(doc);
         doc.Add(new SortedSetDocValuesField("foo", new BytesRef("a")));
@@ -53,14 +53,14 @@ public class TestSortingCodecReader : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(tmpDir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("foo", 18));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("foo", -1));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("foo", 7));
         w.AddDocument(doc);
         w.Commit();
@@ -106,7 +106,7 @@ public class TestSortingCodecReader : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new NumericDocValuesField("foo", Random().NextInt()));
                     doc.Add(new KnnFloatVectorField("float", new float[] { i, 1 }));
                     doc.Add(new KnnByteVectorField("byte", new byte[] { (byte)i, (byte)(i >> 8) }));
@@ -192,7 +192,7 @@ public class TestSortingCodecReader : LuceneTestCase
                 for (int i = 0; i < numDocs; i++)
                 {
                     int docId = docIds[i];
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StringField("string_id", Convert.ToString(docId), Field.Store.YES));
                     if (dense || docId % 3 == 0)
                     {
@@ -216,7 +216,7 @@ public class TestSortingCodecReader : LuceneTestCase
                     doc.Add(new NumericDocValuesField("foo", Random().NextInt(20)));
                     FieldType ft = new FieldType(StringField.TYPE_NOT_STORED);
                     ft.SetStoreTermVectors(true);
-                    doc.Add(new Lucene.Document.Field("term_vectors", "test" + docId, ft));
+                    doc.Add(new Lucene.Documents.Field("term_vectors", "test" + docId, ft));
                     if (Rarely() == false)
                     {
                         doc.Add(new NumericDocValuesField("id", docId));

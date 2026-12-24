@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using static Lucene.Search.BooleanClause;
@@ -197,7 +197,7 @@ public class TestSpanExplanations : BaseSpanExplanationTestCase
         {
             using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(rd, NewIndexWriterConfig(analyzer)))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewTextField(FIELD_CONTENT, "dolor lorem ipsum", Field.Store.YES));
                 writer.AddDocument(doc);
             }

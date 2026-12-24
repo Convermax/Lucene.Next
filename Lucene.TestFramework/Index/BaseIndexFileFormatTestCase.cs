@@ -2,8 +2,8 @@ using System.Collections.Concurrent;
 using System.Text;
 using Lucene.Analysis;
 using Lucene.Codecs;
-using Lucene.Codecs.Simpletext;
-using Lucene.Document;
+using Lucene.Codecs.SimpleText;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Internal.Tests;
 using Lucene.Store;
@@ -153,7 +153,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
     /// <summary>
     /// Add random fields to the provided document.
     /// </summary>
-    protected abstract void AddRandomFields(Lucene.Document.Document doc);
+    protected abstract void AddRandomFields(Lucene.Documents.Document doc);
     private Dictionary<string, long> BytesUsedByExtension(Lucene.Store.Directory d)
     {
         Dictionary<string, long> bytesUsedByExtension = new Dictionary<string, long>();
@@ -202,7 +202,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         int numDocs = AtLeast(500);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             AddRandomFields(d);
             w.AddDocument(d);
         }
@@ -238,10 +238,10 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         // first make a one doc index
         Lucene.Store.Directory oneDocIndex = ApplyCreatedVersionMajor(NewDirectory());
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(oneDocIndex, new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document oneDoc = new Lucene.Document.Document();
+        Lucene.Documents.Document oneDoc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetStoreTermVectors(true);
-        Lucene.Document.Field customField = new Lucene.Document.Field("field", "contents", customType);
+        Lucene.Documents.Field customField = new Lucene.Documents.Field("field", "contents", customType);
         oneDoc.Add(customField);
         oneDoc.Add(new NumericDocValuesField("field", 5));
         iw.AddDocument(oneDoc);
@@ -579,7 +579,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             {
                 // turn on exceptions for openInput/createOutput
                 dir.SetRandomIOExceptionRateOnOpen(0.02);
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(NewStringField("id", Convert.ToString(i), Field.Store.NO));
                 AddRandomFields(doc);
                 // single doc
@@ -937,7 +937,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             AddRandomFields(d);
             w.AddDocument(d);
         }

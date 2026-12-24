@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Index;
@@ -130,7 +130,7 @@ public class TestNFARunAutomaton : LuceneTestCase
                 vocab.Add(randomString);
             }
 
-            Lucene.Document.Document document = new Lucene.Document.Document();
+            Lucene.Documents.Document document = new Lucene.Documents.Document();
             document.Add(NewTextField(FIELD, perDocVocab.Stream().Reduce("", ((s1, s2) => s1 + " " + s2)), Field.Store.NO));
             writer.AddDocument(document);
         }

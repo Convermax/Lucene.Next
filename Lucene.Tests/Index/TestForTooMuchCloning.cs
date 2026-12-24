@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -36,7 +36,7 @@ public class TestForTooMuchCloning : LuceneTestCase
                 sb.Append(' ');
             }
 
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new TextField("field", sb.ToString(), Field.Store.NO));
             w.AddDocument(doc);
         }

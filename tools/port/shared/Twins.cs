@@ -13,7 +13,7 @@ sealed partial class Twins
         {
             string[] parts = path.Split('/');
             // a file beside the project file is in the package that the project is named after
-            string folder = parts.Length > 2 ? parts[^2] : parts[0].Swap(@"^Lucene(\.Tests)?\.?", "") is { Length: > 0 } rest ? rest : "Lucene";
+            string folder = parts.Length > 2 ? parts[^2] : Modules.Package(parts[0].Swap(@"^Lucene(\.Tests)?\.?", "").ToLowerInvariant() is { Length: > 0 } rest ? rest : "lucene");
             At(parts[0], folder, parts[^1]).Add(path);
         }
     }
@@ -24,11 +24,11 @@ sealed partial class Twins
         : path.StartsWith($"lucene/{module}/src/test/") ? "Lucene.Tests" + Modules.Projects[module]["Lucene".Length..] : null;
 
     /// <summary>The files for one of Java's; more than one where we have split it. A new file is to be added to them.</summary>
-    public List<string> Of(string path) => path.Split('/') is [.., var folder, var name] ? At(Project(path), folder, name) : [];
+    public List<string> Of(string path) => path.Split('/') is [.., var folder, var name] ? At(Project(path), Modules.Package(folder), name) : [];
 
     /// <summary>The files for a class of Java's that is only known by its package, whatever the project.</summary>
     public IEnumerable<string> Of(string folder, string name) =>
-        files.Where(entry => (entry.Key.Folder, entry.Key.Name) == (folder.ToLowerInvariant(), name.ToLowerInvariant())).SelectMany(entry => entry.Value);
+        files.Where(entry => (entry.Key.Folder, entry.Key.Name) == (Modules.Package(folder).ToLowerInvariant(), name.ToLowerInvariant())).SelectMany(entry => entry.Value);
 
     List<string> At(string? project, string folder, string file)
     {
@@ -41,22 +41,20 @@ sealed partial class Twins
     public (string Target, string Space, string Sibling) Home(string path)
     {
         string project = Project(path)!, module = Modules.Of(path)!;
-        string[] below = path.Split("/src/")[1].Split('/')[4..^1]; // java/org/apache/lucene/..
-        if (module != "core") below = [.. below.Skip(1)];
+        string[] below = [.. path.Split("/src/")[1].Split('/')[(module == "core" ? 4 : 5)..^1].Select(Modules.Package)]; // java/org/apache/lucene/..
 
         // how many folders at the end of a path of ours are those of Java
         int Shared(string file) => file.Split('/')[..^1].Reverse().Zip(below.Reverse()).TakeWhile(pair => pair.First.Equals(pair.Second, StringComparison.OrdinalIgnoreCase)).Count();
 
-        string[] ofProject = [.. files.Where(entry => entry.Key.Project == project).SelectMany(entry => entry.Value)], names = [.. below.Select(Capitalized)];
+        string[] ofProject = [.. files.Where(entry => entry.Key.Project == project).SelectMany(entry => entry.Value)];
         string name = $"{Path.GetFileNameWithoutExtension(path)}.cs";
         if (ofProject.MaxBy(Shared) is { } near && Shared(near) > 0) return ($"{near[..near.LastIndexOf('/')]}/{name}", Space(near)!, near);
-        return (string.Join('/', [project, .. names, name]), string.Join('.', [Modules.Projects[module].Replace("TestFramework", "Tests"), .. names]), ofProject[0]);
+        string space = string.Join('.', [Modules.Projects[module].Replace("TestFramework", "Tests").Replace("QueryParser", "QueryParsers"), .. below]);
+        return (string.Join('/', [project, .. below, name]), space, ofProject[0]);
     }
 
     /// <summary>The namespace of a file of ours.</summary>
     public static string? Space(string file) => File.ReadAllText(file).Find(@"(?m)^namespace ([\w.]+)")?[1];
-
-    static string Capitalized(string folder) => char.ToUpperInvariant(folder[0]) + folder[1..];
 
     /// <summary>What the projects leave out of the build.</summary>
     static IEnumerable<Regex> Excluded() =>

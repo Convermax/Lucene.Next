@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Store;
@@ -73,7 +73,7 @@ public class TestNeverDelete : LuceneTestCase
                 int docCount = 0;
                 while (docCount < stopIterations)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(NewStringField("dc", "" + docCount, Field.Store.YES));
                     doc.Add(NewTextField("field", "here is some text", Field.Store.YES));
                     w.AddDocument(doc);

@@ -1,5 +1,5 @@
 using static Lucene.Search.SortField;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using static Lucene.Search.BooleanClause;
 //using Lucene.Search.FieldValueHitQueue;
@@ -24,7 +24,7 @@ public class TestTopFieldCollector : LuceneTestCase
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             iw.AddDocument(doc);
         }
 
@@ -161,15 +161,15 @@ public class TestTopFieldCollector : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Sort sort = new Sort(new SortField("foo", SortField.Type.LONG));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetIndexSort(sort).SetMaxBufferedDocs(7).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("foo", 3));
-        foreach (Lucene.Document.Document d in Arrays.AsList(doc, doc, doc, doc))
+        foreach (Lucene.Documents.Document d in Arrays.AsList(doc, doc, doc, doc))
         {
             w.AddDocument(d);
         }
 
         w.Flush();
-        foreach (Lucene.Document.Document d in Arrays.AsList(doc, doc, doc, doc, doc, doc))
+        foreach (Lucene.Documents.Document d in Arrays.AsList(doc, doc, doc, doc, doc, doc))
         {
             w.AddDocument(d);
         }
@@ -252,7 +252,7 @@ public class TestTopFieldCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
         w.Flush();
         w.AddDocuments(Arrays.AsList(doc, doc));
@@ -302,7 +302,7 @@ public class TestTopFieldCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc));
         w.Flush();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc, doc));
@@ -356,7 +356,7 @@ public class TestTopFieldCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         StringField text = new StringField("text", "foo", Field.Store.NO);
         doc.Add(text);
         NumericDocValuesField relevance = new NumericDocValuesField("relevance", 1);
@@ -483,7 +483,7 @@ public class TestTopFieldCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         TextField field = new TextField("f", "foo bar", Field.Store.NO);
         doc.Add(field);
         NumericDocValuesField sortField = new NumericDocValuesField("sort", 0);
@@ -545,7 +545,7 @@ public class TestTopFieldCollector : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
         w.Flush();
         w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc, doc));
@@ -646,7 +646,7 @@ public class TestTopFieldCollector : LuceneTestCase
             int numAs = 1 + Random().NextInt(5);
             int numBs = Random().NextFloat() < 0.5F ? 0 : 1 + Random().NextInt(5);
             int numCs = Random().NextFloat() < 0.1F ? 0 : 1 + Random().NextInt(5);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             for (int j = 0; j < numAs; ++j)
             {
                 doc.Add(new StringField("f", "A", Field.Store.NO));
@@ -694,7 +694,7 @@ public class TestTopFieldCollector : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE)))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new TextField("f", "foo bar", Field.Store.NO));
             w.AddDocuments(Arrays.AsList(doc, doc, doc, doc, doc));
             w.Flush();

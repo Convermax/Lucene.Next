@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
@@ -110,7 +110,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         public override void Run()
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             StringField f = new StringField("color", "", Field.Store.NO);
             doc.Add(f);
             for (int i = 0; indexing.Get() && i < numDocs; ++i)
@@ -241,7 +241,7 @@ public class TestLRUQueryCache : LuceneTestCase
         using Lucene.Store.Directory dir = NewDirectory();
         using RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         // Index one document so there is a segment for entries to be cached on.
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("color", "red", Field.Store.NO));
         w.AddDocument(doc);
         using Lucene.Index.DirectoryReader reader = w.GetReader();
@@ -336,7 +336,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         StringField f = new StringField("color", "blue", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
@@ -425,7 +425,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         StringField f = new StringField("color", "", Field.Store.NO);
         doc.Add(f);
         int numDocs = AtLeast(10);
@@ -468,7 +468,7 @@ public class TestLRUQueryCache : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetMergeScheduler(new SerialMergeScheduler());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
         IList<string> colors = Arrays.AsList("blue", "red", "green", "yellow");
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         StringField f = new StringField("color", "", Field.Store.NO);
         doc.Add(f);
         int iters = AtLeast(5);
@@ -618,7 +618,7 @@ public class TestLRUQueryCache : LuceneTestCase
         RamUsageTester.Accumulator acc = new AnonymousAccumulator1();
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
@@ -687,7 +687,7 @@ public class TestLRUQueryCache : LuceneTestCase
         LRUQueryCache queryCache = new LRUQueryCache(10000000, 100000000000L, ((_) => true), Float.POSITIVE_INFINITY);
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
@@ -718,7 +718,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         var dir = NewDirectory();
         var writer = new RandomIndexWriter(Random(), dir);
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         var reader = writer.GetReader();
         var searcher = new IndexSearcher(reader);
         var queryCache = new LRUQueryCache(16 * reader.Leaves().Count, 10000000, ((_) => true), Float.POSITIVE_INFINITY);
@@ -753,7 +753,7 @@ public class TestLRUQueryCache : LuceneTestCase
         LRUQueryCache queryCache = new LRUQueryCache(1 + Random().NextInt(5), 1 + Random().NextInt(1000), ((_) => Random().NextBoolean()), Float.POSITIVE_INFINITY);
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         StringField f = new StringField("color", "", Field.Store.NO);
         doc.Add(f);
         int numDocs = AtLeast(10);
@@ -830,7 +830,7 @@ public class TestLRUQueryCache : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         IList<string> colors = Arrays.AsList("blue", "red", "green", "yellow");
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         StringField f = new StringField("color", "", Field.Store.NO);
         doc.Add(f);
         for (int i = 0; i < 10; ++i)
@@ -924,7 +924,7 @@ public class TestLRUQueryCache : LuceneTestCase
         Lucene.Store.Directory dir2 = NewDirectory();
         RandomIndexWriter w2 = new RandomIndexWriter(Random(), dir2);
         IList<string> colors = Arrays.AsList("blue", "red", "green", "yellow");
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         StringField f = new StringField("color", "", Field.Store.NO);
         doc.Add(f);
         foreach (RandomIndexWriter w in Arrays.AsList(w1, w2))
@@ -1133,7 +1133,7 @@ public class TestLRUQueryCache : LuceneTestCase
         LRUQueryCache queryCache = new LRUQueryCache(1000000, 10000000, ((_) => Random().NextBoolean()), Float.POSITIVE_INFINITY);
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.YES));
         w.AddDocument(doc);
         w.Commit();
@@ -1173,7 +1173,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.YES));
         doc.Add(new StringField("foo", "quux", Field.Store.YES));
         w.AddDocument(doc);
@@ -1259,7 +1259,7 @@ public class TestLRUQueryCache : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), dir))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("foo", "bar", Field.Store.YES));
             doc.Add(new StringField("foo", "quux", Field.Store.YES));
             w.AddDocument(doc);
@@ -1290,7 +1290,7 @@ public class TestLRUQueryCache : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (RandomIndexWriter w = new RandomIndexWriter(Random(), dir))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("foo", "bar", Field.Store.YES));
             doc.Add(new StringField("foo", "quux", Field.Store.YES));
             w.AddDocument(doc);
@@ -1378,7 +1378,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         TextField f = new TextField("foo", "foo", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
@@ -1511,7 +1511,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         IndexReader reader = w.GetReader();
         // size of 1 so that 2nd query evicts from the cache
         LRUQueryCache queryCache = new LRUQueryCache(1, 10000, ((_) => true), Float.POSITIVE_INFINITY);
@@ -1548,7 +1548,7 @@ public class TestLRUQueryCache : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 100; ++i)
         {
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
         }
 
         IndexReader reader = w.GetReader();
@@ -1579,7 +1579,7 @@ public class TestLRUQueryCache : LuceneTestCase
         {
             using (RandomIndexWriter indexWriter = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(NoMergePolicy.INSTANCE)))
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("f", "bar", Field.Store.NO));
                 indexWriter.AddDocument(doc);
                 if (Random().NextBoolean())
@@ -1587,7 +1587,7 @@ public class TestLRUQueryCache : LuceneTestCase
                     indexWriter.GetReader().Dispose();
                 }
 
-                doc = new Lucene.Document.Document();
+                doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("f", "foo", Field.Store.NO));
                 doc.Add(new StringField("f", "bar", Field.Store.NO));
                 indexWriter.AddDocument(doc);
@@ -1714,7 +1714,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         IndexReader reader = w.GetReader();
         w.Dispose();
         IndexSearcher searcher = NewSearcher(reader);
@@ -1739,7 +1739,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         ScheduledThreadPoolExecutor scheduledThreadPoolExecutor = new ScheduledThreadPoolExecutor(1, new DefaultCleanUpThreadFactory());
@@ -1782,7 +1782,7 @@ public class TestLRUQueryCache : LuceneTestCase
             {
                 for (int i = 0; i < numDocs; i++)
                 {
-                    w.AddDocument(new Lucene.Document.Document());
+                    w.AddDocument(new Lucene.Documents.Document());
                 }
 
                 w.Flush();
@@ -1871,7 +1871,7 @@ public class TestLRUQueryCache : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader reader = new DummyDirectoryReader(w.GetReader());
         IndexSearcher searcher = NewSearcher(reader);
         searcher.SetQueryCachingPolicy(ALWAYS_CACHE);
@@ -1900,7 +1900,7 @@ public class TestLRUQueryCache : LuceneTestCase
         int numDocs = numThreads * 100;
         for (int i = 0; i < numDocs; i++)
         {
-            var doc = new Lucene.Document.Document();
+            var doc = new Lucene.Documents.Document();
             doc.Add(new StringField("doc", Convert.ToString(i), Field.Store.NO));
             w.AddDocument(doc);
         }
@@ -2214,7 +2214,7 @@ public class TestLRUQueryCache : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         searcher.SetQueryCachingPolicy(ALWAYS_CACHE);
@@ -2316,7 +2316,7 @@ public class TestLRUQueryCache : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, iwc);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         Lucene.Index.DirectoryReader reader = w.GetReader();
         IndexSearcher searcher = NewSearcher(reader);
         searcher.SetQueryCachingPolicy(NEVER_CACHE);
@@ -2420,7 +2420,7 @@ public class TestLRUQueryCache : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Commit();
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
         // IMPORTANT:
@@ -2438,7 +2438,7 @@ public class TestLRUQueryCache : LuceneTestCase
         AssertEquals(1, searcher.Count(query));
         // should be cached
         AssertEquals(1, query.scorerCreatedCount.Get());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("field", 1));
         doc.Add(NewTextField("text", "text", Field.Store.NO));
         w.AddDocument(doc);
@@ -2484,10 +2484,10 @@ public class TestLRUQueryCache : LuceneTestCase
         IndexSearcher.SetDefaultQueryCache(queryCache);
         IndexSearcher.SetDefaultQueryCachingPolicy(ALWAYS_CACHE);
         SearcherManager sm = new SearcherManager(w, new SearcherFactory());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         w.AddDocument(doc);
         sm.MaybeRefreshBlocking();
@@ -2499,7 +2499,7 @@ public class TestLRUQueryCache : LuceneTestCase
         bool softDelete = true;
         if (softDelete)
         {
-            Lucene.Document.Document tombstone = new Lucene.Document.Document();
+            Lucene.Documents.Document tombstone = new Lucene.Documents.Document();
             tombstone.Add(new NumericDocValuesField("soft_delete", 1));
             w.SoftUpdateDocument(new Term("id", "1"), tombstone, new NumericDocValuesField("soft_delete", 1));
             w.SoftUpdateDocument(new Term("id", "2"), tombstone, new NumericDocValuesField("soft_delete", 1));
@@ -2529,7 +2529,7 @@ public class TestLRUQueryCache : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(NoMergePolicy.INSTANCE).SetMaxBufferedDocs(-1);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         int numDocs = AtLeast(10);
-        Lucene.Document.Document emptyDoc = new Lucene.Document.Document();
+        Lucene.Documents.Document emptyDoc = new Lucene.Documents.Document();
         for (int d = 0; d < numDocs; ++d)
         {
             for (int i = Random().NextInt(5000); i >= 0; --i)
@@ -2537,7 +2537,7 @@ public class TestLRUQueryCache : LuceneTestCase
                 w.AddDocument(emptyDoc);
             }
 
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             foreach (string value in Arrays.AsList("foo", "bar", "baz"))
             {
                 if (Random().NextBoolean())
@@ -2591,15 +2591,15 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc1 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
         doc1.Add(new StringField("name", "tom", Field.Store.YES));
         doc1.Add(new LongPoint("age", 15));
         doc1.Add(new SortedNumericDocValuesField("age", 15));
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         doc2.Add(new StringField("name", "alice", Field.Store.YES));
         doc2.Add(new LongPoint("age", 20));
         doc2.Add(new SortedNumericDocValuesField("age", 20));
-        Lucene.Document.Document doc3 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc3 = new Lucene.Documents.Document();
         doc3.Add(new StringField("name", "steve", Field.Store.YES));
         doc3.Add(new LongPoint("age", 25));
         doc3.Add(new SortedNumericDocValuesField("age", 25));
@@ -2636,7 +2636,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("foo", "bar", Field.Store.NO));
         int numDocs = Random().NextInt(100) + 20;
         for (int i = 0; i < numDocs; i++)
@@ -2661,13 +2661,13 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc1 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
         doc1.Add(new StringField("name", "tom", Field.Store.YES));
         doc1.Add(new StringField("hobby", "movie", Field.Store.YES));
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         doc2.Add(new StringField("name", "alice", Field.Store.YES));
         doc2.Add(new StringField("hobby", "book", Field.Store.YES));
-        Lucene.Document.Document doc3 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc3 = new Lucene.Documents.Document();
         doc3.Add(new StringField("name", "alice", Field.Store.YES));
         doc3.Add(new StringField("hobby", "movie", Field.Store.YES));
         w.AddDocuments(Arrays.AsList(doc1, doc2, doc3));
@@ -2718,12 +2718,12 @@ public class TestLRUQueryCache : LuceneTestCase
         Query query = new PhraseQuery("words", new BytesRef("alice"), new BytesRef("ran"));
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(NoMergePolicy.INSTANCE));
-        Lucene.Document.Document doc1 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
         doc1.Add(new TextField("words", "tom ran", Field.Store.NO));
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         doc2.Add(new TextField("words", "alice ran", Field.Store.NO));
         doc2.Add(new StringField("f", "a", Field.Store.NO));
-        Lucene.Document.Document doc3 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc3 = new Lucene.Documents.Document();
         doc3.Add(new TextField("words", "alice ran", Field.Store.NO));
         doc3.Add(new StringField("f", "b", Field.Store.NO));
         w.AddDocuments(Arrays.AsList(doc1, doc2, doc3));
@@ -2772,13 +2772,13 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc1 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
         doc1.Add(new StringField("name", "tom", Field.Store.YES));
         doc1.Add(new StringField("hobby", "movie", Field.Store.YES));
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         doc2.Add(new StringField("name", "alice", Field.Store.YES));
         doc2.Add(new StringField("hobby", "book", Field.Store.YES));
-        Lucene.Document.Document doc3 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc3 = new Lucene.Documents.Document();
         doc3.Add(new StringField("name", "alice", Field.Store.YES));
         doc3.Add(new StringField("hobby", "movie", Field.Store.YES));
         w.AddDocuments(Arrays.AsList(doc1, doc2, doc3));
@@ -2828,7 +2828,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         StringField f = new StringField("color", "blue", Field.Store.NO);
         doc.Add(f);
         w.AddDocument(doc);
@@ -2920,13 +2920,13 @@ public class TestLRUQueryCache : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig().SetMergePolicy(NoMergePolicy.INSTANCE);
         Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("color", "red", Field.Store.NO));
         iw.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("color", "blue", Field.Store.NO));
         iw.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("color", "green", Field.Store.NO));
         iw.AddDocument(doc);
         iw.Commit();
@@ -3020,7 +3020,7 @@ public class TestLRUQueryCache : LuceneTestCase
     {
         using Lucene.Store.Directory dir = NewDirectory();
         using RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("color", "red", Field.Store.NO));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -3068,7 +3068,7 @@ public class TestLRUQueryCache : LuceneTestCase
         using Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         for (int i = 0; i < numSegments; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("f", term, Field.Store.NO));
             w.AddDocument(doc);
             w.Commit(); // separate segment per doc

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
@@ -38,7 +38,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         BPReorderingMergePolicy mp = new BPReorderingMergePolicy(NewLogMergePolicy(), reorderer);
         mp.SetMinNaturalMergeNumDocs(2);
         Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, NewIndexWriterConfig().SetMergePolicy(mp));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         StringField idField = new StringField("id", "", Field.Store.YES);
         doc.Add(idField);
         StringField bodyField = new StringField("body", "", Field.Store.YES);
@@ -75,7 +75,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         // Check that data is consistent
         for (int i = 0; i < reader1.MaxDoc(); ++i)
         {
-            Lucene.Document.Document doc1 = storedFields1.Document(i);
+            Lucene.Documents.Document doc1 = storedFields1.Document(i);
             string id = doc1["id"];
             string body = doc1["body"];
             PostingsEnum pe = reader2.Leaves()[0].Reader().Postings(new Term("id", id));
@@ -83,7 +83,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
             int docID2 = pe.NextDoc();
             AssertNotEquals(DocIdSetIterator.NO_MORE_DOCS, docID2);
             AssertEquals(DocIdSetIterator.NO_MORE_DOCS, pe.NextDoc());
-            Lucene.Document.Document doc2 = storedFields2.Document(docID2);
+            Lucene.Documents.Document doc2 = storedFields2.Document(docID2);
             AssertEquals(id, doc2["id"]);
             AssertEquals(body, doc2["body"]);
         }
@@ -94,7 +94,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         int previousId = -1;
         for (int i = 0; i < reader2.MaxDoc(); ++i)
         {
-            Lucene.Document.Document doc2 = storedFields2.Document(i);
+            Lucene.Documents.Document doc2 = storedFields2.Document(i);
             string idString = doc2["id"];
             int id = int.Parse(idString);
             if (id < previousId)
@@ -119,7 +119,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
     {
         Lucene.Store.Directory dir1 = NewDirectory();
         Lucene.Index.IndexWriter w1 = new Lucene.Index.IndexWriter(dir1, NewIndexWriterConfig().SetMergePolicy(NewLogMergePolicy()));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         StringField idField = new StringField("id", "", Field.Store.YES);
         doc.Add(idField);
         StringField bodyField = new StringField("body", "", Field.Store.YES);
@@ -172,7 +172,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         // Check that data is consistent
         for (int i = 0; i < reader1.MaxDoc(); ++i)
         {
-            Lucene.Document.Document doc1 = storedFields1.Document(i);
+            Lucene.Documents.Document doc1 = storedFields1.Document(i);
             string id = doc1["id"];
             string body = doc1["body"];
             PostingsEnum pe = reader2.Leaves()[0].Reader().Postings(new Term("id", id));
@@ -180,7 +180,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
             int docID2 = pe.NextDoc();
             AssertNotEquals(DocIdSetIterator.NO_MORE_DOCS, docID2);
             AssertEquals(DocIdSetIterator.NO_MORE_DOCS, pe.NextDoc());
-            Lucene.Document.Document doc2 = storedFields2.Document(docID2);
+            Lucene.Documents.Document doc2 = storedFields2.Document(docID2);
             AssertEquals(id, doc2["id"]);
             AssertEquals(body, doc2["body"]);
         }
@@ -191,7 +191,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         int previousId = -1;
         for (int i = 0; i < reader2.MaxDoc(); ++i)
         {
-            Lucene.Document.Document doc2 = storedFields2.Document(i);
+            Lucene.Documents.Document doc2 = storedFields2.Document(i);
             string idString = doc2["id"];
             int id = int.Parse(idString);
             if (id < previousId)
@@ -218,7 +218,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         BPReorderingMergePolicy mp = new BPReorderingMergePolicy(NewLogMergePolicy(), reorderer);
         mp.SetMinNaturalMergeNumDocs(2);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMergePolicy(mp));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         StringField idField = new StringField("id", "", Field.Store.YES);
         doc.Add(idField);
         StringField bodyField = new StringField("body", "", Field.Store.YES);
@@ -242,7 +242,7 @@ public class TestBPReorderingMergePolicy : LuceneTestCase
         // We expect BP to not run, so the doc ID order should not be modified
         for (int i = 0; i < reader.MaxDoc(); ++i)
         {
-            Lucene.Document.Document storedDoc = storedFields.Document(i);
+            Lucene.Documents.Document storedDoc = storedFields.Document(i);
             string id = storedDoc["id"];
             AssertEquals(Convert.ToString(i), id);
         }

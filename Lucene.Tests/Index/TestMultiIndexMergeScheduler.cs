@@ -1,5 +1,5 @@
 using System.Collections.Concurrent;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Util;
 
 namespace Lucene.Index;
@@ -19,8 +19,8 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, iwc);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            Lucene.Document.Field idField = NewStringField("id", "", Field.Store.YES);
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.YES);
             doc.Add(idField);
             writer.AddDocument(doc);
         }
@@ -193,8 +193,8 @@ public class TestMultiIndexMergeScheduler : LuceneTestCase
                         }
 
                         // write a doc
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
-                        Lucene.Document.Field idField = NewStringField("id", "", Field.Store.NO);
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+                        Lucene.Documents.Field idField = NewStringField("id", "", Field.Store.NO);
                         doc.Add(idField);
                         writer.AddDocument(doc);
                         --documentCounts[threadID];

@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -17,12 +17,12 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "1", Field.Store.YES));
             doc.Add(new StringField("version", "1", Field.Store.YES));
             writer.AddDocument(doc);
             writer.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "2", Field.Store.YES));
             doc.Add(new StringField("version", "1", Field.Store.YES));
             writer.AddDocument(doc);
@@ -70,11 +70,11 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         string softDeletesField = "soft_delete";
         indexWriterConfig.SetSoftDeletesField(softDeletesField);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(doc);
@@ -83,11 +83,11 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         AssertEquals(2, reader.NumDocs());
         AssertEquals(2, reader.MaxDoc());
         AssertEquals(0, reader.NumDeletedDocs());
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "2", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("soft_delete", 1));
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "3", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(doc);
@@ -99,7 +99,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         AssertEquals(3, reader.NumDocs());
         AssertEquals(4, reader.MaxDoc());
         AssertEquals(1, reader.NumDeletedDocs());
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "3", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("soft_delete", 1));
@@ -142,7 +142,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         {
             int docId = Random().NextInt(5);
             uniqueDocs.Add(docId);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(docId), Field.Store.YES));
             if (docId % 2 == 0)
             {
@@ -174,11 +174,11 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         string softDeletesField = "soft_delete";
         indexWriterConfig.SetSoftDeletesField(softDeletesField);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, indexWriterConfig);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "2", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(doc);
@@ -201,11 +201,11 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
         AssertEquals(2, reader.NumDocs());
         AssertEquals(2, reader.MaxDoc());
         AssertEquals(0, reader.NumDeletedDocs());
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
         doc.Add(new StringField("version", "2", Field.Store.YES));
         writer.SoftUpdateDocument(new Term("id", "1"), doc, new NumericDocValuesField("soft_delete", 1));
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", "3", Field.Store.YES));
         doc.Add(new StringField("version", "1", Field.Store.YES));
         writer.AddDocument(doc);
@@ -237,7 +237,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
             int numDocs = 1 + Random().NextInt(10);
             for (int i = 0; i < numDocs; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 string docId = Convert.ToString(i);
                 doc.Add(new StringField("id", docId, Field.Store.YES));
                 writer.AddDocument(doc);
@@ -246,7 +246,7 @@ public class TestSoftDeletesDirectoryReaderWrapper : LuceneTestCase
             int numDeletes = 1 + Random().NextInt(5);
             for (int i = 0; i < numDeletes; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 string docId = Convert.ToString(Random().NextInt(numDocs));
                 doc.Add(new StringField("id", docId, Field.Store.YES));
                 writer.SoftUpdateDocument(new Term("id", docId), doc, new NumericDocValuesField(softDeletesField, 0));

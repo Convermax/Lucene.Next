@@ -21,7 +21,7 @@ public class TestDefaultCodecParallelizesIO : LuceneTestCase, IDisposable
             int numDocs = AtLeast(10000);
             for (int d = 0; d < numDocs; ++d)
             {
-                Lucene.Document.Document doc = docs.NextDoc();
+                Lucene.Documents.Document doc = docs.NextDoc();
                 w.AddDocument(doc);
             }
 

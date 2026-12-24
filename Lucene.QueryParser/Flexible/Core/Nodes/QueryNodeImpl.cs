@@ -1,6 +1,6 @@
-using Lucene.Queryparser.Flexible.Core.Messages;
-using Lucene.Queryparser.Flexible.Core.Util;
-using Lucene.Queryparser.Flexible.Messages;
+using Lucene.QueryParsers.Flexible.Core.Messages;
+using Lucene.QueryParsers.Flexible.Core.Util;
+using Lucene.QueryParsers.Flexible.Messages;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -13,7 +13,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Core.Nodes;
+namespace Lucene.QueryParsers.Flexible.Core.Nodes;
 
 public abstract class QueryNodeImpl : QueryNode, ICloneable
 {
@@ -248,7 +248,7 @@ public abstract class QueryNodeImpl : QueryNode, ICloneable
         }
     }
 
-    public abstract ICharSequence ToQueryString(Lucene.Queryparser.Flexible.Core.Parser.EscapeQuerySyntax escapeSyntaxParser);
+    public abstract ICharSequence ToQueryString(Lucene.QueryParsers.Flexible.Core.Parser.EscapeQuerySyntax escapeSyntaxParser);
     object System.ICloneable.Clone()
     {
         return Clone();

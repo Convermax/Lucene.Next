@@ -1,7 +1,7 @@
 using Lucene.Index;
 using Lucene.Search;
 
-namespace Lucene.Queryparser.Ext;
+namespace Lucene.QueryParsers.Ext;
 
 internal class ExtensionStub : ParserExtension
 {

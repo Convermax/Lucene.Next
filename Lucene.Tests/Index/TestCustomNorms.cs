@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -24,10 +24,10 @@ public class TestCustomNorms : LuceneTestCase
         int num = AtLeast(100);
         for (int i = 0; i < num; i++)
         {
-            Lucene.Document.Document doc = docs.NextDoc();
+            Lucene.Documents.Document doc = docs.NextDoc();
             int boost = TestUtil.NextInt(Random(), 1, 10);
             string value = IntStream.Range(0, boost).MapToObj(((_) => Convert.ToString(boost))).Collect(Collectors.Joining(" "));
-            Lucene.Document.Field f = new TextField(FLOAT_TEST_FIELD, value, Field.Store.YES);
+            Lucene.Documents.Field f = new TextField(FLOAT_TEST_FIELD, value, Field.Store.YES);
             doc.Add(f);
             writer.AddDocument(doc);
             doc.RemoveField(FLOAT_TEST_FIELD);
@@ -45,7 +45,7 @@ public class TestCustomNorms : LuceneTestCase
         StoredFields storedFields = open.StoredFields();
         for (int i = 0; i < open.MaxDoc(); i++)
         {
-            Lucene.Document.Document document = storedFields.Document(i);
+            Lucene.Documents.Document document = storedFields.Document(i);
             int expected = int.Parse(document[FLOAT_TEST_FIELD].Split(" ")[0]);
             AssertEquals(i, norms.NextDoc());
             AssertEquals(expected, norms.LongValue());

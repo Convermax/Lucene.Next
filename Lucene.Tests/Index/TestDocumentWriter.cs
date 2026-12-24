@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -29,7 +29,7 @@ public class TestDocumentWriter : LuceneTestCase
 
     public virtual void TestAddDocument()
     {
-        Lucene.Document.Document testDoc = new Lucene.Document.Document();
+        Lucene.Documents.Document testDoc = new Lucene.Documents.Document();
         DocHelper.SetupDoc(testDoc);
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
         writer.AddDocument(testDoc);
@@ -39,7 +39,7 @@ public class TestDocumentWriter : LuceneTestCase
         // After adding the document, we should be able to read it back in
         SegmentReader reader = new SegmentReader(info, Version.LATEST.major, NewIOContext(Random()));
         AssertTrue(reader != null);
-        Lucene.Document.Document doc = reader.StoredFields().Document(0);
+        Lucene.Documents.Document doc = reader.StoredFields().Document(0);
         AssertTrue(doc != null);
         // System.out.println("Document: " + doc);
         IndexableField[] fields = doc.GetFields("textField2");
@@ -76,7 +76,7 @@ public class TestDocumentWriter : LuceneTestCase
     {
         Analyzer analyzer = new AnonymousAnalyzer();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("repeated", "repeated one", Field.Store.YES));
         doc.Add(NewTextField("repeated", "repeated two", Field.Store.YES));
         writer.AddDocument(doc);
@@ -110,7 +110,7 @@ public class TestDocumentWriter : LuceneTestCase
     {
         Analyzer analyzer = new AnonymousAnalyzer1();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("f1", "a 5 a a", Field.Store.YES));
         writer.AddDocument(doc);
         writer.Commit();
@@ -197,7 +197,7 @@ public class TestDocumentWriter : LuceneTestCase
     public virtual void TestPreAnalyzedField()
     {
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("preanalyzed", new AnonymousTokenStream()));
         writer.AddDocument(doc);
         writer.Commit();
@@ -259,7 +259,7 @@ public class TestDocumentWriter : LuceneTestCase
     /// </summary>
     public virtual void TestLUCENE_1590()
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         // f1 has no norms
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetOmitNorms(true);
@@ -270,7 +270,7 @@ public class TestDocumentWriter : LuceneTestCase
         // f2 has no TF
         FieldType customType3 = new FieldType(TextField.TYPE_NOT_STORED);
         customType3.SetIndexOptions(IndexOptions.DOCS);
-        Lucene.Document.Field f = NewField("f2", "v1", customType3);
+        Lucene.Documents.Field f = NewField("f2", "v1", customType3);
         doc.Add(f);
         doc.Add(NewField("f2", "v2", customType2));
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())));
@@ -298,7 +298,7 @@ public class TestDocumentWriter : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetMaxBufferedDocs(10).SetRAMBufferSizeMB(IndexWriterConfig.DISABLE_AUTO_FLUSH)))
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int numFields = 100;
             for (int i = 0; i < numFields; ++i)
             {
@@ -400,7 +400,7 @@ public class TestDocumentWriter : LuceneTestCase
 
         public virtual InvertableType? InvertableType()
         {
-            return Document.InvertableType.BINARY;
+            return Documents.InvertableType.BINARY;
         }
     }
 
@@ -452,7 +452,7 @@ public class TestDocumentWriter : LuceneTestCase
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetOpenMode(OpenMode.CREATE)))
             {
                 MockIndexableField field = new MockIndexableField("field", new BytesRef("a"), ft);
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(field);
                 ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
             }
@@ -462,7 +462,7 @@ public class TestDocumentWriter : LuceneTestCase
         {
             // Field that has both a null token stream and a null binary value
             MockIndexableField field = new MockIndexableField("field", null, StringField.TYPE_NOT_STORED);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(field);
             ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
         }
@@ -527,7 +527,7 @@ public class TestDocumentWriter : LuceneTestCase
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetOpenMode(OpenMode.CREATE)))
             {
                 MockIndexableField field = new MockIndexableField("field", new BytesRef("a"), ft);
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(field);
                 doc.Add(field);
                 w.AddDocument(doc);

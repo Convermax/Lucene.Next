@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using static Lucene.Index.IndexWriterConfig;
@@ -54,8 +54,8 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
             }
 
             Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
-            Lucene.Document.Document doc = new Lucene.Document.Document();
-            Lucene.Document.Field idField = NewTextField("id", "", Field.Store.NO);
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
+            Lucene.Documents.Field idField = NewTextField("id", "", Field.Store.NO);
             doc.Add(idField);
             FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
             customType.SetStoreTermVectors(true);
@@ -87,7 +87,7 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
         Lucene.Store.Directory rd2 = NewDirectory();
         {
             Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(rd2, NewIndexWriterConfig(new MockAnalyzer(Random())));
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             iw.AddDocument(doc);
             iw.Dispose();
         }

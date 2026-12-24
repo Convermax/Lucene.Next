@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -45,7 +45,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         for (int i = 0; i < numSnapshots; i++)
         {
             // create dummy document to trigger commit.
-            writer.AddDocument(new Lucene.Document.Document());
+            writer.AddDocument(new Lucene.Documents.Document());
             writer.Commit();
             snapshots.Add(sdp.Snapshot());
         }
@@ -107,7 +107,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         // Add one more document to force writer to commit a
         // final segment, so deletion policy has a chance to
         // delete again:
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -126,7 +126,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         public override void Run()
         {
             int iterations = 0;
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             FieldType customType = new FieldType(TextField.TYPE_STORED);
             customType.SetStoreTermVectors(true);
             customType.SetStoreTermVectorPositions(true);
@@ -303,7 +303,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         }
 
         // Do one last commit, so that after we release all snapshots, we stay w/ one commit
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Commit();
         for (int i = 0; i < threads.Length; i++)
         {
@@ -323,7 +323,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
             try
             {
                 startingGun.Await();
-                writer.AddDocument(new Lucene.Document.Document());
+                writer.AddDocument(new Lucene.Documents.Document());
                 writer.Commit();
                 snapshots[finalI] = sdp.Snapshot();
             }
@@ -379,7 +379,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         PrepareIndexAndSnapshots(sdp, writer, 1);
         // Create another commit - we must do that, because otherwise the "snapshot"
         // files will still remain in the index, since it's the last commit.
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Commit();
         // Release
         string segFileName = snapshots[0].GetSegmentsFileName();
@@ -395,14 +395,14 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
         SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Commit();
         IndexCommit s1 = sdp.Snapshot();
         IndexCommit s2 = sdp.Snapshot();
         // should be the same instance
         AssertSame(s1, s2);
         // create another commit
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Commit();
         // release "s1" should not delete "s2"
         sdp.Release(s1);
@@ -419,11 +419,11 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), GetDeletionPolicy()));
         SnapshotDeletionPolicy sdp = (SnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Commit();
         IndexCommit s1 = sdp.Snapshot();
         // create another commit, not snapshotted.
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Dispose();
         // open a new writer w/ KeepOnlyLastCommit policy, so it will delete "s1"
         // commit.

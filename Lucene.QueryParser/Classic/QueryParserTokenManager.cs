@@ -1,7 +1,7 @@
 using System.Text;
-using Lucene.Queryparser.Charstream;
+using Lucene.QueryParsers.CharStreams;
 
-namespace Lucene.Queryparser.Classic;
+namespace Lucene.QueryParsers.Classic;
 
 public class QueryParserTokenManager : QueryParserConstants
 {

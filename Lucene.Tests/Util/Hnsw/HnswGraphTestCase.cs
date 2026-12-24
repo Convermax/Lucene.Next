@@ -1,7 +1,7 @@
 using System.Text;
 using Lucene.Codecs.Hnsw;
 using Lucene.Codecs.Lucene99;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Search;
@@ -24,7 +24,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
     internal abstract KnnVectorValues VectorValues(float[][] values);
     internal abstract KnnVectorValues VectorValues(LeafReader reader, string fieldName);
     internal abstract KnnVectorValues VectorValues(int size, int dimension, KnnVectorValues pregeneratedVectorValues, int pregeneratedOffset);
-    internal abstract Lucene.Document.Field KnnVectorField(string name, T vector, VectorSimilarityFunction similarityFunction);
+    internal abstract Lucene.Documents.Field KnnVectorField(string name, T vector, VectorSimilarityFunction similarityFunction);
     internal abstract KnnVectorValues CircularVectorValues(int nDoc);
     internal abstract T GetTargetVector();
     protected virtual RandomVectorScorerSupplier BuildScorerSupplier(KnnVectorValues vectors)
@@ -89,12 +89,12 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                             int d = Random().NextInt(10) + 1;
                             for (int j = 0; j < d; j++)
                             {
-                                Lucene.Document.Document subdoc = new Lucene.Document.Document();
+                                Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
                                 iw.AddDocument(subdoc);
                             }
                         }
 
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         switch (vectors.GetEncoding())
                         {
                             case BYTE:
@@ -169,7 +169,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             {
                 for (int i = 0; i < numVectors; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     switch (vectors.GetEncoding())
                     {
                         case BYTE:
@@ -274,11 +274,11 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                     while (indexedDoc < it2.DocID())
                     {
                         // increment docId in the index by adding empty documents
-                        iw.AddDocument(new Lucene.Document.Document());
+                        iw.AddDocument(new Lucene.Documents.Document());
                         indexedDoc++;
                     }
 
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(KnnVectorField("field", VectorValue(v2, it2.Index()), similarityFunction));
                     doc.Add(new StoredField("id", it2.DocID()));
                     iw.AddDocument(doc);
@@ -329,11 +329,11 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                     while (indexedDoc < vectors.OrdToDoc(ord))
                     {
                         // increment docId in the index by adding empty documents
-                        iw.AddDocument(new Lucene.Document.Document());
+                        iw.AddDocument(new Lucene.Documents.Document());
                         indexedDoc++;
                     }
 
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(KnnVectorField("vector", VectorValue(vectors, ord), similarityFunction));
                     doc.Add(new StoredField("id", vectors.OrdToDoc(ord)));
                     doc.Add(new NumericDocValuesField("sortkey", Random().NextLong()));
@@ -378,7 +378,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
 
                         if (j < searchSize)
                         {
-                            Lucene.Document.Document doc = storedFields.Document(scoreDoc.doc, Set.Of("id"));
+                            Lucene.Documents.Document doc = storedFields.Document(scoreDoc.doc, Set.Of("id"));
                             ids1.Add(doc["id"]);
                             docs1.Add(scoreDoc.doc);
                         }
@@ -388,7 +388,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                     StoredFields storedFields2 = reader2.StoredFields();
                     foreach (ScoreDoc scoreDoc in topDocs2.scoreDocs)
                     {
-                        Lucene.Document.Document doc = storedFields2.Document(scoreDoc.doc, Set.Of("id"));
+                        Lucene.Documents.Document doc = storedFields2.Document(scoreDoc.doc, Set.Of("id"));
                         ids2.Add(doc["id"]);
                         docs2.Add(scoreDoc.doc);
                     }
@@ -1499,7 +1499,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
             {
                 for (int i = 0; i < size; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StringField(MERGE_ID_FIELD, Convert.ToString(ord), Field.Store.NO));
                     doc.Add(KnnVectorField(MERGE_FIELD, vectors[ord++], similarityFunction));
                     w.AddDocument(doc);

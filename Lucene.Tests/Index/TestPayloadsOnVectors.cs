@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -19,7 +19,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -27,7 +27,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
         customType.SetStoreTermVectorOffsets(Random().NextBoolean());
         TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
         ((Tokenizer)(ts)).SetReader(new System.IO.StringReader("here we go"));
-        Lucene.Document.Field field = new Lucene.Document.Field("field", ts, customType);
+        Lucene.Documents.Field field = new Lucene.Documents.Field("field", ts, customType);
         doc.Add(field);
         writer.AddDocument(doc);
         Token withPayload = new Token("withPayload", 0, 11);
@@ -62,7 +62,7 @@ public class TestPayloadsOnVectors : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(true);
@@ -70,17 +70,17 @@ public class TestPayloadsOnVectors : LuceneTestCase
         customType.SetStoreTermVectorOffsets(Random().NextBoolean());
         TokenStream ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
         ((Tokenizer)(ts)).SetReader(new System.IO.StringReader("here we go"));
-        Lucene.Document.Field field = new Lucene.Document.Field("field", ts, customType);
+        Lucene.Documents.Field field = new Lucene.Documents.Field("field", ts, customType);
         doc.Add(field);
         Token withPayload = new Token("withPayload", 0, 11);
         withPayload.SetPayload(new BytesRef("test"));
         ts = new CannedTokenStream(withPayload);
         AssertTrue(ts.HasAttribute(typeof(PayloadAttribute)));
-        Lucene.Document.Field field2 = new Lucene.Document.Field("field", ts, customType);
+        Lucene.Documents.Field field2 = new Lucene.Documents.Field("field", ts, customType);
         doc.Add(field2);
         ts = new MockTokenizer(MockTokenizer.WHITESPACE, true);
         ((Tokenizer)(ts)).SetReader(new System.IO.StringReader("nopayload"));
-        Lucene.Document.Field field3 = new Lucene.Document.Field("field", ts, customType);
+        Lucene.Documents.Field field3 = new Lucene.Documents.Field("field", ts, customType);
         doc.Add(field3);
         writer.AddDocument(doc);
         Lucene.Index.DirectoryReader reader = writer.GetReader();
@@ -102,13 +102,13 @@ public class TestPayloadsOnVectors : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType customType = new FieldType(TextField.TYPE_NOT_STORED);
         customType.SetStoreTermVectors(true);
         customType.SetStoreTermVectorPositions(false);
         customType.SetStoreTermVectorPayloads(true);
         customType.SetStoreTermVectorOffsets(Random().NextBoolean());
-        doc.Add(new Lucene.Document.Field("field", "foo", customType));
+        doc.Add(new Lucene.Documents.Field("field", "foo", customType));
         ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
         {
             writer.AddDocument(doc);

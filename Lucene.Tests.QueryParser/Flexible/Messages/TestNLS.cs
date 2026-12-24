@@ -13,7 +13,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Messages;
+namespace Lucene.QueryParsers.Flexible.Messages;
 
 public class TestNLS : LuceneTestCase
 {

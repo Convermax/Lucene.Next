@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -11,7 +11,7 @@ public class TestNot : LuceneTestCase
     {
         Lucene.Store.Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store);
-        Lucene.Document.Document d1 = new Lucene.Document.Document();
+        Lucene.Documents.Document d1 = new Lucene.Documents.Document();
         d1.Add(NewTextField("field", "a b", Field.Store.YES));
         writer.AddDocument(d1);
         IndexReader reader = writer.GetReader();

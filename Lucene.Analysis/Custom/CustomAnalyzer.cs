@@ -1,6 +1,6 @@
 using System.Text;
 using Lucene.Analysis.Miscellaneous;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Analysis.Util;
 using Lucene.Util;
 using static Lucene.Analysis.AnalysisSPILoader;

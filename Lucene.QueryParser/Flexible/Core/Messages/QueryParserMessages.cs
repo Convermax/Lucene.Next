@@ -1,4 +1,4 @@
-using Lucene.Queryparser.Flexible.Messages;
+using Lucene.QueryParsers.Flexible.Messages;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Core.Messages;
+namespace Lucene.QueryParsers.Flexible.Core.Messages;
 
 public class QueryParserMessages : NLS
 {

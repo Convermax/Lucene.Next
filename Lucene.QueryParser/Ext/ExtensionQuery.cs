@@ -1,6 +1,6 @@
-using Lucene.Queryparser.Classic;
+using Lucene.QueryParsers.Classic;
 
-namespace Lucene.Queryparser.Ext;
+namespace Lucene.QueryParsers.Ext;
 
 public record ExtensionQuery(QueryParser topLevelParser, string field, string rawQueryString)
 {

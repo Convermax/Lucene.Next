@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Search.Similarities;
@@ -27,7 +27,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         };
         for (int i = 0; i < docs.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.YES));
             doc.Add(NewTextField("field", docs[i], Field.Store.NO));
             w.AddDocument(doc);
@@ -154,7 +154,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         };
         for (int i = 0; i < docs.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.YES));
             doc.Add(NewTextField("field", docs[i], Field.Store.NO));
             w.AddDocument(doc);
@@ -299,7 +299,7 @@ public class TestCommonTermsQuery : LuceneTestCase
         };
         for (int i = 0; i < docs.Length; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.YES));
             doc.Add(NewTextField("field", docs[i], Field.Store.NO));
             w.AddDocument(doc);

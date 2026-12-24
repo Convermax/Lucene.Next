@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Codecs.Compressing;
@@ -34,10 +34,10 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
                 string[] values = new string[] { "a".Repeat(128), "b".Repeat(128), null, "c".Repeat(128), "d".Repeat(128), "e".Repeat(128) };
                 foreach (string value in values)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     if (value != null)
                     {
-                        doc.Add(new Lucene.Document.Field("text", value, type));
+                        doc.Add(new Lucene.Documents.Field("text", value, type));
                     }
 
                     writer.AddDocument(doc);
@@ -74,10 +74,10 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(true);
-        doc.Add(new Lucene.Document.Field("foo", "this is a test", ft));
+        doc.Add(new Lucene.Documents.Field("foo", "this is a test", ft));
         iw.AddDocument(doc);
         LeafReader ir = GetOnlyLeafReader(iw.GetReader());
         Terms terms = ir.TermVectors().Get(0, "foo");
@@ -106,10 +106,10 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         Lucene.Index.DirectoryReader ir = DirectoryReader.Open(iw);
         for (int i = 0; i < 5; i++)
         {
-            Lucene.Document.Document subdoc = new Lucene.Document.Document();
+            Lucene.Documents.Document subdoc = new Lucene.Documents.Document();
             FieldType subft = new FieldType(TextField.TYPE_NOT_STORED);
             subft.SetStoreTermVectors(true);
-            subdoc.Add(new Lucene.Document.Field("text", "not very long at all", subft));
+            subdoc.Add(new Lucene.Documents.Field("text", "not very long at all", subft));
             iw.AddDocument(subdoc);
             // force flush
             Lucene.Index.DirectoryReader subir2 = DirectoryReader.OpenIfChanged(ir);
@@ -129,10 +129,10 @@ public class TestCompressingTermVectorsFormat : BaseTermVectorsFormatTestCase
         iw.GetConfig().SetMergePolicy(NewLogMergePolicy());
         iw.ForceMerge(1);
         // add one more doc and merge again
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
         ft.SetStoreTermVectors(true);
-        doc.Add(new Lucene.Document.Field("text", "not very long at all", ft));
+        doc.Add(new Lucene.Documents.Field("text", "not very long at all", ft));
         iw.AddDocument(doc);
         iw.ForceMerge(1);
         Lucene.Index.DirectoryReader ir2 = DirectoryReader.OpenIfChanged(ir);

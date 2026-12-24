@@ -74,7 +74,7 @@ public class TestNRTReaderWithThreads : LuceneTestCase
                     if (type == 0)
                     {
                         int i = this.pclass.seq.AddAndGet(1);
-                        Lucene.Document.Document doc = DocHelper.CreateDocument(i, "index1", 10);
+                        Lucene.Documents.Document doc = DocHelper.CreateDocument(i, "index1", 10);
                         writer.AddDocument(doc);
                         addCount++;
                     }

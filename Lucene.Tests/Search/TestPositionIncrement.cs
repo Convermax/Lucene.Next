@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -16,7 +16,7 @@ public class TestPositionIncrement : LuceneTestCase
         Analyzer analyzer = new AnonymousAnalyzer();
         Lucene.Store.Directory store = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), store, analyzer);
-        Lucene.Document.Document d = new Lucene.Document.Document();
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
         d.Add(NewTextField("field", "bogus", Field.Store.YES));
         writer.AddDocument(d);
         IndexReader reader = writer.GetReader();

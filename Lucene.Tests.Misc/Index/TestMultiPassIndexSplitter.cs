@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
@@ -16,10 +16,10 @@ public class TestMultiPassIndexSplitter : LuceneTestCase
         base.SetUp();
         dir = NewDirectory();
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE));
-        Lucene.Document.Document doc;
+        Lucene.Documents.Document doc;
         for (int i = 0; i < NUM_DOCS; i++)
         {
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", i + "", Field.Store.YES));
             doc.Add(NewTextField("f", i + " " + i, Field.Store.YES));
             w.AddDocument(doc);
@@ -57,7 +57,7 @@ public class TestMultiPassIndexSplitter : LuceneTestCase
         ir = DirectoryReader.Open(dirs[0]);
         // rounding error
         AssertTrue(ir.NumDocs() - NUM_DOCS / 3 <= 1);
-        Lucene.Document.Document doc = ir.StoredFields().Document(0);
+        Lucene.Documents.Document doc = ir.StoredFields().Document(0);
         AssertEquals("0", doc["id"]);
         Lucene.Index.TermsEnum te = MultiTerms.GetTerms(ir, "id").GetEnumerator();
         AssertEquals(TermsEnum.SeekStatus.NOT_FOUND, te.SeekCeil(new BytesRef("1")));
@@ -101,7 +101,7 @@ public class TestMultiPassIndexSplitter : LuceneTestCase
         IndexReader ir;
         ir = DirectoryReader.Open(dirs[0]);
         AssertTrue(ir.NumDocs() - NUM_DOCS / 3 <= 1);
-        Lucene.Document.Document doc = ir.StoredFields().Document(0);
+        Lucene.Documents.Document doc = ir.StoredFields().Document(0);
         AssertEquals("0", doc["id"]);
         int start = ir.NumDocs();
         ir.Dispose();

@@ -1,5 +1,5 @@
 name	state	total	failed	slow	skipped	seconds	names	slowNames
-Lucene.Misc.Document.TestLazyDocument	done	1	0	0	0	3.8		
+Lucene.Misc.Documents.TestLazyDocument	done	1	0	0	0	3.8		
 Lucene.Misc.Index.TestBinaryDocValueSelector	done	2	0	0	0	3.4		
 Lucene.Misc.Index.TestBPIndexReorderer	done	8	0	0	0	5.8		
 Lucene.Misc.Index.TestBPReorderingMergePolicy	done	3	0	0	2	3.5		

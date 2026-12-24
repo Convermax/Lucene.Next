@@ -1,5 +1,5 @@
 using Lucene.Codecs.Lucene104;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -805,7 +805,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
             {
                 for (int i = 0; i < maxDoc; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     // Last doc gets "bbb" (ord 1): inside the bounding range [0,2] but not in the set {0,2}.
                     string val = (i == maxDoc - 1) ? "bbb" : (i % 100 == 0 ? "ccc" : "aaa");
                     doc.Add(SortedDocValuesField.IndexedField("field", new BytesRef(val)));

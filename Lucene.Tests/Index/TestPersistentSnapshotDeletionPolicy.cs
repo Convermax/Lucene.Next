@@ -51,7 +51,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         AssertEquals(numSnapshots, psdp.GetSnapshots().Count);
         AssertEquals(numSnapshots, psdp.GetSnapshotCount());
         AssertSnapshotExists(dir, psdp, numSnapshots, false);
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Commit();
         snapshots.Add(psdp.Snapshot());
         AssertEquals(numSnapshots + 1, psdp.GetSnapshots().Count);
@@ -83,7 +83,7 @@ public class TestPersistentSnapshotDeletionPolicy : TestSnapshotDeletionPolicy
         MockDirectoryWrapper dir = NewMockDirectory();
         dir.FailOn(new AnonymousFailure());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, GetConfig(Random(), new PersistentSnapshotDeletionPolicy(new KeepOnlyLastCommitDeletionPolicy(), dir, OpenMode.CREATE_OR_APPEND)));
-        writer.AddDocument(new Lucene.Document.Document());
+        writer.AddDocument(new Lucene.Documents.Document());
         writer.Commit();
         PersistentSnapshotDeletionPolicy psdp = (PersistentSnapshotDeletionPolicy)(writer.GetConfig().GetIndexDeletionPolicy());
         try

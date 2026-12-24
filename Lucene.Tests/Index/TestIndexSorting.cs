@@ -1,7 +1,7 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -90,7 +90,7 @@ public class TestIndexSorting : LuceneTestCase
         }
     }
 
-    private static void AssertNeedsIndexSortMerge(SortField sortField, Action<Lucene.Document.Document> defaultValueConsumer, Action<Lucene.Document.Document> randomValueConsumer)
+    private static void AssertNeedsIndexSortMerge(SortField sortField, Action<Lucene.Documents.Document> defaultValueConsumer, Action<Lucene.Documents.Document> randomValueConsumer)
     {
         Lucene.Store.Directory dir = NewDirectory();
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
@@ -115,7 +115,7 @@ public class TestIndexSorting : LuceneTestCase
         bool withValues = Random().NextBoolean();
         for (int i = 100; i < 200; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             doc.Add(new NumericDocValuesField("id", i));
             doc.Add(new IntPoint("point", Random().NextInt()));
@@ -150,7 +150,7 @@ public class TestIndexSorting : LuceneTestCase
         codec.needsIndexSort = true;
         for (int i = 10; i >= 0; i--)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             doc.Add(new NumericDocValuesField("id", i));
             doc.Add(new IntPoint("point", Random().NextInt()));
@@ -172,7 +172,7 @@ public class TestIndexSorting : LuceneTestCase
         codec.numCalls = 0;
         for (int i = 201; i < 300; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             doc.Add(new NumericDocValuesField("id", i));
             doc.Add(new IntPoint("point", Random().NextInt()));
@@ -249,17 +249,17 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(new SortField("foo", SortField.Type.STRING));
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new SortedDocValuesField("foo", NewBytesRef("zzz")));
         w.AddDocument(doc);
         // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new SortedDocValuesField("foo", NewBytesRef("aaa")));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new SortedDocValuesField("foo", NewBytesRef("mmm")));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -285,21 +285,21 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(new SortedSetSortField("foo", false));
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 3));
         doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("zzz")));
         w.AddDocument(doc);
         // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 1));
         doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("aaa")));
         doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("zzz")));
         doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("bcg")));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 2));
         doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("mmm")));
         doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("pppp")));
@@ -336,16 +336,16 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new SortedDocValuesField("foo", NewBytesRef("zzz")));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new SortedDocValuesField("foo", NewBytesRef("mmm")));
             w.AddDocument(doc);
             w.ForceMerge(1);
@@ -391,7 +391,7 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 3));
             doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("zzz")));
             doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("zzza")));
@@ -401,11 +401,11 @@ public class TestIndexSorting : LuceneTestCase
             // a sorted segment by merging:
             w.Commit();
             // missing
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 1));
             w.AddDocument(doc);
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 2));
             doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("mmm")));
             doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("nnnn")));
@@ -456,16 +456,16 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new SortedDocValuesField("foo", NewBytesRef("zzz")));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new SortedDocValuesField("foo", NewBytesRef("mmm")));
             w.AddDocument(doc);
             w.ForceMerge(1);
@@ -511,7 +511,7 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 2));
             doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("zzz")));
             doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("zzzd")));
@@ -520,11 +520,11 @@ public class TestIndexSorting : LuceneTestCase
             // a sorted segment by merging:
             w.Commit();
             // missing
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 3));
             w.AddDocument(doc);
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 1));
             doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("mmm")));
             doc.Add(new SortedSetDocValuesField("foo", NewBytesRef("ppp")));
@@ -566,17 +566,17 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(new SortField("foo", SortField.Type.LONG));
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("foo", 18));
         w.AddDocument(doc);
         // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("foo", -1));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("foo", 7));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -602,7 +602,7 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(new SortedNumericSortField("foo", SortField.Type.LONG));
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 3));
         doc.Add(new SortedNumericDocValuesField("foo", 18));
         doc.Add(new SortedNumericDocValuesField("foo", 35));
@@ -610,12 +610,12 @@ public class TestIndexSorting : LuceneTestCase
         // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 1));
         doc.Add(new SortedNumericDocValuesField("foo", -1));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 2));
         doc.Add(new SortedNumericDocValuesField("foo", 7));
         doc.Add(new SortedNumericDocValuesField("foo", 22));
@@ -652,16 +652,16 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("foo", 18));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("foo", 7));
             w.AddDocument(doc);
             w.ForceMerge(1);
@@ -707,7 +707,7 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 3));
             doc.Add(new SortedNumericDocValuesField("foo", 18));
             doc.Add(new SortedNumericDocValuesField("foo", 27));
@@ -716,11 +716,11 @@ public class TestIndexSorting : LuceneTestCase
             // a sorted segment by merging:
             w.Commit();
             // missing
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 1));
             w.AddDocument(doc);
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 2));
             doc.Add(new SortedNumericDocValuesField("foo", 7));
             doc.Add(new SortedNumericDocValuesField("foo", 24));
@@ -771,16 +771,16 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("foo", 18));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("foo", 7));
             w.AddDocument(doc);
             w.ForceMerge(1);
@@ -827,7 +827,7 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 2));
             doc.Add(new SortedNumericDocValuesField("foo", 18));
             doc.Add(new SortedNumericDocValuesField("foo", 65));
@@ -836,11 +836,11 @@ public class TestIndexSorting : LuceneTestCase
             // a sorted segment by merging:
             w.Commit();
             // missing
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 3));
             w.AddDocument(doc);
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 1));
             doc.Add(new SortedNumericDocValuesField("foo", 7));
             doc.Add(new SortedNumericDocValuesField("foo", 34));
@@ -883,17 +883,17 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(new SortField("foo", SortField.Type.INT));
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("foo", 18));
         w.AddDocument(doc);
         // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("foo", -1));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("foo", 7));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -919,7 +919,7 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(new SortedNumericSortField("foo", SortField.Type.INT));
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 3));
         doc.Add(new SortedNumericDocValuesField("foo", 18));
         doc.Add(new SortedNumericDocValuesField("foo", 34));
@@ -927,13 +927,13 @@ public class TestIndexSorting : LuceneTestCase
         // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 1));
         doc.Add(new SortedNumericDocValuesField("foo", -1));
         doc.Add(new SortedNumericDocValuesField("foo", 34));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 2));
         doc.Add(new SortedNumericDocValuesField("foo", 7));
         doc.Add(new SortedNumericDocValuesField("foo", 22));
@@ -971,16 +971,16 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("foo", 18));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("foo", 7));
             w.AddDocument(doc);
             w.ForceMerge(1);
@@ -1025,7 +1025,7 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 3));
             doc.Add(new SortedNumericDocValuesField("foo", 18));
             doc.Add(new SortedNumericDocValuesField("foo", 187667));
@@ -1034,11 +1034,11 @@ public class TestIndexSorting : LuceneTestCase
             // a sorted segment by merging:
             w.Commit();
             // missing
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 1));
             w.AddDocument(doc);
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 2));
             doc.Add(new SortedNumericDocValuesField("foo", 7));
             doc.Add(new SortedNumericDocValuesField("foo", 34));
@@ -1089,16 +1089,16 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("foo", 18));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("foo", 7));
             w.AddDocument(doc);
             w.ForceMerge(1);
@@ -1145,7 +1145,7 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 2));
             doc.Add(new SortedNumericDocValuesField("foo", 18));
             doc.Add(new SortedNumericDocValuesField("foo", 6372));
@@ -1154,11 +1154,11 @@ public class TestIndexSorting : LuceneTestCase
             // a sorted segment by merging:
             w.Commit();
             // missing
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 3));
             w.AddDocument(doc);
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 1));
             doc.Add(new SortedNumericDocValuesField("foo", 7));
             doc.Add(new SortedNumericDocValuesField("foo", 8));
@@ -1200,17 +1200,17 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(new SortField("foo", SortField.Type.DOUBLE));
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new DoubleDocValuesField("foo", 18.0));
         w.AddDocument(doc);
         // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new DoubleDocValuesField("foo", -1.0));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new DoubleDocValuesField("foo", 7.0));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -1236,7 +1236,7 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(new SortedNumericSortField("foo", SortField.Type.DOUBLE));
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 3));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7.54)));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(27.0)));
@@ -1244,13 +1244,13 @@ public class TestIndexSorting : LuceneTestCase
         // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 1));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(-1.0)));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(0.0)));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 2));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7.0)));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7.67)));
@@ -1287,16 +1287,16 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new DoubleDocValuesField("foo", 18.0));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new DoubleDocValuesField("foo", 7.0));
             w.AddDocument(doc);
             w.ForceMerge(1);
@@ -1341,7 +1341,7 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 3));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(18.0)));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(18.76)));
@@ -1350,11 +1350,11 @@ public class TestIndexSorting : LuceneTestCase
             // a sorted segment by merging:
             w.Commit();
             // missing
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 1));
             w.AddDocument(doc);
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 2));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7.0)));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(70.0)));
@@ -1405,16 +1405,16 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new DoubleDocValuesField("foo", 18.0));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new DoubleDocValuesField("foo", 7.0));
             w.AddDocument(doc);
             w.ForceMerge(1);
@@ -1460,7 +1460,7 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 2));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(18.0)));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(8262.0)));
@@ -1469,11 +1469,11 @@ public class TestIndexSorting : LuceneTestCase
             // a sorted segment by merging:
             w.Commit();
             // missing
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 3));
             w.AddDocument(doc);
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 1));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7.0)));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.DoubleToSortableLong(7.87)));
@@ -1515,17 +1515,17 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(new SortField("foo", SortField.Type.FLOAT));
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new FloatDocValuesField("foo", 18.0F));
         w.AddDocument(doc);
         // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new FloatDocValuesField("foo", -1.0F));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new FloatDocValuesField("foo", 7.0F));
         w.AddDocument(doc);
         w.ForceMerge(1);
@@ -1551,7 +1551,7 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(new SortedNumericSortField("foo", SortField.Type.FLOAT));
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 3));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18.0F)));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(29.0F)));
@@ -1559,13 +1559,13 @@ public class TestIndexSorting : LuceneTestCase
         // so we get more than one segment, so that forceMerge actually does merge, since we only get a
         // sorted segment by merging:
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 1));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(-1.0F)));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(34.0F)));
         w.AddDocument(doc);
         w.Commit();
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("id", 2));
         doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(7.0F)));
         w.AddDocument(doc);
@@ -1601,16 +1601,16 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new FloatDocValuesField("foo", 18.0F));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new FloatDocValuesField("foo", 7.0F));
             w.AddDocument(doc);
             w.ForceMerge(1);
@@ -1655,7 +1655,7 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 3));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18.0F)));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(726.0F)));
@@ -1664,11 +1664,11 @@ public class TestIndexSorting : LuceneTestCase
             // a sorted segment by merging:
             w.Commit();
             // missing
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 1));
             w.AddDocument(doc);
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 2));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(7.0F)));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18.0F)));
@@ -1719,16 +1719,16 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new FloatDocValuesField("foo", 18.0F));
             w.AddDocument(doc);
             // so we get more than one segment, so that forceMerge actually does merge, since we only get
             // a sorted segment by merging:
             w.Commit();
             // missing
-            w.AddDocument(new Lucene.Document.Document());
+            w.AddDocument(new Lucene.Documents.Document());
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new FloatDocValuesField("foo", 7.0F));
             w.AddDocument(doc);
             w.ForceMerge(1);
@@ -1774,7 +1774,7 @@ public class TestIndexSorting : LuceneTestCase
             Sort indexSort = new Sort(sortField);
             iwc.SetIndexSort(indexSort);
             Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 2));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(726.0F)));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(18.0F)));
@@ -1783,11 +1783,11 @@ public class TestIndexSorting : LuceneTestCase
             // a sorted segment by merging:
             w.Commit();
             // missing
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 3));
             w.AddDocument(doc);
             w.Commit();
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("id", 1));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(12.67F)));
             doc.Add(new SortedNumericDocValuesField("foo", NumericUtils.FloatToSortableInt(7.0F)));
@@ -1833,7 +1833,7 @@ public class TestIndexSorting : LuceneTestCase
         FixedBitSet deleted = new FixedBitSet(numDocs);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("foo", Random().NextInt(20)));
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
             doc.Add(new NumericDocValuesField("id", i));
@@ -1899,7 +1899,7 @@ public class TestIndexSorting : LuceneTestCase
                 NumericDocValues values = MultiDocValues.GetNumericValues(reader, "id");
                 AssertEquals(topDocs.scoreDocs[0].doc, values.Advance(topDocs.scoreDocs[0].doc));
                 AssertEquals(i, values.LongValue());
-                Lucene.Document.Document document = storedFields.Document(topDocs.scoreDocs[0].doc);
+                Lucene.Documents.Document document = storedFields.Document(topDocs.scoreDocs[0].doc);
                 AssertEquals(Convert.ToString(i), document["id"]);
             }
         }
@@ -1920,7 +1920,7 @@ public class TestIndexSorting : LuceneTestCase
         FixedBitSet deleted = new FixedBitSet(numDocs);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int num = Random().NextInt(10);
             for (int j = 0; j < num; j++)
             {
@@ -1964,7 +1964,7 @@ public class TestIndexSorting : LuceneTestCase
                 NumericDocValues values = MultiDocValues.GetNumericValues(reader, "id");
                 AssertEquals(topDocs.scoreDocs[0].doc, values.Advance(topDocs.scoreDocs[0].doc));
                 AssertEquals(i, values.LongValue());
-                Lucene.Document.Document document = storedFields.Document(topDocs.scoreDocs[0].doc);
+                Lucene.Documents.Document document = storedFields.Document(topDocs.scoreDocs[0].doc);
                 AssertEquals(Convert.ToString(i), document["id"]);
             }
         }
@@ -2001,7 +2001,7 @@ public class TestIndexSorting : LuceneTestCase
                 {
                     int id = random.NextInt(numDocs);
                     long value = random.NextInt(20);
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new StringField("id", Convert.ToString(id), Field.Store.NO));
                     doc.Add(new NumericDocValuesField("foo", value));
                     lock (values)
@@ -2097,7 +2097,7 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(new SortField("foo", SortField.Type.LONG));
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", NewBytesRef("0"), Field.Store.NO));
         doc.Add(new NumericDocValuesField("foo", Random().NextInt()));
         w.AddDocument(doc);
@@ -2121,7 +2121,7 @@ public class TestIndexSorting : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetIndexSort(new Sort(new SortField("foo", SortField.Type.LONG)));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", NewBytesRef("0"), Field.Store.NO));
         doc.Add(new NumericDocValuesField("foo", Random().NextInt()));
         w.AddDocument(doc);
@@ -2148,7 +2148,7 @@ public class TestIndexSorting : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetIndexSort(new Sort(new SortField("foo", SortField.Type.LONG)));
         Lucene.Index.IndexWriter sorted = new Lucene.Index.IndexWriter(sortedDir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new StringField("id", NewBytesRef("0"), Field.Store.NO));
         doc.Add(new NumericDocValuesField("foo", Random().NextInt()));
         sorted.AddDocument(doc);
@@ -2233,7 +2233,7 @@ public class TestIndexSorting : LuceneTestCase
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             doc.Add(new NumericDocValuesField("foo", Random().NextInt()));
             doc.Add(new NumericDocValuesField("bar", -1));
@@ -2286,7 +2286,7 @@ public class TestIndexSorting : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc1 = NewIndexWriterConfig();
         iwc1.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc1);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         IList<Sort> indexSorts = Arrays.AsList(null, new Sort(new SortField("bar", SortField.Type.LONG)));
         foreach (Sort sort in indexSorts)
         {
@@ -2298,7 +2298,7 @@ public class TestIndexSorting : LuceneTestCase
             }
 
             Lucene.Index.IndexWriter w2 = new Lucene.Index.IndexWriter(dir2, iwc2);
-            w2.AddDocument(new Lucene.Document.Document());
+            w2.AddDocument(new Lucene.Documents.Document());
             IndexReader reader = DirectoryReader.Open(w2);
             w2.Dispose();
             ArgumentException expected = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddIndexes(dir2)));
@@ -2335,7 +2335,7 @@ public class TestIndexSorting : LuceneTestCase
         int numDocs = AtLeast(100);
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(i), Field.Store.NO));
             doc.Add(new NumericDocValuesField("foo", Random().NextInt(20)));
             doc.Add(new NumericDocValuesField("bar", Random().NextInt(20)));
@@ -2450,9 +2450,9 @@ public class TestIndexSorting : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
         iwc.SetIndexSort(new Sort(new SortField("foo", SortField.Type.LONG)));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         DirectoryReader.Open(w).Dispose();
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.ForceMerge(1);
         w.Dispose();
         Lucene.Index.IndexWriterConfig iwc2 = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
@@ -2536,16 +2536,16 @@ public class TestIndexSorting : LuceneTestCase
         TERM_VECTORS_TYPE.SetStoreTermVectors(true);
         TERM_VECTORS_TYPE.Freeze();
         Analyzer a = new AnonymousAnalyzer();
-        IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
+        IList<Lucene.Documents.Document> docs = new List<Lucene.Documents.Document>();
         for (int i = 0; i < numDocs; i++)
         {
             int id = i * 10;
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(id), Field.Store.YES));
             doc.Add(new StringField("docs", "#all#", Field.Store.NO));
             PositionsTokenStream positions = new PositionsTokenStream();
             positions.SetId(id);
-            doc.Add(new Lucene.Document.Field("positions", positions, POSITIONS_TYPE));
+            doc.Add(new Lucene.Documents.Field("positions", positions, POSITIONS_TYPE));
             doc.Add(new NumericDocValuesField("numeric", id));
             string value = IntStream.Range(0, id).MapToObj(((_) => Convert.ToString(id))).Collect(Collectors.Joining(" "));
             TextField norms = new TextField("norms", value, Field.Store.NO);
@@ -2556,7 +2556,7 @@ public class TestIndexSorting : LuceneTestCase
             doc.Add(new SortedSetDocValuesField("multi_valued_string", NewBytesRef(Convert.ToString(id + 1))));
             doc.Add(new SortedNumericDocValuesField("multi_valued_numeric", id));
             doc.Add(new SortedNumericDocValuesField("multi_valued_numeric", id + 1));
-            doc.Add(new Lucene.Document.Field("term_vectors", Convert.ToString(id), TERM_VECTORS_TYPE));
+            doc.Add(new Lucene.Documents.Field("term_vectors", Convert.ToString(id), TERM_VECTORS_TYPE));
             byte[] bytes = new byte[4];
             NumericUtils.IntToSortableBytes(id, bytes, 0);
             doc.Add(new BinaryPoint("points", bytes));
@@ -2579,9 +2579,9 @@ public class TestIndexSorting : LuceneTestCase
         }
 
         RandomIndexWriter w1 = new RandomIndexWriter(random1, dir1, iwc1);
-        foreach (Lucene.Document.Document doc in docs)
+        foreach (Lucene.Documents.Document doc in docs)
         {
-            ((PositionsTokenStream)(((Lucene.Document.Field)(doc.GetField("positions"))).TokenStreamValue())).SetId(int.Parse(doc["id"]));
+            ((PositionsTokenStream)(((Lucene.Documents.Field)(doc.GetField("positions"))).TokenStreamValue())).SetId(int.Parse(doc["id"]));
             w1.AddDocument(doc);
         }
 
@@ -2602,9 +2602,9 @@ public class TestIndexSorting : LuceneTestCase
         RandomIndexWriter w2 = new RandomIndexWriter(random2, dir2, iwc2);
         int count = 0;
         int commitAtCount = TestUtil.NextInt(Random(), 1, numDocs - 1);
-        foreach (Lucene.Document.Document doc in docs)
+        foreach (Lucene.Documents.Document doc in docs)
         {
-            ((PositionsTokenStream)(((Lucene.Document.Field)(doc.GetField("positions"))).TokenStreamValue())).SetId(int.Parse(doc["id"]));
+            ((PositionsTokenStream)(((Lucene.Documents.Field)(doc.GetField("positions"))).TokenStreamValue())).SetId(int.Parse(doc["id"]));
             if (count++ == commitAtCount)
             {
                 // Ensure forceMerge really does merge
@@ -2755,7 +2755,7 @@ public class TestIndexSorting : LuceneTestCase
                 JavaSystem.@out.Println("  mvf=" + Arrays.ToString(docValues.floatValues));
             }
 
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", Convert.ToString(id), Field.Store.YES));
             doc.Add(new NumericDocValuesField("id", id));
             doc.Add(new NumericDocValuesField("int", docValues.intValue));
@@ -2866,7 +2866,7 @@ public class TestIndexSorting : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         for (int id = 0; id < 1000; id++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StoredField("id", id));
             string value;
             if (id < 500)
@@ -2915,10 +2915,10 @@ public class TestIndexSorting : LuceneTestCase
         Sort indexSort = new Sort(sortField);
         iwc.SetIndexSort(indexSort);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Field textField = NewTextField("sparse_text", "", Field.Store.NO);
+        Lucene.Documents.Field textField = NewTextField("sparse_text", "", Field.Store.NO);
         for (int i = 0; i < 128; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("dense_int", i));
             if (i < 64)
             {
@@ -2975,7 +2975,7 @@ public class TestIndexSorting : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         for (int i = 0; i < 128; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             if (i < 64)
             {
                 doc.Add(new NumericDocValuesField("sparse", i));
@@ -3009,7 +3009,7 @@ public class TestIndexSorting : LuceneTestCase
     public virtual void TestWrongSortFieldType()
     {
         Lucene.Store.Directory dir = NewDirectory();
-        IList<Lucene.Document.Field> dvs = new List<Lucene.Document.Field>();
+        IList<Lucene.Documents.Field> dvs = new List<Lucene.Documents.Field>();
         dvs.Add(new SortedDocValuesField("field", NewBytesRef("")));
         dvs.Add(new SortedSetDocValuesField("field", NewBytesRef("")));
         dvs.Add(new NumericDocValuesField("field", 42));
@@ -3032,7 +3032,7 @@ public class TestIndexSorting : LuceneTestCase
                 Lucene.Index.IndexWriterConfig iwc = new Lucene.Index.IndexWriterConfig(new MockAnalyzer(Random()));
                 iwc.SetIndexSort(indexSort);
                 Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(dvs[j]);
                 ArgumentException exc = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() => w.AddDocument(doc)));
                 MatcherAssert.AssertThat(exc.GetMessage(), ContainsString("expected field [field] to be "));
@@ -3056,7 +3056,7 @@ public class TestIndexSorting : LuceneTestCase
         Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
         config.SetIndexSort(new Sort(new SortField("numeric", SortField.Type.LONG)));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         int numDocs = Random().NextInt(2000) + 5;
         long[] expectedValues = new long[numDocs];
         for (int i = 0; i < numDocs; i++)
@@ -3134,7 +3134,7 @@ public class TestIndexSorting : LuceneTestCase
         Lucene.Index.IndexWriterConfig config = NewIndexWriterConfig();
         config.SetIndexSort(new Sort(new SortField("sort", SortField.Type.LONG)));
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, config);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         NumericDocValuesField sort = new NumericDocValuesField("sort", 0L);
         doc.Add(sort);
         StringField field = new StringField("field", "a", Field.Store.NO);
@@ -3183,30 +3183,30 @@ public class TestIndexSorting : LuceneTestCase
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS);
         ft.SetTokenized(false);
         ft.Freeze();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", 0L));
-        doc.Add(new Lucene.Document.Field("field", "a", ft));
-        doc.Add(new Lucene.Document.Field("field", "a", ft));
+        doc.Add(new Lucene.Documents.Field("field", "a", ft));
+        doc.Add(new Lucene.Documents.Field("field", "a", ft));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", 1L));
-        doc.Add(new Lucene.Document.Field("field", "b", ft));
+        doc.Add(new Lucene.Documents.Field("field", "b", ft));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", -1L));
-        doc.Add(new Lucene.Document.Field("field", "a", ft));
-        doc.Add(new Lucene.Document.Field("field", "a", ft));
-        doc.Add(new Lucene.Document.Field("field", "a", ft));
+        doc.Add(new Lucene.Documents.Field("field", "a", ft));
+        doc.Add(new Lucene.Documents.Field("field", "a", ft));
+        doc.Add(new Lucene.Documents.Field("field", "a", ft));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", 2L));
-        doc.Add(new Lucene.Document.Field("field", "a", ft));
+        doc.Add(new Lucene.Documents.Field("field", "a", ft));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", 3L));
-        doc.Add(new Lucene.Document.Field("field", "b", ft));
-        doc.Add(new Lucene.Document.Field("field", "b", ft));
-        doc.Add(new Lucene.Document.Field("field", "b", ft));
+        doc.Add(new Lucene.Documents.Field("field", "b", ft));
+        doc.Add(new Lucene.Documents.Field("field", "b", ft));
+        doc.Add(new Lucene.Documents.Field("field", "b", ft));
         w.AddDocument(doc);
         w.ForceMerge(1);
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
@@ -3244,25 +3244,25 @@ public class TestIndexSorting : LuceneTestCase
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS);
         ft.SetTokenized(true);
         ft.Freeze();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", 0L));
-        doc.Add(new Lucene.Document.Field("field", "a a b", ft));
+        doc.Add(new Lucene.Documents.Field("field", "a a b", ft));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", 1L));
-        doc.Add(new Lucene.Document.Field("field", "b", ft));
+        doc.Add(new Lucene.Documents.Field("field", "b", ft));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", -1L));
-        doc.Add(new Lucene.Document.Field("field", "b a b b", ft));
+        doc.Add(new Lucene.Documents.Field("field", "b a b b", ft));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", 2L));
-        doc.Add(new Lucene.Document.Field("field", "a", ft));
+        doc.Add(new Lucene.Documents.Field("field", "a", ft));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", 3L));
-        doc.Add(new Lucene.Document.Field("field", "b b", ft));
+        doc.Add(new Lucene.Documents.Field("field", "b b", ft));
         w.AddDocument(doc);
         w.ForceMerge(1);
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
@@ -3315,25 +3315,25 @@ public class TestIndexSorting : LuceneTestCase
         ft.SetIndexOptions(IndexOptions.DOCS_AND_FREQS_AND_POSITIONS_AND_OFFSETS);
         ft.SetTokenized(true);
         ft.Freeze();
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", 0L));
-        doc.Add(new Lucene.Document.Field("field", "a a b", ft));
+        doc.Add(new Lucene.Documents.Field("field", "a a b", ft));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", 1L));
-        doc.Add(new Lucene.Document.Field("field", "b", ft));
+        doc.Add(new Lucene.Documents.Field("field", "b", ft));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", -1L));
-        doc.Add(new Lucene.Document.Field("field", "b a b b", ft));
+        doc.Add(new Lucene.Documents.Field("field", "b a b b", ft));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", 2L));
-        doc.Add(new Lucene.Document.Field("field", "a", ft));
+        doc.Add(new Lucene.Documents.Field("field", "a", ft));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("sort", 3L));
-        doc.Add(new Lucene.Document.Field("field", "b b", ft));
+        doc.Add(new Lucene.Documents.Field("field", "b b", ft));
         w.AddDocument(doc);
         w.ForceMerge(1);
         Lucene.Index.DirectoryReader reader = DirectoryReader.Open(w);
@@ -3409,7 +3409,7 @@ public class TestIndexSorting : LuceneTestCase
             {
                 ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
                 {
-                    writer.AddDocuments(Arrays.AsList(new Lucene.Document.Document(), new Lucene.Document.Document()));
+                    writer.AddDocuments(Arrays.AsList(new Lucene.Documents.Document(), new Lucene.Documents.Document()));
                 }));
                 AssertEquals("a parent field must be set in order to use document blocks with index sorting; see IndexWriterConfig#setParentField", ex.GetMessage());
             }
@@ -3431,18 +3431,18 @@ public class TestIndexSorting : LuceneTestCase
                 {
                     ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         doc.Add(new NumericDocValuesField("parent", 0));
-                        writer.AddDocuments(Arrays.AsList(doc, new Lucene.Document.Document()));
+                        writer.AddDocuments(Arrays.AsList(doc, new Lucene.Documents.Document()));
                     }));
                     AssertEquals("\"parent\" is a reserved field and should not be added to any document", ex.GetMessage());
                 }), (() =>
                 {
                     ArgumentException ex = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         doc.Add(new NumericDocValuesField("parent", 0));
-                        writer.AddDocuments(Arrays.AsList(new Lucene.Document.Document(), doc));
+                        writer.AddDocuments(Arrays.AsList(new Lucene.Documents.Document(), doc));
                     }));
                     AssertEquals("\"parent\" is a reserved field and should not be added to any document", ex.GetMessage());
                 }));
@@ -3482,17 +3482,17 @@ public class TestIndexSorting : LuceneTestCase
                 int numDocs = Random().NextInt(50, 100);
                 for (int i = 0; i < numDocs; i++)
                 {
-                    Lucene.Document.Document child1 = new Lucene.Document.Document();
+                    Lucene.Documents.Document child1 = new Lucene.Documents.Document();
                     child1.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                     child1.Add(new NumericDocValuesField("id", i));
                     child1.Add(new NumericDocValuesField("child", 1));
                     child1.Add(new NumericDocValuesField("foo", Random().NextInt()));
-                    Lucene.Document.Document child2 = new Lucene.Document.Document();
+                    Lucene.Documents.Document child2 = new Lucene.Documents.Document();
                     child2.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                     child2.Add(new NumericDocValuesField("id", i));
                     child2.Add(new NumericDocValuesField("child", 2));
                     child2.Add(new NumericDocValuesField("foo", Random().NextInt()));
-                    Lucene.Document.Document parent = new Lucene.Document.Document();
+                    Lucene.Documents.Document parent = new Lucene.Documents.Document();
                     parent.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                     parent.Add(new NumericDocValuesField("id", i));
                     parent.Add(new NumericDocValuesField("foo", Random().NextInt()));
@@ -3566,11 +3566,11 @@ public class TestIndexSorting : LuceneTestCase
                     randomIndexWriter.DeleteDocuments(new Term("id", "" + Random().NextInt(0, i + 1)));
                 }
 
-                IList<Lucene.Document.Document> docs = new List<Lucene.Document.Document>();
+                IList<Lucene.Documents.Document> docs = new List<Lucene.Documents.Document>();
                 switch (Random().NextInt(100) % 5)
                 {
                     case 4:
-                        Lucene.Document.Document child3 = new Lucene.Document.Document();
+                        Lucene.Documents.Document child3 = new Lucene.Documents.Document();
                         child3.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                         child3.Add(new NumericDocValuesField("type", 2));
                         child3.Add(new NumericDocValuesField("child_ord", 3));
@@ -3578,7 +3578,7 @@ public class TestIndexSorting : LuceneTestCase
                         docs.Add(child3);
                         goto case 3;
                     case 3:
-                        Lucene.Document.Document child2 = new Lucene.Document.Document();
+                        Lucene.Documents.Document child2 = new Lucene.Documents.Document();
                         child2.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                         child2.Add(new NumericDocValuesField("type", 2));
                         child2.Add(new NumericDocValuesField("child_ord", 2));
@@ -3586,7 +3586,7 @@ public class TestIndexSorting : LuceneTestCase
                         docs.Add(child2);
                         goto case 2;
                     case 2:
-                        Lucene.Document.Document child1 = new Lucene.Document.Document();
+                        Lucene.Documents.Document child1 = new Lucene.Documents.Document();
                         child1.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                         child1.Add(new NumericDocValuesField("type", 2));
                         child1.Add(new NumericDocValuesField("child_ord", 1));
@@ -3594,7 +3594,7 @@ public class TestIndexSorting : LuceneTestCase
                         docs.Add(child1);
                         goto case 1;
                     case 1:
-                        Lucene.Document.Document root = new Lucene.Document.Document();
+                        Lucene.Documents.Document root = new Lucene.Documents.Document();
                         root.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                         root.Add(new NumericDocValuesField("type", 1));
                         root.Add(new NumericDocValuesField("num_children", docs.Count));
@@ -3603,7 +3603,7 @@ public class TestIndexSorting : LuceneTestCase
                         randomIndexWriter.AddDocuments(docs);
                         break;
                     case 0:
-                        Lucene.Document.Document single = new Lucene.Document.Document();
+                        Lucene.Documents.Document single = new Lucene.Documents.Document();
                         single.Add(new StringField("id", Convert.ToString(i), Field.Store.YES));
                         single.Add(new NumericDocValuesField("type", 0));
                         single.Add(new NumericDocValuesField("foo", Random().NextInt()));
@@ -3719,7 +3719,7 @@ public class TestIndexSorting : LuceneTestCase
         using (Lucene.Store.Directory dir = NewDirectory())
         using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
         {
-            Action<Lucene.Document.Document> addExtraFields = ((doc) =>
+            Action<Lucene.Documents.Document> addExtraFields = ((doc) =>
             {
                 int extraFields = Random().NextInt(100);
                 for (int i = 0; i < extraFields; i++)
@@ -3742,7 +3742,7 @@ public class TestIndexSorting : LuceneTestCase
             });
             // first segment
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new SortedDocValuesField("host.name", NewBytesRef("h2")));
                 doc.Add(new LongField("@timestamp", 1, Field.Store.NO));
                 addExtraFields.Accept(doc);
@@ -3752,7 +3752,7 @@ public class TestIndexSorting : LuceneTestCase
 
             // second segment
             {
-                var doc = new Lucene.Document.Document();
+                var doc = new Lucene.Documents.Document();
                 doc.Add(new NumericDocValuesField("@timestamp", 2));
                 addExtraFields.Accept(doc);
                 doc.Add(new SortedDocValuesField("host.name", NewBytesRef("h1")));
@@ -3767,7 +3767,7 @@ public class TestIndexSorting : LuceneTestCase
 
             // third segment
             {
-                var doc = new Lucene.Document.Document();
+                var doc = new Lucene.Documents.Document();
                 addExtraFields.Accept(doc);
                 doc.Add(new LongField("@timestamp", 3, Field.Store.NO));
                 doc.Add(new SortedDocValuesField("host.name", NewBytesRef("h1")));

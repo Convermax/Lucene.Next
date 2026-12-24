@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -49,7 +49,7 @@ public class TestDoubleValuesSourceRescorer : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(NewStringField(ID_FIELD, Convert.ToString(i), Field.Store.YES));
             d.Add(NewTextField(fieldName, RandomSentence(), Field.Store.NO));
             if (indexDocValues)

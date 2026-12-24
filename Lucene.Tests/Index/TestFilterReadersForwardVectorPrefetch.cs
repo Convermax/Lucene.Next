@@ -1,6 +1,6 @@
 using System.Collections.Concurrent;
 using Lucene.Codecs.Lucene104;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Util;
@@ -102,7 +102,7 @@ public class TestFilterReadersForwardVectorPrefetch : LuceneTestCase
         {
             for (int i = 0; i < 16; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 float[] vector = new float[DIMS];
                 vector[i % DIMS] = 1F;
                 doc.Add(new KnnFloatVectorField(FIELD, vector, VectorSimilarityFunction.DOT_PRODUCT));

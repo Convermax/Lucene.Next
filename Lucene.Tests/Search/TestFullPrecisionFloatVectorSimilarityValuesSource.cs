@@ -1,7 +1,7 @@
 using Lucene.Codecs;
 using Lucene.Codecs.Lucene104;
 using Lucene.Codecs.Lucene99;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
@@ -62,7 +62,7 @@ public class TestFullPrecisionFloatVectorSimilarityValuesSource : LuceneTestCase
                 {
                     for (int i = 0; i < numVectors; i++)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         if (Random().NextInt(100) < 30)
                         {
                             // skip vector for some docs to create sparse vector field
@@ -85,7 +85,7 @@ public class TestFullPrecisionFloatVectorSimilarityValuesSource : LuceneTestCase
                 // add a segment with no vectors
                 for (int i = 0; i < 100; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new IntField("has_vector", 0, Field.Store.YES));
                     w.AddDocument(doc);
                 }
@@ -100,7 +100,7 @@ public class TestFullPrecisionFloatVectorSimilarityValuesSource : LuceneTestCase
                 {
                     for (int i = 0; i < numVectors; i++)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         if (Random().NextInt(100) < 30)
                         {
                             // skip vector for some docs to create sparse vector field
@@ -123,7 +123,7 @@ public class TestFullPrecisionFloatVectorSimilarityValuesSource : LuceneTestCase
                 // add a segment with no vectors
                 for (int i = 0; i < 100; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new IntField("has_vector", 0, Field.Store.YES));
                     w.AddDocument(doc);
                 }

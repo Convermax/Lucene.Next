@@ -13,7 +13,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Core.Util;
+namespace Lucene.QueryParsers.Flexible.Core.Util;
 
 public class TestUnescapedCharSequence : LuceneTestCase
 {

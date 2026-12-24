@@ -5,10 +5,10 @@ using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util.Automaton;
-using static Lucene.Queryparser.Simple.SimpleQueryParser;
+using static Lucene.QueryParsers.Simple.SimpleQueryParser;
 using static Lucene.Search.BooleanClause;
 
-namespace Lucene.Queryparser.Simple;
+namespace Lucene.QueryParsers.Simple;
 
 public class TestSimpleQueryParser : LuceneTestCase
 {

@@ -43,7 +43,7 @@ public class TestCollectorManager : LuceneTestCase
     private static Lucene.Index.DirectoryReader Reader(Lucene.Store.Directory dir)
     {
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
-        iw.AddDocument(new Lucene.Document.Document());
+        iw.AddDocument(new Lucene.Documents.Document());
         iw.Commit();
         Lucene.Index.DirectoryReader reader = iw.GetReader();
         iw.Dispose();

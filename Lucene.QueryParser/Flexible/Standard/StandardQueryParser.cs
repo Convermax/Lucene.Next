@@ -1,13 +1,13 @@
 using Lucene.Analysis;
-using Lucene.Document;
-using static Lucene.Document.DateTools;
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Core.Config;
-using Lucene.Queryparser.Flexible.Standard.Builders;
-using Lucene.Queryparser.Flexible.Standard.Config;
-using static Lucene.Queryparser.Flexible.Standard.Config.StandardQueryConfigHandler;
-using Lucene.Queryparser.Flexible.Standard.Parser;
-using Lucene.Queryparser.Flexible.Standard.Processors;
+using Lucene.Documents;
+using static Lucene.Documents.DateTools;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Core.Config;
+using Lucene.QueryParsers.Flexible.Standard.Builders;
+using Lucene.QueryParsers.Flexible.Standard.Config;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
+using Lucene.QueryParsers.Flexible.Standard.Parser;
+using Lucene.QueryParsers.Flexible.Standard.Processors;
 using Lucene.Search;
 using System;
 using System.Collections.Generic;
@@ -21,7 +21,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard;
+namespace Lucene.QueryParsers.Flexible.Standard;
 
 public class StandardQueryParser : QueryParserHelper, CommonQueryParserConfiguration
 {

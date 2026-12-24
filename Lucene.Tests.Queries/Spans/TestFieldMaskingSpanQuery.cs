@@ -11,9 +11,9 @@ namespace Lucene.Queries.Spans;
 
 public class TestFieldMaskingSpanQuery : LuceneTestCase
 {
-    protected static Lucene.Document.Document Doc(Lucene.Document.Field[] fields)
+    protected static Lucene.Documents.Document Doc(Lucene.Documents.Field[] fields)
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         for (int i = 0; i < fields.Length; i++)
         {
             doc.Add(fields[i]);
@@ -22,9 +22,9 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
         return doc;
     }
 
-    protected static Lucene.Document.Field Field(string name, string value)
+    protected static Lucene.Documents.Field Field(string name, string value)
     {
-        return NewTextField(name, value, Lucene.Document.Field.Store.NO);
+        return NewTextField(name, value, Lucene.Documents.Field.Store.NO);
     }
 
     protected static IndexSearcher searcher;
@@ -34,11 +34,11 @@ public class TestFieldMaskingSpanQuery : LuceneTestCase
     {
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()));
-        writer.AddDocument(Doc(new Lucene.Document.Field[] { Field("id", "0"), Field("gender", "male"), Field("first", "james"), Field("last", "jones") }));
-        writer.AddDocument(Doc(new Lucene.Document.Field[] { Field("id", "1"), Field("gender", "male"), Field("first", "james"), Field("last", "smith"), Field("gender", "female"), Field("first", "sally"), Field("last", "jones") }));
-        writer.AddDocument(Doc(new Lucene.Document.Field[] { Field("id", "2"), Field("gender", "female"), Field("first", "greta"), Field("last", "jones"), Field("gender", "female"), Field("first", "sally"), Field("last", "smith"), Field("gender", "male"), Field("first", "james"), Field("last", "jones") }));
-        writer.AddDocument(Doc(new Lucene.Document.Field[] { Field("id", "3"), Field("gender", "female"), Field("first", "lisa"), Field("last", "jones"), Field("gender", "male"), Field("first", "bob"), Field("last", "costas") }));
-        writer.AddDocument(Doc(new Lucene.Document.Field[] { Field("id", "4"), Field("gender", "female"), Field("first", "sally"), Field("last", "smith"), Field("gender", "female"), Field("first", "linda"), Field("last", "dixit"), Field("gender", "male"), Field("first", "bubba"), Field("last", "jones") }));
+        writer.AddDocument(Doc(new Lucene.Documents.Field[] { Field("id", "0"), Field("gender", "male"), Field("first", "james"), Field("last", "jones") }));
+        writer.AddDocument(Doc(new Lucene.Documents.Field[] { Field("id", "1"), Field("gender", "male"), Field("first", "james"), Field("last", "smith"), Field("gender", "female"), Field("first", "sally"), Field("last", "jones") }));
+        writer.AddDocument(Doc(new Lucene.Documents.Field[] { Field("id", "2"), Field("gender", "female"), Field("first", "greta"), Field("last", "jones"), Field("gender", "female"), Field("first", "sally"), Field("last", "smith"), Field("gender", "male"), Field("first", "james"), Field("last", "jones") }));
+        writer.AddDocument(Doc(new Lucene.Documents.Field[] { Field("id", "3"), Field("gender", "female"), Field("first", "lisa"), Field("last", "jones"), Field("gender", "male"), Field("first", "bob"), Field("last", "costas") }));
+        writer.AddDocument(Doc(new Lucene.Documents.Field[] { Field("id", "4"), Field("gender", "female"), Field("first", "sally"), Field("last", "smith"), Field("gender", "female"), Field("first", "linda"), Field("last", "dixit"), Field("gender", "male"), Field("first", "bubba"), Field("last", "jones") }));
         writer.ForceMerge(1);
         reader = writer.GetReader();
         writer.Dispose();

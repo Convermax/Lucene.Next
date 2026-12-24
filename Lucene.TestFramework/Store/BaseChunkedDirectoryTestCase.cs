@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -301,9 +301,9 @@ public abstract class BaseChunkedDirectoryTestCase : BaseDirectoryTestCase
         Lucene.Store.Directory chunkedDir = GetDirectory(path, chunkSize);
         MockDirectoryWrapper dir = new MockDirectoryWrapper(random, chunkedDir);
         RandomIndexWriter writer = new RandomIndexWriter(random, dir, NewIndexWriterConfig(new MockAnalyzer(random)).SetMergePolicy(NewLogMergePolicy()));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field docid = NewStringField("docid", "0", Field.Store.YES);
-        Lucene.Document.Field junk = NewStringField("junk", "", Field.Store.YES);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field docid = NewStringField("docid", "0", Field.Store.YES);
+        Lucene.Documents.Field junk = NewStringField("junk", "", Field.Store.YES);
         doc.Add(docid);
         doc.Add(junk);
         int numDocs = 100;

@@ -11,7 +11,7 @@ public class TestCachingCollectorManager : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < AtLeast(10); i++)
         {
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
         }
 
         IndexSearcher searcher = NewSearcher(iw.GetReader());
@@ -41,7 +41,7 @@ public class TestCachingCollectorManager : LuceneTestCase
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir);
         for (int i = 0; i < 10; i++)
         {
-            iw.AddDocument(new Lucene.Document.Document());
+            iw.AddDocument(new Lucene.Documents.Document());
         }
 
         IndexSearcher searcher = NewSearcher(iw.GetReader());

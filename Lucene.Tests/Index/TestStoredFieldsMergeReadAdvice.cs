@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Store;
 using Lucene.Tests.Util;
 
@@ -156,7 +156,7 @@ public class TestStoredFieldsMergeReadAdvice : LuceneTestCase
         {
             for (int i = 0; i < 64; i++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StoredField("field", "value " + i));
                 w.AddDocument(doc);
             }

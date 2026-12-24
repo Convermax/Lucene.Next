@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -60,7 +60,7 @@ public class TestCheckIndex : BaseTestCheckIndex
             {
                 for (int i = 0; i < liveDocCount; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     // stored field
                     doc.Add(new StringField("id", System.Convert.ToString(Random().NextInt()), Field.Store.YES));
                     doc.Add(new StoredField("field", "value" + TestUtil.RandomSimpleString(Random())));
@@ -82,11 +82,11 @@ public class TestCheckIndex : BaseTestCheckIndex
                     ft.SetStoreTermVectors(true);
                     ft.SetStoreTermVectorPositions(true);
                     ft.SetStoreTermVectorPayloads(true);
-                    doc.Add(new Lucene.Document.Field("termvector", new CannedTokenStream(token1, token2), ft));
+                    doc.Add(new Lucene.Documents.Field("termvector", new CannedTokenStream(token1, token2), ft));
                     w.AddDocument(doc);
                 }
 
-                Lucene.Document.Document tombstone = new Lucene.Document.Document();
+                Lucene.Documents.Document tombstone = new Lucene.Documents.Document();
                 tombstone.Add(new NumericDocValuesField("soft_delete", 1));
                 w.SoftUpdateDocument(new Term("id", "1"), tombstone, new NumericDocValuesField("soft_delete", 1));
                 w.ForceMerge(1);
@@ -219,7 +219,7 @@ public class TestCheckIndex : BaseTestCheckIndex
             using (Lucene.Index.IndexWriter iw = new Lucene.Index.IndexWriter(dir, iwc))
             {
                 // create first segment, and commit point referencing only segment 0
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new StringField("id", "a", Field.Store.NO));
                 iw.AddDocument(doc);
                 iw.Commit();
@@ -267,7 +267,7 @@ public class TestCheckIndex : BaseTestCheckIndex
                 {
                     for (int seg = 0; seg < 2; seg++)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         doc.Add(new StringField("id", "d" + seg, Field.Store.NO));
                         iw.AddDocument(doc);
                         iw.Commit();
@@ -333,7 +333,7 @@ public class TestCheckIndex : BaseTestCheckIndex
                 {
                     for (int seg = 0; seg < 2; seg++)
                     {
-                        Lucene.Document.Document doc = new Lucene.Document.Document();
+                        Lucene.Documents.Document doc = new Lucene.Documents.Document();
                         doc.Add(new StringField("id", "d" + seg, Field.Store.NO));
                         iw.AddDocument(doc);
                         iw.Commit();

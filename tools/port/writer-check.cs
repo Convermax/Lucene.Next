@@ -14,15 +14,15 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using Lucene.Analysis;
 using Lucene.Analysis.Standard;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Codecs;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Util;
 using Directory = System.IO.Directory;
-using Field = Lucene.Document.Field;
+using Field = Lucene.Documents.Field;
 
 if (args is ["first-use", string codec, string postings, string docValues]) return FirstUse(codec, postings, docValues);
 string root = Directory.CreateTempSubdirectory("writer-check-").FullName;

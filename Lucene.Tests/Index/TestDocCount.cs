@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -29,9 +29,9 @@ public class TestDocCount : LuceneTestCase
         dir.Dispose();
     }
 
-    private Lucene.Document.Document Doc()
+    private Lucene.Documents.Document Doc()
     {
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         int numFields = TestUtil.NextInt(Random(), 1, 10);
         for (int i = 0; i < numFields; i++)
         {

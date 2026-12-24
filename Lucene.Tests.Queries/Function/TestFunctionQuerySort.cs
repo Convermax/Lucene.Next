@@ -1,6 +1,6 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
-using Lucene.Queries.Function.Valuesource;
+using Lucene.Queries.Function.ValueSources;
 using Lucene.Search;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -60,9 +60,9 @@ public class TestFunctionQuerySort : LuceneTestCase
         // depends on docid order
         iwc.SetMergePolicy(NewLogMergePolicy());
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field field = new StoredField("value", 0);
-        Lucene.Document.Field dvField = new NumericDocValuesField("value", 0);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field field = new StoredField("value", 0);
+        Lucene.Documents.Field dvField = new NumericDocValuesField("value", 0);
         doc.Add(field);
         doc.Add(dvField);
         // Save docs unsorted (decreasing value n, n-1, ...)

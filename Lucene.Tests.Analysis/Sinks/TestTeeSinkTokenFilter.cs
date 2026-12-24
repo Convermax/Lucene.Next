@@ -1,7 +1,7 @@
 using System.Text;
 using Lucene.Analysis.Standard;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -63,7 +63,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         Lucene.Store.Directory dir = NewDirectory();
         Analyzer analyzer = new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false);
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig(analyzer));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         TokenStream tokenStream = analyzer.TokenStream("field", "abcd   ");
         TeeSinkTokenFilter tee = new TeeSinkTokenFilter(tokenStream);
         TokenStream sink = tee.NewSinkTokenStream();
@@ -71,8 +71,8 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         ft.SetStoreTermVectors(true);
         ft.SetStoreTermVectorOffsets(true);
         ft.SetStoreTermVectorPositions(true);
-        Lucene.Document.Field f1 = new Lucene.Document.Field("field", tee, ft);
-        Lucene.Document.Field f2 = new Lucene.Document.Field("field", sink, ft);
+        Lucene.Documents.Field f1 = new Lucene.Documents.Field("field", tee, ft);
+        Lucene.Documents.Field f2 = new Lucene.Documents.Field("field", sink, ft);
         doc.Add(f1);
         doc.Add(f2);
         w.AddDocument(doc);

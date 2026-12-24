@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Config;
+namespace Lucene.QueryParsers.Flexible.Standard.Config;
 
 public class FuzzyConfig
 {

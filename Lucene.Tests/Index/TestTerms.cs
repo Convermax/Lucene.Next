@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -12,7 +12,7 @@ public class TestTerms : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "a b c cc ddd", Field.Store.NO));
         w.AddDocument(doc);
         IndexReader r = w.GetReader();
@@ -33,7 +33,7 @@ public class TestTerms : LuceneTestCase
         BytesRef maxTerm = null;
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             // System.out.println("  doc " + i);
             CannedBinaryTokenStream.BinaryToken[] tokens = new CannedBinaryTokenStream.BinaryToken[AtLeast(10)];
             for (int j = 0; j < tokens.Length; j++)
@@ -57,7 +57,7 @@ public class TestTerms : LuceneTestCase
                 tokens[j] = new CannedBinaryTokenStream.BinaryToken(tokenBytes);
             }
 
-            Lucene.Document.Field field = new Lucene.Document.Field("field", new CannedBinaryTokenStream(tokens), TextField.TYPE_NOT_STORED);
+            Lucene.Documents.Field field = new Lucene.Documents.Field("field", new CannedBinaryTokenStream(tokens), TextField.TYPE_NOT_STORED);
             doc.Add(field);
             w.AddDocument(doc);
         }

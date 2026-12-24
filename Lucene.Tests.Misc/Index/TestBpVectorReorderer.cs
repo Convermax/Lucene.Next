@@ -1,5 +1,5 @@
 using Lucene.Codecs.Lucene104;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
@@ -28,7 +28,7 @@ public class TestBpVectorReorderer : LuceneTestCase
             int i = 0;
             foreach (float[] vector in vectors)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 doc.Add(new KnnFloatVectorField(FIELD_NAME, vector));
                 doc.Add(new StoredField("id", i++));
                 writer.AddDocument(doc);
@@ -324,7 +324,7 @@ public class TestBpVectorReorderer : LuceneTestCase
                 int id = 0;
                 foreach (float[] vector in vectors)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new KnnFloatVectorField("f", vector, VectorSimilarityFunction.EUCLIDEAN));
                     doc.Add(new StoredField("id", id++));
                     writer.AddDocument(doc);
@@ -392,7 +392,7 @@ public class TestBpVectorReorderer : LuceneTestCase
             {
                 foreach (float[] vector in vectors)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     if (Random().NextBoolean())
                     {
                         for (int i = 0; i < Random().NextInt(3); i++)

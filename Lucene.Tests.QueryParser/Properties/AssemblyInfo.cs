@@ -1,3 +1,3 @@
-using Lucene.Net.Tests.TestFramework;
+using Lucene.Tests.Util;
 
 [assembly: Xunit.TestFramework(typeof(LuceneXunitFramework))]

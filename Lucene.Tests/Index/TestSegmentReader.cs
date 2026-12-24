@@ -9,7 +9,7 @@ namespace Lucene.Index;
 public class TestSegmentReader : LuceneTestCase
 {
     private Lucene.Store.Directory dir;
-    private Lucene.Document.Document testDoc = new Lucene.Document.Document();
+    private Lucene.Documents.Document testDoc = new Lucene.Documents.Document();
     private SegmentReader reader = null;
     // TODO: Setup the reader w/ multiple documents
     public override void SetUp()
@@ -40,7 +40,7 @@ public class TestSegmentReader : LuceneTestCase
     {
         AssertTrue(reader.NumDocs() == 1);
         AssertTrue(reader.MaxDoc() >= 1);
-        Lucene.Document.Document result = reader.StoredFields().Document(0);
+        Lucene.Documents.Document result = reader.StoredFields().Document(0);
         AssertTrue(result != null);
         // There are 2 unstored fields on the document that are not preserved across writing
         AssertTrue(DocHelper.NumFields(result) == DocHelper.NumFields(testDoc) - DocHelper.unstored.Count);

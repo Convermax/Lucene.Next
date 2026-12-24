@@ -1,5 +1,5 @@
 name	state	total	failed	slow	skipped	seconds	names	slowNames
-Lucene.Queries.Function.Docvalues.TestBoolValOfNumericDVs	done	1	0	0	0	4.4		
+Lucene.Queries.Function.DocValues.TestBoolValOfNumericDVs	done	1	0	0	0	4.4		
 Lucene.Queries.Function.TestDocValuesFieldSources	done	1	0	0	0	3.4		
 Lucene.Queries.Function.TestFieldScoreQuery	done	8	0	0	0	4		
 Lucene.Queries.Function.TestFunctionMatchQuery	done	2	0	0	0	5.5		

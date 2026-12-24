@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Index;
@@ -46,7 +46,7 @@ public class TestQueryRescorer : LuceneTestCase
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(NewStringField("id", Convert.ToString(i), Field.Store.YES));
             d.Add(NewTextField(fieldName, RandomSentence(), Field.Store.NO));
             w.AddDocument(d);
@@ -119,11 +119,11 @@ public class TestQueryRescorer : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "0", Field.Store.YES));
         doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         // 1 extra token, but wizard and oz are close;
         doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
@@ -156,11 +156,11 @@ public class TestQueryRescorer : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "0", Field.Store.YES));
         doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         // 1 extra token, but wizard and oz are close;
         doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
@@ -190,11 +190,11 @@ public class TestQueryRescorer : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "0", Field.Store.YES));
         doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         // 1 extra token, but wizard and oz are close;
         doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
@@ -244,11 +244,11 @@ public class TestQueryRescorer : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "0", Field.Store.YES));
         doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         // 1 extra token, but wizard and oz are close;
         doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
@@ -315,11 +315,11 @@ public class TestQueryRescorer : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig());
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "0", Field.Store.YES));
         doc.Add(NewTextField("field", "wizard the the the the the oz", Field.Store.NO));
         w.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         // 1 extra token, but wizard and oz are close;
         doc.Add(NewTextField("field", "wizard oz the the the the the the", Field.Store.NO));
@@ -355,7 +355,7 @@ public class TestQueryRescorer : LuceneTestCase
         int maxValue = TestUtil.NextInt(Random(), 10, 1000000);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.YES));
             int numTokens = TestUtil.NextInt(Random(), 1, 10);
             StringBuilder b = new StringBuilder();

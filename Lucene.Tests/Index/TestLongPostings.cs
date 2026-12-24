@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
@@ -88,9 +88,9 @@ public class TestLongPostings : LuceneTestCase
         RandomIndexWriter riw = new RandomIndexWriter(Random(), dir, iwc);
         for (int idx = 0; idx < NUM_DOCS; idx++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             string s = isS1[idx] ? s1 : s2;
-            Lucene.Document.Field f = NewTextField("field", s, Field.Store.NO);
+            Lucene.Documents.Field f = NewTextField("field", s, Field.Store.NO);
             int count = TestUtil.NextInt(Random(), 1, 4);
             for (int ct = 0; ct < count; ct++)
             {
@@ -312,9 +312,9 @@ public class TestLongPostings : LuceneTestCase
             ft.SetIndexOptions(options);
             for (int idx = 0; idx < NUM_DOCS; idx++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 string s = isS1[idx] ? s1 : s2;
-                Lucene.Document.Field f = NewField("field", s, ft);
+                Lucene.Documents.Field f = NewField("field", s, ft);
                 int count = TestUtil.NextInt(Random(), 1, 4);
                 for (int ct = 0; ct < count; ct++)
                 {

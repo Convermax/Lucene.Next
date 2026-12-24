@@ -1,5 +1,5 @@
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -22,14 +22,14 @@ public class TestShingleAnalyzerWrapper : BaseTokenStreamTestCase
         analyzer = new ShingleAnalyzerWrapper(new MockAnalyzer(Random(), MockTokenizer.WHITESPACE, false), 2);
         directory = NewDirectory();
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(directory, new Lucene.Index.IndexWriterConfig(analyzer));
-        Lucene.Document.Document doc;
-        doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc;
+        doc = new Lucene.Documents.Document();
         doc.Add(new TextField("content", "please divide this sentence into shingles", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new TextField("content", "just another test sentence", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new TextField("content", "a sentence which contains no test", Field.Store.YES));
         writer.AddDocument(doc);
         writer.Dispose();

@@ -38,7 +38,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
         Lucene.Index.DirectoryReader r = null;
         for (int docCount = 0; docCount < numDocs; docCount++)
         {
-            Lucene.Document.Document doc = docs.NextDoc();
+            Lucene.Documents.Document doc = docs.NextDoc();
             ids.Add(new BytesRef(doc["docid"]));
             w.AddDocument(doc);
             if (Random().NextInt(20) == 17)

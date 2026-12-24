@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Search.Similarities;
@@ -759,10 +759,10 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         CannedNormSimilarity sim = new CannedNormSimilarity(norms);
         conf.SetSimilarity(sim);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field idField = new StringField("id", "", Field.Store.NO);
-        Lucene.Document.Field indexedField = new TextField("indexed", "", Field.Store.NO);
-        Lucene.Document.Field dvField = new NumericDocValuesField("dv", 0);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field idField = new StringField("id", "", Field.Store.NO);
+        Lucene.Documents.Field indexedField = new TextField("indexed", "", Field.Store.NO);
+        Lucene.Documents.Field dvField = new NumericDocValuesField("dv", 0);
         doc.Add(idField);
         doc.Add(indexedField);
         doc.Add(dvField);
@@ -771,7 +771,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             idField.SetStringValue(Convert.ToString(i));
             if (docsWithField[i] == false)
             {
-                Lucene.Document.Document doc2 = new Lucene.Document.Document();
+                Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
                 doc2.Add(idField);
                 writer.AddDocument(doc2);
             }
@@ -886,7 +886,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    protected override void AddRandomFields(Lucene.Document.Document doc)
+    protected override void AddRandomFields(Lucene.Documents.Document doc)
     {
         // TODO: improve
         doc.Add(new TextField("foobar", TestUtil.RandomSimpleString(Random()), Field.Store.NO));
@@ -933,7 +933,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         IList<int> toDelete = new List<int>();
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new StringField("id", "" + i, Field.Store.NO));
             if (Random().NextInt(5) == 1)
             {
@@ -1010,10 +1010,10 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         Lucene.Index.IndexWriterConfig conf = NewIndexWriterConfig(analyzer, NoMergePolicy.INSTANCE);
         conf.SetSimilarity(new CannedNormSimilarity(norms));
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field idField = new StringField("id", "", Field.Store.NO);
-        Lucene.Document.Field indexedField = new TextField("indexed", "", Field.Store.NO);
-        Lucene.Document.Field dvField = new NumericDocValuesField("dv", 0);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field idField = new StringField("id", "", Field.Store.NO);
+        Lucene.Documents.Field indexedField = new TextField("indexed", "", Field.Store.NO);
+        Lucene.Documents.Field dvField = new NumericDocValuesField("dv", 0);
         doc.Add(idField);
         doc.Add(indexedField);
         doc.Add(dvField);
@@ -1022,7 +1022,7 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
             idField.SetStringValue(Convert.ToString(i));
             if (docsWithField[i] == false)
             {
-                Lucene.Document.Document doc2 = new Lucene.Document.Document();
+                Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
                 doc2.Add(idField);
                 writer.AddDocument(doc2);
             }
@@ -1099,8 +1099,8 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         CannedNormSimilarity sim = new CannedNormSimilarity(new long[] { 42, 10, 20 });
         conf.SetSimilarity(sim);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field indexedField = new TextField("indexed", "a", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field indexedField = new TextField("indexed", "a", Field.Store.NO);
         doc.Add(indexedField);
         for (int i = 0; i < 3; ++i)
         {
@@ -1135,10 +1135,10 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
         CannedNormSimilarity sim = new CannedNormSimilarity(new long[] { 42, 10, 20 });
         conf.SetSimilarity(sim);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir, conf);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field indexedField = new TextField("indexed", "a", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field indexedField = new TextField("indexed", "a", Field.Store.NO);
         doc.Add(indexedField);
-        Lucene.Document.Document emptyDoc = new Lucene.Document.Document();
+        Lucene.Documents.Document emptyDoc = new Lucene.Documents.Document();
         for (int i = 0; i < 3; ++i)
         {
             writer.AddDocument(doc);

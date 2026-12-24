@@ -1,8 +1,8 @@
-using Lucene.Queryparser.Flexible.Core.Builders;
-using Lucene.Queryparser.Flexible.Core.Config;
-using Lucene.Queryparser.Flexible.Core.Nodes;
-using Lucene.Queryparser.Flexible.Core.Parser;
-using Lucene.Queryparser.Flexible.Core.Processors;
+using Lucene.QueryParsers.Flexible.Core.Builders;
+using Lucene.QueryParsers.Flexible.Core.Config;
+using Lucene.QueryParsers.Flexible.Core.Nodes;
+using Lucene.QueryParsers.Flexible.Core.Parser;
+using Lucene.QueryParsers.Flexible.Core.Processors;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -15,7 +15,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Core;
+namespace Lucene.QueryParsers.Flexible.Core;
 
 public class QueryParserHelper
 {

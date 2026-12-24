@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Tests.Analysis;
@@ -20,7 +20,7 @@ public class TestReadOnlyIndex : LuceneTestCase, IDisposable
         Analyzer analyzer = new MockAnalyzer(Random());
         Lucene.Store.Directory directory = NewFSDirectory(indexPath);
         RandomIndexWriter iwriter = new RandomIndexWriter(Random(), directory, analyzer);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("fieldname", text, Field.Store.YES));
         iwriter.AddDocument(doc);
         iwriter.Dispose();
@@ -47,7 +47,7 @@ public class TestReadOnlyIndex : LuceneTestCase, IDisposable
         StoredFields storedFields = isearcher.StoredFields();
         for (int i = 0; i < hits.scoreDocs.Length; i++)
         {
-            Lucene.Document.Document hitDoc = storedFields.Document(hits.scoreDocs[i].doc);
+            Lucene.Documents.Document hitDoc = storedFields.Document(hits.scoreDocs[i].doc);
             AssertEquals(text, hitDoc["fieldname"]);
         }
 

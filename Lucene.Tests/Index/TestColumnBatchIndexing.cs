@@ -1,10 +1,10 @@
-using Lucene.Document;
-using Lucene.Document.Column;
+using Lucene.Documents;
+using Lucene.Documents.Columns;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using static Lucene.Document.Column.ColumnBatchTestUtil;
+using static Lucene.Documents.Columns.ColumnBatchTestUtil;
 
 namespace Lucene.Index;
 
@@ -109,14 +109,14 @@ public class TestColumnBatchIndexing : LuceneTestCase
                 // to the cap and then verify the next addDocument is the one that fails.
                 for (int i = 0; i < maxDocs; i++)
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new NumericDocValuesField("v", i));
                     w.AddDocument(doc);
                 }
 
                 ArgumentException overflow = ExpectThrows<ArgumentException>(typeof(ArgumentException), (() =>
                 {
-                    Lucene.Document.Document doc = new Lucene.Document.Document();
+                    Lucene.Documents.Document doc = new Lucene.Documents.Document();
                     doc.Add(new NumericDocValuesField("v", 999));
                     w.AddDocument(doc);
                 }));
@@ -191,7 +191,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         StoredFields storedFields = leaf.StoredFields();
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Document.Document doc = storedFields.Document(i);
+            Lucene.Documents.Document doc = storedFields.Document(i);
             AssertEquals(storedValues[i], doc.GetField("stored_field").NumericValue().LongValue());
             // non-stored column should not appear
             AssertNull(doc.GetField("dv_only"));
@@ -456,7 +456,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             int next = 0;
             for (int d = 0; d < totalDocs; d++)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 if (next < docIds.Length && docIds[next] == d)
                 {
                     doc.Add(new StringField("field", values[next], Field.Store.YES));
@@ -811,7 +811,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
             200
         };
         w.AddBatch(SimpleBatch(2, new ArrayLongColumn("v", NumericDocValuesField.TYPE, recoveryIds, recoveryVals)));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("v", 999));
         w.AddDocument(doc);
         // The failed batch's 5 reserved doc-ids are all marked deleted, the resulting
@@ -859,7 +859,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         // segment is pruned before the recovery starts a new one.
         w.Commit();
         // Recovery via a single addDocument followed by another addBatch.
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new NumericDocValuesField("v", 777));
         w.AddDocument(doc);
         int[] recoveryIds = new[]
@@ -1134,14 +1134,14 @@ public class TestColumnBatchIndexing : LuceneTestCase
         // Docs 0..2 (batch A) had no stored column — empty frames retroactively filled in.
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Document.Document doc = storedFields.Document(i);
+            Lucene.Documents.Document doc = storedFields.Document(i);
             AssertNull("doc " + i + " should have no stored 'v' field", doc.GetField("v"));
         }
 
         // Docs 3..5 (batch B) have the stored numeric value.
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Document.Document doc = storedFields.Document(3 + i);
+            Lucene.Documents.Document doc = storedFields.Document(3 + i);
             AssertEquals(storedValues[i], doc.GetField("v").NumericValue().LongValue());
         }
 
@@ -1184,7 +1184,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         StoredFields storedFields = leaf.StoredFields();
         for (int i = 0; i < leaf.MaxDoc(); i++)
         {
-            Lucene.Document.Document doc = storedFields.Document(i);
+            Lucene.Documents.Document doc = storedFields.Document(i);
             AssertTrue("doc " + i + " should have no stored fields", doc.GetFields().IsEmpty());
         }
 
@@ -1205,11 +1205,11 @@ public class TestColumnBatchIndexing : LuceneTestCase
         Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc);
         // batch (3) → doc → batch (2) → doc, expecting docs 0..6 in order.
         w.AddBatch(SimpleBatch(3, new ArrayLongColumn("v", NumericDocValuesField.TYPE, new int[] { 0, 1, 2 }, new long[] { 10, 20, 30 })));
-        Lucene.Document.Document d3 = new Lucene.Document.Document();
+        Lucene.Documents.Document d3 = new Lucene.Documents.Document();
         d3.Add(new NumericDocValuesField("v", 40));
         w.AddDocument(d3);
         w.AddBatch(SimpleBatch(2, new ArrayLongColumn("v", NumericDocValuesField.TYPE, new int[] { 0, 1 }, new long[] { 50, 60 })));
-        Lucene.Document.Document d6 = new Lucene.Document.Document();
+        Lucene.Documents.Document d6 = new Lucene.Documents.Document();
         d6.Add(new NumericDocValuesField("v", 70));
         w.AddDocument(d6);
         w.ForceMerge(1);
@@ -1330,7 +1330,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         // Segment A via addDocument: values 10, 20, 30.
         for (int i = 0; i < 3; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("v", 10L * (i + 1)));
             w.AddDocument(doc);
         }
@@ -1512,7 +1512,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         {
             foreach (ParityDoc d in docs)
             {
-                Lucene.Document.Document doc = new Lucene.Document.Document();
+                Lucene.Documents.Document doc = new Lucene.Documents.Document();
                 if (d.num != null)
                     doc.Add(new NumericDocValuesField("num", d.num.Value));
                 if (d.snum != null)
@@ -1607,7 +1607,7 @@ public class TestColumnBatchIndexing : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousColumnBatch : Lucene.Document.Column.ColumnBatch
+    private sealed class AnonymousColumnBatch : Lucene.Documents.Columns.ColumnBatch
     {
         private readonly int batchSize;
         private readonly IList<Column> cols;

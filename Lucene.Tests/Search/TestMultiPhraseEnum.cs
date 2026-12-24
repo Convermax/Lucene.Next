@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Util;
 
@@ -15,7 +15,7 @@ public class TestMultiPhraseEnum : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergePolicy(NewLogMergePolicy());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("field", "foo bar", Field.Store.NO));
         writer.AddDocument(doc);
         Lucene.Index.DirectoryReader ir = DirectoryReader.Open(writer);
@@ -42,14 +42,14 @@ public class TestMultiPhraseEnum : LuceneTestCase
         Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig();
         iwc.SetMergePolicy(NewLogMergePolicy());
         Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, iwc);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("field", "foo", Field.Store.NO));
         writer.AddDocument(doc);
-        writer.AddDocument(new Lucene.Document.Document());
-        doc = new Lucene.Document.Document();
+        writer.AddDocument(new Lucene.Documents.Document());
+        doc = new Lucene.Documents.Document();
         doc.Add(new TextField("field", "foo bar", Field.Store.NO));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(new TextField("field", "bar", Field.Store.NO));
         writer.AddDocument(doc);
         writer.ForceMerge(1);

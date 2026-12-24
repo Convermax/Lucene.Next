@@ -1,5 +1,5 @@
 using Lucene.Analysis;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
@@ -49,7 +49,7 @@ public class TestSearch : LuceneTestCase
         };
         for (int j = 0; j < docs.Length; j++)
         {
-            Lucene.Document.Document d = new Lucene.Document.Document();
+            Lucene.Documents.Document d = new Lucene.Documents.Document();
             d.Add(NewTextField("contents", docs[j], Field.Store.YES));
             d.Add(new NumericDocValuesField("id", j));
             writer.AddDocument(d);
@@ -73,7 +73,7 @@ public class TestSearch : LuceneTestCase
             StoredFields storedFields = searcher.StoredFields();
             for (int i = 0; i < hits.Length && i < 10; i++)
             {
-                Lucene.Document.Document d = storedFields.Document(hits[i].doc);
+                Lucene.Documents.Document d = storedFields.Document(hits[i].doc);
                 @out.Println(i + " " + hits[i].score + " " + d["contents"]);
             }
         }

@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Util;
 
@@ -191,17 +191,17 @@ public class LineFileDocs : IDisposable
     private static readonly char SEP = '\t';
     private sealed class DocState
     {
-        internal readonly Lucene.Document.Document doc;
-        internal readonly Lucene.Document.Field titleTokenized;
-        internal readonly Lucene.Document.Field title;
-        internal readonly Lucene.Document.Field body;
-        internal readonly Lucene.Document.Field id;
-        internal readonly Lucene.Document.Field idNum;
-        internal readonly Lucene.Document.Field date;
-        internal readonly Lucene.Document.Field pageViews;
+        internal readonly Lucene.Documents.Document doc;
+        internal readonly Lucene.Documents.Field titleTokenized;
+        internal readonly Lucene.Documents.Field title;
+        internal readonly Lucene.Documents.Field body;
+        internal readonly Lucene.Documents.Field id;
+        internal readonly Lucene.Documents.Field idNum;
+        internal readonly Lucene.Documents.Field date;
+        internal readonly Lucene.Documents.Field pageViews;
         public DocState()
         {
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             title = new KeywordField("title", "", Field.Store.NO);
             doc.Add(title);
             FieldType ft = new FieldType(TextField.TYPE_STORED);
@@ -209,9 +209,9 @@ public class LineFileDocs : IDisposable
             ft.SetStoreTermVectors(true);
             ft.SetStoreTermVectorOffsets(true);
             ft.SetStoreTermVectorPositions(true);
-            titleTokenized = new Lucene.Document.Field("titleTokenized", "", ft);
+            titleTokenized = new Lucene.Documents.Field("titleTokenized", "", ft);
             doc.Add(titleTokenized);
-            body = new Lucene.Document.Field("body", "", ft);
+            body = new Lucene.Documents.Field("body", "", ft);
             doc.Add(body);
             id = new StringField("docid", "", Field.Store.YES);
             doc.Add(id);
@@ -229,7 +229,7 @@ public class LineFileDocs : IDisposable
     /// <summary>
     /// Note: Document instance is re-used per-thread
     /// </summary>
-    public virtual Lucene.Document.Document NextDoc()
+    public virtual Lucene.Documents.Document NextDoc()
     {
         string line;
         lock (this)
@@ -281,7 +281,7 @@ public class LineFileDocs : IDisposable
         if (random.NextInt(5) == 4)
         {
             // Make some sparse fields
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             foreach (IndexableField field in docState.doc)
             {
                 doc.Add(field);

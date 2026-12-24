@@ -1,7 +1,7 @@
 using Lucene.Codecs.Lucene90.Compressing;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
-using Lucene.Tests.Mockfile;
+using Lucene.Tests.MockFile;
 using Lucene.Tests.Store;
 using Lucene.Tests.Util;
 

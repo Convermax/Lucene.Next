@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Util;
@@ -31,10 +31,10 @@ public class TestBinaryDocValueSelector : LuceneTestCase
         {
             using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, new Lucene.Index.IndexWriterConfig(null).SetMergePolicy(NoMergePolicy.INSTANCE)))
             {
-                Lucene.Document.Document withKey = new Lucene.Document.Document();
+                Lucene.Documents.Document withKey = new Lucene.Documents.Document();
                 withKey.Add(new BinaryDocValuesField("textOrd", new BytesRef("1")));
                 w.AddDocument(withKey);
-                Lucene.Document.Document withoutKey = new Lucene.Document.Document();
+                Lucene.Documents.Document withoutKey = new Lucene.Documents.Document();
                 withoutKey.Add(new StringField("delete", "yes", Field.Store.NO));
                 w.AddDocument(withoutKey);
                 w.DeleteDocuments(new Term("delete", "yes"));
@@ -82,7 +82,7 @@ public class TestBinaryDocValueSelector : LuceneTestCase
         int docPerSeg = (int)(Math.Ceiling((double)(docNum) / segNum));
         for (int i = 0; i < docNum; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new NumericDocValuesField("ord", i));
             doc.Add(new BinaryDocValuesField("textOrd", new BytesRef(Convert.ToString(i))));
             if (i % 2 == 0)

@@ -54,9 +54,9 @@ public class TestMinimalCodec : LuceneTestCase
     /// <summary>
     /// returns a basic document with no indexed fields
     /// </summary>
-    private static Lucene.Document.Document BasicDocument()
+    private static Lucene.Documents.Document BasicDocument()
     {
-        return new Lucene.Document.Document();
+        return new Lucene.Documents.Document();
     }
 
     /// <summary>

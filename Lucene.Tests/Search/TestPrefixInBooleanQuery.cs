@@ -1,4 +1,4 @@
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
@@ -15,8 +15,8 @@ public class TestPrefixInBooleanQuery : LuceneTestCase, IDisposable
     {
         directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
-        Lucene.Document.Field field = NewStringField(FIELD, "meaninglessnames", Field.Store.NO);
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
+        Lucene.Documents.Field field = NewStringField(FIELD, "meaninglessnames", Field.Store.NO);
         doc.Add(field);
         for (int i = 0; i < 5137; ++i)
         {

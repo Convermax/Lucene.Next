@@ -1,7 +1,7 @@
 using System.Text;
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Tests.Index;
@@ -134,11 +134,11 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             payloadAtt = ts.GetAttribute<PayloadAttribute>(typeof(PayloadAttribute));
         }
 
-        Lucene.Analysis.Tokenattributes.FlagsAttribute flagsAtt = null;
+        Lucene.Analysis.TokenAttributes.FlagsAttribute flagsAtt = null;
         if (flags != null)
         {
-            AssertTrue("has no FlagsAttribute", ts.HasAttribute(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute)));
-            flagsAtt = ts.GetAttribute<Lucene.Analysis.Tokenattributes.FlagsAttribute>(typeof(Lucene.Analysis.Tokenattributes.FlagsAttribute));
+            AssertTrue("has no FlagsAttribute", ts.HasAttribute(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute)));
+            flagsAtt = ts.GetAttribute<Lucene.Analysis.TokenAttributes.FlagsAttribute>(typeof(Lucene.Analysis.TokenAttributes.FlagsAttribute));
         }
 
         BoostAttribute boostAtt = null;
@@ -746,12 +746,12 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
     private static void CheckRandomData(Random random, Analyzer a, int iterations, int maxWordLength, bool useCharFilter, bool simple, bool graphOffsetsAreCorrect, RandomIndexWriter iw)
     {
-        Lucene.Document.Document doc = null;
-        Lucene.Document.Field field = null, currentField = null;
+        Lucene.Documents.Document doc = null;
+        Lucene.Documents.Field field = null, currentField = null;
         System.IO.StringReader bogus = new System.IO.StringReader("");
         if (iw != null)
         {
-            doc = new Lucene.Document.Document();
+            doc = new Lucene.Documents.Document();
             FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
             if (random.NextBoolean())
             {
@@ -785,7 +785,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     break;
             }
 
-            currentField = field = new Lucene.Document.Field("dummy", bogus, ft);
+            currentField = field = new Lucene.Documents.Field("dummy", bogus, ft);
             doc.Add(currentField);
         }
 
@@ -801,7 +801,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     {
                         // pile up a multivalued field
                         IndexableFieldType ft = field.FieldType();
-                        currentField = new Lucene.Document.Field("dummy", bogus, ft);
+                        currentField = new Lucene.Documents.Field("dummy", bogus, ft);
                         doc.Add(currentField);
                     }
                     else
@@ -881,7 +881,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         CheckAnalysisConsistency(random, a, useCharFilter, text, graphOffsetsAreCorrect, null);
     }
 
-    private static void CheckAnalysisConsistency(Random random, Analyzer a, bool useCharFilter, string text, bool graphOffsetsAreCorrect, Lucene.Document.Field field)
+    private static void CheckAnalysisConsistency(Random random, Analyzer a, bool useCharFilter, string text, bool graphOffsetsAreCorrect, Lucene.Documents.Field field)
     {
         if (VERBOSE)
         {

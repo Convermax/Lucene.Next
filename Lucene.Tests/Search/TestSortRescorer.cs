@@ -1,5 +1,5 @@
 using System.Text;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Index;
@@ -17,17 +17,17 @@ public class TestSortRescorer : LuceneTestCase
         base.SetUp();
         dir = NewDirectory();
         RandomIndexWriter iw = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig().SetSimilarity(new ClassicSimilarity()));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "1", Field.Store.YES));
         doc.Add(NewTextField("body", "some contents and more contents", Field.Store.NO));
         doc.Add(new NumericDocValuesField("popularity", 5));
         iw.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "2", Field.Store.YES));
         doc.Add(NewTextField("body", "another document with different contents", Field.Store.NO));
         doc.Add(new NumericDocValuesField("popularity", 20));
         iw.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewStringField("id", "3", Field.Store.YES));
         doc.Add(NewTextField("body", "crappy contents", Field.Store.NO));
         doc.Add(new NumericDocValuesField("popularity", 2));
@@ -112,7 +112,7 @@ public class TestSortRescorer : LuceneTestCase
         int maxValue = TestUtil.NextInt(Random(), 10, 1000000);
         for (int i = 0; i < numDocs; i++)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(NewStringField("id", "" + i, Field.Store.YES));
             int numTokens = TestUtil.NextInt(Random(), 1, 10);
             StringBuilder b = new StringBuilder();

@@ -1,6 +1,6 @@
 using Lucene.Analysis;
-using Lucene.Queryparser.Classic;
-using Lucene.Queryparser.Xml.Builders;
+using Lucene.QueryParsers.Classic;
+using Lucene.QueryParsers.Xml.Builders;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
@@ -13,7 +13,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Xml;
+namespace Lucene.QueryParsers.Xml;
 
 public class CorePlusExtensionsParser : CorePlusQueriesParser
 {

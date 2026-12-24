@@ -1,7 +1,7 @@
 using System.Text;
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
-using Lucene.Document;
+using Lucene.Analysis.TokenAttributes;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search.Similarities;
 using Lucene.Tests.Analysis;
@@ -29,17 +29,17 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         directory = NewDirectory();
         Analyzer analyzer = new AnonymousAnalyzer();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, analyzer);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "one two three four five", Field.Store.YES));
         doc.Add(NewTextField("repeated", "this is a repeated field - first part", Field.Store.YES));
-        Lucene.Document.Field repeatedField = NewTextField("repeated", "second part of a repeated field", Field.Store.YES);
+        Lucene.Documents.Field repeatedField = NewTextField("repeated", "second part of a repeated field", Field.Store.YES);
         doc.Add(repeatedField);
         doc.Add(NewTextField("palindrome", "one two three two one", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("nonexist", "phrase exist notexist exist found", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("nonexist", "phrase exist notexist exist found", Field.Store.YES));
         writer.AddDocument(doc);
         reader = writer.GetReader();
@@ -163,7 +163,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         Lucene.Store.Directory directory = NewDirectory();
         Analyzer stopAnalyzer = new MockAnalyzer(Random(), MockTokenizer.SIMPLE, true, MockTokenFilter.ENGLISH_STOPSET);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(stopAnalyzer));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "the stop words are here", Field.Store.YES));
         writer.AddDocument(doc);
         IndexReader reader = writer.GetReader();
@@ -182,10 +182,10 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     {
         Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("source", "marketing info", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("contents", "foobar", Field.Store.YES));
         doc.Add(NewTextField("source", "marketing info", Field.Store.YES));
         writer.AddDocument(doc);
@@ -205,13 +205,13 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         QueryUtils.Check(Random(), termQuery, searcher);
         reader.Dispose();
         writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE));
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("contents", "map entry woo", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("contents", "woo map entry", Field.Store.YES));
         writer.AddDocument(doc);
-        doc = new Lucene.Document.Document();
+        doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("contents", "map foobarword entry woo", Field.Store.YES));
         writer.AddDocument(doc);
         reader = writer.GetReader();
@@ -242,13 +242,13 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
     {
         Lucene.Store.Directory directory = NewDirectory();
         RandomIndexWriter writer = new RandomIndexWriter(Random(), directory, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NewLogMergePolicy()).SetSimilarity(new BM25Similarity()));
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(NewTextField("field", "foo firstname lastname foo", Field.Store.YES));
         writer.AddDocument(doc);
-        Lucene.Document.Document doc2 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
         doc2.Add(NewTextField("field", "foo firstname zzz lastname foo", Field.Store.YES));
         writer.AddDocument(doc2);
-        Lucene.Document.Document doc3 = new Lucene.Document.Document();
+        Lucene.Documents.Document doc3 = new Lucene.Documents.Document();
         doc3.Add(NewTextField("field", "foo firstname zzz yyy lastname foo", Field.Store.YES));
         writer.AddDocument(doc3);
         IndexReader reader = writer.GetReader();
@@ -468,7 +468,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         tokens[2].Append("b");
         tokens[2].SetPositionIncrement(1);
         RandomIndexWriter writer = new RandomIndexWriter(Random(), dir);
-        Lucene.Document.Document doc = new Lucene.Document.Document();
+        Lucene.Documents.Document doc = new Lucene.Documents.Document();
         doc.Add(new TextField("field", new CannedTokenStream(tokens)));
         writer.AddDocument(doc);
         IndexReader r = writer.GetReader();
@@ -501,8 +501,8 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         Analyzer analyzer = new MockAnalyzer(Random());
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(analyzer).SetMergePolicy(NewLogMergePolicy()));
         IList<IList<string>> docs = new List<IList<string>>();
-        Lucene.Document.Document d = new Lucene.Document.Document();
-        Lucene.Document.Field f = NewTextField("f", "", Field.Store.NO);
+        Lucene.Documents.Document d = new Lucene.Documents.Document();
+        Lucene.Documents.Field f = NewTextField("f", "", Field.Store.NO);
         d.Add(f);
         Random r = Random();
         int NUM_DOCS = AtLeast(10);
@@ -660,7 +660,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         Collections.Shuffle(Arrays.AsList(docs), Random());
         foreach (string value in DOCS)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             doc.Add(new TextField("f", value, Field.Store.NO));
             w.AddDocument(doc);
         }
@@ -841,7 +841,7 @@ public class TestPhraseQuery : LuceneTestCase, IDisposable
         int numDocs = TEST_NIGHTLY ? AtLeast(128 * 8 * 8 * 3) : AtLeast(100); // at night, make sure some terms have skip data
         for (int i = 0; i < numDocs; ++i)
         {
-            Lucene.Document.Document doc = new Lucene.Document.Document();
+            Lucene.Documents.Document doc = new Lucene.Documents.Document();
             int numTerms = Random().NextInt(1 << Random().NextInt(5));
             string text = IntStream.Range(0, numTerms).MapToObj(((_) => Random().NextBoolean() ? "a" : Random().NextBoolean() ? "b" : "c")).Collect(Collectors.Joining(" "));
             doc.Add(new TextField("foo", text, Field.Store.NO));

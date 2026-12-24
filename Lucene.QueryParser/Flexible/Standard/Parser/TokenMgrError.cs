@@ -10,7 +10,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Flexible.Standard.Parser;
+namespace Lucene.QueryParsers.Flexible.Standard.Parser;
 
 public class TokenMgrError : Exception
 {

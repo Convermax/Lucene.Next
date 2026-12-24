@@ -1,4 +1,4 @@
-using Lucene.Analysis.Charfilter;
+using Lucene.Analysis.CharFilters;
 using Lucene.Tests.Analysis;
 using static Lucene.Analysis.Path.PathHierarchyTokenizer;
 

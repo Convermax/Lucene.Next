@@ -9,7 +9,7 @@ public class TestMergeRateLimiter : LuceneTestCase
     {
         Lucene.Store.Directory dir = NewDirectory();
         RandomIndexWriter w = new RandomIndexWriter(Random(), dir);
-        w.AddDocument(new Lucene.Document.Document());
+        w.AddDocument(new Lucene.Documents.Document());
         w.Dispose();
         MergeRateLimiter rateLimiter = new MergeRateLimiter(new MergePolicy.OneMergeProgress());
         AssertEquals(double.PositiveInfinity, rateLimiter.GetMBPerSec(), 0.0);

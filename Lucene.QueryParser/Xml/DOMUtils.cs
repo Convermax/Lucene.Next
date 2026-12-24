@@ -11,7 +11,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Diagnostics;
 
-namespace Lucene.Queryparser.Xml;
+namespace Lucene.QueryParsers.Xml;
 
 public class DOMUtils
 {

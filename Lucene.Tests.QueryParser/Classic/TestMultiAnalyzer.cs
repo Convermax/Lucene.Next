@@ -1,9 +1,9 @@
 using Lucene.Analysis;
-using Lucene.Analysis.Tokenattributes;
+using Lucene.Analysis.TokenAttributes;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 
-namespace Lucene.Queryparser.Classic;
+namespace Lucene.QueryParsers.Classic;
 
 public class TestMultiAnalyzer : BaseTokenStreamTestCase
 {

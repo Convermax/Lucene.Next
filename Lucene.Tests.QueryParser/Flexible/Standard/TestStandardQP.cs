@@ -1,10 +1,10 @@
 using Lucene.Analysis;
-using static Lucene.Document.DateTools;
+using static Lucene.Documents.DateTools;
 using Lucene.Index;
-using Lucene.Queryparser.Flexible.Core;
-using Lucene.Queryparser.Flexible.Standard.Config;
-using static Lucene.Queryparser.Flexible.Standard.Config.StandardQueryConfigHandler;
-using Lucene.Queryparser.Util;
+using Lucene.QueryParsers.Flexible.Core;
+using Lucene.QueryParsers.Flexible.Standard.Config;
+using static Lucene.QueryParsers.Flexible.Standard.Config.StandardQueryConfigHandler;
+using Lucene.QueryParsers.Util;
 using Lucene.Search;
 using Lucene.Tests.Analysis;
 using System;
@@ -21,7 +21,7 @@ using System.Diagnostics;
 using Xunit;
 using Xunit.Abstractions;
 
-namespace Lucene.Queryparser.Flexible.Standard;
+namespace Lucene.QueryParsers.Flexible.Standard;
 
 public class TestStandardQP : QueryParserTestBase
 {

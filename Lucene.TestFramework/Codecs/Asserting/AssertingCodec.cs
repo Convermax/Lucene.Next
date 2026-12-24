@@ -1,5 +1,5 @@
 using Lucene.Codecs;
-using Lucene.Codecs.Perfield;
+using Lucene.Codecs.PerField;
 using Lucene.Tests.Util;
 
 namespace Lucene.Tests.Codecs.Asserting;

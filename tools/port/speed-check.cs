@@ -16,14 +16,14 @@ using System.Globalization;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Lucene.Analysis.Standard;
-using Lucene.Document;
+using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Store;
 using static Lucene.Search.BooleanClause;
-using Doc = Lucene.Document.Document;
-using Field = Lucene.Document.Field;
+using Doc = Lucene.Documents.Document;
+using Field = Lucene.Documents.Field;
 using LDir = Lucene.Store.Directory;
 
 CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;

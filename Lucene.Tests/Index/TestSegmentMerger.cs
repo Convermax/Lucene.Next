@@ -15,11 +15,11 @@ public class TestSegmentMerger : LuceneTestCase
     private string mergedSegment = "test";
     // First segment to be merged
     private Lucene.Store.Directory merge1Dir;
-    private Lucene.Document.Document doc1 = new Lucene.Document.Document();
+    private Lucene.Documents.Document doc1 = new Lucene.Documents.Document();
     private SegmentReader reader1 = null;
     // Second Segment to be merged
     private Lucene.Store.Directory merge2Dir;
-    private Lucene.Document.Document doc2 = new Lucene.Document.Document();
+    private Lucene.Documents.Document doc2 = new Lucene.Documents.Document();
     private SegmentReader reader2 = null;
     public override void SetUp()
     {
@@ -67,11 +67,11 @@ public class TestSegmentMerger : LuceneTestCase
         SegmentReader mergedReader = new SegmentReader(new SegmentCommitInfo(mergeState.segmentInfo, 0, 0, -1L, -1L, -1L, StringHelper.RandomId()), Util.Version.LATEST.major, NewIOContext(Random()));
         AssertTrue(mergedReader != null);
         AssertTrue(mergedReader.NumDocs() == 2);
-        Lucene.Document.Document newDoc1 = mergedReader.StoredFields().Document(0);
+        Lucene.Documents.Document newDoc1 = mergedReader.StoredFields().Document(0);
         AssertTrue(newDoc1 != null);
         // There are 2 unstored fields on the document
         AssertTrue(DocHelper.NumFields(newDoc1) == DocHelper.NumFields(doc1) - DocHelper.unstored.Count);
-        Lucene.Document.Document newDoc2 = mergedReader.StoredFields().Document(1);
+        Lucene.Documents.Document newDoc2 = mergedReader.StoredFields().Document(1);
         AssertTrue(newDoc2 != null);
         AssertTrue(DocHelper.NumFields(newDoc2) == DocHelper.NumFields(doc2) - DocHelper.unstored.Count);
         PostingsEnum termDocs = TestUtil.Docs(Random(), mergedReader, DocHelper.TEXT_FIELD_2_KEY, new BytesRef("field"), null, 0);

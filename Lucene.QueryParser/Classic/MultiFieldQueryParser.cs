@@ -1,7 +1,7 @@
 using Lucene.Analysis;
 using Lucene.Search;
 
-namespace Lucene.Queryparser.Classic;
+namespace Lucene.QueryParsers.Classic;
 
 public class MultiFieldQueryParser : QueryParser
 {
