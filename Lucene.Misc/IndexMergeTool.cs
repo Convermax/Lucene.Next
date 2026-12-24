@@ -49,7 +49,6 @@ public class IndexMergeTool
                         break;
                     default:
                         throw new ArgumentException("unrecognized option: '" + args[index] + "'\n" + USAGE);
-                        break;
                 }
 
                 index++;

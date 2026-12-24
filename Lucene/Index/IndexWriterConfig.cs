@@ -125,11 +125,6 @@ public sealed class IndexWriterConfig : LiveIndexWriterConfig
     /// </summary>
     public IndexWriterConfig SetOpenMode(IndexWriterConfig.OpenMode openMode)
     {
-        if (openMode == null)
-        {
-            throw new ArgumentException("openMode must not be null");
-        }
-
         this.openMode = openMode;
         return this;
     }

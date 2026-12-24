@@ -426,7 +426,6 @@ public sealed class ExactPhraseMatcher : PhraseMatcher
 
         private readonly ImpactsEnum[] impactsEnums;
         private readonly int leadIndex;
-        private readonly ExactPhraseMatcher pclass;
 
         public AnonymousImpactsSource(ImpactsEnum[] impactsEnums, int leadIndex)
         {

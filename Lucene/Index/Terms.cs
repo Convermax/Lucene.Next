@@ -168,7 +168,7 @@ public abstract class Terms
                 firstiterator.SeekExact(size - 1);
                 return firstiterator.Term();
             }
-            catch (NotSupportedException _)
+            catch (NotSupportedException)
             {
             }
         }

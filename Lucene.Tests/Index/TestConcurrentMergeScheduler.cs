@@ -18,7 +18,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             this.pclass = pclass;
         }
 
-        internal bool doFail;
+        internal new bool doFail;
         internal bool hitExc;
         public override void SetDoFail()
         {

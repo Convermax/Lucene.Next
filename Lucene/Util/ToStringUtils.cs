@@ -53,13 +53,13 @@ public sealed class ToStringUtils
         {
             return b.Utf8ToString() + " " + b;
         }
-        catch (InvalidOperationException t)
+        catch (InvalidOperationException)
         {
             // If BytesRef isn't actually UTF-8, or it's e.g. a prefix of UTF-8
             // that ends mid-unicode-char, we fall back to hex:
             return b.ToString();
         }
-        catch (Exception t)
+        catch (Exception)
         {
             // If BytesRef isn't actually UTF-8, or it's e.g. a prefix of UTF-8
             // that ends mid-unicode-char, we fall back to hex:

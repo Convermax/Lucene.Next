@@ -30,7 +30,6 @@ public abstract class CompressingCodec : FilterCodec
                 return new LZ4WithPresetCompressingCodec(chunkSize, maxDocsPerChunk, withSegmentSuffix, blockShift);
             default:
                 throw new InvalidOperationException();
-                break;
         }
     }
 

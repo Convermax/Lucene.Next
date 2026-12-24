@@ -132,7 +132,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         {
             upperBound = Math.Min(MAXTOKENS_FORTESTING, checked(docCount * int.MaxValue));
         }
-        catch (ArithmeticException _)
+        catch (ArithmeticException)
         {
             upperBound = MAXTOKENS_FORTESTING;
         }
@@ -210,7 +210,7 @@ public abstract class BaseSimilarityTestCase : LuceneTestCase
         {
             upperBound = Math.Min(corpus.sumTotalTermFreq, checked(docFreq * int.MaxValue));
         }
-        catch (ArithmeticException _)
+        catch (ArithmeticException)
         {
             upperBound = corpus.sumTotalTermFreq;
         }

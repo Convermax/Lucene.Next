@@ -139,7 +139,7 @@ public class TestIndexWriterNRTIsCurrent : LuceneTestCase
                     {
                         currentReader.DecRef();
                     }
-                    catch (IOException _)
+                    catch (IOException)
                     {
                     }
                 }

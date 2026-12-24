@@ -325,7 +325,7 @@ internal sealed class Stemmer
             return true;
         }
 
-        private readonly WordContext context;
+        private new readonly WordContext context;
         private readonly Stemmer pclass;
         private readonly RootProcessor processor;
         public AnonymousStemCandidateProcessor(WordContext context, Stemmer pclass, RootProcessor processor) : base(context)

@@ -168,7 +168,6 @@ public class TestTermQuery : LuceneTestCase
             return base.CreateWeight(searcher, scoreMode, boost);
         }
 
-        private readonly Term t;
         private readonly AtomicInt32 scoreModeInWeight;
         public AnonymousTermQuery(Term t, AtomicInt32 scoreModeInWeight) : base(t)
         {

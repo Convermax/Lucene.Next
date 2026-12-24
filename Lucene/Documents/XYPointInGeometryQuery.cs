@@ -181,7 +181,6 @@ internal sealed class XYPointInGeometryQuery : Query
             return true;
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly XYPointInGeometryQuery pclass;
         private readonly ScoreMode scoreMode;

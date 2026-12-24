@@ -303,7 +303,6 @@ public abstract class FunctionValues
         }
 
         private readonly LeafReaderContext readerContext;
-        private readonly FunctionValues values;
         private readonly FunctionValues pclass;
         private readonly float l;
         private readonly float u;
@@ -327,7 +326,6 @@ public abstract class FunctionValues
         }
 
         private readonly LeafReaderContext readerContext;
-        private readonly FunctionValues values;
         private readonly FunctionValues pclass;
         private readonly float l;
         private readonly float u;
@@ -351,7 +349,6 @@ public abstract class FunctionValues
         }
 
         private readonly LeafReaderContext readerContext;
-        private readonly FunctionValues values;
         private readonly FunctionValues pclass;
         private readonly float l;
         private readonly float u;
@@ -375,7 +372,6 @@ public abstract class FunctionValues
         }
 
         private readonly LeafReaderContext readerContext;
-        private readonly FunctionValues values;
         private readonly FunctionValues pclass;
         private readonly float l;
         private readonly float u;

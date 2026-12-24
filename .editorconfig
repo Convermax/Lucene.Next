@@ -9,3 +9,65 @@ insert_final_newline = true
 trim_trailing_whitespace = true
 # Unneeded using lines: the editor shows them, tools/port/tidy.cs takes them out
 dotnet_diagnostic.IDE0005.severity = warning
+
+# What the compiler and the analyzers of .NET say about the library. It is decided here, without a #pragma in the code. A build prints
+# no warning.
+[Lucene*/**.cs]
+# Errors: each of these has been a slip of the translation, and more than once a bug
+# hides a member of the base class, where Java overrides it
+dotnet_diagnostic.CS0108.severity = error
+dotnet_diagnostic.CS0114.severity = error
+# code that is never reached, fields that nobody sets or nobody reads
+dotnet_diagnostic.CS0162.severity = error
+dotnet_diagnostic.CS0169.severity = error
+dotnet_diagnostic.CS0414.severity = error
+dotnet_diagnostic.CS0649.severity = error
+# a test that has only one answer: Java's object is a value here, or a class became a delegate
+dotnet_diagnostic.CS0183.severity = error
+dotnet_diagnostic.CS0184.severity = error
+dotnet_diagnostic.CS0472.severity = error
+# compares references, because one side is an object
+dotnet_diagnostic.CS0252.severity = error
+dotnet_diagnostic.CS0253.severity = error
+# numbers, letters and order by the culture of the machine
+dotnet_diagnostic.CA1304.severity = error
+dotnet_diagnostic.CA1305.severity = error
+dotnet_diagnostic.CA1310.severity = error
+dotnet_diagnostic.CA1311.severity = error
+# "throw e;" loses the stack
+dotnet_diagnostic.CA2200.severity = error
+# Stream.Read may give less than it is asked for
+dotnet_diagnostic.CA2022.severity = error
+# a pattern of string.Format that does not fit its arguments
+dotnet_diagnostic.CA2241.severity = error
+
+# Nothing: Java does the same, and means it
+# uses what is marked as obsolete
+dotnet_diagnostic.CS0618.severity = none
+# extends the sign of an int that goes into a long
+dotnet_diagnostic.CS0675.severity = none
+# a nested class with a type parameter of its own that has the same name
+dotnet_diagnostic.CS0693.severity = none
+# a switch over all constants of an enum, and nothing for others
+dotnet_diagnostic.CS8524.severity = none
+# an anonymous class keeps what it also hands to its base
+dotnet_diagnostic.CS9107.severity = none
+# macOS, where nobody runs this
+dotnet_diagnostic.CA1416.severity = none
+
+# The generators of Java wrote these, with variables for options that are not used
+[{*TokenizerImpl,HTMLStripCharFilter}.cs]
+dotnet_diagnostic.CS0414.severity = none
+
+# Tests switch parts of themselves off with "if (true)", make up names from numbers and look at the endings of file names.
+# What xunit advises is for tests that were written for it. These were written for JUnit
+[Lucene.Test*/**.cs]
+dotnet_diagnostic.CS0162.severity = none
+dotnet_diagnostic.CA1304.severity = none
+dotnet_diagnostic.CA1305.severity = none
+dotnet_diagnostic.CA1310.severity = none
+dotnet_diagnostic.CA1311.severity = none
+dotnet_diagnostic.xUnit1013.severity = none
+dotnet_diagnostic.xUnit1026.severity = none
+dotnet_diagnostic.xUnit2005.severity = none
+dotnet_diagnostic.xUnit2012.severity = none

@@ -786,7 +786,7 @@ public class IndexSearcher
         {
             leafCollector = collector.GetLeafCollector(ctx);
         }
-        catch (CollectionTerminatedException _)
+        catch (CollectionTerminatedException)
         {
             // there is no doc of interest in this reader context
             // continue with the following leaf
@@ -809,10 +809,10 @@ public class IndexSearcher
                 Bits acceptDocs = ScorerUtil.LikelyLiveDocs(ctx.Reader().GetLiveDocs());
                 scorer.Score(leafCollector, acceptDocs, minDocId, maxDocId);
             }
-            catch (CollectionTerminatedException _)
+            catch (CollectionTerminatedException)
             {
             }
-            catch (TimeLimitingBulkScorer.TimeExceededException _)
+            catch (TimeLimitingBulkScorer.TimeExceededException)
             {
                 partialResult = true;
             }

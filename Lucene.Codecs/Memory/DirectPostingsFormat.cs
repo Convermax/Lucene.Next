@@ -987,7 +987,7 @@ public sealed class DirectPostingsFormat : PostingsFormat
         private sealed class DirectIntersectTermsEnum : BaseTermsEnum
         {
             private readonly ByteRunnable byteRunnable;
-            protected readonly TransitionAccessor transitionAccessor;
+            internal readonly TransitionAccessor transitionAccessor;
             private readonly BytesRef commonSuffixRef;
             private int termOrd;
             private readonly BytesRef scratch = new BytesRef();

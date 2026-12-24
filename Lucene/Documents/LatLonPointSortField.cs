@@ -31,7 +31,7 @@ internal sealed class LatLonPointSortField : SortField
         return base.GetMissingValue();
     }
 
-    public new double GetMissingValueD()
+    public double GetMissingValueD()
     {
         return (double)(base.GetMissingValue());
     }

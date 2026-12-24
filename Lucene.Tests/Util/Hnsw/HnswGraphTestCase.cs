@@ -229,7 +229,6 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                     return (T)(object)(((ByteVectorValues)(vectors)).VectorValue(ord));
                 }
 
-                break;
             case FLOAT16:
                 {
                     return (T)(object)((Float16VectorValues)vectors).VectorValue(ord);
@@ -737,8 +736,6 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         }
 
         private readonly int numVectors;
-        private readonly long visitLimit;
-        private readonly KnnSearchStrategy searchStrategy;
         private readonly float finalMinScore;
         public AnonymousAbstractKnnCollector(int numVectors, long visitLimit, KnnSearchStrategy searchStrategy, float finalMinScore) : base(numVectors, visitLimit, searchStrategy)
         {
@@ -1915,7 +1912,6 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                     break;
                 default:
                     throw new ArgumentException("unknown vector encoding: " + GetVectorEncoding());
-                    break;
             }
         }
     }

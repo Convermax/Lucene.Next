@@ -250,7 +250,6 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
             return @delegate;
         }
 
-        private readonly Analyzer.ReuseStrategy reuseStrategy;
         private readonly Analyzer @delegate;
         public AnonymousAnalyzerWrapper(Analyzer.ReuseStrategy reuseStrategy, Analyzer @delegate) : base(reuseStrategy)
         {
@@ -312,7 +311,6 @@ public class TestMockAnalyzer : BaseTokenStreamTestCase
             return offsetGap;
         }
 
-        private readonly Analyzer.ReuseStrategy fallbackStrategy;
         private readonly Analyzer @delegate;
         private readonly // LUCENE-5324: check that it is possible to change the wrapper's gaps
         int positionGap;

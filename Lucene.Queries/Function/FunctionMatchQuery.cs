@@ -62,7 +62,7 @@ public sealed class FunctionMatchQuery : Query
             return this.pclass.matchCost;
         }
 
-        private readonly DocIdSetIterator approximation;
+        private new readonly DocIdSetIterator approximation;
         private readonly FunctionMatchQuery pclass;
         private readonly DoubleValues values;
         public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, FunctionMatchQuery pclass, DoubleValues values) : base(approximation)
@@ -89,7 +89,6 @@ public sealed class FunctionMatchQuery : Query
             return this.pclass.source.IsCacheable(ctx);
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly FunctionMatchQuery pclass;
         private readonly DoubleValuesSource vs;

@@ -230,10 +230,10 @@ public class TestUnicodeUtil : LuceneTestCase
                 AssertEquals(cpString.SubstringFromTo(rs, rs + rc), str);
                 continue;
             }
-            catch (IndexOutOfRangeException _)
+            catch (IndexOutOfRangeException)
             {
             }
-            catch (ArgumentException _)
+            catch (ArgumentException)
             {
             }
 

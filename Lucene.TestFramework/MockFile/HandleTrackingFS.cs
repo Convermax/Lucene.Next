@@ -89,7 +89,6 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        private readonly Stream @delegate;
         private readonly FileSystemInfo path;
         private readonly HandleTrackingFS pclass;
         public AnonymousFilterInputStream2(HandleTrackingFS pclass, Stream @delegate, FileSystemInfo path) : base(@delegate)
@@ -140,7 +139,6 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        private readonly Stream @delegate;
         private readonly FileSystemInfo path;
         private readonly HandleTrackingFS pclass;
         public AnonymousFilterOutputStream2(HandleTrackingFS pclass, Stream @delegate, FileSystemInfo path) : base(@delegate)
@@ -191,7 +189,6 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        private readonly FileChannel @delegate;
         private readonly FileSystemInfo path;
         private readonly HandleTrackingFS pclass;
         public AnonymousFilterFileChannel(HandleTrackingFS pclass, FileChannel @delegate, FileSystemInfo path) : base(@delegate)
@@ -242,7 +239,6 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        private readonly AsynchronousFileChannel @delegate;
         private readonly FileSystemInfo path;
         private readonly HandleTrackingFS pclass;
         public AnonymousFilterAsynchronousFileChannel(HandleTrackingFS pclass, AsynchronousFileChannel @delegate, FileSystemInfo path) : base(@delegate)
@@ -293,7 +289,6 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
             return this == obj;
         }
 
-        private readonly SeekableByteChannel @delegate;
         private readonly FileSystemInfo path;
         private readonly HandleTrackingFS pclass;
         public AnonymousFilterSeekableByteChannel(HandleTrackingFS pclass, SeekableByteChannel @delegate, FileSystemInfo path) : base(@delegate)
@@ -363,7 +358,7 @@ public abstract class HandleTrackingFS : FilterFileSystemProvider
         }
 
         private readonly DirectoryStream<FileSystemInfo> stream;
-        private readonly FilterFileSystem fileSystem;
+        private new readonly FilterFileSystem fileSystem;
         private readonly HandleTrackingFS pclass;
         private readonly FileSystemInfo dir;
         public AnonymousFilterDirectoryStream(HandleTrackingFS pclass, DirectoryStream<FileSystemInfo> stream, FilterFileSystem fileSystem, FileSystemInfo dir) : base(stream, fileSystem)

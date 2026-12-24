@@ -30,11 +30,6 @@ internal abstract class SpatialQuery : Query
             throw new ArgumentException("field must not be null");
         }
 
-        if (queryRelation == null)
-        {
-            throw new ArgumentException("queryRelation must not be null");
-        }
-
         this.field = field;
         this.queryRelation = queryRelation;
         this.geometries = (Geometry[])geometries.Clone();
@@ -98,7 +93,6 @@ internal abstract class SpatialQuery : Query
                     return ContainsPredicate();
                 default:
                     throw new ArgumentException("Unsupported query type :[" + queryRelation + "]");
-                    break;
             }
         }
     }
@@ -324,7 +318,6 @@ internal abstract class SpatialQuery : Query
                     return values.GetDocCount() == values.Size() ? GetSparseScorer(reader, boost, scoreMode) : GetDenseScorer(reader, boost, scoreMode);
                 default:
                     throw new ArgumentException("Unsupported query type :[" + queryRelation + "]");
-                    break;
             }
         }
 
@@ -917,7 +910,7 @@ internal abstract class SpatialQuery : Query
             Predicate<byte[]> leafPredicate = spatialVisitor.GetLeafPredicate(queryRelation);
             values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor7(leafPredicate, innerFunction));
         }
-        catch (CollectionTerminatedException _)
+        catch (CollectionTerminatedException)
         {
             return true;
         }

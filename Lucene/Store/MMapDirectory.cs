@@ -258,7 +258,7 @@ public class MMapDirectory : FSDirectory
                 return MemorySegmentIndexInput.NewInstance(resourceDescription, arena, Map(arena, resourceDescription, fc, advice, chunkSizePower, preloaded, fileSize), fileSize, chunkSizePower, confined, toReadAdvice, preloaded || withinAPage ? null : advice);
             }
         }
-        catch (Exception t)
+        catch (Exception)
         {
             arena.Dispose();
             throw;
@@ -410,7 +410,7 @@ public class MMapDirectory : FSDirectory
         {
             Logger.GetLogger(typeof(MMapDirectory).GetName()).Warning("Cannot read sysprop " + SHARED_ARENA_MAX_PERMITS_SYSPROP + ", so the default value will be used.");
         }
-        catch (SecurityException _)
+        catch (SecurityException)
         {
             Logger.GetLogger(typeof(MMapDirectory).GetName()).Warning("Cannot read sysprop " + SHARED_ARENA_MAX_PERMITS_SYSPROP + ", so the default value will be used.");
         }

@@ -124,7 +124,6 @@ public sealed class ConstantScoreScorer : Scorer
             return this.twoPhaseIterator.MatchCost();
         }
 
-        private readonly DocIdSetIterator approximation;
         private readonly TwoPhaseIterator twoPhaseIterator;
         public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, TwoPhaseIterator twoPhaseIterator) : base(approximation)
         {

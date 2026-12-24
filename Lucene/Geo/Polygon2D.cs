@@ -25,7 +25,7 @@ internal sealed class Polygon2D : Component2D
     /// <summary>
     /// tree of holes, or null
     /// </summary>
-    protected readonly Component2D holes;
+    internal readonly Component2D holes;
     /// <summary>
     /// Edges of the polygon represented as a 2-d interval tree.
     /// </summary>

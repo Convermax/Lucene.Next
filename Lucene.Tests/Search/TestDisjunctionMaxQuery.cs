@@ -180,7 +180,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
                 AssertEquals("score #" + i + " is not the same", score, h[i].score, SCORE_COMP_THRESH);
             }
         }
-        catch (Exception e)
+        catch (Exception)
         {
             PrintHits("testSimpleEqualScores1", h, s);
             throw;
@@ -201,7 +201,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
                 AssertEquals("score #" + i + " is not the same", score, h[i].score, SCORE_COMP_THRESH);
             }
         }
-        catch (Exception e)
+        catch (Exception)
         {
             PrintHits("testSimpleEqualScores2", h, s);
             throw;
@@ -222,7 +222,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
                 AssertEquals("score #" + i + " is not the same", score, h[i].score, SCORE_COMP_THRESH);
             }
         }
-        catch (Exception e)
+        catch (Exception)
         {
             PrintHits("testSimpleEqualScores3", h, s);
             throw;
@@ -244,7 +244,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
             AssertTrue("d2 does not have better score then others: " + score0 + " >? " + score1, score0 > score1);
             AssertEquals("d4 and d1 don't have equal scores", score1, score2, SCORE_COMP_THRESH);
         }
-        catch (Exception e)
+        catch (Exception)
         {
             PrintHits("testSimpleTiebreaker", h, s);
             throw;
@@ -279,7 +279,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
                 AssertEquals("score #" + i + " is not the same", score, h[i].score, SCORE_COMP_THRESH);
             }
         }
-        catch (Exception e)
+        catch (Exception)
         {
             PrintHits("testBooleanRequiredEqualScores1", h, s);
             throw;
@@ -317,7 +317,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
             float score1 = h[h.Length - 1].score;
             AssertTrue("d1 does not have worse score then others: " + score + " >? " + score1, score > score1);
         }
-        catch (Exception e)
+        catch (Exception)
         {
             PrintHits("testBooleanOptionalNoTiebreaker", h, s);
             throw;
@@ -360,7 +360,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
             AssertEquals("wrong fourth", "d1", doc3);
             AssertTrue("d1 does not have worse score then d3: " + score2 + " >? " + score3, score2 > score3);
         }
-        catch (Exception e)
+        catch (Exception)
         {
             PrintHits("testBooleanOptionalWithTiebreaker", h, s);
             throw;
@@ -403,7 +403,7 @@ public class TestDisjunctionMaxQuery : LuceneTestCase
             AssertTrue("d3 does not have a better score then d2: " + score1 + " >? " + score2, score1 > score2);
             AssertTrue("d3 does not have a better score then d1: " + score2 + " >? " + score3, score2 > score3);
         }
-        catch (Exception e)
+        catch (Exception)
         {
             PrintHits("testBooleanOptionalWithTiebreakerAndBoost", h, s);
             throw;

@@ -114,7 +114,7 @@ public sealed class StoredValue
     /// <summary>
     /// Retrieve the type of the stored value.
     /// </summary>
-    public Type GetType()
+    public new Type GetType()
     {
         return type;
     }

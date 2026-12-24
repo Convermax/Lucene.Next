@@ -75,7 +75,6 @@ public class Lucene90StoredFieldsFormat : StoredFieldsFormat
                 return new Lucene90CompressingStoredFieldsFormat("Lucene90StoredFieldsHighData", BEST_COMPRESSION_MODE, BEST_COMPRESSION_BLOCK_LENGTH, 4096, 10);
             default:
                 throw new InvalidOperationException();
-                break;
         }
     }
 

@@ -593,7 +593,6 @@ internal class GreekStemmer
                 return true;
             default:
                 return false;
-                break;
         }
     }
 
@@ -619,7 +618,6 @@ internal class GreekStemmer
                 return true;
             default:
                 return false;
-                break;
         }
     }
 }

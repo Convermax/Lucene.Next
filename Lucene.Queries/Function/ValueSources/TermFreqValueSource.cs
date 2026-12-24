@@ -134,7 +134,6 @@ public class TermFreqValueSource : DocFreqValueSource
             }
         }
 
-        private readonly ValueSource vs;
         private readonly TermFreqValueSource pclass;
         private readonly Terms terms;
     }

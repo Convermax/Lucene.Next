@@ -953,7 +953,6 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                         break;
                     default:
                         throw new InvalidOperationException();
-                        break;
                 }
 
                 AssertNotNull(vectorValues);
@@ -1301,7 +1300,6 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
                 return false;
             }
 
-            private readonly Query query;
             private readonly float boost;
             private readonly ThrowingBitSetQuery pclass;
             private readonly ScoreMode scoreMode;

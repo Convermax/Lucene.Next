@@ -284,7 +284,7 @@ public class TestDeletionPolicy : LuceneTestCase
                 long leeway = (long)(((SECONDS + (oneSecondResolution ? 1.0 : 0.0)) * 1000));
                 AssertTrue("commit point was older than " + SECONDS + " seconds (" + (lastDeleteTime - modTime) + " ms) but did not get deleted ", lastDeleteTime - modTime <= leeway);
             }
-            catch (IOException _)
+            catch (IOException)
             {
                 // OK
                 break;
@@ -548,7 +548,7 @@ public class TestDeletionPolicy : LuceneTestCase
                         Fail("should have failed on commits prior to last " + N);
                     }
                 }
-                catch (IOException e)
+                catch (IOException)
                 {
                     if (i != N)
                     {
@@ -657,7 +657,7 @@ public class TestDeletionPolicy : LuceneTestCase
                         Fail("should have failed on commits before last " + N);
                     }
                 }
-                catch (IOException e)
+                catch (IOException)
                 {
                     if (i != N)
                     {

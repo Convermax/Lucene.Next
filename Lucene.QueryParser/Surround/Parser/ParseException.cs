@@ -8,7 +8,6 @@ public class ParseException : Exception
     /// The version identifier for this Serializable class. Increment only if the <i>serialized</i>
     /// form of the class changes.
     /// </summary>
-    private static readonly long serialVersionUID = 1L;
     /// <summary>
     /// The end of line string for this machine.
     /// </summary>
@@ -180,7 +179,6 @@ public class ParseException : Exception
                     }
 
                     continue;
-                    break;
             }
         }
 

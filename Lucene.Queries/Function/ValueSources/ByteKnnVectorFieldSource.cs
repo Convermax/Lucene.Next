@@ -63,7 +63,6 @@ public class ByteKnnVectorFieldSource : ValueSource
             return iterator;
         }
 
-        private readonly ValueSource valueSource;
         private readonly ByteVectorValues vectorValues;
         public AnonymousVectorFieldFunction1(ValueSource valueSource, ByteVectorValues vectorValues) : base(valueSource)
         {

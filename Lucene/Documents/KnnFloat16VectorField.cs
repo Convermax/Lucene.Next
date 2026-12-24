@@ -29,11 +29,6 @@ public class KnnFloat16VectorField : Field
             throw new ArgumentException("cannot index an empty vector");
         }
 
-        if (similarityFunction == null)
-        {
-            throw new ArgumentException("similarity function must not be null");
-        }
-
         if (similarityFunction == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVectorFloat16(v))
         {
             throw new ArgumentException("zero vector not allowed with cosine similarity function");

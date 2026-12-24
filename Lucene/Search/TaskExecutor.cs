@@ -18,7 +18,7 @@ public sealed class TaskExecutor
             {
                 executor.Execute(r);
             }
-            catch (RejectedExecutionException _)
+            catch (RejectedExecutionException)
             {
                 // execute directly on the current thread in case of rejection to ensure a rejecting
                 // executor only reduces parallelism and does not

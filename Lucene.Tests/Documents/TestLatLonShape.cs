@@ -599,7 +599,7 @@ public class TestLatLonShape : LuceneTestCase
                 Tessellator.Tessellate(polygon, Random().NextBoolean());
                 break;
             }
-            catch (Exception _)
+            catch (Exception)
             {
             }
         }

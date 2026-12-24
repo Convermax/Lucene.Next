@@ -556,7 +556,7 @@ internal class ClassicTokenizerImpl
         {
             message = ZZ_ERROR_MSG[errorCode];
         }
-        catch (IndexOutOfRangeException e)
+        catch (IndexOutOfRangeException)
         {
             message = ZZ_ERROR_MSG[ZZ_UNKNOWN_ERROR];
         }
@@ -610,7 +610,6 @@ internal class ClassicTokenizerImpl
                 zzAction = zzState;
             }
 
-        zzForAction:
             {
                 while (true)
                 {

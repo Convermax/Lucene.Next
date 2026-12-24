@@ -113,14 +113,14 @@ public class TestTransactions : LuceneTestCase
                     {
                         writer1.PrepareCommit();
                     }
-                    catch (Exception _)
+                    catch (Exception)
                     {
                         // release resources
                         try
                         {
                             writer1.Rollback();
                         }
-                        catch (Exception __)
+                        catch (Exception)
                         {
                         }
 
@@ -128,7 +128,7 @@ public class TestTransactions : LuceneTestCase
                         {
                             writer2.Rollback();
                         }
-                        catch (Exception __)
+                        catch (Exception)
                         {
                         }
 
@@ -139,14 +139,14 @@ public class TestTransactions : LuceneTestCase
                     {
                         writer2.PrepareCommit();
                     }
-                    catch (Exception _)
+                    catch (Exception)
                     {
                         // release resources
                         try
                         {
                             writer1.Rollback();
                         }
-                        catch (Exception __)
+                        catch (Exception)
                         {
                         }
 
@@ -154,7 +154,7 @@ public class TestTransactions : LuceneTestCase
                         {
                             writer2.Rollback();
                         }
-                        catch (Exception __)
+                        catch (Exception)
                         {
                         }
 

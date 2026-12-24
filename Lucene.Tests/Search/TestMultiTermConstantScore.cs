@@ -15,7 +15,7 @@ public class TestMultiTermConstantScore : TestBaseRangeFilter
     public static readonly HashSet<MultiTermQuery.RewriteMethod> CONSTANT_SCORE_REWRITES = Set.Of(MultiTermQuery.CONSTANT_SCORE_REWRITE, MultiTermQuery.CONSTANT_SCORE_BLENDED_REWRITE);
     internal static Directory small;
     internal static IndexReader reader;
-    public static void AssertEquals(string m, int e, int a)
+    public new static void AssertEquals(string m, int e, int a)
     {
         JUnitAssert.AssertEquals(m, e, a);
     }

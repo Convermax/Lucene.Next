@@ -52,7 +52,6 @@ public class MatchNoDocsQuery : Query
             return 0;
         }
 
-        private readonly Query query;
         private readonly MatchNoDocsQuery pclass;
         public AnonymousWeight(Query query, MatchNoDocsQuery pclass) : base(query)
         {

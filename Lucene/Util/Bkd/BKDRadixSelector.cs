@@ -431,7 +431,6 @@ public sealed class BKDRadixSelector
             return new AnonymousIntroSelector(this.pclass, this, skypedBytes, dimStart, points);
         }
 
-        private readonly int maxLength;
         private readonly BKDRadixSelector pclass;
         internal readonly HeapPointWriter points;
         private readonly int dimCmpBytes;
@@ -542,7 +541,6 @@ public sealed class BKDRadixSelector
             return new AnonymousIntroSorter(this.pclass, skypedBytes, dimStart, points);
         }
 
-        private readonly int maxLength;
         private readonly BKDRadixSelector pclass;
         private readonly HeapPointWriter points;
         private readonly int dimCmpBytes;

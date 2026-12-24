@@ -475,7 +475,7 @@ public sealed class Lucene90CompressingStoredFieldsWriter : StoredFieldsWriter
         {
             v = bool.Parse(JavaSystem.GetProperty(BULK_MERGE_ENABLED_SYSPROP, "true"));
         }
-        catch (SecurityException _)
+        catch (SecurityException)
         {
         }
 

@@ -110,9 +110,9 @@ public class RandomCodec : AssertingCodec
             }
         }
 
-        private readonly SegmentWriteState writeState;
-        private readonly int maxPointsInLeafNode;
-        private readonly double maxMBSortInHeap;
+        private new readonly SegmentWriteState writeState;
+        private new readonly int maxPointsInLeafNode;
+        private new readonly double maxMBSortInHeap;
         private readonly RandomCodec pclass;
         public AnonymousLucene90PointsWriter(SegmentWriteState writeState, int maxPointsInLeafNode, double maxMBSortInHeap, RandomCodec pclass) : base(writeState, maxPointsInLeafNode, maxMBSortInHeap)
         {

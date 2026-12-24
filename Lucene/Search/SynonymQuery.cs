@@ -774,7 +774,7 @@ public sealed class SynonymQuery : Query
     private class FreqBoostTermScorer : FilterScorer
     {
         internal readonly float boost;
-        internal readonly TermScorer @in;
+        internal new readonly TermScorer @in;
         internal readonly Similarity.SimScorer scorer;
         internal readonly NumericDocValues norms;
         public FreqBoostTermScorer(float boost, TermScorer @in, Similarity.SimScorer scorer, NumericDocValues norms) : base(@in)

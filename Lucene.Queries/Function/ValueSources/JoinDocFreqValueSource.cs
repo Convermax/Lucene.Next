@@ -56,7 +56,6 @@ public class JoinDocFreqValueSource : FieldCacheSource
             return 0;
         }
 
-        private readonly ValueSource vs;
         private readonly SortedDocValues terms;
         private readonly TermsEnum termsEnum;
         public AnonymousIntDocValues(ValueSource vs, SortedDocValues terms, TermsEnum termsEnum) : base(vs)

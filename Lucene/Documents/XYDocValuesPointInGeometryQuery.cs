@@ -137,7 +137,6 @@ public class XYDocValuesPointInGeometryQuery : Query
             return DocValues.IsCacheable(ctx, this.pclass.field);
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly XYDocValuesPointInGeometryQuery pclass;
         private readonly ScoreMode scoreMode;

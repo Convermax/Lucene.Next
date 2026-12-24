@@ -304,7 +304,6 @@ public class BooleanQuery : Query, IEnumerable<BooleanClause>
                     case Occur.MUST_NOT:
                     default:
                         throw new InvalidOperationException();
-                        break;
                 }
             }
         }

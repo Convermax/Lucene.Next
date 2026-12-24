@@ -210,7 +210,6 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 break;
             default:
                 throw new CorruptIndexException("Unknown type flag: " + Integer.ToHexString(bits), source);
-                break;
         }
     }
 
@@ -237,7 +236,6 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 break;
             default:
                 throw new CorruptIndexException("Unknown type flag: " + Integer.ToHexString(bits), source);
-                break;
         }
     }
 
@@ -327,7 +325,6 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                 break;
             default:
                 throw new InvalidOperationException();
-                break;
         }
 
         return l;
@@ -397,7 +394,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             {
                 DoReset(docID);
             }
-            catch (Exception t)
+            catch (Exception)
             {
                 // if the read failed, set chunkDocs to 0 so that it does not
                 // contain any docs anymore and is not reused. This should help
@@ -738,7 +735,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
                     {
                         mergeInstanceFieldsStream = directory.OpenInput(fieldsStreamFN, context);
                     }
-                    catch (FileNotFoundException _)
+                    catch (FileNotFoundException)
                     {
                         // an open reader outlives its files, so read through the input it already holds
                         mergeInstanceFieldsStream = fieldsStream;

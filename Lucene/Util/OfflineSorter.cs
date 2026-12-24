@@ -494,7 +494,7 @@ public class OfflineSorter
             sortInfo.readTimeMS += JavaSystem.CurrentTimeMillis() - start;
             return new Partition(buffer, exhausted);
         }
-        catch (Exception t)
+        catch (Exception)
         {
             if (partitionsInRAM != null)
             {

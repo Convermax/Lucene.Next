@@ -92,7 +92,7 @@ public class TestStressRamUsageEstimator : LuceneTestCase
                 }
             }
         }
-        catch (OutOfMemoryException _)
+        catch (OutOfMemoryException)
         {
         }
     }

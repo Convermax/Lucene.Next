@@ -247,7 +247,6 @@ public class AssertingKnnVectorsFormat : KnnVectorsFormat
             }
 
             private readonly KnnVectorsReader mergeVectorsReader;
-            private readonly FieldInfos fis;
             private readonly AtomicInt32 parentMergeFinishCount;
             public AnonymousAssertingKnnVectorsReader(KnnVectorsReader mergeVectorsReader, FieldInfos fis, AtomicInt32 parentMergeFinishCount) : base(mergeVectorsReader, fis)
             {

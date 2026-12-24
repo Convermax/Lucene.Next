@@ -24,7 +24,6 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
             return analyzer1;
         }
 
-        private readonly Analyzer.ReuseStrategy fallbackStrategy;
         private readonly Analyzer analyzer1;
         public AnonymousDelegatingAnalyzerWrapper(Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
         {
@@ -39,7 +38,6 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
             return analyzer2;
         }
 
-        private readonly Analyzer.ReuseStrategy fallbackStrategy;
         private readonly Analyzer analyzer2;
         public AnonymousDelegatingAnalyzerWrapper1(Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer2) : base(fallbackStrategy)
         {
@@ -61,7 +59,6 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
             return analyzer1;
         }
 
-        private readonly Analyzer.ReuseStrategy fallbackStrategy;
         private readonly Analyzer analyzer1;
         public AnonymousDelegatingAnalyzerWrapper2(Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
         {
@@ -97,7 +94,6 @@ public class TestDelegatingAnalyzerWrapper : LuceneTestCase
             return analyzer1;
         }
 
-        private readonly Analyzer.ReuseStrategy fallbackStrategy;
         private readonly Analyzer analyzer1;
         public AnonymousDelegatingAnalyzerWrapper3(Analyzer.ReuseStrategy fallbackStrategy, Analyzer analyzer1) : base(fallbackStrategy)
         {

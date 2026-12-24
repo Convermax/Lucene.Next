@@ -119,7 +119,6 @@ internal abstract class BulkOperation : PackedInts.Decoder, PackedInts.Encoder
                 return packedSingleBlockBulkOps[bitsPerValue - 1];
             default:
                 throw new InvalidOperationException();
-                break;
         }
     }
 

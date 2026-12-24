@@ -58,7 +58,6 @@ public class TestTimSorterWorstCase : LuceneTestCase
             throw new NotSupportedException();
         }
 
-        private readonly int maxTempSlots;
         private readonly PackedInts.Mutable arr;
         public AnonymousTimSorter(int maxTempSlots, PackedInts.Mutable arr) : base(maxTempSlots)
         {

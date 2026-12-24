@@ -135,10 +135,10 @@ public class TestFactories : BaseTokenStreamTestCase
             {
                 ((ResourceLoaderAware)(factory)).Inform(new StringMockResourceLoader(""));
             }
-            catch (IOException _)
+            catch (IOException)
             {
             }
-            catch (ArgumentException _)
+            catch (ArgumentException)
             {
             }
         }

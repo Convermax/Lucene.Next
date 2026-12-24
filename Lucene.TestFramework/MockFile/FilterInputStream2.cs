@@ -42,7 +42,7 @@ public class FilterInputStream2 : Stream, IDisposable
         return @delegate.Available();
     }
 
-    public virtual void Dispose()
+    public new virtual void Dispose()
     {
         @delegate.Dispose();
     }

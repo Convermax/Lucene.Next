@@ -540,7 +540,7 @@ public class GeoTestUtil
                 {
                     return CreateRegularPolygon(NextLatitude(), NextLongitude(), radiusMeters, gons);
                 }
-                catch (ArgumentException _)
+                catch (ArgumentException)
                 {
                 }
             }

@@ -576,10 +576,9 @@ public class PhraseQuery : Query
             }
         }
 
-        private readonly Query query;
-        private readonly string field;
+        private new readonly string field;
         private readonly IndexSearcher searcher;
-        private readonly ScoreMode scoreMode;
+        private new readonly ScoreMode scoreMode;
         private readonly PhraseQuery pclass;
         private readonly float boost;
         public AnonymousPhraseWeight(Query query, string field, IndexSearcher searcher, ScoreMode scoreMode, PhraseQuery pclass, float boost) : base(query, field, searcher, scoreMode)

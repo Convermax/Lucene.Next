@@ -54,7 +54,7 @@ public class SortedSetFieldSource : FieldCacheSource
     {
         int prime = 31;
         int result = base.GetHashCode();
-        result = prime * result + ((selector == null) ? 0 : selector.GetHashCode());
+        result = prime * result + selector.GetHashCode();
         return result;
     }
 

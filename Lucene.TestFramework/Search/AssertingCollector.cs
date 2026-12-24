@@ -63,9 +63,7 @@ public class AssertingCollector : FilterCollector
             base.Finish();
         }
 
-        private readonly LeafCollector @in;
-        private readonly int min;
-        private readonly int max;
+        private new readonly LeafCollector @in;
         private readonly AssertingCollector pclass;
         private readonly int docBase;
         public AnonymousAssertingLeafCollector(LeafCollector @in, int min, int max, AssertingCollector pclass, int docBase) : base(@in, min, max)

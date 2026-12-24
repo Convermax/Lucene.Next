@@ -117,7 +117,6 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
 
         private readonly DocValuesSkipper skipper;
         private readonly SortField sortField;
-        private readonly float score;
         private readonly ScoreMode scoreMode;
         private readonly SortedNumericDocValuesRangeQuery pclass;
         private readonly NumericDocValues singleton;
@@ -220,7 +219,6 @@ internal sealed class SortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return new AnonymousSortedSkipperScorerSupplier(skipper, sortField, Score(), scoreMode, this.pclass, singleton);
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly SortedNumericDocValuesRangeQuery pclass;
         private readonly ScoreMode scoreMode;

@@ -105,7 +105,7 @@ public class TestXYShape : LuceneTestCase
                     Tessellator.Tessellate(p, random.NextBoolean());
                     break;
                 }
-                catch (Exception _)
+                catch (Exception)
                 {
                 }
             }

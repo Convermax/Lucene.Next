@@ -63,7 +63,7 @@ public sealed class DisjunctionMaxQuery : Query, IEnumerable<Query>
     ///
     /// <p>NOTE: this API and implementation is subject to change suddenly in the next release.
     /// </summary>
-    protected class DisjunctionMaxWeight : Weight
+    internal class DisjunctionMaxWeight : Weight
     {
         /// <summary>
         /// The Weights for our subqueries, in 1-1 correspondence with disjuncts

@@ -1178,7 +1178,7 @@ public sealed class FixedBitSet : BitSet, Bits
         return hOffset;
     }
 
-    public bool this[int index]
+    public new bool this[int index]
     {
         get
         {

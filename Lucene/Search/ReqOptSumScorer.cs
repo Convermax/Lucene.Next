@@ -256,7 +256,7 @@ internal class ReqOptSumScorer : Scorer
             return matchCost;
         }
 
-        private readonly DocIdSetIterator approximation;
+        private new readonly DocIdSetIterator approximation;
         private readonly ReqOptSumScorer pclass;
         private readonly TwoPhaseIterator reqTwoPhase;
         public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, ReqOptSumScorer pclass, TwoPhaseIterator reqTwoPhase) : base(approximation)

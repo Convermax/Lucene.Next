@@ -418,7 +418,6 @@ public class QueryParser : QueryParserConstants
                 jj_la1[5] = jj_gen;
                 Jj_consume_token(-1);
                 throw new ParseException();
-                break;
         }
 
         OptionalWeights(q);
@@ -445,8 +444,6 @@ public class QueryParser : QueryParserConstants
                         if ("" != null)
                             return GetOrQuery(queries, false, oprt);
                     }
-
-                    break;
                 }
 
             case AND:
@@ -458,8 +455,6 @@ public class QueryParser : QueryParserConstants
                         if ("" != null)
                             return GetAndQuery(queries, false, oprt);
                     }
-
-                    break;
                 }
 
             case N:
@@ -471,8 +466,6 @@ public class QueryParser : QueryParserConstants
                         if ("" != null)
                             return GetDistanceQuery(queries, false, oprt, false);
                     }
-
-                    break;
                 }
 
             case W:
@@ -484,15 +477,12 @@ public class QueryParser : QueryParserConstants
                         if ("" != null)
                             return GetDistanceQuery(queries, false, oprt, true);
                     }
-
-                    break;
                 }
 
             default:
                 jj_la1[6] = jj_gen;
                 Jj_consume_token(-1);
                 throw new ParseException();
-                break;
         }
 
         throw new Exception("Missing return statement in function");
@@ -546,8 +536,6 @@ public class QueryParser : QueryParserConstants
                         if ("" != null)
                             return GetTermQuery(term.image, false);
                     }
-
-                    break;
                 }
 
             case QUOTED:
@@ -557,8 +545,6 @@ public class QueryParser : QueryParserConstants
                         if ("" != null)
                             return GetTermQuery(term.image.Substring(1, term.image.Length - 1), true);
                     }
-
-                    break;
                 }
 
             case SUFFIXTERM:
@@ -577,8 +563,6 @@ public class QueryParser : QueryParserConstants
                         if ("" != null)
                             return GetPrefixQuery(term.image.Substring(0, term.image.Length - 1), false);
                     }
-
-                    break;
                 }
 
             case TRUNCTERM:
@@ -597,8 +581,6 @@ public class QueryParser : QueryParserConstants
                         if ("" != null)
                             return GetTruncQuery(term.image);
                     }
-
-                    break;
                 }
 
             case TRUNCQUOTED:
@@ -617,15 +599,12 @@ public class QueryParser : QueryParserConstants
                         if ("" != null)
                             return GetPrefixQuery(term.image.Substring(1, term.image.Length - 2), true);
                     }
-
-                    break;
                 }
 
             default:
                 jj_la1[8] = jj_gen;
                 Jj_consume_token(-1);
                 throw new ParseException();
-                break;
         }
 
         throw new Exception("Missing return statement in function");
@@ -685,7 +664,7 @@ public class QueryParser : QueryParserConstants
         {
             return (!Jj_3_1());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1080,7 +1059,7 @@ public class QueryParser : QueryParserConstants
                 }
                 while (p != null);
             }
-            catch (LookaheadSuccess ls)
+            catch (LookaheadSuccess)
             {
             }
         }

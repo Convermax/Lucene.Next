@@ -150,7 +150,7 @@ public sealed class LogOddsFusionQuery : Query, IEnumerable<Query>
     /// <summary>
     /// Weight for LogOddsFusionQuery.
     /// </summary>
-    protected class LogOddsFusionWeight : Weight
+    internal class LogOddsFusionWeight : Weight
     {
         protected readonly List<Weight> weights = new List<Weight>();
         private readonly ScoreMode scoreMode;

@@ -1,7 +1,8 @@
 <Project>
   <PropertyGroup>
-    <!-- A member that was translated without "override" compiles, hides the inherited one, and is never called. -->
-    <WarningsAsErrors>$(WarningsAsErrors);CS0114</WarningsAsErrors>
+    <!-- Types may carry a question mark. Nobody is warned about the rest, because Java does not say what can be null.
+         Which other warnings there are, and which are errors, is in .editorconfig -->
+    <Nullable>annotations</Nullable>
   </PropertyGroup>
   <PropertyGroup Condition="'$(FileBasedProgram)' == 'true'">
     <!-- Programs of a single file: the tools in tools/port, and what somebody tries out in .tmp -->

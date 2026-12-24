@@ -140,7 +140,6 @@ public class BytesRefFieldSource : FieldCacheSource
             return this.pclass.Description() + '=' + StrVal(doc);
         }
 
-        private readonly ValueSource vs;
         private readonly LeafReaderContext readerContext;
         private readonly string field;
         private readonly BytesRefFieldSource pclass;

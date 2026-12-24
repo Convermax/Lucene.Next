@@ -264,7 +264,7 @@ public class SeededKnnVectorQuery : AbstractKnnVectorQuery
                         lscorer.Score(leafCollector, leafReader.GetLiveDocs(), 0, DocIdSetIterator.NO_MORE_DOCS);
                     }
                 }
-                catch (CollectionTerminatedException _)
+                catch (CollectionTerminatedException)
                 {
                 }
 

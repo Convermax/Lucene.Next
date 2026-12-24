@@ -17,7 +17,6 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
                 return readers[0];
             default:
                 return new SlowCompositeCodecReaderWrapper(readers);
-                break;
         }
     }
 

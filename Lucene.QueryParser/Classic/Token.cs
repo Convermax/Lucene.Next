@@ -6,7 +6,6 @@ public class Token /*: java.io.Serializable*/
     /// The version identifier for this Serializable class. Increment only if the <i>serialized</i>
     /// form of the class changes.
     /// </summary>
-    private static readonly long serialVersionUID = 1L;
     /// <summary>
     /// An integer that describes the kind of this token. This numbering system is determined by
     /// JavaCCParser, and a table of these numbers is stored in the file ...Constants.java.
@@ -108,7 +107,6 @@ public class Token /*: java.io.Serializable*/
         {
             default:
                 return new Token(ofKind, image);
-                break;
         }
     }
 

@@ -623,7 +623,7 @@ public sealed class DocumentsWriterPerThread : Accountable, IDummyLockLike
                 newSegment.AdvanceDelGen();
             }
         }
-        catch (Exception t)
+        catch (Exception)
         {
             if (infoStream.IsEnabled("DWPT"))
             {

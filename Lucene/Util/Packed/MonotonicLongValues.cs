@@ -30,7 +30,7 @@ internal class MonotonicLongValues : DeltaPackedLongValues
         return count;
     }
 
-    internal class Builder : DeltaPackedLongValues.Builder
+    internal new class Builder : DeltaPackedLongValues.Builder
     {
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Builder));
         internal float[] averages;

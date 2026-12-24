@@ -73,7 +73,7 @@ public class ControlledRealTimeReopenThread<T> : ThreadWrapper, IDisposable
     /// <summary>
     /// Stop this thread. Blocks until it terminates.
     /// </summary>
-    public virtual void Dispose()
+    public new virtual void Dispose()
     {
         finish = true;
         // Wake up the background thread.

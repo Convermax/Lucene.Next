@@ -411,7 +411,6 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 break;
             default:
                 throw new CorruptIndexException("Invalid multiValued flag: " + multiValued, meta);
-                break;
         }
 
         entry.ordsEntry = new SortedNumericEntry();
@@ -1035,7 +1034,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        private readonly int maxDoc;
+        private new readonly int maxDoc;
         private readonly NumericEntry entry;
         public AnonymousDenseNumericDocValues(int maxDoc, NumericEntry entry) : base(maxDoc)
         {
@@ -1059,7 +1058,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             base.LongValues(size, docs, docsOffset, values, valuesOffset, defaultValue);
         }
 
-        private readonly int maxDoc;
+        private new readonly int maxDoc;
         private readonly NumericEntry entry;
         private readonly RandomAccessInput slice;
         public AnonymousDenseNumericDocValues1(Lucene90DocValuesProducer pclass, int maxDoc, NumericEntry entry, RandomAccessInput slice) : base(maxDoc)
@@ -1097,7 +1096,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        private readonly int maxDoc;
+        private new readonly int maxDoc;
         private readonly long[] table;
         private readonly Lucene.Util.LongValues values;
         private readonly RandomAccessInput slice;
@@ -1143,7 +1142,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             Lucene90DocValuesProducer.RangeIntoBitSet(values, fromDoc, toDoc, minValue, maxValue, bitSet, offset);
         }
 
-        private readonly int maxDoc;
+        private new readonly int maxDoc;
         private readonly Lucene.Util.LongValues values;
         private readonly RandomAccessInput slice;
         private readonly NumericEntry entry;
@@ -1209,7 +1208,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        private readonly int maxDoc;
+        private new readonly int maxDoc;
         private readonly long mul;
         private readonly Lucene.Util.LongValues values;
         private readonly long delta;
@@ -1233,7 +1232,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return entry.minValue;
         }
 
-        private readonly IndexedDISI disi;
+        private new readonly IndexedDISI disi;
         private readonly NumericEntry entry;
         public AnonymousSparseNumericDocValues(IndexedDISI disi, NumericEntry entry) : base(disi)
         {
@@ -1251,7 +1250,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return vBPVReader.GetLongValue(index);
         }
 
-        private readonly IndexedDISI disi;
+        private new readonly IndexedDISI disi;
         private readonly NumericEntry entry;
         private readonly RandomAccessInput slice;
         public AnonymousSparseNumericDocValues1(Lucene90DocValuesProducer pclass, IndexedDISI disi, NumericEntry entry, RandomAccessInput slice) : base(disi)
@@ -1270,7 +1269,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return table[(int)(values[disi.Index()])];
         }
 
-        private readonly IndexedDISI disi;
+        private new readonly IndexedDISI disi;
         private readonly long[] table;
         private readonly Lucene.Util.LongValues values;
         public AnonymousSparseNumericDocValues2(IndexedDISI disi, long[] table, Lucene.Util.LongValues values) : base(disi)
@@ -1288,7 +1287,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return values[disi.Index()];
         }
 
-        private readonly IndexedDISI disi;
+        private new readonly IndexedDISI disi;
         private readonly Lucene.Util.LongValues values;
         public AnonymousSparseNumericDocValues3(IndexedDISI disi, Lucene.Util.LongValues values) : base(disi)
         {
@@ -1304,7 +1303,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return mul * values[disi.Index()] + delta;
         }
 
-        private readonly IndexedDISI disi;
+        private new readonly IndexedDISI disi;
         private readonly long mul;
         private readonly Lucene.Util.LongValues values;
         private readonly long delta;
@@ -1631,7 +1630,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return bytes;
         }
 
-        private readonly int maxDoc;
+        private new readonly int maxDoc;
         private readonly // fixed length
         int length;
         private readonly RandomAccessInput bytesSlice;
@@ -1656,7 +1655,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return bytes;
         }
 
-        private readonly int maxDoc;
+        private new readonly int maxDoc;
         private readonly BinaryEntry entry;
         private readonly Lucene.Util.LongValues addresses;
         private readonly RandomAccessInput bytesSlice;
@@ -1679,7 +1678,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return bytes;
         }
 
-        private readonly IndexedDISI disi;
+        private new readonly IndexedDISI disi;
         private readonly // fixed length
         int length;
         private readonly RandomAccessInput bytesSlice;
@@ -1705,7 +1704,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return bytes;
         }
 
-        private readonly IndexedDISI disi;
+        private new readonly IndexedDISI disi;
         private readonly BinaryEntry entry;
         private readonly Lucene.Util.LongValues addresses;
         private readonly RandomAccessInput bytesSlice;
@@ -1825,7 +1824,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             Lucene90DocValuesProducer.RangeIntoBitSet(values, fromDoc, toDoc, minOrd, maxOrd, bitSet, offset);
         }
 
-        private readonly Lucene90DocValuesProducer.SortedEntry entry;
+        private new readonly Lucene90DocValuesProducer.SortedEntry entry;
         private readonly Util.LongValues values;
         public AnonymousBaseSortedDocValues(Lucene90DocValuesProducer pclass, Lucene90DocValuesProducer.SortedEntry entry, Util.LongValues values) : base(entry, pclass)
         {
@@ -1877,7 +1876,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return disi.DocIDRunEnd();
         }
 
-        private readonly Lucene90DocValuesProducer.SortedEntry entry;
+        private new readonly Lucene90DocValuesProducer.SortedEntry entry;
         private readonly Lucene.Util.LongValues values;
         private readonly // sparse but non-empty
         IndexedDISI disi;
@@ -1939,7 +1938,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             ords.RangeIntoBitSet(fromDoc, toDoc, minOrd, maxOrd, bitSet, offset);
         }
 
-        private readonly Lucene90DocValuesProducer.SortedEntry entry;
+        private new readonly Lucene90DocValuesProducer.SortedEntry entry;
         private readonly NumericDocValues ords;
         public AnonymousBaseSortedDocValues2(Lucene90DocValuesProducer.SortedEntry entry, NumericDocValues ords, Lucene90DocValuesProducer pclass) : base(entry, pclass)
         {
@@ -1981,7 +1980,6 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 case SeekStatus.END:
                 default:
                     return checked((int)(-1L - termsEnum.Ord()));
-                    break;
             }
         }
 
@@ -2028,7 +2026,6 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 case SeekStatus.END:
                 default:
                     return -1L - termsEnum.Ord();
-                    break;
             }
         }
 
@@ -2804,8 +2801,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        private readonly Lucene90DocValuesProducer.SortedSetEntry entry;
-        private readonly IndexInput data;
+        private new readonly Lucene90DocValuesProducer.SortedSetEntry entry;
+        private new readonly IndexInput data;
         private readonly Util.LongValues values;
         private readonly Util.LongValues addresses;
         public AnonymousBaseSortedSetDocValues(Lucene90DocValuesProducer pclass, Lucene90DocValuesProducer.SortedSetEntry entry, IndexInput data, Util.LongValues values, Util.LongValues addresses) : base(entry, data, pclass)
@@ -2886,8 +2883,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             return disi.DocIDRunEnd();
         }
 
-        private readonly Lucene90DocValuesProducer.SortedSetEntry entry;
-        private readonly IndexInput data;
+        private new readonly Lucene90DocValuesProducer.SortedSetEntry entry;
+        private new readonly IndexInput data;
         private readonly Lucene.Util.LongValues values;
         private readonly // sparse but non-empty
         IndexedDISI disi;
@@ -2950,8 +2947,8 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             ords.IntoBitSet(upTo, bitSet, offset);
         }
 
-        private readonly Lucene90DocValuesProducer.SortedSetEntry entry;
-        private readonly IndexInput data;
+        private new readonly Lucene90DocValuesProducer.SortedSetEntry entry;
+        private new readonly IndexInput data;
         private readonly SortedNumericDocValues ords;
         public AnonymousBaseSortedSetDocValues2(Lucene90DocValuesProducer.SortedSetEntry entry, IndexInput data, SortedNumericDocValues ords, Lucene90DocValuesProducer pclass) : base(entry, data, pclass)
         {

@@ -53,7 +53,7 @@ public class TestHardLinkCopyDirectoryWrapper : BaseDirectoryTestCase
                 BasicFileAttributes trysourceAttr = Files.ReadAttributes(dir_1.Resolve("foo.bar"), typeof(BasicFileAttributes));
                 AssumeTrue("hardlinks are not supported", trydestAttr.FileKey() != null && trydestAttr.FileKey().Equals(trysourceAttr.FileKey()));
             }
-            catch (NotSupportedException _)
+            catch (NotSupportedException)
             {
                 AssumeFalse("hardlinks are not supported", true);
             }

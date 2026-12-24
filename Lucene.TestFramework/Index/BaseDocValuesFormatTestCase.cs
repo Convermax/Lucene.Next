@@ -721,7 +721,6 @@ public abstract class BaseDocValuesFormatTestCase : LegacyBaseDocValuesFormatTes
                 break;
             default:
                 throw new InvalidOperationException();
-                break;
         }
 
         Directory directory = NewDirectory();

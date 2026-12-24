@@ -435,7 +435,7 @@ public class TestBoolean2 : LuceneTestCase
                 CheckHits.CheckEqual(q1, hits1, hits2);
             }
         }
-        catch (Exception e)
+        catch (Exception)
         {
             // For easier debugging
             JavaSystem.@out.Println("failed query: " + q1);

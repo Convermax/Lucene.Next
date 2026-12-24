@@ -413,7 +413,7 @@ public abstract class BaseTermVectorsFormatTestCase : BaseIndexFileFormatTestCas
         }
     }
 
-    protected static bool Equals(object o1, object o2)
+    protected new static bool Equals(object o1, object o2)
     {
         if (o1 == null)
         {

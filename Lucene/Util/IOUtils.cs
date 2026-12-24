@@ -209,7 +209,7 @@ public sealed class IOUtils
             {
                 dir.DeleteFile(name);
             }
-            catch (Exception _)
+            catch (Exception)
             {
             }
         }
@@ -326,7 +326,7 @@ public sealed class IOUtils
                 {
                     Files.Delete(name);
                 }
-                catch (Exception _)
+                catch (Exception)
                 {
                 }
             }

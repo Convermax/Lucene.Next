@@ -581,7 +581,7 @@ public class TestWildcardQuery : LuceneTestCase
             return base.Next();
         }
 
-        private readonly TermsEnum @in;
+        private new readonly TermsEnum @in;
         private readonly AtomicInt32 counter;
         public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(TermsEnum @in, AtomicInt32 counter) : base(@in)
         {
@@ -613,7 +613,7 @@ public class TestWildcardQuery : LuceneTestCase
                 return NextCountingTermsEnum(@in.Intersect(automaton, startTerm), counter);
             }
 
-            private readonly Terms @in;
+            private new readonly Terms @in;
             private readonly AtomicInt32 counter;
             public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms @in, AtomicInt32 counter) : base(@in)
             {

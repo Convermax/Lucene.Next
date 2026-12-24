@@ -200,7 +200,7 @@ public class PayloadScoreQuery : SpanQuery
 
     private class PayloadSpanScorer : SpanScorer
     {
-        private readonly PayloadSpans spans;
+        private new readonly PayloadSpans spans;
         internal PayloadSpanScorer(PayloadScoreQuery pclass, PayloadSpans spans, Similarity.SimScorer scorer, NumericDocValues norms) : base(spans, scorer, norms)
         {
             this.pclass = pclass;

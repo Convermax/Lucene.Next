@@ -155,7 +155,6 @@ public class TestPerFieldDocValuesFormat : BaseDocValuesFormatTestCase
                     return dvf2;
                 default:
                     return base.GetDocValuesFormatForField(field);
-                    break;
             }
         }
     }

@@ -170,7 +170,7 @@ public class StableTflSimilarity : Similarity
         {
             return UnicodeUtil.CodePointCount(termText);
         }
-        catch (ArgumentException _)
+        catch (ArgumentException)
         {
             return NON_UTF_8_DEFAULT_TERM_LENGTH;
         }

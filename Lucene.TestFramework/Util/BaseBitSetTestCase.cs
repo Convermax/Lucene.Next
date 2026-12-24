@@ -337,7 +337,6 @@ public abstract class BaseBitSetTestCase<T> : LuceneTestCase
             default:
                 Fail();
                 return null;
-                break;
         }
     }
 

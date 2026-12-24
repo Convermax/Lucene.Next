@@ -117,7 +117,6 @@ public class TestUTF32ToUTF8 : LuceneTestCase
                 return TestUtil.NextInt(r, 2048, 65536);
             default:
                 return TestUtil.NextInt(r, 65536, 1 + MAX_UNICODE);
-                break;
         }
     }
 
@@ -249,7 +248,7 @@ public class TestUTF32ToUTF8 : LuceneTestCase
                 {
                     @string = UnicodeUtil.NewString(codepoints, 0, codepoints.Length);
                 }
-                catch (Exception e)
+                catch (Exception)
                 {
                     JavaSystem.@out.Println(codepoints.Length + " codepoints:");
                     for (int j = 0; j < codepoints.Length; j++)

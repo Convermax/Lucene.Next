@@ -339,7 +339,6 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
             // wikibigall, where the intersection becomes sparse after intersecting "secretary" and
             // "state". As the leap-frog only visits surviving docs, two-phase clauses confirm matches()
             // here only on docs that no cheaper clause already excluded.
-        advanceHead:
             for (int windowMatch = windowMatches.NextSetBit(0); windowMatch != DocIdSetIterator.NO_MORE_DOCS;)
             {
                 int doc = windowBase + windowMatch;
@@ -423,7 +422,6 @@ internal sealed class DenseConjunctionBulkScorer : BulkScorer
                 lead1.Advance(min);
             }
 
-        advanceHead:
             for (int doc = lead1.DocID(); doc < max;)
             {
                 if (acceptDocs != null && acceptDocs[doc] == false)

@@ -20,7 +20,7 @@ public class TestIntLongHashMap : LuceneTestCase
     protected long value2 = Vcast(2);
     protected long value3 = Vcast(3);
     protected long value4 = Vcast(4);
-    private static int RandomIntBetween(int min, int max)
+    private new static int RandomIntBetween(int min, int max)
     {
         return min + Random().NextInt(max + 1 - min);
     }

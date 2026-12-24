@@ -356,7 +356,7 @@ public class CheckHits : JUnitAssert
         {
             AssertEquals(score, value, 0D);
         }
-        catch (Exception _)
+        catch (Exception)
         {
             Fail(q + ": score(doc=" + doc + ")=" + score + " != explanationScore=" + value + " Explanation: " + expl);
         }
@@ -416,7 +416,7 @@ public class CheckHits : JUnitAssert
                                 maxTimesOthers = true;
                             }
                         }
-                        catch (NumberFormatException _)
+                        catch (NumberFormatException)
                         {
                         }
                     }
@@ -478,7 +478,7 @@ public class CheckHits : JUnitAssert
                 {
                     AssertEquals(combined, value, maxError);
                 }
-                catch (Exception _)
+                catch (Exception)
                 {
                     Fail(q + ": actual subDetails combined==" + combined + " != value=" + value + " Explanation: " + expl);
                 }

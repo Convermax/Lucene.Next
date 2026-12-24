@@ -47,7 +47,6 @@ internal abstract class StableStringSorter : StringSorter
             return this.pclass.FallbackSorter(WrapperUtils.Create<BytesRef>((o1, o2) => cmp.Compare(o1, o2, k)));
         }
 
-        private readonly int maxLength;
         private readonly StableStringSorter pclass;
         private readonly BytesRefComparator cmp;
 

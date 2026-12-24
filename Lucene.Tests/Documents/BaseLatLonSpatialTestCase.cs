@@ -190,7 +190,7 @@ public static class BaseLatLonSpatialTestCaseShapeTypeUtils
                         Tessellator.Tessellate(p, new Random().NextBoolean());
                         return p;
                     }
-                    catch (ArgumentException e)
+                    catch (ArgumentException)
                     {
                         // if we can't tessellate; then random polygon generator created a malformed shape
                     }

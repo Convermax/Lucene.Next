@@ -269,7 +269,6 @@ public abstract class PointInSetQuery : Query, Accountable
             return true;
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly PointInSetQuery pclass;
         private readonly ScoreMode scoreMode;

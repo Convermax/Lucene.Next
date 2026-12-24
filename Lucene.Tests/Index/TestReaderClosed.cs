@@ -43,10 +43,10 @@ public class TestReaderClosed : LuceneTestCase
         {
             searcher.Search(query, 5);
         }
-        catch (ObjectDisposedException _)
+        catch (ObjectDisposedException)
         {
         }
-        catch (RejectedExecutionException _)
+        catch (RejectedExecutionException)
         {
         }
     }

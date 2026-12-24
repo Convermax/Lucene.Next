@@ -397,7 +397,6 @@ public class TestIndexWriterExceptions : LuceneTestCase
             return new TokenStreamComponents(tokenizer, stream);
         }
 
-        private readonly Analyzer.ReuseStrategy reuseStrategy;
         private readonly AtomicBoolean doCrash;
         public AnonymousAnalyzer(Analyzer.ReuseStrategy reuseStrategy, AtomicBoolean doCrash) : base(reuseStrategy)
         {
@@ -440,7 +439,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 w.AddDocument(doc);
             }
-            catch (Exception _)
+            catch (Exception)
             {
                 break;
             }
@@ -450,7 +449,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         {
             ((ConcurrentMergeScheduler)(w.GetConfig().GetMergeScheduler())).Sync();
         }
-        catch (InvalidOperationException _)
+        catch (InvalidOperationException)
         {
         }
 
@@ -542,7 +541,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
     private class FailOnlyOnFlush : MockDirectoryWrapper.Failure
     {
-        internal bool doFail = false;
+        internal new bool doFail = false;
         internal int count;
         public override void SetDoFail()
         {
@@ -1078,7 +1077,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 w.ForceMerge(1);
             }
-            catch (InvalidOperationException _)
+            catch (InvalidOperationException)
             {
             }
             catch (IOException ioe)
@@ -1095,7 +1094,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 w.Dispose();
             }
-            catch (InvalidOperationException _)
+            catch (InvalidOperationException)
             {
             }
 
@@ -1164,7 +1163,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
         {
             writer.Dispose();
         }
-        catch (ArgumentException _)
+        catch (ArgumentException)
         {
         }
 
@@ -1895,12 +1894,12 @@ public class TestIndexWriterExceptions : LuceneTestCase
                 // This is fine: we tripped IW's assert that all files it's about to fsync do exist:
                 AssertTrue(ex.GetMessage().Matches("file .* does not exist; files=\\[.*\\]"));
             }
-            catch (CorruptIndexException _)
+            catch (CorruptIndexException)
             {
                 // Exceptions are fine - we are running out of file handlers here
                 continue;
             }
-            catch (FileNotFoundException _)
+            catch (FileNotFoundException)
             {
                 continue;
             }
@@ -1973,7 +1972,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
 
         public override bool IncrementToken()
         {
-            if (num == int.MaxValue + 1l)
+            if (num == int.MaxValue + 1L)
             {
                 return false;
             }
@@ -2113,7 +2112,7 @@ public class TestIndexWriterExceptions : LuceneTestCase
             {
                 iw.Rollback();
             }
-            catch (FakeIOException _)
+            catch (FakeIOException)
             {
             }
 
@@ -2188,17 +2187,17 @@ public class TestIndexWriterExceptions : LuceneTestCase
                     DirectoryReader.Open(w).Dispose();
                 }
             }
-            catch (ObjectDisposedException _)
+            catch (ObjectDisposedException)
             {
                 // OK: e.g. CMS hit the exc in BG thread and closed the writer
                 break;
             }
-            catch (FakeIOException _)
+            catch (FakeIOException)
             {
                 // OK: e.g. SMS hit the exception
                 break;
             }
-            catch (InvalidOperationException _)
+            catch (InvalidOperationException)
             {
                 // OK: Merge-on-refresh refuses to run because IndexWriter hit a tragedy
                 break;

@@ -26,7 +26,7 @@ internal sealed class DocumentsWriterFlushQueue
 
                 return ticket;
             }
-            catch (Exception t)
+            catch (Exception)
             {
                 DecTickets();
                 throw;

@@ -92,7 +92,7 @@ internal sealed class FieldUpdatesBuffer
         }
     }
 
-    internal DocValuesType GetType()
+    internal new DocValuesType GetType()
     {
         return type;
     }

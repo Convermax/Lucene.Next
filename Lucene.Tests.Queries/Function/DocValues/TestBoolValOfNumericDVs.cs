@@ -36,7 +36,6 @@ public class TestBoolValOfNumericDVs : LuceneTestCase
             return expected ? float.Epsilon : 0.0F;
         }
 
-        private readonly ValueSource vs;
         private readonly bool expected;
         public AnonymousFloatDocValues(ValueSource vs, bool expected) : base(vs)
         {
@@ -51,7 +50,6 @@ public class TestBoolValOfNumericDVs : LuceneTestCase
             return expected ? double.Epsilon : 0.0D;
         }
 
-        private readonly ValueSource vs;
         private readonly bool expected;
         public AnonymousDoubleDocValues(ValueSource vs, bool expected) : base(vs)
         {
@@ -66,7 +64,6 @@ public class TestBoolValOfNumericDVs : LuceneTestCase
             return expected ? 1 : 0;
         }
 
-        private readonly ValueSource vs;
         private readonly bool expected;
         public AnonymousIntDocValues(ValueSource vs, bool expected) : base(vs)
         {
@@ -81,7 +78,6 @@ public class TestBoolValOfNumericDVs : LuceneTestCase
             return expected ? 1L : 0L;
         }
 
-        private readonly ValueSource vs;
         private readonly bool expected;
         public AnonymousLongDocValues(ValueSource vs, bool expected) : base(vs)
         {

@@ -202,7 +202,6 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
                     break;
                 default:
                     throw new CorruptIndexException("Invalid bytesPerValue: " + entry.bytesPerNorm + ", field: " + info.name, meta);
-                    break;
             }
 
             entry.normsOffset = meta.ReadLong();
@@ -320,7 +319,6 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return false;
         }
 
-        private readonly string resourceDescription;
         private readonly // same as in but final
         IndexInput inF;
         public AnonymousIndexInput(string resourceDescription, // same as in but final
@@ -380,7 +378,6 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
                 default:
                     // should not happen, we already validate bytesPerNorm in readFields
                     throw new InvalidOperationException();
-                    break;
             }
         }
         else
@@ -408,7 +405,6 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
                 default:
                     // should not happen, we already validate bytesPerNorm in readFields
                     throw new InvalidOperationException();
-                    break;
             }
         }
     }
@@ -420,7 +416,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return entry.normsOffset;
         }
 
-        private readonly int maxDoc;
+        private new readonly int maxDoc;
         private readonly NormsEntry entry;
         public AnonymousDenseNormsIterator(int maxDoc, NormsEntry entry) : base(maxDoc)
         {
@@ -459,7 +455,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             }
         }
 
-        private readonly int maxDoc;
+        private new readonly int maxDoc;
         private readonly RandomAccessInput slice;
         public AnonymousDenseNormsIterator1(int maxDoc, RandomAccessInput slice) : base(maxDoc)
         {
@@ -475,7 +471,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadShort(((long)(doc)) << 1);
         }
 
-        private readonly int maxDoc;
+        private new readonly int maxDoc;
         private readonly RandomAccessInput slice;
         public AnonymousDenseNormsIterator2(int maxDoc, RandomAccessInput slice) : base(maxDoc)
         {
@@ -491,7 +487,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadInt(((long)(doc)) << 2);
         }
 
-        private readonly int maxDoc;
+        private new readonly int maxDoc;
         private readonly RandomAccessInput slice;
         public AnonymousDenseNormsIterator3(int maxDoc, RandomAccessInput slice) : base(maxDoc)
         {
@@ -507,7 +503,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadLong(((long)(doc)) << 3);
         }
 
-        private readonly int maxDoc;
+        private new readonly int maxDoc;
         private readonly RandomAccessInput slice;
         public AnonymousDenseNormsIterator4(int maxDoc, RandomAccessInput slice) : base(maxDoc)
         {
@@ -523,7 +519,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return entry.normsOffset;
         }
 
-        private readonly IndexedDISI disi;
+        private new readonly IndexedDISI disi;
         private readonly NormsEntry entry;
         public AnonymousSparseNormsIterator(IndexedDISI disi, NormsEntry entry) : base(disi)
         {
@@ -546,7 +542,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             base.LongValues(size, docs, values, defaultValue);
         }
 
-        private readonly IndexedDISI disi;
+        private new readonly IndexedDISI disi;
         private readonly RandomAccessInput slice;
         public AnonymousSparseNormsIterator1(IndexedDISI disi, RandomAccessInput slice) : base(disi)
         {
@@ -562,7 +558,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadShort(((long)(disi.Index())) << 1);
         }
 
-        private readonly IndexedDISI disi;
+        private new readonly IndexedDISI disi;
         private readonly RandomAccessInput slice;
         public AnonymousSparseNormsIterator2(IndexedDISI disi, RandomAccessInput slice) : base(disi)
         {
@@ -578,7 +574,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadInt(((long)(disi.Index())) << 2);
         }
 
-        private readonly IndexedDISI disi;
+        private new readonly IndexedDISI disi;
         private readonly RandomAccessInput slice;
         public AnonymousSparseNormsIterator3(IndexedDISI disi, RandomAccessInput slice) : base(disi)
         {
@@ -594,7 +590,7 @@ internal sealed class Lucene90NormsProducer : NormsProducer, ICloneable
             return slice.ReadLong(((long)(disi.Index())) << 3);
         }
 
-        private readonly IndexedDISI disi;
+        private new readonly IndexedDISI disi;
         private readonly RandomAccessInput slice;
         public AnonymousSparseNormsIterator4(IndexedDISI disi, RandomAccessInput slice) : base(disi)
         {

@@ -65,7 +65,6 @@ public class NormValueSource : ValueSource
             return simScorer.Score(1F, norm);
         }
 
-        private readonly ValueSource vs;
         private readonly NumericDocValues norms;
         private readonly // Only works if the contribution of the tf is 1 when the freq is 1 and contribution of the idf
         // is 1 when docCount == docFreq == 1

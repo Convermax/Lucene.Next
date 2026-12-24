@@ -4,7 +4,7 @@ namespace Lucene.Documents;
 
 public class LongRangeDocValuesField : BinaryRangeDocValuesField
 {
-    internal readonly string field;
+    internal new readonly string field;
     internal readonly long[] min;
     internal readonly long[] max;
     /// <summary>

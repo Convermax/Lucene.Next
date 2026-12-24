@@ -227,7 +227,6 @@ internal sealed class LongDistanceFeatureQuery : Query
             return new AnonymousScorerSupplier(pclass, context, pointValues, docValues, boost);
         }
 
-        private readonly Query query;
         private readonly LongDistanceFeatureQuery pclass;
         private readonly float boost;
         public AnonymousWeight(Query query, LongDistanceFeatureQuery pclass, float boost) : base(query)

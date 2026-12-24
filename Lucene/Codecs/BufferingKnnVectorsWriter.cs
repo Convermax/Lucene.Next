@@ -31,7 +31,6 @@ public abstract class BufferingKnnVectorsWriter : KnnVectorsWriter
                 break;
             default:
                 throw new NotSupportedException();
-                break;
         }
 
         fields.Add(newField);

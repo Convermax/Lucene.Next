@@ -414,14 +414,12 @@ internal class LuceneXunitMethodProvider : XunitTestFrameworkDiscoverer
             catch (Exception ex)
             {
                 var details = TestIntrospectionHelper.GetTestCaseDetails(discoveryOptions, testMethod, knownFactAttr);
-#pragma warning disable CA2000  // Ownership of this object is handed off to the callback
                 var errorTestCase = new ExecutionErrorTestCase(
                     testMethod,
                     details.TestCaseDisplayName,
                     details.UniqueID,
                     string.Format(CultureInfo.CurrentCulture, "Exception during discovery:{0}{1}", Environment.NewLine, ex.Unwrap())
                 );
-#pragma warning restore CA2000
                 await discoveryCallback(errorTestCase);
             }
         }

@@ -183,7 +183,7 @@ internal class AssertingLeafCollector : FilterLeafCollector
             return nextNonMatchingDocID;
         }
 
-        private readonly DocIdSetIterator @in;
+        private new readonly DocIdSetIterator @in;
         private readonly AssertingLeafCollector pclass;
         public AnonymousFilterDocIdSetIterator(DocIdSetIterator @in, AssertingLeafCollector pclass) : base(@in)
         {

@@ -167,7 +167,6 @@ public sealed class GroupVIntUtil
                 return (@in.ReadShort() & 0xFFFF) | ((@in.ReadByte() & 0xFF) << 16);
             default:
                 return @in.ReadInt();
-                break;
         }
     }
 

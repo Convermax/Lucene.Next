@@ -119,7 +119,7 @@ public sealed class BPReorderingMergePolicy : FilterMergePolicy
                 {
                     docMap = this.pclass.reorderer.ComputeDocMap(reader, dir, executor);
                 }
-                catch (NotEnoughRAMException _)
+                catch (NotEnoughRAMException)
                 {
                 }
             }

@@ -114,7 +114,6 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                             jj_la1[0] = jj_gen;
                             Jj_consume_token(-1);
                             throw new ParseException();
-                            break;
                     }
 
                     break;
@@ -169,7 +168,6 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                             jj_la1[2] = jj_gen;
                             Jj_consume_token(-1);
                             throw new ParseException();
-                            break;
                     }
 
                     break;
@@ -245,11 +243,9 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                     jj_la1[4] = jj_gen;
                     Jj_consume_token(-1);
                     throw new ParseException();
-                    break;
             }
         }
 
-    label_1:
         while (true)
         {
             switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
@@ -315,7 +311,6 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                         jj_la1[6] = jj_gen;
                         Jj_consume_token(-1);
                         throw new ParseException();
-                        break;
                 }
             }
         }
@@ -367,7 +362,6 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                     jj_la1[7] = jj_gen;
                     Jj_consume_token(-1);
                     throw new ParseException();
-                    break;
             }
         }
         else
@@ -417,7 +411,6 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                 jj_la1[9] = jj_gen;
                 Jj_consume_token(-1);
                 throw new ParseException();
-                break;
         }
 
         {
@@ -501,7 +494,6 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                             jj_la1[10] = jj_gen;
                             Jj_consume_token(-1);
                             throw new ParseException();
-                            break;
                     }
 
                     switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
@@ -557,7 +549,6 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                                         jj_la1[13] = jj_gen;
                                         Jj_consume_token(-1);
                                         throw new ParseException();
-                                        break;
                                 }
 
                                 break;
@@ -594,7 +585,6 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                             jj_la1[15] = jj_gen;
                             Jj_consume_token(-1);
                             throw new ParseException();
-                            break;
                     }
 
                     switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
@@ -621,7 +611,6 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                             jj_la1[16] = jj_gen;
                             Jj_consume_token(-1);
                             throw new ParseException();
-                            break;
                     }
 
                     Jj_consume_token(RANGE_TO);
@@ -649,7 +638,6 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                             jj_la1[17] = jj_gen;
                             Jj_consume_token(-1);
                             throw new ParseException();
-                            break;
                     }
 
                     switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
@@ -671,7 +659,6 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                             jj_la1[18] = jj_gen;
                             Jj_consume_token(-1);
                             throw new ParseException();
-                            break;
                     }
 
                     switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
@@ -768,7 +755,6 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                                         jj_la1[22] = jj_gen;
                                         Jj_consume_token(-1);
                                         throw new ParseException();
-                                        break;
                                 }
 
                                 break;
@@ -787,7 +773,6 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                 jj_la1[24] = jj_gen;
                 Jj_consume_token(-1);
                 throw new ParseException();
-                break;
         }
 
         {
@@ -803,7 +788,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
     /// </summary>
     public Query MultiTerm(string field, IList<BooleanClause> clauses)
     {
-        Token text, whitespace, followingText;
+        Token text, followingText;
         Query firstQuery = null;
         text = Jj_consume_token(TERM);
         if (splitOnWhitespace)
@@ -867,7 +852,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         {
             return (!Jj_3_1());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -885,7 +870,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         {
             return (!Jj_3_2());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -903,7 +888,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         {
             return (!Jj_3_3());
         }
-        catch (LookaheadSuccess ls)
+        catch (LookaheadSuccess)
         {
             return true;
         }
@@ -1438,7 +1423,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
                 }
                 while (p != null);
             }
-            catch (LookaheadSuccess ls)
+            catch (LookaheadSuccess)
             {
             }
         }

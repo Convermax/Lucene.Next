@@ -1043,7 +1043,6 @@ public class TestLRUQueryCache : LuceneTestCase
                     break;
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
         }
 
@@ -1060,7 +1059,6 @@ public class TestLRUQueryCache : LuceneTestCase
                     break;
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
         }
 
@@ -1099,11 +1097,6 @@ public class TestLRUQueryCache : LuceneTestCase
             cacheSize.Set(0);
         }
 
-        private readonly int maxSize;
-        private readonly long maxRamBytesUsed;
-        private readonly Predicate<LeafReaderContext> leavesToCache;
-        private readonly float skipCacheFactor;
-        private readonly int numberOfPartitions;
         private readonly LRUQueryCache.CacheCleanUpParameters cacheCleanUpParameters;
         private readonly Dictionary<IndexReader.CacheKey, int> indexId;
         private readonly AtomicInt64 hitCount1;
@@ -1370,7 +1363,6 @@ public class TestLRUQueryCache : LuceneTestCase
                 return new DisjunctionMaxQuery(disjuncts, Random().NextFloat());
             default:
                 throw new InvalidOperationException();
-                break;
         }
     }
 
@@ -1528,7 +1520,7 @@ public class TestLRUQueryCache : LuceneTestCase
             searcher.Search(MatchAllDocsQuery.INSTANCE, DummyTotalHitCountCollector.CreateManager());
             Fail();
         }
-        catch (ConcurrentModificationException _)
+        catch (ConcurrentModificationException)
         {
         }
         catch (Exception e)
@@ -1706,8 +1698,6 @@ public class TestLRUQueryCache : LuceneTestCase
                 this.context = context;
             }
         }
-
-        private readonly TestLRUQueryCache pclass;
     }
 
     public virtual void TestPropagateBulkScorer()
@@ -2137,10 +2127,6 @@ public class TestLRUQueryCache : LuceneTestCase
             }
         }
 
-        private readonly int maxSize;
-        private readonly long maxRamBytesUsed;
-        private readonly Predicate<LeafReaderContext> leavesToCache;
-        private readonly float skipCacheFactor;
         private readonly CountDownLatch latch;
         public AnonymousLRUQueryCache2(int maxSize, long maxRamBytesUsed, Predicate<LeafReaderContext> leavesToCache, float skipCacheFactor, CountDownLatch latch) : base(maxSize, maxRamBytesUsed, leavesToCache, skipCacheFactor)
         {
@@ -2400,7 +2386,6 @@ public class TestLRUQueryCache : LuceneTestCase
                 return DocValues.IsCacheable(ctx, this.pclass.field);
             }
 
-            private readonly float score;
             internal readonly DVCacheQuery pclass;
             private readonly ScoreMode scoreMode;
             public AnonymousConstantScoreWeight4(Query query, float score, DVCacheQuery pclass, ScoreMode scoreMode) : base(query, score)

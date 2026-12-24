@@ -27,7 +27,7 @@ public class ShapeTestUtil
                 {
                     return CreateRegularPolygon(NextFloat(random), NextFloat(random), radius, gons);
                 }
-                catch (ArgumentException _)
+                catch (ArgumentException)
                 {
                 }
             }

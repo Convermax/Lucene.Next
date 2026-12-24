@@ -132,7 +132,6 @@ internal class StoredFieldsInts
                 break;
             default:
                 throw new IOException("Unsupported number of bits per value: " + bpv);
-                break;
         }
     }
 

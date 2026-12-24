@@ -99,7 +99,7 @@ public abstract class Token
     /// <summary>
     /// Returns the type of this token
     /// </summary>
-    public virtual TokenType GetType()
+    public new virtual TokenType GetType()
     {
         return type;
     }

@@ -346,7 +346,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
 
     private sealed class AnonymousNoInstanceHooksOverridesRule : NoInstanceHooksOverridesRule
     {
-        protected bool Verify(Method key)
+        internal bool Verify(Method key)
         {
             string name = key.GetName();
             return !(name.Equals("setUp") || name.Equals("tearDown"));

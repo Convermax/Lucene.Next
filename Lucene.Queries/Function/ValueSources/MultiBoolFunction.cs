@@ -57,7 +57,6 @@ public abstract class MultiBoolFunction : BoolFunction
             return sb.ToString();
         }
 
-        private readonly ValueSource vs;
         private readonly MultiBoolFunction pclass;
         private readonly FunctionValues[] vals;
         public AnonymousBoolDocValues(ValueSource vs, MultiBoolFunction pclass, FunctionValues[] vals) : base(vs)

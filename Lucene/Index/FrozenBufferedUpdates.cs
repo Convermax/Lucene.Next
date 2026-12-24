@@ -615,7 +615,6 @@ internal sealed class FrozenBufferedUpdates
                                 return null;
                             default:
                                 throw new InvalidOperationException("unknown status");
-                                break;
                         }
                     }
                 }

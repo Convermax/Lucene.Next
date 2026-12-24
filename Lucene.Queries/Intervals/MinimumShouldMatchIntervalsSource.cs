@@ -330,8 +330,6 @@ internal class MinimumShouldMatchIntervalsSource : IntervalsSource
         {
             return approximation.Cost();
         }
-
-        private readonly MinimumShouldMatchIntervalsSource pclass;
     }
 
     internal class MinimumMatchesIterator : IntervalMatchesIterator

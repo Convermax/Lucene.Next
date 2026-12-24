@@ -73,7 +73,7 @@ public sealed class ConstantScoreQuery : Query
     /// We return this as our {@link BulkScorer} so that if the CSQ wraps a query with its own
     /// optimized top-level scorer (e.g. BooleanScorer) we can use that top-level scorer.
     /// </summary>
-    protected internal class ConstantBulkScorer : BulkScorer
+    internal class ConstantBulkScorer : BulkScorer
     {
         internal readonly BulkScorer bulkScorer;
         internal readonly Weight weight;
@@ -247,7 +247,6 @@ public sealed class ConstantScoreQuery : Query
             return innerWeight.Count(context);
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly Weight innerWeight;
         private readonly ScoreMode scoreMode;

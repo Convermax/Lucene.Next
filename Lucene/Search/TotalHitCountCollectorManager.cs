@@ -101,7 +101,7 @@ public class TotalHitCountCollectorManager : CollectorManager<TotalHitCountColle
                         firstEarlyTerminated.Complete(false);
                         return leafCollector;
                     }
-                    catch (CollectionTerminatedException e)
+                    catch (CollectionTerminatedException)
                     {
                         firstEarlyTerminated.Complete(true);
                         throw;

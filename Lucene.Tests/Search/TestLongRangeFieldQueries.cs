@@ -33,10 +33,7 @@ public class TestLongRangeFieldQueries : BaseRangeFieldQueryTestCase
                         }
 
                         return v;
-                        break;
                 }
-
-                break;
         }
     }
 

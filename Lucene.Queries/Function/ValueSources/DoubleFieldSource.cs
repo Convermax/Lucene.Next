@@ -58,7 +58,6 @@ public class DoubleFieldSource : FieldCacheSource
             return doc == curDocID;
         }
 
-        private readonly ValueSource vs;
         private readonly NumericDocValues arr;
         public AnonymousDoubleDocValues(ValueSource vs, NumericDocValues arr) : base(vs)
         {

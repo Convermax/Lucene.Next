@@ -209,7 +209,6 @@ public abstract class AbstractVectorSimilarityQuery : Query
             return true;
         }
 
-        private readonly Query query;
         private readonly AbstractVectorSimilarityQuery pclass;
         private readonly IndexSearcher searcher;
         private readonly float boost;

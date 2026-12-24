@@ -420,7 +420,7 @@ public class PackedInts
             Fill(0, Size(), 0);
         }
 
-        public long this[int index]
+        public new long this[int index]
         {
             get { return Get(index); }
             set { Set(index, value); }
@@ -661,7 +661,6 @@ public class PackedInts
                 return new Packed64(valueCount, bitsPerValue);
             default:
                 throw new InvalidOperationException();
-                break;
         }
     }
 

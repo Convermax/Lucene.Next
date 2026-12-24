@@ -443,12 +443,12 @@ public class TestVectorScorer : LuceneTestCase
         return ByteBuffer.Allocate(4).Order(ByteOrder.LittleEndian).PutFloat(value).Array;
     }
 
-    internal static int RandomIntBetween(int minInclusive, int maxInclusive)
+    internal new static int RandomIntBetween(int minInclusive, int maxInclusive)
     {
         return RandomNumbers.RandomIntBetween(Random(), minInclusive, maxInclusive);
     }
 
-    internal static long RandomLongBetween(long minInclusive, long maxInclusive)
+    internal new static long RandomLongBetween(long minInclusive, long maxInclusive)
     {
         return RandomNumbers.RandomLongBetween(Random(), minInclusive, maxInclusive);
     }

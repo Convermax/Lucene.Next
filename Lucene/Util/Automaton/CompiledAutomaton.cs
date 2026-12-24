@@ -356,7 +356,6 @@ public class CompiledAutomaton : Accountable
             default:
                 // unreachable
                 throw new Exception("unhandled case");
-                break;
         }
     }
 
@@ -554,7 +553,7 @@ public class CompiledAutomaton : Accountable
         result = prime * result + ((runAutomaton == null) ? 0 : runAutomaton.GetHashCode());
         result = prime * result + ((nfaRunAutomaton == null) ? 0 : nfaRunAutomaton.GetHashCode());
         result = prime * result + ((term == null) ? 0 : term.GetHashCode());
-        result = prime * result + ((type == null) ? 0 : type.GetHashCode());
+        result = prime * result + type.GetHashCode();
         return result;
     }
 

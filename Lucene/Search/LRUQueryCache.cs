@@ -533,7 +533,6 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
 
     private sealed class AnonymousLeafCollector : LeafCollector
     {
-        private int[] count;
         private FixedBitSet bitSet;
 
         public AnonymousLeafCollector(FixedBitSet bitSet)
@@ -838,8 +837,6 @@ public class LRUQueryCache : QueryCache, Accountable, IDisposable
                 return cost;
             }
 
-            private readonly float score;
-            private readonly ScoreMode scoreMode;
             private readonly int maxDoc;
             private readonly CachingWrapperWeight pclass;
             private readonly long cost;

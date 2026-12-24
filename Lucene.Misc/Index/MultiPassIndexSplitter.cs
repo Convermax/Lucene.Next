@@ -133,7 +133,7 @@ public class MultiPassIndexSplitter
                         continue;
                     }
                 }
-                catch (Exception _)
+                catch (Exception)
                 {
                     JavaSystem.err.Println("Invalid input index - skipping: " + file);
                     continue;

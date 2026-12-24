@@ -44,7 +44,7 @@ public class MockTokenizer : Tokenizer
     // TODO: "register" with LuceneTestCase to ensure all streams are closed() ?
     // currently, we can only check that the lifecycle is correct if someone is reusing,
     // but not for "one-offs".
-    private enum State
+    private new enum State
     {
         // consumer set a reader input either via ctor or via reset(Reader)
         SETREADER,
@@ -288,7 +288,6 @@ public class MockTokenizer : Tokenizer
             default:
                 // read()
                 return input.Read();
-                break;
         }
     }
 

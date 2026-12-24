@@ -50,7 +50,7 @@ public class TestDocumentsWriterPerThreadPool : LuceneTestCase
                     pool.GetAndLock();
                     Fail();
                 }
-                catch (ObjectDisposedException _)
+                catch (ObjectDisposedException)
                 {
                 }
             }));

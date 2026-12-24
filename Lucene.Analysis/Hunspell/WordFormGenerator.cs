@@ -191,7 +191,6 @@ public class WordFormGenerator
             return !foundStem;
         }
 
-        private readonly WordContext context;
         private readonly WordFormGenerator pclass;
         private readonly string stem;
         public AnonymousStemCandidateProcessor(WordContext context, WordFormGenerator pclass, string stem) : base(context)

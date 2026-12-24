@@ -88,7 +88,7 @@ public sealed class OfflinePointReader : PointReader
 
                 this.offset = 0;
             }
-            catch (EndOfStreamException _)
+            catch (EndOfStreamException)
             {
                 if (Asserts.Enabled && !(countLeft == -1))
                     throw new InvalidOperationException("countLeft==-1");

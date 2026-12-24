@@ -4,7 +4,7 @@ namespace Lucene.Analysis.Miscellaneous;
 
 public class ProtectedTermFilterFactory : ConditionalTokenFilterFactory
 {
-    public static readonly string NAME = "protectedTerm";
+    public new static readonly string NAME = "protectedTerm";
     public static readonly string PROTECTED_TERMS = "protected";
     public static readonly char FILTER_ARG_SEPARATOR = '.';
     public static readonly char FILTER_NAME_ID_SEPARATOR = '-';

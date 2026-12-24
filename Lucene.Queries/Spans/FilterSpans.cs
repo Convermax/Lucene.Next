@@ -154,7 +154,6 @@ public abstract class FilterSpans : Spans
             return "FilterSpans@asTwoPhaseIterator(inner=" + inner + ", in=" + this.pclass.@in + ")";
         }
 
-        private readonly DocIdSetIterator approximation;
         private readonly FilterSpans pclass;
         private readonly TwoPhaseIterator inner;
         public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, FilterSpans pclass, TwoPhaseIterator inner) : base(approximation)

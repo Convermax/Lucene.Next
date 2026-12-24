@@ -206,7 +206,7 @@ public class TestRamUsageEstimator : LuceneTestCase
         internal long field1 = 5000L;
         internal string name = "name";
         internal Holder holder;
-        internal long field2, field3, field4;
+        internal long field2 = 0, field3 = 0, field4 = 0;
         internal Holder()
         {
         }
@@ -220,8 +220,8 @@ public class TestRamUsageEstimator : LuceneTestCase
 
     private class HolderSubclass : Holder
     {
-        internal byte foo;
-        internal int bar;
+        internal byte foo = 0;
+        internal int bar = 0;
     }
 
     private class HolderSubclass2 : Holder

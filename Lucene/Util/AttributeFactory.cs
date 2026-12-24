@@ -72,7 +72,7 @@ public abstract class AttributeFactory
             {
                 return (AttributeImpl)(constructors[attClass].Invoke(new object[0]));
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 throw;
             }
@@ -166,7 +166,7 @@ public abstract class AttributeFactory
                 // now cast to generic type:
                 return (A)(impl);
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 throw;
             }

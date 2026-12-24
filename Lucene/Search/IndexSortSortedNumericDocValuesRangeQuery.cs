@@ -173,7 +173,6 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
             return fallbackWeight.Count(context);
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly IndexSortSortedNumericDocValuesRangeQuery pclass;
         private readonly ScoreMode scoreMode;

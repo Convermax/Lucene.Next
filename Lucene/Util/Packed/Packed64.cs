@@ -278,7 +278,7 @@ internal class Packed64 : PackedInts.MutableImpl
         Arrays.Fill(blocks, 0L);
     }
 
-    public long this[int index]
+    public new long this[int index]
     {
         get
         {

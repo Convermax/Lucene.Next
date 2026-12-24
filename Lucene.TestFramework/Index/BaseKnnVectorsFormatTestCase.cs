@@ -2871,21 +2871,18 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                     return values != null ? values.Size() : 0;
                 }
 
-                break;
             case FLOAT16:
                 {
                     Float16VectorValues values = leafReader.GetFloat16VectorValues(fieldInfo.name);
                     return values != null ? values.Size() : 0;
                 }
 
-                break;
             case FLOAT32:
                 {
                     FloatVectorValues values = leafReader.GetFloatVectorValues(fieldInfo.name);
                     return values != null ? values.Size() : 0;
                 }
 
-                break;
             default:
                 throw new InvalidOperationException();
         }

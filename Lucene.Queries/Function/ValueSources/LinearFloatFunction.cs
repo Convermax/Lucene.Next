@@ -44,7 +44,6 @@ public class LinearFloatFunction : ValueSource
             return JavaText.Format(this.pclass.slope) + "*float(" + vals.ToString(doc) + ")+" + JavaText.Format(this.pclass.intercept);
         }
 
-        private readonly ValueSource vs;
         private readonly LinearFloatFunction pclass;
         private readonly FunctionValues vals;
         public AnonymousFloatDocValues(ValueSource vs, LinearFloatFunction pclass, FunctionValues vals) : base(vs)

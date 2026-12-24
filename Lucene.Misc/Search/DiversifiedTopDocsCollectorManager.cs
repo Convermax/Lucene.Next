@@ -50,8 +50,6 @@ public abstract class DiversifiedTopDocsCollectorManager<C> : CollectorManager<C
         IList<ScoreDoc> result = new List<ScoreDoc>();
         foreach (ScoreDocKey sdk in allDocs)
         {
-            if (Asserts.Enabled && !(sdk.key != null))
-                throw new InvalidOperationException("sdk.key!=null");
             int count = keyCounts.GetOrDefault(sdk.key, 0);
             if (count < maxHitsPerKey)
             {

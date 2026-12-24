@@ -74,7 +74,6 @@ internal class IndonesianStemmer
                 return true;
             default:
                 return false;
-                break;
         }
     }
 

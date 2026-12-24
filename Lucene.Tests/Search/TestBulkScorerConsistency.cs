@@ -162,7 +162,7 @@ public class TestBulkScorerConsistency : LuceneTestCase
             {
                 leafCollector = collector.GetLeafCollector(ctx);
             }
-            catch (CollectionTerminatedException _)
+            catch (CollectionTerminatedException)
             {
                 return;
             }
@@ -186,7 +186,7 @@ public class TestBulkScorerConsistency : LuceneTestCase
                 int maxDoc = Math.Min(maxDocId, ctx.Reader().MaxDoc());
                 new LyingBulkScorer(real).Score(leafCollector, ctx.Reader().GetLiveDocs(), minDocId, maxDoc);
             }
-            catch (CollectionTerminatedException _)
+            catch (CollectionTerminatedException)
             {
                 // normal
             }

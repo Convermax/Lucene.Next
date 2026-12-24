@@ -79,11 +79,6 @@ public sealed class FieldInfo
     /// <exception cref = "IllegalArgumentException">if some options are incorrect</exception>
     public void CheckConsistency()
     {
-        if (indexOptions == null)
-        {
-            throw new ArgumentException("IndexOptions must not be null (field: '" + name + "')");
-        }
-
         if (indexOptions != IndexOptions.NONE)
         {
             // Cannot store payloads unless positions are indexed:
@@ -108,11 +103,6 @@ public sealed class FieldInfo
             {
                 throw new ArgumentException("non-indexed field '" + name + "' cannot omit norms");
             }
-        }
-
-        if (docValuesType == null)
-        {
-            throw new ArgumentException("DocValuesType must not be null (field: '" + name + "')");
         }
 
         if (docValuesSkipIndex.IsCompatibleWith(docValuesType) == false)
@@ -153,11 +143,6 @@ public sealed class FieldInfo
         if (pointNumBytes != 0 && pointDimensionCount == 0)
         {
             throw new ArgumentException("pointDimensionCount must be > 0 when pointNumBytes=" + pointNumBytes + " (field: '" + name + "')");
-        }
-
-        if (vectorSimilarityFunction == null)
-        {
-            throw new ArgumentException("Vector similarity function must not be null (field: '" + name + "')");
         }
 
         if (vectorDimension < 0)
@@ -381,11 +366,6 @@ public sealed class FieldInfo
     /// </summary>
     public void SetDocValuesType(DocValuesType type)
     {
-        if (type == null)
-        {
-            throw new NullReferenceException("DocValuesType must not be null (field: \"" + name + "\")");
-        }
-
         if (docValuesType != DocValuesType.NONE && type != DocValuesType.NONE && docValuesType != type)
         {
             throw new ArgumentException("cannot change DocValues type from " + docValuesType + " to " + type + " for field \"" + name + "\"");

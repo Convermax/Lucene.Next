@@ -146,7 +146,7 @@ public class MonotonicBlockPackedReader : LongValues, Accountable
         return GetType().GetSimpleName() + "(blocksize=" + (1L << blockShift) + ",size=" + valueCount + ",avgBPV=" + avgBPV + ")";
     }
 
-    public long this[long index]
+    public new long this[long index]
     {
         get
         {

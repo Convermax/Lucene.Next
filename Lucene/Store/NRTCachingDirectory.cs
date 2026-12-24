@@ -295,7 +295,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
             dir.FileLength(fileName);
             return true;
         }
-        catch (FileNotFoundException _)
+        catch (FileNotFoundException)
         {
             return false;
         }

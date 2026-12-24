@@ -44,7 +44,6 @@ public sealed class ByteWritesTrackingDirectoryWrapper : FilterDirectory
             case IOContext.Context.DEFAULT:
             default:
                 return output;
-                break;
         }
     }
 

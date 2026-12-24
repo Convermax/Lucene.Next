@@ -293,8 +293,6 @@ internal class DisjunctionIntervalsSource : IntervalsSource
         {
             return approximation.Cost();
         }
-
-        private readonly DisjunctionIntervalsSource pclass;
     }
 
     private static readonly IntervalIterator EMPTY = new AnonymousIntervalIterator();

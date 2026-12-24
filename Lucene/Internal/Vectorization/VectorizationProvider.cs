@@ -18,7 +18,7 @@ public abstract class VectorizationProvider
         {
             vs = Stream<string>.OfNullable(JavaSystem.GetProperty("tests.vectorsize")).Filter(v => !Set.Of("", "default").Contains(v)).MapToInt(int.Parse).FindAny();
         }
-        catch (SecurityException _)
+        catch (SecurityException)
         {
         }
 
@@ -42,7 +42,7 @@ public abstract class VectorizationProvider
         {
             Logger.GetLogger(typeof(VectorizationProvider).GetName()).Warning("Cannot read sysprop " + UPPER_JAVA_FEATURE_VERSION_SYSPROP + ", so the default value will be used.");
         }
-        catch (SecurityException _)
+        catch (SecurityException)
         {
             Logger.GetLogger(typeof(VectorizationProvider).GetName()).Warning("Cannot read sysprop " + UPPER_JAVA_FEATURE_VERSION_SYSPROP + ", so the default value will be used.");
         }

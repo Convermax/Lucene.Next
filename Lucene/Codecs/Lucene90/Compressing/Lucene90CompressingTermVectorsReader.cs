@@ -397,7 +397,6 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
                     break;
                 default:
                     throw new InvalidOperationException("Unknown flags format: " + flagsFormat + " in " + vectorsStream);
-                    break;
             }
 
             for (int i = 0; i < numFields; ++i)
@@ -1340,7 +1339,7 @@ public sealed class Lucene90CompressingTermVectorsReader : TermVectorsReader
         return GetType().GetSimpleName() + "(mode=" + compressionMode + ",chunksize=" + chunkSize + ")";
     }
 
-    public Fields this[int doc]
+    public new Fields this[int doc]
     {
         get
         {

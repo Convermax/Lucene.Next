@@ -327,7 +327,7 @@ public class TestSnapshotDeletionPolicy : LuceneTestCase
                 writer.Commit();
                 snapshots[finalI] = sdp.Snapshot();
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 throw;
             }

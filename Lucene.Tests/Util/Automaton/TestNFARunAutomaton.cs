@@ -39,7 +39,7 @@ public class TestNFARunAutomaton : LuceneTestCase
             {
                 randomStringGen = new AutomatonTestUtil.RandomAcceptedStrings(dfa);
             }
-            catch (ArgumentException e)
+            catch (ArgumentException)
             {
                 i--;
                 // sometimes the automaton accept nothing and throw this exception

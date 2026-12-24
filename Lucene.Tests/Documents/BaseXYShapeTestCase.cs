@@ -213,7 +213,7 @@ public abstract class BaseXYShapeTestCase : BaseSpatialTestCase<BaseXYShapeTestC
         //             try {
         //                 Tessellator.tessellate(p, true);
         //                 return p;
-        //             } catch (IllegalArgumentException _) {
+        //             } catch (IllegalArgumentException) {
         //                 // if we can't tessellate; then random polygon generator created a malformed shape
         //             }
         //         }
@@ -263,7 +263,7 @@ public static class BaseXYShapeTestCaseShapeTypeUtils
                         Tessellator.Tessellate(p, true);
                         return p;
                     }
-                    catch (ArgumentException e)
+                    catch (ArgumentException)
                     {
                         // if we can't tessellate; then random polygon generator created a malformed shape
                     }

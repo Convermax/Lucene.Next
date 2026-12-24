@@ -224,7 +224,6 @@ public class SortField : IEquatable<object>
                     case SCORE:
                     default:
                         throw new ArgumentException("Cannot deserialize sort of type " + type);
-                        break;
                 }
             }
 
@@ -298,7 +297,6 @@ public class SortField : IEquatable<object>
                 case SortField.Type.SCORE:
                 default:
                     throw new ArgumentException("Cannot serialize SortField of type " + type);
-                    break;
             }
         }
     }
@@ -515,7 +513,6 @@ public class SortField : IEquatable<object>
                 throw new InvalidOperationException("SortField needs to be rewritten through Sort.rewrite(..) and SortField.rewrite(..)");
             default:
                 throw new InvalidOperationException("Illegal sort type: " + type);
-                break;
         }
 
         return fieldComparator;
@@ -574,7 +571,6 @@ public class SortField : IEquatable<object>
             case SortField.Type.SCORE:
             default:
                 return null;
-                break;
         }
     }
 }

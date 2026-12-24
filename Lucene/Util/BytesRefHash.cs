@@ -251,7 +251,6 @@ public sealed class BytesRefHash : Accountable
             this.pclass.pool.FillBytesRef(result, this.pclass.bytesStart[compact[i]]);
         }
 
-        private readonly IComparer<BytesRef> cmp;
         private readonly BytesRefHash pclass;
         private readonly int[] compact;
         private readonly int tmpOffset;

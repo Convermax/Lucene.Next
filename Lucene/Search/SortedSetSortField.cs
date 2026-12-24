@@ -32,18 +32,13 @@ public class SortedSetSortField : SortField
     ///     support.</param>
     public SortedSetSortField(string field, bool reverse, SortedSetSelector.Type selector, object missingValue) : base(field, SortField.Type.CUSTOM, reverse, missingValue)
     {
-        if (selector == null)
-        {
-            throw new NullReferenceException();
-        }
-
         this.selector = selector;
     }
 
     /// <summary>
     /// A SortFieldProvider for this sort
     /// </summary>
-    public sealed class Provider : SortFieldProvider
+    public new sealed class Provider : SortFieldProvider
     {
         /// <summary>
         /// The name this provider is registered under

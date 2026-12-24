@@ -591,7 +591,6 @@ public class TestDiversifiedTopDocsCollector : LuceneTestCase
                 return Explanation.NoMatch("no match");
             }
 
-            private readonly Query query;
             private readonly DocValueScoreQuery pclass;
             private readonly Weight inner;
             public AnonymousWeight(Query query, DocValueScoreQuery pclass, Weight inner) : base(query)

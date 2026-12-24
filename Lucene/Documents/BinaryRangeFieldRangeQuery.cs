@@ -118,7 +118,6 @@ internal abstract class BinaryRangeFieldRangeQuery : Query
             return DocValues.IsCacheable(ctx, this.pclass.field);
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly BinaryRangeFieldRangeQuery pclass;
         private readonly ScoreMode scoreMode;

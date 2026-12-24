@@ -79,7 +79,6 @@ public class SimpleWKTShapeParser
                 return ParseGeometryCollection(stream);
             default:
                 throw new ArgumentException("Unknown geometry type: " + type);
-                break;
         }
     }
 

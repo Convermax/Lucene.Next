@@ -194,7 +194,6 @@ public sealed class IndexOrDocValuesQuery : Query
             return indexWeight.IsCacheable(ctx);
         }
 
-        private readonly Query query;
         private readonly Weight dvWeight;
         private readonly Weight indexWeight;
         public AnonymousWeight(Query query, Weight dvWeight, Weight indexWeight) : base(query)

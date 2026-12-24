@@ -140,7 +140,6 @@ internal class HungarianLightStemmer
                     goto default;
                 default:
                     return len - 1;
-                    break;
             }
 
         return len;
@@ -174,7 +173,6 @@ internal class HungarianLightStemmer
                 return true;
             default:
                 return false;
-                break;
         }
     }
 }

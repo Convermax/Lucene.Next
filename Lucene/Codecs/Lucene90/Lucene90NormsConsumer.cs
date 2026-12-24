@@ -176,7 +176,6 @@ internal sealed class Lucene90NormsConsumer : NormsConsumer
                     break;
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
         }
     }

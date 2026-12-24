@@ -66,7 +66,7 @@ public class TestSegmentCommitInfo : LuceneTestCase
                 {
                     startLatch.Await();
                 }
-                catch (System.Threading.ThreadInterruptedException _)
+                catch (System.Threading.ThreadInterruptedException)
                 {
                     Thread.CurrentThread.Interrupt();
                     return;

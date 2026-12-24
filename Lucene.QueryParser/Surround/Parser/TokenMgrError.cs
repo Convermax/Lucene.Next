@@ -8,7 +8,6 @@ public class TokenMgrError : Exception
     /// The version identifier for this Serializable class. Increment only if the <i>serialized</i>
     /// form of the class changes.
     /// </summary>
-    private static readonly long serialVersionUID = 1L;
     /*
      * Ordinals for various reasons why an Error of this type can be thrown.
      */
@@ -80,7 +79,6 @@ public class TokenMgrError : Exception
                     }
 
                     continue;
-                    break;
             }
         }
 

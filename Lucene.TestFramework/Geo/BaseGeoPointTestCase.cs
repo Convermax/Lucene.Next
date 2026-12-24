@@ -1418,7 +1418,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             {
                 AssertEquals(expected, actual);
             }
-            catch (InvalidOperationException e)
+            catch (InvalidOperationException)
             {
                 JavaSystem.@out.Println("center: (" + lat + "," + lon + "), radius=" + radius);
                 for (int doc = 0; doc < reader.MaxDoc(); doc++)

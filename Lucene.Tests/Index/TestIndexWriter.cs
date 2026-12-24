@@ -831,7 +831,7 @@ public class TestIndexWriter : LuceneTestCase
                             {
                                 w.Dispose();
                             }
-                            catch (ObjectDisposedException _)
+                            catch (ObjectDisposedException)
                             {
                             }
 
@@ -1150,10 +1150,7 @@ public class TestIndexWriter : LuceneTestCase
             return field1;
         }
 
-        private readonly string name;
         private readonly byte[] b;
-        private readonly int offset;
-        private readonly int length;
         private readonly IndexableFieldType customType;
         private readonly MockTokenizer field1;
         public AnonymousLuceneDocumentField(string name, byte[] b, int offset, int length, IndexableFieldType customType, MockTokenizer field1) : base(name, b, offset, length, customType)
@@ -2344,7 +2341,7 @@ public class TestIndexWriter : LuceneTestCase
                     new IndexWriter(dir, iwc).Rollback();
                 }
             }
-            catch (IOException ioe)
+            catch (IOException)
             {
                 // OpenMode.APPEND should throw an exception since no index exists:
                 if (mode == 0)
@@ -2647,7 +2644,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             iw.Dispose();
         }
-        catch (InvalidOperationException _)
+        catch (InvalidOperationException)
         {
         }
 
@@ -3080,7 +3077,7 @@ public class TestIndexWriter : LuceneTestCase
             dir.OpenInput(tempName, IOContext.DEFAULT);
             Fail("did not hit exception");
         }
-        catch (FileNotFoundException _)
+        catch (FileNotFoundException)
         {
         }
 
@@ -3888,7 +3885,6 @@ public class TestIndexWriter : LuceneTestCase
             return base.CreateOutput(name, context);
         }
 
-        private readonly Directory @in;
         private readonly CountDownLatch inFlush;
         private readonly CountDownLatch latch;
         public AnonymousFilterDirectory(Directory @in, CountDownLatch inFlush, CountDownLatch latch) : base(@in)
@@ -4314,7 +4310,7 @@ public class TestIndexWriter : LuceneTestCase
                 {
                     throw new InvalidOperationException(nameof(IOException), e);
                 }
-                catch (ObjectDisposedException _)
+                catch (ObjectDisposedException)
                 {
                     return;
                 }
@@ -4333,7 +4329,7 @@ public class TestIndexWriter : LuceneTestCase
                 {
                     throw new InvalidOperationException(nameof(IOException), e);
                 }
-                catch (ObjectDisposedException _)
+                catch (ObjectDisposedException)
                 {
                     return;
                 }
@@ -4412,7 +4408,7 @@ public class TestIndexWriter : LuceneTestCase
                 {
                     throw new InvalidOperationException(nameof(IOException), e);
                 }
-                catch (ObjectDisposedException _)
+                catch (ObjectDisposedException)
                 {
                 }
             }));

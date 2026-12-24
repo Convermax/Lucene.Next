@@ -262,11 +262,6 @@ internal abstract class DocValuesFieldUpdates : Accountable
         this.maxDoc = maxDoc;
         this.delGen = delGen;
         this.field = field;
-        if (type == null)
-        {
-            throw new NullReferenceException("DocValuesType must not be null");
-        }
-
         this.type = type;
         bitsPerValue = PackedInts.BitsRequired(maxDoc - 1) + SHIFT;
         docs = new PagedMutable(1, PAGE_SIZE, bitsPerValue, PackedInts.DEFAULT);

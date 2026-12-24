@@ -208,7 +208,7 @@ public sealed class SearcherManager : ReferenceManager<IndexSearcher>
                 throw new InvalidOperationException("SearcherFactory must wrap exactly the provided reader (got " + searcher.GetIndexReader() + " but expected " + reader + ")");
             }
         }
-        catch (Exception t)
+        catch (Exception)
         {
             reader.DecRef();
             throw;

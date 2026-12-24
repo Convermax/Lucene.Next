@@ -140,7 +140,7 @@ public abstract class BaseLockFactoryTestCase : LuceneTestCase
                             throw new InvalidOperationException("@lock!=null");
                     }
                 }
-                catch (IOException _)
+                catch (IOException)
                 {
                 }
 

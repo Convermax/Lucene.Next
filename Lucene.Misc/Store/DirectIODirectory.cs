@@ -56,7 +56,7 @@ public class DirectIODirectory : FilterDirectory
             Type clazz = Class.ForName("com.sun.nio.file.ExtendedOpenOption").AsSubclass(typeof(OpenOption));
             option = Arrays.Stream(clazz.GetEnumConstants()).Filter(((e) => e.ToString().EqualsIgnoreCase("DIRECT"))).FindFirst().OrElse(null);
         }
-        catch (Exception _)
+        catch (Exception)
         {
             option = null;
         }

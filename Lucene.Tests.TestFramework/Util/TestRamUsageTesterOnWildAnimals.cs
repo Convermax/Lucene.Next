@@ -28,7 +28,7 @@ public class TestRamUsageTesterOnWildAnimals : LuceneTestCase
                 RamUsageTester.RamUsed(first);
                 lower = mid;
             }
-            catch (StackOverflowException _)
+            catch (StackOverflowException)
             {
                 upper = mid;
             }

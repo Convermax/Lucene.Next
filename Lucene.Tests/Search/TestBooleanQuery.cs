@@ -1224,7 +1224,6 @@ public class TestBooleanQuery : LuceneTestCase
                     break;
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
 
             return this;

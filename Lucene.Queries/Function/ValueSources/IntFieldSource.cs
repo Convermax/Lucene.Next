@@ -64,7 +64,6 @@ public class IntFieldSource : FieldCacheSource
             return doc == curDocID;
         }
 
-        private readonly ValueSource vs;
         private readonly NumericDocValues arr;
         public AnonymousIntDocValues(ValueSource vs, NumericDocValues arr) : base(vs)
         {

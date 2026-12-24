@@ -42,7 +42,7 @@ public sealed class SynonymGraphFilter : TokenFilter
         {
         }
 
-        protected new static BufferedInputToken NewInstance()
+        internal new static BufferedInputToken NewInstance()
         {
             return new BufferedInputToken();
         }

@@ -142,7 +142,6 @@ public abstract class DocTermsIndexDocValues : FunctionValues
         }
 
         private readonly LeafReaderContext readerContext;
-        private readonly FunctionValues values;
         private readonly DocTermsIndexDocValues pclass;
         private readonly int ll;
         private readonly int uu;

@@ -385,7 +385,6 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                         break;
                     default:
                         throw new CorruptIndexException("invalid SegmentCommitInfo ID marker: " + marker, input);
-                        break;
                 }
             }
             else
@@ -519,7 +518,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
             return ReadCommit(directory, segmentFileName, minSupportedMajorVersion);
         }
 
-        private readonly Directory directory;
+        private new readonly Directory directory;
         private readonly int minSupportedMajorVersion;
         public AnonymousFindSegmentsFile(Directory directory, int minSupportedMajorVersion) : base(directory)
         {
@@ -973,7 +972,7 @@ public sealed class SegmentInfos : ICloneable, IEnumerable<SegmentCommitInfo>
                 throw;
             }
         }
-        catch (Exception t)
+        catch (Exception)
         {
             // deletes pending_segments_N:
             RollbackCommit(dir);

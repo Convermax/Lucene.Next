@@ -185,7 +185,6 @@ public sealed class WordDelimiterIterator
                 return ALPHA;
             default:
                 return type;
-                break;
         }
     }
 
@@ -331,7 +330,6 @@ public sealed class WordDelimiterIterator
                 return ALPHA | DIGIT;
             default:
                 return SUBWORD_DELIM;
-                break;
         }
     }
 

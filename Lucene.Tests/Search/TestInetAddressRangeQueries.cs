@@ -42,7 +42,6 @@ public class TestInetAddressRangeQueries : BaseRangeFieldQueryTestCase
             default:
                 Random().NextBytes(b);
                 return NetworkingUtils.GetByAddress(b);
-                break;
         }
     }
 

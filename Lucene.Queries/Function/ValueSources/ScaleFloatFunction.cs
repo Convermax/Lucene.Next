@@ -108,7 +108,6 @@ public class ScaleFloatFunction : ValueSource
             return "scale(" + vals.ToString(doc) + ",toMin=" + JavaText.Format(this.pclass.min) + ",toMax=" + JavaText.Format(this.pclass.max) + ",fromMin=" + JavaText.Format(minSource) + ",fromMax=" + JavaText.Format(maxSource) + ")";
         }
 
-        private readonly ValueSource vs;
         private readonly ScaleFloatFunction pclass;
         private readonly FunctionValues vals;
         private readonly float minSource;

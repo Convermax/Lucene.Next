@@ -384,7 +384,5 @@ internal abstract class AbstractMultiTermQueryConstantScoreWrapper<Q> : Query, A
         {
             return true;
         }
-
-        private readonly AbstractMultiTermQueryConstantScoreWrapper<Q> pclass;
     }
 }

@@ -106,7 +106,6 @@ public class TestScorerPerf : LuceneTestCase
                 return false;
             }
 
-            private readonly Query query;
             private readonly float boost;
             private readonly BitSetQuery pclass;
             private readonly ScoreMode scoreMode;

@@ -75,7 +75,6 @@ internal class StoredFieldsConsumer
                 break;
             default:
                 throw new InvalidOperationException();
-                break;
         }
     }
 

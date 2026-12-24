@@ -851,7 +851,6 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + decodedTriangle.type + "]");
-                        break;
                 }
 
                 AssertTrue((contains == intersects) || (contains == false && intersects == true));
@@ -914,7 +913,6 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + decodedTriangle.type + "]");
-                        break;
                 }
 
                 if (relation == Component2D.WithinRelation.NOTWITHIN)

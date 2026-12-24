@@ -169,8 +169,6 @@ public class TestQueryUtils : LuceneTestCase
                 return new DefaultScorerSupplier(this.pclass.WrapScorer(inner));
             }
 
-            private readonly Query query;
-            private readonly Weight weight;
             private readonly BrokenQuery pclass;
             public AnonymousFilterWeight(Query query, Weight weight, BrokenQuery pclass) : base(query, weight)
             {

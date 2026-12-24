@@ -3,7 +3,6 @@
   <PropertyGroup>
     <TargetFramework>net11.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
     <LangVersion>preview</LangVersion>
   </PropertyGroup>
 
@@ -26,10 +25,6 @@
     <Compile Remove="Store\LockStressTest.cs" />
     <Compile Remove="Store\LockVerifyServer.cs" />
     <Compile Remove="Util\VirtualMethod.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Compile Include="..\Lucene.Tests\Util\Automaton\MinimizationOperations.cs" Link="MinimizationOperations.cs" />
   </ItemGroup>
 
   <ItemGroup>

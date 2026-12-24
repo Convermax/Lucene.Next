@@ -187,7 +187,7 @@ public abstract class PointValues
         /// <summary>
         /// Clone, the current node becomes the root of the new tree.
         /// </summary>
-        PointValues.PointTree Clone();
+        new PointValues.PointTree Clone();
         /// <summary>
         /// Move to the first child node and return {@code true} upon success. Returns {@code false} for
         /// leaf nodes and {@code true} otherwise.
@@ -422,7 +422,6 @@ public abstract class PointValues
 
             default:
                 throw new ArgumentException("Unreachable code");
-                break;
         }
     }
 

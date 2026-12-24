@@ -126,7 +126,7 @@ public sealed class TestUtil
             iterator.Next();
             throw new InvalidOperationException("broken iterator (allows next() when hasNext==false) " + iterator);
         }
-        catch (NoSuchElementException _)
+        catch (NoSuchElementException)
         {
         }
     }
@@ -155,7 +155,7 @@ public sealed class TestUtil
             iterator.Next();
             throw new InvalidOperationException("broken iterator (allows next() when hasNext==false) " + iterator);
         }
-        catch (NoSuchElementException _)
+        catch (NoSuchElementException)
         {
         }
     }
@@ -184,7 +184,7 @@ public sealed class TestUtil
                 coll.Remove(coll.GetEnumerator().Next());
                 throw new InvalidOperationException("broken collection (supports remove): " + coll);
             }
-            catch (NotSupportedException _)
+            catch (NotSupportedException)
             {
             }
         }
@@ -194,7 +194,7 @@ public sealed class TestUtil
             coll.Add(default(T));
             throw new InvalidOperationException("broken collection (supports add): " + coll);
         }
-        catch (NotSupportedException _)
+        catch (NotSupportedException)
         {
         }
 
@@ -203,7 +203,7 @@ public sealed class TestUtil
             coll.AddAll(Collections.Singleton(default(T)));
             throw new InvalidOperationException("broken collection (supports addAll): " + coll);
         }
-        catch (NotSupportedException _)
+        catch (NotSupportedException)
         {
         }
 
@@ -393,7 +393,6 @@ public sealed class TestUtil
                     break;
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
         }
     }
@@ -1804,7 +1803,6 @@ public sealed class TestUtil
                 return new BlockTreeOrdsPostingsFormat();
             default:
                 throw new InvalidOperationException();
-                break;
         }
     }
 
@@ -2029,7 +2027,6 @@ public sealed class TestUtil
                     case DocValuesType.SORTED_NUMERIC:
                     default:
                         throw new InvalidOperationException("unknown Type: " + dvType);
-                        break;
                 }
             }
             else if (dimCount != 0)
@@ -2123,7 +2120,6 @@ public sealed class TestUtil
                 return CharBuffer.Wrap(@ref.Utf8ToString());
             default:
                 return CharBuffer.Wrap(@ref.Utf8ToString());
-                break;
         }
     }
 
@@ -2167,7 +2163,7 @@ public sealed class TestUtil
                 {
                     replacement = p.Matcher(nonBmpString).ReplaceAll("_");
                 }
-                catch (StringIndexOutOfBoundsException _)
+                catch (StringIndexOutOfBoundsException)
                 {
                     JavaSystem.@out.Println("WARNING: your jdk is buggy!");
                     JavaSystem.@out.Println("Pattern.compile(\"" + p.Pattern() + "\").matcher(\"AB\\uD840\\uDC00C\").replaceAll(\"_\"); should not throw IndexOutOfBounds!");
@@ -2180,7 +2176,7 @@ public sealed class TestUtil
                     return p;
                 }
             }
-            catch (Exception _) when (_ is PatternSyntaxException or RegexParseException)
+            catch (Exception e) when (e is PatternSyntaxException or RegexParseException)
             {
             }
         }
@@ -2305,14 +2301,14 @@ public sealed class TestUtil
             {
                 return br.Utf8ToString() + " " + br;
             }
-            catch (InvalidOperationException _)
+            catch (InvalidOperationException)
             {
                 // If BytesRef isn't actually UTF8, or it's e.g. a
                 // prefix of UTF8 that ends mid-unicode-char, we
                 // fall back to hex:
                 return br.ToString();
             }
-            catch (ArgumentException _)
+            catch (ArgumentException)
             {
                 // If BytesRef isn't actually UTF8, or it's e.g. a
                 // prefix of UTF8 that ends mid-unicode-char, we

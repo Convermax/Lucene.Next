@@ -28,7 +28,6 @@ public abstract class SimpleFloatFunction : SingleFunction
             return this.pclass.Name() + '(' + vals.ToString(doc) + ')';
         }
 
-        private readonly ValueSource vs;
         private readonly SimpleFloatFunction pclass;
         private readonly FunctionValues vals;
         public AnonymousFloatDocValues(ValueSource vs, SimpleFloatFunction pclass, FunctionValues vals) : base(vs)

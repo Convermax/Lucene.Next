@@ -25,10 +25,10 @@ public class TestSetOnce : LuceneTestCase
                 set.Set(int.Parse(GetName().Substring(2)));
                 success = true;
             }
-            catch (System.Threading.ThreadInterruptedException _)
+            catch (System.Threading.ThreadInterruptedException)
             {
             }
-            catch (Exception _)
+            catch (Exception)
             {
                 // TODO: change exception type
                 // expected.

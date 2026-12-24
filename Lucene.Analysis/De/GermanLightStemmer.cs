@@ -54,7 +54,6 @@ internal class GermanLightStemmer
                 return true;
             default:
                 return false;
-                break;
         }
     }
 

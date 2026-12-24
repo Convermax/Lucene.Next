@@ -417,7 +417,6 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                     break;
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
         }
 
@@ -459,7 +458,6 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                     break;
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
         }
 
@@ -627,7 +625,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                         AssertTrue(SlowFileExists(dir, fileName));
                     }
                 }
-                catch (IOException e)
+                catch (IOException)
                 {
                     throw;
                 }
@@ -658,10 +656,10 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                                             throw new InvalidOperationException("input!=null");
                                     }
                                 }
-                                catch (AccessDeniedException _)
+                                catch (AccessDeniedException)
                                 {
                                 }
-                                catch (IOException oe)
+                                catch (IOException)
                                 {
                                     throw;
                                 }
@@ -670,7 +668,7 @@ public abstract class BaseDirectoryTestCase : LuceneTestCase
                         }
                     }
                 }
-                catch (IOException e)
+                catch (IOException)
                 {
                     throw;
                 }

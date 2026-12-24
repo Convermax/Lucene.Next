@@ -598,7 +598,7 @@ public sealed class StandardTokenizerImpl
         {
             message = ZZ_ERROR_MSG[errorCode];
         }
-        catch (IndexOutOfRangeException e)
+        catch (IndexOutOfRangeException)
         {
             message = ZZ_ERROR_MSG[ZZ_UNKNOWN_ERROR];
         }

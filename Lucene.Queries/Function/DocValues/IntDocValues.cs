@@ -94,7 +94,6 @@ public abstract class IntDocValues : FunctionValues
         }
 
         private readonly LeafReaderContext readerContext;
-        private readonly FunctionValues values;
         private readonly IntDocValues pclass;
         private readonly int ll;
         private readonly int uu;

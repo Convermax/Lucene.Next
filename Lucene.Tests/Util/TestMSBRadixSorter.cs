@@ -55,7 +55,7 @@ public class TestMSBRadixSorter : LuceneTestCase
             refs[j] = tmp;
         }
 
-        private readonly int maxLength;
+        private new readonly int maxLength;
         private readonly int finalMaxLength;
         private readonly BytesRef[] refs;
         public AnonymousMSBRadixSorter(int maxLength, int finalMaxLength, BytesRef[] refs) : base(maxLength)

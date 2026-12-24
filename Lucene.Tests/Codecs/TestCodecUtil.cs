@@ -311,8 +311,6 @@ public class TestCodecUtil : LuceneTestCase
             output.WriteBytes(b, offset, length);
         }
 
-        private readonly string resourceDescription;
-        private readonly string name;
         private readonly IndexOutput output;
         private readonly AtomicInt64 fakeChecksum;
         public AnonymousLuceneStoreIndexOutput(string resourceDescription, string name, IndexOutput output, AtomicInt64 fakeChecksum) : base(resourceDescription, name)

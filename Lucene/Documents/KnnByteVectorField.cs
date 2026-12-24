@@ -19,11 +19,6 @@ public class KnnByteVectorField : Field
             throw new ArgumentException("cannot index an empty vector");
         }
 
-        if (similarityFunction == null)
-        {
-            throw new ArgumentException("similarity function must not be null");
-        }
-
         if (similarityFunction == VectorSimilarityFunction.COSINE && VectorUtil.IsZeroVector(v) == true)
         {
             throw new ArgumentException("zero vector not allowed with cosine similarity function");

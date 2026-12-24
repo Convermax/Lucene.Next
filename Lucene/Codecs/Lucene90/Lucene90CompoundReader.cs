@@ -170,7 +170,7 @@ internal sealed class Lucene90CompoundReader : CompoundDirectory
                 // without advice, like handle, so inner files advise their own pages
                 data = directory.OpenInput(dataFileName, IOContext.DEFAULT);
             }
-            catch (FileNotFoundException e)
+            catch (FileNotFoundException)
             {
                 // an open reader outlives its files, so read through the copy it already holds
                 IOContext first = copies[0].contexts.GetValueOrDefault(id);

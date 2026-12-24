@@ -378,7 +378,7 @@ public class PackedLongValues : LongValues, Accountable
         }
     }
 
-    public long this[long index]
+    public new long this[long index]
     {
         get
         {

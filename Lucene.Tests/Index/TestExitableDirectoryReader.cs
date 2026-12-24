@@ -45,7 +45,7 @@ public class TestExitableDirectoryReader : LuceneTestCase
                     // Sleep for 100ms before each .next() call.
                     Thread.Sleep(100);
                 }
-                catch (System.Threading.ThreadInterruptedException _)
+                catch (System.Threading.ThreadInterruptedException)
                 {
                 }
 

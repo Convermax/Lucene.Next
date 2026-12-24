@@ -505,7 +505,7 @@ public sealed class MoreLikeThis
             {
                 query.Add(tq, BooleanClause.Occur.SHOULD);
             }
-            catch (IndexSearcher.TooManyClauses _)
+            catch (IndexSearcher.TooManyClauses)
             {
                 break;
             }

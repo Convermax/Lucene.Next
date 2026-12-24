@@ -407,7 +407,6 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
             case IOContext.Context.FLUSH:
             default:
                 return BUFFER_SIZE;
-                break;
         }
     }
 

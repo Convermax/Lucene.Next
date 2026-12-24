@@ -536,7 +536,7 @@ public class ExitableDirectoryReader : FilterDirectoryReader
                     return nextDoc;
                 }
 
-                private readonly DocIdSetIterator @in;
+                private new readonly DocIdSetIterator @in;
                 private readonly ExitableAcceptDocs pclass;
                 public AnonymousFilterDocIdSetIterator(DocIdSetIterator @in, ExitableAcceptDocs pclass) : base(@in)
                 {

@@ -110,7 +110,7 @@ public class GrowableWriter : PackedInts.Mutable
         return RamUsageEstimator.AlignObjectSize(RamUsageEstimator.NUM_BYTES_OBJECT_HEADER + RamUsageEstimator.NUM_BYTES_OBJECT_REF + sizeof(long) + sizeof(float)) + current.RamBytesUsed();
     }
 
-    public long this[int index]
+    public new long this[int index]
     {
         get
         {

@@ -175,7 +175,7 @@ public class TestFieldsReader : LuceneTestCase
             {
                 storedFields.Document(i);
             }
-            catch (IOException _)
+            catch (IOException)
             {
                 // expected
                 exc = true;
@@ -185,7 +185,7 @@ public class TestFieldsReader : LuceneTestCase
             {
                 storedFields.Document(i);
             }
-            catch (IOException _)
+            catch (IOException)
             {
                 // expected
                 exc = true;

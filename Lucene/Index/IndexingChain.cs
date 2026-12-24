@@ -784,7 +784,6 @@ internal sealed class IndexingChain : Accountable
                     break;
                 default:
                     throw new ArgumentException("Unknown column type: " + column.GetType().GetName());
-                    break;
             }
 
             if (fieldType.IsStored || fieldType.IndexOptions != IndexOptions.NONE)
@@ -876,7 +875,6 @@ internal sealed class IndexingChain : Accountable
                     break;
                 default:
                     throw new ArgumentException("Unknown column type: " + column.GetType().GetName());
-                    break;
             }
         }
     }
@@ -1091,7 +1089,6 @@ internal sealed class IndexingChain : Accountable
                     break;
                 default:
                     throw new ArgumentException("LongColumn \"" + column.Name() + "\" has incompatible docValuesType: " + dvType);
-                    break;
             }
 
             return;
@@ -1152,7 +1149,6 @@ internal sealed class IndexingChain : Accountable
                 break;
             default:
                 throw new ArgumentException("LongColumn \"" + column.Name() + "\" has incompatible docValuesType: " + dvType);
-                break;
         }
     }
 
@@ -1202,7 +1198,6 @@ internal sealed class IndexingChain : Accountable
                     break;
                 default:
                     throw new ArgumentException("LongColumn \"" + column.Name() + "\" has incompatible docValuesType: " + dvType);
-                    break;
             }
         }
 
@@ -1306,7 +1301,6 @@ internal sealed class IndexingChain : Accountable
                 break;
             default:
                 throw new ArgumentException("BinaryColumn \"" + column.Name() + "\" has incompatible docValuesType: " + dvType);
-                break;
         }
     }
 
@@ -1351,7 +1345,6 @@ internal sealed class IndexingChain : Accountable
                     break;
                 default:
                     throw new ArgumentException("BinaryColumn \"" + column.Name() + "\" has incompatible docValuesType: " + dvType);
-                    break;
             }
         }
 
@@ -1396,7 +1389,6 @@ internal sealed class IndexingChain : Accountable
                 break;
             default:
                 throw new ArgumentException("DictionaryColumn \"" + column.Name() + "\" has incompatible docValuesType: " + dvType);
-                break;
         }
     }
 
@@ -1550,7 +1542,6 @@ internal sealed class IndexingChain : Accountable
                 break;
             default:
                 throw new InvalidOperationException("unrecognized DocValues.Type: " + dvType);
-                break;
         }
 
         if (fi.GetPointDimensionCount() != 0)
@@ -1868,7 +1859,6 @@ internal sealed class IndexingChain : Accountable
             case DocValuesType.NONE:
             default:
                 throw new InvalidOperationException("unrecognized DocValues.Type: " + dvType);
-                break;
         }
     }
 
@@ -2087,7 +2077,6 @@ internal sealed class IndexingChain : Accountable
                     break;
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
         }
 

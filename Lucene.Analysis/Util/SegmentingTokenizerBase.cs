@@ -121,7 +121,6 @@ public abstract class SegmentingTokenizerBase : Tokenizer
                 return true;
             default:
                 return false;
-                break;
         }
     }
 

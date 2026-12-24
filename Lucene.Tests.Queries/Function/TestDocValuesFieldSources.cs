@@ -38,7 +38,6 @@ public class TestDocValuesFieldSources : LuceneTestCase
             case SORTED_SET:
             default:
                 throw new InvalidOperationException();
-                break;
         }
 
         Document document = new Document();
@@ -70,7 +69,6 @@ public class TestDocValuesFieldSources : LuceneTestCase
                 case SORTED_SET:
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
 
             iw.AddDocument(document);
@@ -103,7 +101,6 @@ public class TestDocValuesFieldSources : LuceneTestCase
                 case SORTED_SET:
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
 
             FunctionValues values = vs.GetValues(null, leave);
@@ -149,7 +146,6 @@ public class TestDocValuesFieldSources : LuceneTestCase
                     case SORTED_SET:
                     default:
                         throw new InvalidOperationException();
-                        break;
                 }
             }
         }

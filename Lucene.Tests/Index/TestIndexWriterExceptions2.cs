@@ -92,7 +92,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                             iw.UpdateBinaryDocValue(new Term("id", System.Convert.ToString(i)), "dv2", new BytesRef(System.Convert.ToString(i + 1)));
                         }
                     }
-                    catch (ObjectDisposedException _)
+                    catch (ObjectDisposedException)
                     {
                         // OK: writer was closed by abort; we just reopen now:
                         AssertTrue(iw.IsDeleterClosed());
@@ -136,7 +136,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                             iw.DeleteDocuments(new Term("id", System.Convert.ToString(i)), new Term("id", System.Convert.ToString(-i)));
                         }
                     }
-                    catch (ObjectDisposedException _)
+                    catch (ObjectDisposedException)
                     {
                         // OK: writer was closed by abort; we just reopen now:
                         AssertTrue(iw.IsDeleterClosed());
@@ -191,7 +191,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                             TestUtil.CheckIndex(dir);
                         }
                     }
-                    catch (ObjectDisposedException _)
+                    catch (ObjectDisposedException)
                     {
                         // OK: writer was closed by abort; we just reopen now:
                         AssertTrue(iw.IsDeleterClosed());
@@ -233,7 +233,7 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
                     {
                         iw.Rollback();
                     }
-                    catch (Exception _)
+                    catch (Exception)
                     {
                     }
                 }

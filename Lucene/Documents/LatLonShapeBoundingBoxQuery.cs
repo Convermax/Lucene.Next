@@ -75,7 +75,6 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
-                        break;
                 }
             });
         }
@@ -115,7 +114,6 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
-                        break;
                 }
             });
         }
@@ -151,7 +149,6 @@ internal sealed class LatLonShapeBoundingBoxQuery : SpatialQuery
 
                     default:
                         throw new ArgumentException("Unsupported triangle type :[" + scratchTriangle.type + "]");
-                        break;
                 }
             });
         }

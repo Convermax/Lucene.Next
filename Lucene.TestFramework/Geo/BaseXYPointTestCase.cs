@@ -1321,7 +1321,7 @@ public abstract class BaseXYPointTestCase : LuceneTestCase
             {
                 AssertEquals(expected, actual);
             }
-            catch (InvalidOperationException e)
+            catch (InvalidOperationException)
             {
                 JavaSystem.@out.Println("center: (" + x + "," + y + "), radius=" + radius);
                 for (int doc = 0; doc < reader.MaxDoc(); doc++)

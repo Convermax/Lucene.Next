@@ -296,7 +296,6 @@ internal sealed class DocIdsWriter
                 break;
             default:
                 throw new IOException("Unsupported number of bits per value: " + bpv);
-                break;
         }
     }
 
@@ -540,7 +539,6 @@ internal sealed class DocIdsWriter
                 break;
             default:
                 throw new IOException("Unsupported number of bits per value: " + bpv);
-                break;
         }
     }
 

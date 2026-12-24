@@ -353,7 +353,7 @@ internal sealed class IntersectTermsEnum : BaseTermsEnum
         {
             return hasMatchAllSuffixStates ? _nextWithMatchAllSuffix() : _next();
         }
-        catch (NoMoreTermsException _)
+        catch (NoMoreTermsException)
         {
             // Provoke NPE if we are (illegally!) called again:
             currentFrame = null;

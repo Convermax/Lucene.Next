@@ -199,7 +199,6 @@ public abstract class PointRangeQuery : Query
                 case Relation.CELL_CROSSES_QUERY:
                 default:
                     return relation;
-                    break;
             }
         }
 
@@ -261,10 +260,8 @@ public abstract class PointRangeQuery : Query
             return cost;
         }
 
-        private readonly float score;
         private readonly AnonymousConstantScoreWeight aclass;
         private readonly ScoreMode scoreMode;
-        private readonly int maxDoc;
         private readonly LeafReader reader;
         private readonly PointValues values;
         private readonly PointRangeQuery pclass;
@@ -501,7 +498,6 @@ public abstract class PointRangeQuery : Query
                     return;
                 default:
                     throw new ArgumentException("Unreachable code");
-                    break;
             }
         }
 
@@ -510,7 +506,6 @@ public abstract class PointRangeQuery : Query
             return true;
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly PointRangeQuery pclass;
         private readonly ScoreMode scoreMode;

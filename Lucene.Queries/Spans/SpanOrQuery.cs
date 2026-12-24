@@ -200,7 +200,6 @@ public sealed class SpanOrQuery : SpanQuery
                 return matchCost;
             }
 
-            private readonly DocIdSetIterator approximation;
             private readonly float matchCost;
             private readonly AnonymousSpans aclass;
             public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, float matchCost, AnonymousSpans aclass) : base(approximation)

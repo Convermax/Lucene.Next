@@ -124,7 +124,6 @@ public class TestParallelCompositeReader : LuceneTestCase
                 break;
             default:
                 throw new InvalidOperationException();
-                break;
         }
 
         // with overlapping

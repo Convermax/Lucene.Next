@@ -311,11 +311,6 @@ public class FieldType : IndexableFieldType
     public virtual void SetIndexOptions(IndexOptions value)
     {
         CheckIfFrozen();
-        if (value == null)
-        {
-            throw new NullReferenceException("IndexOptions must not be null");
-        }
-
         this.indexOptions = value;
     }
 
@@ -569,11 +564,6 @@ public class FieldType : IndexableFieldType
     public virtual void SetDocValuesType(DocValuesType type)
     {
         CheckIfFrozen();
-        if (type == null)
-        {
-            throw new NullReferenceException("DocValuesType must not be null");
-        }
-
         docValuesType = type;
     }
 
@@ -601,8 +591,8 @@ public class FieldType : IndexableFieldType
         result = prime * result + dimensionCount;
         result = prime * result + indexDimensionCount;
         result = prime * result + dimensionNumBytes;
-        result = prime * result + ((docValuesType == null) ? 0 : docValuesType.GetHashCode());
-        result = prime * result + (docValuesSkipIndex == null ? 0 : docValuesSkipIndex.GetHashCode());
+        result = prime * result + docValuesType.GetHashCode();
+        result = prime * result + docValuesSkipIndex.GetHashCode();
         result = prime * result + indexOptions.GetHashCode();
         result = prime * result + (omitNorms ? 1231 : 1237);
         result = prime * result + (storeTermVectorOffsets ? 1231 : 1237);

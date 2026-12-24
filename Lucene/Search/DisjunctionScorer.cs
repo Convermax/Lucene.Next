@@ -68,7 +68,6 @@ internal abstract class DisjunctionScorer : Scorer
     private class TwoPhase : TwoPhaseIterator
     {
         private readonly float matchCost;
-        private readonly IList<Scorer> subScorers;
 
         // list of verified matches on the current doc
         internal DisiWrapper verifiedMatches;

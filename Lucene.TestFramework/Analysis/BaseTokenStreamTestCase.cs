@@ -525,7 +525,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                 Fail("didn't get expected exception when reset() not called");
             }
         }
-        catch (InvalidOperationException _)
+        catch (InvalidOperationException)
         {
         }
         catch (Exception unexpected)
@@ -558,7 +558,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             ts = a.TokenStream("bogus", input);
             Fail("didn't get expected exception when close() not called");
         }
-        catch (InvalidOperationException _)
+        catch (InvalidOperationException)
         {
         }
         finally
@@ -1164,7 +1164,6 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                 return AttributeFactory.DEFAULT_ATTRIBUTE_FACTORY;
             default:
                 throw new InvalidOperationException("Please fix the Random.nextInt() call above");
-                break;
         }
     }
 

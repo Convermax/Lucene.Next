@@ -30,7 +30,7 @@ public class PayloadMatcherFactory
     public static PayloadMatcher CreateMatcherForOpAndType(PayloadType payloadType, MatchOperation op)
     {
         // special optimization, binary/byte comparison
-        if (op == null || MatchOperation.EQ.Equals(op))
+        if (MatchOperation.EQ.Equals(op))
         {
             return new EQPayloadMatcher();
         }

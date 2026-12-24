@@ -72,7 +72,6 @@ public class SortedSetSelector
                     return new MiddleMaxValue(sortedSet);
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
         }
     }

@@ -582,7 +582,7 @@ public class FieldInfos : IEnumerable<FieldInfo>
                     }
 
                     IndexOptions ioptions = fieldProperties.indexOptions;
-                    if (ioptions != null && ioptions != IndexOptions.NONE)
+                    if (ioptions != IndexOptions.NONE)
                     {
                         throw new ArgumentException("Can't update [" + dvType + "] doc values; the field [" + fieldName + "] must be doc values only field, but is also indexed with postings.");
                     }

@@ -506,7 +506,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
     /// test methods (or callbacks).
     /// </summary>
     [Obsolete("Obsolete")]
-    public static Random Random()
+    public new static Random Random()
     {
         return LuceneTestCaseParent.Random();
     }

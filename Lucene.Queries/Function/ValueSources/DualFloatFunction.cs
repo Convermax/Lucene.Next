@@ -53,7 +53,6 @@ public abstract class DualFloatFunction : ValueSource
             return this.pclass.Name() + '(' + aVals.ToString(doc) + ',' + bVals.ToString(doc) + ')';
         }
 
-        private readonly ValueSource vs;
         private readonly DualFloatFunction pclass;
         private readonly FunctionValues aVals;
         private readonly FunctionValues bVals;

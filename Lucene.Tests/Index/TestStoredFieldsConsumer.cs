@@ -38,7 +38,6 @@ public class TestStoredFieldsConsumer : LuceneTestCase
             finishDocCounter.IncrementAndGet();
         }
 
-        private readonly Codec codec;
         private readonly Directory dir;
         private readonly SegmentInfo si;
         private readonly AtomicInt32 startDocCounter;

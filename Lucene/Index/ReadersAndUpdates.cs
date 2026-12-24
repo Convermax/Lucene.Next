@@ -424,7 +424,7 @@ internal sealed class ReadersAndUpdates
                             });
                         }
                     }
-                    catch (Exception t)
+                    catch (Exception)
                     {
                         // The try-with-resources below owns the normal close; close here if opening a delta fails
                         // first.
@@ -1259,7 +1259,7 @@ internal sealed class ReadersAndUpdates
         {
             pendingDeletes.OnNewReader(newReader, info);
         }
-        catch (Exception t)
+        catch (Exception)
         {
             newReader.DecRef();
             throw;
@@ -1285,7 +1285,7 @@ internal sealed class ReadersAndUpdates
         {
             stale.DecRef();
         }
-        catch (Exception t)
+        catch (Exception)
         {
             newReader.DecRef();
             throw;

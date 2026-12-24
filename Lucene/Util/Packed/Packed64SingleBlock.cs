@@ -249,7 +249,6 @@ internal abstract class Packed64SingleBlock : PackedInts.MutableImpl
                 return new Packed64SingleBlock32(valueCount);
             default:
                 throw new ArgumentException("Unsupported number of bits per value: " + 32);
-                break;
         }
     }
 

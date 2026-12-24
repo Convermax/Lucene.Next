@@ -263,7 +263,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
                     Files.CreateDirectory(f);
                     success = true;
                 }
-                catch (IOException _)
+                catch (IOException)
                 {
                 }
             }
@@ -297,7 +297,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
                 Files.CreateDirectory(f);
                 success = true;
             }
-            catch (IOException _)
+            catch (IOException)
             {
             }
         }
@@ -328,7 +328,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
                 Files.CreateFile(f);
                 success = true;
             }
-            catch (IOException _)
+            catch (IOException)
             {
             }
         }

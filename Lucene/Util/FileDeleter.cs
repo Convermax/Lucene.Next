@@ -257,7 +257,7 @@ public sealed class FileDeleter
         {
             directory.DeleteFile(fileName);
         }
-        catch (FileNotFoundException e)
+        catch (FileNotFoundException)
         {
             if (Constants.WINDOWS)
             {

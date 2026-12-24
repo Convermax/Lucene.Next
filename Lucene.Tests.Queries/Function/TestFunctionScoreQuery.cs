@@ -232,7 +232,6 @@ public class TestFunctionScoreQuery : FunctionTestSetup
             return base.CreateWeight(searcher, scoreMode, boost);
         }
 
-        private readonly Term t;
         private readonly ScoreMode[] scoreModeInWeight;
         public AnonymousTermQuery(Term t, ScoreMode[] scoreModeInWeight) : base(t)
         {

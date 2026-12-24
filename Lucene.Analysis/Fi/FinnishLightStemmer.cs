@@ -203,7 +203,6 @@ internal class FinnishLightStemmer
                 return true;
             default:
                 return false;
-                break;
         }
     }
 }

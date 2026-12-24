@@ -1031,7 +1031,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             {
                 actual = Operations.Determinize(actual, 50000);
             }
-            catch (TooComplexToDeterminizeException _)
+            catch (TooComplexToDeterminizeException)
             {
                 // Unfortunately the syns can easily create difficult-to-determinize graphs:
                 AssertTrue(ApproxEquals(actual, expected));
@@ -1042,7 +1042,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             {
                 expected = Operations.Determinize(expected, 50000);
             }
-            catch (TooComplexToDeterminizeException _)
+            catch (TooComplexToDeterminizeException)
             {
                 // Unfortunately the syns can easily create difficult-to-determinize graphs:
                 AssertTrue(ApproxEquals(actual, expected));

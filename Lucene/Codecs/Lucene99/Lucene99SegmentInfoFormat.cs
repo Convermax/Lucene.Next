@@ -60,7 +60,6 @@ public class Lucene99SegmentInfoFormat : SegmentInfoFormat
                 break;
             default:
                 throw new CorruptIndexException("Illegal boolean value " + hasMinVersion, input);
-                break;
         }
 
         int docCount = input.ReadInt();

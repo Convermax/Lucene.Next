@@ -72,11 +72,8 @@ public class UniformSplitRot13PostingsFormat : PostingsFormat
             this.pclass.RecordFieldsMetadataEncodingCall();
         }
 
-        private readonly PostingsWriterBase postingsWriter;
+        private new readonly PostingsWriterBase postingsWriter;
         private readonly SegmentWriteState segmentWriteState;
-        private readonly int targetNumBlockLines;
-        private readonly int deltaNumLines;
-        private readonly BlockEncoder blockEncoder;
         private readonly UniformSplitRot13PostingsFormat pclass;
         public AnonymousUniformSplitTermsWriter(PostingsWriterBase postingsWriter, SegmentWriteState segmentWriteState, int targetNumBlockLines, int deltaNumLines, BlockEncoder blockEncoder, UniformSplitRot13PostingsFormat pclass) : base(postingsWriter, segmentWriteState, targetNumBlockLines, deltaNumLines, blockEncoder)
         {

@@ -386,8 +386,6 @@ public sealed class Version
                     ParseException pe2 = new ParseException("failed to parse lenient version string \"" + versionOrig + "\": " + pe.GetMessage(), 0, pe);
                     throw pe2;
                 }
-
-                break;
         }
     }
 

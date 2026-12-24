@@ -366,7 +366,7 @@ internal sealed class WANDScorer : Scorer
             return this.pclass.tail.Length;
         }
 
-        private readonly DocIdSetIterator approximation;
+        private new readonly DocIdSetIterator approximation;
         private readonly WANDScorer pclass;
         public AnonymousTwoPhaseIterator(DocIdSetIterator approximation, WANDScorer pclass) : base(approximation)
         {

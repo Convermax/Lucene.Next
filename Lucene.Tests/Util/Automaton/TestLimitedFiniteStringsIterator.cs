@@ -22,7 +22,7 @@ public class TestLimitedFiniteStringsIterator : LuceneTestCase
                                                                                                                        // guaranteed to detect cycles when you have a limit
                                                                                                                        // assertTrue(AutomatonTestUtil.isFinite(a));
             }
-            catch (ArgumentException _)
+            catch (ArgumentException)
             {
                 AssertFalse(AutomatonTestUtil.IsFinite(a));
             }

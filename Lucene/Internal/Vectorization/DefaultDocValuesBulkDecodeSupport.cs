@@ -43,7 +43,6 @@ internal sealed class DefaultDocValuesBulkDecodeSupport : DocValuesBulkDecodeSup
                 break;
             default:
                 throw new ArgumentException("unsupported bitsPerValue: " + bitsPerValue);
-                break;
         }
     }
 

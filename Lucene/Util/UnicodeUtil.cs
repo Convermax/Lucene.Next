@@ -377,7 +377,6 @@ public sealed class UnicodeUtil
                 break;
             default:
                 throw new ArgumentException("Invalid UTF8 header byte: 0x" + Integer.ToHexString(leadByte));
-                break;
         }
 
         // TODO: this may read past utf8's limit.
@@ -469,7 +468,7 @@ public sealed class UnicodeUtil
 
                     break;
                 }
-                catch (IndexOutOfRangeException _)
+                catch (IndexOutOfRangeException)
                 {
                     int newlen = (int)((Math.Ceiling((double)(codePoints.Length) * (w + 2) / (r - offset + 1))));
                     char[] temp = new char[newlen];

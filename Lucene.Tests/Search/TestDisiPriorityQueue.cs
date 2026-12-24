@@ -189,7 +189,6 @@ public class TestDisiPriorityQueue : LuceneTestCase
                 return true;
             }
 
-            private readonly Query query;
             private readonly float boost;
             private readonly DummyQuery pclass;
             private readonly ScoreMode scoreMode;

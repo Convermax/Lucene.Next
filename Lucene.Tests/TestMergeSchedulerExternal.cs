@@ -115,7 +115,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
                 writer.AddDocument(doc);
             }
         }
-        catch (InvalidOperationException _)
+        catch (InvalidOperationException)
         {
         }
 
@@ -127,7 +127,7 @@ public class TestMergeSchedulerExternal : LuceneTestCase
             AssertTrue(mergeCalled);
             AssertTrue(excCalled);
         }
-        catch (InvalidOperationException ae)
+        catch (InvalidOperationException)
         {
             JavaSystem.@out.Println("TEST FAILED; IW infoStream output:");
             JavaSystem.@out.Println(baos.ToString(Encoding.UTF8));

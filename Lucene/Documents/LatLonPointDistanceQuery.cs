@@ -240,7 +240,6 @@ internal sealed class LatLonPointDistanceQuery : Query
                 case Relation.CELL_CROSSES_QUERY:
                 default:
                     return relation;
-                    break;
             }
         }
 
@@ -355,7 +354,6 @@ internal sealed class LatLonPointDistanceQuery : Query
             return new AnonymousLuceneIndexPointValuesIntersectVisitor1(this, result, cost);
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly LatLonPointDistanceQuery pclass;
         private readonly int maxLat;

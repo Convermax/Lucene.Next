@@ -346,7 +346,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
                 base.SetScorer(scorer);
             }
 
-            private readonly LeafReaderContext context;
+            private new readonly LeafReaderContext context;
             private readonly LongValuesComparatorSource pclass;
             private readonly LongValuesHolder holder;
             public AnonymousLongLeafComparator(LeafReaderContext context, LongValuesComparatorSource pclass, LongValuesHolder holder, LongComparator aclass) : base(context, aclass, true)

@@ -26,8 +26,6 @@ public class TestFloatRangeFieldQueries : BaseRangeFieldQueryTestCase
                 {
                     return (Random().NextInt(15) - 7) / 3F;
                 }
-
-                break;
         }
     }
 

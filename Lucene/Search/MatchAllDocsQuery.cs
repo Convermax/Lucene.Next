@@ -39,7 +39,6 @@ public sealed class MatchAllDocsQuery : Query
             return context.Reader().NumDocs();
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly ScoreMode scoreMode;
         public AnonymousConstantScoreWeight(Query query, float boost, ScoreMode scoreMode) : base(query, boost)

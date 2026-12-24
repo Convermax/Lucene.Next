@@ -386,7 +386,7 @@ public class TestPackedInts : LuceneTestCase
         {
             p64 = new Packed64(INDEX, BITS);
         }
-        catch (OutOfMemoryException _)
+        catch (OutOfMemoryException)
         {
         }
 
@@ -402,7 +402,7 @@ public class TestPackedInts : LuceneTestCase
         {
             p64sb = Packed64SingleBlock.Create(INDEX, BITS);
         }
-        catch (OutOfMemoryException _)
+        catch (OutOfMemoryException)
         {
         }
 
@@ -959,7 +959,6 @@ public class TestPackedInts : LuceneTestCase
                         break;
                     default:
                         throw new Exception("added a type and forgot to add it here?");
-                        break;
                 }
 
                 if (bpv == 0)
@@ -1048,7 +1047,6 @@ public class TestPackedInts : LuceneTestCase
                     break;
                 default:
                     throw new Exception("added a type and forgot to add it here?");
-                    break;
             }
 
             IList<long> expected = new List<long>();

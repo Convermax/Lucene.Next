@@ -15,7 +15,6 @@ public class DefaultFlatVectorScorer : FlatVectorsScorer
                     return new FloatScoringSupplier((FloatVectorValues)(vectorValues), similarityFunction);
                 }
 
-                break;
             case VectorEncoding.FLOAT16:
                 {
                     return new Float16ScoringSupplier((Float16VectorValues)vectorValues, similarityFunction);

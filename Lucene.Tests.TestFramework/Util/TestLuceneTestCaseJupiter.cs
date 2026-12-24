@@ -179,7 +179,7 @@ public class TestLuceneTestCaseJupiter
                 {
                     Thread.Sleep(duration.ToMillis());
                 }
-                catch (InterruptedException _)
+                catch (InterruptedException)
                 {
                 }
             }));

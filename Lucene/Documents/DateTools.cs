@@ -142,7 +142,6 @@ public class DateTools
                 break;
             default:
                 throw new ArgumentException("unknown resolution " + resolution);
-                break;
         }
 
         return calInstance.GetTimeInMillis();

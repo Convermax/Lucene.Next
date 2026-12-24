@@ -23,7 +23,6 @@ internal class EnglishMinimalStemmer
                 goto default;
             default:
                 return len - 1;
-                break;
         }
     }
 }

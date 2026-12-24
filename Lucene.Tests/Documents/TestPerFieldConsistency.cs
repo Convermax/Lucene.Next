@@ -46,7 +46,6 @@ public class TestPerFieldConsistency : LuceneTestCase
                 return new DoublePoint(fieldName, RandomDouble());
             default:
                 return new FloatPoint(fieldName, RandomFloat());
-                break;
         }
     }
 
@@ -62,7 +61,6 @@ public class TestPerFieldConsistency : LuceneTestCase
                 return new DoubleDocValuesField(fieldName, RandomDouble());
             default:
                 return new SortedSetDocValuesField(fieldName, new BytesRef("randomValue"));
-                break;
         }
     }
 

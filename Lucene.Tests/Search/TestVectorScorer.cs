@@ -33,7 +33,6 @@ public class TestVectorScorer : LuceneTestCase
                     break;
                 default:
                     throw new ArgumentException("unexpected vector encoding: " + encoding);
-                    break;
             }
 
             DocIdSetIterator iterator = vectorScorer.GetEnumerator();

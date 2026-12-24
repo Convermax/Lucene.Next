@@ -23,7 +23,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     /// <summary>
     /// How many dimensions we are storing at the leaf (data) nodes
     /// </summary>
-    protected readonly BKDConfig config;
+    internal readonly BKDConfig config;
     internal readonly BytesRefBuilder scratch = new BytesRefBuilder();
     internal readonly TrackingDirectoryWrapper tempDir;
     internal readonly string tempFileNamePrefix;
@@ -34,7 +34,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     internal readonly BytesRef scratchBytesRef1 = new BytesRef();
     internal readonly BytesRef scratchBytesRef2 = new BytesRef();
     internal readonly int[] commonPrefixLengths;
-    protected readonly FixedBitSet docsSeen;
+    internal readonly FixedBitSet docsSeen;
     private PointWriter pointWriter;
     private bool finished;
     private IndexOutput tempInput;
@@ -42,12 +42,12 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     /// <summary>
     /// Minimum per-dim values, packed
     /// </summary>
-    protected readonly byte[] minPackedValue;
+    internal readonly byte[] minPackedValue;
     /// <summary>
     /// Maximum per-dim values, packed
     /// </summary>
-    protected readonly byte[] maxPackedValue;
-    protected long pointCount;
+    internal readonly byte[] maxPackedValue;
+    internal long pointCount;
     /// <summary>
     /// An upper bound on how many points the caller will add (includes deletions)
     /// </summary>
@@ -618,7 +618,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         }
     }
 
-    protected void WriteLeafBlockDocs(IndexOutput @out, int[] docIDs, int start, int count)
+    internal void WriteLeafBlockDocs(IndexOutput @out, int[] docIDs, int start, int count)
     {
         Write(@out, BLOCK_COUNT);
         WriteInt(@out, count);
@@ -631,7 +631,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         }
     }
 
-    protected void WriteLeafBlockPackedValues(IndexOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues)
+    internal void WriteLeafBlockPackedValues(IndexOutput @out, int[] commonPrefixLengths, int count, int sortedDim, IntFunction<BytesRef> packedValues)
     {
         for (int i = 0; i < count; ++i)
         {
@@ -708,7 +708,7 @@ internal sealed class SimpleTextBKDWriter : IDisposable
         return true;
     }
 
-    protected int Split(byte[] minPackedValue, byte[] maxPackedValue)
+    internal int Split(byte[] minPackedValue, byte[] maxPackedValue)
     {
         // Find which dim has the largest span so we can split on it:
         int splitDim = -1;

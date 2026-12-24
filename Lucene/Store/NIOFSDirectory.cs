@@ -54,7 +54,7 @@ public class NIOFSDirectory : FSDirectory
         /// <summary>
         /// the file channel we will read from
         /// </summary>
-        protected readonly FileChannel channel;
+        internal readonly FileChannel channel;
         /// <summary>
         /// is this instance a clone and hence does not own the file to close it
         /// </summary>
@@ -62,11 +62,11 @@ public class NIOFSDirectory : FSDirectory
         /// <summary>
         /// start offset: non-zero in the slice case
         /// </summary>
-        protected readonly long off;
+        internal readonly long off;
         /// <summary>
         /// end offset (start+length)
         /// </summary>
-        protected readonly long end;
+        internal readonly long end;
         public NIOFSIndexInput(string resourceDesc, FileChannel fc, IOContext context) : base(resourceDesc, context)
         {
             this.channel = fc;

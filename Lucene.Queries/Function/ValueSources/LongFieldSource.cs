@@ -105,7 +105,6 @@ public class LongFieldSource : FieldCacheSource
             return this.pclass.ExternalToLong(extVal);
         }
 
-        private readonly ValueSource vs;
         private readonly LongFieldSource pclass;
         private readonly NumericDocValues arr;
         public AnonymousLongDocValues(ValueSource vs, LongFieldSource pclass, NumericDocValues arr) : base(vs)

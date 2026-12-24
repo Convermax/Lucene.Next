@@ -10,7 +10,7 @@ namespace Lucene.Search;
 
 public class TestPositionIncrement : LuceneTestCase
 {
-    internal static readonly bool VERBOSE = false;
+    internal new static readonly bool VERBOSE = false;
     public virtual void TestSetPosition()
     {
         Analyzer analyzer = new AnonymousAnalyzer();

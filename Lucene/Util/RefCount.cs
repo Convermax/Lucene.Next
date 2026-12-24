@@ -30,7 +30,7 @@ public class RefCount<T>
             {
                 Release();
             }
-            catch (Exception t)
+            catch (Exception)
             {
                 // Put reference back on failure
                 refCount.IncrementAndGet();

@@ -92,7 +92,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                         break;
                     }
                 }
-                catch (InvalidOperationException _)
+                catch (InvalidOperationException)
                 {
                     // OK: abort closes the writer
                     break;
@@ -155,7 +155,7 @@ public class TestIndexWriterWithThreads : LuceneTestCase
             {
                 writer.Commit();
             }
-            catch (ObjectDisposedException _)
+            catch (ObjectDisposedException)
             {
                 // OK: abort closes the writer
                 AssertTrue(writer.IsDeleterClosed());
@@ -290,12 +290,12 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                 writer.Dispose();
                 success = true;
             }
-            catch (ObjectDisposedException _)
+            catch (ObjectDisposedException)
             {
                 // OK: abort closes the writer
                 AssertTrue(writer.IsDeleterClosed());
             }
-            catch (IOException _)
+            catch (IOException)
             {
                 writer.Rollback();
                 failure.ClearDoFail();
@@ -635,10 +635,10 @@ public class TestIndexWriterWithThreads : LuceneTestCase
 
                                 writerRef.Get().Commit();
                             }
-                            catch (ObjectDisposedException _)
+                            catch (ObjectDisposedException)
                             {
                             }
-                            catch (NullReferenceException _)
+                            catch (NullReferenceException)
                             {
                             }
                             finally
@@ -657,13 +657,13 @@ public class TestIndexWriterWithThreads : LuceneTestCase
                             {
                                 writerRef.Get().AddDocument(docs.NextDoc());
                             }
-                            catch (ObjectDisposedException _)
+                            catch (ObjectDisposedException)
                             {
                             }
-                            catch (NullReferenceException _)
+                            catch (NullReferenceException)
                             {
                             }
-                            catch (InvalidOperationException _)
+                            catch (InvalidOperationException)
                             {
                             }
 

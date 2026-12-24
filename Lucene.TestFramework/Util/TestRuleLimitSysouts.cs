@@ -169,7 +169,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
             @delegate.Flush();
         }
 
-        public void Dispose()
+        public new void Dispose()
         {
             @delegate.Dispose();
         }

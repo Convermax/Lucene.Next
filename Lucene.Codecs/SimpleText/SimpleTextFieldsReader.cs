@@ -59,7 +59,7 @@ internal class SimpleTextFieldsReader : FieldsProducer
         private long totalTermFreq;
         private long docsStart;
         private long skipPointer;
-        private bool ended;
+        private readonly bool ended = false;
         private readonly BytesRefFSTEnum<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> fstEnum;
         public SimpleTextTermsEnum(SimpleTextFieldsReader pclass, FST<PairOutputs<LongPair, LongPair>.Pair<LongPair, LongPair>> fst, IndexOptions indexOptions)
         {

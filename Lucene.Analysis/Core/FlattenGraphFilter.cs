@@ -84,7 +84,7 @@ public sealed class FlattenGraphFilter : TokenFilter
         {
         }
 
-        protected static new InputNode NewInstance()
+        internal static new InputNode NewInstance()
         {
             return new InputNode();
         }
@@ -97,7 +97,7 @@ public sealed class FlattenGraphFilter : TokenFilter
         {
         }
 
-        protected static new OutputNode NewInstance()
+        internal static new OutputNode NewInstance()
         {
             return new OutputNode();
         }

@@ -1320,7 +1320,6 @@ public class TestAutomaton : LuceneTestCase
                     break;
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
 
             AssertSame(terms, a);
@@ -1435,7 +1434,7 @@ public class TestAutomaton : LuceneTestCase
 
             AssertEquals(expected2, TestOperations.GetFiniteStrings(utf8));
         }
-        catch (InvalidOperationException ae)
+        catch (InvalidOperationException)
         {
             JavaSystem.@out.Println("TEST: FAILED: not same");
             JavaSystem.@out.Println("  terms (count=" + terms.Count + "):");

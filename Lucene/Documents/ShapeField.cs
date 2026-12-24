@@ -13,7 +13,7 @@ public sealed class ShapeField
     /// tessellated triangles are seven dimensions; the first four are the bounding box index
     /// dimensions
     /// </summary>
-    protected static readonly FieldType TYPE = new FieldType();
+    internal static readonly FieldType TYPE = new FieldType();
     static ShapeField()
     {
         TYPE.SetDimensions(7, 4, BYTES);
@@ -348,7 +348,6 @@ public sealed class ShapeField
                 break;
             default:
                 throw new ArgumentException("Could not decode the provided triangle");
-                break;
         }
 
         // Points of the decoded triangle must be co-planar or CCW oriented

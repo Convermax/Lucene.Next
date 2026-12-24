@@ -79,7 +79,6 @@ internal class PorterStemmer
                 return (i == k0) ? true : !Cons(i - 1);
             default:
                 return true;
-                break;
         }
     }
 
@@ -511,7 +510,6 @@ internal class PorterStemmer
                 return;
             default:
                 return;
-                break;
         }
 
         if (M() > 1)

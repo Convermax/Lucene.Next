@@ -268,7 +268,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                     {
                         infos = SegmentInfos.ReadCommit(this, fileName);
                     }
-                    catch (IOException ioe)
+                    catch (IOException)
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
@@ -503,7 +503,6 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                         break;
                     default:
                         throw new InvalidOperationException();
-                        break;
                 }
 
                 if (LuceneTestCase.VERBOSE)
@@ -533,7 +532,7 @@ public class MockDirectoryWrapper : BaseDirectoryWrapper
                 {
                     f.Dispose();
                 }
-                catch (Exception _)
+                catch (Exception)
                 {
                 }
             }

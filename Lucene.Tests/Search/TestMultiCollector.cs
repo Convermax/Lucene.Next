@@ -43,7 +43,7 @@ public class TestMultiCollector : LuceneTestCase
                 this.pclass.count++;
             }
 
-            private readonly LeafCollector @in;
+            private new readonly LeafCollector @in;
             private readonly TerminateAfterCollector pclass;
             public AnonymousFilterLeafCollector(LeafCollector @in, TerminateAfterCollector pclass) : base(@in)
             {
@@ -74,7 +74,6 @@ public class TestMultiCollector : LuceneTestCase
                 this.pclass.setScorerCalled.Set(true);
             }
 
-            private readonly LeafCollector @in;
             private readonly SetScorerCollector pclass;
             public AnonymousFilterLeafCollector1(LeafCollector @in, SetScorerCollector pclass) : base(@in)
             {

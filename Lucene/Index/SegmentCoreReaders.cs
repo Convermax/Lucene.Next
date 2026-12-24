@@ -111,7 +111,7 @@ internal sealed class SegmentCoreReaders
                 throw new CorruptIndexException("Problem reading index from " + dir, dir.ToString(), e);
             }
         }
-        catch (Exception t)
+        catch (Exception)
         {
             DecRef();
             throw;

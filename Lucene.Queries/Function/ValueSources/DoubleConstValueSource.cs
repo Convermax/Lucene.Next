@@ -62,7 +62,6 @@ public class DoubleConstValueSource : ConstNumberSource
             return this.pclass.Description();
         }
 
-        private readonly ValueSource vs;
         private readonly DoubleConstValueSource pclass;
         public AnonymousDoubleDocValues(ValueSource vs, DoubleConstValueSource pclass) : base(vs)
         {

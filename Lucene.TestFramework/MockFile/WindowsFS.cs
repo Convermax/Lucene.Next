@@ -79,7 +79,7 @@ public class WindowsFS : HandleTrackingFS
         {
             return GetKey(path);
         }
-        catch (Exception _)
+        catch (Exception)
         {
         }
 

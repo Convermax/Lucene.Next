@@ -106,9 +106,7 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             return values.Cost();
         }
 
-        private readonly float score;
         private readonly ScoreMode scoreMode;
-        private readonly int maxDoc;
         private readonly SortedSetDocValues values;
         private readonly DocValuesSkipper skipper;
         private readonly LeafReaderContext context;
@@ -171,7 +169,6 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
         private readonly SortedSetDocValuesRangeQuery pclass;
         private readonly DocValuesSkipper skipper;
         private readonly SortField sortField;
-        private readonly float score;
         private readonly ScoreMode scoreMode;
         private readonly SortedSetDocValues values;
         private readonly SortedDocValues singleton;
@@ -253,7 +250,6 @@ internal sealed class SortedSetDocValuesRangeQuery : Query
             return DocValues.IsCacheable(ctx, this.pclass.field);
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly SortedSetDocValuesRangeQuery pclass;
         private readonly ScoreMode scoreMode;

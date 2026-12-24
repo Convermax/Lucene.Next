@@ -446,7 +446,6 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
 
         private readonly Directory directory;
-        private readonly IndexWriterConfig conf;
         private readonly CountDownLatch waitForMerge;
         private readonly CountDownLatch waitForUpdate;
         public AnonymousLuceneIndexIndexWriter(Directory directory, IndexWriterConfig conf, CountDownLatch waitForMerge, CountDownLatch waitForUpdate) : base(directory, conf)
@@ -664,7 +663,6 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
 
         private readonly Directory directory;
-        private readonly IndexWriterConfig conf;
         private readonly AtomicBoolean mergeAndFail;
         public AnonymousLuceneIndexIndexWriter1(Directory directory, IndexWriterConfig conf, AtomicBoolean mergeAndFail) : base(directory, conf)
         {
@@ -1041,7 +1039,6 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             return new MockAssertFileExistIndexInput(name, indexInput, path.Resolve(name));
         }
 
-        private readonly Directory @in;
         private readonly FileSystemInfo path;
         public AnonymousFilterDirectory(Directory @in, FileSystemInfo path) : base(@in)
         {
@@ -1155,7 +1152,6 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             return new MockAssertFileExistIndexInput(name, indexInput, path.Resolve(name));
         }
 
-        private readonly Directory @in;
         private readonly FileSystemInfo path;
         public AnonymousFilterDirectory1(Directory @in, FileSystemInfo path) : base(@in)
         {
@@ -1252,7 +1248,6 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             return new MockAssertFileExistIndexInput(name, indexInput, path.Resolve(name));
         }
 
-        private readonly Directory @in;
         private readonly FileSystemInfo path;
         public AnonymousFilterDirectory2(Directory @in, FileSystemInfo path) : base(@in)
         {
@@ -1344,7 +1339,6 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             return new MockAssertFileExistIndexInput(name, indexInput, path.Resolve(name));
         }
 
-        private readonly Directory @in;
         private readonly FileSystemInfo path;
         public AnonymousFilterDirectory3(Directory @in, FileSystemInfo path) : base(@in)
         {

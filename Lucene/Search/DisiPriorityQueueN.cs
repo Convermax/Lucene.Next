@@ -53,8 +53,6 @@ internal sealed class DisiPriorityQueueN : DisiPriorityQueue
                 {
                     return heap[2];
                 }
-
-                break;
         }
     }
 

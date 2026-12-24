@@ -196,7 +196,7 @@ public class PendingDeletes
             Codec codec = info.info.GetCodec();
             codec.LiveDocsFormat().WriteLiveDocs(liveDocs, trackingDir, info, pendingDeleteCount, IOContext.DEFAULT);
         }
-        catch (Exception t)
+        catch (Exception)
         {
             // Advance only the nextWriteDelGen so that a 2nd
             // attempt to write will write to a new file

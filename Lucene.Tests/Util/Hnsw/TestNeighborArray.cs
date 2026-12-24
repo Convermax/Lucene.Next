@@ -382,7 +382,6 @@ public class TestNeighborArray : LuceneTestCase
                     return 0.7F;
                 default:
                     return 0.0F;
-                    break;
             }
         }));
         // Add nodes with NaN scores

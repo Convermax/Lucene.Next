@@ -32,7 +32,6 @@ public abstract class SimpleBoolFunction : BoolFunction
             return this.pclass.Name() + '(' + vals.ToString(doc) + ')';
         }
 
-        private readonly ValueSource vs;
         private readonly SimpleBoolFunction pclass;
         private readonly FunctionValues vals;
         public AnonymousBoolDocValues(ValueSource vs, SimpleBoolFunction pclass, FunctionValues vals) : base(vs)

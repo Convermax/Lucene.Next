@@ -359,7 +359,6 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
                     return pf2;
                 default:
                     return base.GetPostingsFormatForField(field);
-                    break;
             }
         }
     }

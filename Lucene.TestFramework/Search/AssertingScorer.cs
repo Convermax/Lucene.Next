@@ -62,7 +62,6 @@ public class AssertingScorer : Scorer
                 return false;
             default:
                 return state == IteratorState.ITERATING;
-                break;
         }
     }
 
@@ -233,7 +232,7 @@ public class AssertingScorer : Scorer
             return nextNonMatchingDocID;
         }
 
-        private readonly DocIdSetIterator @in;
+        private new readonly DocIdSetIterator @in;
         private readonly AssertingScorer pclass;
         public AnonymousFilterDocIdSetIterator(DocIdSetIterator @in, AssertingScorer pclass) : base(@in)
         {

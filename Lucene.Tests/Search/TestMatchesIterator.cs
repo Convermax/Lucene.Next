@@ -504,7 +504,6 @@ public class TestMatchesIterator : MatchesTestBase
                 return base.SeekExact(text);
             }
 
-            private readonly TermsEnum @in;
             private readonly SeekCountingLeafReader pclass;
             public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(TermsEnum @in, SeekCountingLeafReader pclass) : base(@in)
             {

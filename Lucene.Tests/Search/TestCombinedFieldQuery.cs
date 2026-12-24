@@ -499,7 +499,7 @@ public class TestCombinedFieldQuery : LuceneTestCase
             return new FieldStats(field, shardStatistics.maxDoc + extraMaxDoc, shardStatistics.docCount + extraDocCount, shardStatistics.sumTotalTermFreq + extraSumTotalTermFreq, shardStatistics.sumDocFreq + extraSumDocFreq);
         }
 
-        private readonly IndexReader reader;
+        private new readonly IndexReader reader;
         private readonly int extraSumTotalTermFreqA;
         private readonly int extraSumTotalTermFreqB;
         private readonly int extraSumTotalTermFreqAB;

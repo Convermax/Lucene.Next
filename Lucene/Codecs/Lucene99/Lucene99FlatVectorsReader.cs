@@ -229,7 +229,7 @@ public sealed class Lucene99FlatVectorsReader : FlatVectorsReader
         {
             return directory.OpenInput(vectorDataFN, context);
         }
-        catch (FileNotFoundException _)
+        catch (FileNotFoundException)
         {
             // an open reader outlives its files, so read through the input it already holds
             return vectorData;

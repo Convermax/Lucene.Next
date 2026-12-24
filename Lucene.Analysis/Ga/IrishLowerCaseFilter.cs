@@ -64,7 +64,6 @@ public sealed class IrishLowerCaseFilter : TokenFilter
                 return true;
             default:
                 return false;
-                break;
         }
     }
 }

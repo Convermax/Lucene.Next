@@ -95,7 +95,7 @@ public sealed class VirtualMethod<C>
                     clazz.GetDeclaredMethod(method, parameters);
                     overridden = true;
                 }
-                catch (NoSuchMethodException _)
+                catch (NoSuchMethodException)
                 {
                 }
             }

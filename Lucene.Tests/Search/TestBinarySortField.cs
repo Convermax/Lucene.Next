@@ -1322,7 +1322,7 @@ public class TestBinarySortField : LuceneTestCase
         /// <summary>
         /// Serializes/deserializes a {@link FirstValueSortField}.
         /// </summary>
-        public sealed class Provider : SortFieldProvider
+        public new sealed class Provider : SortFieldProvider
         {
             public Provider() : base(NAME)
             {
@@ -1425,7 +1425,7 @@ public class TestBinarySortField : LuceneTestCase
         /// <summary>
         /// Serializes/deserializes a {@link MinValueSortField}.
         /// </summary>
-        public sealed class Provider : SortFieldProvider
+        public new sealed class Provider : SortFieldProvider
         {
             public Provider() : base(NAME)
             {

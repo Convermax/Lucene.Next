@@ -42,8 +42,8 @@ public class RandomPostingsTester : JUnitAssert
         THREADS
     }
 
-    private long totalPostings;
-    private long totalPayloadBytes;
+    private readonly long totalPostings = 0;
+    private readonly long totalPayloadBytes = 0;
     // Holds all postings:
     private readonly SortedDictionary<string, SortedDictionary<BytesRef, SeedAndOrd>> fields;
     private readonly FieldInfos fieldInfos;
@@ -1479,7 +1479,7 @@ public class RandomPostingsTester : JUnitAssert
                 {
                     postingsTester.TestTermsOneThread(random, fieldsSource, options, maxTestOptions, maxIndexOptions, alwaysTestMax);
                 }
-                catch (Exception t)
+                catch (Exception)
                 {
                     throw;
                 }
@@ -1572,7 +1572,7 @@ public class RandomPostingsTester : JUnitAssert
                     {
                         termsEnum.SeekExact(fieldAndTerm.ord);
                     }
-                    catch (NotSupportedException _)
+                    catch (NotSupportedException)
                     {
                         supportsOrds = false;
                         AssertTrue(termsEnum.SeekExact(fieldAndTerm.term));
@@ -1597,7 +1597,7 @@ public class RandomPostingsTester : JUnitAssert
                 {
                     termOrd = termsEnum.Ord();
                 }
-                catch (NotSupportedException _)
+                catch (NotSupportedException)
                 {
                     supportsOrds = false;
                     termOrd = -1;

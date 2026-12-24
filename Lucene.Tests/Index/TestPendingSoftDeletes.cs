@@ -317,10 +317,10 @@ public class TestPendingSoftDeletes : TestPendingDeletes
 
     private sealed class AnonymousDocValuesFieldUpdates : DocValuesFieldUpdates
     {
-        private readonly int maxDoc;
-        private readonly long delGen;
-        private readonly string field;
-        private readonly DocValuesType type;
+        private new readonly int maxDoc;
+        private new readonly long delGen;
+        private new readonly string field;
+        private new readonly DocValuesType type;
         private readonly bool hasValue;
         private readonly IList<int> docsChanged;
 

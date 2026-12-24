@@ -301,10 +301,9 @@ public class MultiPhraseQuery : Query
             }
         }
 
-        private readonly Query query;
-        private readonly string field;
+        private new readonly string field;
         private readonly IndexSearcher searcher;
-        private readonly ScoreMode scoreMode;
+        private new readonly ScoreMode scoreMode;
         private readonly MultiPhraseQuery pclass;
         private readonly Dictionary<Term, TermStates> termStates;
         private readonly float boost;
@@ -607,8 +606,6 @@ public class MultiPhraseQuery : Query
                 arraySize *= 2;
             }
         }
-
-        private readonly MultiPhraseQuery pclass;
     }
 
     internal class PostingsAndPosition
@@ -631,8 +628,8 @@ public class MultiPhraseQuery : Query
     {
         internal int freq = -1;
         internal bool started = false;
-        internal readonly PriorityQueue<PostingsAndPosition> posQueue;
-        internal readonly ICollection<PostingsAndPosition> subs;
+        internal new readonly PriorityQueue<PostingsAndPosition> posQueue;
+        internal new readonly ICollection<PostingsAndPosition> subs;
         public UnionFullPostingsEnum(IList<PostingsEnum> subs) : base(subs)
         {
             this.posQueue = PriorityQueue<PostingsAndPosition>.UsingComparator(subs.Count, Comparator.ComparingInt<PostingsAndPosition>(((p) => p.pos)));

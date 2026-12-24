@@ -1272,8 +1272,6 @@ public sealed class BPIndexReorderer : AbstractBPReorderer
 
             Consume(sourceFileName, indexFP, consumer);
         }
-
-        private readonly BPIndexReorderer pclass;
     }
 
     public interface LongConsumer

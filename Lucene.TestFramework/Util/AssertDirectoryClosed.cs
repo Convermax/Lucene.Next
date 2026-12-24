@@ -30,7 +30,7 @@ internal sealed class AssertDirectoryClosed : IDisposable
             {
                 dir.Dispose();
             }
-            catch (Exception _)
+            catch (Exception)
             {
             }
         }

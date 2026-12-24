@@ -65,7 +65,6 @@ public sealed class MutablePointTreeReaderUtils
             }
         }
 
-        private readonly int maxLength;
         private readonly MutablePointTree reader;
         private readonly BKDConfig config;
         private readonly // No need to tie break on doc IDs if already sorted by doc ID, since we use a stable sort.
@@ -257,7 +256,6 @@ public sealed class MutablePointTreeReaderUtils
             }
         }
 
-        private readonly int maxLength;
         private readonly int splitDim;
         private readonly BKDConfig config;
         private readonly int dimCmpBytes;

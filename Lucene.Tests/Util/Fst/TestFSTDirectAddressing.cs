@@ -142,7 +142,6 @@ public class TestFSTDirectAddressing : LuceneTestCase
                 break;
             default:
                 throw new ArgumentException("Invalid argument " + args[0]);
-                break;
         }
     }
 

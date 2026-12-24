@@ -444,7 +444,6 @@ internal sealed class FSTSuffixNodeCache<T> : Accountable
                         break;
                     default:
                         throw new InvalidOperationException("unhandled scratchArc.nodeFlag() " + this.pclass.scratchArc.NodeFlags());
-                        break;
                 }
             }
 

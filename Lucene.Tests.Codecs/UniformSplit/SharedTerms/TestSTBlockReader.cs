@@ -146,7 +146,7 @@ public class TestSTBlockReader : LuceneTestCase
 
     private class MockSTBlockLine : STBlockLine
     {
-        internal readonly Dictionary<string, BlockTermState> termStates;
+        internal new readonly Dictionary<string, BlockTermState> termStates;
         internal MockSTBlockLine(TermBytes termBytes, IList<string> fields) : base(termBytes, Collections.SingletonList(new FieldMetadataTermState(null, null)))
         {
             this.termStates = new Dictionary<string, BlockTermState>();

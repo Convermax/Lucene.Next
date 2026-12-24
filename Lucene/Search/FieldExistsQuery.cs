@@ -45,7 +45,6 @@ public class FieldExistsQuery : Query
                     break;
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
 
             return iterator;
@@ -201,7 +200,6 @@ public class FieldExistsQuery : Query
                     case DocValuesType.NONE:
                     default:
                         throw new InvalidOperationException();
-                        break;
                 }
             }
             else
@@ -290,7 +288,6 @@ public class FieldExistsQuery : Query
             return true;
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly FieldExistsQuery pclass;
         private readonly ScoreMode scoreMode;

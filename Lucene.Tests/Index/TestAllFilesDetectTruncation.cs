@@ -117,7 +117,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
                             // file has been truncated. We just skip the test is this rare case.
                             return;
                         }
-                        catch (CorruptIndexException _)
+                        catch (CorruptIndexException)
                         {
                         }
                     }

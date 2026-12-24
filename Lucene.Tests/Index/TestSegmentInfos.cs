@@ -186,7 +186,7 @@ public class TestSegmentInfos : LuceneTestCase
                         return;
                     }
                 }
-                catch (CorruptIndexException _)
+                catch (CorruptIndexException)
                 {
                 }
 

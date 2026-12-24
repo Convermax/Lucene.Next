@@ -102,7 +102,6 @@ public abstract class SortedSetDocValues : DocValuesIterator
             default:
                 // unreachable
                 throw new Exception("unhandled case");
-                break;
         }
     }
 }

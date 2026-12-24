@@ -76,7 +76,7 @@ public class TestIndriAndQuery : LuceneTestCase
         {
             AssertEquals("2 docs should match " + q.ToString(), 2, h.Length);
         }
-        catch (Exception e)
+        catch (Exception)
         {
             PrintHits("testSimpleEqualScores1", h, s);
             throw;
@@ -93,7 +93,7 @@ public class TestIndriAndQuery : LuceneTestCase
         {
             AssertEquals("all docs should match " + q.ToString(), 4, h.Length);
         }
-        catch (Exception e)
+        catch (Exception)
         {
             PrintHits("testSimpleEqualScores1", h, s);
             throw;

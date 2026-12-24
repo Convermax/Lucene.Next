@@ -200,7 +200,6 @@ public sealed class FieldFilterLeafReader : FilterLeafReader
                 return this.pclass.pclass.HasField(field);
             }
 
-            private readonly IEnumerator<string> baseIterator;
             private readonly FieldFilterFields pclass;
             public AnonymousFilterIterator(IEnumerator<string> baseIterator, FieldFilterFields pclass) : base(baseIterator)
             {

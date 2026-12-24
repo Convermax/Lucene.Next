@@ -975,7 +975,7 @@ public class SparseFixedBitSet : BitSet, Bits
         return "SparseFixedBitSet(size=" + length + ",cardinality=~" + ApproximateCardinality();
     }
 
-    public bool this[int i]
+    public new bool this[int i]
     {
         get
         {

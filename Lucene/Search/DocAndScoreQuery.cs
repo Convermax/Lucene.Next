@@ -278,7 +278,6 @@ public class DocAndScoreQuery : Query
             return true;
         }
 
-        private readonly Query query;
         private readonly DocAndScoreQuery pclass;
         private readonly float boost;
         public AnonymousWeight(Query query, DocAndScoreQuery pclass, float boost) : base(query)

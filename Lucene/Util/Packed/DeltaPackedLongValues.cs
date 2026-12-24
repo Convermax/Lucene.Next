@@ -28,7 +28,7 @@ internal class DeltaPackedLongValues : PackedLongValues
         return count;
     }
 
-    internal class Builder : PackedLongValues.Builder
+    internal new class Builder : PackedLongValues.Builder
     {
         private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(Builder));
         internal long[] mins;

@@ -1293,7 +1293,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
         {
             message = ZZ_ERROR_MSG[errorCode];
         }
-        catch (IndexOutOfRangeException e)
+        catch (IndexOutOfRangeException)
         {
             message = ZZ_ERROR_MSG[ZZ_UNKNOWN_ERROR];
         }
@@ -1419,7 +1419,6 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                 zzAction = zzState;
             }
 
-        zzForAction:
             {
                 while (true)
                 {
@@ -1555,7 +1554,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                 {
                                     codePoint = int.Parse(decimalCharRef, CultureInfo.InvariantCulture);
                                 }
-                                catch (Exception e)
+                                catch (Exception)
                                 {
                                     if (Asserts.Enabled && !(false))
                                         throw new InvalidOperationException("Exception parsing code point '" + decimalCharRef + "'");
@@ -1892,7 +1891,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                 {
                                     codePoint = Convert.ToInt32(hexCharRef, 16);
                                 }
-                                catch (Exception e)
+                                catch (Exception)
                                 {
                                     if (Asserts.Enabled && !(false))
                                         throw new InvalidOperationException("Exception parsing hex code point '" + hexCharRef + "'");
@@ -2204,7 +2203,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                 // High surrogates are in decimal range [55296, 56319]
                                 highSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(1, 6), CultureInfo.InvariantCulture));
                             }
-                            catch (Exception e)
+                            catch (Exception)
                             {
                                 // should never happen
                                 if (Asserts.Enabled && !(false))
@@ -2219,7 +2218,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                     // Low surrogates are in decimal range [56320, 57343]
                                     lowSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(9, 14), CultureInfo.InvariantCulture));
                                 }
-                                catch (Exception e)
+                                catch (Exception)
                                 {
                                     // should never happen
                                     if (Asserts.Enabled && !(false))
@@ -2260,7 +2259,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                 // High surrogates are in decimal range [55296, 56319]
                                 highSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(1, 6), CultureInfo.InvariantCulture));
                             }
-                            catch (Exception e)
+                            catch (Exception)
                             {
                                 // should never happen
                                 if (Asserts.Enabled && !(false))
@@ -2275,7 +2274,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                 {
                                     outputSegment.UnsafeWrite((char)(Convert.ToInt32(surrogatePair.SubstringFromTo(10, 14), 16)));
                                 }
-                                catch (Exception e)
+                                catch (Exception)
                                 {
                                     // should never happen
                                     if (Asserts.Enabled && !(false))
@@ -2310,7 +2309,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             {
                                 highSurrogate = (char)(Convert.ToInt32(surrogatePair.SubstringFromTo(2, 6), 16));
                             }
-                            catch (Exception e)
+                            catch (Exception)
                             {
                                 // should never happen
                                 if (Asserts.Enabled && !(false))
@@ -2322,7 +2321,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                                 // Low surrogates are in decimal range [56320, 57343]
                                 lowSurrogate = (char)(int.Parse(surrogatePair.SubstringFromTo(9, 14), CultureInfo.InvariantCulture));
                             }
-                            catch (Exception e)
+                            catch (Exception)
                             {
                                 // should never happen
                                 if (Asserts.Enabled && !(false))
@@ -2363,7 +2362,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             {
                                 highSurrogate = (char)(Convert.ToInt32(surrogatePair.SubstringFromTo(2, 6), 16));
                             }
-                            catch (Exception e)
+                            catch (Exception)
                             {
                                 // should never happen
                                 if (Asserts.Enabled && !(false))
@@ -2374,7 +2373,7 @@ public sealed class HTMLStripCharFilter : BaseCharFilter
                             {
                                 outputSegment.UnsafeWrite((char)(Convert.ToInt32(surrogatePair.SubstringFromTo(10, 14), 16)));
                             }
-                            catch (Exception e)
+                            catch (Exception)
                             {
                                 // should never happen
                                 if (Asserts.Enabled && !(false))

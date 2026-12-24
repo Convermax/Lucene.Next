@@ -289,12 +289,12 @@ public abstract class Analyzer : IDisposable
         /// <summary>
         /// Original source of the tokens.
         /// </summary>
-        protected readonly Action<TextReader> source;
+        internal readonly Action<TextReader> source;
         /// <summary>
         /// Sink tokenstream, such as the outer tokenfilter decorating the chain. This can be the source
         /// if there are no filters.
         /// </summary>
-        protected readonly TokenStream sink;
+        internal readonly TokenStream sink;
         /// <summary>
         /// Internal cache only used by {@link Analyzer#tokenStream(String, String)}.
         /// </summary>

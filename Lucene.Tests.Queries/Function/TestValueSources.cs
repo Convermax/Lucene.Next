@@ -689,7 +689,6 @@ public class TestValueSources : LuceneTestCase
                 return scorer.Score();
             }
 
-            private readonly ValueSource vs;
             private readonly Scorable scorer;
             public AnonymousFloatDocValues(ValueSource vs, Scorable scorer) : base(vs)
             {
@@ -857,7 +856,6 @@ public class TestValueSources : LuceneTestCase
                 return this.pclass.expected;
             }
 
-            private readonly ValueSource vs;
             private readonly ExistsValueSource pclass;
             public AnonymousFloatDocValues1(ValueSource vs, ExistsValueSource pclass) : base(vs)
             {

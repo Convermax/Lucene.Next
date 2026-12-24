@@ -143,7 +143,6 @@ public class TFValueSource : TermFreqValueSource
             }
         }
 
-        private readonly ValueSource vs;
         private readonly TFValueSource pclass;
         private readonly Terms terms;
         private readonly TFIDFSimilarity similarity;

@@ -138,7 +138,6 @@ public abstract class BaseCompoundFormatTestCase : BaseIndexFileFormatTestCase
             return base.CreateOutput(name, context);
         }
 
-        private readonly Directory @in;
         private readonly IOContext myContext;
         public AnonymousFilterDirectory(Directory @in, IOContext myContext) : base(@in)
         {

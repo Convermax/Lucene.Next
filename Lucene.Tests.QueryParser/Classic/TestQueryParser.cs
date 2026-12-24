@@ -150,7 +150,7 @@ public class TestQueryParser : QueryParserTestBase
                 {
                     fms = float.Parse(fuzzySlop.image.SubstringFromTo(1, fuzzySlop.image.Length - 1), CultureInfo.InvariantCulture);
                 }
-                catch (Exception ignored)
+                catch (Exception)
                 {
                 }
 
@@ -184,7 +184,7 @@ public class TestQueryParser : QueryParserTestBase
             {
                 return float.Parse(fuzzySlop.image.Substring(1));
             }
-            catch (Exception ignored)
+            catch (Exception)
             {
             }
 
@@ -266,7 +266,6 @@ public class TestQueryParser : QueryParserTestBase
         }
 
         private readonly string FIELD;
-        private readonly Analyzer a;
         private readonly int[] type;
         public AnonymousQueryParser3(string FIELD, Analyzer a, int[] type) : base(FIELD, a)
         {

@@ -150,7 +150,6 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
             default:
                 // BUG
                 throw new InvalidOperationException("unhandled DocValuesType: " + type);
-                break;
         }
     }
 
@@ -165,7 +164,6 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
             default:
                 // BUG
                 throw new InvalidOperationException("unhandled DocValuesSkipIndexType: " + type);
-                break;
         }
     }
 
@@ -187,7 +185,6 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                 return DocValuesType.SORTED_NUMERIC;
             default:
                 throw new CorruptIndexException("invalid docvalues byte: " + b, input);
-                break;
         }
     }
 
@@ -201,7 +198,6 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
                 return DocValuesSkipIndexType.RANGE;
             default:
                 throw new CorruptIndexException("invalid docvaluesskipindex byte: " + b, input);
-                break;
         }
     }
 
@@ -275,7 +271,6 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
             default:
                 // BUG:
                 throw new InvalidOperationException("unhandled IndexOptions: " + indexOptions);
-                break;
         }
     }
 
@@ -298,7 +293,6 @@ public sealed class Lucene94FieldInfosFormat : FieldInfosFormat
             default:
                 // BUG
                 throw new CorruptIndexException("invalid IndexOptions byte: " + b, input);
-                break;
         }
     }
 

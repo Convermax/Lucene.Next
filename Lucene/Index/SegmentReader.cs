@@ -64,7 +64,7 @@ public sealed class SegmentReader : CodecReader
             if (Asserts.Enabled && !(AssertLiveDocs(isNRT, hardLiveDocs, liveDocs)))
                 throw new InvalidOperationException("AssertLiveDocs(isNRT,hardLiveDocs,liveDocs)");
         }
-        catch (Exception t)
+        catch (Exception)
         {
             // With lock-less commits, it's entirely possible (and
             // fine) to hit a FileNotFound exception above.  In
@@ -110,7 +110,7 @@ public sealed class SegmentReader : CodecReader
             fieldInfos = InitFieldInfos();
             docValuesProducer = InitDocValuesProducer();
         }
-        catch (Exception t)
+        catch (Exception)
         {
             DoClose();
             throw;

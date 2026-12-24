@@ -58,7 +58,6 @@ public class FloatFieldSource : FieldCacheSource
             return doc == curDocID;
         }
 
-        private readonly ValueSource vs;
         private readonly NumericDocValues arr;
         public AnonymousFloatDocValues(ValueSource vs, NumericDocValues arr) : base(vs)
         {

@@ -59,7 +59,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
             }
         }
 
-        private readonly Directory directory;
+        private new readonly Directory directory;
         private readonly int minSupportedMajorVersion;
         private readonly ExecutorService executor;
         private readonly IComparer<LeafReader> leafSorter;
@@ -474,7 +474,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
             return this.pclass.DoOpenIfChanged(infos, executorService);
         }
 
-        private readonly Directory directory;
+        private new readonly Directory directory;
         private readonly ExecutorService executorService;
         private readonly StandardDirectoryReader pclass;
 
@@ -536,7 +536,7 @@ public sealed class StandardDirectoryReader : DirectoryReader
                 {
                     writer.DecRefDeleter(segmentInfos);
                 }
-                catch (ObjectDisposedException _)
+                catch (ObjectDisposedException)
                 {
                 }
             }

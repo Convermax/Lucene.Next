@@ -13,13 +13,13 @@ public class TestIndexWriterLockRelease : LuceneTestCase
         {
             new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
         }
-        catch (FileNotFoundException _)
+        catch (FileNotFoundException)
         {
             try
             {
                 new IndexWriter(dir, new IndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
             }
-            catch (FileNotFoundException __)
+            catch (FileNotFoundException)
             {
             }
         }

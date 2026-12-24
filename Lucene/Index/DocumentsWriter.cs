@@ -164,7 +164,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                     infoStream.Message("DW", "done abort success=true");
                 }
             }
-            catch (Exception t)
+            catch (Exception)
             {
                 if (infoStream.IsEnabled("DW"))
                 {
@@ -557,7 +557,7 @@ internal sealed class DocumentsWriter : IDisposable, Accountable
                     } // flush was successful once we reached this point - new seg. has been assigned to the
                       // ticket!
                 }
-                catch (Exception t)
+                catch (Exception)
                 {
                     if (ticket != null)
                     {

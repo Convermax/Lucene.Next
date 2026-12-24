@@ -402,7 +402,7 @@ public abstract class DirectoryReader : BaseCompositeReader<LeafReader>
                     // segments_N is corrupt
                     sis = SegmentInfos.ReadCommit(dir, fileName, 0);
                 }
-                catch (FileNotFoundException _)
+                catch (FileNotFoundException)
                 {
                 }
 

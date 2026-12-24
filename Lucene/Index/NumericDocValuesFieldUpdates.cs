@@ -6,7 +6,7 @@ namespace Lucene.Index;
 internal sealed class NumericDocValuesFieldUpdates : DocValuesFieldUpdates
 {
     // TODO: can't this just be NumericDocValues now?  avoid boxing the long value...
-    internal sealed class Iterator : DocValuesFieldUpdates.AbstractIterator
+    internal new sealed class Iterator : DocValuesFieldUpdates.AbstractIterator
     {
         private readonly AbstractPagedMutable values;
         private readonly long minValue;

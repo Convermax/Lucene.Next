@@ -65,7 +65,7 @@ public class TestSegmentTermEnum : LuceneTestCase
         {
             ordB = terms.Ord();
         }
-        catch (NotSupportedException _)
+        catch (NotSupportedException)
         {
             // ok -- codec is not required to support ord
             reader.Dispose();

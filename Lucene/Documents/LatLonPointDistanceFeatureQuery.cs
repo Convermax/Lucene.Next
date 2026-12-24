@@ -218,7 +218,6 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             return new AnonymousScorerSupplier(this.pclass, context, pointValues, docValues, boost);
         }
 
-        private readonly Query query;
         private readonly LatLonPointDistanceFeatureQuery pclass;
         private readonly float boost;
         public AnonymousWeight(Query query, LatLonPointDistanceFeatureQuery pclass, float boost) : base(query)

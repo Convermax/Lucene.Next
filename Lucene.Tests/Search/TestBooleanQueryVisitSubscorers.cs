@@ -171,7 +171,6 @@ public class TestBooleanQueryVisitSubscorers : LuceneTestCase
                 base.Collect(doc);
             }
 
-            private readonly LeafCollector @in;
             private readonly MyCollector pclass;
             private readonly int docBase;
             public AnonymousFilterLeafCollector(LeafCollector @in, MyCollector pclass, int docBase) : base(@in)

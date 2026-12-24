@@ -164,7 +164,7 @@ public abstract class FSDirectory : BaseDirectory
 
                 return new FSIndexOutput(this, name, OpenOption.WRITE, OpenOption.CREATE_NEW);
             }
-            catch (FileAlreadyExistsException _)
+            catch (FileAlreadyExistsException)
             {
             }
         }
@@ -299,7 +299,7 @@ public abstract class FSDirectory : BaseDirectory
             Files.Delete(directory.Resolve(name));
             pendingDeletes.TryRemove(name);
         }
-        catch (FileNotFoundException e)
+        catch (FileNotFoundException)
         {
             // We were asked to delete a non-existent file:
             pendingDeletes.TryRemove(name);
@@ -311,7 +311,7 @@ public abstract class FSDirectory : BaseDirectory
                 throw;
             }
         }
-        catch (IOException _)
+        catch (IOException)
         {
             // On windows, a file delete can fail because there's still an open
             // file handle against it.  We record this in pendingDeletes and

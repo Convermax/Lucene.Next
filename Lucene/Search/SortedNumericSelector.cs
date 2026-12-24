@@ -52,7 +52,6 @@ public class SortedNumericSelector
                     break;
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
         }
 
@@ -73,7 +72,6 @@ public class SortedNumericSelector
             case SortField.Type.SCORE:
             default:
                 return view;
-                break;
         }
     }
 

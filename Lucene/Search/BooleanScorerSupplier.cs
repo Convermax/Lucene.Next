@@ -664,7 +664,7 @@ internal sealed class BooleanScorerSupplier : ScorerSupplier
         }
     }
 
-    public Scorer this[long leadCost]
+    public new Scorer this[long leadCost]
     {
         get
         {

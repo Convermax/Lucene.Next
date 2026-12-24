@@ -288,7 +288,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                     awaitClose.Await();
                 }
             }
-            catch (System.Threading.ThreadInterruptedException _)
+            catch (System.Threading.ThreadInterruptedException)
             {
             }
 
@@ -336,7 +336,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                 searcherManager.MaybeRefresh();
                 success.Set(true);
             }
-            catch (ObjectDisposedException _)
+            catch (ObjectDisposedException)
             {
             }
             catch (Exception e)
@@ -745,7 +745,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                         {
                             searcher = mgr.Acquire();
                         }
-                        catch (ObjectDisposedException _)
+                        catch (ObjectDisposedException)
                         {
                             // ok
                             continue;
@@ -794,7 +794,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                         {
                             mgr.MaybeRefreshBlocking();
                         }
-                        catch (ObjectDisposedException _)
+                        catch (ObjectDisposedException)
                         {
                             // ok
                             aceCount++;
@@ -845,7 +845,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                             mgrRef.Set(new SearcherManager(writerRef.Get(), null));
                             break;
                         }
-                        catch (ObjectDisposedException _)
+                        catch (ObjectDisposedException)
                         {
                             // ok
                             aceCount++;

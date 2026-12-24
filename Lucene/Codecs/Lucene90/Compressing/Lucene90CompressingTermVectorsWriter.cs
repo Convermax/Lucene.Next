@@ -867,7 +867,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
         {
             v = bool.Parse(JavaSystem.GetProperty(BULK_MERGE_ENABLED_SYSPROP, "true"));
         }
-        catch (SecurityException _)
+        catch (SecurityException)
         {
         }
 

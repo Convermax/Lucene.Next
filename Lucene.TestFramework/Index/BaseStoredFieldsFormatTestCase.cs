@@ -650,8 +650,6 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         {
             return null;
         }
-
-        private readonly BaseStoredFieldsFormatTestCase pclass;
     }
 
     private class DummyFilterDirectoryReader : FilterDirectoryReader

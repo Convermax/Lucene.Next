@@ -25,7 +25,7 @@ public sealed class BitUtil
                 return (prop.GetHashCode() % 2 == 0) ? ByteOrder.LittleEndian : ByteOrder.BigEndian;
             }
         }
-        catch (SecurityException _)
+        catch (SecurityException)
         {
         }
 

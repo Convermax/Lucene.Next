@@ -110,7 +110,6 @@ public abstract class DoubleDocValues : FunctionValues
         }
 
         private readonly LeafReaderContext readerContext;
-        private readonly FunctionValues values;
         private readonly DoubleDocValues pclass;
         private readonly double l;
         private readonly double u;
@@ -134,7 +133,6 @@ public abstract class DoubleDocValues : FunctionValues
         }
 
         private readonly LeafReaderContext readerContext;
-        private readonly FunctionValues values;
         private readonly DoubleDocValues pclass;
         private readonly double l;
         private readonly double u;
@@ -158,7 +156,6 @@ public abstract class DoubleDocValues : FunctionValues
         }
 
         private readonly LeafReaderContext readerContext;
-        private readonly FunctionValues values;
         private readonly DoubleDocValues pclass;
         private readonly double l;
         private readonly double u;
@@ -182,7 +179,6 @@ public abstract class DoubleDocValues : FunctionValues
         }
 
         private readonly LeafReaderContext readerContext;
-        private readonly FunctionValues values;
         private readonly DoubleDocValues pclass;
         private readonly double l;
         private readonly double u;

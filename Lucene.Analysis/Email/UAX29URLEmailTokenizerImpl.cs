@@ -11709,7 +11709,7 @@ public sealed class UAX29URLEmailTokenizerImpl
         {
             message = ZZ_ERROR_MSG[errorCode];
         }
-        catch (IndexOutOfRangeException e)
+        catch (IndexOutOfRangeException)
         {
             message = ZZ_ERROR_MSG[ZZ_UNKNOWN_ERROR];
         }
@@ -11763,7 +11763,6 @@ public sealed class UAX29URLEmailTokenizerImpl
                 zzAction = zzState;
             }
 
-        zzForAction:
             {
                 while (true)
                 {
@@ -11838,7 +11837,6 @@ public sealed class UAX29URLEmailTokenizerImpl
                         break;
                     default:
                         return YYEOF;
-                        break;
                 }
             }
             else

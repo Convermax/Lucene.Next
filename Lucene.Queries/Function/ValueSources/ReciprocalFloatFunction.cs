@@ -44,7 +44,6 @@ public class ReciprocalFloatFunction : ValueSource
             return JavaText.Format(this.pclass.a) + "/(" + JavaText.Format(this.pclass.m) + "*float(" + vals.ToString(doc) + ')' + '+' + JavaText.Format(this.pclass.b) + ')';
         }
 
-        private readonly ValueSource vs;
         private readonly ReciprocalFloatFunction pclass;
         private readonly FunctionValues vals;
         public AnonymousFloatDocValues(ValueSource vs, ReciprocalFloatFunction pclass, FunctionValues vals) : base(vs)

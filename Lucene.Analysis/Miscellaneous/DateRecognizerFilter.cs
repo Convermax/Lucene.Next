@@ -40,7 +40,7 @@ public class DateRecognizerFilter : FilteringTokenFilter
             dateFormat.Parse(termAtt.ToString());
             return true;
         }
-        catch (ParseException _)
+        catch (ParseException)
         {
         }
 

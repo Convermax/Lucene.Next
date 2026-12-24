@@ -197,7 +197,7 @@ public sealed class DirectMonotonicReader : LongValues
         return -1 - lo;
     }
 
-    public long this[long index]
+    public new long this[long index]
     {
         get
         {

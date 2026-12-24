@@ -1761,7 +1761,7 @@ public sealed class CheckIndex : IDisposable
                     {
                         ord = termsEnum.Ord();
                     }
-                    catch (NotSupportedException _)
+                    catch (NotSupportedException)
                     {
                         hasOrd = false;
                     }
@@ -2843,7 +2843,6 @@ public sealed class CheckIndex : IDisposable
                                 break;
                             default:
                                 throw new CheckIndexException("Field \"" + fieldInfo.name + "\" has unexpected vector encoding: " + fieldInfo.GetVectorEncoding());
-                                break;
                         }
                     }
                 }
@@ -3970,7 +3969,6 @@ public sealed class CheckIndex : IDisposable
             case DocValuesType.NONE:
             default:
                 throw new InvalidOperationException();
-                break;
         }
     }
 

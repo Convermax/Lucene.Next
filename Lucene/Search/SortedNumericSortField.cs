@@ -58,16 +58,6 @@ public class SortedNumericSortField : SortField
     /// <param name = "missingValue">the sort value to use for documents with no value in the field</param>
     public SortedNumericSortField(string field, SortField.Type type, bool reverse, SortedNumericSelector.Type selector, object missingValue) : base(field, SortField.Type.CUSTOM, reverse, missingValue)
     {
-        if (selector == null)
-        {
-            throw new NullReferenceException();
-        }
-
-        if (type == null)
-        {
-            throw new NullReferenceException();
-        }
-
         this.selector = selector;
         this.type = type;
     }
@@ -75,7 +65,7 @@ public class SortedNumericSortField : SortField
     /// <summary>
     /// A SortFieldProvider for this sort field
     /// </summary>
-    public sealed class Provider : SortFieldProvider
+    public new sealed class Provider : SortFieldProvider
     {
         /// <summary>
         /// The name this provider is registered under
@@ -164,7 +154,6 @@ public class SortedNumericSortField : SortField
                 case SortField.Type.STRING:
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
         }
     }
@@ -257,7 +246,6 @@ public class SortedNumericSortField : SortField
             case SortField.Type.STRING:
             default:
                 throw new InvalidOperationException();
-                break;
         }
 
         return fieldComparator;
@@ -270,7 +258,7 @@ public class SortedNumericSortField : SortField
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
 
-        private readonly object context;
+        private new readonly object context;
         private readonly SortedNumericSortField pclass;
         public AnonymousIntLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, IntComparator aclass) : base(context, aclass, true)
         {
@@ -302,7 +290,7 @@ public class SortedNumericSortField : SortField
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
 
-        private readonly LeafReaderContext context;
+        private new readonly LeafReaderContext context;
         private readonly SortedNumericSortField pclass;
         public AnonymousFloatLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, FloatComparator aclass) : base(context, aclass, true)
         {
@@ -334,7 +322,7 @@ public class SortedNumericSortField : SortField
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
 
-        private readonly LeafReaderContext context;
+        private new readonly LeafReaderContext context;
         private readonly SortedNumericSortField pclass;
         public AnonymousLongLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, LongComparator aclass) : base(context, aclass, true)
         {
@@ -366,7 +354,7 @@ public class SortedNumericSortField : SortField
             return SortedNumericSelector.Wrap(DocValues.GetSortedNumeric(context.Reader(), field), this.pclass.selector, this.pclass.type);
         }
 
-        private readonly LeafReaderContext context;
+        private new readonly LeafReaderContext context;
         private readonly SortedNumericSortField pclass;
         public AnonymousDoubleLeafComparator(LeafReaderContext context, SortedNumericSortField pclass, DoubleComparator aclass) : base(context, aclass, true)
         {
@@ -416,7 +404,6 @@ public class SortedNumericSortField : SortField
             case SortField.Type.SCORE:
             default:
                 throw new InvalidOperationException();
-                break;
         }
     }
 }

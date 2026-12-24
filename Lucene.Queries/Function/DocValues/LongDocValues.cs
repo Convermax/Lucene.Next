@@ -104,7 +104,6 @@ public abstract class LongDocValues : FunctionValues
         }
 
         private readonly LeafReaderContext readerContext;
-        private readonly FunctionValues values;
         private readonly LongDocValues pclass;
         private readonly long ll;
         private readonly long uu;

@@ -89,7 +89,6 @@ public class TestPerFieldAnalyzerWrapper : BaseTokenStreamTestCase
             return new TokenStreamComponents(components.GetSource(), filter);
         }
 
-        private readonly Analyzer.ReuseStrategy reuseStrategy;
         private readonly PerFieldAnalyzerWrapper wrapper1;
         private readonly Analyzer specialAnalyzer;
         private readonly string text;

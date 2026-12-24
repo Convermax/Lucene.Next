@@ -15,7 +15,6 @@ public class QueryParserTokenManager : QueryParserConstants
         {
             default:
                 return -1;
-                break;
         }
     }
 
@@ -47,7 +46,6 @@ public class QueryParserTokenManager : QueryParserConstants
                 return JjStopAtPos(0, 17);
             default:
                 return JjMoveNfa_1(0, 0);
-                break;
         }
     }
 
@@ -498,7 +496,6 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             else
                                 break;
-                            break;
                     }
                 }
                 while (i != startsAt);
@@ -518,7 +515,7 @@ public class QueryParserTokenManager : QueryParserConstants
             {
                 curChar = input_stream.ReadChar();
             }
-            catch (IOException e)
+            catch (IOException)
             {
                 return curPos;
             }
@@ -610,7 +607,6 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             else
                                 break;
-                            break;
                     }
                 }
                 while (i != startsAt);
@@ -630,7 +626,7 @@ public class QueryParserTokenManager : QueryParserConstants
             {
                 curChar = input_stream.ReadChar();
             }
-            catch (IOException e)
+            catch (IOException)
             {
                 return curPos;
             }
@@ -721,7 +717,6 @@ public class QueryParserTokenManager : QueryParserConstants
                 if ((jjbitVec0[i1] & l1) != 0L)
                     return true;
                 return false;
-                break;
         }
     }
 
@@ -738,14 +733,13 @@ public class QueryParserTokenManager : QueryParserConstants
     {
         Token matchedToken;
         int curPos = 0;
-    EOFLoop:
         for (; ; )
         {
             try
             {
                 curChar = input_stream.BeginToken();
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 jjmatchedKind = 0;
                 jjmatchedPos = -1;
@@ -795,7 +789,7 @@ public class QueryParserTokenManager : QueryParserConstants
                 input_stream.ReadChar();
                 input_stream.Backup(1);
             }
-            catch (IOException e1)
+            catch (IOException)
             {
                 EOFSeen = true;
                 error_after = curPos <= 1 ? "" : input_stream.GetImage();

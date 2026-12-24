@@ -47,7 +47,7 @@ public abstract class TokenStream : AttributeSource, IDisposable
                 throw new InvalidOperationException("TokenStream implementation classes or at least their incrementToken() implementation must be final");
             return true;
         }
-        catch (NoSuchMethodException _)
+        catch (NoSuchMethodException)
         {
             return false;
         }

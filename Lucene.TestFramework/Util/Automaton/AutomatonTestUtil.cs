@@ -56,7 +56,7 @@ public class AutomatonTestUtil : JUnitAssert
                 new RegExp(regexp, RegExp.NONE);
                 return regexp;
             }
-            catch (Exception _)
+            catch (Exception)
             {
             }
         }
@@ -328,7 +328,7 @@ public class AutomatonTestUtil : JUnitAssert
 
                 return a1;
             }
-            catch (TooComplexToDeterminizeException _)
+            catch (TooComplexToDeterminizeException)
             {
             }
         }
@@ -353,7 +353,6 @@ public class AutomatonTestUtil : JUnitAssert
                 return Operations.Intersection(a1, a2);
             default:
                 return Minus(a1, a2, DEFAULT_MAX_DETERMINIZED_STATES);
-                break;
         }
     }
 

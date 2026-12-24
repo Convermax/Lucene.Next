@@ -94,7 +94,7 @@ public class FileSwitchDirectory : Directory
                 }
             }
         }
-        catch (FileNotFoundException e)
+        catch (FileNotFoundException)
         {
             // we got NoSuchFileException from both dirs
             // rethrow the first.

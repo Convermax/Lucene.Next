@@ -57,7 +57,7 @@ public class TestIntBlockPool : LuceneTestCase
             {
                 pool.NextBuffer();
             }
-            catch (ArithmeticException _)
+            catch (ArithmeticException)
             {
                 // The offset overflows on the last attempt to call nextBuffer()
                 throwsException = true;

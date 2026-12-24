@@ -357,7 +357,6 @@ public class IntersectBlockReader : BlockReader
                 return false;
             default:
                 throw new NotSupportedException("Unsupported " + typeof(BlockIteration).GetSimpleName());
-                break;
         }
 
         numMatchedBytes = 0;

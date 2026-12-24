@@ -106,7 +106,7 @@ internal sealed class NumericDocValuesBulkFuzz : DocValuesBulkFuzz
 
     private sealed class NumericSegmentCheck : SegmentCheck
     {
-        private readonly NumericDocValuesBulkFuzz outer;
+        private new readonly NumericDocValuesBulkFuzz outer;
 
         internal NumericSegmentCheck(NumericDocValuesBulkFuzz outer, LeafReader reader) : base(outer, reader)
         {

@@ -209,7 +209,7 @@ internal sealed class BytesDocValuesBulkFuzz : DocValuesBulkFuzz
         // the different values of the segment in ascending order, which are the terms of the
         // dictionary of sorted doc values
         private readonly BytesRef[] distinct;
-        private readonly BytesDocValuesBulkFuzz outer;
+        private new readonly BytesDocValuesBulkFuzz outer;
 
         internal BytesSegmentCheck(BytesDocValuesBulkFuzz outer, LeafReader reader) : base(outer, reader)
         {

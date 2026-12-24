@@ -51,7 +51,7 @@ public sealed class FilesystemResourceLoader : ResourceLoader
         {
             return Files.NewInputStream(baseDirectory.Resolve(resource));
         }
-        catch (FileNotFoundException _)
+        catch (FileNotFoundException)
         {
             return @delegate.OpenResource(resource);
         }

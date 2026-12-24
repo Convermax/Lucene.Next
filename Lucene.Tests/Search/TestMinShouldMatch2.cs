@@ -149,7 +149,6 @@ public class TestMinShouldMatch2 : LuceneTestCase
                 return new BulkScorerWrapperScorer(bulkScorer, TestUtil.NextInt(Random(), 1, 100));
             default:
                 throw new InvalidOperationException();
-                break;
         }
     }
 

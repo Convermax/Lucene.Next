@@ -627,7 +627,7 @@ internal class WikipediaTokenizerImpl
         {
             message = ZZ_ERROR_MSG[errorCode];
         }
-        catch (IndexOutOfRangeException e)
+        catch (IndexOutOfRangeException)
         {
             message = ZZ_ERROR_MSG[ZZ_UNKNOWN_ERROR];
         }
@@ -681,7 +681,6 @@ internal class WikipediaTokenizerImpl
                 zzAction = zzState;
             }
 
-        zzForAction:
             {
                 while (true)
                 {

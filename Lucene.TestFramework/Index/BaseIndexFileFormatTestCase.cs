@@ -352,7 +352,6 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                     break;
                 default:
                     throw new InvalidOperationException();
-                    break;
             }
 
             consumer.FinishDocument();
@@ -589,7 +588,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                     // we made it, sometimes delete our doc
                     iw.DeleteDocuments(new Term("id", Convert.ToString(i)));
                 }
-                catch (ObjectDisposedException _)
+                catch (ObjectDisposedException)
                 {
                     // OK: writer was closed by abort; we just reopen now:
                     dir.SetRandomIOExceptionRateOnOpen(0.0); // disable exceptions on openInput until next iteration
@@ -639,7 +638,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                             TestUtil.CheckIndex(dir);
                         }
                     }
-                    catch (ObjectDisposedException _)
+                    catch (ObjectDisposedException)
                     {
                         // OK: writer was closed by abort; we just reopen now:
                         dir.SetRandomIOExceptionRateOnOpen(0.0); // disable exceptions on openInput until next iteration
@@ -673,7 +672,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 {
                     iw.Rollback();
                 }
-                catch (Exception _)
+                catch (Exception)
                 {
                 }
             }
@@ -896,7 +895,6 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 return @in.GetChecksum();
             }
 
-            private readonly string resourceDescription;
             private readonly ReadBytesDirectoryWrapper pclass;
             private readonly FixedBitSet set;
             private readonly ChecksumIndexInput @in;
@@ -918,8 +916,6 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         {
             throw new NotSupportedException();
         }
-
-        private readonly BaseIndexFileFormatTestCase pclass;
     }
 
     /// <summary>

@@ -102,7 +102,7 @@ public class AssertingCodec : FilterCodec
         {
             targetClass = RandomizedContext.Current().GetTargetClass();
         }
-        catch (InvalidOperationException _)
+        catch (InvalidOperationException)
         {
             // Not under any randomized context.
             targetClass = null;

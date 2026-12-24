@@ -175,7 +175,7 @@ internal sealed class JustCompileSearch
 
     internal sealed class JustCompileTopDocsCollector : TopDocsCollector<ScoreDoc>
     {
-        protected JustCompileTopDocsCollector(PriorityQueue<ScoreDoc> pq) : base(pq)
+        internal JustCompileTopDocsCollector(PriorityQueue<ScoreDoc> pq) : base(pq)
         {
         }
 
@@ -207,7 +207,7 @@ internal sealed class JustCompileSearch
 
     internal sealed class JustCompileWeight : Weight
     {
-        protected JustCompileWeight() : base(null)
+        internal JustCompileWeight() : base(null)
         {
         }
 

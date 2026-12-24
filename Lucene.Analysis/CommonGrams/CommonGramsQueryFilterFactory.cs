@@ -2,7 +2,7 @@ namespace Lucene.Analysis.CommonGrams;
 
 public class CommonGramsQueryFilterFactory : CommonGramsFilterFactory
 {
-    public static readonly string NAME = "commonGramsQuery";
+    public new static readonly string NAME = "commonGramsQuery";
     /// <summary>
     /// Creates a new CommonGramsQueryFilterFactory
     /// </summary>

@@ -214,11 +214,6 @@ public abstract class RangeFieldQuery : Query
     protected RangeFieldQuery(string field, byte[] ranges, int numDims, RangeFieldQuery.QueryType queryType)
     {
         CheckArgs(field, ranges, numDims);
-        if (queryType == null)
-        {
-            throw new ArgumentException("Query type cannot be null");
-        }
-
         this.field = field;
         this.queryType = queryType;
         this.numDims = numDims;
@@ -438,7 +433,6 @@ public abstract class RangeFieldQuery : Query
             return true;
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly RangeFieldQuery pclass;
         private readonly ScoreMode scoreMode;

@@ -571,12 +571,12 @@ public class TestIndexWriterMerging : LuceneTestCase
                     {
                         finalWriter.AddDocument(doc);
                     }
-                    catch (ObjectDisposedException _)
+                    catch (ObjectDisposedException)
                     {
                         done = true;
                         break;
                     }
-                    catch (NullReferenceException _)
+                    catch (NullReferenceException)
                     {
                         done = true;
                         break;

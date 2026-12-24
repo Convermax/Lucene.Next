@@ -26,8 +26,6 @@ public class TestDoubleRangeFieldQueries : BaseRangeFieldQueryTestCase
                 {
                     return (Random().NextInt(15) - 7) / 3D;
                 }
-
-                break;
         }
     }
 

@@ -29,7 +29,7 @@ public class TestLongObjectHashMap : LuceneTestCase
         return elements;
     }
 
-    private static int RandomIntBetween(int min, int max)
+    private new static int RandomIntBetween(int min, int max)
     {
         return min + Random().NextInt(max + 1 - min);
     }

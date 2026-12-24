@@ -609,11 +609,11 @@ public abstract class MergePolicy
             {
                 throw new Util.ThreadInterruptedException(e);
             }
-            catch (ExecutionException _)
+            catch (ExecutionException)
             {
                 return false;
             }
-            catch (TimeoutException _)
+            catch (TimeoutException)
             {
                 return false;
             }
@@ -781,11 +781,11 @@ public abstract class MergePolicy
             {
                 throw new Util.ThreadInterruptedException(e);
             }
-            catch (ExecutionException _)
+            catch (ExecutionException)
             {
                 return false;
             }
-            catch (OperationCanceledException _)
+            catch (OperationCanceledException)
             {
                 return false;
             }
@@ -806,11 +806,11 @@ public abstract class MergePolicy
             {
                 throw new Util.ThreadInterruptedException(e);
             }
-            catch (ExecutionException _)
+            catch (ExecutionException)
             {
                 return false;
             }
-            catch (TimeoutException _)
+            catch (TimeoutException)
             {
                 return false;
             }

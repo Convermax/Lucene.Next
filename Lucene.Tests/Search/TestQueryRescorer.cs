@@ -22,7 +22,7 @@ public class TestQueryRescorer : LuceneTestCase
         return searcher;
     }
 
-    public static IndexWriterConfig NewIndexWriterConfig()
+    public new static IndexWriterConfig NewIndexWriterConfig()
     {
         // We rely on more tokens = lower score:
         return LuceneTestCase.NewIndexWriterConfig().SetSimilarity(new ClassicSimilarity());

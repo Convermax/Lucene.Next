@@ -550,7 +550,6 @@ internal sealed class DocumentsWriterDeleteQueue : Accountable, IDisposable
                     case DocValuesType.SORTED_SET:
                     default:
                         throw new ArgumentException(update.type + " DocValues updates not supported yet!");
-                        break;
                 }
             }
         }

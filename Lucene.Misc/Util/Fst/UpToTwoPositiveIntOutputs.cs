@@ -181,10 +181,6 @@ public sealed class UpToTwoPositiveIntOutputs : Outputs<object>
 
     private bool Valid(long o)
     {
-        if (Asserts.Enabled && !(o != null))
-            throw new InvalidOperationException("o!=null");
-        if (Asserts.Enabled && !(o is long))
-            throw new InvalidOperationException("oislong");
         if (Asserts.Enabled && !(o == NO_OUTPUT || o > 0))
             throw new InvalidOperationException("o==NO_OUTPUT||o>0");
         return true;

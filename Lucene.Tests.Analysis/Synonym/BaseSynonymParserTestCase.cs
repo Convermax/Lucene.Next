@@ -53,7 +53,7 @@ public abstract class BaseSynonymParserTestCase : BaseTokenStreamTestCase
         AssertEntryEquals(synonymMap, word, includeOrig, new string[] { synonym });
     }
 
-    public static void AssertAnalyzesToPositions(Analyzer a, string input, string[] output, string[] types, int[] posIncrements, int[] posLengths)
+    public new static void AssertAnalyzesToPositions(Analyzer a, string input, string[] output, string[] types, int[] posIncrements, int[] posLengths)
     {
         AssertAnalyzesTo(a, input, output, null, null, types, posIncrements, posLengths);
     }

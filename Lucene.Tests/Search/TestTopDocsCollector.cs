@@ -89,8 +89,6 @@ public class TestTopDocsCollector : LuceneTestCase
         {
             return Lucene.Search.ScoreMode.COMPLETE_NO_SCORES;
         }
-
-        private readonly TestTopDocsCollector pclass;
     }
 
     // Scores array to be used by MyTopDocsCollector. If it is changed, MAX_SCORE

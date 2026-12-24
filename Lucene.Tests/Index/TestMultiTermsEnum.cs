@@ -122,7 +122,6 @@ public class TestMultiTermsEnum : LuceneTestCase
                         return null;
                     }
 
-                    private readonly TermsEnum tenum;
                     private readonly ValueFilteredTerms pclass;
                     public AnonymousFilteredTermsEnum(TermsEnum tenum, ValueFilteredTerms pclass) : base(tenum)
                     {

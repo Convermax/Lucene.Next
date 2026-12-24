@@ -8,7 +8,7 @@ namespace Lucene.Search;
 public class TermInSetQuery : MultiTermQuery, Accountable
 {
     private static readonly long BASE_RAM_BYTES_USED = RamUsageEstimator.ShallowSizeOfInstance(typeof(TermInSetQuery));
-    private readonly string field;
+    private new readonly string field;
     private readonly PrefixCodedTerms termData;
     // cached hashcode of termData
     private readonly int termDataHashCode;
@@ -102,7 +102,6 @@ public class TermInSetQuery : MultiTermQuery, Accountable
             sortedTerms[j] = b;
         }
 
-        private readonly IComparer<BytesRef> cmp;
         private readonly BytesRef[] sortedTerms;
         public AnonymousStringSorter(IComparer<BytesRef> cmp, BytesRef[] sortedTerms) : base(cmp)
         {

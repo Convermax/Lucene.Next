@@ -256,7 +256,6 @@ public class ColumnBatchTestUtil
                 return this.pclass.values[pos++];
             }
 
-            private readonly int size;
             private readonly ArrayDenseBinaryColumn pclass;
             public AnonymousBytesRefValuesCursor(int size, ArrayDenseBinaryColumn pclass) : base(size)
             {
@@ -439,7 +438,6 @@ public class ColumnBatchTestUtil
                 pos += length;
             }
 
-            private readonly int size;
             private readonly ArrayDenseLongColumn pclass;
             public AnonymousLongValuesCursor(int size, ArrayDenseLongColumn pclass) : base(size)
             {
@@ -845,7 +843,6 @@ public class ColumnBatchTestUtil
                 }
             }
 
-            private readonly int size;
             private readonly ThrowingDenseLongColumn pclass;
             public AnonymousLongValuesCursor1(int size, ThrowingDenseLongColumn pclass) : base(size)
             {
@@ -1064,7 +1061,6 @@ public class ColumnBatchTestUtil
                 return this.pclass.ords[pos++];
             }
 
-            private readonly int size;
             private readonly ArrayDenseDictionaryColumn pclass;
             public AnonymousOrdinalsCursor(int size, ArrayDenseDictionaryColumn pclass) : base(size)
             {

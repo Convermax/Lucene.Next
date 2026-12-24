@@ -660,7 +660,7 @@ public class BpVectorReorderer : AbstractBPReorderer
         {
             Usage();
         }
-        catch (IndexOutOfRangeException e)
+        catch (IndexOutOfRangeException)
         {
             Usage();
         }

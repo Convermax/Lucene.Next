@@ -261,8 +261,6 @@ internal sealed class IndexFileDeleter : IDisposable
         foreach (SegmentCommitInfo info in infos)
         {
             long gen = maxPerSegmentGen[info.info.name];
-            if (Asserts.Enabled && !(gen != null))
-                throw new InvalidOperationException("gen!=null");
             long genLong = gen;
             if (info.GetNextWriteDelGen() < genLong + 1)
             {
@@ -315,7 +313,7 @@ internal sealed class IndexFileDeleter : IDisposable
             EnsureOpen();
             return false;
         }
-        catch (ObjectDisposedException _)
+        catch (ObjectDisposedException)
         {
             return true;
         }

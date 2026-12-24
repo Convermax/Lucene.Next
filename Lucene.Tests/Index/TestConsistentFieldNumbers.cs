@@ -313,7 +313,6 @@ public class TestConsistentFieldNumbers : LuceneTestCase
                 return new Field(fieldName, "some text", customType15);
             default:
                 return null;
-                break;
         }
     }
 }

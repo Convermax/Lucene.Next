@@ -75,7 +75,7 @@ public class TestBengaliNormalizer : BaseTokenStreamTestCase
                 // should not increase length of string
                 AssertTrue(newLen <= randomBengali.Length);
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 JavaSystem.err.Println("normalizer failed on input: '" + randomBengali + "' (" + Escape(randomBengali) + ")");
                 throw;

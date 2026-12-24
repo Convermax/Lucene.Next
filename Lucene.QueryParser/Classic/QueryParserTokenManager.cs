@@ -15,7 +15,6 @@ public class QueryParserTokenManager : QueryParserConstants
         {
             default:
                 return -1;
-                break;
         }
     }
 
@@ -55,7 +54,6 @@ public class QueryParserTokenManager : QueryParserConstants
                 return JjStopAtPos(0, 26);
             default:
                 return JjMoveNfa_2(0, 0);
-                break;
         }
     }
 
@@ -67,7 +65,7 @@ public class QueryParserTokenManager : QueryParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (IOException e)
+        catch (IOException)
         {
             return pos + 1;
         }
@@ -836,7 +834,6 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             else
                                 break;
-                            break;
                     }
                 }
                 while (i != startsAt);
@@ -856,7 +853,7 @@ public class QueryParserTokenManager : QueryParserConstants
             {
                 curChar = input_stream.ReadChar();
             }
-            catch (IOException e)
+            catch (IOException)
             {
                 return curPos;
             }
@@ -948,7 +945,6 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             else
                                 break;
-                            break;
                     }
                 }
                 while (i != startsAt);
@@ -968,7 +964,7 @@ public class QueryParserTokenManager : QueryParserConstants
             {
                 curChar = input_stream.ReadChar();
             }
-            catch (IOException e)
+            catch (IOException)
             {
                 return curPos;
             }
@@ -989,7 +985,6 @@ public class QueryParserTokenManager : QueryParserConstants
                 return -1;
             default:
                 return -1;
-                break;
         }
     }
 
@@ -1010,7 +1005,6 @@ public class QueryParserTokenManager : QueryParserConstants
                 return JjStopAtPos(0, 30);
             default:
                 return JjMoveNfa_1(0, 0);
-                break;
         }
     }
 
@@ -1020,7 +1014,7 @@ public class QueryParserTokenManager : QueryParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (IOException e)
+        catch (IOException)
         {
             JjStopStringLiteralDfa_1(0, active0);
             return 1;
@@ -1047,7 +1041,7 @@ public class QueryParserTokenManager : QueryParserConstants
         {
             curChar = input_stream.ReadChar();
         }
-        catch (IOException e)
+        catch (IOException)
         {
             return pos + 1;
         }
@@ -1219,7 +1213,6 @@ public class QueryParserTokenManager : QueryParserConstants
                                 break;
                             else
                                 break;
-                            break;
                     }
                 }
                 while (i != startsAt);
@@ -1239,7 +1232,7 @@ public class QueryParserTokenManager : QueryParserConstants
             {
                 curChar = input_stream.ReadChar();
             }
-            catch (IOException e)
+            catch (IOException)
             {
                 return curPos;
             }
@@ -1350,7 +1343,6 @@ public class QueryParserTokenManager : QueryParserConstants
                 return ((jjbitVec0[i2] & l2) != 0L);
             default:
                 return false;
-                break;
         }
     }
 
@@ -1364,7 +1356,6 @@ public class QueryParserTokenManager : QueryParserConstants
                 if ((jjbitVec1[i1] & l1) != 0L)
                     return true;
                 return false;
-                break;
         }
     }
 
@@ -1380,7 +1371,6 @@ public class QueryParserTokenManager : QueryParserConstants
                 if ((jjbitVec4[i1] & l1) != 0L)
                     return true;
                 return false;
-                break;
         }
     }
 
@@ -1404,7 +1394,7 @@ public class QueryParserTokenManager : QueryParserConstants
             {
                 curChar = input_stream.BeginToken();
             }
-            catch (Exception e)
+            catch (Exception)
             {
                 jjmatchedKind = 0;
                 jjmatchedPos = -1;
@@ -1459,7 +1449,7 @@ public class QueryParserTokenManager : QueryParserConstants
                 input_stream.ReadChar();
                 input_stream.Backup(1);
             }
-            catch (IOException e1)
+            catch (IOException)
             {
                 EOFSeen = true;
                 error_after = curPos <= 1 ? "" : input_stream.GetImage();

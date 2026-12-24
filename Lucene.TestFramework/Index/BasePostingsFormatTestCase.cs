@@ -446,7 +446,7 @@ public abstract class BasePostingsFormatTestCase : BaseIndexFileFormatTestCase, 
                 {
                     ord = termsEnum.Ord();
                 }
-                catch (NotSupportedException _)
+                catch (NotSupportedException)
                 {
                     supportsOrds = false;
                     ord = -1;

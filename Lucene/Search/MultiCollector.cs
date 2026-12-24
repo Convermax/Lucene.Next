@@ -128,7 +128,7 @@ public class MultiCollector : Collector
             {
                 leafCollector = collector.GetLeafCollector(context);
             }
-            catch (CollectionTerminatedException _)
+            catch (CollectionTerminatedException)
             {
                 // this leaf collector does not need this segment
                 continue;
@@ -279,7 +279,7 @@ public class MultiCollector : Collector
                     {
                         collectors[i].Collect(s);
                     }
-                    catch (CollectionTerminatedException _)
+                    catch (CollectionTerminatedException)
                     {
                         collectors[i].Finish();
                         collectors[i] = null;
@@ -303,7 +303,7 @@ public class MultiCollector : Collector
                     {
                         collector.Collect(doc);
                     }
-                    catch (CollectionTerminatedException _)
+                    catch (CollectionTerminatedException)
                     {
                         collectors[i].Finish();
                         collectors[i] = null;
@@ -327,7 +327,7 @@ public class MultiCollector : Collector
                     {
                         collector.CollectRange(min, max);
                     }
-                    catch (CollectionTerminatedException e)
+                    catch (CollectionTerminatedException)
                     {
                         collectors[i].Finish();
                         collectors[i] = null;

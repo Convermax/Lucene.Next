@@ -520,7 +520,7 @@ public class TestDocValuesIndexing : LuceneTestCase
                 startingGun.Await();
                 w.AddDocument(doc);
             }
-            catch (ArgumentException _)
+            catch (ArgumentException)
             {
                 // expected
                 hitExc.Set(true);

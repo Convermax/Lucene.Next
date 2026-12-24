@@ -51,7 +51,6 @@ public class WhitespaceTokenizerFactory : TokenizerFactory
                 return new UnicodeWhitespaceTokenizer(factory, maxTokenLen);
             default:
                 throw new InvalidOperationException();
-                break;
         }
     }
 }

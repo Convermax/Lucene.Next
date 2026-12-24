@@ -288,7 +288,7 @@ public class TestGeoUtils : LuceneTestCase
                         {
                             AssertTrue(String.Format(Locale.ROOT, "\nisDisjoint(\n" + "centerLat={0}\n" + "centerLon={1}\n" + "radius={2}\n" + "latMin={3}\n" + "latMax={4}\n" + "lonMin={5}\n" + "lonMax={6}) == false BUT\n" + "haversin({7}, {8}, {9}, {10}) = {11}\nbbox={12}", centerLat, centerLon, radius, latMin, latMax, lonMin, lonMax, centerLat, centerLon, lat, lon, distance, Rectangle.FromPointDistance(centerLat, centerLon, radius)), distance > radius);
                         }
-                        catch (InvalidOperationException e)
+                        catch (InvalidOperationException)
                         {
                             EarthDebugger ed = new EarthDebugger();
                             ed.AddRect(latMin, latMax, lonMin, lonMax);

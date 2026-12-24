@@ -399,8 +399,7 @@ public class TestOfflineSorter : LuceneTestCase
             dir0.DeleteFile(newTempName);
         }
 
-        private readonly long byteToCorrupt;
-        private readonly IndexOutput @out;
+        private new readonly IndexOutput @out;
         private readonly AnonymousFilterDirectory1 pclass;
         public AnonymousCorruptingIndexOutput(Directory dir0, long byteToCorrupt, IndexOutput @out, AnonymousFilterDirectory1 pclass) : base(dir0, byteToCorrupt, @out)
         {
@@ -524,8 +523,7 @@ public class TestOfflineSorter : LuceneTestCase
             dir0.DeleteFile(newTempName);
         }
 
-        private readonly long byteToCorrupt;
-        private readonly IndexOutput @out;
+        private new readonly IndexOutput @out;
         private readonly AnonymousFilterDirectory3 pclass;
         public AnonymousCorruptingIndexOutput1(Directory dir0, long byteToCorrupt, IndexOutput @out, AnonymousFilterDirectory3 pclass) : base(dir0, byteToCorrupt, @out)
         {
@@ -652,8 +650,8 @@ public class TestOfflineSorter : LuceneTestCase
             other.Dispose();
         }
 
-        private readonly ChecksumIndexInput @in;
-        private readonly string name;
+        private new readonly ChecksumIndexInput @in;
+        private new readonly string name;
         private readonly OfflineSorter.ByteSequencesReader other;
         public AnonymousLuceneUtilOfflineSorterByteSequencesReader(ChecksumIndexInput @in, string name, OfflineSorter.ByteSequencesReader other) : base(@in, name)
         {

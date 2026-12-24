@@ -45,7 +45,6 @@ public class LiteralValueSource : ValueSource
             return this.pclass.@string;
         }
 
-        private readonly ValueSource vs;
         private readonly LiteralValueSource pclass;
         public AnonymousStrDocValues(ValueSource vs, LiteralValueSource pclass) : base(vs)
         {

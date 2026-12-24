@@ -101,7 +101,7 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
     private class UnorderedIntervalIterator : ConjunctionIntervalIterator
     {
         private readonly PriorityQueue<IntervalIterator> queue;
-        private readonly IntervalIterator[] subIterators;
+        private new readonly IntervalIterator[] subIterators;
         private readonly MatchCallback onMatch;
         internal int start = -1, end = -1, slop, queueEnd;
         internal UnorderedIntervalIterator(IReadOnlyList<IntervalIterator> subIterators, MatchCallback onMatch) : base(subIterators)
@@ -218,7 +218,5 @@ internal class UnorderedIntervalsSource : MinimizingConjunctionIntervalsSource
                 UpdateRightExtreme(it);
             }
         }
-
-        private readonly UnorderedIntervalsSource pclass;
     }
 }

@@ -59,7 +59,7 @@ public class BinarySortField : SortField
     /// <summary>
     /// A SortFieldProvider for this sort
     /// </summary>
-    public sealed class Provider : SortFieldProvider
+    public new sealed class Provider : SortFieldProvider
     {
         /// <summary>
         /// The name this provider is registered under
@@ -172,8 +172,6 @@ public class BinarySortField : SortField
         }
 
         private readonly object numHits;
-        private readonly object arg1;
-        private readonly object arg2;
         private readonly BinarySortField pclass;
         public AnonymousTermValComparator(int numHits, string arg1, bool arg2, BinarySortField pclass) : base(numHits, arg1, arg2)
         {

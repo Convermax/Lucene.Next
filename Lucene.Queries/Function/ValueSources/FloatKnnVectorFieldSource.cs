@@ -63,7 +63,6 @@ public class FloatKnnVectorFieldSource : ValueSource
             return iterator;
         }
 
-        private readonly ValueSource valueSource;
         private readonly FloatVectorValues vectorValues;
         public AnonymousVectorFieldFunction1(ValueSource valueSource, FloatVectorValues vectorValues) : base(valueSource)
         {

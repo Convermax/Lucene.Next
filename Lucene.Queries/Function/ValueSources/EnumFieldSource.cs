@@ -166,7 +166,6 @@ public class EnumFieldSource : FieldCacheSource
             return new AnonymousValueSourceScorer(readerContext, this, ll, uu);
         }
 
-        private readonly ValueSource vs;
         private readonly EnumFieldSource pclass;
         private readonly NumericDocValues arr;
         public AnonymousIntDocValues(ValueSource vs, EnumFieldSource pclass, NumericDocValues arr) : base(vs)

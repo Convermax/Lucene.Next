@@ -240,7 +240,7 @@ public sealed class FunctionScoreQuery : Query
                 return Math.Max(valueMaxScore, 0F) * pclass.boost;
             }
 
-            private readonly Scorer @in;
+            private new readonly Scorer @in;
             private readonly FunctionScoreWeight pclass;
             private readonly DoubleValues scores;
             public AnonymousFilterScorer(Scorer @in, FunctionScoreWeight pclass, DoubleValues scores) : base(@in)
@@ -433,7 +433,5 @@ public sealed class FunctionScoreQuery : Query
 
             return Explanation.Match(boost, "Matched boosting query " + query.ToString());
         }
-
-        private readonly FunctionScoreQuery pclass;
     }
 }

@@ -836,7 +836,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                         documentsWriter.SubtractFlushedNumDocs(dwpt.GetNumDocsInRAM());
                         dwpt.Abort();
                     }
-                    catch (Exception _)
+                    catch (Exception)
                     {
                     }
                     finally
@@ -853,7 +853,7 @@ public sealed class DocumentsWriterFlushControl : Accountable, IDisposable
                         documentsWriter.SubtractFlushedNumDocs(blockedFlush.GetNumDocsInRAM());
                         blockedFlush.Abort();
                     }
-                    catch (Exception _)
+                    catch (Exception)
                     {
                     }
                     finally

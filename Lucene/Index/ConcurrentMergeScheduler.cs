@@ -152,7 +152,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                         coreCount = int.Parse(value, CultureInfo.InvariantCulture);
                     }
                 }
-                catch (Exception _)
+                catch (Exception)
                 {
                 }
 
@@ -332,7 +332,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             return new RateLimitedIndexOutput(rateLimiter, @in.CreateOutput(name, context));
         }
 
-        private readonly Directory @in;
+        private new readonly Directory @in;
         private readonly // Return a wrapped Directory which has rate-limited output.
         // Note: the rate limiter is only per thread. So, if there are multiple merge threads running
         // and throttling is required, each thread will be throttled independently.
@@ -565,7 +565,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     {
                         toSync.Join();
                     }
-                    catch (System.Threading.ThreadInterruptedException _)
+                    catch (System.Threading.ThreadInterruptedException)
                     {
                         // ignore this Exception, we will retry until all threads are dead
                         interrupted = true;
@@ -670,7 +670,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
                     newMergeThread.Start();
                     UpdateMergeThreads();
                 }
-                catch (Exception t)
+                catch (Exception)
                 {
                     mergeSource.OnMergeFinished(merge);
                     throw;
@@ -786,7 +786,7 @@ public class ConcurrentMergeScheduler : MergeScheduler
             {
                 Merge(mergeSource, MergeTrigger.MERGE_FINISHED);
             }
-            catch (ObjectDisposedException _)
+            catch (ObjectDisposedException)
             {
             }
             catch (IOException ioe)

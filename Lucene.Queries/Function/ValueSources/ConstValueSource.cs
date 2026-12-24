@@ -60,7 +60,6 @@ public class ConstValueSource : ConstNumberSource
             return this.pclass.constant != 0.0F;
         }
 
-        private readonly ValueSource vs;
         private readonly ConstValueSource pclass;
         public AnonymousFloatDocValues(ValueSource vs, ConstValueSource pclass) : base(vs)
         {

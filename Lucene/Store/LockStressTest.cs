@@ -88,7 +88,7 @@ public class LockStressTest
                                     throw new System.IO.IOException("Double obtain");
                                 }
                             }
-                            catch (LockObtainFailedException _)
+                            catch (LockObtainFailedException)
                             {
                             }
                         }
@@ -96,7 +96,7 @@ public class LockStressTest
                         Thread.Sleep(sleepTimeMS);
                     }
                 }
-                catch (LockObtainFailedException _)
+                catch (LockObtainFailedException)
                 {
                 }
 
@@ -120,7 +120,7 @@ public class LockStressTest
         {
             return (FSLockFactory)(Class.ForName(lockFactoryClassName).GetField("INSTANCE")[null]);
         }
-        catch (ReflectiveOperationException _)
+        catch (ReflectiveOperationException)
         {
         }
 
@@ -129,10 +129,10 @@ public class LockStressTest
         {
             return Class.ForName(lockFactoryClassName).AsSubclass(typeof(FSLockFactory)).GetConstructor().NewInstance();
         }
-        catch (ReflectiveOperationException _)
+        catch (ReflectiveOperationException)
         {
         }
-        catch (InvalidCastException _)
+        catch (InvalidCastException)
         {
         }
 

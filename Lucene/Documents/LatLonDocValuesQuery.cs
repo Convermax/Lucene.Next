@@ -18,11 +18,6 @@ internal class LatLonDocValuesQuery : Query
             throw new ArgumentException("field must not be null");
         }
 
-        if (queryRelation == null)
-        {
-            throw new ArgumentException("queryRelation must not be null");
-        }
-
         if (queryRelation == ShapeField.QueryRelation.WITHIN)
         {
             foreach (LatLonGeometry geometry in geometries)
@@ -127,7 +122,6 @@ internal class LatLonDocValuesQuery : Query
                     break;
                 default:
                     throw new ArgumentException("Invalid query relationship:[" + this.pclass.queryRelation + "]");
-                    break;
             }
 
             return ConstantScoreScorerSupplier.FromIterator(TwoPhaseIterator.AsDocIdSetIterator(iterator), boost, scoreMode, context.Reader().MaxDoc());
@@ -138,7 +132,6 @@ internal class LatLonDocValuesQuery : Query
             return DocValues.IsCacheable(ctx, this.pclass.field);
         }
 
-        private readonly Query query;
         private readonly float boost;
         private readonly LatLonDocValuesQuery pclass;
         private readonly GeoEncodingUtils.Component2DPredicate component2DPredicate;

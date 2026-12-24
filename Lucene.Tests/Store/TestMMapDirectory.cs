@@ -44,7 +44,7 @@ public class TestMMapDirectory : BaseDirectoryTestCase
                             clone.ReadBytes(accum, 0, accum.Length);
                         }
                     }
-                    catch (ObjectDisposedException _)
+                    catch (ObjectDisposedException)
                     {
                     }
                     catch (System.Threading.ThreadInterruptedException e)
@@ -367,8 +367,6 @@ public class TestMMapDirectory : BaseDirectoryTestCase
 
             return null;
         }
-
-        private readonly TestMMapDirectory pclass;
     }
 
     // Opens more files in the same group than the ref counting limit.

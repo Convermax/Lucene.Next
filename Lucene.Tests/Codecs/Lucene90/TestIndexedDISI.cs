@@ -205,7 +205,6 @@ public class TestIndexedDISI : LuceneTestCase
 
                 default:
                     throw new InvalidOperationException("Modulo logic error: there should only be 4 possibilities");
-                    break;
             }
         }
 

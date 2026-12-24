@@ -54,7 +54,6 @@ public class DirectReader
                 return new DirectPackedReader64(slice, offset);
             default:
                 throw new ArgumentException("unsupported bitsPerValue: " + bitsPerValue);
-                break;
         }
     }
 

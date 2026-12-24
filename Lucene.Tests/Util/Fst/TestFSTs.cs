@@ -387,7 +387,7 @@ public class TestFSTs : LuceneTestCase
                     {
                         termsEnum.Ord();
                     }
-                    catch (NotSupportedException _)
+                    catch (NotSupportedException)
                     {
                         if (VERBOSE)
                         {
@@ -640,8 +640,6 @@ public class TestFSTs : LuceneTestCase
                 @is.Dispose();
             }
         }
-
-        private readonly TestFSTs pclass;
     }
 
     // TODO: try experiment: reverse terms before
@@ -1733,7 +1731,7 @@ public class TestFSTs : LuceneTestCase
         {
             fst.FindTargetArc((int)('m'), arc, arc, reader);
         }
-        catch (InvalidOperationException _)
+        catch (InvalidOperationException)
         {
         }
     }

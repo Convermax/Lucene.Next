@@ -81,7 +81,6 @@ public abstract class MultiFloatFunction : ValueSource
             return MultiFunction.ToString(this.pclass.Name(), valsArr, doc);
         }
 
-        private readonly ValueSource vs;
         private readonly MultiFloatFunction pclass;
         private readonly FunctionValues[] valsArr;
         public AnonymousFloatDocValues(ValueSource vs, MultiFloatFunction pclass, FunctionValues[] valsArr) : base(vs)

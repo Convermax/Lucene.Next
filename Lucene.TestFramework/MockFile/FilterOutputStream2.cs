@@ -32,7 +32,7 @@ public abstract class FilterOutputStream2 : Stream, IDisposable
         @delegate.Flush();
     }
 
-    public virtual void Dispose()
+    public new virtual void Dispose()
     {
         @delegate.Dispose();
     }

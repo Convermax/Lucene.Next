@@ -260,8 +260,6 @@ public class TestQueryVisitor : LuceneTestCase
         {
             return children.Stream().Map(v => v.ToString()).Collect(Collectors.Joining(",", "AND(", ")"));
         }
-
-        private readonly TestQueryVisitor pclass;
     }
 
     internal class DisjunctionNode : QueryNode
@@ -303,8 +301,6 @@ public class TestQueryVisitor : LuceneTestCase
         {
             return children.Stream().Map(v => v.ToString()).Collect(Collectors.Joining(",", "OR(", ")"));
         }
-
-        private readonly TestQueryVisitor pclass;
     }
 
     public virtual void TestExtractMatchingTermSet()

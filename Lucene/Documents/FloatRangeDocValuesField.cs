@@ -4,7 +4,7 @@ namespace Lucene.Documents;
 
 public class FloatRangeDocValuesField : BinaryRangeDocValuesField
 {
-    internal readonly string field;
+    internal new readonly string field;
     internal readonly float[] min;
     internal readonly float[] max;
     /// <summary>

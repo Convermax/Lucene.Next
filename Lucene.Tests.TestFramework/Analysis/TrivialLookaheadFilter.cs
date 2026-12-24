@@ -6,8 +6,8 @@ namespace Lucene.Tests.Analysis;
 public sealed class TrivialLookaheadFilter : LookaheadTokenFilter<TrivialLookaheadFilter.TestPosition>
 {
     private readonly CharTermAttribute termAtt;
-    private readonly PositionIncrementAttribute posIncAtt;
-    private readonly OffsetAttribute offsetAtt;
+    private new readonly PositionIncrementAttribute posIncAtt;
+    private new readonly OffsetAttribute offsetAtt;
     private int insertUpto;
     public class TestPosition : LookaheadTokenFilter.Position
     {

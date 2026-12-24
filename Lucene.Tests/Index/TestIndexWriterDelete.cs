@@ -877,7 +877,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             modifier.Commit();
             writerClosed = false;
         }
-        catch (InvalidOperationException _)
+        catch (InvalidOperationException)
         {
             // The above exc struck during merge, and closed the writer
             writerClosed = true;
@@ -1275,7 +1275,6 @@ public class TestIndexWriterDelete : LuceneTestCase
         }
 
         private readonly Directory dir;
-        private readonly IndexWriterConfig conf;
         private readonly // Cannot use RandomIndexWriter because we don't want to
         // ever call commit() for this test:
         AtomicInt32 docsInSegment;

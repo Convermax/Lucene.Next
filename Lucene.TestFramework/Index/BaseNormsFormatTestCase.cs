@@ -203,7 +203,6 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
                     return long.MaxValue;
                 default:
                     return TestUtil.NextLong(r, long.MinValue, long.MaxValue);
-                    break;
             }
         }
     }
@@ -239,7 +238,6 @@ public abstract class BaseNormsFormatTestCase : BaseIndexFileFormatTestCase
                     return long.MaxValue;
                 default:
                     return TestUtil.NextLong(r, long.MinValue, long.MaxValue);
-                    break;
             }
         }
     }

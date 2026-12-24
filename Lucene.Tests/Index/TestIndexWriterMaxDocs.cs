@@ -399,7 +399,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             w.AddIndexes(dirs);
             Fail("didn't get expected exception");
         }
-        catch (ArgumentException _)
+        catch (ArgumentException)
         {
         }
         catch (IOException fakeDiskFull)
@@ -466,7 +466,7 @@ public class TestIndexWriterMaxDocs : LuceneTestCase
             w.AddIndexes(readers);
             Fail("didn't get expected exception");
         }
-        catch (ArgumentException _)
+        catch (ArgumentException)
         {
         }
         catch (IOException fakeDiskFull)

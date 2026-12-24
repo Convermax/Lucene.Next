@@ -445,7 +445,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         {
             part1 = DateTools.DateToString(DateTime.ParseExact(part1, df, locale, System.Globalization.DateTimeStyles.None), resolution);
         }
-        catch (Exception e)
+        catch (Exception)
         {
         }
 
@@ -468,7 +468,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
 
             part2 = DateTools.DateToString(d2, resolution);
         }
-        catch (Exception e)
+        catch (Exception)
         {
         }
 
@@ -783,7 +783,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
         {
             return float.Parse(fuzzyToken.image.Substring(1), System.Globalization.CultureInfo.InvariantCulture);
         }
-        catch (Exception ignored)
+        catch (Exception)
         {
         }
 
@@ -816,7 +816,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
             {
                 s = (int)(float.Parse(fuzzySlop.image.Substring(1), System.Globalization.CultureInfo.InvariantCulture));
             }
-            catch (Exception ignored)
+            catch (Exception)
             {
             }
         }
@@ -834,7 +834,7 @@ public abstract class QueryParserBase : QueryBuilder, CommonQueryParserConfigura
             {
                 f = float.Parse(boost.image, System.Globalization.CultureInfo.InvariantCulture);
             }
-            catch (Exception ignored)
+            catch (Exception)
             {
             }
 

@@ -605,7 +605,6 @@ public abstract class BaseVectorSimilarityQueryTestCase<V, F, Q> : LuceneTestCas
                 return delegateWeight.IsCacheable(ctx);
             }
 
-            private readonly Query query;
             private readonly CountingQuery pclass;
             private readonly IndexSearcher searcher;
             private readonly ScoreMode scoreMode;

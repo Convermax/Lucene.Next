@@ -53,7 +53,7 @@ public class TestAllDictionaries : LuceneTestCase
         {
         }
 
-        public virtual long Position()
+        public new virtual long Position()
         {
             return base.Position;
         }
@@ -138,7 +138,7 @@ public class TestAllDictionaries : LuceneTestCase
                     {
                     }));
                 }
-                catch (SuggestionTimeoutException _)
+                catch (SuggestionTimeoutException)
                 {
                 }
 

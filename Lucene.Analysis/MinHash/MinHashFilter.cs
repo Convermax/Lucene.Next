@@ -308,7 +308,6 @@ public class MinHashFilter : TokenFilter
     {
         /// <summary>
         /// </summary>
-        private static readonly long serialVersionUID = -8237117170340299630L;
         private readonly int capacity;
         internal FixedSizeTreeSet() : this(20)
         {
