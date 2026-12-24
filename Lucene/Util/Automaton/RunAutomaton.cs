@@ -10,6 +10,8 @@ public abstract class RunAutomaton : Accountable
     internal readonly int alphabetSize;
     internal readonly int size;
     internal readonly FixedBitSet accept;
+    // Ahead of Java: #16564, the states that accept every suffix
+    internal readonly FixedBitSet matchAllSuffix;
     // delta(state,c) = transitions[state*points.length +
     internal readonly int[] transitions;
     // getCharClass(c)]
@@ -22,7 +24,17 @@ public abstract class RunAutomaton : Accountable
     /// </summary>
     /// <param name = "a">an automaton</param>
     /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
-    protected RunAutomaton(Lucene.Util.Automaton.Automaton a, int alphabetSize)
+    protected RunAutomaton(Lucene.Util.Automaton.Automaton a, int alphabetSize) : this(a, alphabetSize, false)
+    {
+    }
+
+    /// <summary>
+    /// Constructs a new <code>RunAutomaton</code> from a deterministic <code>Automaton</code>.
+    /// </summary>
+    /// <param name = "a">an automaton</param>
+    /// <param name = "computeMatchAllSuffix">whether to compute states that can accept all remaining suffixes</param>
+    /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
+    protected RunAutomaton(Lucene.Util.Automaton.Automaton a, int alphabetSize, bool computeMatchAllSuffix)
     {
         this.alphabetSize = alphabetSize;
         if (!a.IsDeterministic())
@@ -34,6 +46,7 @@ public abstract class RunAutomaton : Accountable
         points = a.GetStartPoints();
         size = Math.Max(1, a.GetNumStates());
         accept = new FixedBitSet(size);
+        matchAllSuffix = computeMatchAllSuffix ? new FixedBitSet(size) : null;
         transitions = new int[size * points.Length];
         DummyArrays.Fill(transitions, -1);
         Transition transition = new Transition();
@@ -42,6 +55,10 @@ public abstract class RunAutomaton : Accountable
             if (a.IsAccept(n))
             {
                 accept.Set(n);
+                if (matchAllSuffix != null && ComputeMatchAllSuffix(n))
+                {
+                    matchAllSuffix.Set(n);
+                }
             }
 
             transition.source = n;
@@ -72,6 +89,31 @@ public abstract class RunAutomaton : Accountable
     }
 
     /// <summary>
+    /// Returns true if this state can accept all remaining byte suffixes.
+    /// </summary>
+    private bool ComputeMatchAllSuffix(int state)
+    {
+        if (Asserts.Enabled && !(automaton.IsAccept(state)))
+            throw new InvalidOperationException("automaton.IsAccept(state)");
+        Transition transition = new Transition();
+        int numTransitions = automaton.GetNumTransitions(state);
+        // Apply to PrefixQuery, TermRangeQuery, custom binary Automata.
+        if (numTransitions == 1)
+        {
+            automaton.GetTransition(state, 0, transition);
+            if (transition.dest == state && transition.min == 0 && transition.max == alphabetSize - 1)
+            {
+                return true;
+            }
+        }
+
+        // TODO: Also recognize equivalent match-all-suffix states after UTF32ToUTF8 splits a
+        // match-any-codepoint transition into multiple UTF-8 byte transitions. e.g. those used by
+        // RegexpQuery and WildcardQuery.
+        return false;
+    }
+
+    /// <summary>
     /// Returns a string representation of this automaton.
     /// </summary>
     public override string ToString()
@@ -85,6 +127,8 @@ public abstract class RunAutomaton : Accountable
                 b.Append(" [accept]:\n");
             else
                 b.Append(" [reject]:\n");
+            if (matchAllSuffix != null && matchAllSuffix.Get(i))
+                b.Append(" [matchAllSuffix]:\n");
             for (int j = 0; j < points.Length; j++)
             {
                 int k = transitions[i * points.Length + j];
@@ -128,6 +172,29 @@ public abstract class RunAutomaton : Accountable
     public bool IsAccept(int state)
     {
         return accept[state];
+    }
+
+    /// <summary>
+    /// Returns true if this state can accept all remaining suffixes from now on.
+    ///
+    /// <p>NOTE: This method must only be called when {@link #hasMatchAllSuffixStates()} returns {@code
+    /// true}.
+    /// </summary>
+    /// <param name = "state">the state</param>
+    /// <returns>whether this state can accept all remaining suffixes.</returns>
+    public bool IsMatchAllSuffix(int state)
+    {
+        if (Asserts.Enabled && !(matchAllSuffix != null))
+            throw new InvalidOperationException("matchAllSuffix!=null");
+        return matchAllSuffix.Get(state);
+    }
+
+    /// <summary>
+    /// Returns true if match-all-suffix state information was computed for this automaton.
+    /// </summary>
+    public bool HasMatchAllSuffixStates()
+    {
+        return matchAllSuffix != null;
     }
 
     /// <summary>
@@ -208,6 +275,8 @@ public abstract class RunAutomaton : Accountable
             return false;
         if (!accept.Equals(other.accept))
             return false;
+        if (!Objects.Equals(matchAllSuffix, other.matchAllSuffix))
+            return false;
         if (!DummyArrays.Equals(transitions, other.transitions))
             return false;
         return true;
@@ -215,6 +284,6 @@ public abstract class RunAutomaton : Accountable
 
     public virtual long RamBytesUsed()
     {
-        return BASE_RAM_BYTES + accept.RamBytesUsed() + RamUsageEstimator.SizeOfObject(automaton) + RamUsageEstimator.SizeOfObject(classmap) + RamUsageEstimator.SizeOfObject(points) + RamUsageEstimator.SizeOfObject(transitions);
+        return BASE_RAM_BYTES + accept.RamBytesUsed() + (matchAllSuffix == null ? 0 : matchAllSuffix.RamBytesUsed()) + RamUsageEstimator.SizeOfObject(automaton) + RamUsageEstimator.SizeOfObject(classmap) + RamUsageEstimator.SizeOfObject(points) + RamUsageEstimator.SizeOfObject(transitions);
     }
 }

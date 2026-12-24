@@ -51,6 +51,9 @@ internal sealed class IntersectTermsEnumFrame
     internal readonly ByteArrayDataInput bytesReader = new ByteArrayDataInput();
     internal int startBytePos;
     internal int suffixLength;
+
+    internal bool matchAllSuffix;
+
     private readonly IntersectTermsEnum ite;
     public IntersectTermsEnumFrame(IntersectTermsEnum ite, int ord)
     {

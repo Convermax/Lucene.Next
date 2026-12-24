@@ -14,7 +14,15 @@ public class ByteRunAutomaton : RunAutomaton, ByteRunnable
     /// expert: if isBinary is true, the input is already byte-based
     /// </summary>
     /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
-    public ByteRunAutomaton(Lucene.Util.Automaton.Automaton a, bool isBinary) : base(isBinary ? a : Convert(a), 256)
+    public ByteRunAutomaton(Lucene.Util.Automaton.Automaton a, bool isBinary) : this(a, isBinary, false)
+    {
+    }
+
+    /// <summary>
+    /// expert: if isBinary is true, the input is already byte-based
+    /// </summary>
+    /// <exception cref = "IllegalArgumentException">if the automaton is not deterministic</exception>
+    internal ByteRunAutomaton(Lucene.Util.Automaton.Automaton a, bool isBinary, bool computeMatchAllSuffix) : base(isBinary ? a : Convert(a), 256, computeMatchAllSuffix)
     {
     }
 

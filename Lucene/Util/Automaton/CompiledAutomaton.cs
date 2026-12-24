@@ -250,7 +250,7 @@ public class CompiledAutomaton : Accountable
         {
             // We already had a DFA (or threw exception), according to mike UTF32toUTF8 won't "blow up"
             binary = Operations.Determinize(binary, int.MaxValue);
-            runAutomaton = new ByteRunAutomaton(binary, true);
+            runAutomaton = new ByteRunAutomaton(binary, true, isBinary);
             this.automaton = runAutomaton.automaton;
             // TODO: this is a bit fragile because if the automaton is not minimized there could be more
             // than 1 sink state but auto-prefix will fail

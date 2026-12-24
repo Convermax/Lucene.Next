@@ -1,4 +1,5 @@
 using J2N;
+using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Index;
@@ -6,6 +7,7 @@ using Lucene.Tests.Util;
 using Lucene.Tests.Util.Automaton;
 using Lucene.Util;
 using Lucene.Util.Automaton;
+using static Lucene.Tests.Util.TestUtil;
 using static Lucene.Util.Automaton.Operations;
 
 namespace Lucene.Search;
@@ -36,6 +38,74 @@ public class TestAutomatonQuery : LuceneTestCase
         reader = writer.GetReader();
         searcher = NewSearcher(reader);
         writer.Dispose();
+    }
+
+    public virtual void TestSubBlock()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate subBlock.
+        PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
+
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        string[] categories = new string[] { "regular", "request", "rest", "teacher", "team" };
+
+        foreach (string category in categories)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("category", category, Field.Store.YES));
+            writer.AddDocument(doc);
+        }
+
+        IndexReader reader = DirectoryReader.Open(writer);
+        Lucene.Util.Automaton.Automaton automaton = Automata.MakeBinaryInterval(NewBytesRef("reg"), true, NewBytesRef("rest"), true);
+        AutomatonQuery query = new AutomatonQuery(new Term("category"), automaton, true);
+        IndexSearcher searcher = NewSearcher(reader);
+        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(3, hits.Length);
+
+        automaton = Automata.MakeBinaryInterval(NewBytesRef("tea"), true, NewBytesRef("team"), true);
+        query = new AutomatonQuery(new Term("category"), automaton, true);
+        searcher = NewSearcher(reader);
+        hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(2, hits.Length);
+
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestDeepSubBlock()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate deep subBlock.
+        PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
+
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        string[] categories = new string[] { "regular", "request1", "request2", "request3", "request4", "rest", "teacher", "team" };
+
+        foreach (string category in categories)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("category", category, Field.Store.YES));
+            writer.AddDocument(doc);
+        }
+
+        IndexReader reader = DirectoryReader.Open(writer);
+        Lucene.Util.Automaton.Automaton automaton = Automata.MakeBinaryInterval(NewBytesRef("reg"), true, NewBytesRef("rest"), true);
+        AutomatonQuery query = new AutomatonQuery(new Term("category"), automaton, true);
+        IndexSearcher searcher = NewSearcher(reader);
+        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(6, hits.Length);
+
+        automaton = Automata.MakeBinaryInterval(NewBytesRef("tea"), true, NewBytesRef("team"), true);
+        query = new AutomatonQuery(new Term("category"), automaton, true);
+        searcher = NewSearcher(reader);
+        hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(2, hits.Length);
+
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
     }
 
     public override void Dispose()

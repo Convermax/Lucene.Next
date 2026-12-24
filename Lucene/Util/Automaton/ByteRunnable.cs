@@ -16,6 +16,26 @@ public interface ByteRunnable
     /// <param name = "state">the state</param>
     /// <returns>whether the state is accepted</returns>
     bool IsAccept(int state);
+
+    /// <summary>
+    /// Returns true if this state can accept all remaining suffixes from now on.
+    /// </summary>
+    /// <param name = "state">the state</param>
+    /// <returns>whether this state can accept all remaining suffixes.</returns>
+    bool IsMatchAllSuffix(int state)
+    {
+        return false;
+    }
+
+    /// <summary>
+    /// Returns true if this automaton can report match-all-suffix states via {@link
+    /// #isMatchAllSuffix(int)}.
+    /// </summary>
+    bool HasMatchAllSuffixStates()
+    {
+        return false;
+    }
+
     /// <summary>
     /// Returns number of states this automaton has, note this may not be an accurate number in case of
     /// NFA

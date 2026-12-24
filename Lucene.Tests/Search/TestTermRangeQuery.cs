@@ -1,10 +1,12 @@
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
+using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Util;
 using static Lucene.Index.IndexWriterConfig;
+using static Lucene.Tests.Util.TestUtil;
 
 namespace Lucene.Search;
 
@@ -45,6 +47,71 @@ public class TestTermRangeQuery : LuceneTestCase
         hits = searcher.Search(query, 1000).scoreDocs;
         AssertEquals("C added, still only B in range", 1, hits.Length);
         reader.Dispose();
+    }
+
+    public virtual void TestSubBlock()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate subBlock.
+        PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
+
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        string[] categories = new string[] { "regular", "request", "rest", "teacher", "team" };
+
+        foreach (string category in categories)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("category", category, Field.Store.YES));
+            writer.AddDocument(doc);
+        }
+
+        IndexReader reader = DirectoryReader.Open(writer);
+        Query query = TermRangeQuery.NewStringRange("category", "reg", "rez", true, true);
+
+        IndexSearcher searcher = NewSearcher(reader);
+        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(3, hits.Length);
+
+        query = TermRangeQuery.NewStringRange("category", "te", "tec", true, true);
+        searcher = NewSearcher(reader);
+        hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(2, hits.Length);
+
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
+    }
+
+    public virtual void TestDeepSubBlock()
+    {
+        Lucene.Store.Directory dir = NewDirectory();
+        // Set minTermBlockSize to 2, maxTermBlockSize to 3, to generate deep subBlock.
+        PostingsFormat postingsFormat = GetDefaultPostingsFormat(2, 3);
+
+        Lucene.Index.IndexWriter writer = new Lucene.Index.IndexWriter(dir, NewIndexWriterConfig().SetCodec(AlwaysPostingsFormat(postingsFormat)));
+        string[] categories = new string[] { "regular", "request1", "request2", "request3", "request4", "rest", "teacher", "team" };
+
+        foreach (string category in categories)
+        {
+            Lucene.Document.Document doc = new Lucene.Document.Document();
+            doc.Add(NewStringField("category", category, Field.Store.YES));
+            writer.AddDocument(doc);
+        }
+
+        IndexReader reader = DirectoryReader.Open(writer);
+        Query query = TermRangeQuery.NewStringRange("category", "reg", "res", true, true);
+        IndexSearcher searcher = NewSearcher(reader);
+        ScoreDoc[] hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(5, hits.Length);
+
+        query = TermRangeQuery.NewStringRange("category", "te", "tec", true, true);
+        searcher = NewSearcher(reader);
+        hits = searcher.Search(query, 1000).scoreDocs;
+        AssertEquals(2, hits.Length);
+
+        writer.Dispose();
+        reader.Dispose();
+        dir.Dispose();
     }
 
     public virtual void TestInclusive()

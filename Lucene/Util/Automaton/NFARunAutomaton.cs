@@ -84,6 +84,16 @@ public class NFARunAutomaton : ByteRunnable, TransitionAccessor, Accountable
         return GetDState(state).isAccept;
     }
 
+    /// <summary>
+    /// Returns true if this state can accept all remaining suffixes from now on.
+    /// </summary>
+    /// <param name = "state">the state</param>
+    /// <returns>whether this state can accept all remaining suffixes.</returns>
+    public bool IsMatchAllSuffix(int state)
+    {
+        return false;
+    }
+
     public virtual int GetSize()
     {
         lock (stateRegistryLock)
