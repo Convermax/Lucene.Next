@@ -1,30 +1,9 @@
+using System.Globalization;
 using J2N;
-using J2N.Collections;
-using J2N.IO;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading;
-using J2N.Threading.Atomic;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Util;
-using Lucene.Util.Automaton;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Diagnostics;
-using System.Linq;
-using System.Net;
-using System.Numerics;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using Xunit;
-using Xunit.Abstractions;
-using static System.Runtime.InteropServices.JavaScript.JSType;
-using System.Globalization;
 
 namespace Lucene.Codecs.Lucene90;
 public sealed class IndexedDISI : AbstractDocIdSetIterator

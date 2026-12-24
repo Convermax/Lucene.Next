@@ -1,6 +1,3 @@
-
-using J2N.IO;
-
 namespace System;
 public abstract class SeekableByteChannel:IDisposable
 {

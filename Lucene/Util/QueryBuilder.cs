@@ -1,30 +1,10 @@
-using static Lucene.Search.BoostAttribute;
+using J2N;
 using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Util.Graph;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
-using System.Collections;
+using static Lucene.Search.BoostAttribute;
 
 namespace Lucene.Util;
 public class QueryBuilder

@@ -1,6 +1,3 @@
-
-using J2N;
-
 namespace J2N;
 public class Instant
 {

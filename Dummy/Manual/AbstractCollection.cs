@@ -1,6 +1,4 @@
 using System.Collections;
-using System.Collections.ObjectModel;
-using System.Drawing;
 
 namespace J2N;
 public abstract class AbstractCollection<T>: ICollection<T>, IDisposable

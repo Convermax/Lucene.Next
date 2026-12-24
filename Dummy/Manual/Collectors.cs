@@ -1,12 +1,4 @@
-﻿using J2N.IO;
-using J2N.Threading.Atomic;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace J2N;
+﻿namespace J2N;
 
 public class Collectors
 {

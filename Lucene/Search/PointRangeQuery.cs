@@ -1,29 +1,9 @@
-using Lucene.Document;
+using System.Text;
+using J2N;
 using Lucene.Index;
+using Lucene.Util;
 using static Lucene.Index.PointValues;
 using static Lucene.Index.PointValues.Relation;
-using Lucene.Util;
-using static Lucene.Util.ArrayUtil;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.Search;
 public abstract class PointRangeQuery : Query

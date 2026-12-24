@@ -1,4 +1,3 @@
-using System;
 using static Lucene.Analysis.Util.StemmerUtil;
 
 namespace Lucene.Analysis.Sq;

@@ -1,5 +1,3 @@
-using System.IO;
-
 namespace J2N;
 
 public class PrintWriter : IDisposable

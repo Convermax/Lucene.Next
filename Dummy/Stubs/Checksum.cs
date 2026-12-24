@@ -1,6 +1,3 @@
-
-using J2N.IO;
-
 namespace J2N;
 public abstract class Checksum
 {

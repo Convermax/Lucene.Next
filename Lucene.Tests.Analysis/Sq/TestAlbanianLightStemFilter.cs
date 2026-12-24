@@ -1,4 +1,3 @@
-using Lucene.Analysis;
 using Lucene.Analysis.Core;
 using Lucene.Analysis.Miscellaneous;
 using Lucene.Tests.Analysis;

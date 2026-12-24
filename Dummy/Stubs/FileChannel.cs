@@ -1,11 +1,7 @@
-
-using J2N;
-using J2N.IO;
-using J2N.IO.MemoryMappedFiles;
-using Microsoft.Win32.SafeHandles;
-using System.IO;
 using System.IO.MemoryMappedFiles;
 using System.Runtime.InteropServices;
+using J2N;
+using Microsoft.Win32.SafeHandles;
 
 namespace System;
 public abstract class FileChannel: IDisposable

@@ -1,13 +1,6 @@
-﻿using J2N.Globalization;
-using J2N.IO;
-using System;
-using System.Collections.Generic;
-using System.Globalization;
-using System.Linq;
-using System.Runtime.CompilerServices;
+﻿using System.Globalization;
 using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading.Tasks;
+using J2N.IO;
 
 namespace J2N;
 

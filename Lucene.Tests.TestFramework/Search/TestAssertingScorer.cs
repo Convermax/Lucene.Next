@@ -1,6 +1,5 @@
 using Lucene.Search;
 using Lucene.Tests.Util;
-using System;
 
 namespace Lucene.Tests.Search;
 

@@ -1,7 +1,5 @@
-using Lucene.Analysis;
 using Lucene.Analysis.Core;
 using Lucene.Tests.Analysis;
-using System.IO;
 
 namespace Lucene.Analysis.Sq;
 

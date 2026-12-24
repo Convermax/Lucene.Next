@@ -1,11 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Diagnostics;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace J2N;
+﻿namespace J2N;
 public static class JavaLikeExceptionFilter
 {
     // Java's Error: the process is in trouble, not only the operation.

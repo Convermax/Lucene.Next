@@ -29,7 +29,6 @@
 namespace Snowball
 {
     using System;
-    using System.Text;
 
     /// <summary>
     ///   Snowball's among construction.

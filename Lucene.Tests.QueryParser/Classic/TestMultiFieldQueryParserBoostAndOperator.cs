@@ -1,8 +1,6 @@
 using Lucene.Analysis.Standard;
 using Lucene.Search;
 using Lucene.Tests.Util;
-using System;
-using System.Collections.Generic;
 
 namespace Lucene.Queryparser.Classic;
 public class TestMultiFieldQueryParserBoostAndOperator : LuceneTestCase

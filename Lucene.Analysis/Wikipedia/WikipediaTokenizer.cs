@@ -1,27 +1,6 @@
-using J2N;
-using J2N.Collections;
-using J2N.IO;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading;
-using J2N.Threading.Atomic;
-using Lucene.Analysis;
+using System.Text;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Diagnostics;
-using System.Diagnostics.Tracing;
-using System.Linq;
-using System.Net;
-using System.Numerics;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Wikipedia;
 [IgnoreRandomChains(reason: "TODO: it seems to mess up offsets!?")]

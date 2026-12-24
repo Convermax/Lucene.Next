@@ -1,4 +1,3 @@
-using Lucene.Analysis;
 using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Th;

@@ -1,5 +1,4 @@
 using J2N.IO;
-using System.Reflection;
 
 namespace J2N;
 public class MethodHandles

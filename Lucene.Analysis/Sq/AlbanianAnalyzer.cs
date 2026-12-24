@@ -1,10 +1,7 @@
-using Lucene.Analysis;
+using J2N;
 using Lucene.Analysis.Miscellaneous;
 using Lucene.Analysis.Standard;
 using Lucene.Util;
-using J2N;
-using System;
-using System.IO;
 
 namespace Lucene.Analysis.Sq;
 

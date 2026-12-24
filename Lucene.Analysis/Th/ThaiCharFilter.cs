@@ -1,5 +1,4 @@
 using Lucene.Analysis.Charfilter;
-using System;
 
 namespace Lucene.Analysis.Th;
 

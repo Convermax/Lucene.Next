@@ -1,7 +1,5 @@
-using System;
 using J2N;
 using Lucene.Util;
-using Xunit;
 
 namespace Lucene.Internal.Vectorization;
 

@@ -1,7 +1,3 @@
-
-using System.Data;
-using System.Diagnostics;
-
 namespace J2N;
 public class RuleChain:TestRule
 {

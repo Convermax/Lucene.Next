@@ -1,8 +1,4 @@
-
-using System.Numerics;
 using System.Runtime.CompilerServices;
-using System.Xml.Linq;
-using Xunit;
 
 namespace J2N;
 public class ThreadWrapper:IComparable<Thread>, IDisposable

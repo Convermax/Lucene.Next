@@ -1,8 +1,6 @@
 ﻿using Lucene.Analysis;
 using Lucene.Index;
 using Lucene.Util;
-using System;
-using System.IO;
 
 namespace Lucene.Document.Extensions
 {

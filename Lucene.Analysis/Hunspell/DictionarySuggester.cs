@@ -1,5 +1,3 @@
-using System.Collections.Generic;
-
 namespace Lucene.Analysis.Hunspell;
 
 /// <summary>

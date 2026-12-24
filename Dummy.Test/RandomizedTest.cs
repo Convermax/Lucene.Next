@@ -1,7 +1,5 @@
-
-using J2N;
-using J2N.Text;
 using System.Text;
+using J2N;
 using Xunit;
 
 namespace System;

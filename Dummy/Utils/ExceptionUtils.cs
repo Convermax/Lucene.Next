@@ -1,11 +1,4 @@
-﻿using J2N.Text;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
-namespace J2N;
+﻿namespace J2N;
 
 public static class ExceptionUtils
 {

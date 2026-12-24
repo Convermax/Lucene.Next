@@ -1,7 +1,5 @@
 using J2N;
-using J2N.Threading;
 using Lucene.Util;
-using System;
 
 namespace Lucene.Tests.Util;
 

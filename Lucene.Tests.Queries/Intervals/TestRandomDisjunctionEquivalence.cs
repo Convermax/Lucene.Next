@@ -1,16 +1,12 @@
+using System.Text;
+using J2N;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
-using Lucene.Store;
 using Lucene.Tests.Analysis;
 using Lucene.Tests.Index;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using J2N;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 
 namespace Lucene.Queries.Intervals;
 

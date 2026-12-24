@@ -1,27 +1,8 @@
+using System.Text;
 using J2N;
-using J2N.Collections;
-using J2N.IO;
-using J2N.Numerics;
 using J2N.Text;
-using J2N.Threading;
-using J2N.Threading.Atomic;
-using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Diagnostics;
-using System.Linq;
-using System.Net;
-using System.Numerics;
-using System.Runtime.InteropServices;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using Xunit;
-using Xunit.Abstractions;
 
 namespace Lucene.Analysis.Minhash;
 public class MinHashFilter : TokenFilter

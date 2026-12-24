@@ -1,30 +1,10 @@
 using J2N;
-using J2N.Collections;
-using J2N.IO;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading;
-using J2N.Threading.Atomic;
 using Lucene.Document;
 using Lucene.Index;
 using Lucene.Search;
 using Lucene.Search.Similarities;
 using Lucene.Store;
 using Lucene.Tests.Util;
-using System;
-using System.Collections.Concurrent;
-using System.Collections.Generic;
-using System.Collections.ObjectModel;
-using System.Diagnostics;
-using System.Linq;
-using System.Net;
-using System.Numerics;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using Xunit;
-using Xunit.Abstractions;
-using static Lucene.Document.Field;
 
 namespace Lucene.Misc;
 public class TestSweetSpotSimilarity : LuceneTestCase

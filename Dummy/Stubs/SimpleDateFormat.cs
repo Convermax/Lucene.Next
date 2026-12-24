@@ -1,5 +1,3 @@
-
-using J2N;
 using System.Globalization;
 
 namespace J2N;

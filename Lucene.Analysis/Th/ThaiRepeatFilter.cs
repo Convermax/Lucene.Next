@@ -1,7 +1,5 @@
-using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 using Lucene.Util;
-using System;
 
 namespace Lucene.Analysis.Th;
 

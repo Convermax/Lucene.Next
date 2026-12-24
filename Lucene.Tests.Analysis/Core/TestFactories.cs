@@ -1,34 +1,12 @@
-using Lucene.Analysis;
+using System.Reflection;
+using J2N;
 using Lucene.Analysis.Boost;
 using Lucene.Analysis.Miscellaneous;
 using Lucene.Analysis.Th;
 using Lucene.Tests.Analysis;
-using static Lucene.Tests.Util.LuceneTestCase;
 using Lucene.Tests.Util;
 using Lucene.Util;
-using J2N;
-using J2N.IO;
-using J2N.Collections;
-using J2N.Numerics;
-using J2N.Text;
-using J2N.Threading.Atomic;
-using J2N.Threading;
-using System;
-using System.Collections.Generic;
-using System.Numerics;
-using System.Net;
-using System.Collections.ObjectModel;
-using System.Collections.Concurrent;
-using System.Linq;
-using System.Text;
-using System.Text.RegularExpressions;
-using System.Threading;
-using System.Diagnostics;
-using Xunit;
-using Xunit.Abstractions;
 using Version = Lucene.Util.Version;
-using System.Reflection;
-using System.Linq.Expressions;
 
 namespace Lucene.Analysis.Core;
 [Nightly]

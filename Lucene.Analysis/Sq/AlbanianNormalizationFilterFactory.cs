@@ -1,7 +1,4 @@
-using Lucene.Analysis;
 using J2N;
-using System;
-using System.Collections.Generic;
 
 namespace Lucene.Analysis.Sq;
 

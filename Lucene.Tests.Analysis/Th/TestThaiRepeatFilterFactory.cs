@@ -1,7 +1,5 @@
 using J2N;
-using Lucene.Analysis;
 using Lucene.Tests.Analysis;
-using System;
 
 namespace Lucene.Analysis.Th;
 

@@ -1,5 +1,4 @@
 using System.Numerics;
-using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace J2N;
 public class BigDecimal

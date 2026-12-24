@@ -1,8 +1,5 @@
-using Lucene.Analysis;
-using Lucene.Tests.Analysis;
 using J2N;
-using System;
-using System.IO;
+using Lucene.Tests.Analysis;
 
 namespace Lucene.Analysis.Sq;
 

@@ -1,12 +1,4 @@
-﻿using J2N;
-using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using Xunit;
-
-namespace J2N;
+﻿namespace J2N;
 
 public class MathUtils
 {

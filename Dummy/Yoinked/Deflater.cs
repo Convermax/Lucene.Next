@@ -1,8 +1,4 @@
-
 using ICSharpCode.SharpZipLib.Zip.Compression;
-using J2N.IO;
-using System;
-using System.IO.Compression;
 
  //TODO: this is copy pasted class from the lib
  //need to create PR to ICSharpCode.SharpZipLib to allow setting dictionary prior

@@ -1,6 +1,4 @@
-using J2N.Numerics;
 using Xunit;
-using Int64 = J2N.Numerics.Int64;
 
 namespace J2N;
 public class DummyAssert

@@ -1,4 +1,3 @@
-using Lucene.Analysis;
 using Lucene.Analysis.Tokenattributes;
 
 namespace Lucene.Analysis.Th;

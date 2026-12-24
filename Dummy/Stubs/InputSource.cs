@@ -1,5 +1,3 @@
-using System.IO;
-
 namespace Org.Xml.Sax;
 public class InputSource
 {

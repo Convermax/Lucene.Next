@@ -1,5 +1,3 @@
-using System.Runtime.CompilerServices;
-
 namespace J2N;
 public class EnumSet<T1>:HashSet<T1>
     where T1: struct, Enum

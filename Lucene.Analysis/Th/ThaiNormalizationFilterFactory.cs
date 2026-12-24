@@ -1,7 +1,3 @@
-using J2N.Collections;
-using System;
-using System.Collections.Generic;
-
 namespace Lucene.Analysis.Th;
 
 /// <summary>
