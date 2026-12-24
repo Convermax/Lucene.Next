@@ -1103,7 +1103,7 @@ id	kind	what	verdict	reviewed	version	note	title
 8330	issue	cleanup	no	2026-12-24	3 comments	Apache Jira version cleanup task; nothing for our codebase	Consider removing LUCENE JIRA versions 5.x and 6.x and fixing issues to refer to the correct version [LUCENE-7275]
 8336	issue	feature	have	2026-12-24	0 comments	Lucene/Index/IndexingChain.cs:195-245 already calls MaybeSortSegment on flush	Can IW sort segments on flush too? [LUCENE-7281]
 8337	issue	speed	wait	2026-12-24	7 comments	TermQuery.cs has no index-sort bounds optimization yet; would help sorted indexes	search APIs should take advantage of index sort by default [LUCENE-7282]
-8340	issue	bug	no	2026-12-24	0 comments	a word twice and one missing in the Brazilian stop words; changes the terms of an index for nothing	Fix a miswritten word in Brazilian Stopwords file [LUCENE-7285]
+8340	issue	bug	have	2026-12-24	0 comments	repaired by Java's #14075, which our conversion had missed: only the lists of words were not taken over	Fix a miswritten word in Brazilian Stopwords file [LUCENE-7285]
 8358	issue	feature	no	2026-12-24	27 comments	Doc-values block join feature; join module is not ported	Doc values based block join implementation [LUCENE-7304]
 8369	issue	bug	no	2026-12-24	4 comments	QueryParser/Flexible is excluded in Lucene.QueryParser.csproj	Flexible "standard" query parser parses on whitespace [LUCENE-7315]
 8375	issue	feature	no	2026-12-24	14 comments	New character-mapping analysis component wish for Solr; not implemented	Character Mapping [LUCENE-7321]
