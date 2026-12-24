@@ -37,6 +37,7 @@
     <None Remove="Ne\stopwords.txt" />
     <None Remove="Pt\portuguese.rslp" />
     <None Remove="Ro\stopwords.txt" />
+    <None Remove="Snowball\azerbaijani_stop.txt" />
     <None Remove="Snowball\danish_stop.txt" />
     <None Remove="Snowball\dutch_stop.txt" />
     <None Remove="Snowball\english_stop.txt" />
@@ -86,6 +87,7 @@
     <EmbeddedResource Include="Ne\stopwords.txt" />
     <EmbeddedResource Include="Pt\portuguese.rslp" />
     <EmbeddedResource Include="Ro\stopwords.txt" />
+    <EmbeddedResource Include="Snowball\azerbaijani_stop.txt" />
     <EmbeddedResource Include="Snowball\danish_stop.txt" />
     <EmbeddedResource Include="Snowball\dutch_stop.txt" />
     <EmbeddedResource Include="Snowball\english_stop.txt" />
