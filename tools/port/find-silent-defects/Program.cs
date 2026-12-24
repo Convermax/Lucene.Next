@@ -62,7 +62,7 @@ foreach (string library in args.Length > 1 ? args[1..] : [.. libraries, "Lucene.
     }
 }
 
-foreach (BaseMethodDeclarationSyntax method in Parse(Directory.Exists(Path.Combine(root, "Lucene.Support")) ? "Lucene.Support" : "Dummy").SelectMany(t => t.GetRoot().DescendantNodes()).OfType<BaseMethodDeclarationSyntax>())
+foreach (BaseMethodDeclarationSyntax method in Parse("Lucene.Support").SelectMany(t => t.GetRoot().DescendantNodes()).OfType<BaseMethodDeclarationSyntax>())
 {
     if (((SyntaxNode?)method.Body ?? method.ExpressionBody) is not { } body) continue;
     string type = (method.Parent as BaseTypeDeclarationSyntax)?.Identifier.Text ?? "";

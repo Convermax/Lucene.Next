@@ -10,11 +10,9 @@ How Java became C# here, where the translation goes wrong, and what is different
 | `getFoo()`, `size()` | `GetFoo()`, `Count()` or `Count` |
 | `in`, `out`, `delegate` | `@in`, `@out`, `@delegate` |
 | An anonymous class | A nested `Anonymous<Base>` that gets the outer instance as `pclass` |
-| JDK and JUnit classes | On the port `Lucene.Support/`, and `Lucene.TestSupport/` for JUnit and what only tests call, both in the namespace `Lucene.Support`, which every project imports (`Directory.Build.props`). On `main` `Dummy/` and `Dummy.Test/`, in the namespaces `J2N`, `System` and `Special` |
-| `System`, `Arrays`, `Number`, `BitSet` and `PriorityQueue` of `java.util`, where another class has the name | `JavaSystem`, `Arrays`, `Number`, `JavaBitSet`, `JavaPriorityQueue`; `Support.Semaphore`. On `main` `DummySystem`, `DummyArrays` and so on |
+| JDK and JUnit classes | `Lucene.Support/`, and `Lucene.TestSupport/` for JUnit and what only tests call, both in the namespace `Lucene.Support`, which every project imports (`Directory.Build.props`) |
+| `System`, `Arrays`, `Number`, `BitSet` and `PriorityQueue` of `java.util`, where another class has the name | `JavaSystem`, `Arrays`, `Number`, `JavaBitSet`, `JavaPriorityQueue`; `Support.Semaphore` |
 | `System.getProperty("tests.locale")` | The environment variable of the same name, dots included |
-
-On `main` the namespace `J2N` holds both our stand-ins and the NuGet package J2N, and they differ: `Special.ByteBuffer.Allocate` is ours and hands out pooled memory, `J2N.IO.ByteBuffer.Allocate` is the package's and does not. The port does without the package.
 
 ## Where the translation goes wrong
 
@@ -32,7 +30,7 @@ On `main` the namespace `J2N` holds both our stand-ins and the NuGet package J2N
 | `{ ... }` initializer in an anonymous class | A private constructor nobody calls | The body in the constructor that is called, or `: this()` |
 | `@Override` of a method with a default | The same method without `override`, or with `IList` where the interface has `IReadOnlyList`: callers get the default | `override`, and the parameter types of the base. The compiler refuses the first kind (CS0114), `find-dead-overrides` lists the second |
 | A class overrides a default method of an interface that its base class leaves alone | A new `public` method that is not `virtual`: calls through the interface still reach the default | `public virtual`, or the interface named again on the class: `class FixedBitSet : BitSet, Bits`. If the base class has the method itself, `override` |
-| An enum with a field, such as `FLOAT32(4)` | The field as the number of the enum. `ordinal()`, `values()` and the index files then go by the size, not by the place | The numbers as Java counts the places, from 0 on, and the field as an extension method. See `VectorEncoding` on the port |
+| An enum with a field, such as `FLOAT32(4)` | The field as the number of the enum. `ordinal()`, `values()` and the index files then go by the size, not by the place | The numbers as Java counts the places, from 0 on, and the field as an extension method. See `VectorEncoding` |
 | `x instanceof Foo<?>`, `case Foo<?> f`, or the raw `Foo` | `x is Foo<object>`, which is never true for a `Foo<float[]>` | A base class or interface without type arguments under the same name, as `VectorColumn` and `TopTermsRewrite` have |
 | Static fields computed from other static fields | The same fields in another order | Textual order decides in C#: define what is read before what reads it |
 | `IntervalIterator::end` | `this.pclass.IntervalIterator.End()` | `it => it.End()` |
@@ -43,13 +41,13 @@ On `main` the namespace `J2N` holds both our stand-ins and the NuGet package J2N
 | --- | --- | --- |
 | `catch (Error e)`, `e instanceof Error` | `catch (Exception e)`, `e is Exception`: every failure becomes a fatal one | `catch (Exception e) when (e.IsBad())`, `e.IsBad()` |
 | `catch (Throwable t) { ...; throw t; }` | `throw t;`, which resets the stack trace | `throw;` |
-| `assert cond : msg;` | `Trace.Fail`, which ends the process, `Debug.Fail`, which does nothing in Release, or a check that always runs: one that looks at a whole block in every step made phrases three times slower | `if (Asserts.Enabled && !(cond)) throw new InvalidOperationException(msg);`. A loop that only feeds an assert needs the switch too. On `main`, without the switch: run `throw-asserts.py` |
+| `assert cond : msg;` | `Trace.Fail`, which ends the process, `Debug.Fail`, which does nothing in Release, or a check that always runs: one that looks at a whole block in every step made phrases three times slower | `if (Asserts.Enabled && !(cond)) throw new InvalidOperationException(msg);`. A loop that only feeds an assert needs the switch too. |
 | `future.get()` | `Task.Result` or `Wait`, which wrap the failure in an `AggregateException` no translated `catch` expects | The exception Java names: `ExecutionException`, `TimeoutException` |
 | `catch (IOException e)` for a refused access | The same. .NET throws `UnauthorizedAccessException`, which is not an `IOException` | Every file operation goes through `Files` or `FileChannel`: they throw `AccessDeniedException` and the other types Java has |
 | `catch (NumberFormatException e)`, and other exceptions of the JDK | The stand-in of that name, which nothing throws | What .NET throws there: `FormatException` or `OverflowException`, `DecoderFallbackException`. `find-translator-defects.py` lists what is left |
 | `catch (FileAlreadyExistsException e)` | A check of `HResult` against the Windows code | `HResult` holds the errno on Linux: 17 there, `0x80070050` on Windows |
 | `expectThrows(AssertionError.class, ...)` | `InvalidOperationException` everywhere | That where an `assert` fails; `Xunit.Sdk.XunitException` where an assertion of JUnit does |
-| `try (var x = ...) { ... }` | `using (var x = ...)`: when the body and then `Dispose()` throw, the second error replaces the first | `catch (Exception t) { IOUtils.CloseWhileSuppressingExceptions(t, x); throw; }` and `x.Dispose()` at the normal end, where a caller looks at the error or where closing can fail: token streams, writers. So far on the port only |
+| `try (var x = ...) { ... }` | `using (var x = ...)`: when the body and then `Dispose()` throw, the second error replaces the first | `catch (Exception t) { IOUtils.CloseWhileSuppressingExceptions(t, x); throw; }` and `x.Dispose()` at the normal end, where a caller looks at the error or where closing can fail: token streams, writers |
 
 ### Numbers and bytes
 
@@ -60,13 +58,12 @@ On `main` the namespace `J2N` holds both our stand-ins and the NuGet package J2N
 | `(byte) x`, `(short) x`, `(char) x` of a float or a double | The same cast. Since .NET 11 it clamps where Java wraps: `(byte)-89.8f` is 0, not 167 | `(byte)(int)x` |
 | `Float.MIN_VALUE`, `Double.MIN_VALUE` (smallest positive) | `float.MinValue`, `double.MinValue` (most negative) | `float.Epsilon`, `double.Epsilon` |
 | `Integer.toUnsignedLong(i)` | `(long)(ulong)i`, which keeps the sign | `(long)(uint)i` |
-| `Math.round(x)` | `Math.Round(x)`, which rounds a half to the even neighbour | `MathUtils.Round(x)`, so far on the port only |
-| `Double.compare(a, b)`, `Float.compare`, `Arrays.sort(doubles)` | `a.CompareTo(b)`, `Array.Sort`: NaN comes first instead of last, and -0.0 equals 0.0 | `DoubleUtils.Compare`, `FloatUtils.Compare` and `Arrays.Sort`, so far on the port only. Harmless as long as neither occurs |
+| `Math.round(x)` | `Math.Round(x)`, which rounds a half to the even neighbour | `MathUtils.Round(x)` |
+| `Double.compare(a, b)`, `Float.compare`, `Arrays.sort(doubles)` | `a.CompareTo(b)`, `Array.Sort`: NaN comes first instead of last, and -0.0 equals 0.0 | `DoubleUtils.Compare`, `FloatUtils.Compare` and `Arrays.Sort` |
 | `x == 0x80000000` of an `int` | The same. The literal is unsigned in C#, so it is never equal | `x == int.MinValue` |
 | `Integer`, `Long`, `Double` that may be null | `int`, `long`, `double` | `int?`, `long?`, `double?` |
 | `x != null` where `x` became a value type, or a `T` that may be one | The same, always true: `default` of a number is 0, not null | A nullable type, or a separate answer for "none". The compiler reports the first kind as CS0472 |
 | `atomicLong != null` | `!=` of `AtomicInt64`, which reads the value and crashes on null | `is not null` |
-| `AtomicReference<X>` where `X` is an interface | On `main` the same type of J2N, whose static constructor cannot create an interface and throws on first use | An array of one element, or `Volatile` on a field. On the port our own type, which takes it |
 | `ByteBuffer.allocate(n)` | A pooled array: longer than `n`, and not zeroed | `buffer.Capacity` for the length, never `buffer.Array.Length`; `ByteBuffer.Wrap(new byte[n])` where the array itself is kept |
 
 ### Text
@@ -75,13 +72,13 @@ On `main` the namespace `J2N` holds both our stand-ins and the NuGet package J2N
 | --- | --- | --- |
 | `a.compareTo(b)`, `startsWith`, `list.sort(null)`, a sorted collection of strings | The same call, which follows the machine's culture | `string.CompareOrdinal`, `StringComparison.Ordinal`, `StringComparer.Ordinal`. Analyzer rule CA1310 lists them |
 | `Character.toLowerCase(c)`, `toUpperCase` | `Character.ToLower(c)`, `char.ToLower(c)`, in the machine's culture: in Turkish `I` becomes `ı` | `CharUtils.ToLower(c)`, `ToUpper`. Analyzer rule CA1304 lists the others |
-| `Double.parseDouble(s)`, `"" + x`, `Double.toString(x)` | `double.Parse(s)`, `x.ToString()`, in the machine's culture. .NET also writes `3` and `True` where Java writes `3.0` and `true` | `CultureInfo.InvariantCulture`; in descriptions and explanations `JavaText.Format(x)`, so far on the port only. Analyzer rule CA1305 lists the calls that follow the culture |
+| `Double.parseDouble(s)`, `"" + x`, `Double.toString(x)` | `double.Parse(s)`, `x.ToString()`, in the machine's culture. .NET also writes `3` and `True` where Java writes `3.0` and `true` | `CultureInfo.InvariantCulture`; in descriptions and explanations `JavaText.Format(x)`. Analyzer rule CA1305 lists the calls that follow the culture |
 | `String.format("%d", n)` | `String.Format("%d", n)`, which prints `%d` | `{0}`. Analyzer rule CA2241 finds what does not match its arguments |
 | `s.substring(start, end)`, `sb.append(s, start, end)` | `s.Substring(start, end)`, `sb.Append(s, start, end)`, which take a length | `s.SubstringFromTo(start, end)`, `sb.AppendFromTo(s, start, end)`. `find-silent-defects` lists the calls whose last argument is called an end; `substring(2, 11)` it does not see |
 | A text block, `"""` | A literal with the indentation of the source and with `\r\n` | Without the indentation its lines have in common, and with `\n` |
 | `s.split("\\s+")`, `s.split(" +")` | `s.Split("\\s+")`, which looks for that literal text | `s.SplitRegex("\\s+")` |
-| `s.split(" ")` | The same call. Java drops the empty strings at the end, .NET keeps them | `s.SplitJava(" ")`, so far on the port only |
-| `s.matches(regex)` | `Regex.IsMatch`, which is content with a part of the text | `s.Matches(regex)`, on the port: the whole text |
+| `s.split(" ")` | The same call. Java drops the empty strings at the end, .NET keeps them | `s.SplitJava(" ")` |
+| `s.matches(regex)` | `Regex.IsMatch`, which is content with a part of the text | `s.Matches(regex)`: the whole text |
 | A pattern with `\p{Space}`, `\p{IsAlphabetic}`, `\p{IsLetter}` | The same pattern, which .NET refuses | `[ \t\n\x0B\f\r]`, `[\p{L}\p{Nl}]`, `\p{L}` |
 | `sb.appendCodePoint(c)` | `sb.Append((char)c)`, which cuts a character beyond U+FFFF in half | `sb.AppendCodePoint(c)` |
 | `s.replaceAll(regex, "\\\\W")` | `Regex.Replace` with the same replacement | Java reads a backslash there as an escape, .NET does not |
@@ -107,39 +104,33 @@ On `main` the namespace `J2N` holds both our stand-ins and the NuGet package J2N
 
 ## Stand-ins
 
-`Lucene.Support/`, on `main` `Dummy/`, implements only what the ported code calls: add what a new commit needs, and take out what nobody calls any more. Its members come in three kinds: ported ones; ones that throw `NotImplementedException`, which means not ported, not unsupported; and ones that **do less than Java without a word**. The worst bugs were of the third kind: `FileChannel.Force` never reached the disk, `NanoTime` counted milliseconds, `SynchronizedSet` did not lock, a weak set kept its items for good. No test complained. So when ported code starts to use a stand-in, read it, and when the C# reads like the Java and still misbehaves, look at the stand-ins it calls.
+`Lucene.Support/` implements only what the ported code calls: add what a new commit needs, and take out what nobody calls any more. Its members come in three kinds: ported ones; ones that throw `NotImplementedException`, which means not ported, not unsupported; and ones that **do less than Java without a word**. The worst bugs were of the third kind: `FileChannel.Force` never reached the disk, `NanoTime` counted milliseconds, `SynchronizedSet` did not lock, a weak set kept its items for good. No test complained. So when ported code starts to use a stand-in, read it, and when the C# reads like the Java and still misbehaves, look at the stand-ins it calls.
 
 Known to do less, and accepted:
 
-- On `main`, `ThreadingUtils.HoldsLock` returns the answer its caller expects, so asserts about locks prove nothing. On the port it asks `Monitor.IsEntered`, and the suites show that the locks are where Java has them.
 - A thread that is interrupted in `Monitor.Wait` may come back without the lock: a fault of .NET 11.0.1, which 9 and 10 do not have. The `lock` statement around it then ends in a `SynchronizationLockException`. Our thread pool takes the lock again; `IndexWriter` and the others do not, so do not interrupt their threads. `Thread.Join` has a fault of the same version: it goes on waiting when the interrupt came before it, and on Linux it cannot be interrupted at all.
 - `Character.IsLower` and `IsUpper` go by the category of the character. So ª, º, modifier letters, Roman numerals and circled letters are neither, and Java counts them. Lucene.Net 4.8 does the same. Everything else in `Character` agrees with Java 21 for every code point.
-- `LinkedHashMap` and `LinkedHashSet` are a plain `Dictionary` and `HashSet`: they keep the order as long as nothing is removed. Where something is, take `LinkedDictionary` (on the port).
-- On `main`, an exception that ends a `ThreadWrapper` is thrown again by `Join`, which Java does not do: the test runner there has no other way to see it. So a writer that closes while a merge fails throws, although everything is committed. On the port it is printed, as the JVM does it, or goes to the handler of the test runner.
+- `LinkedHashMap` and `LinkedHashSet` are a plain `Dictionary` and `HashSet`: they keep the order as long as nothing is removed. Where something is, take `LinkedDictionary`.
 - `StreamUtils.Printf` prints nothing, so `CheckIndex` loses some lines. `Logger.Warning` goes to the console.
 - `CompletableFuture.SupplyAsync` works on the calling thread: `CheckIndex` uses one thread whatever it is told.
-- On `main`, neither Linux's `madvise` nor `MemorySegment.Load` is ported. They are hints to the system.
-- On `main`, `ThreadPoolExecutor` runs its tasks on the calling thread, so one merge never uses several threads. The port has a real pool.
-- On `main`, `Constants.LINUX` is false on Linux too. Do not correct it alone: `NativeAccess` throws once it is true. The port has both right.
 - `BreakIterator.GetWordInstance` has no Thai dictionary segmentation, so `ThaiTokenizer.DBBI_AVAILABLE` is false and `ThaiTokenizer` throws `NotSupportedException`.
 
 ## Different on purpose
 
-- Asserts run where the program sets the switch `Lucene.Asserts`, which is to us what `-ea` is to Java: `Directory.Build.props` sets it for the tests and the check programs. The JIT drops the checks when it is off. To look for a fault in a running program, set it in its `runtimeconfig.template.json`, `"configProperties": { "Lucene.Asserts": true }`. On `main` asserts always run.
+- Asserts run where the program sets the switch `Lucene.Asserts`, which is to us what `-ea` is to Java: `Directory.Build.props` sets it for the tests and the check programs. The JIT drops the checks when it is off. To look for a fault in a running program, set it in its `runtimeconfig.template.json`, `"configProperties": { "Lucene.Asserts": true }`.
 - A failed assert throws `InvalidOperationException`. Its message is the condition without spaces, such as `lastField==null||lastField.CompareTo(field)<0`: that is how to recognise one in a log.
 - `IsBad()` names the exceptions that stand for Java's `Error`: out of memory, broken type loading and the stand-ins `LinkageError`, `UnknownError` and `ServiceConfigurationError`. Only these close an `IndexWriter` for good.
 - Mapped files are read through pointers. Java makes a read of a closed arena throw; here it would end the process. So every thread notes which arena it reads (`MappedReads.cs`), and closing one waits for these reads before it unmaps the memory. Reach mapped memory only through `MemorySegment`.
 - Two places keep memory that Java lets go, because clearing new memory costs more here. `TermVectorsConsumer` keeps its first blocks from one document to the next. Every clone of a mapped input has a `MemorySegment` of its own, because a segment remembers which thread reads it.
-- `Lucene/Internal/Vectorization/Simd*.cs` stand in for Java's Panama classes: `System.Numerics.Vector` for floats, on the port also instructions of x86 and ARM for bytes, four bits and quantization, with exactly the results of the scalar code. On `main` bytes use the scalar code.
-- `main` labels its indexes 10.1.0 (`Version.LATEST`), where its Java says 11.0.0. The indexes in use carry that label, so it stays. The port says 11.0.0.
-- Java finds out who calls by walking the stack. .NET leaves frames out: it inlines small methods, and it jumps where a call is the last statement. So on the port `VectorizationProvider` forbids inlining on the way to its check, and the setters of `TestSecrets` do without the stack. Written as in Java, the port did not start with tiered compilation off. Methods that a test looks for on the stack are neither inlined nor optimised, on the port.
+- `Lucene/Internal/Vectorization/Simd*.cs` stand in for Java's Panama classes: `System.Numerics.Vector` for floats, instructions of x86 and ARM for bytes, four bits and quantization, with exactly the results of the scalar code.
+- Java finds out who calls by walking the stack. .NET leaves frames out: it inlines small methods, and it jumps where a call is the last statement. So `VectorizationProvider` forbids inlining on the way to its check, and the setters of `TestSecrets` do without the stack. Written as in Java, the library did not start with tiered compilation off. Methods that a test looks for on the stack are neither inlined nor optimised.
 - `DocValuesStats` for doubles starts its maximum at the most negative double. Java 10 starts at the smallest positive one, which is wrong for fields with only negative values; Java 11 fixed it.
-- `Thread.Interrupt` also strikes where a `lock` has to wait; Java's `synchronized` never throws. So it can cut a cleanup short and leave files open: do not interrupt a thread that works on an index. `TestIndexWriter.TestThreadInterruptDeadlock` fails for that reason, in one run of six on the port and in two of three on `main`.
+- `Thread.Interrupt` also strikes where a `lock` has to wait; Java's `synchronized` never throws. So it can cut a cleanup short and leave files open: do not interrupt a thread that works on an index. `TestIndexWriter.TestThreadInterruptDeadlock` fails for that reason, in one run of six.
 - What is `final` in Java is not `sealed` here, so `TokenStream` does not check that token streams are final, and `TestAssertions` leaves that part out.
 - `BufferedIndexInput.BUFFER_SIZE` is 4096, like .NET's own file buffers, not 1024.
 - A test gets 60 seconds. One second, as it was, failed hundreds of sound tests.
 
-Not done yet, on both branches: in the classic query parser's date ranges a two-digit year is not read as a date, and the upper bound ignores the parser's time zone.
+Not done yet: in the classic query parser's date ranges a two-digit year is not read as a date, and the upper bound ignores the parser's time zone.
 
 ## Lucene.Net as a reference
 

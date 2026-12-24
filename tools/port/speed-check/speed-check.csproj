@@ -7,8 +7,8 @@
     <ServerGarbageCollector>false</ServerGarbageCollector>
     <NoWarn>$(NoWarn);CS1701;CS1702</NoWarn>
   </PropertyGroup>
-  <!-- The mode kernels needs classes that neither main nor the published packages have. -->
-  <PropertyGroup Condition="'$(LucenePackage)' == '' and Exists('../../../Lucene/Internal/Vectorization/DocValuesRangeSupport.cs')">
+  <!-- The mode kernels needs internal classes, which a published package does not show. -->
+  <PropertyGroup Condition="'$(LucenePackage)' == ''">
     <DefineConstants>$(DefineConstants);KERNELS</DefineConstants>
   </PropertyGroup>
   <ItemGroup Condition="!$(DefineConstants.Contains('KERNELS'))">

@@ -1,6 +1,6 @@
 # Performance
 
-The Java is written for HotSpot. Translated line by line it is correct and often slow, because the .NET JIT leaves undone what the Java relies on. This page says how to measure, where to look, and what a program that uses the library can do. The classes it names are those of `port/lucene-11`; `main` lacks the assert switch, the reads ahead and most of the vector code.
+The Java is written for HotSpot. Translated line by line it is correct and often slow, because the .NET JIT leaves undone what the Java relies on. This page says how to measure, where to look, and what a program that uses the library can do.
 
 ## How to work
 
@@ -13,7 +13,7 @@ The Java is written for HotSpot. Translated line by line it is correct and often
    dotnet .tmp/speed/new/speed-check.dll compare old-1.tsv,old-2.tsv new-1.tsv,new-2.tsv
    ```
 
-   On the port `speed-check kernels` times each vector method against its scalar twin. Run the builds in turn, twice or more. It takes the fastest of many rounds, which repeats within 3 percent. Differences below 5 percent are noise, and so is "match all", which comes out one of two ways.
+   `speed-check kernels` times each vector method against its scalar twin. Run the builds in turn, twice or more. It takes the fastest of many rounds, which repeats within 3 percent. Differences below 5 percent are noise, and so is "match all", which comes out one of two ways.
 2. **Measure on Linux**, which most servers run: system calls, thread-local variables and file reads cost something else there. `bash tools/port/server.sh speed <old> <new> 3` does it on a server, with both builds in turn on a core of their own, and repeats every run that somebody else on the server disturbed ([workspace.md](workspace.md)). Measure with `--threads 8` too. What threads share costs nothing with one and everything with eight.
 3. **Profile before you change anything.** `tools/port/profile.sh` names the methods. The guess is wrong about every second time. Look at the second list too, which names those that allocate: the time for that is hidden in libc and the runtime, and in a small search it is 40 percent. Profile merging as well as searching and adding documents: a checksum made byte by byte took a tenth of every merge, and no other profile showed it.
 4. **Change one thing, measure again**, and keep it only if the numbers say so. For a program, measure against what runs in production too, not only against your last version.
@@ -32,14 +32,14 @@ Leave the code that mirrors Java where it is, and put the fast path next to it w
 | `new byte[n]` for a buffer that is filled at once | Clears it first | `GC.AllocateUninitializedArray` |
 | Large buffers dropped and taken anew for every document | Clears each of them: 64 KB for term vectors took a sixth of the time of indexing | Keep the first one: `TermVectorsConsumer.FinishDocument` |
 | A stand-in for something the JVM knows by itself, such as `VarHandle` | What we wrote. This one put every number it read on the heap as an `object`: a price range took 85 µs instead of 50 | Types instead of `Type` and `object`: `VarHandle<int>` |
-| `CRC32`, `String.getBytes`, `new String(bytes, UTF_8)`, `Arrays.sort` of numbers, which HotSpot and the JDK do many bytes at a time | What our stand-in does: a table looked up for each byte, an array copied before and cleared afterwards, a comparer called for each pair | .NET's own: `System.IO.Hashing.Crc32` (fifty times faster), `Encoding.UTF8` on spans, `TextUtils.PlainText`, `Array.Sort`. `main` has the slow ones |
+| `CRC32`, `String.getBytes`, `new String(bytes, UTF_8)`, `Arrays.sort` of numbers, which HotSpot and the JDK do many bytes at a time | What our stand-in does: a table looked up for each byte, an array copied before and cleared afterwards, a comparer called for each pair | .NET's own: `System.IO.Hashing.Crc32` (fifty times faster), `Encoding.UTF8` on spans, `TextUtils.PlainText`, `Array.Sort` |
 | `Integer.bitCount`, `Long.reverseBytes`, `Math.fma` | What our stand-in does. Some were loops and arrays | `BitOperations`, `BinaryPrimitives`: look into the stand-in when a profile shows it |
 
 [BlazingFastDotnet](https://github.com/EgorBo/BlazingFastDotnet/blob/main/SKILL.md), by one of the JIT's authors, explains how to write such code.
 
 ## Stand-ins or plain .NET
 
-- **The port does without the package J2N, `main` still has it.** That was not for speed: in a profile of fifteen operations none of its types took more than 0.1 percent. It was used for 35 types, .NET gives the same answers, and what is left of them are thin types of our own.
+- **We do without J2N**, the package that gives Lucene.NET its Java types. It was used for 35 of them. .NET gives the same answers, and what is left are thin types of our own in `Lucene.Support`.
 - **Our stand-ins do cost time now and then.** When one shows in a profile, repair the stand-in and leave its callers as they are: `VarHandle<int>` made 24 files faster without a change in them, and they still compare with the Java.
 - **Write a place anew, with .NET's own means, only where it pays**: in a hot path, with a measurement, or where a program sees it. Everywhere else the likeness to the Java is worth more. It is what makes the next Java commit a matter of minutes.
 - **In new code take .NET's own type where it behaves like Java's**: `BitOperations`, `BinaryPrimitives`, `Interlocked`, spans, `List`, `Dictionary` with keys that compare by value.

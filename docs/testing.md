@@ -21,7 +21,7 @@ dotnet build tools/port/writer-check -c Release -o .tmp/writer-check
 docker run --rm --cpus 6 --memory 3g -v "$(pwd -W)/.tmp/writer-check:/app:ro" mcr.microsoft.com/dotnet/sdk:11.0-resolute dotnet /app/writer-check.dll
 ```
 
-With `-p:LucenePackage=11.0.0-alpha.11` they test that package instead of the checkout ([releasing.md](releasing.md)).
+With `-p:LucenePackage=11.0.0-beta.1` they test that package instead of the checkout ([releasing.md](releasing.md)).
 
 ## The ported tests
 
@@ -37,7 +37,7 @@ The first build takes up to five minutes. With 9 jobs on a quiet machine `Lucene
 
 **How much to run.** After a change: the gate, and the classes that test what you touched. All of `Lucene.Tests` only when the change is in something that much of the library uses. All seven projects before a release.
 
-**On `main` many tests fail, on the port a few, and some fail at random.** A total says nothing; only `compare` does. The baseline lists every test that failed in at least one of several runs of the same code, so what `compare` calls worse deserves a look. When your change makes tests pass, or fail for a reason you accept, run the project three times, `merge` the runs into a new baseline and commit it with the change:
+**Hardly any test fails, and one or two do at random.** A total says nothing; `compare` does. The baseline lists every test that failed in at least one of several runs of the same code, so what `compare` calls worse deserves a look. When your change makes tests pass, or fail for a reason you accept, run the project three times, `merge` the runs into a new baseline and commit it with the change:
 
 ```
 node tools/port/run-tests.mjs merge tools/port/baseline/Lucene.Tests.tsv .tmp/run/1.tsv .tmp/run/2.tsv .tmp/run/3.tsv
@@ -59,11 +59,11 @@ env tests.locale=de-DE tests.directory=NIOFSDirectory ./Lucene.Tests.exe -method
 
 `tests.locale=de-DE` turns a culture bug from a random failure into a certain one.
 
-On the port a failing test prints `Reproduce with: TESTS_SEED=<number>`. With that variable set, the same test makes the same random choices again.
+A failing test prints `Reproduce with: TESTS_SEED=<number>`. With that variable set, the same test makes the same random choices again.
 
 ### The nightly tests
 
-More than 200 tests of the port run only with `tests.nightly=true`, and others then do ten times as much:
+More than 200 tests run only with `tests.nightly=true`, and others then do ten times as much:
 
 ```
 env tests.nightly=true node tools/port/run-tests.mjs run . Lucene.Tests .tmp/run/nightly.tsv --jobs 8
@@ -84,7 +84,7 @@ node tools/port/run-tests.mjs run . Lucene.Tests .tmp/run/linux.tsv --jobs 6 --t
 docker rm -f lucene-linux-tests
 ```
 
-On `main` the harness needs the `TEMP` variable. `Lucene.Tests` takes 7 to 14 minutes this way. Give the runner relative paths: with `MSYS_NO_PATHCONV` set, `/c/x` becomes the folder `C:\c\x`.
+`Lucene.Tests` takes 7 to 14 minutes this way. Give the runner relative paths: with `MSYS_NO_PATHCONV` set, `/c/x` becomes the folder `C:\c\x`.
 
 ## Judging a failure
 

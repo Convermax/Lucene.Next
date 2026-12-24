@@ -20,7 +20,7 @@ foreach (string path in Directory.GetFiles(folder, "Lucene*.dll"))
             continue;
         }
 
-        foreach (Type contract in type.GetInterfaces().Where(contract => contract.Assembly.GetName().Name is { } name && (name.StartsWith("Lucene") || name == "Dummy")))
+        foreach (Type contract in type.GetInterfaces().Where(contract => contract.Assembly.GetName().Name?.StartsWith("Lucene") == true))
         {
             InterfaceMapping map = type.GetInterfaceMap(contract);
             foreach ((MethodInfo declared, MethodInfo? called) in map.InterfaceMethods.Zip(map.TargetMethods).Where(pair => !pair.First.IsAbstract))

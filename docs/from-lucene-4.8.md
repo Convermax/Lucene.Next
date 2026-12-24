@@ -45,4 +45,4 @@ For programs that move here from Lucene.Net 4.8. What does not compile is easily
 
 ## Checking a move
 
-Tests that compare the new version with itself find none of this. Ask the old and the new version the same questions and compare the answers, on real data. The same goes for speed. Measured against its own earlier versions a program only got faster; measured against the one with 4.8 it turned out to be slower.
+Tests that compare the new version with itself find none of this. Ask the old and the new version the same questions and compare the answers, on real data: [port/STATUS.md](port/STATUS.md) has the result of such a comparison. The same goes for speed. Measured against its own earlier versions a program only got faster; measured against the one with 4.8 it turned out to be slower.

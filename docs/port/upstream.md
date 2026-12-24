@@ -5,7 +5,7 @@ Java Lucene moves in three places, and we treat them differently. The fourth row
 | Where | What we do | Written down in |
 | --- | --- | --- |
 | `branch_11x`, the line we mirror | Port every commit, in order | [delta.tsv](delta.tsv) |
-| `main`, which is 12.0 by now | Take what helps us from the commits that never reach `branch_11x` | [upstream.tsv](upstream.tsv) |
+| Java's `main`, which is 12.0 by now | Take what helps us from the commits that never reach `branch_11x` | [upstream.tsv](upstream.tsv) |
 | Open issues and pull requests | Take what helps us now, without waiting for Java | [upstream.tsv](upstream.tsv) |
 | Open items of Lucene.NET | Look whether our code has the same fault | [upstream.tsv](upstream.tsv), as `net-<number>` |
 
@@ -71,5 +71,5 @@ In doubt it is `wait`.
 `news` shows it, and `port-commit.py` stops at a commit that has something we took early.
 
 - **Java merged it.** Take ours out, port Java's commit as it is, and look at what changed between the two. Java's form wins, even if ours is as good: every difference makes the next commit there more expensive. Keep ours only where Java's is wrong or clearly slower. Then the difference goes into [../java-to-csharp.md](../java-to-csharp.md), "Different on purpose". The row becomes `merged`, and its note says which was better and why.
-- **Merged on `main` only.** Bring ours into the final form. The row stays `taken` until the line we mirror has it.
+- **Merged on Java's `main` only.** Bring ours into the final form. The row stays `taken` until the line we mirror has it.
 - **Closed without being merged.** Read why. If they found it wrong, ours goes too.
