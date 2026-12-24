@@ -548,7 +548,7 @@ id	kind	what	verdict	reviewed	version	note	title
 13515	issue	speed	no	2026-12-24	3 comments	More off-heap scorers over Java MemorySegment, which we do not build	Examine adding more off-heap vector scoring
 13516	pull	other	no	2026-12-24	fc025c8c	touches nothing we have, only luke	Add a clear button for log content
 13518	issue	feature	no	2026-12-24	0 comments	int4 quantization of byte vectors; feature, not used	Allow `int4` quantization for vectors that are encoded as `byte` already
-13520	issue	bug	take	2026-12-24	0 comments	AdvanceRpts clears re-queue bits by rptInd of any group (SloppyPhraseMatcher.cs:357): heap can go stale; compare rptGroup too	Question for PriorityQueue Reconstruction in SloppyPhraseMatcher's advanceRpts method.
+13520	issue	bug	taken	2026-12-24	0 comments	an open question there, a bug here: matches counted twice or not at all with three repeated words. The fix and its test are ours	Question for PriorityQueue Reconstruction in SloppyPhraseMatcher's advanceRpts method.
 13525	pull	feature	no	2026-12-24	7aa95557	Multi-vector field type with new format; we do not use multi-vectors	[WIP] Multi-Vector support for HNSW search
 13526	pull	bug	no	2026-12-24	f3903bc3	Fix for 8-bit scalar quantization recall; we do not quantize; draft from 2024	Update quantization technique to fix drop in recall for 8 bits
 13536	pull	speed	no	2026-12-24	2415e995	Soft-delete retention only, with TODOs and an unchecked cast to SegmentReader	Only search soft deleted in SoftDeletesRetentionMergePolicy.applyRetentionQuery

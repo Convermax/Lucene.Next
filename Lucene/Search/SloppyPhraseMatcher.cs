@@ -354,7 +354,9 @@ public sealed class SloppyPhraseMatcher : PhraseMatcher
         {
             PhrasePositions pp2 = pq.Pop();
             rptStack[n++] = pp2;
-            if (pp2.rptGroup >= 0 && pp2.rptInd < numBits && bits[pp2.rptInd])
+            // Ahead of Java: #13520, only of the same group: another one has the same indexes, and the one that
+            // was advanced would stay in the queue in a wrong place
+            if (pp2.rptGroup == pp.rptGroup && pp2.rptInd < numBits && bits[pp2.rptInd])
             {
                 bits.Clear(pp2.rptInd);
             }

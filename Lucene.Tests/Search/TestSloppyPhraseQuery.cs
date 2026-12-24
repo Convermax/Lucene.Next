@@ -347,4 +347,17 @@ public class TestSloppyPhraseQuery : LuceneTestCase
         ir.Dispose();
         dir.Dispose();
     }
+
+    // Ahead of Java: #13520
+    /// <summary>
+    /// With several repeated terms, one match counted twice and another one not at all
+    /// </summary>
+    public virtual void TestSeveralRepeatedTerms()
+    {
+        PhraseQuery query = MakePhraseQuery("a b c a b c");
+        // the match begins at the second a, and one word is one place off
+        AssertEquals(1F / 2, CheckPhraseQuery(MakeDocument("c b a a x b c a b c b x"), query, 1, 1), 0F);
+        // one match with either a at the beginning, both with two places off
+        AssertEquals(2F / 3, CheckPhraseQuery(MakeDocument("c c b x c a a b c b a c a"), query, 2, 1), 1e-6F);
+    }
 }
