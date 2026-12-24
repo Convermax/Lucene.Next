@@ -125,7 +125,9 @@ internal class TermVectorsConsumer : TermsHash
         if (Asserts.Enabled && !(lastDocID == docID))
             throw new InvalidOperationException("lastDocID=" + lastDocID + " docID=" + docID);
         lastDocID++;
-        base.Reset();
+        // Java drops all blocks after every document. Here that takes a tenth of the time of indexing, because new ones are cleared first.
+        intPool.Reset(false, true);
+        bytePool.Reset(true, true);
         ResetFields();
     }
 
