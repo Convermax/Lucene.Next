@@ -19,7 +19,7 @@ box() {
 exec docker run --rm --init --name lucene-$name-\$\$ --cgroup-parent lucene.slice --cpuset-cpus $cpus --memory $memory --memory-swap $memory --oom-score-adj 1000 --network $network \
   -v $home/work:/work -v $home/repo.git:$home/repo.git:ro -v $home/nuget:/nuget -v $home/out:/out --tmpfs /tmp:exec,size=10g -w /work/$name lucene-work bash -c $(printf %q "$*")"
 }
-build() { box "$1" 2-6,10-14 16g bridge "set -o pipefail; ( $2 ) 2>&1 | grep -E ' error |rror\(s\)|Elapsed' | sort -u"; }
+build() { box "$1" 2-6,10-14 16g bridge "set -o pipefail; ( $2 ) 2>&1 | grep -E ' (error|warning) |rror\(s\)|Elapsed' | sort -u"; }
 
 command=$1; name=$2; shift 2 || { sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 1; }
 case $command in
@@ -35,8 +35,9 @@ case $command in
     # writer-check counts what reaches the disk, so it needs a real one
     box "$name" 2-6,10-14 20g none "mkdir -p /out/$name /out/tmp; for c in query-check writer-check; do TMPDIR=/out/tmp dotnet /out/checks/$name/\$c/\$c.dll | grep -v '^ok'; done
       for p in TestFramework QueryParser Misc Queries Codecs Analysis ''; do p=Lucene.Tests\${p:+.\$p}; node tools/port/run-tests.mjs run . \$p /out/$name/\$p.tsv --jobs 10 --timeout 200 --filter $(printf %q "${1:-.}") | tail -1; done
-      for p in /out/$name/*.tsv; do echo \"== \$(basename \$p .tsv)\"; node tools/port/run-tests.mjs compare tools/port/baseline/\$(basename \$p) \$p; done"
+      for p in /out/$name/*.tsv; do echo \"== \$(basename \$p .tsv)\"; node tools/port/run-tests.mjs compare tools/port/baseline/\$(basename \$p) \$p || worse=1; done; exit \${worse:-0}" || worse=1
     mkdir -p ".tmp/server/$name"; scp -q -P $port "$at:$home/out/$name/*" ".tmp/server/$name/"
+    exit ${worse:-0}
     ;;
   speed)
     new=$1 rounds=$2; shift 2
