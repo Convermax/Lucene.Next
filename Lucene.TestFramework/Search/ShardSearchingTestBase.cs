@@ -54,7 +54,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("REOPEN: nodeID=" + nodeID + " version=" + version + " maxDoc=" + newSearcher.GetIndexReader().MaxDoc());
+            JavaSystem.Out.Println("REOPEN: nodeID=" + nodeID + " version=" + version + " maxDoc=" + newSearcher.GetIndexReader().MaxDoc());
         }
 
         // Broadcast new field stats for this node to all
@@ -461,7 +461,7 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             iwc.SetOpenMode(IndexWriterConfig.OpenMode.CREATE);
             if (VERBOSE)
             {
-                iwc.SetInfoStream(new PrintStreamInfoStream(JavaSystem.@out));
+                iwc.SetInfoStream(new PrintStreamInfoStream(JavaSystem.Out));
             }
 
             writer = new IndexWriter(dir, iwc);
@@ -615,8 +615,8 @@ public abstract class ShardSearchingTestBase : LuceneTestCase
             }
             catch (Exception t)
             {
-                JavaSystem.@out.Println("FAILED:");
-                t.PrintStackTrace(JavaSystem.@out);
+                JavaSystem.Out.Println("FAILED:");
+                t.PrintStackTrace(JavaSystem.Out);
                 throw new Exception(nameof(Exception), t);
             }
         }

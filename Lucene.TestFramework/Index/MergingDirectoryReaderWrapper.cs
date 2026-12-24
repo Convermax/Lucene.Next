@@ -7,11 +7,11 @@ public sealed class MergingDirectoryReaderWrapper : FilterDirectoryReader
     /// <summary>
     /// Wrap the given directory.
     /// </summary>
-    public MergingDirectoryReaderWrapper(DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+    public MergingDirectoryReaderWrapper(DirectoryReader @in) : base(@in, new AnonymousSubReaderWrapper())
     {
     }
 
-    private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
+    private sealed class AnonymousSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
     {
         public override LeafReader Wrap(LeafReader reader)
         {

@@ -44,10 +44,10 @@ public class TestRegexpRandom2 : LuceneTestCase
         {
             // utf16 order
             Collections.Sort(terms);
-            JavaSystem.@out.Println("UTF16 order:");
+            JavaSystem.Out.Println("UTF16 order:");
             foreach (string s in terms)
             {
-                JavaSystem.@out.Println("  " + UnicodeUtil.ToHexString(s));
+                JavaSystem.Out.Println("  " + UnicodeUtil.ToHexString(s));
             }
         }
 
@@ -134,7 +134,7 @@ public class TestRegexpRandom2 : LuceneTestCase
             string reg = AutomatonTestUtil.RandomRegexp(Random());
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: regexp='" + reg + "'");
+                JavaSystem.Out.Println("TEST: regexp='" + reg + "'");
             }
 
             AssertSame(reg);

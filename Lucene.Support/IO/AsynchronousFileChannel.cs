@@ -2,15 +2,15 @@ namespace Lucene.Support;
 
 public abstract class AsynchronousFileChannel : IDisposable
 {
-    public static AsynchronousFileChannel Open(FileSystemInfo directoryInfo, ISet<OpenOption> opts, ExecutorService? executorService)
+    public static AsynchronousFileChannel Open(FileSystemInfo path, ISet<OpenOption> opts, ExecutorService? executorService)
     {
         var optSet = opts is HashSet<OpenOption> hs ? hs : new HashSet<OpenOption>(opts);
-        return Files.Provider(directoryInfo).NewAsynchronousFileChannel(directoryInfo, optSet, executorService, Array.Empty<FileAttribute<object>>());
+        return Files.Provider(path).NewAsynchronousFileChannel(path, optSet, executorService, Array.Empty<FileAttribute<object>>());
     }
 
-    public static AsynchronousFileChannel Open(FileSystemInfo directoryInfo)
+    public static AsynchronousFileChannel Open(FileSystemInfo path)
     {
-        return Open(directoryInfo, new HashSet<OpenOption>(), null);
+        return Open(path, new HashSet<OpenOption>(), null);
     }
 
     public abstract long Count();

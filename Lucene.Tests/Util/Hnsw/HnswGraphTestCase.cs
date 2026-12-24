@@ -1005,7 +1005,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         }
 
         double overlap = totalMatches / (double)(100 * topK);
-        JavaSystem.@out.Println("overlap=" + overlap + " totalMatches=" + totalMatches);
+        JavaSystem.Out.Println("overlap=" + overlap + " totalMatches=" + totalMatches);
         AssertTrue("overlap=" + overlap, overlap > 0.9);
     }
 
@@ -1226,7 +1226,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
                 string message = String.Format(Locale.ROOT, "serial merge scored {0} vectors, concurrent merge scored {1}", serial.scoreCount, concurrent.scoreCount);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println(message);
+                    JavaSystem.Out.Println(message);
                 }
 
                 AssertTrue(message, concurrent.scoreCount < serial.scoreCount * 1.25);
@@ -1318,7 +1318,7 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         string message = String.Format(Locale.ROOT, "{0} {1}: serial recall {2:F3}, concurrent recall {3:F3}", GetVectorEncoding(), similarityFunction, serialRecall, concurrentRecall);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println(message);
+            JavaSystem.Out.Println(message);
         }
 
         AssertTrue(message, concurrentRecall > 0.8);

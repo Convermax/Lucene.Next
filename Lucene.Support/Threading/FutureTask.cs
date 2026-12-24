@@ -6,7 +6,7 @@ public class FutureTask<T> : RunnableFuture<T>
     {
     }
 
-    public FutureTask(Runnable dummyRunnable, T value) : base(WrapRunnable(dummyRunnable, value))
+    public FutureTask(Runnable runnable, T value) : base(WrapRunnable(runnable, value))
     {
     }
 
@@ -16,9 +16,9 @@ public class FutureTask<T> : RunnableFuture<T>
         return () => arg1();
     }
 
-    private static Func<T> WrapRunnable(Runnable dummyRunnable, T value)
+    private static Func<T> WrapRunnable(Runnable runnable, T value)
     {
-        ArgumentNullException.ThrowIfNull(dummyRunnable);
-        return () => { dummyRunnable.Invoke(); return value; };
+        ArgumentNullException.ThrowIfNull(runnable);
+        return () => { runnable.Invoke(); return value; };
     }
 }

@@ -36,7 +36,7 @@ public class TestPointQueries : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: will generate long values " + valueMid + " +/- " + valueRange);
+                JavaSystem.Out.Println("TEST: will generate long values " + valueMid + " +/- " + valueRange);
             }
         }
         else
@@ -45,7 +45,7 @@ public class TestPointQueries : LuceneTestCase
             valueRange = 0;
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: will generate all long values");
+                JavaSystem.Out.Println("TEST: will generate all long values");
             }
         }
     }
@@ -271,7 +271,7 @@ public class TestPointQueries : LuceneTestCase
         long[] values = new long[numValues];
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: use same value=" + value);
+            JavaSystem.Out.Println("TEST: use same value=" + value);
         }
 
         Arrays.Fill(values, value);
@@ -301,7 +301,7 @@ public class TestPointQueries : LuceneTestCase
         int numValues = TestUtil.NextInt(Random(), count, count * 2);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: numValues=" + numValues);
+            JavaSystem.Out.Println("TEST: numValues=" + numValues);
         }
 
         long[] values = new long[numValues];
@@ -375,8 +375,8 @@ public class TestPointQueries : LuceneTestCase
         int deletedPct = Random().NextInt(100);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("  missingPct=" + missingPct);
-            JavaSystem.@out.Println("  deletedPct=" + deletedPct);
+            JavaSystem.Out.Println("  missingPct=" + missingPct);
+            JavaSystem.Out.Println("  deletedPct=" + deletedPct);
         }
 
         JavaBitSet missing = new JavaBitSet();
@@ -403,7 +403,7 @@ public class TestPointQueries : LuceneTestCase
                     missing.Set(id);
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  missing id=" + id);
+                        JavaSystem.Out.Println("  missing id=" + id);
                     }
                 }
 
@@ -417,7 +417,7 @@ public class TestPointQueries : LuceneTestCase
                         deleted.Set(idToDelete);
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("  delete id=" + idToDelete);
+                            JavaSystem.Out.Println("  delete id=" + idToDelete);
                         }
                     }
                 }
@@ -442,7 +442,7 @@ public class TestPointQueries : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  forceMerge(1)");
+                JavaSystem.Out.Println("  forceMerge(1)");
             }
 
             w.ForceMerge(1);
@@ -454,7 +454,7 @@ public class TestPointQueries : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
+            JavaSystem.Out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
         IList<ThreadWrapper> threads = new List<ThreadWrapper>();
@@ -510,12 +510,12 @@ public class TestPointQueries : LuceneTestCase
                 Query query;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\n" + Thread.CurrentThread.GetName() + ": TEST: iter=" + iter + " value=" + lower + " TO " + upper);
+                    JavaSystem.Out.Println("\n" + Thread.CurrentThread.GetName() + ": TEST: iter=" + iter + " value=" + lower + " TO " + upper);
                     byte[] tmp = new byte[8];
                     NumericUtils.LongToSortableBytes(lower, tmp, 0);
-                    JavaSystem.@out.Println("  lower bytes=" + Arrays.ToString(tmp));
+                    JavaSystem.Out.Println("  lower bytes=" + Arrays.ToString(tmp));
                     NumericUtils.LongToSortableBytes(upper, tmp, 0);
-                    JavaSystem.@out.Println("  upper bytes=" + Arrays.ToString(tmp));
+                    JavaSystem.Out.Println("  upper bytes=" + Arrays.ToString(tmp));
                 }
 
                 if (Random().NextBoolean())
@@ -533,13 +533,13 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ":  using query: " + query);
+                    JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ":  using query: " + query);
                 }
 
                 FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc()));
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ":  hitCount: " + hits.Cardinality());
+                    JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ":  hitCount: " + hits.Cardinality());
                 }
 
                 NumericDocValues docIDToID = MultiDocValues.GetNumericValues(r, "id");
@@ -596,7 +596,7 @@ public class TestPointQueries : LuceneTestCase
         int sameValuePct = Random().NextInt(100);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: sameValuePct=" + sameValuePct);
+            JavaSystem.Out.Println("TEST: sameValuePct=" + sameValuePct);
         }
 
         byte[][][] docValues = new byte[numValues][][];
@@ -605,7 +605,7 @@ public class TestPointQueries : LuceneTestCase
         int id = 0;
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("Picking values: " + numValues);
+            JavaSystem.Out.Println("Picking values: " + numValues);
         }
 
         for (int ord = 0; ord < numValues; ord++)
@@ -666,15 +666,15 @@ public class TestPointQueries : LuceneTestCase
         int numValues = docValues.Length;
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: numValues=" + numValues + " numDims=" + numDims + " numBytesPerDim=" + numBytesPerDim);
+            JavaSystem.Out.Println("TEST: numValues=" + numValues + " numDims=" + numDims + " numBytesPerDim=" + numBytesPerDim);
         }
 
         int missingPct = Random().NextInt(100);
         int deletedPct = Random().NextInt(100);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("  missingPct=" + missingPct);
-            JavaSystem.@out.Println("  deletedPct=" + deletedPct);
+            JavaSystem.Out.Println("  missingPct=" + missingPct);
+            JavaSystem.Out.Println("  deletedPct=" + deletedPct);
         }
 
         JavaBitSet missing = new JavaBitSet();
@@ -687,7 +687,7 @@ public class TestPointQueries : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("Adding docs: " + ord);
+                    JavaSystem.Out.Println("Adding docs: " + ord);
                 }
             }
 
@@ -699,7 +699,7 @@ public class TestPointQueries : LuceneTestCase
                     missing.Set(id);
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  missing id=" + id);
+                        JavaSystem.Out.Println("  missing id=" + id);
                     }
                 }
 
@@ -713,7 +713,7 @@ public class TestPointQueries : LuceneTestCase
                         deleted.Set(idToDelete);
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("  delete id=" + idToDelete);
+                            JavaSystem.Out.Println("  delete id=" + idToDelete);
                         }
                     }
                 }
@@ -730,10 +730,10 @@ public class TestPointQueries : LuceneTestCase
                 doc.Add(new SortedNumericDocValuesField("value", 1));
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("id=" + id);
+                    JavaSystem.Out.Println("id=" + id);
                     for (int dim = 0; dim < numDims; dim++)
                     {
-                        JavaSystem.@out.Println("  dim=" + dim + " value=" + BytesToString(docValues[ord][dim]));
+                        JavaSystem.Out.Println("  dim=" + dim + " value=" + BytesToString(docValues[ord][dim]));
                     }
                 }
             }
@@ -744,7 +744,7 @@ public class TestPointQueries : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  forceMerge(1)");
+                JavaSystem.Out.Println("  forceMerge(1)");
             }
 
             w.ForceMerge(1);
@@ -756,7 +756,7 @@ public class TestPointQueries : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
+            JavaSystem.Out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
         IList<ThreadWrapper> threads = new List<ThreadWrapper>();
@@ -818,23 +818,23 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\n" + Thread.CurrentThread.GetName() + ": TEST: iter=" + iter);
+                    JavaSystem.Out.Println("\n" + Thread.CurrentThread.GetName() + ": TEST: iter=" + iter);
                     for (int dim = 0; dim < numDims; dim++)
                     {
-                        JavaSystem.@out.Println("  dim=" + dim + " " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
+                        JavaSystem.Out.Println("  dim=" + dim + " " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
                     }
                 }
 
                 Query query = BinaryPoint.NewRangeQuery("value", lower, upper);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ":  using query: " + query);
+                    JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ":  using query: " + query);
                 }
 
                 FixedBitSet hits = s.Search(query, FixedBitSetCollector.CreateManager(r.MaxDoc()));
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ":  hitCount: " + hits.Cardinality());
+                    JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ":  hitCount: " + hits.Cardinality());
                 }
 
                 JavaBitSet expected = new JavaBitSet();
@@ -855,10 +855,10 @@ public class TestPointQueries : LuceneTestCase
                     int id = (int)docIDToID.LongValue();
                     if (hits[docID] != expected[id])
                     {
-                        JavaSystem.@out.Println("FAIL: iter=" + iter + " id=" + id + " docID=" + docID + " expected=" + expected[id] + " but got " + hits[docID] + " deleted?=" + deleted[id] + " missing?=" + missing[id]);
+                        JavaSystem.Out.Println("FAIL: iter=" + iter + " id=" + id + " docID=" + docID + " expected=" + expected[id] + " but got " + hits[docID] + " deleted?=" + deleted[id] + " missing?=" + missing[id]);
                         for (int dim = 0; dim < numDims; dim++)
                         {
-                            JavaSystem.@out.Println("  dim=" + dim + " range: " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
+                            JavaSystem.Out.Println("  dim=" + dim + " range: " + BytesToString(lower[dim]) + " TO " + BytesToString(upper[dim]));
                             failCount++;
                         }
                     }
@@ -1184,7 +1184,7 @@ public class TestPointQueries : LuceneTestCase
             double maxMBSortInHeap = 5.0 + (3 * Random().NextDouble());
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
+                JavaSystem.Out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
             }
 
             return new AnonymousFilterCodec("Lucene84", Codec.GetDefault(), maxPointsInLeafNode, maxMBSortInHeap);
@@ -1339,7 +1339,7 @@ public class TestPointQueries : LuceneTestCase
         int numDocs = TestUtil.NextInt(Random(), 1, 10000);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: numValues=" + numValues + " numDocs=" + numDocs);
+            JavaSystem.Out.Println("TEST: numValues=" + numValues + " numDocs=" + numDocs);
         }
 
         Directory dir;
@@ -1369,7 +1369,7 @@ public class TestPointQueries : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  forceMerge(1)");
+                JavaSystem.Out.Println("  forceMerge(1)");
             }
 
             w.ForceMerge(1);
@@ -1381,7 +1381,7 @@ public class TestPointQueries : LuceneTestCase
         int numThreads = TestUtil.NextInt(Random(), 2, 5);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
+            JavaSystem.Out.Println("TEST: use " + numThreads + " query threads; searcher=" + s);
         }
 
         IList<ThreadWrapper> threads = new List<ThreadWrapper>();
@@ -1449,7 +1449,7 @@ public class TestPointQueries : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: thread=" + JavaText.Format(Thread.CurrentThread) + " values=" + JavaText.Format(valuesToQuery) + " expectedCount=" + expectedCount);
+                    JavaSystem.Out.Println("TEST: thread=" + JavaText.Format(Thread.CurrentThread) + " values=" + JavaText.Format(valuesToQuery) + " expectedCount=" + expectedCount);
                 }
 
                 AssertEquals(expectedCount, s.Count(IntPoint.NewSetQuery("int", this.pclass.ToArray(valuesToQuery))));

@@ -33,7 +33,7 @@ record TestEnvInfo(string codec, string similarity, string locale, string timeZo
     {
         if (TEST_LINE_DOCS_FILE.EndsWith(JENKINS_LARGE_LINE_DOCS_FILE, StringComparison.Ordinal))
         {
-            JavaSystem.err.Println("NOTE: large line-docs file was used in this run. You have to download " + "it manually ('gradlew getEnWikiRandomLines') and use -P" + TEST_LINE_DOCS_FILE + "=... property to point to it.");
+            JavaSystem.Err.Println("NOTE: large line-docs file was used in this run. You have to download " + "it manually ('gradlew getEnWikiRandomLines') and use -P" + TEST_LINE_DOCS_FILE + "=... property to point to it.");
         }
 
         StringBuilder b = new StringBuilder();

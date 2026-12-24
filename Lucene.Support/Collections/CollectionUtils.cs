@@ -96,7 +96,7 @@ public static class CollectionUtils
         return stripes[hash & (ConcurrentLockStripes - 1)];
     }
 
-    public static TV Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK, TV, TV> remap)
+    public static TV Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK, TV, TV> function)
         where TV : class
     {
         if (dic is ConcurrentDictionary<TK, TV> concurrent)
@@ -104,7 +104,7 @@ public static class CollectionUtils
             lock (LockFor(concurrent, key))
             {
                 concurrent.TryGetValue(key, out var existing);
-                var computed = remap(key, existing);
+                var computed = function(key, existing);
                 if (computed is null)
                 {
                     if (existing is not null)
@@ -121,7 +121,7 @@ public static class CollectionUtils
         }
 
         bool hasExisting = dic.TryGetValue(key, out var existingValue);
-        var val = remap(key, hasExisting ? existingValue : null);
+        var val = function(key, hasExisting ? existingValue : null);
         if (val is null)
         {
             if (hasExisting)
@@ -132,7 +132,7 @@ public static class CollectionUtils
         return val;
     }
 
-    public static TV? Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK, TV?, TV?> remap)
+    public static TV? Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK, TV?, TV?> function)
         where TV : struct
     {
         if (dic is ConcurrentDictionary<TK, TV> concurrent)
@@ -141,7 +141,7 @@ public static class CollectionUtils
             {
                 bool hasExisting = concurrent.TryGetValue(key, out var found);
                 TV? existing = hasExisting ? found : null;
-                var computed = remap(key, existing);
+                var computed = function(key, existing);
                 if (computed is null)
                 {
                     if (hasExisting)
@@ -158,7 +158,7 @@ public static class CollectionUtils
         }
 
         var existingValue = dic.GetValueOrDefaultNullable(key, null);
-        var val = remap(key, existingValue);
+        var val = function(key, existingValue);
         if (val is null)
         {
             if (existingValue is null)
@@ -673,13 +673,13 @@ public static class CollectionUtils
         return first;
     }
 
-    public static TK Next<TK>(this IEnumerator<TK> enu)
+    public static TK Next<TK>(this IEnumerator<TK> enumerator)
     {
-        if (enu is IPeekableEnumerator<TK> pe)
+        if (enumerator is IPeekableEnumerator<TK> pe)
             return pe.Next();
-        if (!enu.MoveNext())
+        if (!enumerator.MoveNext())
             throw new NoSuchElementException();
-        return enu.Current;
+        return enumerator.Current;
     }
 
     public static IComparer<TK> ThenComparing<TK>(this IComparer<TK> first, IComparer<TK> second)

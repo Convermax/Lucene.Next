@@ -24,8 +24,8 @@ public class DateTimeFormatterBuilder
         return this;
     }
 
-    public DateTimeFormatter ToFormatter(IFormatProvider? rOOT)
+    public DateTimeFormatter ToFormatter(IFormatProvider? locale)
     {
-        return new DateTimeFormatter(rOOT, strict, caseInsensitive, format);
+        return new DateTimeFormatter(locale, strict, caseInsensitive, format);
     }
 }

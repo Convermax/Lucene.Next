@@ -530,7 +530,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         }
         catch (Exception unexpected)
         {
-            unexpected.PrintStackTrace(JavaSystem.err);
+            unexpected.PrintStackTrace(JavaSystem.Err);
             Fail("got wrong exception when reset() not called: " + unexpected);
         }
         finally
@@ -822,7 +822,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             {
                 // TODO: really we should pass a random seed to
                 // checkAnalysisConsistency then print it here too:
-                JavaSystem.err.Println("TEST FAIL: useCharFilter=" + useCharFilter + " text='" + Escape(text) + "'");
+                JavaSystem.Err.Println("TEST FAIL: useCharFilter=" + useCharFilter + " text='" + Escape(text) + "'");
                 Rethrow.DoRethrow(t);
             }
         }
@@ -886,7 +886,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: get first token stream now text=" + text);
+            JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: get first token stream now text=" + text);
         }
 
         int remainder = random.NextInt(10);
@@ -937,7 +937,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis w/ exception");
+                        JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis w/ exception");
                     }
 
                     MockReaderWrapper evilReader = new MockReaderWrapper(random, new StringReader(text));
@@ -996,7 +996,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     int numTokensToRead = random.NextInt(tokens.Count);
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis, only consuming " + numTokensToRead + " of " + tokens.Count + " tokens");
+                        JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis, only consuming " + numTokensToRead + " of " + tokens.Count + " tokens");
                     }
 
                     reader = new StringReader(text);
@@ -1031,7 +1031,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis; " + tokens.Count + " tokens");
+            JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: re-run analysis; " + tokens.Count + " tokens");
         }
 
         reader = new StringReader(text);
@@ -1041,7 +1041,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: using spoon-feed reader");
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: using spoon-feed reader");
             }
 
             reader = new MockReaderWrapper(random, reader);
@@ -1088,7 +1088,7 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: indexing using spoon-feed reader");
+                    JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": NOTE: BaseTokenStreamTestCase: indexing using spoon-feed reader");
                 }
 
                 reader = new MockReaderWrapper(random, reader);

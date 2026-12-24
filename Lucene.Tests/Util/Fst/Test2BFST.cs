@@ -19,7 +19,7 @@ public class Test2BFST : LuceneTestCase
         {
             // Build FST w/ NoOutputs and stop when nodeCount > 2.2B
             {
-                JavaSystem.@out.Println("\nTEST: ~2.2B nodes; output=NO_OUTPUTS");
+                JavaSystem.Out.Println("\nTEST: ~2.2B nodes; output=NO_OUTPUTS");
                 Outputs<object> outputs = NoOutputs.GetSingleton();
                 object NO_OUTPUT = outputs.GetNoOutput();
                 FSTCompiler<object> fstCompiler = new FSTCompiler.Builder<object>(FST.INPUT_TYPE.BYTE1, outputs).Build();
@@ -40,7 +40,7 @@ public class Test2BFST : LuceneTestCase
                     count++;
                     if (count % 100000 == 0)
                     {
-                        JavaSystem.@out.Println(count + ": " + fstCompiler.FstRamBytesUsed() + " RAM bytes used; " + fstCompiler.FstSizeInBytes() + " FST bytes; " + fstCompiler.GetNodeCount() + " nodes; took " + (long)((JavaSystem.NanoTime() - startTime) / 1E9) + " seconds");
+                        JavaSystem.Out.Println(count + ": " + fstCompiler.FstRamBytesUsed() + " RAM bytes used; " + fstCompiler.FstSizeInBytes() + " FST bytes; " + fstCompiler.GetNodeCount() + " nodes; took " + (long)((JavaSystem.NanoTime() - startTime) / 1E9) + " seconds");
                     }
 
                     if (fstCompiler.GetNodeCount() > int.MaxValue + 100L * 1024 * 1024)
@@ -54,7 +54,7 @@ public class Test2BFST : LuceneTestCase
                 FST<object> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
                 for (int verify = 0; verify < 2; verify++)
                 {
-                    JavaSystem.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
+                    JavaSystem.Out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
                     Arrays.Fill(ints2, 0);
                     r = new Random(seed);
                     startTime = JavaSystem.NanoTime();
@@ -62,7 +62,7 @@ public class Test2BFST : LuceneTestCase
                     {
                         if (i % 1000000 == 0)
                         {
-                            JavaSystem.@out.Println(i + "...: took " + (long)((JavaSystem.NanoTime() - startTime) / 1E9) + " seconds");
+                            JavaSystem.Out.Println(i + "...: took " + (long)((JavaSystem.NanoTime() - startTime) / 1E9) + " seconds");
                         }
 
                         for (int j = 10; j < ints2.Length; j++)
@@ -74,7 +74,7 @@ public class Test2BFST : LuceneTestCase
                         NextInput(r, ints2);
                     }
 
-                    JavaSystem.@out.Println("\nTEST: enum all input/outputs");
+                    JavaSystem.Out.Println("\nTEST: enum all input/outputs");
                     IntsRefFSTEnum<object> fstEnum = new IntsRefFSTEnum<object>(fst);
                     Arrays.Fill(ints2, 0);
                     r = new Random(seed);
@@ -101,7 +101,7 @@ public class Test2BFST : LuceneTestCase
                     AssertEquals(count, upto);
                     if (verify == 0)
                     {
-                        JavaSystem.@out.Println("\nTEST: save/load FST and re-verify");
+                        JavaSystem.Out.Println("\nTEST: save/load FST and re-verify");
                         IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
                         fst.Save(@out, @out);
                         @out.Dispose();
@@ -119,7 +119,7 @@ public class Test2BFST : LuceneTestCase
             // Build FST w/ ByteSequenceOutputs and stop when FST
             // size = 3GB
             {
-                JavaSystem.@out.Println("\nTEST: 3 GB size; outputs=bytes");
+                JavaSystem.Out.Println("\nTEST: 3 GB size; outputs=bytes");
                 Outputs<BytesRef> outputs = ByteSequenceOutputs.GetSingleton();
                 FSTCompiler<BytesRef> fstCompiler = new FSTCompiler.Builder<BytesRef>(FST.INPUT_TYPE.BYTE1, outputs).Build();
                 byte[] outputBytes = new byte[20];
@@ -138,7 +138,7 @@ public class Test2BFST : LuceneTestCase
                         long size = fstCompiler.FstSizeInBytes();
                         if (count % 1000000 == 0)
                         {
-                            JavaSystem.@out.Println(count + "...: " + size + " bytes");
+                            JavaSystem.Out.Println(count + "...: " + size + " bytes");
                         }
 
                         if (size > LIMIT)
@@ -153,7 +153,7 @@ public class Test2BFST : LuceneTestCase
                 FST<BytesRef> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
                 for (int verify = 0; verify < 2; verify++)
                 {
-                    JavaSystem.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
+                    JavaSystem.Out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
                     r = new Random(seed);
                     Arrays.Fill(ints, 0);
                     long startTime = JavaSystem.NanoTime();
@@ -161,7 +161,7 @@ public class Test2BFST : LuceneTestCase
                     {
                         if (i % 1000000 == 0)
                         {
-                            JavaSystem.@out.Println(i + "...: took " + (long)((JavaSystem.NanoTime() - startTime) / 1E9) + " seconds");
+                            JavaSystem.Out.Println(i + "...: took " + (long)((JavaSystem.NanoTime() - startTime) / 1E9) + " seconds");
                         }
 
                         r.NextBytes(outputBytes);
@@ -169,7 +169,7 @@ public class Test2BFST : LuceneTestCase
                         NextInput(r, ints);
                     }
 
-                    JavaSystem.@out.Println("\nTEST: enum all input/outputs");
+                    JavaSystem.Out.Println("\nTEST: enum all input/outputs");
                     IntsRefFSTEnum<BytesRef> fstEnum = new IntsRefFSTEnum<BytesRef>(fst);
                     Arrays.Fill(ints, 0);
                     r = new Random(seed);
@@ -192,7 +192,7 @@ public class Test2BFST : LuceneTestCase
                     AssertEquals(count, upto);
                     if (verify == 0)
                     {
-                        JavaSystem.@out.Println("\nTEST: save/load FST and re-verify");
+                        JavaSystem.Out.Println("\nTEST: save/load FST and re-verify");
                         IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
                         fst.Save(@out, @out);
                         @out.Dispose();
@@ -210,7 +210,7 @@ public class Test2BFST : LuceneTestCase
             // Build FST w/ PositiveIntOutputs and stop when FST
             // size = 3GB
             {
-                JavaSystem.@out.Println("\nTEST: 3 GB size; outputs=long");
+                JavaSystem.Out.Println("\nTEST: 3 GB size; outputs=long");
                 Outputs<Long> outputs = PositiveIntOutputs.GetSingleton();
                 FSTCompiler<Long> fstCompiler = new FSTCompiler.Builder<Long>(FST.INPUT_TYPE.BYTE1, outputs).Build();
                 Long output = 1;
@@ -228,7 +228,7 @@ public class Test2BFST : LuceneTestCase
                         long size = fstCompiler.FstSizeInBytes();
                         if (count % 1000000 == 0)
                         {
-                            JavaSystem.@out.Println(count + "...: " + size + " bytes");
+                            JavaSystem.Out.Println(count + "...: " + size + " bytes");
                         }
 
                         if (size > LIMIT)
@@ -243,7 +243,7 @@ public class Test2BFST : LuceneTestCase
                 FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
                 for (int verify = 0; verify < 2; verify++)
                 {
-                    JavaSystem.@out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
+                    JavaSystem.Out.Println("\nTEST: now verify [fst size=" + fst.NumBytes() + "; nodeCount=" + fstCompiler.GetNodeCount() + "; arcCount=" + fstCompiler.GetArcCount() + "]");
                     Arrays.Fill(ints, 0);
                     output = 1;
                     r = new Random(seed);
@@ -252,7 +252,7 @@ public class Test2BFST : LuceneTestCase
                     {
                         if (i % 1000000 == 0)
                         {
-                            JavaSystem.@out.Println(i + "...: took " + (long)((JavaSystem.NanoTime() - startTime) / 1E9) + " seconds");
+                            JavaSystem.Out.Println(i + "...: took " + (long)((JavaSystem.NanoTime() - startTime) / 1E9) + " seconds");
                         }
 
                         AssertEquals(output, Util.Get(fst, input));
@@ -260,7 +260,7 @@ public class Test2BFST : LuceneTestCase
                         NextInput(r, ints);
                     }
 
-                    JavaSystem.@out.Println("\nTEST: enum all input/outputs");
+                    JavaSystem.Out.Println("\nTEST: enum all input/outputs");
                     IntsRefFSTEnum<Long> fstEnum = new IntsRefFSTEnum<Long>(fst);
                     Arrays.Fill(ints, 0);
                     r = new Random(seed);
@@ -284,7 +284,7 @@ public class Test2BFST : LuceneTestCase
                     AssertEquals(count, upto);
                     if (verify == 0)
                     {
-                        JavaSystem.@out.Println("\nTEST: save/load FST and re-verify");
+                        JavaSystem.Out.Println("\nTEST: save/load FST and re-verify");
                         IndexOutput @out = dir.CreateOutput("fst", IOContext.DEFAULT);
                         fst.Save(@out, @out);
                         @out.Dispose();

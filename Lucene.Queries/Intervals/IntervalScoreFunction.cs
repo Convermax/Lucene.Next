@@ -45,10 +45,10 @@ internal abstract class IntervalScoreFunction
 
         public override Similarity.SimScorer Scorer(float weight)
         {
-            return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer(this, weight);
+            return new AnonymousSimScorer(this, weight);
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Similarity.SimScorer
+        private sealed class AnonymousSimScorer : Similarity.SimScorer
         {
             public override float Score(float freq, long norm)
             {
@@ -60,7 +60,7 @@ internal abstract class IntervalScoreFunction
 
             private readonly SaturationFunctionClass pclass;
             private readonly float weight;
-            public AnonymousLuceneSearchSimilaritiesSimilaritySimScorer(SaturationFunctionClass pclass, float weight)
+            public AnonymousSimScorer(SaturationFunctionClass pclass, float weight)
             {
                 this.pclass = pclass;
                 this.weight = weight;
@@ -107,10 +107,10 @@ internal abstract class IntervalScoreFunction
 
         public override Similarity.SimScorer Scorer(float weight)
         {
-            return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1(this, weight);
+            return new AnonymousSimScorer1(this, weight);
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1 : Similarity.SimScorer
+        private sealed class AnonymousSimScorer1 : Similarity.SimScorer
         {
             public override float Score(float freq, long norm)
             {
@@ -122,7 +122,7 @@ internal abstract class IntervalScoreFunction
 
             private readonly SigmoidFunctionClass pclass;
             private readonly float weight;
-            public AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1(SigmoidFunctionClass pclass, float weight)
+            public AnonymousSimScorer1(SigmoidFunctionClass pclass, float weight)
             {
                 this.pclass = pclass;
                 this.weight = weight;

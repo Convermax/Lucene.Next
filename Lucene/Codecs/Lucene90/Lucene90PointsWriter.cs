@@ -84,7 +84,7 @@ public class Lucene90PointsWriter : PointsWriter
                 return;
             }
 
-            values.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(writer));
+            values.VisitDocValues(new AnonymousIntersectVisitor(writer));
             // We could have 0 points on merge since all docs with dimensional fields may be deleted:
             IORunnable finalizer = writer.Finish(metaOut, indexOut, dataOut);
             if (finalizer != null)
@@ -95,11 +95,11 @@ public class Lucene90PointsWriter : PointsWriter
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         private BKDWriter writer;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(BKDWriter writer)
+        public AnonymousIntersectVisitor(BKDWriter writer)
         {
             this.writer = writer;
         }

@@ -4351,16 +4351,16 @@ public sealed class CheckIndex : IDisposable
     //    }
     //    catch (ArgumentException e)
     //    {
-    //        JavaSystem.@out.Println(e.GetMessage());
+    //        JavaSystem.Out.Println(e.GetMessage());
     //        return 1;
     //    }
 
     //    if (AssertsOn() == false)
     //    {
-    //        JavaSystem.@out.Println("\nNOTE: testing will be more thorough if you run java with '-ea:lucene...', so assertions are enabled");
+    //        JavaSystem.Out.Println("\nNOTE: testing will be more thorough if you run java with '-ea:lucene...', so assertions are enabled");
     //    }
 
-    //    JavaSystem.@out.Println("\nOpening index @ " + opts.indexPath + "\n");
+    //    JavaSystem.Out.Println("\nOpening index @ " + opts.indexPath + "\n");
     //    Lucene.Store.Directory directory;
     //    System.IO.FileSystemInfo path = new DirectoryInfo(opts.indexPath);
     //    try
@@ -4376,15 +4376,15 @@ public sealed class CheckIndex : IDisposable
     //    }
     //    catch (Exception t)
     //    {
-    //        JavaSystem.@out.Println("ERROR: could not open directory \"" + opts.indexPath + "\"; exiting");
-    //        t.PrintStackTrace(JavaSystem.@out);
+    //        JavaSystem.Out.Println("ERROR: could not open directory \"" + opts.indexPath + "\"; exiting");
+    //        t.PrintStackTrace(JavaSystem.Out);
     //        return 1;
     //    }
 
     //    using (Lucene.Store.Directory dir = directory)
     //    using (CheckIndex checker = new CheckIndex(dir))
     //    {
-    //        opts.@out = JavaSystem.@out;
+    //        opts.@out = JavaSystem.Out;
     //        return checker.DoCheck(opts);
     //    }
     //}

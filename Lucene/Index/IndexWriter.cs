@@ -4174,7 +4174,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             throw new InvalidOperationException("Thread.HoldsLock(this)");
         if (Asserts.Enabled && !(trigger == MergeTrigger.GET_READER || trigger == MergeTrigger.COMMIT))
             throw new InvalidOperationException("illegal trigger: " + trigger);
-        MergePolicy.MergeSpecification pointInTimeMerges = UpdatePendingMerges(new OneMergeWrappingMergePolicy(config.GetMergePolicy(), (toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(toWrap, this, stopCollectingMergeResults, trigger, mergingSegmentInfos, mergeFinished)), trigger, UNBOUNDED_MAX_MERGE_SEGMENTS);
+        MergePolicy.MergeSpecification pointInTimeMerges = UpdatePendingMerges(new OneMergeWrappingMergePolicy(config.GetMergePolicy(), (toWrap) => new AnonymousFilterOneMerge(toWrap, this, stopCollectingMergeResults, trigger, mergingSegmentInfos, mergeFinished)), trigger, UNBOUNDED_MAX_MERGE_SEGMENTS);
         if (pointInTimeMerges != null)
         {
             bool closeReaders = true;
@@ -4219,7 +4219,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         return pointInTimeMerges;
     }
 
-    private sealed class AnonymousLuceneIndexMergePolicyOneMerge : MergePolicy.FilterOneMerge
+    private sealed class AnonymousFilterOneMerge : MergePolicy.FilterOneMerge
     {
         // The outputs that survived, in index order.
         internal IList<SegmentCommitInfo> origInfos = ListUtils.Of<SegmentCommitInfo>();
@@ -4375,7 +4375,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
         private readonly MergeTrigger trigger;
         private readonly SegmentInfos mergingSegmentInfos;
         private readonly IOConsumer<SegmentCommitInfo> mergeFinished;
-        public AnonymousLuceneIndexMergePolicyOneMerge(OneMerge toWrap, IndexWriter pclass, Func<bool> stopCollectingMergeResults, MergeTrigger trigger, SegmentInfos mergingSegmentInfos, IOConsumer<SegmentCommitInfo> mergeFinished) : base(toWrap)
+        public AnonymousFilterOneMerge(OneMerge toWrap, IndexWriter pclass, Func<bool> stopCollectingMergeResults, MergeTrigger trigger, SegmentInfos mergingSegmentInfos, IOConsumer<SegmentCommitInfo> mergeFinished) : base(toWrap)
         {
             this.toWrap = toWrap;
             this.pclass = pclass;

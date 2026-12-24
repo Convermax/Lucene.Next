@@ -152,20 +152,20 @@ public static class Files
         return File.GetAttributes(path.FullName).HasFlag(FileAttributes.Directory);
     }
 
-    public static bool IsRegularFile(FileSystemInfo directoryInfo)
+    public static bool IsRegularFile(FileSystemInfo path)
     {
-        return File.Exists(directoryInfo.FullName);
+        return File.Exists(path.FullName);
     }
 
-    public static void Move(FileSystemInfo v1, FileSystemInfo v2, object aTOMIC_MOVE)
+    public static void Move(FileSystemInfo source, FileSystemInfo target, object option)
     {
-        CopyOption[] opts = aTOMIC_MOVE switch
+        CopyOption[] opts = option switch
         {
             CopyOption co => [co],
             StandardCopyOption sco => [new StandardCopyOptionWrapper(sco)],
             _ => Array.Empty<CopyOption>()
         };
-        Provider(v1).Move(v1, v2, opts);
+        Provider(source).Move(source, target, opts);
     }
 
     internal sealed class StandardCopyOptionWrapper : CopyOption
@@ -179,22 +179,22 @@ public static class Files
         Provider(file).Move(file, target, Array.Empty<CopyOption>());
     }
 
-    public static StreamReader NewBufferedReader(FileSystemInfo stopwords, Encoding uTF_8)
+    public static StreamReader NewBufferedReader(FileSystemInfo path, Encoding charset)
     {
         // Java reports malformed input and keeps a byte order mark as a character.
-        var encoding = uTF_8 is UTF8Encoding ? new UTF8Encoding(false, true) : Encoding.GetEncoding(uTF_8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
-        return new StreamReader(NewInputStream(stopwords), encoding, detectEncodingFromByteOrderMarks: false);
+        var encoding = charset is UTF8Encoding ? new UTF8Encoding(false, true) : Encoding.GetEncoding(charset.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
+        return new StreamReader(NewInputStream(path), encoding, detectEncodingFromByteOrderMarks: false);
     }
 
-    public static StreamReader NewBufferedReader(FileSystemInfo directoryInfo)
+    public static StreamReader NewBufferedReader(FileSystemInfo path)
     {
-        return NewBufferedReader(directoryInfo, Encoding.UTF8);
+        return NewBufferedReader(path, Encoding.UTF8);
     }
 
-    public static TextWriter NewBufferedWriter(FileSystemInfo directoryInfo, Encoding uTF_8)
+    public static TextWriter NewBufferedWriter(FileSystemInfo path, Encoding charset)
     {
-        var encoding = uTF_8 is UTF8Encoding ? new UTF8Encoding(false, true) : Encoding.GetEncoding(uTF_8.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
-        return new StreamWriter(new BufferedStream(NewOutputStream(directoryInfo)), encoding);
+        var encoding = charset is UTF8Encoding ? new UTF8Encoding(false, true) : Encoding.GetEncoding(charset.CodePage, EncoderFallback.ExceptionFallback, DecoderFallback.ExceptionFallback);
+        return new StreamWriter(new BufferedStream(NewOutputStream(path)), encoding);
     }
 
     public static SeekableByteChannel NewByteChannel(FileSystemInfo file, params OpenOption[] options)
@@ -238,11 +238,11 @@ public static class Files
         return Provider(path).NewInputStream(path, options);
     }
 
-    public static Stream NewOutputStream(FileSystemInfo directoryInfo, params OpenOption[] options)
+    public static Stream NewOutputStream(FileSystemInfo path, params OpenOption[] options)
     {
         if (options.Contains(OpenOption.READ))
             throw new ArgumentException("READ not allowed");
-        return Provider(directoryInfo).NewOutputStream(directoryInfo, options);
+        return Provider(path).NewOutputStream(path, options);
     }
 
     internal static bool IsAlreadyExists(IOException ioe)
@@ -409,9 +409,9 @@ public static class Files
         public void Dispose() => reader.Dispose();
     }
 
-    public static string ReadString(DirectoryInfo sug)
+    public static string ReadString(DirectoryInfo path)
     {
-        using var reader = NewBufferedReader(sug, Encoding.UTF8);
+        using var reader = NewBufferedReader(path, Encoding.UTF8);
         return reader.ReadToEnd();
     }
 

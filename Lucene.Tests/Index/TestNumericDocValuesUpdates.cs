@@ -275,7 +275,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: isNRT=" + isNRT);
+            JavaSystem.Out.Println("TEST: isNRT=" + isNRT);
         }
 
         // update doc
@@ -289,7 +289,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         // reopen reader and assert only it sees the update
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: openIfChanged");
+            JavaSystem.Out.Println("TEST: openIfChanged");
         }
 
         DirectoryReader reader2 = DirectoryReader.OpenIfChanged(reader1);
@@ -537,26 +537,26 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.Commit();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: first commit");
+            JavaSystem.Out.Println("TEST: first commit");
         }
 
         // update all docs' ndv field
         writer.UpdateNumericDocValue(new Term("dvUpdateKey", "dv"), "ndv", 17L);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: first close");
+            JavaSystem.Out.Println("TEST: first close");
         }
 
         writer.Dispose();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: done close");
+            JavaSystem.Out.Println("TEST: done close");
         }
 
         DirectoryReader reader = DirectoryReader.Open(dir);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: got reader=reader");
+            JavaSystem.Out.Println("TEST: got reader=reader");
         }
 
         LeafReader r = reader.Leaves()[0].Reader();
@@ -681,14 +681,14 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         int numRounds = AtLeast(10);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: " + numRounds + " rounds");
+            JavaSystem.Out.Println("TEST: " + numRounds + " rounds");
         }
 
         for (int rnd = 0; rnd < numRounds; rnd++)
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: round=" + rnd);
+                JavaSystem.Out.Println("\nTEST: round=" + rnd);
             }
 
             Document doc = new Document();
@@ -697,7 +697,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             int numDocs = AtLeast(30);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: " + numDocs + " docs");
+                JavaSystem.Out.Println("TEST: " + numDocs + " docs");
             }
 
             for (int i = 0; i < numDocs; i++)
@@ -706,7 +706,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 doc.Add(new StringField("id", Convert.ToString(docid), Field.Store.YES));
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: add doc id=" + docid);
+                    JavaSystem.Out.Println("TEST: add doc id=" + docid);
                 }
 
                 writer.AddDocument(doc);
@@ -716,7 +716,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             long value = rnd + 1;
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: update all ndv values to " + value);
+                JavaSystem.Out.Println("TEST: update all ndv values to " + value);
             }
 
             writer.UpdateNumericDocValue(new Term("key", "doc"), "ndv", value);
@@ -726,7 +726,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 int delID = random.NextInt(docid);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: delete random doc id=" + delID);
+                    JavaSystem.Out.Println("TEST: delete random doc id=" + delID);
                 }
 
                 writer.DeleteDocuments(new Term("id", Convert.ToString(delID)));
@@ -737,7 +737,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: commit writer");
+                    JavaSystem.Out.Println("\nTEST: commit writer");
                 }
 
                 writer.Commit();
@@ -746,7 +746,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: close writer");
+                    JavaSystem.Out.Println("\nTEST: close writer");
                 }
 
                 writer.Dispose();
@@ -766,14 +766,14 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             doc.Add(new NumericDocValuesField("ndv", value));
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: add one more doc id=" + docid);
+                JavaSystem.Out.Println("\nTEST: add one more doc id=" + docid);
             }
 
             writer.AddDocument(doc);
             docid++;
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: force merge");
+                JavaSystem.Out.Println("\nTEST: force merge");
             }
 
             writer.ForceMerge(1, true);
@@ -782,7 +782,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: commit and open non-NRT reader");
+                    JavaSystem.Out.Println("\nTEST: commit and open non-NRT reader");
                 }
 
                 writer.Commit();
@@ -792,7 +792,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: open NRT reader");
+                    JavaSystem.Out.Println("\nTEST: open NRT reader");
                 }
 
                 reader = DirectoryReader.Open(writer);
@@ -800,7 +800,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: got reader=" + reader);
+                JavaSystem.Out.Println("TEST: got reader=" + reader);
             }
 
             AssertEquals(1, reader.Leaves().Count);
@@ -810,7 +810,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             AssertNotNull(ndv);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: maxDoc=" + r.MaxDoc());
+                JavaSystem.Out.Println("TEST: maxDoc=" + r.MaxDoc());
             }
 
             StoredFields storedFields = r.StoredFields();
@@ -913,7 +913,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 doc.Add(new NumericDocValuesField("sort", sortValue));
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: iter=" + iter + " add doc id=" + id + " sortValue=" + sortValue + " value=" + value);
+                    JavaSystem.Out.Println("TEST: iter=" + iter + " add doc id=" + id + " sortValue=" + sortValue + " value=" + value);
                 }
 
                 w.AddDocument(doc);
@@ -925,7 +925,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 int idToUpdate = Random().NextInt(docs.Count);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: iter=" + iter + " update doc id=" + idToUpdate + " new value=" + value);
+                    JavaSystem.Out.Println("TEST: iter=" + iter + " update doc id=" + idToUpdate + " new value=" + value);
                 }
 
                 w.UpdateNumericDocValue(new Term("id", Convert.ToString(idToUpdate)), "number", (long)value);
@@ -937,7 +937,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 int idToDelete = Random().NextInt(docs.Count);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: delete doc id=" + idToDelete);
+                    JavaSystem.Out.Println("TEST: delete doc id=" + idToDelete);
                 }
 
                 w.DeleteDocuments(new Term("id", Convert.ToString(idToDelete)));
@@ -952,7 +952,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: now get reader; old reader=" + r);
+                    JavaSystem.Out.Println("TEST: now get reader; old reader=" + r);
                 }
 
                 DirectoryReader r2 = w.GetReader();
@@ -960,7 +960,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 r = r2;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: got reader=" + r);
+                    JavaSystem.Out.Println("TEST: got reader=" + r);
                 }
 
                 int liveCount = 0;
@@ -1014,7 +1014,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         bool isNRT = random.NextBoolean();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: isNRT=" + isNRT);
+            JavaSystem.Out.Println("TEST: isNRT=" + isNRT);
         }
 
         DirectoryReader reader;
@@ -1043,7 +1043,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             int numDocs = AtLeast(5);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: round=" + i + ", numDocs=" + numDocs);
+                JavaSystem.Out.Println("TEST: round=" + i + ", numDocs=" + numDocs);
             }
 
             for (int j = 0; j < numDocs; j++)
@@ -1061,7 +1061,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 writer.AddDocument(doc);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST add doc id=" + docID);
+                    JavaSystem.Out.Println("TEST add doc id=" + docID);
                 }
 
                 ++docID;
@@ -1071,7 +1071,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             string updateField = "f" + fieldIdx;
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: update field=" + updateField + " for all docs to value=" + (fieldValues[fieldIdx] + 1));
+                JavaSystem.Out.Println("TEST: update field=" + updateField + " for all docs to value=" + (fieldValues[fieldIdx] + 1));
             }
 
             writer.UpdateNumericDocValue(new Term("key", "all"), updateField, ++fieldValues[fieldIdx]);
@@ -1080,7 +1080,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
                 int deleteDoc = random.NextInt(numDocs); // might also delete an already deleted document, ok!
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: delete doc id=" + deleteDoc);
+                    JavaSystem.Out.Println("TEST: delete doc id=" + deleteDoc);
                 }
 
                 writer.DeleteDocuments(new Term("id", "doc-" + deleteDoc));
@@ -1091,7 +1091,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: now commit");
+                    JavaSystem.Out.Println("TEST: now commit");
                 }
 
                 writer.Commit();
@@ -1103,7 +1103,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
             reader = newReader;
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: got reader maxDoc=" + reader.MaxDoc() + " " + reader);
+                JavaSystem.Out.Println("TEST: got reader maxDoc=" + reader.MaxDoc() + " " + reader);
             }
 
             // we delete at most one document per round
@@ -1991,7 +1991,7 @@ public class TestNumericDocValuesUpdates : LuceneTestCase
         writer.UpdateNumericDocValue(new Term("upd", "t1"), "f1", 4L);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now close");
+            JavaSystem.Out.Println("TEST: now close");
         }
 
         writer.Dispose();

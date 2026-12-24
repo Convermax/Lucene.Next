@@ -58,14 +58,14 @@ public class TestIndexWriterDelete : LuceneTestCase
         AssertEquals(1, hitCount);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: now delete by term=" + term);
+            JavaSystem.Out.Println("\nTEST: now delete by term=" + term);
         }
 
         modifier.DeleteDocuments(term);
         modifier.Commit();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: now getHitCount");
+            JavaSystem.Out.Println("\nTEST: now getHitCount");
         }
 
         hitCount = GetHitCount(dir, term);
@@ -109,7 +109,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: t=" + t);
+                JavaSystem.Out.Println("TEST: t=" + t);
             }
 
             Directory dir = NewDirectory();
@@ -218,7 +218,7 @@ public class TestIndexWriterDelete : LuceneTestCase
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now start");
+            JavaSystem.Out.Println("TEST: now start");
         }
 
         Directory dir = NewDirectory();
@@ -232,7 +232,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now commit");
+            JavaSystem.Out.Println("TEST: now commit");
         }
 
         modifier.Commit();
@@ -244,7 +244,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         // Delete all
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now delete all");
+            JavaSystem.Out.Println("TEST: now delete all");
         }
 
         modifier.DeleteAll();
@@ -257,7 +257,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         UpdateDoc(modifier, 102, value);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now 2nd commit");
+            JavaSystem.Out.Println("TEST: now 2nd commit");
         }
 
         // commit the delete all
@@ -290,19 +290,19 @@ public class TestIndexWriterDelete : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: now deleteAll");
+                JavaSystem.Out.Println("\nTEST: now deleteAll");
             }
 
             modifier.DeleteAll();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("del all");
+                JavaSystem.Out.Println("del all");
             }
         }
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: now final deleteAll");
+            JavaSystem.Out.Println("\nTEST: now final deleteAll");
         }
 
         modifier.DeleteAll();
@@ -313,14 +313,14 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: now close");
+            JavaSystem.Out.Println("\nTEST: now close");
         }
 
         modifier.Dispose();
         DirectoryReader reader = DirectoryReader.Open(dir);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: got reader=" + reader);
+            JavaSystem.Out.Println("\nTEST: got reader=" + reader);
         }
 
         AssertEquals(0, reader.MaxDoc());
@@ -349,7 +349,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                     modifier.AddDocument(doc);
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("\tThread[" + offset + "]: add doc: " + id);
+                        JavaSystem.Out.Println("\tThread[" + offset + "]: add doc: " + id);
                     }
                 }
             }
@@ -362,7 +362,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                 doneLatch.CountDown();
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\tThread[" + offset + "]: done indexing");
+                    JavaSystem.Out.Println("\tThread[" + offset + "]: done indexing");
                 }
             }
         }
@@ -572,7 +572,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: cycle");
+                JavaSystem.Out.Println("TEST: cycle");
             }
 
             MockDirectoryWrapper dir = new MockDirectoryWrapper(Random(), TestUtil.RamCopyOf(startDir));
@@ -588,7 +588,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: x=" + x);
+                    JavaSystem.Out.Println("TEST: x=" + x);
                 }
 
                 double rate = 0.1;
@@ -615,7 +615,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("\ncycle: " + diskFree + " bytes");
+                        JavaSystem.Out.Println("\ncycle: " + diskFree + " bytes");
                     }
 
                     testName = "disk full during reader.close() @ " + thisDiskFree + " bytes";
@@ -627,7 +627,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                     rate = 0.0;
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("\ncycle: same writer: unlimited disk space");
+                        JavaSystem.Out.Println("\ncycle: same writer: unlimited disk space");
                     }
 
                     testName = "reader re-use after disk full";
@@ -681,8 +681,8 @@ public class TestIndexWriterDelete : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  hit IOException: " + e);
-                        e.PrintStackTrace(JavaSystem.@out);
+                        JavaSystem.Out.Println("  hit IOException: " + e);
+                        e.PrintStackTrace(JavaSystem.Out);
                     }
 
                     err = e;
@@ -705,7 +705,7 @@ public class TestIndexWriterDelete : LuceneTestCase
                     // open files which cause exc in MockRAMDir.close
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: now rollback");
+                        JavaSystem.Out.Println("TEST: now rollback");
                     }
 
                     modifier.Rollback();
@@ -833,13 +833,13 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now full merge");
+            JavaSystem.Out.Println("TEST: now full merge");
         }
 
         modifier.ForceMerge(1);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now commit");
+            JavaSystem.Out.Println("TEST: now commit");
         }
 
         modifier.Commit();
@@ -848,27 +848,27 @@ public class TestIndexWriterDelete : LuceneTestCase
         AssertEquals(1, hitCount);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: delete term=" + term);
+            JavaSystem.Out.Println("TEST: delete term=" + term);
         }
 
         modifier.DeleteDocuments(term);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: add empty doc");
+            JavaSystem.Out.Println("TEST: add empty doc");
         }
 
         Document doc = new Document();
         modifier.AddDocument(doc);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now commit for failure");
+            JavaSystem.Out.Println("TEST: now commit for failure");
         }
 
         Exception expected = ExpectThrows<Exception>(typeof(Exception), () => modifier.Commit());
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: hit exc:");
-            expected.PrintStackTrace(JavaSystem.@out);
+            JavaSystem.Out.Println("TEST: hit exc:");
+            expected.PrintStackTrace(JavaSystem.Out);
         }
 
         bool writerClosed;
@@ -917,10 +917,10 @@ public class TestIndexWriterDelete : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("FAIL EVAL:");
+                JavaSystem.Out.Println("FAIL EVAL:");
             }
 
-            new Exception().PrintStackTrace(JavaSystem.@out);
+            new Exception().PrintStackTrace(JavaSystem.Out);
             if (sawMaybe && !failed)
             {
                 bool seen = CallStackContainsAnyOf("ApplyDeletesAndUpdates", "SlowFileExists");
@@ -930,8 +930,8 @@ public class TestIndexWriterDelete : LuceneTestCase
                     failed = true;
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: mock failure: now fail");
-                        new Exception().PrintStackTrace(JavaSystem.@out);
+                        JavaSystem.Out.Println("TEST: mock failure: now fail");
+                        new Exception().PrintStackTrace(JavaSystem.Out);
                     }
 
                     throw new Exception("fail after applyDeletes");
@@ -944,8 +944,8 @@ public class TestIndexWriterDelete : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: mock failure: saw applyDeletes");
-                        new Exception().PrintStackTrace(JavaSystem.@out);
+                        JavaSystem.Out.Println("TEST: mock failure: saw applyDeletes");
+                        new Exception().PrintStackTrace(JavaSystem.Out);
                     }
 
                     sawMaybe = true;
@@ -998,8 +998,8 @@ public class TestIndexWriterDelete : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: got expected exc:");
-                    io.PrintStackTrace(JavaSystem.@out);
+                    JavaSystem.Out.Println("TEST: got expected exc:");
+                    io.PrintStackTrace(JavaSystem.Out);
                 }
 
                 break;
@@ -1076,7 +1076,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: delete id=" + ids[upto]);
+                    JavaSystem.Out.Println("TEST: delete id=" + ids[upto]);
                 }
 
                 w.DeleteDocuments(new Term("id", "" + ids[upto++]));
@@ -1084,7 +1084,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: now open reader");
+                JavaSystem.Out.Println("\nTEST: now open reader");
             }
 
             IndexReader r = w.GetReader();
@@ -1119,7 +1119,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             bool doIndexing = r.NextBoolean();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: iter doIndexing=" + doIndexing);
+                JavaSystem.Out.Println("TEST: iter doIndexing=" + doIndexing);
             }
 
             if (doIndexing)
@@ -1193,7 +1193,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: deletes created @ count=" + count);
+                    JavaSystem.Out.Println("TEST: deletes created @ count=" + count);
                 }
 
                 break;
@@ -1225,7 +1225,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         AtomicBoolean closing = new AtomicBoolean();
         AtomicBoolean sawAfterFlush = new AtomicBoolean();
         // always use CFS so we don't use tons of file handles in the test
-        IndexWriter w = new AnonymousLuceneIndexIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(0.5).SetMaxBufferedDocs(-1).SetReaderPooling(false).SetUseCompoundFile(true), docsInSegment, sawAfterFlush, closing);
+        IndexWriter w = new AnonymousIndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random()), NoMergePolicy.INSTANCE).SetRAMBufferSizeMB(0.5).SetMaxBufferedDocs(-1).SetReaderPooling(false).SetUseCompoundFile(true), docsInSegment, sawAfterFlush, closing);
         int id = 0;
         while (true)
         {
@@ -1250,7 +1250,7 @@ public class TestIndexWriterDelete : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: deletes created @ id=" + id);
+                    JavaSystem.Out.Println("TEST: deletes created @ id=" + id);
                 }
 
                 break;
@@ -1265,7 +1265,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneIndexIndexWriter : IndexWriter
+    private sealed class AnonymousIndexWriter : IndexWriter
     {
         protected override void DoAfterFlush()
         {
@@ -1280,7 +1280,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         private readonly AtomicBoolean sawAfterFlush;
         private readonly AtomicBoolean closing;
 
-        public AnonymousLuceneIndexIndexWriter(Directory dir, IndexWriterConfig conf, // ever call commit() for this test:
+        public AnonymousIndexWriter(Directory dir, IndexWriterConfig conf, // ever call commit() for this test:
         AtomicInt32 docsInSegment, AtomicBoolean sawAfterFlush, AtomicBoolean closing) : base(dir, conf)
         {
             this.docsInSegment = docsInSegment;
@@ -1441,7 +1441,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         // First one triggers, but does not reflect, the merge:
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now get reader");
+            JavaSystem.Out.Println("TEST: now get reader");
         }
 
         DirectoryReader.Open(w).Dispose();
@@ -1466,7 +1466,7 @@ public class TestIndexWriterDelete : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: add doc " + i);
+                JavaSystem.Out.Println("TEST: add doc " + i);
             }
 
             Document doc = new Document();
@@ -1476,7 +1476,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: commit1");
+            JavaSystem.Out.Println("TEST: commit1");
         }
 
         w.Commit();
@@ -1489,7 +1489,7 @@ public class TestIndexWriterDelete : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: commit2");
+            JavaSystem.Out.Println("TEST: commit2");
         }
 
         w.Dispose();

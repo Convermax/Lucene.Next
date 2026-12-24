@@ -72,15 +72,15 @@ public interface IOContext
     private static IOContext Merge(MergeInfo mergeInfo, ISet<object> hints)
     {
         ISet<object> copy = DefaultIOContext.CheckOneHintPerType(hints);
-        return new AnonymousLuceneStoreIOContext(mergeInfo, copy);
+        return new AnonymousIOContext(mergeInfo, copy);
     }
 
-    class AnonymousLuceneStoreIOContext : IOContext
+    class AnonymousIOContext : IOContext
     {
         private MergeInfo mergeInfo;
         private ISet<object> copy;
 
-        public AnonymousLuceneStoreIOContext(MergeInfo mergeInfo, ISet<object> copy)
+        public AnonymousIOContext(MergeInfo mergeInfo, ISet<object> copy)
         {
             this.mergeInfo = mergeInfo;
             this.copy = copy;
@@ -124,15 +124,15 @@ public interface IOContext
     {
         Objects.RequireNonNull(flushInfo);
         ISet<object> copy = DefaultIOContext.CheckOneHintPerType(hints);
-        return new AnonymousLuceneStoreIOContext1(flushInfo, copy);
+        return new AnonymousIOContext1(flushInfo, copy);
     }
 
-    class AnonymousLuceneStoreIOContext1 : IOContext
+    class AnonymousIOContext1 : IOContext
     {
         private FlushInfo flushInfo;
         private ISet<object> copy;
 
-        public AnonymousLuceneStoreIOContext1(FlushInfo flushInfo, ISet<object> copy)
+        public AnonymousIOContext1(FlushInfo flushInfo, ISet<object> copy)
         {
             this.flushInfo = flushInfo;
             this.copy = copy;

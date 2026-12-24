@@ -256,15 +256,15 @@ public sealed class TestUtil
             CheckIndex.Status indexStatus = checker.DoCheckIndex(null);
             if (indexStatus == null || indexStatus.clean == false)
             {
-                JavaSystem.@out.Println("CheckIndex failed");
-                JavaSystem.@out.Println(output.ToString(Encoding.UTF8));
+                JavaSystem.Out.Println("CheckIndex failed");
+                JavaSystem.Out.Println(output.ToString(Encoding.UTF8));
                 throw new Exception("CheckIndex failed");
             }
             else
             {
                 if (LuceneTestCase.INFOSTREAM)
                 {
-                    JavaSystem.@out.Println(output.ToString(Encoding.UTF8));
+                    JavaSystem.Out.Println(output.ToString(Encoding.UTF8));
                 }
 
                 return indexStatus;
@@ -311,7 +311,7 @@ public sealed class TestUtil
         CheckReaderSanity(reader);
         if (LuceneTestCase.INFOSTREAM)
         {
-            JavaSystem.@out.Println(bos.ToString(Encoding.UTF8));
+            JavaSystem.Out.Println(bos.ToString(Encoding.UTF8));
         }
 
         // FieldInfos should be cached at the reader and always return the same instance
@@ -1660,7 +1660,7 @@ public sealed class TestUtil
         // otherwise in a real debugging situation we won't know whats going on!
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("forcing postings format to:" + format);
+            JavaSystem.Out.Println("forcing postings format to:" + format);
         }
 
         return new AnonymousAssertingCodec(format);
@@ -1691,7 +1691,7 @@ public sealed class TestUtil
         // otherwise in a real debugging situation we won't know whats going on!
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("TestUtil: forcing docvalues format to:" + format);
+            JavaSystem.Out.Println("TestUtil: forcing docvalues format to:" + format);
         }
 
         return new AnonymousAssertingCodec1(format);
@@ -1722,7 +1722,7 @@ public sealed class TestUtil
         // otherwise in a real debugging situation we won't know whats going on!
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("TestUtil: forcing knn vectors format to:" + format);
+            JavaSystem.Out.Println("TestUtil: forcing knn vectors format to:" + format);
         }
 
         return new AnonymousAssertingCodec2(format);
@@ -2129,8 +2129,8 @@ public sealed class TestUtil
             catch (System.Threading.ThreadInterruptedException e)
             {
                 // Just report it on the syserr.
-                JavaSystem.err.Println("Could not properly close executor service.");
-                e.PrintStackTrace(JavaSystem.err);
+                JavaSystem.Err.Println("Could not properly close executor service.");
+                e.PrintStackTrace(JavaSystem.Err);
             }
         }
     }
@@ -2156,8 +2156,8 @@ public sealed class TestUtil
                 }
                 catch (StringIndexOutOfBoundsException)
                 {
-                    JavaSystem.@out.Println("WARNING: your jdk is buggy!");
-                    JavaSystem.@out.Println("Pattern.compile(\"" + p.Pattern() + "\").matcher(\"AB\\uD840\\uDC00C\").replaceAll(\"_\"); should not throw IndexOutOfBounds!");
+                    JavaSystem.Out.Println("WARNING: your jdk is buggy!");
+                    JavaSystem.Out.Println("Pattern.compile(\"" + p.Pattern() + "\").matcher(\"AB\\uD840\\uDC00C\").replaceAll(\"_\"); should not throw IndexOutOfBounds!");
                 }
 
                 // Make sure the result of applying the pattern to a string with extended

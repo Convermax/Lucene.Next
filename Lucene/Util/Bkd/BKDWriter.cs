@@ -451,11 +451,11 @@ public class BKDWriter : IDisposable
             throw new InvalidOperationException("Arrays.Equals(parentSplits,newint[config.numIndexDims])");
         scratchBytesRef1.length = config.bytesPerDim;
         scratchBytesRef1.bytes = splitPackedValues;
-        LongValues leafFPLongValues = new AnonymousLuceneUtilLongValues(leafBlockFPs);
+        LongValues leafFPLongValues = new AnonymousLongValues(leafBlockFPs);
         return MakeWriter(metaOut, indexOut, splitDimensionValues, leafFPLongValues, leafBlockFPs.Length, dataStartFP);
     }
 
-    private sealed class AnonymousLuceneUtilLongValues : LongValues
+    private sealed class AnonymousLongValues : LongValues
     {
         public override long Get(long index)
         {
@@ -463,7 +463,7 @@ public class BKDWriter : IDisposable
         }
 
         private readonly long[] leafBlockFPs;
-        public AnonymousLuceneUtilLongValues(long[] leafBlockFPs)
+        public AnonymousLongValues(long[] leafBlockFPs)
         {
             this.leafBlockFPs = leafBlockFPs;
         }
@@ -475,15 +475,15 @@ public class BKDWriter : IDisposable
     {
         MutablePointTreeReaderUtils.Sort(config, maxDoc, reader, 0, checked((int)reader.Size()));
         OneDimensionBKDWriter oneDimWriter = new OneDimensionBKDWriter(metaOut, indexOut, dataOut, this);
-        reader.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(oneDimWriter));
+        reader.VisitDocValues(new AnonymousIntersectVisitor(oneDimWriter));
         return oneDimWriter.Finish();
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         private OneDimensionBKDWriter oneDimWriter;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(OneDimensionBKDWriter oneDimWriter)
+        public AnonymousIntersectVisitor(OneDimensionBKDWriter oneDimWriter)
         {
             this.oneDimWriter = oneDimWriter;
         }

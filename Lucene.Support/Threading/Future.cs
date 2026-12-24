@@ -4,7 +4,7 @@ public interface Future<T1>
 {
     bool Cancel(bool v);
     T1 Get();
-    T1 Get(int v, TimeUnit sECONDS);
+    T1 Get(int v, TimeUnit unit);
     //internal T1 val;
     //internal bool complete;
 

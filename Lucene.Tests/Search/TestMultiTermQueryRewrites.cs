@@ -98,10 +98,10 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         Query q3 = multiSearcherDupls.Rewrite(mtq);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println();
-            JavaSystem.@out.Println("single segment: " + q1);
-            JavaSystem.@out.Println("multi segment: " + q2);
-            JavaSystem.@out.Println("multi segment with duplicates: " + q3);
+            JavaSystem.Out.Println();
+            JavaSystem.Out.Println("single segment: " + q1);
+            JavaSystem.Out.Println("multi segment: " + q2);
+            JavaSystem.Out.Println("multi segment with duplicates: " + q3);
         }
 
         AssertEquals("The multi-segment case must produce same rewritten query", q1, q2);
@@ -138,10 +138,10 @@ public class TestMultiTermQueryRewrites : LuceneTestCase
         Query q3 = multiSearcherDupls.Rewrite(mtq);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println();
-            JavaSystem.@out.Println("single segment: " + q1);
-            JavaSystem.@out.Println("multi segment: " + q2);
-            JavaSystem.@out.Println("multi segment with duplicates: " + q3);
+            JavaSystem.Out.Println();
+            JavaSystem.Out.Println("single segment: " + q1);
+            JavaSystem.Out.Println("multi segment: " + q2);
+            JavaSystem.Out.Println("multi segment with duplicates: " + q3);
         }
 
         AssertEquals("The multi-segment case must produce same rewritten query", q1, q2);

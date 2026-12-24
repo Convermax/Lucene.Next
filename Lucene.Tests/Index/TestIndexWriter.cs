@@ -419,7 +419,7 @@ public class TestIndexWriter : LuceneTestCase
         writer.Commit();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: now add empty doc");
+            JavaSystem.Out.Println("\nTEST: now add empty doc");
         }
 
         writer.AddDocument(new Document());
@@ -480,7 +480,7 @@ public class TestIndexWriter : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: iter=" + i);
+                JavaSystem.Out.Println("TEST: iter=" + i);
             }
 
             IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetMaxBufferedDocs(2).SetMergePolicy(NewLogMergePolicy()));
@@ -1094,13 +1094,13 @@ public class TestIndexWriter : LuceneTestCase
         FieldType customType = new FieldType(StoredField.TYPE);
         customType.SetTokenized(true);
         MockTokenizer field1 = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        Field f = new AnonymousLuceneDocumentField("binary", b, 10, 17, customType, field1);
+        Field f = new AnonymousField("binary", b, 10, 17, customType, field1);
         // TODO: this is evil, changing the type after creating the field:
         customType.SetIndexOptions(IndexOptions.DOCS);
         field1.SetReader(new StringReader("doc1field1"));
         FieldType customType2 = new FieldType(TextField.TYPE_STORED);
         MockTokenizer field2 = new MockTokenizer(MockTokenizer.WHITESPACE, false);
-        Field f2 = new AnonymousLuceneDocumentField1("string", "value", customType2, field2);
+        Field f2 = new AnonymousField1("string", "value", customType2, field2);
         field2.SetReader(new StringReader("doc1field2"));
         doc.Add(f);
         doc.Add(f2);
@@ -1143,7 +1143,7 @@ public class TestIndexWriter : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneDocumentField : Field
+    private sealed class AnonymousField : Field
     {
         public override TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
         {
@@ -1151,13 +1151,13 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         private readonly MockTokenizer field1;
-        public AnonymousLuceneDocumentField(string name, byte[] b, int offset, int length, IndexableFieldType customType, MockTokenizer field1) : base(name, b, offset, length, customType)
+        public AnonymousField(string name, byte[] b, int offset, int length, IndexableFieldType customType, MockTokenizer field1) : base(name, b, offset, length, customType)
         {
             this.field1 = field1;
         }
     }
 
-    private sealed class AnonymousLuceneDocumentField1 : Field
+    private sealed class AnonymousField1 : Field
     {
         public override TokenStream TokenStream(Analyzer analyzer, TokenStream reuse)
         {
@@ -1165,7 +1165,7 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         private readonly MockTokenizer field2;
-        public AnonymousLuceneDocumentField1(string arg1, string arg2, FieldType customType2, MockTokenizer field2) : base(arg1, arg2, customType2)
+        public AnonymousField1(string arg1, string arg2, FieldType customType2, MockTokenizer field2) : base(arg1, arg2, customType2)
         {
             this.field2 = field2;
         }
@@ -2321,7 +2321,7 @@ public class TestIndexWriter : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: i=" + i);
+                JavaSystem.Out.Println("\nTEST: i=" + i);
             }
 
             try
@@ -2347,7 +2347,7 @@ public class TestIndexWriter : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  at close: " + Arrays.ToString(dir.ListAll()));
+                JavaSystem.Out.Println("  at close: " + Arrays.ToString(dir.ListAll()));
             }
 
             if (mode != 0)
@@ -3586,7 +3586,7 @@ public class TestIndexWriter : LuceneTestCase
         AtomicBoolean mergeAwaySoftDeletes = new AtomicBoolean(Random().NextBoolean());
         if (mixDeletes == false)
         {
-            indexWriterConfig.SetMergePolicy(new AnonymousOneMergeWrappingMergePolicy(indexWriterConfig.GetMergePolicy(), new UnaryOperator<MergePolicy.OneMerge>((OneMerge towrap) => new AnonymousLuceneIndexMergePolicyOneMerge(towrap.segments, mergeAwaySoftDeletes, towrap)), mergeAwaySoftDeletes));
+            indexWriterConfig.SetMergePolicy(new AnonymousOneMergeWrappingMergePolicy(indexWriterConfig.GetMergePolicy(), new UnaryOperator<MergePolicy.OneMerge>((OneMerge towrap) => new AnonymousOneMerge(towrap.segments, mergeAwaySoftDeletes, towrap)), mergeAwaySoftDeletes));
         }
 
         IndexWriter writer = new IndexWriter(dir, indexWriterConfig);
@@ -3790,7 +3790,7 @@ public class TestIndexWriter : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexMergePolicyOneMerge : MergePolicy.OneMerge
+    private sealed class AnonymousOneMerge : MergePolicy.OneMerge
     {
         public override CodecReader WrapForMerge(CodecReader reader)
         {
@@ -3808,7 +3808,7 @@ public class TestIndexWriter : LuceneTestCase
         private readonly AtomicBoolean mergeAwaySoftDeletes;
         private readonly MergePolicy.OneMerge towrap;
 
-        public AnonymousLuceneIndexMergePolicyOneMerge(IEnumerable<SegmentCommitInfo> arg1, AtomicBoolean mergeAwaySoftDeletes, MergePolicy.OneMerge towrap) : base(arg1)
+        public AnonymousOneMerge(IEnumerable<SegmentCommitInfo> arg1, AtomicBoolean mergeAwaySoftDeletes, MergePolicy.OneMerge towrap) : base(arg1)
         {
             this.mergeAwaySoftDeletes = mergeAwaySoftDeletes;
             this.towrap = towrap;
@@ -4116,7 +4116,7 @@ public class TestIndexWriter : LuceneTestCase
     public virtual void TestAbortFullyDeletedSegment()
     {
         AtomicBoolean abortMergeBeforeCommit = new AtomicBoolean();
-        OneMergeWrappingMergePolicy mergePolicy = new AnonymousOneMergeWrappingMergePolicy1(NewMergePolicy(), new UnaryOperator<MergePolicy.OneMerge>((toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge1(toWrap.segments, abortMergeBeforeCommit)));
+        OneMergeWrappingMergePolicy mergePolicy = new AnonymousOneMergeWrappingMergePolicy1(NewMergePolicy(), new UnaryOperator<MergePolicy.OneMerge>((toWrap) => new AnonymousOneMerge1(toWrap.segments, abortMergeBeforeCommit)));
         Directory dir = NewDirectory();
         IndexWriterConfig indexWriterConfig = NewIndexWriterConfig().SetMergePolicy(mergePolicy).SetCommitOnClose(false);
         IndexWriter writer = new IndexWriter(dir, indexWriterConfig);
@@ -4141,7 +4141,7 @@ public class TestIndexWriter : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexMergePolicyOneMerge1 : MergePolicy.OneMerge
+    private sealed class AnonymousOneMerge1 : MergePolicy.OneMerge
     {
         internal override void OnMergeComplete()
         {
@@ -4153,7 +4153,7 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         private readonly AtomicBoolean abortMergeBeforeCommit;
-        public AnonymousLuceneIndexMergePolicyOneMerge1(IEnumerable<SegmentCommitInfo> arg1, AtomicBoolean abortMergeBeforeCommit) : base(arg1)
+        public AnonymousOneMerge1(IEnumerable<SegmentCommitInfo> arg1, AtomicBoolean abortMergeBeforeCommit) : base(arg1)
         {
             this.abortMergeBeforeCommit = abortMergeBeforeCommit;
         }
@@ -4670,7 +4670,7 @@ public class TestIndexWriter : LuceneTestCase
         IndexWriterConfig indexWriterConfig = NewIndexWriterConfig();
         indexWriterConfig.SetInfoStream(stream);
         using (Directory dir = NewDirectory())
-        using (IndexWriter writer = new AnonymousLuceneIndexIndexWriter(dir, indexWriterConfig))
+        using (IndexWriter writer = new AnonymousIndexWriter(dir, indexWriterConfig))
         {
             // we produce once DWPT with 1 doc
             writer.AddDocument(new Document());
@@ -4764,9 +4764,9 @@ public class TestIndexWriter : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexIndexWriter : IndexWriter
+    private sealed class AnonymousIndexWriter : IndexWriter
     {
-        public AnonymousLuceneIndexIndexWriter(Directory d, IndexWriterConfig conf) : base(d, conf)
+        public AnonymousIndexWriter(Directory d, IndexWriterConfig conf) : base(d, conf)
         {
         }
 
@@ -4866,7 +4866,7 @@ public class TestIndexWriter : LuceneTestCase
             using (IndexWriter writer = new IndexWriter(dir, new IndexWriterConfig().SetMergePolicy(new OneMergeWrappingMergePolicy(keepAllSegments, (merge) =>
             {
                 SetOnce<bool> onlyFinishOnce = new SetOnce<bool>();
-                return new AnonymousLuceneIndexMergePolicyOneMerge2(merge.segments, onlyFinishOnce);
+                return new AnonymousOneMerge2(merge.segments, onlyFinishOnce);
             }))))
             {
                 Document doc = new Document();
@@ -4893,7 +4893,7 @@ public class TestIndexWriter : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexMergePolicyOneMerge2 : MergePolicy.OneMerge
+    private sealed class AnonymousOneMerge2 : MergePolicy.OneMerge
     {
         public override void MergeFinished(bool success, bool segmentDropped)
         {
@@ -4902,7 +4902,7 @@ public class TestIndexWriter : LuceneTestCase
         }
 
         private readonly SetOnce<bool> onlyFinishOnce;
-        public AnonymousLuceneIndexMergePolicyOneMerge2(IEnumerable<SegmentCommitInfo> arg1, SetOnce<bool> onlyFinishOnce) : base(arg1)
+        public AnonymousOneMerge2(IEnumerable<SegmentCommitInfo> arg1, SetOnce<bool> onlyFinishOnce) : base(arg1)
         {
             this.onlyFinishOnce = onlyFinishOnce;
         }

@@ -180,7 +180,7 @@ public class MockRandomMergePolicy : MergePolicy
                 // simple no-op FilterReader
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("NOTE: MockRandomMergePolicy now swaps in a SlowCodecReaderWrapper for merging reader=" + reader);
+                    JavaSystem.Out.Println("NOTE: MockRandomMergePolicy now swaps in a SlowCodecReaderWrapper for merging reader=" + reader);
                 }
 
                 return SlowCodecReaderWrapper.Wrap(new AnonymousFilterLeafReader(new MergeReaderWrapper(reader)));
@@ -193,7 +193,7 @@ public class MockRandomMergePolicy : MergePolicy
                 // and maybe the situation can be improved in the future.
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("NOTE: MockRandomMergePolicy now swaps in a MismatchedLeafReader for merging reader=" + reader);
+                    JavaSystem.Out.Println("NOTE: MockRandomMergePolicy now swaps in a MismatchedLeafReader for merging reader=" + reader);
                 }
 
                 return new MismatchedCodecReader(reader, r);
@@ -228,7 +228,7 @@ public class MockRandomMergePolicy : MergePolicy
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("NOTE: MockRandomMergePolicy now reverses reader=" + reader);
+                    JavaSystem.Out.Println("NOTE: MockRandomMergePolicy now reverses reader=" + reader);
                 }
 
                 // Reverse the doc ID order

@@ -304,7 +304,7 @@ public class TestBasics : LuceneTestCase
         hits = topDocs.scoreDocs.Length;
         foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
         {
-            JavaSystem.@out.Println(scoreDoc.doc);
+            JavaSystem.Out.Println(scoreDoc.doc);
         }
 
         indexReader.Dispose();
@@ -334,7 +334,7 @@ public class TestBasics : LuceneTestCase
         hits = topDocs.scoreDocs.Length;
         foreach (ScoreDoc scoreDoc in topDocs.scoreDocs)
         {
-            JavaSystem.@out.Println(scoreDoc.doc);
+            JavaSystem.Out.Println(scoreDoc.doc);
         }
 
         indexReader.Dispose();

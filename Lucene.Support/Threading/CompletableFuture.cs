@@ -118,10 +118,10 @@ public class CompletableFuture<T1> : Future<T1>
         return Await(Timeout.InfiniteTimeSpan);
     }
 
-    public T1 Get(int v, TimeUnit sECONDS)
+    public T1 Get(int v, TimeUnit unit)
     {
-        ArgumentNullException.ThrowIfNull(sECONDS);
-        return Await(TimeSpan.FromMilliseconds(Math.Clamp(sECONDS.ToMillis(v), 0, int.MaxValue)));
+        ArgumentNullException.ThrowIfNull(unit);
+        return Await(TimeSpan.FromMilliseconds(Math.Clamp(unit.ToMillis(v), 0, int.MaxValue)));
     }
 
     public static CompletableFuture<JavaVoid> CompletedFuture(object value)

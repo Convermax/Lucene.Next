@@ -107,7 +107,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": now long sleep");
+                            JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": now long sleep");
                         }
 
                         Thread.Sleep(TestUtil.NextInt(Random(), 50, 500));
@@ -119,7 +119,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         Thread.Sleep(TestUtil.NextInt(Random(), 1, 10));
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": done sleep");
+                            JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": done sleep");
                         }
                     }
 
@@ -149,7 +149,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         this.pclass.writer.AdvanceSegmentInfosCounter(newSegmentCounter);
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println(Thread.CurrentThread.GetName() + " advance segment counter to " + newSegmentCounter);
+                            JavaSystem.Out.Println(Thread.CurrentThread.GetName() + " advance segment counter to " + newSegmentCounter);
                         }
 
                         this.pclass.maxAdvancedSegmentCounter.AccumulateAndGet(newSegmentCounter, Math.Max);
@@ -208,7 +208,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                                 this.pclass.delCount.AddAndGet(delSubDocs.subIDs.Count);
                                 if (VERBOSE)
                                 {
-                                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": update pack packID=" + delSubDocs.packID + " count=" + docsList.Count + " docs=" + JavaText.Format(docIDs));
+                                    JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": update pack packID=" + delSubDocs.packID + " count=" + docsList.Count + " docs=" + JavaText.Format(docIDs));
                                 }
 
                                 this.pclass.UpdateDocuments(packIDTerm, docsList);
@@ -217,7 +217,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             {
                                 if (VERBOSE)
                                 {
-                                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": add pack packID=" + packID + " count=" + docsList.Count + " docs=" + JavaText.Format(docIDs));
+                                    JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": add pack packID=" + packID + " count=" + docsList.Count + " docs=" + JavaText.Format(docIDs));
                                 }
 
                                 this.pclass.AddDocuments(packIDTerm, docsList);
@@ -228,7 +228,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             {
                                 if (VERBOSE)
                                 {
-                                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": buffer del id:" + packID);
+                                    JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": buffer del id:" + packID);
                                 }
 
                                 toDeleteSubDocs.Add(subDocs);
@@ -240,7 +240,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             string docid = doc["docid"];
                             if (VERBOSE)
                             {
-                                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": add doc docid:" + docid);
+                                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": add doc docid:" + docid);
                             }
 
                             this.pclass.AddDocument(new Term("docid", docid), doc);
@@ -249,7 +249,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             {
                                 if (VERBOSE)
                                 {
-                                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": buffer del id:" + doc["docid"]);
+                                    JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": buffer del id:" + doc["docid"]);
                                 }
 
                                 toDeleteIDs.Add(docid);
@@ -263,7 +263,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         // actually happen:
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": update doc id:" + doc["docid"]);
+                            JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": update doc id:" + doc["docid"]);
                         }
 
                         string docid = doc["docid"];
@@ -273,7 +273,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         {
                             if (VERBOSE)
                             {
-                                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": buffer del id:" + doc["docid"]);
+                                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": buffer del id:" + doc["docid"]);
                             }
 
                             toDeleteIDs.Add(docid);
@@ -284,14 +284,14 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": apply " + toDeleteIDs.Count + " deletes");
+                            JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": apply " + toDeleteIDs.Count + " deletes");
                         }
 
                         foreach (string id in toDeleteIDs)
                         {
                             if (VERBOSE)
                             {
-                                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": del term=id:" + id);
+                                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": del term=id:" + id);
                             }
 
                             this.pclass.DeleteDocuments(new Term("docid", id));
@@ -300,7 +300,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                         int count = this.pclass.delCount.AddAndGet(toDeleteIDs.Count);
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": tot " + count + " deletes");
+                            JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": tot " + count + " deletes");
                         }
 
                         delIDs.AddAll(toDeleteIDs);
@@ -314,7 +314,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                             subDocs.deleted = true;
                             if (VERBOSE)
                             {
-                                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": del subs: " + JavaText.Format(subDocs.subIDs) + " packID=" + subDocs.packID);
+                                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": del subs: " + JavaText.Format(subDocs.subIDs) + " packID=" + subDocs.packID);
                             }
 
                             delIDs.AddAll(subDocs.subIDs);
@@ -331,7 +331,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                 }
                 catch (Exception t)
                 {
-                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": hit exc");
+                    JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": hit exc");
                     t.PrintStackTrace();
                     this.pclass.failed.Set(true);
                     throw new Exception(nameof(Exception), t);
@@ -340,7 +340,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": indexing done");
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": indexing done");
             }
 
             this.pclass.DoAfterIndexingThreadDone();
@@ -384,7 +384,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: DONE search: totHits=" + totHits);
+            JavaSystem.Out.Println("TEST: DONE search: totHits=" + totHits);
         }
     }
 
@@ -394,7 +394,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": launch search thread");
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": launch search thread");
             }
 
             int iterations = 0;
@@ -477,9 +477,9 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                 }
                 catch (Exception t)
                 {
-                    JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": hit exc");
+                    JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": hit exc");
                     this.pclass.failed.Set(true);
-                    t.PrintStackTrace(JavaSystem.@out);
+                    t.PrintStackTrace(JavaSystem.Out);
                     throw new Exception(nameof(Exception), t);
                 }
             }
@@ -542,7 +542,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: now warm merged reader=" + reader);
+                JavaSystem.Out.Println("TEST: now warm merged reader=" + reader);
             }
 
             var core = SEGMENT_READER_ACCESS.GetCore((SegmentReader)reader);
@@ -565,12 +565,12 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             sum += searcher.Search(new TermQuery(new Term("body", "united")), 10).totalHits.value;
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: warm visited " + sum + " fields");
+                JavaSystem.Out.Println("TEST: warm visited " + sum + " fields");
             }
         });
         if (VERBOSE)
         {
-            conf.SetInfoStream(new AnonymousPrintStreamInfoStream(JavaSystem.@out));
+            conf.SetInfoStream(new AnonymousPrintStreamInfoStream(JavaSystem.Out));
         }
 
         writer = new IndexWriter(dir, conf);
@@ -585,7 +585,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         ThreadWrapper[] indexThreads = LaunchIndexingThreads(docs, NUM_INDEX_THREADS, MAX_ITERATIONS, delIDs, delPackIDs, allSubDocs);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: DONE start " + NUM_INDEX_THREADS + " indexing threads [" + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms]");
+            JavaSystem.Out.Println("TEST: DONE start " + NUM_INDEX_THREADS + " indexing threads [" + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms]");
         }
 
         // Let index build up a bit
@@ -593,7 +593,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         DoSearching(es, MAX_ITERATIONS);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: all searching done [" + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms]");
+            JavaSystem.Out.Println("TEST: all searching done [" + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms]");
         }
 
         foreach (ThreadWrapper thread in indexThreads)
@@ -604,13 +604,13 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         AssertTrue(writer.GetSegmentInfosCounter() >= maxAdvancedSegmentCounter.Get());
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: done join indexing threads [" + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms]; addCount=" + addCount + " delCount=" + delCount + " segmentCounter=" + writer.GetSegmentInfosCounter());
+            JavaSystem.Out.Println("TEST: done join indexing threads [" + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms]; addCount=" + addCount + " delCount=" + delCount + " segmentCounter=" + writer.GetSegmentInfosCounter());
         }
 
         IndexSearcher s = GetFinalSearcher();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: finalSearcher=" + s);
+            JavaSystem.Out.Println("TEST: finalSearcher=" + s);
         }
 
         AssertFalse(failed.Get());
@@ -621,7 +621,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             TopDocs hits = s.Search(new TermQuery(new Term("docid", id)), 1);
             if (hits.totalHits.value != 0)
             {
-                JavaSystem.@out.Println("doc id=" + id + " is supposed to be deleted, but got " + hits.totalHits.value + " hits; first docID=" + hits.scoreDocs[0].doc);
+                JavaSystem.Out.Println("doc id=" + id + " is supposed to be deleted, but got " + hits.totalHits.value + " hits; first docID=" + hits.scoreDocs[0].doc);
                 doFail = true;
             }
         }
@@ -632,7 +632,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
             TopDocs hits = s.Search(new TermQuery(new Term("packID", id)), 1);
             if (hits.totalHits.value != 0)
             {
-                JavaSystem.@out.Println("packID=" + id + " is supposed to be deleted, but got " + hits.totalHits.value + " matches");
+                JavaSystem.Out.Println("packID=" + id + " is supposed to be deleted, but got " + hits.totalHits.value + " matches");
                 doFail = true;
             }
         }
@@ -647,7 +647,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                 // We sort by relevance but the scores should be identical so sort falls back to by docID:
                 if (hits.totalHits.value != subDocs.subIDs.Count)
                 {
-                    JavaSystem.@out.Println("packID=" + subDocs.packID + ": expected " + subDocs.subIDs.Count + " hits but got " + hits.totalHits.value);
+                    JavaSystem.Out.Println("packID=" + subDocs.packID + ": expected " + subDocs.subIDs.Count + " hits but got " + hits.totalHits.value);
                     doFail = true;
                 }
                 else
@@ -710,7 +710,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
                 TopDocs hits = s.Search(new TermQuery(new Term("docid", stringID)), 1);
                 if (hits.totalHits.value != 1)
                 {
-                    JavaSystem.@out.Println("doc id=" + stringID + " is not supposed to be deleted, but got hitCount=" + hits.totalHits.value + "; delIDs=" + JavaText.Format(delIDs));
+                    JavaSystem.Out.Println("doc id=" + stringID + " is not supposed to be deleted, but got hitCount=" + hits.totalHits.value + "; delIDs=" + JavaText.Format(delIDs));
                     doFail = true;
                 }
             }
@@ -744,7 +744,7 @@ public abstract class ThreadedIndexingAndSearchingTestCase : LuceneTestCase
         dir.Dispose();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: done [" + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms]");
+            JavaSystem.Out.Println("TEST: done [" + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms]");
         }
     }
 

@@ -38,7 +38,7 @@ public class TestTermsEnum : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: " + terms.Count + " terms");
+            JavaSystem.Out.Println("TEST: " + terms.Count + " terms");
         }
 
         int upto = -1;
@@ -51,7 +51,7 @@ public class TestTermsEnum : LuceneTestCase
                 // next
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: iter next");
+                    JavaSystem.Out.Println("TEST: iter next");
                 }
 
                 isEnd = termsEnum.Next() == null;
@@ -60,7 +60,7 @@ public class TestTermsEnum : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  end");
+                        JavaSystem.Out.Println("  end");
                     }
 
                     AssertEquals(upto, terms.Count);
@@ -70,7 +70,7 @@ public class TestTermsEnum : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  got term=" + termsEnum.Term().Utf8ToString() + " expected=" + terms[upto].Utf8ToString());
+                        JavaSystem.Out.Println("  got term=" + termsEnum.Term().Utf8ToString() + " expected=" + terms[upto].Utf8ToString());
                     }
 
                     AssertTrue(upto < terms.Count);
@@ -107,14 +107,14 @@ public class TestTermsEnum : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: iter seekCeil target=" + target.Utf8ToString() + " exists=" + exists);
+                        JavaSystem.Out.Println("TEST: iter seekCeil target=" + target.Utf8ToString() + " exists=" + exists);
                     }
 
                     // seekCeil
                     TermsEnum.SeekStatus status = termsEnum.SeekCeil(target);
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  got " + status);
+                        JavaSystem.Out.Println("  got " + status);
                     }
 
                     if (upto < 0)
@@ -141,14 +141,14 @@ public class TestTermsEnum : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: iter seekExact target=" + target.Utf8ToString() + " exists=" + exists);
+                        JavaSystem.Out.Println("TEST: iter seekExact target=" + target.Utf8ToString() + " exists=" + exists);
                     }
 
                     // seekExact
                     bool result = termsEnum.SeekExact(target);
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  got " + result);
+                        JavaSystem.Out.Println("  got " + result);
                     }
 
                     if (upto < 0)
@@ -176,7 +176,7 @@ public class TestTermsEnum : LuceneTestCase
         doc.Add(new NumericDocValuesField("id", id));
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: addDoc id:" + id + " terms=" + JavaText.Format(terms));
+            JavaSystem.Out.Println("TEST: addDoc id:" + id + " terms=" + JavaText.Format(terms));
         }
 
         foreach (string s2 in terms)
@@ -242,10 +242,10 @@ public class TestTermsEnum : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: indexed terms (unicode order):");
+            JavaSystem.Out.Println("\nTEST: indexed terms (unicode order):");
             foreach (BytesRef t in termsArray)
             {
-                JavaSystem.@out.Println("  " + t.Utf8ToString() + " -> id:" + termToID[t]);
+                JavaSystem.Out.Println("  " + t.Utf8ToString() + " -> id:" + termToID[t]);
             }
         }
 
@@ -273,7 +273,7 @@ public class TestTermsEnum : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: empty automaton");
+                    JavaSystem.Out.Println("\nTEST: empty automaton");
                 }
 
                 a = Automata.MakeEmpty();
@@ -282,7 +282,7 @@ public class TestTermsEnum : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: keepPct=" + keepPct);
+                    JavaSystem.Out.Println("\nTEST: keepPct=" + keepPct);
                 }
 
                 foreach (string s in terms)
@@ -319,13 +319,13 @@ public class TestTermsEnum : LuceneTestCase
             Arrays.Sort(acceptTermsArray);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: accept terms (unicode order):");
+                JavaSystem.Out.Println("\nTEST: accept terms (unicode order):");
                 foreach (BytesRef t in acceptTermsArray)
                 {
-                    JavaSystem.@out.Println("  " + t.Utf8ToString() + (termsSet.Contains(t) ? " (exists)" : ""));
+                    JavaSystem.Out.Println("  " + t.Utf8ToString() + (termsSet.Contains(t) ? " (exists)" : ""));
                 }
 
-                JavaSystem.@out.Println(a.ToDot());
+                JavaSystem.Out.Println(a.ToDot());
             }
 
             for (int iter2 = 0; iter2 < 100; iter2++)
@@ -333,19 +333,19 @@ public class TestTermsEnum : LuceneTestCase
                 BytesRef startTerm = acceptTermsArray.Length == 0 || Random().NextBoolean() ? null : acceptTermsArray[Random().NextInt(acceptTermsArray.Length)];
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: iter2=" + iter2 + " startTerm=" + (startTerm == null ? "<null>" : startTerm.Utf8ToString()));
+                    JavaSystem.Out.Println("\nTEST: iter2=" + iter2 + " startTerm=" + (startTerm == null ? "<null>" : startTerm.Utf8ToString()));
                     if (startTerm != null)
                     {
                         int state = 0;
                         for (int idx = 0; idx < startTerm.length; idx++)
                         {
                             int label = startTerm.bytes[startTerm.offset + idx] & 0xff;
-                            JavaSystem.@out.Println("  state=" + state + " label=" + label);
+                            JavaSystem.Out.Println("  state=" + state + " label=" + label);
                             state = c.runAutomaton.Step(state, label);
                             AssertTrue(state != -1);
                         }
 
-                        JavaSystem.@out.Println("  state=" + state);
+                        JavaSystem.Out.Println("  state=" + state);
                     }
                 }
 
@@ -381,7 +381,7 @@ public class TestTermsEnum : LuceneTestCase
                     BytesRef actual = te.Next();
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST:   next() expected=" + expected.Utf8ToString() + " actual=" + (actual == null ? "null" : actual.Utf8ToString()));
+                        JavaSystem.Out.Println("TEST:   next() expected=" + expected.Utf8ToString() + " actual=" + (actual == null ? "null" : actual.Utf8ToString()));
                     }
 
                     AssertEquals(expected, actual);
@@ -671,10 +671,10 @@ public class TestTermsEnum : LuceneTestCase
         Arrays.Sort(validTerms);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: " + validTerms.Length + " terms:");
+            JavaSystem.Out.Println("TEST: " + validTerms.Length + " terms:");
             foreach (BytesRef t in validTerms)
             {
-                JavaSystem.@out.Println("  " + t.Utf8ToString() + " " + t);
+                JavaSystem.Out.Println("  " + t.Utf8ToString() + " " + t);
             }
         }
 
@@ -693,7 +693,7 @@ public class TestTermsEnum : LuceneTestCase
                 termState = null;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: invalid term=" + t.Utf8ToString());
+                    JavaSystem.Out.Println("\nTEST: invalid term=" + t.Utf8ToString());
                 }
 
                 loc = Arrays.BinarySearch(validTerms, t);
@@ -707,7 +707,7 @@ public class TestTermsEnum : LuceneTestCase
                 termState = ts.state;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: valid termState term=" + t.Utf8ToString());
+                    JavaSystem.Out.Println("\nTEST: valid termState term=" + t.Utf8ToString());
                 }
             }
             else
@@ -718,7 +718,7 @@ public class TestTermsEnum : LuceneTestCase
                 termState = null;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: valid term=" + t.Utf8ToString());
+                    JavaSystem.Out.Println("\nTEST: valid term=" + t.Utf8ToString());
                 }
             }
 
@@ -728,7 +728,7 @@ public class TestTermsEnum : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  seekExact termState");
+                    JavaSystem.Out.Println("  seekExact termState");
                 }
 
                 te.SeekExact(t, termState);
@@ -737,7 +737,7 @@ public class TestTermsEnum : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  seekExact");
+                    JavaSystem.Out.Println("  seekExact");
                 }
 
                 AssertEquals(loc >= 0, te.SeekExact(t));
@@ -746,13 +746,13 @@ public class TestTermsEnum : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  seekCeil");
+                    JavaSystem.Out.Println("  seekCeil");
                 }
 
                 TermsEnum.SeekStatus result = te.SeekCeil(t);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  got " + result);
+                    JavaSystem.Out.Println("  got " + result);
                 }
 
                 if (loc >= 0)
@@ -796,7 +796,7 @@ public class TestTermsEnum : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: next loc=" + loc + " of " + validTerms.Length);
+                    JavaSystem.Out.Println("\nTEST: next loc=" + loc + " of " + validTerms.Length);
                 }
 
                 BytesRef t2 = te.Next();
@@ -972,7 +972,7 @@ public class TestTermsEnum : LuceneTestCase
         int numTerms = AtLeast(100);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: " + numTerms + " terms; prefix=" + prefix);
+            JavaSystem.Out.Println("TEST: " + numTerms + " terms; prefix=" + prefix);
         }
 
         while (terms.Count < numTerms)
@@ -991,7 +991,7 @@ public class TestTermsEnum : LuceneTestCase
         IndexReader r = w.GetReader();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: reader=" + r);
+            JavaSystem.Out.Println("\nTEST: reader=" + r);
         }
 
         TermsEnum termsEnum = MultiTerms.GetTerms(r, "id").GetEnumerator();
@@ -1017,8 +1017,8 @@ public class TestTermsEnum : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: try term=" + term);
-                JavaSystem.@out.Println("  shouldExist?=" + shouldExist);
+                JavaSystem.Out.Println("\nTEST: try term=" + term);
+                JavaSystem.Out.Println("  shouldExist?=" + shouldExist);
             }
 
             BytesRef termBytesRef = NewBytesRef(term);
@@ -1079,7 +1079,7 @@ public class TestTermsEnum : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: termCount=" + termCount + " add term=" + termsList[termCount].Utf8ToString());
+                JavaSystem.Out.Println("\nTEST: termCount=" + termCount + " add term=" + termsList[termCount].Utf8ToString());
             }
 
             sb.Append(' ');

@@ -470,10 +470,10 @@ public class TestHnswUtil : LuceneTestCase
             }
 
             int finalCount = count;
-            return new AnonymousLuceneUtilHnswHnswGraphNodesIterator(finalCount, this, level);
+            return new AnonymousNodesIterator(finalCount, this, level);
         }
 
-        private sealed class AnonymousLuceneUtilHnswHnswGraphNodesIterator : HnswGraph.NodesIterator
+        private sealed class AnonymousNodesIterator : HnswGraph.NodesIterator
         {
             internal int cur = -1;
             internal int curCount = 0;
@@ -504,7 +504,7 @@ public class TestHnswUtil : LuceneTestCase
             private readonly int finalCount;
             private readonly MockGraph pclass;
             private readonly int level;
-            public AnonymousLuceneUtilHnswHnswGraphNodesIterator(int finalCount, MockGraph pclass, int level) : base(finalCount)
+            public AnonymousNodesIterator(int finalCount, MockGraph pclass, int level) : base(finalCount)
             {
                 this.finalCount = finalCount;
                 this.pclass = pclass;

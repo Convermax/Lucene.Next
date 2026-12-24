@@ -938,7 +938,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
             string text = RandomWDFText();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: text=" + text + " len=" + text.Length);
+                JavaSystem.Out.Println("\nTEST: text=" + text + " len=" + text.Length);
             }
 
             int flags = 0;
@@ -1001,7 +1001,7 @@ public class TestWordDelimiterGraphFilter : BaseTokenStreamTestCase
         {
             foreach (string path in expected)
             {
-                JavaSystem.@out.Println("  " + path);
+                JavaSystem.Out.Println("  " + path);
             }
         }
 

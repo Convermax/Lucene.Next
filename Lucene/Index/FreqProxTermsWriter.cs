@@ -79,7 +79,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         {
             Sorter.DocMap docMap = sortMap;
             FieldInfos infos = state.fieldInfos;
-            fields = new AnonymousLuceneIndexFilterLeafReaderFilterFields(fields, infos, docMap);
+            fields = new AnonymousFilterFields(fields, infos, docMap);
         }
 
         FieldsConsumer consumer = state.segmentInfo.GetCodec().PostingsFormat().FieldsConsumer(state);
@@ -96,7 +96,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
         consumer.Dispose();
     }
 
-    private sealed class AnonymousLuceneIndexFilterLeafReaderFilterFields : FilterLeafReader.FilterFields
+    private sealed class AnonymousFilterFields : FilterLeafReader.FilterFields
     {
         public override Terms Terms(string field)
         {
@@ -113,7 +113,7 @@ internal sealed class FreqProxTermsWriter : TermsHash
 
         private readonly FieldInfos infos;
         private readonly Sorter.DocMap docMap;
-        public AnonymousLuceneIndexFilterLeafReaderFilterFields(Fields fields, FieldInfos infos, Sorter.DocMap docMap) : base(fields)
+        public AnonymousFilterFields(Fields fields, FieldInfos infos, Sorter.DocMap docMap) : base(fields)
         {
             this.infos = infos;
             this.docMap = docMap;

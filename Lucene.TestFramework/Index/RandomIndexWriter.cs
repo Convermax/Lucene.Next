@@ -60,7 +60,7 @@ public class RandomIndexWriter : IDisposable
         {
             if (LuceneTestCase.VERBOSE)
             {
-                JavaSystem.@out.Println("RIW: open writer from reader");
+                JavaSystem.Out.Println("RIW: open writer from reader");
             }
 
             reader = DirectoryReader.Open(dir);
@@ -71,7 +71,7 @@ public class RandomIndexWriter : IDisposable
         bool success = false;
         try
         {
-            iw = new AnonymousLuceneIndexIndexWriter(dir, conf);
+            iw = new AnonymousIndexWriter(dir, conf);
             success = true;
         }
         finally
@@ -92,9 +92,9 @@ public class RandomIndexWriter : IDisposable
         return iw;
     }
 
-    private sealed class AnonymousLuceneIndexIndexWriter : IndexWriter
+    private sealed class AnonymousIndexWriter : IndexWriter
     {
-        public AnonymousLuceneIndexIndexWriter(Directory d, IndexWriterConfig conf) : base(d, conf)
+        public AnonymousIndexWriter(Directory d, IndexWriterConfig conf) : base(d, conf)
         {
         }
 
@@ -160,7 +160,7 @@ public class RandomIndexWriter : IDisposable
 
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("RIW dir=" + dir);
+            JavaSystem.Out.Println("RIW dir=" + dir);
         }
 
         // Make sure we sometimes test indices that don't get
@@ -260,7 +260,7 @@ public class RandomIndexWriter : IDisposable
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("RIW.add/updateDocument: now doing a flush at docCount=" + docCount);
+                    JavaSystem.Out.Println("RIW.add/updateDocument: now doing a flush at docCount=" + docCount);
                 }
 
                 w.Flush();
@@ -269,7 +269,7 @@ public class RandomIndexWriter : IDisposable
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("RIW.add/updateDocument: now doing a commit at docCount=" + docCount);
+                    JavaSystem.Out.Println("RIW.add/updateDocument: now doing a commit at docCount=" + docCount);
                 }
 
                 w.Commit();
@@ -288,7 +288,7 @@ public class RandomIndexWriter : IDisposable
     {
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("RIW.add/updateDocument: now flushing the largest writer at docCount=" + docCount);
+            JavaSystem.Out.Println("RIW.add/updateDocument: now flushing the largest writer at docCount=" + docCount);
         }
 
         int threadPoolSize = INDEX_WRITER_ACCESS.GetDocWriterThreadPoolSize(w);
@@ -546,7 +546,7 @@ public class RandomIndexWriter : IDisposable
                 // full forceMerge
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("RIW: doRandomForceMerge(1)");
+                    JavaSystem.Out.Println("RIW: doRandomForceMerge(1)");
                 }
 
                 w.ForceMerge(1);
@@ -557,7 +557,7 @@ public class RandomIndexWriter : IDisposable
                 int limit = TestUtil.NextInt(r, 1, segCount);
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("RIW: doRandomForceMerge(" + limit + ")");
+                    JavaSystem.Out.Println("RIW: doRandomForceMerge(" + limit + ")");
                 }
 
                 w.ForceMerge(limit);
@@ -571,7 +571,7 @@ public class RandomIndexWriter : IDisposable
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("RIW: do random forceMergeDeletes()");
+                    JavaSystem.Out.Println("RIW: do random forceMergeDeletes()");
                 }
 
                 w.ForceMergeDeletes();
@@ -593,7 +593,7 @@ public class RandomIndexWriter : IDisposable
             // if we have soft deletes we can't open from a directory
             if (LuceneTestCase.VERBOSE)
             {
-                JavaSystem.@out.Println("RIW.getReader: use NRT reader");
+                JavaSystem.Out.Println("RIW.getReader: use NRT reader");
             }
 
             if (r.NextInt(5) == 1)
@@ -607,7 +607,7 @@ public class RandomIndexWriter : IDisposable
         {
             if (LuceneTestCase.VERBOSE)
             {
-                JavaSystem.@out.Println("RIW.getReader: open new reader");
+                JavaSystem.Out.Println("RIW.getReader: open new reader");
             }
 
             w.Commit();

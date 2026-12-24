@@ -31,7 +31,7 @@ public class TestClassloadingDeadlock : JUnitAssert
         string codecName = new List<string>(avail)[rnd.NextInt(avail.Count)];
         string pfName = new List<string>(avail = PostingsFormat.AvailablePostingsFormats())[rnd.NextInt(avail.Count)];
         string dvfName = new List<string>(avail = DocValuesFormat.AvailableDocValuesFormats())[rnd.NextInt(avail.Count)];
-        JavaSystem.@out.Printf(Locale.ROOT, "codec: %s, pf: %s, dvf: %s%n", codecName, pfName, dvfName);
+        JavaSystem.Out.Printf(Locale.ROOT, "codec: %s, pf: %s, dvf: %s%n", codecName, pfName, dvfName);
         IList<string> args = new List<string>();
         args.Add(System.IO.Path.Combine(JavaSystem.GetProperty("java.home"), "bin", "java"));
         args.AddAll(LuceneTestCase.GetJvmForkArguments());
@@ -59,8 +59,8 @@ public class TestClassloadingDeadlock : JUnitAssert
         {
             if (!success)
             {
-                JavaSystem.@out.Println("Subprocess emitted the following output:");
-                JavaSystem.@out.Write(Files.ReadAllBytes(output));
+                JavaSystem.Out.Println("Subprocess emitted the following output:");
+                JavaSystem.Out.Write(Files.ReadAllBytes(output));
             }
         }
     }
@@ -90,8 +90,8 @@ public class TestClassloadingDeadlock : JUnitAssert
             {
                 lock (args)
                 {
-                    JavaSystem.err.Println(Thread.CurrentThread.GetName() + " failed to call racy method:");
-                    t.PrintStackTrace(JavaSystem.err);
+                    JavaSystem.Err.Println(Thread.CurrentThread.GetName() + " failed to call racy method:");
+                    t.PrintStackTrace(JavaSystem.Err);
                 }
 
                 // signal failure to caller
@@ -102,10 +102,10 @@ public class TestClassloadingDeadlock : JUnitAssert
         if (!pool.AwaitTermination(MAX_TIME_SECONDS, TimeUnit.SECONDS))
         {
             // Try to collect stacks so that we can better diagnose the failure.
-            JavaSystem.err.Println("Pool didn't return after " + MAX_TIME_SECONDS + " seconds, classloader deadlock? Dumping stack traces.");
+            JavaSystem.Err.Println("Pool didn't return after " + MAX_TIME_SECONDS + " seconds, classloader deadlock? Dumping stack traces.");
             foreach (ThreadWrapper t in allThreads)
             {
-                JavaSystem.err.Println("# Thread: " + t + ", " + "state: " + t.GetState() + ", " + "stack:\n\t" + Arrays.Stream(t.GetStackTrace()).Map(Convert.ToString).Collect(Collectors.Joining("\t")) + "\n");
+                JavaSystem.Err.Println("# Thread: " + t + ", " + "state: " + t.GetState() + ", " + "stack:\n\t" + Arrays.Stream(t.GetStackTrace()).Map(Convert.ToString).Collect(Collectors.Joining("\t")) + "\n");
             }
 
             // signal failure to caller

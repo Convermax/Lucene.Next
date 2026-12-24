@@ -643,7 +643,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
             return new AnonymousPointValues(values);
         }
 
-        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+        private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
         {
             public override void Visit(int docID, byte[] packedValue)
             {
@@ -667,18 +667,18 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
             private readonly PointValues.IntersectVisitor visitor;
             private readonly int docStart;
-            public AnonymousLuceneIndexPointValuesIntersectVisitor(PointValues.IntersectVisitor visitor, int docStart)
+            public AnonymousIntersectVisitor(PointValues.IntersectVisitor visitor, int docStart)
             {
                 this.visitor = visitor;
                 this.docStart = docStart;
             }
         }
 
-        private sealed class AnonymousLuceneIndexPointValuesPointTree : PointValues.PointTree
+        private sealed class AnonymousPointTree : PointValues.PointTree
         {
             private IList<PointValuesSub> values;
 
-            public AnonymousLuceneIndexPointValuesPointTree(IList<PointValuesSub> values)
+            public AnonymousPointTree(IList<PointValuesSub> values)
             {
                 this.values = values;
             }
@@ -706,7 +706,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
 
             private PointValues.IntersectVisitor WrapIntersectVisitor(PointValues.IntersectVisitor visitor, int docStart)
             {
-                return new AnonymousLuceneIndexPointValuesIntersectVisitor(visitor, docStart);
+                return new AnonymousIntersectVisitor(visitor, docStart);
             }
 
             public long Size()
@@ -801,7 +801,7 @@ internal sealed class SlowCompositeCodecReaderWrapper : CodecReader
         {
             public override PointValues.PointTree GetPointTree()
             {
-                return new AnonymousLuceneIndexPointValuesPointTree(values);
+                return new AnonymousPointTree(values);
             }
 
             public override byte[] GetMinPackedValue()

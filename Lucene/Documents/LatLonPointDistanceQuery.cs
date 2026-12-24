@@ -133,7 +133,7 @@ internal sealed class LatLonPointDistanceQuery : Query
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
         private AnonymousConstantScoreWeight pclass;
@@ -179,14 +179,14 @@ internal sealed class LatLonPointDistanceQuery : Query
         }
 
         private readonly DocIdSetBuilder result;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(AnonymousConstantScoreWeight pclass, DocIdSetBuilder result)
+        public AnonymousIntersectVisitor(AnonymousConstantScoreWeight pclass, DocIdSetBuilder result)
         {
             this.result = result;
             this.pclass = pclass;
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor1 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -246,7 +246,7 @@ internal sealed class LatLonPointDistanceQuery : Query
         private readonly FixedBitSet result;
         private readonly long[] cost;
         private AnonymousConstantScoreWeight pclass;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor1(AnonymousConstantScoreWeight pclass, FixedBitSet result, long[] cost)
+        public AnonymousIntersectVisitor1(AnonymousConstantScoreWeight pclass, FixedBitSet result, long[] cost)
         {
             this.result = result;
             this.cost = cost;
@@ -343,7 +343,7 @@ internal sealed class LatLonPointDistanceQuery : Query
         /// </summary>
         private PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
         {
-            return new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result);
+            return new AnonymousIntersectVisitor(this, result);
         }
 
         /// <summary>
@@ -351,7 +351,7 @@ internal sealed class LatLonPointDistanceQuery : Query
         /// </summary>
         internal PointValues.IntersectVisitor GetInverseIntersectVisitor(FixedBitSet result, long[] cost)
         {
-            return new AnonymousLuceneIndexPointValuesIntersectVisitor1(this, result, cost);
+            return new AnonymousIntersectVisitor1(this, result, cost);
         }
 
         private readonly LatLonPointDistanceQuery pclass;

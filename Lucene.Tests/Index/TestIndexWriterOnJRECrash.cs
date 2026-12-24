@@ -78,7 +78,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
         ProcessBuilder pb = new ProcessBuilder(cmd).Directory(tempDir.ToFile()).RedirectInput(Redirect.INHERIT).RedirectErrorStream(true);
         Process p = pb.Start();
         // We pump everything to stderr.
-        System.IO.TextWriter childOut = JavaSystem.err;
+        System.IO.TextWriter childOut = JavaSystem.Err;
         ThreadWrapper stdoutPumper = ThreadPumper.Start(p.StandardInput.BaseStream, childOut);
         try
         {
@@ -133,7 +133,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
                 }
                 catch (System.IO.IOException e)
                 {
-                    JavaSystem.err.Println("Couldn't pipe from the forked process: " + e);
+                    JavaSystem.Err.Println("Couldn't pipe from the forked process: " + e);
                 }
             }
 
@@ -183,7 +183,7 @@ public class TestIndexWriterOnJRECrash : TestNRTThreads
                     {
                         if (VERBOSE)
                         {
-                            JavaSystem.err.Println("Checking index: " + dirPath);
+                            JavaSystem.Err.Println("Checking index: " + dirPath);
                         }
 
                         // LUCENE-4738: if we crashed while writing first

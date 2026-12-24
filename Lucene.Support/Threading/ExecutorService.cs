@@ -4,7 +4,7 @@ public abstract class ExecutorService : Executor, IDisposable
 {
     private volatile bool shut;
 
-    public abstract bool AwaitTermination(long v, TimeUnit sECONDS);
+    public abstract bool AwaitTermination(long v, TimeUnit unit);
     public abstract void Dispose();
 
     public IEnumerable<CompletableFuture<T>> InvokeAll<T>(IList<Func<T>> tasks)

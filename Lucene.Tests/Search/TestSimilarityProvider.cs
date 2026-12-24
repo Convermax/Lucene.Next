@@ -90,10 +90,10 @@ public class TestSimilarityProvider : LuceneTestCase
 
         public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
-            return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer();
+            return new AnonymousSimScorer();
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Similarity.SimScorer
+        private sealed class AnonymousSimScorer : Similarity.SimScorer
         {
             public override float Score(float freq, long norm)
             {
@@ -111,10 +111,10 @@ public class TestSimilarityProvider : LuceneTestCase
 
         public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
-            return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1();
+            return new AnonymousSimScorer1();
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1 : Similarity.SimScorer
+        private sealed class AnonymousSimScorer1 : Similarity.SimScorer
         {
             public override float Score(float freq, long norm)
             {

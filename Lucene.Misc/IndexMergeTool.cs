@@ -45,7 +45,7 @@ public class IndexMergeTool
                         options.maxSegments = int.Parse(args[++index], CultureInfo.InvariantCulture);
                         break;
                     case "-verbose":
-                        options.config.SetInfoStream(JavaSystem.err);
+                        options.config.SetInfoStream(JavaSystem.Err);
                         break;
                     default:
                         throw new ArgumentException("unrecognized option: '" + args[index] + "'\n" + USAGE);
@@ -77,7 +77,7 @@ public class IndexMergeTool
         }
         catch (ArgumentException e)
         {
-            JavaSystem.err.Println(e.GetMessage());
+            JavaSystem.Err.Println(e.GetMessage());
             JavaSystem.Exit(2);
         }
 
@@ -90,15 +90,15 @@ public class IndexMergeTool
         }
 
         IndexWriter writer = new IndexWriter(mergedIndex, options.config);
-        JavaSystem.@out.Println("Merging...");
+        JavaSystem.Out.Println("Merging...");
         writer.AddIndexes(indexes);
         if (options.maxSegments > 0)
         {
-            JavaSystem.@out.Println("Force-merging to " + options.maxSegments + "...");
+            JavaSystem.Out.Println("Force-merging to " + options.maxSegments + "...");
             writer.ForceMerge(options.maxSegments);
         }
 
         writer.Dispose();
-        JavaSystem.@out.Println("Done.");
+        JavaSystem.Out.Println("Done.");
     }
 }

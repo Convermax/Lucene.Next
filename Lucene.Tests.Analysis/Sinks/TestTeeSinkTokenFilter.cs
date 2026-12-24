@@ -162,7 +162,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
         for (int k = 0; k < tokCount.Length; k++)
         {
             StringBuilder buffer = new StringBuilder();
-            JavaSystem.@out.Println("-----Tokens: " + tokCount[k] + "-----");
+            JavaSystem.Out.Println("-----Tokens: " + tokCount[k] + "-----");
             for (int i = 0; i < tokCount[k]; i++)
             {
                 buffer.Append(English.IntToEnglish(i).ToUpperCase(Locale.ROOT)).Append(' ');
@@ -204,7 +204,7 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                 }
 
                 long finish = JavaSystem.NanoTime();
-                JavaSystem.@out.Println(("ModCount: " + modCounts[j]) + (" Two fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
+                JavaSystem.Out.Println(("ModCount: " + modCounts[j]) + (" Two fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
                 int sinkPos = 0;
                 // simulate one field with one sink
                 start = JavaSystem.NanoTime();
@@ -227,11 +227,11 @@ public class TestTeeSinkTokenFilter : BaseTokenStreamTestCase
                 }
 
                 finish = JavaSystem.NanoTime();
-                JavaSystem.@out.Println(("ModCount: " + modCounts[j]) + (" Tee fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
+                JavaSystem.Out.Println(("ModCount: " + modCounts[j]) + (" Tee fields took " + TimeUnit.NANOSECONDS.ToMillis(finish - start) + " ms"));
                 AssertTrue(sinkPos + " does not equal: " + tfPos, sinkPos == tfPos);
             }
 
-            JavaSystem.@out.Println("- End Tokens: " + tokCount[k] + "-----");
+            JavaSystem.Out.Println("- End Tokens: " + tokCount[k] + "-----");
         }
     }
 

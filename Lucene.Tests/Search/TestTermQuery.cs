@@ -177,11 +177,11 @@ public class TestTermQuery : LuceneTestCase
 
     private class NoSeekDirectoryReader : FilterDirectoryReader
     {
-        public NoSeekDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+        public NoSeekDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousSubReaderWrapper())
         {
         }
 
-        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
+        private sealed class AnonymousSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
         {
             public override LeafReader Wrap(LeafReader reader)
             {
@@ -209,12 +209,12 @@ public class TestTermQuery : LuceneTestCase
         public override Terms Terms(string field)
         {
             Terms terms = base.Terms(field);
-            return terms == null ? null : new AnonymousLuceneIndexFilterLeafReaderFilterTerms(terms);
+            return terms == null ? null : new AnonymousFilterTerms(terms);
         }
 
-        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : FilterLeafReader.FilterTermsEnum
+        private sealed class AnonymousFilterTermsEnum : FilterLeafReader.FilterTermsEnum
         {
-            public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(TermsEnum @in) : base(@in)
+            public AnonymousFilterTermsEnum(TermsEnum @in) : base(@in)
             {
             }
 
@@ -244,15 +244,15 @@ public class TestTermQuery : LuceneTestCase
             }
         }
 
-        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : FilterLeafReader.FilterTerms
+        private sealed class AnonymousFilterTerms : FilterLeafReader.FilterTerms
         {
-            public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms @in) : base(@in)
+            public AnonymousFilterTerms(Terms @in) : base(@in)
             {
             }
 
             public override TermsEnum GetEnumerator()
             {
-                return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(base.GetEnumerator());
+                return new AnonymousFilterTermsEnum(base.GetEnumerator());
             }
         }
 

@@ -24,6 +24,7 @@
     <Compile Remove="Util\TestSysoutsLimits.cs" />
     <Compile Remove="Util\TestTestObjectInputFilterFactory.cs" />
     <Compile Remove="Util\TestWorstCaseTestBehavior.cs" />
+    <Compile Remove="Util\WithNestedTests.cs" />
   </ItemGroup>
 
   <ItemGroup>

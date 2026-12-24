@@ -41,10 +41,10 @@ internal sealed class XYPointInGeometryQuery : Query
 
     private PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result, Component2D tree)
     {
-        return new AnonymousLuceneIndexPointValuesIntersectVisitor(result, tree);
+        return new AnonymousIntersectVisitor(result, tree);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
         public override void Grow(int count)
@@ -98,7 +98,7 @@ internal sealed class XYPointInGeometryQuery : Query
 
         private readonly DocIdSetBuilder result;
         private readonly Component2D tree;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(DocIdSetBuilder result, Component2D tree)
+        public AnonymousIntersectVisitor(DocIdSetBuilder result, Component2D tree)
         {
             this.result = result;
             this.tree = tree;

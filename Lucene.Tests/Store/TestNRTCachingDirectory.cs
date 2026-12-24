@@ -32,7 +32,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
         int numDocs = TestUtil.NextInt(Random(), 100, 400);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: numDocs=" + numDocs);
+            JavaSystem.Out.Println("TEST: numDocs=" + numDocs);
         }
 
         IList<BytesRef> ids = new List<BytesRef>();
@@ -76,7 +76,7 @@ public class TestNRTCachingDirectory : BaseDirectoryTestCase
         string[] cachedFiles = cachedDir.ListCachedFiles();
         foreach (string file in cachedFiles)
         {
-            JavaSystem.@out.Println("FAIL: cached file " + file + " remains after sync");
+            JavaSystem.Out.Println("FAIL: cached file " + file + " remains after sync");
         }
 
         AssertEquals(0, cachedFiles.Length);

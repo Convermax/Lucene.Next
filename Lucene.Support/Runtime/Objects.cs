@@ -322,12 +322,12 @@ public class Objects
         return hc.ToHashCode();
     }
 
-    public static int Hash(params object[] objList)
+    public static int Hash(params object[] values)
     {
-        if (objList is null)
+        if (values is null)
             return 0;
         var hc = new HashCode();
-        foreach (var item in objList)
+        foreach (var item in values)
         {
             hc.Add(GetBetterHashCode(item));
         }
@@ -341,26 +341,26 @@ public class Objects
         return dic is IIdentityMap ? dic.GetHashCode() : MapHashCode(dic);
     }
 
-    public static int Hash(params IEquatable<object>[] objList)
+    public static int Hash(params IEquatable<object>[] values)
     {
-        if (objList is null)
+        if (values is null)
             return 0;
         var hc = new HashCode();
-        foreach (var item in objList)
+        foreach (var item in values)
         {
             hc.Add(item?.GetHashCode() ?? 0);
         }
         return hc.ToHashCode();
     }
 
-    public static int Hash<T>(IList<T> objList)
+    public static int Hash<T>(IList<T> values)
         where T : IComparable<T>
     {
-        if (objList is null)
+        if (values is null)
             return 0;
         var hc = new HashCode();
         var maxItems = MaxHashInCollections;
-        foreach (var item in objList)
+        foreach (var item in values)
         {
             if (maxItems-- == 0)
                 break;
@@ -369,13 +369,13 @@ public class Objects
         return hc.ToHashCode();
     }
 
-    public static int Hash<T>(params T[] objList)
+    public static int Hash<T>(params T[] values)
         where T : IComparable<T>
     {
-        if (objList is null)
+        if (values is null)
             return 0;
         var hc = new HashCode();
-        foreach (var item in objList)
+        foreach (var item in values)
         {
             hc.Add(item is null ? 0 : item.GetHashCode());
         }

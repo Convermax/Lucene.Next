@@ -47,7 +47,7 @@ public class TestRuleAssertionsRequired : TestRule
                 msg += " but -Dtests.asserts=false";
             }
 
-            JavaSystem.err.Println(msg);
+            JavaSystem.Err.Println(msg);
             throw new Exception(msg);
         }
     }

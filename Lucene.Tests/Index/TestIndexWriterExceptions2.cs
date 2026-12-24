@@ -247,17 +247,17 @@ public class TestIndexWriterExceptions2 : LuceneTestCase
         }
         catch (Exception t)
         {
-            JavaSystem.@out.Println("Unexpected exception: dumping fake-exception-log:...");
+            JavaSystem.Out.Println("Unexpected exception: dumping fake-exception-log:...");
             exceptionStream.Flush();
-            JavaSystem.@out.Println(exceptionLog.ToString(UTF8));
-            JavaSystem.@out.Flush();
+            JavaSystem.Out.Println(exceptionLog.ToString(UTF8));
+            JavaSystem.Out.Flush();
             Rethrow.DoRethrow(t);
         }
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST PASSED: dumping fake-exception-log:...");
-            JavaSystem.@out.Println(exceptionLog.ToString(UTF8));
+            JavaSystem.Out.Println("TEST PASSED: dumping fake-exception-log:...");
+            JavaSystem.Out.Println(exceptionLog.ToString(UTF8));
         }
     }
 

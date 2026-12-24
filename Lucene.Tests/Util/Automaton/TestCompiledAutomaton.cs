@@ -46,10 +46,10 @@ public class TestCompiledAutomaton : LuceneTestCase
         Arrays.Sort(termBytes);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: terms in unicode order");
+            JavaSystem.Out.Println("\nTEST: terms in unicode order");
             foreach (BytesRef t in termBytes)
             {
-                JavaSystem.@out.Println("  " + t.Utf8ToString());
+                JavaSystem.Out.Println("  " + t.Utf8ToString());
             } // System.out.println(c.utf8.toDot());
         }
 
@@ -58,7 +58,7 @@ public class TestCompiledAutomaton : LuceneTestCase
             string s = Random().NextInt(10) == 1 ? terms[Random().NextInt(terms.Length)] : RandomString();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: floor(" + s + ")");
+                JavaSystem.Out.Println("\nTEST: floor(" + s + ")");
             }
 
             int loc = Arrays.BinarySearch(termBytes, new BytesRef(s));
@@ -83,7 +83,7 @@ public class TestCompiledAutomaton : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  expected=" + expected);
+                JavaSystem.Out.Println("  expected=" + expected);
             }
 
             TestFloor(c, s, expected);

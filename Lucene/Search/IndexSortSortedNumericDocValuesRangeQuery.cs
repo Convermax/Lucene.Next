@@ -207,7 +207,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         if (pointTree.MoveToChild() == false)
         {
             ValueAndDoc vd = new ValueAndDoc();
-            pointTree.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(vd, comparator, lastDoc, value, allowEqual));
+            pointTree.VisitDocValues(new AnonymousIntersectVisitor(vd, comparator, lastDoc, value, allowEqual));
             if (vd.value != null)
             {
                 return vd;
@@ -234,7 +234,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         return null;
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         private ValueAndDoc vd;
         private ByteArrayComparator comparator;
@@ -242,7 +242,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         private byte[] value;
         private bool allowEqual;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(ValueAndDoc vd, ByteArrayComparator comparator, bool lastDoc, byte[] value, bool allowEqual)
+        public AnonymousIntersectVisitor(ValueAndDoc vd, ByteArrayComparator comparator, bool lastDoc, byte[] value, bool allowEqual)
         {
             this.vd = vd;
             this.comparator = comparator;
@@ -364,7 +364,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
                 {
                     -1
                 };
-                next.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor1(comparator, value, lastDoc));
+                next.VisitDocValues(new AnonymousIntersectVisitor1(comparator, value, lastDoc));
                 if (lastDoc[0] != -1)
                 {
                     return lastDoc[0];
@@ -390,13 +390,13 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         return -1;
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor1 : PointValues.IntersectVisitor
     {
         private ByteArrayComparator comparator;
         private byte[] value;
         private int[] lastDoc;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor1(ByteArrayComparator comparator, byte[] value, int[] lastDoc)
+        public AnonymousIntersectVisitor1(ByteArrayComparator comparator, byte[] value, int[] lastDoc)
         {
             this.comparator = comparator;
             this.value = value;

@@ -15,7 +15,7 @@ public class TestMultiFields : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: iter=" + iter);
+                JavaSystem.Out.Println("TEST: iter=" + iter);
             }
 
             Directory dir = NewDirectory();
@@ -32,7 +32,7 @@ public class TestMultiFields : LuceneTestCase
             bool onlyUniqueTerms = Random().NextBoolean();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: onlyUniqueTerms=" + onlyUniqueTerms + " numDocs=" + numDocs);
+                JavaSystem.Out.Println("TEST: onlyUniqueTerms=" + onlyUniqueTerms + " numDocs=" + numDocs);
             }
 
             HashSet<BytesRef> uniqueTerms = new HashSet<BytesRef>();
@@ -74,7 +74,7 @@ public class TestMultiFields : LuceneTestCase
                     w.DeleteDocuments(new Term("id", "" + delID));
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: delete " + delID);
+                        JavaSystem.Out.Println("TEST: delete " + delID);
                     }
                 }
             }
@@ -83,19 +83,19 @@ public class TestMultiFields : LuceneTestCase
             {
                 IList<BytesRef> termsList = new List<BytesRef>(uniqueTerms);
                 Collections.Sort(termsList);
-                JavaSystem.@out.Println("TEST: terms in UTF-8 order:");
+                JavaSystem.Out.Println("TEST: terms in UTF-8 order:");
                 foreach (BytesRef b in termsList)
                 {
-                    JavaSystem.@out.Println("  " + UnicodeUtil.ToHexString(b.Utf8ToString()) + " " + b);
+                    JavaSystem.Out.Println("  " + UnicodeUtil.ToHexString(b.Utf8ToString()) + " " + b);
                     foreach (int docID in docs[b])
                     {
                         if (deleted.Contains(docID))
                         {
-                            JavaSystem.@out.Println("    " + docID + " (deleted)");
+                            JavaSystem.Out.Println("    " + docID + " (deleted)");
                         }
                         else
                         {
-                            JavaSystem.@out.Println("    " + docID);
+                            JavaSystem.Out.Println("    " + docID);
                         }
                     }
                 }
@@ -105,7 +105,7 @@ public class TestMultiFields : LuceneTestCase
             w.Dispose();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: reader=" + reader);
+                JavaSystem.Out.Println("TEST: reader=" + reader);
             }
 
             Bits liveDocs = MultiBits.GetLiveDocs(reader);
@@ -119,7 +119,7 @@ public class TestMultiFields : LuceneTestCase
                 BytesRef term = terms[Random().NextInt(terms.Count)];
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: seek term=" + UnicodeUtil.ToHexString(term.Utf8ToString()) + " " + term);
+                    JavaSystem.Out.Println("TEST: seek term=" + UnicodeUtil.ToHexString(term.Utf8ToString()) + " " + term);
                 }
 
                 PostingsEnum postingsEnum = TestUtil.Docs(Random(), reader, "field", term, null, PostingsEnum.NONE);

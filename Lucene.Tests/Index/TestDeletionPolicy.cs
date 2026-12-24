@@ -117,7 +117,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: onInit");
+                JavaSystem.Out.Println("TEST: onInit");
             }
 
             this.pclass.VerifyCommitOrder(commits);
@@ -130,7 +130,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: onCommit");
+                JavaSystem.Out.Println("TEST: onCommit");
             }
 
             this.pclass.VerifyCommitOrder(commits);
@@ -306,7 +306,7 @@ public class TestDeletionPolicy : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: cycle pass=" + pass);
+                JavaSystem.Out.Println("TEST: cycle pass=" + pass);
             }
 
             bool useCompoundFile = (pass % 2) != 0;
@@ -334,7 +334,7 @@ public class TestDeletionPolicy : LuceneTestCase
                 conf.GetCodec().CompoundFormat().SetShouldUseCompoundFile(useCompoundFile);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: open writer for forceMerge");
+                    JavaSystem.Out.Println("TEST: open writer for forceMerge");
                 }
 
                 writer = new IndexWriter(dir, conf);

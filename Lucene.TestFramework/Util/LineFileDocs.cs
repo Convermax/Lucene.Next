@@ -97,7 +97,7 @@ public class LineFileDocs : IDisposable
                     SeekableByteChannel channel = Files.NewByteChannel(file);
                     if (LuceneTestCase.VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: LineFileDocs: file seek to fp=" + seekTo + " on open");
+                        JavaSystem.Out.Println("TEST: LineFileDocs: file seek to fp=" + seekTo + " on open");
                     }
 
                     channel.Position(seekTo);
@@ -167,7 +167,7 @@ public class LineFileDocs : IDisposable
                     @is = new GZIPInputStream(@is);
                     if (LuceneTestCase.VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: LineFileDocs: stream skip to fp=" + seekTo + " on open");
+                        JavaSystem.Out.Println("TEST: LineFileDocs: stream skip to fp=" + seekTo + " on open");
                     }
                 }
             }
@@ -240,7 +240,7 @@ public class LineFileDocs : IDisposable
                 // Always rewind at end:
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: LineFileDocs: now rewind file...");
+                    JavaSystem.Out.Println("TEST: LineFileDocs: now rewind file...");
                 }
 
                 reader.Dispose();

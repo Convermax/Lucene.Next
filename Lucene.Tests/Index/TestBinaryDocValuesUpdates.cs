@@ -207,7 +207,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             reader1 = DirectoryReader.Open(dir);
         }
 
-        JavaSystem.@out.Println("TEST: isNRT=" + isNRT + " reader1=" + reader1);
+        JavaSystem.Out.Println("TEST: isNRT=" + isNRT + " reader1=" + reader1);
         // update doc
         writer.UpdateBinaryDocValue(new Term("id", "doc-0"), "val", ToBytes(10)); // update doc-0's value to 10
         if (!isNRT)
@@ -215,7 +215,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             writer.Commit();
         }
 
-        JavaSystem.@out.Println("TEST: now reopen");
+        JavaSystem.Out.Println("TEST: now reopen");
         // reopen reader and assert only it sees the update
         DirectoryReader reader2 = DirectoryReader.OpenIfChanged(reader1);
         AssertNotNull(reader2);
@@ -742,7 +742,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 doc.Add(new NumericDocValuesField("sort", sortValue));
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: iter=" + iter + " add doc id=" + id + " sortValue=" + sortValue + " value=" + value);
+                    JavaSystem.Out.Println("TEST: iter=" + iter + " add doc id=" + id + " sortValue=" + sortValue + " value=" + value);
                 }
 
                 w.AddDocument(doc);
@@ -754,7 +754,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 int idToUpdate = Random().NextInt(docs.Count);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: iter=" + iter + " update doc id=" + idToUpdate + " new value=" + value);
+                    JavaSystem.Out.Println("TEST: iter=" + iter + " update doc id=" + idToUpdate + " new value=" + value);
                 }
 
                 w.UpdateBinaryDocValue(new Term("id", Convert.ToString(idToUpdate)), "number", value);
@@ -766,7 +766,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 int idToDelete = Random().NextInt(docs.Count);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: delete doc id=" + idToDelete);
+                    JavaSystem.Out.Println("TEST: delete doc id=" + idToDelete);
                 }
 
                 w.DeleteDocuments(new Term("id", Convert.ToString(idToDelete)));
@@ -781,7 +781,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: now get reader; old reader=" + r);
+                    JavaSystem.Out.Println("TEST: now get reader; old reader=" + r);
                 }
 
                 DirectoryReader r2 = w.GetReader();
@@ -789,7 +789,7 @@ public class TestBinaryDocValuesUpdates : LuceneTestCase
                 r = r2;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: got reader=" + r);
+                    JavaSystem.Out.Println("TEST: got reader=" + r);
                 }
 
                 int liveCount = 0;

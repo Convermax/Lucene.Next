@@ -81,9 +81,9 @@ public class StrictMath
         return Math.Sin(angle);
     }
 
-    public static double Sqrt(double oneMinusXSqInv)
+    public static double Sqrt(double a)
     {
-        return Math.Sqrt(oneMinusXSqInv);
+        return Math.Sqrt(a);
     }
 
     public static double ToRadians(double angle)

@@ -161,10 +161,10 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
 
         public override LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
-            return new AnonymousLuceneUtilLongValues(this);
+            return new AnonymousLongValues(this);
         }
 
-        private sealed class AnonymousLuceneUtilLongValues : LongValues
+        private sealed class AnonymousLongValues : LongValues
         {
             public override long LongValue()
             {
@@ -177,7 +177,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
             }
 
             private readonly ConstantLongValuesSource pclass;
-            public AnonymousLuceneUtilLongValues(ConstantLongValuesSource pclass)
+            public AnonymousLongValues(ConstantLongValuesSource pclass)
             {
                 this.pclass = pclass;
             }
@@ -375,10 +375,10 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
 
     private static LongValues ToLongValues(NumericDocValues @in)
     {
-        return new AnonymousLuceneUtilLongValues1(@in);
+        return new AnonymousLongValues1(@in);
     }
 
-    private sealed class AnonymousLuceneUtilLongValues1 : LongValues
+    private sealed class AnonymousLongValues1 : LongValues
     {
         public override long LongValue()
         {
@@ -391,7 +391,7 @@ public abstract class LongValuesSource /*: SegmentCacheable*/
         }
 
         private readonly NumericDocValues @in;
-        public AnonymousLuceneUtilLongValues1(NumericDocValues @in)
+        public AnonymousLongValues1(NumericDocValues @in)
         {
             this.@in = @in;
         }

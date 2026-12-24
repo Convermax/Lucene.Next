@@ -134,7 +134,7 @@ public class TestByteBlockPool : LuceneTestCase
     public virtual void TestTooManyAllocs()
     {
         // Use a mock allocator that doesn't waste memory
-        ByteBlockPool pool = new ByteBlockPool(new AnonymousLuceneUtilIntBlockPoolAllocator(0));
+        ByteBlockPool pool = new ByteBlockPool(new AnonymousAllocator(0));
         pool.NextBuffer();
         bool throwsException = false;
         for (int i = 0; i < int.MaxValue / ByteBlockPool.BYTE_BLOCK_SIZE + 1; i++)
@@ -155,11 +155,11 @@ public class TestByteBlockPool : LuceneTestCase
         AssertTrue(pool.byteOffset + ByteBlockPool.BYTE_BLOCK_SIZE < pool.byteOffset);
     }
 
-    private sealed class AnonymousLuceneUtilIntBlockPoolAllocator : ByteBlockPool.Allocator
+    private sealed class AnonymousAllocator : ByteBlockPool.Allocator
     {
         internal readonly byte[] buffer = new byte[0];
 
-        public AnonymousLuceneUtilIntBlockPoolAllocator(int blockSize) : base(blockSize)
+        public AnonymousAllocator(int blockSize) : base(blockSize)
         {
         }
 

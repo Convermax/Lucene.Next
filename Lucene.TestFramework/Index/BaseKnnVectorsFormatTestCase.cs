@@ -2668,7 +2668,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("result " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
+                        JavaSystem.Out.Println("result " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
                     }
 
                     resultDocs.Add(scoreDoc.doc);
@@ -2680,7 +2680,7 @@ public abstract class BaseKnnVectorsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("expected " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
+                        JavaSystem.Out.Println("expected " + i++ + ": " + reader.StoredFields().Document(scoreDoc.doc) + " " + scoreDoc);
                     }
 
                     if (resultDocs.Contains(scoreDoc.doc))

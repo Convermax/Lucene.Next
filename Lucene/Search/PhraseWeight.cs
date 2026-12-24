@@ -29,13 +29,13 @@ public abstract class PhraseWeight : Weight
         if (stats == null)
         {
             // Means no terms or scores are not needed
-            stats = new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer();
+            stats = new AnonymousSimScorer();
         }
 
         this.stats = stats;
     }
 
-    private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Similarity.SimScorer
+    private sealed class AnonymousSimScorer : Similarity.SimScorer
     {
         public override float Score(float freq, long norm)
         {

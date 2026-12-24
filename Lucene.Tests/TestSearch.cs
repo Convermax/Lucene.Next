@@ -65,7 +65,7 @@ public class TestSearch : LuceneTestCase
             @out.Println("Query: " + query.ToString("contents"));
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: query=" + query);
+                JavaSystem.Out.Println("TEST: query=" + query);
             }
 
             hits = searcher.Search(query, 1000, sort).scoreDocs;

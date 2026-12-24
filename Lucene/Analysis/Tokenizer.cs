@@ -88,8 +88,8 @@ public abstract class Tokenizer : TokenStream
     {
     }
 
-    private static readonly TextReader ILLEGAL_STATE_READER = new AnonymousSystemIOTextReader();
-    private sealed class AnonymousSystemIOTextReader : TextReader
+    private static readonly TextReader ILLEGAL_STATE_READER = new AnonymousTextReader();
+    private sealed class AnonymousTextReader : TextReader
     {
         public override int Read()
         {

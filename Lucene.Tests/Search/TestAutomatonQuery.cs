@@ -123,7 +123,7 @@ public class TestAutomatonQuery : LuceneTestCase
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: run aq=" + query);
+            JavaSystem.Out.Println("TEST: run aq=" + query);
         }
 
         return searcher.Search(query, 5).totalHits.value;

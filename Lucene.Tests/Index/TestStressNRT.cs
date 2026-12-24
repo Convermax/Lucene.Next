@@ -54,18 +54,18 @@ public class TestStressNRT : LuceneTestCase
         storedOnlyType.SetStored(true);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\n");
-            JavaSystem.@out.Println("TEST: commitPercent=" + commitPercent);
-            JavaSystem.@out.Println("TEST: softCommitPercent=" + softCommitPercent);
-            JavaSystem.@out.Println("TEST: deletePercent=" + deletePercent);
-            JavaSystem.@out.Println("TEST: deleteByQueryPercent=" + deleteByQueryPercent);
-            JavaSystem.@out.Println("TEST: ndocs=" + ndocs);
-            JavaSystem.@out.Println("TEST: nWriteThreads=" + nWriteThreads);
-            JavaSystem.@out.Println("TEST: nReadThreads=" + nReadThreads);
-            JavaSystem.@out.Println("TEST: maxConcurrentCommits=" + maxConcurrentCommits);
-            JavaSystem.@out.Println("TEST: tombstones=" + tombstones);
-            JavaSystem.@out.Println("TEST: operations=" + operations);
-            JavaSystem.@out.Println("\n");
+            JavaSystem.Out.Println("\n");
+            JavaSystem.Out.Println("TEST: commitPercent=" + commitPercent);
+            JavaSystem.Out.Println("TEST: softCommitPercent=" + softCommitPercent);
+            JavaSystem.Out.Println("TEST: deletePercent=" + deletePercent);
+            JavaSystem.Out.Println("TEST: deleteByQueryPercent=" + deleteByQueryPercent);
+            JavaSystem.Out.Println("TEST: ndocs=" + ndocs);
+            JavaSystem.Out.Println("TEST: nWriteThreads=" + nWriteThreads);
+            JavaSystem.Out.Println("TEST: nReadThreads=" + nReadThreads);
+            JavaSystem.Out.Println("TEST: maxConcurrentCommits=" + maxConcurrentCommits);
+            JavaSystem.Out.Println("TEST: tombstones=" + tombstones);
+            JavaSystem.Out.Println("TEST: operations=" + operations);
+            JavaSystem.Out.Println("\n");
         }
 
         AtomicInt32 numCommitting = new AtomicInt32();
@@ -108,7 +108,7 @@ public class TestStressNRT : LuceneTestCase
         writer.Dispose();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: close reader=" + reader);
+            JavaSystem.Out.Println("TEST: close reader=" + reader);
         }
 
         reader.Dispose();
@@ -150,7 +150,7 @@ public class TestStressNRT : LuceneTestCase
                                 {
                                     if (VERBOSE)
                                     {
-                                        JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": call writer.getReader");
+                                        JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": call writer.getReader");
                                     }
 
                                     newReader = writer.GetReader();
@@ -159,7 +159,7 @@ public class TestStressNRT : LuceneTestCase
                                 {
                                     if (VERBOSE)
                                     {
-                                        JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": reopen reader=" + oldReader + " version=" + version);
+                                        JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": reopen reader=" + oldReader + " version=" + version);
                                     }
 
                                     newReader = DirectoryReader.OpenIfChanged(oldReader, writer.w);
@@ -170,13 +170,13 @@ public class TestStressNRT : LuceneTestCase
                                 // assertU(commit());
                                 if (VERBOSE)
                                 {
-                                    JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": commit+reopen reader=" + oldReader + " version=" + version);
+                                    JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": commit+reopen reader=" + oldReader + " version=" + version);
                                 }
 
                                 writer.Commit();
                                 if (VERBOSE)
                                 {
-                                    JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": now reopen after commit");
+                                    JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": now reopen after commit");
                                 }
 
                                 newReader = DirectoryReader.OpenIfChanged(oldReader);
@@ -205,7 +205,7 @@ public class TestStressNRT : LuceneTestCase
                                 {
                                     if (VERBOSE)
                                     {
-                                        JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": install new reader=" + newReader);
+                                        JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": install new reader=" + newReader);
                                     }
 
                                     this.pclass.reader.DecRef();
@@ -219,7 +219,7 @@ public class TestStressNRT : LuceneTestCase
                                     {
                                         if (VERBOSE)
                                         {
-                                            JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": install new model version=" + version);
+                                            JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": install new model version=" + version);
                                         }
 
                                         this.pclass.committedModel = newCommittedModel;
@@ -229,7 +229,7 @@ public class TestStressNRT : LuceneTestCase
                                     {
                                         if (VERBOSE)
                                         {
-                                            JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": skip install new model version=" + version);
+                                            JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": skip install new model version=" + version);
                                         }
                                     }
                                 }
@@ -238,7 +238,7 @@ public class TestStressNRT : LuceneTestCase
                                     // if the same reader, don't decRef.
                                     if (VERBOSE)
                                     {
-                                        JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": skip install new reader=" + newReader);
+                                        JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": skip install new reader=" + newReader);
                                     }
 
                                     newReader.DecRef();
@@ -281,7 +281,7 @@ public class TestStressNRT : LuceneTestCase
 
                                 if (VERBOSE)
                                 {
-                                    JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": term delDocs id:" + id + " nextVal=" + nextVal);
+                                    JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": term delDocs id:" + id + " nextVal=" + nextVal);
                                 }
 
                                 writer.DeleteDocuments(new Term("id", Convert.ToString(id)));
@@ -301,7 +301,7 @@ public class TestStressNRT : LuceneTestCase
 
                                 if (VERBOSE)
                                 {
-                                    JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": query delDocs id:" + id + " nextVal=" + nextVal);
+                                    JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": query delDocs id:" + id + " nextVal=" + nextVal);
                                 }
 
                                 writer.DeleteDocuments(new TermQuery(new Term("id", Convert.ToString(id))));
@@ -315,7 +315,7 @@ public class TestStressNRT : LuceneTestCase
                                 d.Add(NewField(this.pclass.field, Convert.ToString(nextVal), storedOnlyType));
                                 if (VERBOSE)
                                 {
-                                    JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": u id:" + id + " val=" + nextVal);
+                                    JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": u id:" + id + " val=" + nextVal);
                                 }
 
                                 writer.UpdateDocument(new Term("id", Convert.ToString(id)), d);
@@ -338,8 +338,8 @@ public class TestStressNRT : LuceneTestCase
             }
             catch (Exception e)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": FAILED: unexpected exception");
-                e.PrintStackTrace(JavaSystem.@out);
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": FAILED: unexpected exception");
+                e.PrintStackTrace(JavaSystem.Out);
                 throw new Exception(nameof(Exception), e);
             }
         }
@@ -403,7 +403,7 @@ public class TestStressNRT : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": s id=" + id + " val=" + val + " r=" + r.GetVersion());
+                        JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": s id=" + id + " val=" + val + " r=" + r.GetVersion());
                     }
 
                     //  sreq = req("wt","json", "q","id:"+Integer.toString(id), "omitHeader","true");
@@ -450,11 +450,11 @@ public class TestStressNRT : LuceneTestCase
                         // we should have found the document, or its tombstone
                         if (results.totalHits.value != 1)
                         {
-                            JavaSystem.@out.Println("FAIL: hits id:" + id + " val=" + val);
+                            JavaSystem.Out.Println("FAIL: hits id:" + id + " val=" + val);
                             foreach (ScoreDoc sd in results.scoreDocs)
                             {
                                 Document subdoc = r.StoredFields().Document(sd.doc);
-                                JavaSystem.@out.Println("  docID=" + sd.doc + " id:" + subdoc["id"] + " foundVal=" + subdoc[this.pclass.field]);
+                                JavaSystem.Out.Println("  docID=" + sd.doc + " id:" + subdoc["id"] + " foundVal=" + subdoc[this.pclass.field]);
                             }
 
                             Fail("id=" + id + " reader=" + r + " totalHits=" + results.totalHits.value);
@@ -474,8 +474,8 @@ public class TestStressNRT : LuceneTestCase
             catch (Exception e)
             {
                 operations.Set(-1L);
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": FAILED: unexpected exception");
-                e.PrintStackTrace(JavaSystem.@out);
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": FAILED: unexpected exception");
+                e.PrintStackTrace(JavaSystem.Out);
                 throw new Exception(nameof(Exception), e);
             }
         }

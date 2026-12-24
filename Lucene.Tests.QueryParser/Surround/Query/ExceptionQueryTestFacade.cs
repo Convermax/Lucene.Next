@@ -22,14 +22,14 @@ public class ExceptionQueryTestFacade
             lq = QueryParser.Parse(queryText);
             if (verbose)
             {
-                JavaSystem.@out.Println("Query: " + queryText + "\nParsed as: " + lq.ToString());
+                JavaSystem.Out.Println("Query: " + queryText + "\nParsed as: " + lq.ToString());
             }
         }
         catch (Lucene.QueryParsers.Surround.Parser.ParseException e)
         {
             if (verbose)
             {
-                JavaSystem.@out.Println("Parse exception for query:\n" + queryText + "\n" + e.GetMessage());
+                JavaSystem.Out.Println("Parse exception for query:\n" + queryText + "\n" + e.GetMessage());
             }
 
             pass = true;

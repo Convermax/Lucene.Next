@@ -61,7 +61,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
             pos += posInc;
             if (pos == -1)
             {
-                DumpValidatingTokenFilters(this, JavaSystem.err);
+                DumpValidatingTokenFilters(this, JavaSystem.Err);
                 throw new InvalidOperationException(name + ": first posInc must be > 0");
             }
         }
@@ -70,7 +70,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
         {
             if (startOffset < lastStartOffset)
             {
-                DumpValidatingTokenFilters(this, JavaSystem.err);
+                DumpValidatingTokenFilters(this, JavaSystem.Err);
                 throw new InvalidOperationException(name + ": offsets must not go backwards startOffset=" + startOffset + " is < lastStartOffset=" + lastStartOffset);
             }
 
@@ -92,7 +92,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
                 int oldStartOffset = posToStartOffset[pos];
                 if (oldStartOffset != startOffset)
                 {
-                    DumpValidatingTokenFilters(this, JavaSystem.err);
+                    DumpValidatingTokenFilters(this, JavaSystem.Err);
                     throw new InvalidOperationException(name + ": inconsistent startOffset at pos=" + pos + ": " + oldStartOffset + " vs " + startOffset + "; token=" + termAtt);
                 }
             }
@@ -111,7 +111,7 @@ public sealed class ValidatingTokenFilter : TokenFilter
                 int oldEndOffset = posToEndOffset[endPos];
                 if (oldEndOffset != endOffset)
                 {
-                    DumpValidatingTokenFilters(this, JavaSystem.err);
+                    DumpValidatingTokenFilters(this, JavaSystem.Err);
                     throw new InvalidOperationException(name + ": inconsistent endOffset at pos=" + endPos + ": " + oldEndOffset + " vs " + endOffset + "; token=" + termAtt);
                 }
             }

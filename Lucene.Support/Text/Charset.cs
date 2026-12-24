@@ -4,17 +4,16 @@ namespace Lucene.Support;
 
 public class Charset
 {
-    private Encoding uTF8;
-    internal Encoding Encoding => uTF8;
+    internal Encoding Encoding { get; }
 
-    public Charset(Encoding uTF8)
+    public Charset(Encoding encoding)
     {
-        this.uTF8 = uTF8;
+        Encoding = encoding;
     }
 
     public string Name()
     {
-        var name = uTF8.WebName;
+        var name = Encoding.WebName;
         return name.StartsWith("windows-", StringComparison.Ordinal) ? name : name.ToUpperInvariant();
     }
 

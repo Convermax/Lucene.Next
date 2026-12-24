@@ -78,7 +78,7 @@ public class RandomStrings
 
     public static string RandomAsciiLettersOfLength(Random r, int v)
     {
-        return ofAscillLetterCodeUnitsLength(r, v, v);
+        return OfAsciiLettersLength(r, v, v);
     }
 
     public static string RandomRealisticUnicodeOfCodepointLengthBetween(Random r, int minCodePoints, int maxCodePoints)
@@ -98,15 +98,15 @@ public class RandomStrings
 
     public static string RandomUnicodeOfCodepointLength(Random random, int codePoints)
     {
-        return ofCodePointsLength(random, codePoints, codePoints);
+        return OfCodePointsLength(random, codePoints, codePoints);
     }
 
     public static string RandomUnicodeOfLength(Random random, int codeUnits)
     {
-        return ofCodeUnitsLength(random, codeUnits, codeUnits);
+        return OfCodeUnitsLength(random, codeUnits, codeUnits);
     }
 
-    public static String ofCodeUnitsLength(Random r, int minCodeUnits, int maxCodeUnits)
+    public static String OfCodeUnitsLength(Random r, int minCodeUnits, int maxCodeUnits)
     {
         int length = RandomNumbers.RandomIntBetween(r, minCodeUnits, maxCodeUnits);
         char[] chars = new char[length];
@@ -141,7 +141,7 @@ public class RandomStrings
 
     private static int SURROGATE_RANGE = Character.MaxSurrogate - Character.MinSurrogate + 1;
     private static int CODEPOINT_RANGE = Character.MaxCodePoint - SURROGATE_RANGE;
-    public static String ofCodePointsLength(Random r, int minCodePoints, int maxCodePoints)
+    public static String OfCodePointsLength(Random r, int minCodePoints, int maxCodePoints)
     {
         int length = RandomNumbers.RandomIntBetween(r, minCodePoints, maxCodePoints);
         int[] chars = new int[length];
@@ -177,7 +177,7 @@ public class RandomStrings
         return sb.ToString();
     }
 
-    public static String ofAscillLetterCodeUnitsLength(Random r, int minCodeUnits, int maxCodeUnits)
+    public static String OfAsciiLettersLength(Random r, int minCodeUnits, int maxCodeUnits)
     {
         int length = RandomNumbers.RandomIntBetween(r, minCodeUnits, maxCodeUnits);
 

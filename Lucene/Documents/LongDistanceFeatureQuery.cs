@@ -414,7 +414,7 @@ internal sealed class LongDistanceFeatureQuery : Query
             long max = maxValue;
             DocIdSetBuilder result = new DocIdSetBuilder(maxDoc);
             int doc = DocID();
-            PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result, min, max);
+            PointValues.IntersectVisitor visitor = new AnonymousIntersectVisitor(this, result, min, max);
             long currentQueryCost = Math.Min(leadCost, it.Cost());
             // TODO: what is the right factor compared to the current disi? Is 8 optimal?
             long threshold = currentQueryCost >>> 3;
@@ -430,7 +430,7 @@ internal sealed class LongDistanceFeatureQuery : Query
             UpdateSkipInterval(true);
         }
 
-        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+        private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
         {
             internal DocIdSetBuilder.BulkAdder adder;
             public override void Grow(int count)
@@ -506,7 +506,7 @@ internal sealed class LongDistanceFeatureQuery : Query
             private readonly DocIdSetBuilder result;
             private readonly long min;
             private readonly long max;
-            public AnonymousLuceneIndexPointValuesIntersectVisitor(DistanceScorer pclass, DocIdSetBuilder result, long min, long max)
+            public AnonymousIntersectVisitor(DistanceScorer pclass, DocIdSetBuilder result, long min, long max)
             {
                 this.pclass = pclass;
                 this.result = result;

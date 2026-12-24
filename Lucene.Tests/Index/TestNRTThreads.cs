@@ -24,7 +24,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: now reopen r=" + r);
+                    JavaSystem.Out.Println("TEST: now reopen r=" + r);
                 }
 
                 DirectoryReader r2 = DirectoryReader.OpenIfChanged(r);
@@ -38,7 +38,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: now close reader=" + r);
+                    JavaSystem.Out.Println("TEST: now close reader=" + r);
                 }
 
                 r.Dispose();
@@ -46,14 +46,14 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
                 HashSet<string> subopenDeletedFiles = ((MockDirectoryWrapper)dir).GetOpenDeletedFiles();
                 if (subopenDeletedFiles.Count > 0)
                 {
-                    JavaSystem.@out.Println("OBD files: " + JavaText.Format(subopenDeletedFiles));
+                    JavaSystem.Out.Println("OBD files: " + JavaText.Format(subopenDeletedFiles));
                 }
 
                 anyOpenDelFiles |= subopenDeletedFiles.Count > 0;
                 // assertEquals("open but deleted: " + openDeletedFiles, 0, openDeletedFiles.size());
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: now open");
+                    JavaSystem.Out.Println("TEST: now open");
                 }
 
                 r = DirectoryReader.Open(writer);
@@ -61,7 +61,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: got new reader=" + r);
+                JavaSystem.Out.Println("TEST: got new reader=" + r);
             }
 
             if (r.NumDocs() > 0)
@@ -78,7 +78,7 @@ public class TestNRTThreads : ThreadedIndexingAndSearchingTestCase
         HashSet<string> openDeletedFiles = ((MockDirectoryWrapper)dir).GetOpenDeletedFiles();
         if (openDeletedFiles.Count > 0)
         {
-            JavaSystem.@out.Println("OBD files: " + JavaText.Format(openDeletedFiles));
+            JavaSystem.Out.Println("OBD files: " + JavaText.Format(openDeletedFiles));
         }
 
         anyOpenDelFiles |= openDeletedFiles.Count > 0;

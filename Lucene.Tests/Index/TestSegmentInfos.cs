@@ -180,7 +180,7 @@ public class TestSegmentInfos : LuceneTestCase
                         CodecUtil.ChecksumEntireFile(@in);
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("TEST: Altering the file did not update the checksum, aborting...");
+                            JavaSystem.Out.Println("TEST: Altering the file did not update the checksum, aborting...");
                         }
 
                         return;

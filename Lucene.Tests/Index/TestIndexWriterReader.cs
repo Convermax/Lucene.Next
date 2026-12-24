@@ -111,7 +111,7 @@ public class TestIndexWriterReader : LuceneTestCase
         // no merging
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: make index");
+            JavaSystem.Out.Println("TEST: make index");
         }
 
         IndexWriter writer = new IndexWriter(dir1, iwc);
@@ -127,13 +127,13 @@ public class TestIndexWriterReader : LuceneTestCase
         newDoc.Add(new Field("id", Convert.ToString(8000), DocHelper.STRING_TYPE_STORED_WITH_TVS));
         writer.UpdateDocument(new Term("id", id10), newDoc);
         AssertFalse(r1.IsCurrent());
-        JavaSystem.@out.Println("TEST: now get reader");
+        JavaSystem.Out.Println("TEST: now get reader");
         DirectoryReader r2 = DirectoryReader.Open(writer);
         AssertTrue(r2.IsCurrent());
         AssertEquals(0, Count(new Term("id", id10), r2));
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: verify id");
+            JavaSystem.Out.Println("TEST: verify id");
         }
 
         AssertEquals(1, Count(new Term("id", Convert.ToString(8000)), r2));
@@ -407,7 +407,7 @@ public class TestIndexWriterReader : LuceneTestCase
 
         internal virtual void Handle(Exception t)
         {
-            t.PrintStackTrace(JavaSystem.@out);
+            t.PrintStackTrace(JavaSystem.Out);
             lock (failures)
             {
                 failures.Add(t);
@@ -1100,8 +1100,8 @@ public class TestIndexWriterReader : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: now fail; exc:");
-                        new Exception().PrintStackTrace(JavaSystem.@out);
+                        JavaSystem.Out.Println("TEST: now fail; exc:");
+                        new Exception().PrintStackTrace(JavaSystem.Out);
                     }
 
                     shouldFail.Set(false);

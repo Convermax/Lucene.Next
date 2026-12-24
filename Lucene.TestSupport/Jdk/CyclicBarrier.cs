@@ -22,8 +22,8 @@ public class CyclicBarrier
         this.barrier.SignalAndWait();
     }
 
-    public void Await(int v, TimeUnit sECONDS)
+    public void Await(int v, TimeUnit unit)
     {
-        this.barrier.SignalAndWait(TimeSpan.FromMilliseconds(sECONDS.ToMillis(v)));
+        this.barrier.SignalAndWait(TimeSpan.FromMilliseconds(unit.ToMillis(v)));
     }
 }

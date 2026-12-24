@@ -97,7 +97,7 @@ public class TestAllFilesDetectTruncation : LuceneTestCase
                 throw new InvalidOperationException("victimLength>0");
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: now truncate file " + victim + " by removing " + lostBytes + " of " + victimLength + " bytes");
+                JavaSystem.Out.Println("TEST: now truncate file " + victim + " by removing " + lostBytes + " of " + victimLength + " bytes");
             }
 
             foreach (string name in dir.ListAll())

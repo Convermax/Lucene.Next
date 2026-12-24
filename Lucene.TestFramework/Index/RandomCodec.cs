@@ -65,11 +65,11 @@ public class RandomCodec : AssertingCodec
         return new AssertingPointsFormat(new AnonymousPointsFormat(maxPointsInLeafNode, maxMBSortInHeap, this));
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         private BKDWriter writer;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(BKDWriter writer)
+        public AnonymousIntersectVisitor(BKDWriter writer)
         {
             this.writer = writer;
         }
@@ -98,7 +98,7 @@ public class RandomCodec : AssertingCodec
             BKDConfig config = new BKDConfig(fieldInfo.GetPointDimensionCount(), fieldInfo.GetPointIndexDimensionCount(), fieldInfo.GetPointNumBytes(), maxPointsInLeafNode);
             using (BKDWriter writer = new RandomlySplittingBKDWriter(writeState.segmentInfo.MaxDoc(), writeState.directory, writeState.segmentInfo.name, config, maxMBSortInHeap, values.Size(), this.pclass.bkdSplitRandomSeed ^ fieldInfo.name.HashCode()))
             {
-                values.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(writer));
+                values.VisitDocValues(new AnonymousIntersectVisitor(writer));
                 // We could have 0 points on merge since all docs with dimensional fields may be
                 // deleted:
                 IORunnable finalizer = writer.Finish(metaOut, indexOut, dataOut);

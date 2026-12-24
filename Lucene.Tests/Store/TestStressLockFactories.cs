@@ -87,12 +87,12 @@ public class TestStressLockFactories : LuceneTestCase
         }
         catch (Exception e)
         {
-            JavaSystem.err.Println("Server failed");
+            JavaSystem.Err.Println("Server failed");
             int client = 0;
             foreach (Process p in processes)
             {
-                JavaSystem.err.Println("stderr for " + p.Pid() + ":\n" + ReadClientStderr(dir, client));
-                JavaSystem.err.Println("stdout for " + p.Pid() + ":\n" + ReadClientStdout(dir, client));
+                JavaSystem.Err.Println("stderr for " + p.Pid() + ":\n" + ReadClientStderr(dir, client));
+                JavaSystem.Err.Println("stdout for " + p.Pid() + ":\n" + ReadClientStdout(dir, client));
                 client++;
             }
 
@@ -126,9 +126,9 @@ public class TestStressLockFactories : LuceneTestCase
 
                 if (doFail)
                 {
-                    JavaSystem.err.Println(reason);
-                    JavaSystem.err.Println("stderr for " + p.Pid() + ":\n" + ReadClientStderr(dir, client));
-                    JavaSystem.err.Println("stdout for " + p.Pid() + ":\n" + ReadClientStdout(dir, client));
+                    JavaSystem.Err.Println(reason);
+                    JavaSystem.Err.Println("stderr for " + p.Pid() + ":\n" + ReadClientStderr(dir, client));
+                    JavaSystem.Err.Println("stdout for " + p.Pid() + ":\n" + ReadClientStdout(dir, client));
                     Fail(reason);
                 }
 

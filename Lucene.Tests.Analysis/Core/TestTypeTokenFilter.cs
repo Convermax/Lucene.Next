@@ -82,7 +82,7 @@ public class TestTypeTokenFilter : BaseTokenStreamTestCase
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println(s);
+            JavaSystem.Out.Println(s);
         }
     }
 }

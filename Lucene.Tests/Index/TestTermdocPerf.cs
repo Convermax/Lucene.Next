@@ -96,7 +96,7 @@ public class TestTermdocPerf : LuceneTestCase
         AddDocs(Random(), dir, ndocs, "foo", "val", maxTF, percentDocs);
         long end = JavaSystem.NanoTime();
         if (VERBOSE)
-            JavaSystem.@out.Println("milliseconds for creation of " + ndocs + " docs = " + TimeUnit.NANOSECONDS.ToMillis(end - start));
+            JavaSystem.Out.Println("milliseconds for creation of " + ndocs + " docs = " + TimeUnit.NANOSECONDS.ToMillis(end - start));
         IndexReader reader = DirectoryReader.Open(dir);
         TermsEnum tenum = MultiTerms.GetTerms(reader, "foo").GetEnumerator();
         start = JavaSystem.NanoTime();
@@ -115,7 +115,7 @@ public class TestTermdocPerf : LuceneTestCase
 
         end = JavaSystem.NanoTime();
         if (VERBOSE)
-            JavaSystem.@out.Println("milliseconds for " + iter + " TermDocs iteration: " + TimeUnit.NANOSECONDS.ToMillis(end - start));
+            JavaSystem.Out.Println("milliseconds for " + iter + " TermDocs iteration: " + TimeUnit.NANOSECONDS.ToMillis(end - start));
         return ret;
     }
 

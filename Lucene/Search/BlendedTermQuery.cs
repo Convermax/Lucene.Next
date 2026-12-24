@@ -111,8 +111,8 @@ public sealed class BlendedTermQuery : Query
     /// RewriteMethod} is useful when matching on several fields is considered better than having a
     /// good match on a single field.
     /// </summary>
-    public static readonly RewriteMethod BOOLEAN_REWRITE = new AnonymousLuceneSearchMultiTermQueryRewriteMethod();
-    private sealed class AnonymousLuceneSearchMultiTermQueryRewriteMethod : RewriteMethod
+    public static readonly RewriteMethod BOOLEAN_REWRITE = new AnonymousRewriteMethod();
+    private sealed class AnonymousRewriteMethod : RewriteMethod
     {
         public override Query Rewrite(Query[] subQueries)
         {

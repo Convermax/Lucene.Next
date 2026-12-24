@@ -37,15 +37,15 @@ public class Test2BSortedDocValuesOrds : LuceneTestCase
             w.AddDocument(doc);
             if (i % 100000 == 0)
             {
-                JavaSystem.@out.Println("indexed: " + i);
-                JavaSystem.@out.Flush();
+                JavaSystem.Out.Println("indexed: " + i);
+                JavaSystem.Out.Flush();
             }
         }
 
         w.ForceMerge(1);
         w.Dispose();
-        JavaSystem.@out.Println("verifying...");
-        JavaSystem.@out.Flush();
+        JavaSystem.Out.Println("verifying...");
+        JavaSystem.Out.Flush();
         DirectoryReader r = DirectoryReader.Open(dir);
         int counter = 0;
         foreach (LeafReaderContext context in r.Leaves())

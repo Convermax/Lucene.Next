@@ -79,7 +79,7 @@ public class TestAllFilesCheckIndexHeader : LuceneTestCase
                 throw new InvalidOperationException("victimLength>0");
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: now break file " + victim + " by randomizing first " + wrongBytes + " of " + victimLength);
+                JavaSystem.Out.Println("TEST: now break file " + victim + " by randomizing first " + wrongBytes + " of " + victimLength);
             }
 
             foreach (string name in dir.ListAll())

@@ -79,7 +79,7 @@ internal class FieldToType : BeforeAfterCallback
 
                     if (LuceneTestCaseParent.VERBOSE)
                     {
-                        JavaSystem.@out.Println("NOTE: LuceneTestCase: upgrade name=" + name + " type=" + newType);
+                        JavaSystem.Out.Println("NOTE: LuceneTestCase: upgrade name=" + name + " type=" + newType);
                     }
                 }
             }

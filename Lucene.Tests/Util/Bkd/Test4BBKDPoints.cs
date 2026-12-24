@@ -29,7 +29,7 @@ public class Test4BBKDPoints : LuceneTestCase
 
             if (VERBOSE && docID % 100000 == 0)
             {
-                JavaSystem.@out.Println(docID + " of " + numDocs + "...");
+                JavaSystem.Out.Println(docID + " of " + numDocs + "...");
             }
         }
 
@@ -73,7 +73,7 @@ public class Test4BBKDPoints : LuceneTestCase
 
             if (VERBOSE && docID % 100000 == 0)
             {
-                JavaSystem.@out.Println(docID + " of " + numDocs + "...");
+                JavaSystem.Out.Println(docID + " of " + numDocs + "...");
             }
         }
 

@@ -100,7 +100,7 @@ public class ParseException : Exception
 
             retval += " " + tokenImage[tok.kind];
             retval += " \"";
-            retval += Add_escapes(tok.image);
+            retval += AddEscapes(tok.image);
             retval += " \"";
             tok = tok.next;
         }
@@ -135,7 +135,7 @@ public class ParseException : Exception
     /// Used to convert raw characters to their escaped version when these raw version cannot be used
     /// as part of an ASCII string literal.
     /// </summary>
-    internal static string Add_escapes(string str)
+    internal static string AddEscapes(string str)
     {
         StringBuilder retval = new StringBuilder();
         char ch;

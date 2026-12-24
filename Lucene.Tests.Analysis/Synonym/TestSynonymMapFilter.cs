@@ -22,7 +22,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("  add input=" + input + " output=" + output + " keepOrig=" + keepOrig);
+            JavaSystem.Out.Println("  add input=" + input + " output=" + output + " keepOrig=" + keepOrig);
         }
 
         CharsRefBuilder inputCharsRef = new CharsRefBuilder();
@@ -42,7 +42,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: verify input=" + input + " expectedOutput=" + output);
+            JavaSystem.Out.Println("TEST: verify input=" + input + " expectedOutput=" + output);
         }
 
         tokensIn.SetReader(new StringReader(input));
@@ -53,7 +53,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
+                JavaSystem.Out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
             }
 
             AssertTrue(expectedUpto < expected.Length);
@@ -67,7 +67,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
                     AssertTrue(tokensOut.IncrementToken());
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
+                        JavaSystem.Out.Println("  incr token=" + termAtt.ToString() + " posIncr=" + posIncrAtt.GetPositionIncrement() + " startOff=" + offsetAtt.StartOffset() + " endOff=" + offsetAtt.EndOffset());
                     }
                 }
 
@@ -111,7 +111,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         tokensOut.Dispose();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("  incr: END");
+            JavaSystem.Out.Println("  incr: END");
         }
 
         AssertEquals(expectedUpto, expected.Length);
@@ -395,7 +395,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         string document = GetRandomString('a', alphabetSize, docLen);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: doc=" + document);
+            JavaSystem.Out.Println("TEST: doc=" + document);
         }
 
         int numSyn = AtLeast(5);
@@ -404,7 +404,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         bool dedup = Random().NextBoolean();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("  dedup=" + dedup);
+            JavaSystem.Out.Println("  dedup=" + dedup);
         }
 
         b = new SynonymMap.Builder(dedup);
@@ -427,7 +427,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
             Add(synIn, synOut, s.keepOrig);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  syns[" + synIDX + "] = " + s.@in + " -> " + JavaText.Format(s.@out) + " keepOrig=" + s.keepOrig);
+                JavaSystem.Out.Println("  syns[" + synIDX + "] = " + s.@in + " -> " + JavaText.Format(s.@out) + " keepOrig=" + s.keepOrig);
             }
         }
 
@@ -451,7 +451,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
         string expected = SlowSynMatcher(document, syns, 5);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: expected=" + expected);
+            JavaSystem.Out.Println("TEST: expected=" + expected);
         }
 
         Verify(document, expected);
@@ -656,7 +656,7 @@ public class TestSynonymMapFilter : BaseTokenStreamTestCase
             int numEntries = AtLeast(10);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: iter=" + i + " numEntries=" + numEntries);
+                JavaSystem.Out.Println("TEST: iter=" + i + " numEntries=" + numEntries);
             }
 
             for (int j = 0; j < numEntries; j++)

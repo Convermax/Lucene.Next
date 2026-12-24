@@ -399,7 +399,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             bool crossDateLine = box.CrossesDateline();
             DocIdSetBuilder result = new DocIdSetBuilder(maxDoc);
             int doc = DocID();
-            PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result, maxLat, minLat, crossDateLine, minLon, maxLon);
+            PointValues.IntersectVisitor visitor = new AnonymousIntersectVisitor(this, result, maxLat, minLat, crossDateLine, minLon, maxLon);
             long currentQueryCost = Math.Min(leadCost, it.Cost());
             // TODO: what is the right factor compared to the current disi? Is 8 optimal?
             long threshold = currentQueryCost >>> 3;
@@ -413,7 +413,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             it = result.Build().GetEnumerator();
         }
 
-        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+        private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
         {
             internal DocIdSetBuilder.BulkAdder adder;
             public override void Grow(int count)
@@ -516,7 +516,7 @@ internal sealed class LatLonPointDistanceFeatureQuery : Query
             private readonly bool crossDateLine;
             private readonly int minLon;
             private readonly int maxLon;
-            public AnonymousLuceneIndexPointValuesIntersectVisitor(DistanceScorer pclass, DocIdSetBuilder result, int maxLat, int minLat, bool crossDateLine, int minLon, int maxLon)
+            public AnonymousIntersectVisitor(DistanceScorer pclass, DocIdSetBuilder result, int maxLat, int minLat, bool crossDateLine, int minLon, int maxLon)
             {
                 this.pclass = pclass;
                 this.result = result;

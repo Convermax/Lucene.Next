@@ -59,7 +59,7 @@ public class TestPayloadSpanPositions : LuceneTestCase
         bool sawZero = false;
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\ngetPayloadSpans test");
+            JavaSystem.Out.Println("\ngetPayloadSpans test");
         }
 
         PayloadSpanCollector collector = new PayloadSpanCollector();
@@ -70,7 +70,7 @@ public class TestPayloadSpanPositions : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("doc " + pspans.DocID() + ": span " + pspans.StartPosition() + " to " + pspans.EndPosition());
+                    JavaSystem.Out.Println("doc " + pspans.DocID() + ": span " + pspans.StartPosition() + " to " + pspans.EndPosition());
                 }
 
                 collector.Reset();
@@ -81,7 +81,7 @@ public class TestPayloadSpanPositions : LuceneTestCase
                     count++;
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  payload: " + Term.ToString(payload));
+                        JavaSystem.Out.Println("  payload: " + Term.ToString(payload));
                     }
                 }
             }

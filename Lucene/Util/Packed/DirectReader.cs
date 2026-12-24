@@ -72,10 +72,10 @@ public class DirectReader
     /// </summary>
     public static LongValues GetMergeInstance(RandomAccessInput slice, int bitsPerValue, long baseOffset, long numValues)
     {
-        return new AnonymousLuceneUtilLongValues(numValues, slice, bitsPerValue, baseOffset);
+        return new AnonymousLongValues(numValues, slice, bitsPerValue, baseOffset);
     }
 
-    private sealed class AnonymousLuceneUtilLongValues : LongValues
+    private sealed class AnonymousLongValues : LongValues
     {
         private readonly long[] buffer = new long[MERGE_BUFFER_SIZE];
         private long blockIndex = -1;
@@ -190,7 +190,7 @@ public class DirectReader
         private readonly RandomAccessInput slice;
         private readonly int bitsPerValue;
         private readonly long baseOffset;
-        public AnonymousLuceneUtilLongValues(long numValues, RandomAccessInput slice, int bitsPerValue, long baseOffset)
+        public AnonymousLongValues(long numValues, RandomAccessInput slice, int bitsPerValue, long baseOffset)
         {
             this.numValues = numValues;
             this.slice = slice;

@@ -12,7 +12,7 @@ public class TreeMap<T1, T2> : SortedDictionary<T1, T2>
     {
     }
 
-    public TreeMap(Dictionary<T1, T2> fieldAndWeights) : base(fieldAndWeights, naturalOrder)
+    public TreeMap(Dictionary<T1, T2> map) : base(map, naturalOrder)
     {
     }
 

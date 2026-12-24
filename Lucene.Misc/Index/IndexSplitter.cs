@@ -14,9 +14,9 @@ public class IndexSplitter
     {
         if (args.Length < 2)
         {
-            JavaSystem.err.Println("Usage: IndexSplitter <srcDir> -l (list the segments and their sizes)");
-            JavaSystem.err.Println("IndexSplitter <srcDir> <destDir> <segments>+");
-            JavaSystem.err.Println("IndexSplitter <srcDir> -d (delete the following segments)");
+            JavaSystem.Err.Println("Usage: IndexSplitter <srcDir> -l (list the segments and their sizes)");
+            JavaSystem.Err.Println("IndexSplitter <srcDir> <destDir> <segments>+");
+            JavaSystem.Err.Println("IndexSplitter <srcDir> -d (delete the following segments)");
             return;
         }
 
@@ -57,7 +57,7 @@ public class IndexSplitter
         {
             SegmentCommitInfo info = infos.Info(x);
             string sizeStr = formatter.Format(info.SizeInBytes());
-            JavaSystem.@out.Println(info.info.name + " " + sizeStr);
+            JavaSystem.Out.Println(info.info.name + " " + sizeStr);
         }
     }
 

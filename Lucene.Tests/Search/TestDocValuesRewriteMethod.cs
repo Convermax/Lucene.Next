@@ -45,10 +45,10 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
         {
             // utf16 order
             Collections.Sort(terms);
-            JavaSystem.@out.Println("UTF16 order:");
+            JavaSystem.Out.Println("UTF16 order:");
             foreach (string s in terms)
             {
-                JavaSystem.@out.Println("  " + UnicodeUtil.ToHexString(s) + " " + s);
+                JavaSystem.Out.Println("  " + UnicodeUtil.ToHexString(s) + " " + s);
             }
         }
 
@@ -81,7 +81,7 @@ public class TestDocValuesRewriteMethod : LuceneTestCase
             string reg = AutomatonTestUtil.RandomRegexp(Random());
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: regexp=" + reg);
+                JavaSystem.Out.Println("TEST: regexp=" + reg);
             }
 
             AssertSame(reg);

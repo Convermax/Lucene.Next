@@ -90,7 +90,7 @@ public abstract class PointRangeQuery : Query
         return new AnonymousConstantScoreWeight(this, boost, this, scoreMode);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
         public override void Grow(int count)
@@ -137,7 +137,7 @@ public abstract class PointRangeQuery : Query
         private readonly PointRangeQuery pclass;
         private readonly AnonymousConstantScoreWeight aclass;
         private readonly DocIdSetBuilder result;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(AnonymousConstantScoreWeight aclass, DocIdSetBuilder result, PointRangeQuery pclass)
+        public AnonymousIntersectVisitor(AnonymousConstantScoreWeight aclass, DocIdSetBuilder result, PointRangeQuery pclass)
         {
             this.pclass = pclass;
             this.result = result;
@@ -145,7 +145,7 @@ public abstract class PointRangeQuery : Query
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor1 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -206,7 +206,7 @@ public abstract class PointRangeQuery : Query
         private readonly PointRangeQuery pclass;
         private readonly FixedBitSet result;
         private readonly long[] cost;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor1(AnonymousConstantScoreWeight aclass, FixedBitSet result, long[] cost, PointRangeQuery pclass)
+        public AnonymousIntersectVisitor1(AnonymousConstantScoreWeight aclass, FixedBitSet result, long[] cost, PointRangeQuery pclass)
         {
             this.aclass = aclass;
             this.pclass = pclass;
@@ -278,7 +278,7 @@ public abstract class PointRangeQuery : Query
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor2 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -302,7 +302,7 @@ public abstract class PointRangeQuery : Query
         private readonly Predicate<byte[]> leafComparator;
         private readonly long[] matchingNodeCount;
         private readonly Func<byte[], byte[], PointValues.Relation> nodeComparator;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor2(Predicate<byte[]> leafComparator, long[] matchingNodeCount, Func<byte[], byte[], PointValues.Relation> nodeComparator)
+        public AnonymousIntersectVisitor2(Predicate<byte[]> leafComparator, long[] matchingNodeCount, Func<byte[], byte[], PointValues.Relation> nodeComparator)
         {
             this.leafComparator = leafComparator;
             this.matchingNodeCount = matchingNodeCount;
@@ -335,7 +335,7 @@ public abstract class PointRangeQuery : Query
 
         internal PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
         {
-            return new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result, this.pclass);
+            return new AnonymousIntersectVisitor(this, result, this.pclass);
         }
 
         /// <summary>
@@ -343,7 +343,7 @@ public abstract class PointRangeQuery : Query
         /// </summary>
         internal PointValues.IntersectVisitor GetInverseIntersectVisitor(FixedBitSet result, long[] cost)
         {
-            return new AnonymousLuceneIndexPointValuesIntersectVisitor1(this, result, cost, this.pclass);
+            return new AnonymousIntersectVisitor1(this, result, cost, this.pclass);
         }
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)
@@ -457,7 +457,7 @@ public abstract class PointRangeQuery : Query
                 0L
             };
             // create a custom IntersectVisitor that records the number of leafNodes that matched
-            PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor2(leafComparator, matchingNodeCount, nodeComparator);
+            PointValues.IntersectVisitor visitor = new AnonymousIntersectVisitor2(leafComparator, matchingNodeCount, nodeComparator);
             PointCount(visitor, pointTree, matchingNodeCount);
             return matchingNodeCount[0];
         }

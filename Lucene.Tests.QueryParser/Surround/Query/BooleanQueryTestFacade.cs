@@ -94,8 +94,8 @@ public class BooleanQueryTestFacade
     {
         if (verbose)
         {
-            JavaSystem.@out.Println();
-            JavaSystem.@out.Println("Query: " + queryText);
+            JavaSystem.Out.Println();
+            JavaSystem.Out.Println("Query: " + queryText);
         }
 
         SrndQuery lq = QueryParser.Parse(queryText);

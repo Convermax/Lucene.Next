@@ -119,13 +119,13 @@ public class TestIndriAndQuery : LuceneTestCase
 
     protected virtual void PrintHits(string test, ScoreDoc[] h, IndexSearcher searcher)
     {
-        JavaSystem.err.Println("------- " + test + " -------");
+        JavaSystem.Err.Println("------- " + test + " -------");
         StoredFields storedFields = searcher.StoredFields();
         for (int i = 0; i < h.Length; i++)
         {
             Document d = storedFields.Document(h[i].doc);
             float score = h[i].score;
-            JavaSystem.err.Println("#" + i + ": " + score + " - " + d["body"]);
+            JavaSystem.Err.Println("#" + i + ": " + score + " - " + d["body"]);
         }
     }
 }

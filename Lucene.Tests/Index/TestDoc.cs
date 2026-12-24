@@ -25,7 +25,7 @@ public class TestDoc : LuceneTestCase
         base.SetUp();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: setUp");
+            JavaSystem.Out.Println("TEST: setUp");
         }
 
         workDir = CreateTempDir("TestDoc");

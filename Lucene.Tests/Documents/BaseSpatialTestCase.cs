@@ -83,7 +83,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
         int numShapes = AtLeast(count);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: number of " + GetShapeType() + " shapes=" + numShapes);
+            JavaSystem.Out.Println("TEST: number of " + GetShapeType() + " shapes=" + numShapes);
         }
 
         object[] shapes = new object[numShapes];
@@ -95,7 +95,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                 shapes[id] = null;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  id=" + id + " is missing");
+                    JavaSystem.Out.Println("  id=" + id + " is missing");
                 }
             }
             else
@@ -241,7 +241,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                 deleted.Add(idToDelete);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("   delete id=" + idToDelete);
+                    JavaSystem.Out.Println("   delete id=" + idToDelete);
                 }
             }
         }
@@ -279,7 +279,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
+                JavaSystem.Out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
             }
 
             // BBox
@@ -288,7 +288,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             Query query = NewRectQuery(FIELD_NAME, queryRelation, RectMinX(rect), RectMaxX(rect), RectMinY(rect), RectMaxY(rect));
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  query=" + query + ", relation=" + queryRelation);
+                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation);
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
@@ -360,7 +360,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                     }
                     else
                     {
-                        JavaSystem.@out.Println(b.ToString());
+                        JavaSystem.Out.Println(b.ToString());
                         fail = true;
                     }
                 }
@@ -386,7 +386,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
+                JavaSystem.Out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
             }
 
             // line
@@ -396,7 +396,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             Query query = NewLineQuery(FIELD_NAME, queryRelation, queryLine);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  query=" + query + ", relation=" + queryRelation);
+                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation);
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
@@ -452,7 +452,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                     }
                     else
                     {
-                        JavaSystem.@out.Println(b.ToString());
+                        JavaSystem.Out.Println(b.ToString());
                         fail = true;
                     }
                 }
@@ -478,7 +478,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
+                JavaSystem.Out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
             }
 
             // Polygon
@@ -488,7 +488,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             Query query = NewPolygonQuery(FIELD_NAME, queryRelation, queryPolygon);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  query=" + query + ", relation=" + queryRelation);
+                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation);
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
@@ -544,7 +544,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                     }
                     else
                     {
-                        JavaSystem.@out.Println(b.ToString());
+                        JavaSystem.Out.Println(b.ToString());
                         fail = true;
                     }
                 }
@@ -570,7 +570,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
+                JavaSystem.Out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
             }
 
             object[] queryPoints = NextPoints();
@@ -590,7 +590,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  query=" + query + ", relation=" + queryRelation);
+                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation);
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
@@ -646,7 +646,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                     }
                     else
                     {
-                        JavaSystem.@out.Println(b.ToString());
+                        JavaSystem.Out.Println(b.ToString());
                         fail = true;
                     }
                 }
@@ -672,7 +672,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
+                JavaSystem.Out.Println("\nTEST: iter=" + (iter + 1) + " of " + iters + " s=" + s);
             }
 
             // Polygon
@@ -682,7 +682,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
             Query query = NewDistanceQuery(FIELD_NAME, queryRelation, queryCircle);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  query=" + query + ", relation=" + queryRelation);
+                JavaSystem.Out.Println("  query=" + query + ", relation=" + queryRelation);
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
@@ -738,7 +738,7 @@ public abstract class BaseSpatialTestCase<T> : LuceneTestCase
                     }
                     else
                     {
-                        JavaSystem.@out.Println(b.ToString());
+                        JavaSystem.Out.Println(b.ToString());
                         fail = true;
                     }
                 }

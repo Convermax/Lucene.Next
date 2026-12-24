@@ -29,17 +29,17 @@ internal class ClassicTokenizerImpl
     /// <summary>
     /// Top-level table for translating characters to character classes
     /// </summary>
-    private static readonly int[] ZZ_CMAP_TOP = ZzUnpackcmap_top();
+    private static readonly int[] ZZ_CMAP_TOP = ZzUnpackcmapTop();
     private const string ZZ_CMAP_TOP_PACKED_0 = "\u0001\0\u0001Ā\u0001Ȁ\u0001̀\u0001Ѐ\u0001Ԁ\u0001؀\u0001܀" + "\u0001ࠀ\u0001ऀ\u0001\u0a00\u0001\u0b00\u0001ఀ\u0001ഀ\u0001\u0e00\u0001ༀ" + "\u0001က\u0001ᄀ\u0001ሀ\u0001ጀ\u0001᐀\u0001Ā\u0001ᔀ\u0001ᘀ" + "\u0001ᜀ\u0005ࠀ\u0001᠀\u0001ᤀ\u0001ᨀ\u0001ᬀ\u000eࠀ\u0001ᰀ" + "\u0001ᴀ\u0001ࠀ\u0001Ḁ\u0019ἀ\u0001 Qἀ\u0001℀\u0004Ā" + "\u0001∀\aࠀ+Ā\u0001⌀!ࠀ\u0001ἀ\u0001␀\u0001─" + "\u0001Ā\u0001☀\u0001✀\u0001⠀ကࠀ";
-    private static int[] ZzUnpackcmap_top()
+    private static int[] ZzUnpackcmapTop()
     {
         int[] result = new int[4352];
         int offset = 0;
-        offset = ZzUnpackcmap_top(ZZ_CMAP_TOP_PACKED_0, offset, result);
+        offset = ZzUnpackcmapTop(ZZ_CMAP_TOP_PACKED_0, offset, result);
         return result;
     }
 
-    private static int ZzUnpackcmap_top(string packed, int offset, int[] result)
+    private static int ZzUnpackcmapTop(string packed, int offset, int[] result)
     {
         int i = 0;
         /* index in packed string  */
@@ -60,17 +60,17 @@ internal class ClassicTokenizerImpl
     /// <summary>
     /// Second-level tables for translating characters to character classes
     /// </summary>
-    private static readonly int[] ZZ_CMAP_BLOCKS = ZzUnpackcmap_blocks();
+    private static readonly int[] ZZ_CMAP_BLOCKS = ZzUnpackcmapBlocks();
     private const string ZZ_CMAP_BLOCKS_PACKED_0 = "&\0\u0001\u0001\u0001\u0002\u0004\0\u0001\u0003\u0001\u0004\u0001\u0005\u0001\u0003" + "\n\u0006\u0006\0\u0001\a\u001a\b\u0004\0\u0001\t\u0001\0\u001a\b" + "/\0\u0001\b\n\0\u0001\b\u0004\0\u0001\b\u0005\0\u0017\b" + "\u0001\0\u001f\b\u0001\0Ĩ\b\u0002\0\u0012\b\u001c\0^\b" + "\u0002\0\t\b\u0002\0\a\b\u000e\0\u0002\b\u000e\0\u0005\b" + "\t\0\u0001\b\u008b\0\u0001\b\v\0\u0001\b\u0001\0\u0003\b" + "\u0001\0\u0001\b\u0001\0\u0014\b\u0001\0,\b\u0001\0\b\b" + "\u0002\0\u001a\b\f\0\u0082\b\n\09\b\u0002\0\u0002\b" + "\u0002\0\u0002\b\u0003\0&\b\u0002\0\u0002\b7\0&\b" + "\u0002\0\u0001\b\a\0'\bH\0\u001b\b\u0005\0\u0003\b" + ".\0\u001a\b\u0005\0\v\b\u0015\0\n\u0006\a\0c\b" + "\u0001\0\u0001\b\u000f\0\u0002\b\t\0\n\u0006\u0003\b\u0013\0" + "\u0001\b\u0001\0\u001b\bS\0&\bş\05\b\u0003\0" + "\u0001\b\u0012\0\u0001\b\a\0\n\b\u0004\0\n\u0006\u0015\0" + "\b\b\u0002\0\u0002\b\u0002\0\u0016\b\u0001\0\a\b\u0001\0" + "\u0001\b\u0003\0\u0004\b\"\0\u0002\b\u0001\0\u0003\b\u0004\0" + "\n\u0006\u0002\b\u0013\0\u0006\b\u0004\0\u0002\b\u0002\0\u0016\b" + "\u0001\0\a\b\u0001\0\u0002\b\u0001\0\u0002\b\u0001\0\u0002\b" + "\u001f\0\u0004\b\u0001\0\u0001\b\a\0\n\u0006\u0002\0\u0003\b" + "\u0010\0\a\b\u0001\0\u0001\b\u0001\0\u0003\b\u0001\0\u0016\b" + "\u0001\0\a\b\u0001\0\u0002\b\u0001\0\u0005\b\u0003\0\u0001\b" + "\u0012\0\u0001\b\u000f\0\u0001\b\u0005\0\n\u0006\u0015\0\b\b" + "\u0002\0\u0002\b\u0002\0\u0016\b\u0001\0\a\b\u0001\0\u0002\b" + "\u0002\0\u0004\b\u0003\0\u0001\b\u001e\0\u0002\b\u0001\0\u0003\b" + "\u0004\0\n\u0006\u0015\0\u0006\b\u0003\0\u0003\b\u0001\0\u0004\b" + "\u0003\0\u0002\b\u0001\0\u0001\b\u0001\0\u0002\b\u0003\0\u0002\b" + "\u0003\0\u0003\b\u0003\0\b\b\u0001\0\u0003\b-\0\t\u0006" + "\u0015\0\b\b\u0001\0\u0003\b\u0001\0\u0017\b\u0001\0\n\b" + "\u0001\0\u0005\b&\0\u0002\b\u0004\0\n\u0006\u0015\0\b\b" + "\u0001\0\u0003\b\u0001\0\u0017\b\u0001\0\n\b\u0001\0\u0005\b" + "$\0\u0001\b\u0001\0\u0002\b\u0004\0\n\u0006\u0015\0\b\b" + "\u0001\0\u0003\b\u0001\0\u0017\b\u0001\0\u0010\b&\0\u0002\b" + "\u0004\0\n\u0006\u0015\0\u0012\b\u0003\0\u0018\b\u0001\0\t\b" + "\u0001\0\u0001\b\u0002\0\a\b9\0\u0001\n0\b\u0001\n" + "\u0002\b\f\n\a\b\t\n\n\u0006'\0\u0002\b\u0001\0" + "\u0001\b\u0002\0\u0002\b\u0001\0\u0001\b\u0002\0\u0001\b\u0006\0" + "\u0004\b\u0001\0\a\b\u0001\0\u0003\b\u0001\0\u0001\b\u0001\0" + "\u0001\b\u0002\0\u0002\b\u0001\0\u0004\b\u0001\0\u0002\b\t\0" + "\u0001\b\u0002\0\u0005\b\u0001\0\u0001\b\t\0\n\u0006\u0002\0" + "\u0002\b\"\0\u0001\b\u001f\0\n\u0006\u0016\0\b\b\u0001\0" + "\"\b\u001d\0\u0004\bt\0\"\b\u0001\0\u0005\b\u0001\0" + "\u0002\b\u0015\0\n\u0006\u0006\0\u0006\bJ\0&\b\n\0" + "'\b\t\0Z\b\u0005\0D\b\u0005\0R\b\u0006\0" + "\a\b\u0001\0?\b\u0001\0\u0001\b\u0001\0\u0004\b\u0002\0" + "\a\b\u0001\0\u0001\b\u0001\0\u0004\b\u0002\0'\b\u0001\0" + "\u0001\b\u0001\0\u0004\b\u0002\0\u001f\b\u0001\0\u0001\b\u0001\0" + "\u0004\b\u0002\0\a\b\u0001\0\u0001\b\u0001\0\u0004\b\u0002\0" + "\a\b\u0001\0\a\b\u0001\0\u0017\b\u0001\0\u001f\b\u0001\0" + "\u0001\b\u0001\0\u0004\b\u0002\0\a\b\u0001\0'\b\u0001\0" + "\u0013\b\u000e\0\t\u0006.\0U\b\f\0Ŭ\b\u0002\0" + "\b\b\n\0\u001a\b\u0005\0K\b\u0095\04\b,\0" + "\n\u0006&\0\n\u0006\u0006\0X\b\b\0)\bW\0" + "\u009c\b\u0004\0Z\b\u0006\0\u0016\b\u0002\0\u0006\b\u0002\0" + "&\b\u0002\0\u0006\b\u0002\0\b\b\u0001\0\u0001\b\u0001\0" + "\u0001\b\u0001\0\u0001\b\u0001\0\u001f\b\u0002\05\b\u0001\0" + "\a\b\u0001\0\u0001\b\u0003\0\u0003\b\u0001\0\a\b\u0003\0" + "\u0004\b\u0002\0\u0006\b\u0004\0\r\b\u0005\0\u0003\b\u0001\0" + "\a\b\u0082\0\u0001\b\u0082\0\u0001\b\u0004\0\u0001\b\u0002\0" + "\n\b\u0001\0\u0001\b\u0003\0\u0005\b\u0006\0\u0001\b\u0001\0" + "\u0001\b\u0001\0\u0001\b\u0001\0\u0004\b\u0001\0\u0003\b\u0001\0" + "\a\bË\0\u0002\b*\0\u0005\b\n\0ð\v\u0001\0" + "^\b\u0011\0\u0018\b8\0\u0090\v\u0080\0ǀ\v@\0" + "Ā\v\u008d\bs\0¤\b\\\0Ā\v\a\b\f\0" + "\u0005\b\u0005\0\u0001\b\u0001\0\n\b\u0001\0\r\b\u0001\0" + "\u0005\b\u0001\0\u0001\b\u0001\0\u0002\b\u0001\0\u0002\b\u0001\0" + "l\b!\0k\b\u0012\0@\b\u0002\06\b(\0" + "\f\bt\0\u0003\b\u0001\0\u0001\b\u0001\0\u0087\b\u0013\0" + "\n\u0006\a\0\u001a\b\u0006\0\u001a\b\n\0;\v\u001f\b" + "\u0003\0\u0006\b\u0002\0\u0006\b\u0002\0\u0006\b\u0002\0\u0003\b" + "#\0";
-    private static int[] ZzUnpackcmap_blocks()
+    private static int[] ZzUnpackcmapBlocks()
     {
         int[] result = new int[10496];
         int offset = 0;
-        offset = ZzUnpackcmap_blocks(ZZ_CMAP_BLOCKS_PACKED_0, offset, result);
+        offset = ZzUnpackcmapBlocks(ZZ_CMAP_BLOCKS_PACKED_0, offset, result);
         return result;
     }
 
-    private static int ZzUnpackcmap_blocks(string packed, int offset, int[] result)
+    private static int ZzUnpackcmapBlocks(string packed, int offset, int[] result)
     {
         int i = 0;
         /* index in packed string  */

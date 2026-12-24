@@ -35,8 +35,8 @@ public class TestStressIndexing : LuceneTestCase
             }
             catch (Exception e)
             {
-                JavaSystem.@out.Println(JavaText.Format(Thread.CurrentThread) + ": exc");
-                e.PrintStackTrace(JavaSystem.@out);
+                JavaSystem.Out.Println(JavaText.Format(Thread.CurrentThread) + ": exc");
+                e.PrintStackTrace(JavaSystem.Out);
                 failed = true;
             }
         }

@@ -4,7 +4,7 @@ public abstract class FileVisitor<T1>
 {
     public abstract FileVisitResult PreVisitDirectory(System.IO.FileSystemInfo dir, BasicFileAttributes attrs);
 
-    public abstract FileVisitResult PostVisitDirectory(System.IO.FileSystemInfo dir, System.IO.IOException impossible);
+    public abstract FileVisitResult PostVisitDirectory(System.IO.FileSystemInfo dir, System.IO.IOException exc);
 
     public abstract FileVisitResult VisitFile(System.IO.FileSystemInfo file, BasicFileAttributes attrs);
 

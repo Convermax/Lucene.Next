@@ -249,7 +249,7 @@ public class MathUtils
                                     & EXP_BIT_MASK);
     }
 
-    public static int getExponent(double d)
+    public static int GetExponent(double d)
     {
         /*
          * Bitwise convert d to long, mask out exponent bits, shift
@@ -267,7 +267,7 @@ public class MathUtils
     public static long D_EXP_BIT_MASK = 0x7FF0000000000000L;
     public static double Ulp(double d)
     {
-        int exp = getExponent(d);
+        int exp = GetExponent(d);
 
         switch (exp)
         {

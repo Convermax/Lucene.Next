@@ -100,7 +100,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
                     PostingsFormat format = ent.GetKey();
                     FieldsGroup group = ent.GetValue();
                     // Exposes only the fields from this group:
-                    Fields maskedFields = new AnonymousLuceneIndexFilterLeafReaderFilterFields(fields, group);
+                    Fields maskedFields = new AnonymousFilterFields(fields, group);
                     FieldsConsumer consumer = format.FieldsConsumer(group.state);
                     toClose.Add(consumer);
                     consumer.Write(maskedFields, norms);
@@ -113,7 +113,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             }
         }
 
-        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterFields : FilterLeafReader.FilterFields
+        private sealed class AnonymousFilterFields : FilterLeafReader.FilterFields
         {
             public override IEnumerator<string> GetEnumerator()
             {
@@ -121,7 +121,7 @@ public abstract class PerFieldPostingsFormat : PostingsFormat
             }
 
             private readonly FieldsGroup group;
-            public AnonymousLuceneIndexFilterLeafReaderFilterFields(Fields fields, FieldsGroup group) : base(fields)
+            public AnonymousFilterFields(Fields fields, FieldsGroup group) : base(fields)
             {
                 this.group = group;
             }

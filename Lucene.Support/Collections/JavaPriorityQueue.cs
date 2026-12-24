@@ -9,9 +9,9 @@ public class JavaPriorityQueue<T>
         holder = new PriorityQueue<T, T>(Comparator.Natural<T>());
     }
 
-    public JavaPriorityQueue(IComparer<T> anonymousIComparer)
+    public JavaPriorityQueue(IComparer<T> comparer)
     {
-        holder = new PriorityQueue<T, T>(anonymousIComparer);
+        holder = new PriorityQueue<T, T>(comparer);
     }
 
     public int Count()

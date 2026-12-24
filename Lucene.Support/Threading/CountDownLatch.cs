@@ -4,38 +4,38 @@ namespace Lucene.Support;
 
 public class CountDownLatch
 {
-    private int m_remain;
-    private EventWaitHandle m_event;
+    private int count;
+    private readonly ManualResetEvent released;
 
-    public CountDownLatch(int m_remain)
+    public CountDownLatch(int count)
     {
-        if (m_remain < 0)
-            throw new ArgumentException($"count < 0: {m_remain}", nameof(m_remain));
-        this.m_remain = m_remain;
-        m_event = new ManualResetEvent(m_remain == 0);
+        if (count < 0)
+            throw new ArgumentException($"count < 0: {count}", nameof(count));
+        this.count = count;
+        released = new ManualResetEvent(count == 0);
     }
 
     public bool Await()
     {
-        return m_event.WaitOne();
+        return released.WaitOne();
     }
 
-    public bool Await(int v, TimeUnit mILLISECONDS)
+    public bool Await(int v, TimeUnit unit)
     {
-        ArgumentNullException.ThrowIfNull(mILLISECONDS);
+        ArgumentNullException.ThrowIfNull(unit);
         if (v <= 0)
-            return m_event.WaitOne(0);
-        long timeoutNanos = mILLISECONDS.ToNanos(v);
+            return released.WaitOne(0);
+        long timeoutNanos = unit.ToNanos(v);
         if (timeoutNanos <= 0)
-            return m_event.WaitOne(0);
+            return released.WaitOne(0);
         long start = Stopwatch.GetTimestamp();
         while (true)
         {
             long remaining = timeoutNanos - Stopwatch.GetElapsedTime(start).Ticks * 100;
             if (remaining <= 0)
-                return m_event.WaitOne(0);
+                return released.WaitOne(0);
             int waitMs = (int)Math.Min((remaining - 1) / 1_000_000 + 1, int.MaxValue);
-            if (m_event.WaitOne(waitMs))
+            if (released.WaitOne(waitMs))
                 return true;
         }
     }
@@ -44,13 +44,13 @@ public class CountDownLatch
     {
         while (true)
         {
-            int current = Volatile.Read(ref m_remain);
+            int current = Volatile.Read(ref count);
             if (current <= 0)
                 return;
-            if (Interlocked.CompareExchange(ref m_remain, current - 1, current) == current)
+            if (Interlocked.CompareExchange(ref count, current - 1, current) == current)
             {
                 if (current == 1)
-                    m_event.Set();
+                    released.Set();
                 return;
             }
         }
@@ -58,7 +58,7 @@ public class CountDownLatch
 
     public int GetCount()
     {
-        return Volatile.Read(ref m_remain);
+        return Volatile.Read(ref count);
     }
 
     public override string ToString()

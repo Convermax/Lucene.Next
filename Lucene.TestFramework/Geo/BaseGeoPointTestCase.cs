@@ -441,7 +441,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 lats[docID] = double.NaN;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  doc=" + docID + " is missing");
+                    JavaSystem.Out.Println("  doc=" + docID + " is missing");
                 }
 
                 continue;
@@ -463,7 +463,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 lons[docID] = lons[oldDocID];
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  doc=" + docID + " lat=" + lat + " lon=" + lons[docID] + " (same lat/lon as doc=" + oldDocID + ")");
+                    JavaSystem.Out.Println("  doc=" + docID + " lat=" + lat + " lon=" + lons[docID] + " (same lat/lon as doc=" + oldDocID + ")");
                 }
             }
             else
@@ -472,7 +472,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 haveRealDoc = true;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  doc=" + docID + " lat=" + lat + " lon=" + lons[docID]);
+                    JavaSystem.Out.Println("  doc=" + docID + " lat=" + lat + " lon=" + lons[docID]);
                 }
             }
 
@@ -498,7 +498,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 lats[docID] = double.NaN;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  doc=" + docID + " is missing");
+                    JavaSystem.Out.Println("  doc=" + docID + " is missing");
                 }
 
                 continue;
@@ -520,7 +520,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 lats[docID] = lats[oldDocID];
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  doc=" + docID + " lat=" + lats[docID] + " lon=" + theLon + " (same lat/lon as doc=" + oldDocID + ")");
+                    JavaSystem.Out.Println("  doc=" + docID + " lat=" + lats[docID] + " lon=" + theLon + " (same lat/lon as doc=" + oldDocID + ")");
                 }
             }
             else
@@ -529,7 +529,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 haveRealDoc = true;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  doc=" + docID + " lat=" + lats[docID] + " lon=" + theLon);
+                    JavaSystem.Out.Println("  doc=" + docID + " lat=" + lats[docID] + " lon=" + theLon);
                 }
             }
 
@@ -564,9 +564,9 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             AddPointToDoc(FIELD_NAME, doc, lats[2 * id + 1], lons[2 * id + 1]);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("id=" + id);
-                JavaSystem.@out.Println("  lat=" + lats[2 * id] + " lon=" + lons[2 * id]);
-                JavaSystem.@out.Println("  lat=" + lats[2 * id + 1] + " lon=" + lons[2 * id + 1]);
+                JavaSystem.Out.Println("id=" + id);
+                JavaSystem.Out.Println("  lat=" + lats[2 * id] + " lon=" + lons[2 * id]);
+                JavaSystem.Out.Println("  lat=" + lats[2 * id + 1] + " lon=" + lons[2 * id + 1]);
             }
 
             w.AddDocument(doc);
@@ -587,7 +587,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             Rectangle rect = NextBox();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter + " rect=" + rect);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter + " rect=" + rect);
             }
 
             Query query = NewRectQuery(FIELD_NAME, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
@@ -608,16 +608,16 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                     string id = storedFields.Document(docID)["id"];
                     if (expected)
                     {
-                        JavaSystem.@out.Println("TEST: id=" + id + " docID=" + docID + " should match but did not");
+                        JavaSystem.Out.Println("TEST: id=" + id + " docID=" + docID + " should match but did not");
                     }
                     else
                     {
-                        JavaSystem.@out.Println("TEST: id=" + id + " docID=" + docID + " should not match but did");
+                        JavaSystem.Out.Println("TEST: id=" + id + " docID=" + docID + " should not match but did");
                     }
 
-                    JavaSystem.@out.Println("  rect=" + rect);
-                    JavaSystem.@out.Println("  lat=" + latDoc1 + " lon=" + lonDoc1 + "\n  lat=" + latDoc2 + " lon=" + lonDoc2);
-                    JavaSystem.@out.Println("  result1=" + result1 + " result2=" + result2);
+                    JavaSystem.Out.Println("  rect=" + rect);
+                    JavaSystem.Out.Println("  lat=" + latDoc1 + " lon=" + lonDoc1 + "\n  lat=" + latDoc2 + " lon=" + lonDoc2);
+                    JavaSystem.Out.Println("  result1=" + result1 + " result2=" + result2);
                     fail = true;
                 }
             }
@@ -655,7 +655,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         int numPoints = AtLeast(count);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: numPoints=" + numPoints);
+            JavaSystem.Out.Println("TEST: numPoints=" + numPoints);
         }
 
         double[] lats = new double[numPoints];
@@ -670,7 +670,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 lats[id] = double.NaN;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  id=" + id + " is missing");
+                    JavaSystem.Out.Println("  id=" + id + " is missing");
                 }
 
                 continue;
@@ -695,7 +695,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                     lons[id] = NextLongitude();
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  id=" + id + " lat=" + lats[id] + " lon=" + lons[id] + " (same lat as doc=" + oldID + ")");
+                        JavaSystem.Out.Println("  id=" + id + " lat=" + lats[id] + " lon=" + lons[id] + " (same lat as doc=" + oldID + ")");
                     }
                 }
                 else if (x == 1)
@@ -705,7 +705,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                     lons[id] = lons[oldID];
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  id=" + id + " lat=" + lats[id] + " lon=" + lons[id] + " (same lon as doc=" + oldID + ")");
+                        JavaSystem.Out.Println("  id=" + id + " lat=" + lats[id] + " lon=" + lons[id] + " (same lon as doc=" + oldID + ")");
                     }
                 }
                 else
@@ -717,7 +717,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                     lons[id] = lons[oldID];
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  id=" + id + " lat=" + lats[id] + " lon=" + lons[id] + " (same lat/lon as doc=" + oldID + ")");
+                        JavaSystem.Out.Println("  id=" + id + " lat=" + lats[id] + " lon=" + lons[id] + " (same lat/lon as doc=" + oldID + ")");
                     }
                 }
             }
@@ -728,7 +728,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 haveRealDoc = true;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  id=" + id + " lat=" + lats[id] + " lon=" + lons[id]);
+                    JavaSystem.Out.Println("  id=" + id + " lat=" + lats[id] + " lon=" + lons[id]);
                 }
             }
         }
@@ -843,14 +843,14 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter + " s=" + s);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
 
             Rectangle rect = NextBox();
             Query query = NewRectQuery(FIELD_NAME, rect.minLat, rect.maxLat, rect.minLon, rect.maxLon);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  query=" + query);
+                JavaSystem.Out.Println("  query=" + query);
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
@@ -929,7 +929,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter + " s=" + s);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
 
             // Distance
@@ -940,13 +940,13 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             if (VERBOSE)
             {
                 DecimalFormat df = new DecimalFormat("#,###.00", DecimalFormatSymbols.GetInstance(Locale.ENGLISH));
-                JavaSystem.@out.Println("  radiusMeters = " + df.Format(radiusMeters));
+                JavaSystem.Out.Println("  radiusMeters = " + df.Format(radiusMeters));
             }
 
             Query query = NewDistanceQuery(FIELD_NAME, centerLat, centerLon, radiusMeters);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  query=" + query);
+                JavaSystem.Out.Println("  query=" + query);
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
@@ -1034,7 +1034,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter + " s=" + s);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
 
             // Polygon
@@ -1042,7 +1042,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             Query query = NewPolygonQuery(FIELD_NAME, polygon);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  query=" + query);
+                JavaSystem.Out.Println("  query=" + query);
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
@@ -1122,7 +1122,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter + " s=" + s);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter + " s=" + s);
             }
 
             // Polygon
@@ -1130,7 +1130,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             Query query = NewGeometryQuery(FIELD_NAME, geometries);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  query=" + query);
+                JavaSystem.Out.Println("  query=" + query);
             }
 
             FixedBitSet hits = SearchIndex(s, query, maxDoc);
@@ -1192,7 +1192,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
                 deleted.Add(idToDelete);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  delete id=" + idToDelete);
+                    JavaSystem.Out.Println("  delete id=" + idToDelete);
                 }
             }
         }
@@ -1230,7 +1230,7 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
         }
         else
         {
-            JavaSystem.@out.Println(b.ToString());
+            JavaSystem.Out.Println(b.ToString());
         }
     }
 
@@ -1420,13 +1420,13 @@ public abstract class BaseGeoPointTestCase : LuceneTestCase
             }
             catch (InvalidOperationException)
             {
-                JavaSystem.@out.Println("center: (" + lat + "," + lon + "), radius=" + radius);
+                JavaSystem.Out.Println("center: (" + lat + "," + lon + "), radius=" + radius);
                 for (int doc = 0; doc < reader.MaxDoc(); doc++)
                 {
                     double docLatitude = storedFields.Document(doc).GetField("lat").NumericValue().DoubleValue();
                     double docLongitude = storedFields.Document(doc).GetField("lon").NumericValue().DoubleValue();
                     double distance = SloppyMath.HaversinMeters(lat, lon, docLatitude, docLongitude);
-                    JavaSystem.@out.Println("" + doc + ": (" + docLatitude + "," + docLongitude + "), distance=" + distance);
+                    JavaSystem.Out.Println("" + doc + ": (" + docLatitude + "," + docLongitude + "), distance=" + distance);
                 }
 
                 throw;

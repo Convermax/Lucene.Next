@@ -292,8 +292,8 @@ public abstract class BufferedIndexInput : IndexInput, RandomAccessInput
         {
             while (len > bufferSize)
             {
-                long excindex = ResolvePositionInBuffer(pos, bufferSize);
-                buffer.Get((int)excindex, bytes, offset, bufferSize);
+                long indexInBuffer = ResolvePositionInBuffer(pos, bufferSize);
+                buffer.Get((int)indexInBuffer, bytes, offset, bufferSize);
                 len -= bufferSize;
                 offset += bufferSize;
                 pos += bufferSize;

@@ -820,7 +820,7 @@ public class TestDocValuesIndexing : LuceneTestCase
         FieldType ft = new FieldType(StringField.TYPE_NOT_STORED);
         ft.SetDocValuesType(DocValuesType.SORTED);
         ft.Freeze();
-        Field field = new AnonymousLuceneDocumentField("test", new BytesRef("value"), ft);
+        Field field = new AnonymousField("test", new BytesRef("value"), ft);
         doc.Add(field);
         ExpectThrows<Exception>(typeof(Exception), () =>
         {
@@ -839,9 +839,9 @@ public class TestDocValuesIndexing : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneDocumentField : Field
+    private sealed class AnonymousField : Field
     {
-        public AnonymousLuceneDocumentField(string name, BytesRef bytes, IndexableFieldType type) : base(name, bytes, type)
+        public AnonymousField(string name, BytesRef bytes, IndexableFieldType type) : base(name, bytes, type)
         {
         }
 

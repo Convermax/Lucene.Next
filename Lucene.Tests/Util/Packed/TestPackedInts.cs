@@ -201,7 +201,7 @@ public class TestPackedInts : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
 
             int valueCount = TEST_NIGHTLY ? AtLeast(random, 100000) : AtLeast(random, 10000);
@@ -216,7 +216,7 @@ public class TestPackedInts : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  valueCount=" + valueCount + " bits1=" + bits1 + " bits2=" + bits2);
+                JavaSystem.Out.Println("  valueCount=" + valueCount + " bits1=" + bits1 + " bits2=" + bits2);
             }
 
             PackedInts.Mutable packed1 = PackedInts.GetMutable(valueCount, bits1, PackedInts.COMPACT);
@@ -238,7 +238,7 @@ public class TestPackedInts : LuceneTestCase
                 int offset;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  copy " + len + " values @ " + start);
+                    JavaSystem.Out.Println("  copy " + len + " values @ " + start);
                 }
 
                 if (len == valueCount)
@@ -298,7 +298,7 @@ public class TestPackedInts : LuceneTestCase
             }
             catch (Exception e)
             {
-                e.PrintStackTrace(JavaSystem.err);
+                e.PrintStackTrace(JavaSystem.Err);
                 Fail(String.Format(Locale.ROOT, "Exception while filling {0}: valueCount={1}, bitsPerValue={2}", packedInt.GetType().GetSimpleName(), valueCount, bitsPerValue));
             }
         }

@@ -89,30 +89,30 @@ public class QueryParser : QueryParserBase, QueryParserConstants
     public int Conjunction()
     {
         int ret = CONJ_NONE;
-        switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+        switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
             case AND:
             case OR:
                 {
-                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                    switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
                         case AND:
                             {
-                                Jj_consume_token(AND);
+                                JjConsumeToken(AND);
                                 ret = CONJ_AND;
                                 break;
                             }
 
                         case OR:
                             {
-                                Jj_consume_token(OR);
+                                JjConsumeToken(OR);
                                 ret = CONJ_OR;
                                 break;
                             }
 
                         default:
                             jj_la1[0] = jj_gen;
-                            Jj_consume_token(-1);
+                            JjConsumeToken(-1);
                             throw new ParseException();
                     }
 
@@ -135,38 +135,38 @@ public class QueryParser : QueryParserBase, QueryParserConstants
     public int Modifiers()
     {
         int ret = MOD_NONE;
-        switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+        switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
             case NOT:
             case PLUS:
             case MINUS:
                 {
-                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                    switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
                         case PLUS:
                             {
-                                Jj_consume_token(PLUS);
+                                JjConsumeToken(PLUS);
                                 ret = MOD_REQ;
                                 break;
                             }
 
                         case MINUS:
                             {
-                                Jj_consume_token(MINUS);
+                                JjConsumeToken(MINUS);
                                 ret = MOD_NOT;
                                 break;
                             }
 
                         case NOT:
                             {
-                                Jj_consume_token(NOT);
+                                JjConsumeToken(NOT);
                                 ret = MOD_NOT;
                                 break;
                             }
 
                         default:
                             jj_la1[2] = jj_gen;
-                            Jj_consume_token(-1);
+                            JjConsumeToken(-1);
                             throw new ParseException();
                     }
 
@@ -191,7 +191,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
     {
         Query q;
         q = Query(field);
-        Jj_consume_token(0);
+        JjConsumeToken(0);
         {
             if ("" != null)
                 return q;
@@ -211,7 +211,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         }
         else
         {
-            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+            switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
                 case NOT:
                 case PLUS:
@@ -241,14 +241,14 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
                 default:
                     jj_la1[4] = jj_gen;
-                    Jj_consume_token(-1);
+                    JjConsumeToken(-1);
                     throw new ParseException();
             }
         }
 
         while (true)
         {
-            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+            switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
                 case AND:
                 case OR:
@@ -281,7 +281,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
             }
             else
             {
-                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                 {
                     case AND:
                     case OR:
@@ -309,7 +309,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
                     default:
                         jj_la1[6] = jj_gen;
-                        Jj_consume_token(-1);
+                        JjConsumeToken(-1);
                         throw new ParseException();
                 }
             }
@@ -340,27 +340,27 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         Token fieldToken = null, boost = null;
         if (Jj_2_3(2))
         {
-            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+            switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
                 case TERM:
                     {
-                        fieldToken = Jj_consume_token(TERM);
-                        Jj_consume_token(COLON);
+                        fieldToken = JjConsumeToken(TERM);
+                        JjConsumeToken(COLON);
                         field = DiscardEscapeChar(fieldToken.image);
                         break;
                     }
 
                 case STAR:
                     {
-                        Jj_consume_token(STAR);
-                        Jj_consume_token(COLON);
+                        JjConsumeToken(STAR);
+                        JjConsumeToken(COLON);
                         field = "*";
                         break;
                     }
 
                 default:
                     jj_la1[7] = jj_gen;
-                    Jj_consume_token(-1);
+                    JjConsumeToken(-1);
                     throw new ParseException();
             }
         }
@@ -368,7 +368,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         {
         }
 
-        switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+        switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
             case BAREOPER:
             case STAR:
@@ -387,15 +387,15 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
             case LPAREN:
                 {
-                    Jj_consume_token(LPAREN);
+                    JjConsumeToken(LPAREN);
                     q = Query(field);
-                    Jj_consume_token(RPAREN);
-                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                    JjConsumeToken(RPAREN);
+                    switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
                         case CARAT:
                             {
-                                Jj_consume_token(CARAT);
-                                boost = Jj_consume_token(NUMBER);
+                                JjConsumeToken(CARAT);
+                                boost = JjConsumeToken(NUMBER);
                                 break;
                             }
 
@@ -409,7 +409,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
             default:
                 jj_la1[9] = jj_gen;
-                Jj_consume_token(-1);
+                JjConsumeToken(-1);
                 throw new ParseException();
         }
 
@@ -431,7 +431,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         bool startInc = false;
         bool endInc = false;
         Query q;
-        switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+        switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
             case BAREOPER:
             case STAR:
@@ -441,77 +441,77 @@ public class QueryParser : QueryParserBase, QueryParserConstants
             case REGEXPTERM:
             case NUMBER:
                 {
-                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                    switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
                         case TERM:
                             {
-                                term = Jj_consume_token(TERM);
+                                term = JjConsumeToken(TERM);
                                 break;
                             }
 
                         case STAR:
                             {
-                                term = Jj_consume_token(STAR);
+                                term = JjConsumeToken(STAR);
                                 wildcard = true;
                                 break;
                             }
 
                         case PREFIXTERM:
                             {
-                                term = Jj_consume_token(PREFIXTERM);
+                                term = JjConsumeToken(PREFIXTERM);
                                 prefix = true;
                                 break;
                             }
 
                         case WILDTERM:
                             {
-                                term = Jj_consume_token(WILDTERM);
+                                term = JjConsumeToken(WILDTERM);
                                 wildcard = true;
                                 break;
                             }
 
                         case REGEXPTERM:
                             {
-                                term = Jj_consume_token(REGEXPTERM);
+                                term = JjConsumeToken(REGEXPTERM);
                                 regexp = true;
                                 break;
                             }
 
                         case NUMBER:
                             {
-                                term = Jj_consume_token(NUMBER);
+                                term = JjConsumeToken(NUMBER);
                                 break;
                             }
 
                         case BAREOPER:
                             {
-                                term = Jj_consume_token(BAREOPER);
+                                term = JjConsumeToken(BAREOPER);
                                 term.image = term.image.SubstringFromTo(0, 1);
                                 break;
                             }
 
                         default:
                             jj_la1[10] = jj_gen;
-                            Jj_consume_token(-1);
+                            JjConsumeToken(-1);
                             throw new ParseException();
                     }
 
-                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                    switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
                         case CARAT:
                         case FUZZY_SLOP:
                             {
-                                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                                switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                                 {
                                     case CARAT:
                                         {
-                                            Jj_consume_token(CARAT);
-                                            boost = Jj_consume_token(NUMBER);
-                                            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                                            JjConsumeToken(CARAT);
+                                            boost = JjConsumeToken(NUMBER);
+                                            switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                                             {
                                                 case FUZZY_SLOP:
                                                     {
-                                                        fuzzySlop = Jj_consume_token(FUZZY_SLOP);
+                                                        fuzzySlop = JjConsumeToken(FUZZY_SLOP);
                                                         fuzzy = true;
                                                         break;
                                                     }
@@ -526,14 +526,14 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
                                     case FUZZY_SLOP:
                                         {
-                                            fuzzySlop = Jj_consume_token(FUZZY_SLOP);
+                                            fuzzySlop = JjConsumeToken(FUZZY_SLOP);
                                             fuzzy = true;
-                                            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                                            switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                                             {
                                                 case CARAT:
                                                     {
-                                                        Jj_consume_token(CARAT);
-                                                        boost = Jj_consume_token(NUMBER);
+                                                        JjConsumeToken(CARAT);
+                                                        boost = JjConsumeToken(NUMBER);
                                                         break;
                                                     }
 
@@ -547,7 +547,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
                                     default:
                                         jj_la1[13] = jj_gen;
-                                        Jj_consume_token(-1);
+                                        JjConsumeToken(-1);
                                         throw new ParseException();
                                 }
 
@@ -566,107 +566,107 @@ public class QueryParser : QueryParserBase, QueryParserConstants
             case RANGEIN_START:
             case RANGEEX_START:
                 {
-                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                    switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
                         case RANGEIN_START:
                             {
-                                Jj_consume_token(RANGEIN_START);
+                                JjConsumeToken(RANGEIN_START);
                                 startInc = true;
                                 break;
                             }
 
                         case RANGEEX_START:
                             {
-                                Jj_consume_token(RANGEEX_START);
+                                JjConsumeToken(RANGEEX_START);
                                 break;
                             }
 
                         default:
                             jj_la1[15] = jj_gen;
-                            Jj_consume_token(-1);
+                            JjConsumeToken(-1);
                             throw new ParseException();
                     }
 
-                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                    switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
                         case RANGE_GOOP:
                             {
-                                goop1 = Jj_consume_token(RANGE_GOOP);
+                                goop1 = JjConsumeToken(RANGE_GOOP);
                                 break;
                             }
 
                         case RANGE_QUOTED:
                             {
-                                goop1 = Jj_consume_token(RANGE_QUOTED);
+                                goop1 = JjConsumeToken(RANGE_QUOTED);
                                 break;
                             }
 
                         case RANGE_TO:
                             {
-                                goop1 = Jj_consume_token(RANGE_TO);
+                                goop1 = JjConsumeToken(RANGE_TO);
                                 break;
                             }
 
                         default:
                             jj_la1[16] = jj_gen;
-                            Jj_consume_token(-1);
+                            JjConsumeToken(-1);
                             throw new ParseException();
                     }
 
-                    Jj_consume_token(RANGE_TO);
-                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                    JjConsumeToken(RANGE_TO);
+                    switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
                         case RANGE_GOOP:
                             {
-                                goop2 = Jj_consume_token(RANGE_GOOP);
+                                goop2 = JjConsumeToken(RANGE_GOOP);
                                 break;
                             }
 
                         case RANGE_QUOTED:
                             {
-                                goop2 = Jj_consume_token(RANGE_QUOTED);
+                                goop2 = JjConsumeToken(RANGE_QUOTED);
                                 break;
                             }
 
                         case RANGE_TO:
                             {
-                                goop2 = Jj_consume_token(RANGE_TO);
+                                goop2 = JjConsumeToken(RANGE_TO);
                                 break;
                             }
 
                         default:
                             jj_la1[17] = jj_gen;
-                            Jj_consume_token(-1);
+                            JjConsumeToken(-1);
                             throw new ParseException();
                     }
 
-                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                    switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
                         case RANGEIN_END:
                             {
-                                Jj_consume_token(RANGEIN_END);
+                                JjConsumeToken(RANGEIN_END);
                                 endInc = true;
                                 break;
                             }
 
                         case RANGEEX_END:
                             {
-                                Jj_consume_token(RANGEEX_END);
+                                JjConsumeToken(RANGEEX_END);
                                 break;
                             }
 
                         default:
                             jj_la1[18] = jj_gen;
-                            Jj_consume_token(-1);
+                            JjConsumeToken(-1);
                             throw new ParseException();
                     }
 
-                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                    switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
                         case CARAT:
                             {
-                                Jj_consume_token(CARAT);
-                                boost = Jj_consume_token(NUMBER);
+                                JjConsumeToken(CARAT);
+                                boost = JjConsumeToken(NUMBER);
                                 break;
                             }
 
@@ -701,23 +701,23 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
             case QUOTED:
                 {
-                    term = Jj_consume_token(QUOTED);
-                    switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                    term = JjConsumeToken(QUOTED);
+                    switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                     {
                         case CARAT:
                         case FUZZY_SLOP:
                             {
-                                switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                                switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                                 {
                                     case CARAT:
                                         {
-                                            Jj_consume_token(CARAT);
-                                            boost = Jj_consume_token(NUMBER);
-                                            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                                            JjConsumeToken(CARAT);
+                                            boost = JjConsumeToken(NUMBER);
+                                            switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                                             {
                                                 case FUZZY_SLOP:
                                                     {
-                                                        fuzzySlop = Jj_consume_token(FUZZY_SLOP);
+                                                        fuzzySlop = JjConsumeToken(FUZZY_SLOP);
                                                         fuzzy = true;
                                                         break;
                                                     }
@@ -732,14 +732,14 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
                                     case FUZZY_SLOP:
                                         {
-                                            fuzzySlop = Jj_consume_token(FUZZY_SLOP);
+                                            fuzzySlop = JjConsumeToken(FUZZY_SLOP);
                                             fuzzy = true;
-                                            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+                                            switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
                                             {
                                                 case CARAT:
                                                     {
-                                                        Jj_consume_token(CARAT);
-                                                        boost = Jj_consume_token(NUMBER);
+                                                        JjConsumeToken(CARAT);
+                                                        boost = JjConsumeToken(NUMBER);
                                                         break;
                                                     }
 
@@ -753,7 +753,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
                                     default:
                                         jj_la1[22] = jj_gen;
-                                        Jj_consume_token(-1);
+                                        JjConsumeToken(-1);
                                         throw new ParseException();
                                 }
 
@@ -771,7 +771,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
             default:
                 jj_la1[24] = jj_gen;
-                Jj_consume_token(-1);
+                JjConsumeToken(-1);
                 throw new ParseException();
         }
 
@@ -790,7 +790,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
     {
         Token text, followingText;
         Query firstQuery = null;
-        text = Jj_consume_token(TERM);
+        text = JjConsumeToken(TERM);
         if (splitOnWhitespace)
         {
             firstQuery = GetFieldQuery(field, DiscardEscapeChar(text.image), false);
@@ -802,13 +802,13 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         }
         else
         {
-            Jj_consume_token(-1);
+            JjConsumeToken(-1);
             throw new ParseException();
         }
 
         while (true)
         {
-            followingText = Jj_consume_token(TERM);
+            followingText = JjConsumeToken(TERM);
             if (splitOnWhitespace)
             {
                 Query q = GetFieldQuery(field, DiscardEscapeChar(followingText.image), false);
@@ -858,7 +858,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         }
         finally
         {
-            Jj_save(0, xla);
+            JjSave(0, xla);
         }
     }
 
@@ -876,7 +876,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         }
         finally
         {
-            Jj_save(1, xla);
+            JjSave(1, xla);
         }
     }
 
@@ -894,13 +894,13 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         }
         finally
         {
-            Jj_save(2, xla);
+            JjSave(2, xla);
         }
     }
 
     private bool Jj_3R_MultiTerm_381_3_3()
     {
-        if (Jj_scan_token(TERM))
+        if (JjScanToken(TERM))
             return true;
         jj_lookingAhead = true;
         jj_semLA = GetToken(1).kind == TERM && AllowedPostMultiTerm(GetToken(2).kind);
@@ -930,18 +930,18 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
     private bool Jj_3R_Clause_306_9_5()
     {
-        if (Jj_scan_token(STAR))
+        if (JjScanToken(STAR))
             return true;
-        if (Jj_scan_token(COLON))
+        if (JjScanToken(COLON))
             return true;
         return false;
     }
 
     private bool Jj_3R_Clause_305_7_4()
     {
-        if (Jj_scan_token(TERM))
+        if (JjScanToken(TERM))
             return true;
-        if (Jj_scan_token(COLON))
+        if (JjScanToken(COLON))
             return true;
         return false;
     }
@@ -962,7 +962,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
 
     private bool Jj_3R_MultiTerm_391_5_7()
     {
-        if (Jj_scan_token(TERM))
+        if (JjScanToken(TERM))
             return true;
         return false;
     }
@@ -1139,7 +1139,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
             jj_2_rtns[i] = new JJCalls();
     }
 
-    private Token Jj_consume_token(int kind)
+    private Token JjConsumeToken(int kind)
     {
         Token oldToken;
         if ((oldToken = token).next != null)
@@ -1182,7 +1182,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
     }
 
     private static readonly LookaheadSuccess jj_ls = new LookaheadSuccess();
-    private bool Jj_scan_token(int kind)
+    private bool JjScanToken(int kind)
     {
         if (jj_scanpos == jj_lastpos)
         {
@@ -1212,7 +1212,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
             }
 
             if (tok != null)
-                Jj_add_error_token(kind, i);
+                JjAddErrorToken(kind, i);
         }
 
         if (jj_scanpos.kind != kind)
@@ -1253,7 +1253,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         return t;
     }
 
-    private int Jj_ntk_f()
+    private int JjNtkF()
     {
         if ((jj_nt = token.next) == null)
             return (jj_ntk = (token.next = token_source.GetNextToken()).kind);
@@ -1266,7 +1266,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
     private int jj_kind = -1;
     private int[] jj_lasttokens = new int[100];
     private int jj_endpos;
-    private void Jj_add_error_token(int kind, int pos)
+    private void JjAddErrorToken(int kind, int pos)
     {
         if (pos >= 100)
         {
@@ -1357,8 +1357,8 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         }
 
         jj_endpos = 0;
-        Jj_rescan_token();
-        Jj_add_error_token(0, 0);
+        JjRescanToken();
+        JjAddErrorToken(0, 0);
         int[][] exptokseq = new int[jj_expentries.Count()][];
         for (int i = 0; i < jj_expentries.Count(); i++)
         {
@@ -1372,7 +1372,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
     /// <summary>
     /// Trace enabled.
     /// </summary>
-    public bool Trace_enabled()
+    public bool TraceEnabled()
     {
         return trace_enabled;
     }
@@ -1380,18 +1380,18 @@ public class QueryParser : QueryParserBase, QueryParserConstants
     /// <summary>
     /// Enable tracing.
     /// </summary>
-    public void Enable_tracing()
+    public void EnableTracing()
     {
     }
 
     /// <summary>
     /// Disable tracing.
     /// </summary>
-    public void Disable_tracing()
+    public void DisableTracing()
     {
     }
 
-    private void Jj_rescan_token()
+    private void JjRescanToken()
     {
         jj_rescan = true;
         for (int i = 0; i < 3; i++)
@@ -1431,7 +1431,7 @@ public class QueryParser : QueryParserBase, QueryParserConstants
         jj_rescan = false;
     }
 
-    private void Jj_save(int index, int xla)
+    private void JjSave(int index, int xla)
     {
         JJCalls p = jj_2_rtns[index];
         while (p.gen > jj_gen)

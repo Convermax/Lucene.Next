@@ -5,8 +5,8 @@ namespace Lucene.Support;
 
 public class JavaSystem
 {
-    public static TextWriter err => Console.Error;
-    public static TextWriter @out => Console.Out;
+    public static TextWriter Err => Console.Error;
+    public static TextWriter Out => Console.Out;
     static JavaSystem()
     {
     }
@@ -43,14 +43,9 @@ public class JavaSystem
         return Environment.GetEnvironmentVariable(name) ?? (name == "java.io.tmpdir" ? Path.GetTempPath() : null);
     }
 
-    public static bool HasZombieThreads()
+    public static int IdentityHashCode(object x)
     {
-        throw new NotImplementedException();
-    }
-
-    public static int IdentityHashCode(object anonymousFilterInputStream2)
-    {
-        return RuntimeHelpers.GetHashCode(anonymousFilterInputStream2);
+        return RuntimeHelpers.GetHashCode(x);
     }
 
     public static string LineSeparator()
@@ -63,39 +58,19 @@ public class JavaSystem
         return System.Diagnostics.Stopwatch.GetElapsedTime(0).Ticks * TimeSpan.NanosecondsPerTick;
     }
 
-    public static void SetErr(TextWriter capturedSystemErr)
+    public static void SetErr(TextWriter writer)
     {
-        Console.SetError(capturedSystemErr);
+        Console.SetError(writer);
     }
 
-    public static void SetOut(TextWriter capturedSystemOut)
+    public static void SetOut(TextWriter writer)
     {
-        Console.SetOut(capturedSystemOut);
+        Console.SetOut(writer);
     }
 
     public static void SetProperty(string key, string value)
     {
         Environment.SetEnvironmentVariable(key, value);
-    }
-
-    public static string SYSPROP_ITERATIONS()
-    {
-        return "tests.iters";
-    }
-
-    public static string SYSPROP_TESTCLASS()
-    {
-        throw new NotImplementedException();
-    }
-
-    public static string SYSPROP_TESTFILTER()
-    {
-        throw new NotImplementedException();
-    }
-
-    public static string SYSPROP_TESTMETHOD()
-    {
-        throw new NotImplementedException();
     }
 
     public static bool SystemPropertyAsBoolean(string name, bool value)

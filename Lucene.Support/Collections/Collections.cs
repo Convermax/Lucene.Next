@@ -152,18 +152,18 @@ public class Collections
         public override string ToString() => JavaText.FormatCollection(this);
     }
 
-    public static void Sort<T>(IList<T> wordList)
+    public static void Sort<T>(IList<T> list)
     {
-        Sort(wordList, Comparator.Natural<T>());
+        Sort(list, Comparator.Natural<T>());
     }
 
-    public static void Sort<T>(IList<T> wordList, IComparer<T>? comparer)
+    public static void Sort<T>(IList<T> list, IComparer<T>? comparer)
     {
-        T[] sorted = wordList.ToArray();
+        T[] sorted = list.ToArray();
         Arrays.Sort(sorted, comparer ?? Comparator.Natural<T>());
         for (var i = 0; i < sorted.Length; i++)
         {
-            wordList[i] = sorted[i];
+            list[i] = sorted[i];
         }
     }
 
@@ -212,19 +212,19 @@ public class Collections
         return new HashSet<TK>(weakHashMap.Keys, weakHashMap.Comparer);
     }
 
-    public static void AddAll<T>(ISet<T> completeReaderSet, T[] readers)
+    public static void AddAll<T>(ISet<T> collection, T[] items)
     {
-        foreach (var reader in readers)
+        foreach (var item in items)
         {
-            completeReaderSet.Add(reader);
+            collection.Add(item);
         }
     }
 
-    public static void AddAll<T>(IList<T> completeReaderSet, T[] readers)
+    public static void AddAll<T>(IList<T> collection, T[] items)
     {
-        foreach (var reader in readers)
+        foreach (var item in items)
         {
-            completeReaderSet.Add(reader);
+            collection.Add(item);
         }
     }
 
@@ -282,9 +282,9 @@ public class Collections
         }
     }
 
-    public static IList<T> SynchronizedList<T>(List<T> subDocs)
+    public static IList<T> SynchronizedList<T>(List<T> list)
     {
-        return new SynchronizedList<T>(subDocs);
+        return new SynchronizedList<T>(list);
     }
 
     public static void Reverse<T>(IList<T> cleanupQueue)
@@ -301,15 +301,15 @@ public class Collections
         return WrapperUtils.Create((T l, T r) => order.Compare(r, l));
     }
 
-    public static int BinarySearch<T>(List<T> terms, T target)
+    public static int BinarySearch<T>(List<T> list, T target)
     {
-        return terms.BinarySearch(target, Comparator.Natural<T>());
+        return list.BinarySearch(target, Comparator.Natural<T>());
     }
 
-    public static IEnumerable<T> NCopies<T>(int numLevels, T value)
+    public static IEnumerable<T> NCopies<T>(int count, T value)
     {
-        if (numLevels < 0)
-            throw new ArgumentException("List length = " + numLevels);
-        return Enumerable.Repeat(value, numLevels);
+        if (count < 0)
+            throw new ArgumentException("List length = " + count);
+        return Enumerable.Repeat(value, count);
     }
 }

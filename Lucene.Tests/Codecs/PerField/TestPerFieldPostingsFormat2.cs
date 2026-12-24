@@ -87,7 +87,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         Directory dir = NewDirectory();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: make new index");
+            JavaSystem.Out.Println("TEST: make new index");
         }
 
         IndexWriterConfig iwconf = NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.CREATE).SetCodec(new MockCodec());
@@ -99,7 +99,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         AssertQuery(new Term("content", "aaa"), dir, 10);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: addDocs3");
+            JavaSystem.Out.Println("TEST: addDocs3");
         }
 
         AddDocs3(writer, 10);
@@ -118,7 +118,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         // swap in new codec for currently written segments
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: add docs w/ Standard codec for content field");
+            JavaSystem.Out.Println("TEST: add docs w/ Standard codec for content field");
         }
 
         AddDocs2(writer, 10);
@@ -131,7 +131,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         AssertQuery(new Term("content", "aaa"), dir, 10);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: add more docs w/ new codec");
+            JavaSystem.Out.Println("TEST: add more docs w/ new codec");
         }
 
         AddDocs2(writer, 10);
@@ -142,7 +142,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
         AssertEquals(40, writer.GetDocStats().maxDoc);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now optimize");
+            JavaSystem.Out.Println("TEST: now optimize");
         }
 
         writer.ForceMerge(1);
@@ -158,7 +158,7 @@ public class TestPerFieldPostingsFormat2 : LuceneTestCase
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: assertQuery " + t);
+            JavaSystem.Out.Println("\nTEST: assertQuery " + t);
         }
 
         IndexReader reader = DirectoryReader.Open(dir);

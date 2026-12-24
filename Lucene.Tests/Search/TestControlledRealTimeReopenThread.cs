@@ -30,7 +30,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: finalSearcher maxGen=" + maxGen);
+            JavaSystem.Out.Println("TEST: finalSearcher maxGen=" + maxGen);
         }
 
         nrtDeletesThread.WaitForGeneration(maxGen);
@@ -44,7 +44,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: wrap NRTCachingDir");
+                JavaSystem.Out.Println("TEST: wrap NRTCachingDir");
             }
 
             return new NRTCachingDirectory(@in, 5.0, 60.0);
@@ -63,7 +63,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: verify updateDocuments " + id + " gen=" + gen);
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: verify updateDocuments " + id + " gen=" + gen);
             }
 
             nrtDeletesThread.WaitForGeneration(gen);
@@ -71,7 +71,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             IndexSearcher s = nrtDeletes.Acquire();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: got deletes searcher=" + s);
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: got deletes searcher=" + s);
             }
 
             try
@@ -95,7 +95,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: verify addDocuments " + id + " gen=" + gen);
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: verify addDocuments " + id + " gen=" + gen);
             }
 
             nrtNoDeletesThread.WaitForGeneration(gen);
@@ -103,7 +103,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             IndexSearcher s = nrtNoDeletes.Acquire();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: got noDeletes searcher=" + s);
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: got noDeletes searcher=" + s);
             }
 
             try
@@ -127,7 +127,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: verify addDocument " + id + " gen=" + gen);
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: verify addDocument " + id + " gen=" + gen);
             }
 
             nrtNoDeletesThread.WaitForGeneration(gen);
@@ -135,7 +135,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             IndexSearcher s = nrtNoDeletes.Acquire();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: got noDeletes searcher=" + s);
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: got noDeletes searcher=" + s);
             }
 
             try
@@ -159,7 +159,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: verify updateDocument " + id + " gen=" + gen);
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: verify updateDocument " + id + " gen=" + gen);
             }
 
             nrtDeletesThread.WaitForGeneration(gen);
@@ -167,7 +167,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             IndexSearcher s = nrtDeletes.Acquire();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: got deletes searcher=" + s);
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: got deletes searcher=" + s);
             }
 
             try
@@ -191,7 +191,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: verify deleteDocuments " + id + " gen=" + gen);
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: verify deleteDocuments " + id + " gen=" + gen);
             }
 
             nrtDeletesThread.WaitForGeneration(gen);
@@ -199,7 +199,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
             IndexSearcher s = nrtDeletes.Acquire();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": nrt: got deletes searcher=" + s);
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": nrt: got deletes searcher=" + s);
             }
 
             try
@@ -221,7 +221,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         Duration maxReopenSec = Duration.OfMillis((long)(minReopenSec.ToMillis() * (100 + 10 * Random().NextDouble())));
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: make SearcherManager maxReopenSec=" + maxReopenSec + " minReopenSec=" + minReopenSec);
+            JavaSystem.Out.Println("TEST: make SearcherManager maxReopenSec=" + maxReopenSec + " minReopenSec=" + minReopenSec);
         }
 
         genWriter = writer;
@@ -313,7 +313,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         AssertTrue(warmCalled);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now close SearcherManagers");
+            JavaSystem.Out.Println("TEST: now close SearcherManagers");
         }
 
         nrtDeletesThread.Dispose();
@@ -359,7 +359,7 @@ public class TestControlledRealTimeReopenThread : ThreadedIndexingAndSearchingTe
         thread.Start();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("waiting now for generation " + lastGen);
+            JavaSystem.Out.Println("waiting now for generation " + lastGen);
         }
 
         AtomicBoolean finished = new AtomicBoolean(false);

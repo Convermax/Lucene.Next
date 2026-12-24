@@ -280,17 +280,17 @@ public class TestBooleanRewrites : LuceneTestCase
             }
             catch (InvalidOperationException)
             {
-                JavaSystem.@out.Println(query);
+                JavaSystem.Out.Println(query);
                 Query rewritten = query;
                 do
                 {
                     query = rewritten;
                     rewritten = query.Rewrite(searcher1);
-                    JavaSystem.@out.Println(rewritten);
+                    JavaSystem.Out.Println(rewritten);
                     TopDocs tdx = searcher2.Search(rewritten, 100);
                     if (td2.totalHits.value != tdx.totalHits.value)
                     {
-                        JavaSystem.@out.Println("Bad");
+                        JavaSystem.Out.Println("Bad");
                     }
                 }
                 while (query != rewritten);

@@ -390,7 +390,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
         protected override void DoUpdateCompetitiveIterator()
         {
             DocIdSetBuilder result = new DocIdSetBuilder(maxDoc);
-            PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor(this, result);
+            PointValues.IntersectVisitor visitor = new AnonymousIntersectVisitor(this, result);
             long threshold = iteratorCost >>> 3;
             if (PointValues.IsEstimatedPointCountGreaterThanOrEqualTo(visitor, GetPointTree(), threshold))
             {
@@ -414,7 +414,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             UpdateSkipInterval(true);
         }
 
-        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+        private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
         {
             internal DocIdSetBuilder.BulkAdder adder;
             public override void Grow(int count)
@@ -487,7 +487,7 @@ public abstract class NumericComparator<T> : FieldComparator<T>
             private readonly PointsCompetitiveDISIBuilder pclass;
             private readonly DocIdSetBuilder result;
 
-            public AnonymousLuceneIndexPointValuesIntersectVisitor(PointsCompetitiveDISIBuilder pclass, DocIdSetBuilder result)
+            public AnonymousIntersectVisitor(PointsCompetitiveDISIBuilder pclass, DocIdSetBuilder result)
             {
                 this.result = result;
                 this.pclass = pclass;

@@ -242,7 +242,7 @@ public abstract class LuceneTestCase : LuceneTestCaseParent
             }
             else
             {
-                JavaSystem.err.Println("Property '" + SYSPROP_MAXFAILURES + "'=" + maxFailures + ", 'failfast' is" + " ignored.");
+                JavaSystem.Err.Println("Property '" + SYSPROP_MAXFAILURES + "'=" + maxFailures + ", 'failfast' is" + " ignored.");
             }
         }
 

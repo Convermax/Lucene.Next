@@ -364,7 +364,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             bool useSoftDeletes = Random().NextBoolean();
             CountDownLatch waitForMerge = new CountDownLatch(1);
             CountDownLatch waitForUpdate = new CountDownLatch(1);
-            using (IndexWriter writer = new AnonymousLuceneIndexIndexWriter(directory, NewIndexWriterConfig().SetMergePolicy(new MergeOnXMergePolicy(NoMergePolicy.INSTANCE, MergeTrigger.COMMIT)).SetMaxFullFlushMergeWaitMillis(30 * 1000).SetSoftDeletesField("soft_delete").SetMaxBufferedDocs(int.MaxValue).SetRAMBufferSizeMB(100).SetMergeScheduler(new ConcurrentMergeScheduler()), waitForMerge, waitForUpdate))
+            using (IndexWriter writer = new AnonymousIndexWriter(directory, NewIndexWriterConfig().SetMergePolicy(new MergeOnXMergePolicy(NoMergePolicy.INSTANCE, MergeTrigger.COMMIT)).SetMaxFullFlushMergeWaitMillis(30 * 1000).SetSoftDeletesField("soft_delete").SetMaxBufferedDocs(int.MaxValue).SetRAMBufferSizeMB(100).SetMergeScheduler(new ConcurrentMergeScheduler()), waitForMerge, waitForUpdate))
             {
                 Document d1 = new Document();
                 d1.Add(new StringField("id", "1", Field.Store.NO));
@@ -428,7 +428,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexIndexWriter : IndexWriter
+    private sealed class AnonymousIndexWriter : IndexWriter
     {
         protected override void Merge(MergePolicy.OneMerge merge)
         {
@@ -447,7 +447,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
         private readonly CountDownLatch waitForMerge;
         private readonly CountDownLatch waitForUpdate;
-        public AnonymousLuceneIndexIndexWriter(Directory directory, IndexWriterConfig conf, CountDownLatch waitForMerge, CountDownLatch waitForUpdate) : base(directory, conf)
+        public AnonymousIndexWriter(Directory directory, IndexWriterConfig conf, CountDownLatch waitForMerge, CountDownLatch waitForUpdate) : base(directory, conf)
         {
             this.waitForMerge = waitForMerge;
             this.waitForUpdate = waitForUpdate;
@@ -625,7 +625,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         using (Directory directory = NewDirectory())
         {
             AtomicBoolean mergeAndFail = new AtomicBoolean(false);
-            using (IndexWriter writer = new AnonymousLuceneIndexIndexWriter1(directory, NewIndexWriterConfig().SetMergePolicy(new MergeOnXMergePolicy(NoMergePolicy.INSTANCE, MergeTrigger.GET_READER)).SetMaxFullFlushMergeWaitMillis(30 * 1000).SetMergeScheduler(new SerialMergeScheduler()), mergeAndFail))
+            using (IndexWriter writer = new AnonymousIndexWriter1(directory, NewIndexWriterConfig().SetMergePolicy(new MergeOnXMergePolicy(NoMergePolicy.INSTANCE, MergeTrigger.GET_READER)).SetMaxFullFlushMergeWaitMillis(30 * 1000).SetMergeScheduler(new SerialMergeScheduler()), mergeAndFail))
             {
                 Document d1 = new Document();
                 d1.Add(new StringField("id", "1", Field.Store.NO));
@@ -649,7 +649,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexIndexWriter1 : IndexWriter
+    private sealed class AnonymousIndexWriter1 : IndexWriter
     {
         protected override void DoAfterFlush()
         {
@@ -661,7 +661,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
 
         private readonly AtomicBoolean mergeAndFail;
-        public AnonymousLuceneIndexIndexWriter1(Directory directory, IndexWriterConfig conf, AtomicBoolean mergeAndFail) : base(directory, conf)
+        public AnonymousIndexWriter1(Directory directory, IndexWriterConfig conf, AtomicBoolean mergeAndFail) : base(directory, conf)
         {
             this.mergeAndFail = mergeAndFail;
         }
@@ -862,9 +862,9 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneIndexMergePolicyOneMerge : MergePolicy.OneMerge
+    private sealed class AnonymousOneMerge : MergePolicy.OneMerge
     {
-        public AnonymousLuceneIndexMergePolicyOneMerge(MergePolicy.OneMerge oneMerge) : base(oneMerge)
+        public AnonymousOneMerge(MergePolicy.OneMerge oneMerge) : base(oneMerge)
         {
         }
 
@@ -901,7 +901,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
             MergePolicy.MergeSpecification newSpec = new MergePolicy.MergeSpecification();
             foreach (MergePolicy.OneMerge merge in spec.merges)
             {
-                newSpec.Add(new AnonymousLuceneIndexMergePolicyOneMerge(merge));
+                newSpec.Add(new AnonymousOneMerge(merge));
             }
 
             return newSpec;
@@ -981,7 +981,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         CountDownLatch waitForMergeFinished = new CountDownLatch(1);
         FileSystemInfo path = CreateTempDir("testForceMergeDVUpdateFileWithConcurrentFlush");
         Directory mockDirectory = new AnonymousFilterDirectory(NewFSDirectory(path), path);
-        MergePolicy mockMergePolicy = new OneMergeWrappingMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.INSTANCE, new AnonymousLogDocMergePolicy()), (merge) => new AnonymousLuceneIndexMergePolicyOneMerge1(merge.segments, waitForInitMergeReader, waitForDVUpdate));
+        MergePolicy mockMergePolicy = new OneMergeWrappingMergePolicy(new SoftDeletesRetentionMergePolicy("soft_delete", () => MatchAllDocsQuery.INSTANCE, new AnonymousLogDocMergePolicy()), (merge) => new AnonymousOneMerge1(merge.segments, waitForInitMergeReader, waitForDVUpdate));
         IndexWriter writer = new IndexWriter(mockDirectory, NewIndexWriterConfig().SetMergePolicy(mockMergePolicy).SetSoftDeletesField("soft_delete"));
         Document doc = new Document();
         doc.Add(new StringField("id", "1", Field.Store.YES));
@@ -1051,7 +1051,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexMergePolicyOneMerge1 : MergePolicy.OneMerge
+    private sealed class AnonymousOneMerge1 : MergePolicy.OneMerge
     {
         internal override void InitMergeReaders(IOFunction<SegmentCommitInfo, MergePolicy.MergeReader> readerFactory)
         {
@@ -1075,7 +1075,7 @@ public class TestIndexWriterMergePolicy : LuceneTestCase
 
         private readonly CountDownLatch waitForInitMergeReader;
         private readonly CountDownLatch waitForDVUpdate;
-        public AnonymousLuceneIndexMergePolicyOneMerge1(IEnumerable<SegmentCommitInfo> arg1, CountDownLatch waitForInitMergeReader, CountDownLatch waitForDVUpdate) : base(arg1)
+        public AnonymousOneMerge1(IEnumerable<SegmentCommitInfo> arg1, CountDownLatch waitForInitMergeReader, CountDownLatch waitForDVUpdate) : base(arg1)
         {
             this.waitForInitMergeReader = waitForInitMergeReader;
             this.waitForDVUpdate = waitForDVUpdate;

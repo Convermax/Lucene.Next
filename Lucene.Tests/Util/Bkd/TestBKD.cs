@@ -72,7 +72,7 @@ public class TestBKD : LuceneTestCase
             BKDWriter w = new BKDWriter(numDocs, dir, "tmp", config, maxMB, numDocs);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: numDims=" + numDims + " numIndexDims=" + numIndexDims + " numDocs=" + numDocs);
+                JavaSystem.Out.Println("TEST: numDims=" + numDims + " numIndexDims=" + numIndexDims + " numDocs=" + numDocs);
             }
 
             int[][] docs = new int[numDocs][];
@@ -86,7 +86,7 @@ public class TestBKD : LuceneTestCase
                 int[] values = new int[numDims];
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  docID=" + docID);
+                    JavaSystem.Out.Println("  docID=" + docID);
                 }
 
                 for (int dim = 0; dim < numDims; dim++)
@@ -105,7 +105,7 @@ public class TestBKD : LuceneTestCase
                     NumericUtils.IntToSortableBytes(values[dim], scratch, dim * sizeof(int));
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("    " + dim + " -> " + values[dim]);
+                        JavaSystem.Out.Println("    " + dim + " -> " + values[dim]);
                     }
                 }
 
@@ -138,7 +138,7 @@ public class TestBKD : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("\nTEST: iter=" + iter);
+                        JavaSystem.Out.Println("\nTEST: iter=" + iter);
                     }
 
                     // Random N dims rect query:
@@ -204,7 +204,7 @@ public class TestBKD : LuceneTestCase
                 BigInteger[] values = new BigInteger[numDims];
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  docID=" + docID);
+                    JavaSystem.Out.Println("  docID=" + docID);
                 }
 
                 for (int dim = 0; dim < numDims; dim++)
@@ -213,7 +213,7 @@ public class TestBKD : LuceneTestCase
                     NumericUtils.BigIntToSortableBytes(values[dim], numBytesPerDim, scratch, dim * numBytesPerDim);
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("    " + dim + " -> " + values[dim]);
+                        JavaSystem.Out.Println("    " + dim + " -> " + values[dim]);
                     }
                 }
 
@@ -238,7 +238,7 @@ public class TestBKD : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("\nTEST: iter=" + iter);
+                        JavaSystem.Out.Println("\nTEST: iter=" + iter);
                     }
 
                     // Random N dims rect query:
@@ -649,7 +649,7 @@ public class TestBKD : LuceneTestCase
         int numValues = docValues.Length;
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: numValues=" + numValues + " numDataDims=" + numDataDims + " numIndexDims=" + numIndexDims + " numBytesPerDim=" + numBytesPerDim + " maxPointsInLeafNode=" + maxPointsInLeafNode + " maxMB=" + maxMB);
+            JavaSystem.Out.Println("TEST: numValues=" + numValues + " numDataDims=" + numDataDims + " numIndexDims=" + numIndexDims + " numBytesPerDim=" + numBytesPerDim + " maxPointsInLeafNode=" + maxPointsInLeafNode + " maxMB=" + maxMB);
         }
 
         IList<long> toMerge = null;
@@ -704,14 +704,14 @@ public class TestBKD : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  ord=" + ord + " docID=" + docID + " lastDocIDBase=" + lastDocIDBase);
+                    JavaSystem.Out.Println("  ord=" + ord + " docID=" + docID + " lastDocIDBase=" + lastDocIDBase);
                 }
 
                 for (int dim = 0; dim < numDataDims; dim++)
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("    " + dim + " -> " + new BytesRef(docValues[ord][dim]));
+                        JavaSystem.Out.Println("    " + dim + " -> " + new BytesRef(docValues[ord][dim]));
                     }
 
                     Array.Copy(docValues[ord][dim], 0, scratch, dim * numBytesPerDim, numBytesPerDim);
@@ -790,7 +790,7 @@ public class TestBKD : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: iter=" + iter);
+                    JavaSystem.Out.Println("\nTEST: iter=" + iter);
                 }
 
                 // Random N dims rect query:
@@ -882,7 +882,7 @@ public class TestBKD : LuceneTestCase
         {
             0
         };
-        PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor(visitDocIDSize, visitDocValuesSize);
+        PointValues.IntersectVisitor visitor = new AnonymousIntersectVisitor(visitDocIDSize, visitDocValuesSize);
         if (Random().NextBoolean())
         {
             tree.VisitDocIDs(visitor);
@@ -908,7 +908,7 @@ public class TestBKD : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -927,7 +927,7 @@ public class TestBKD : LuceneTestCase
 
         private readonly long[] visitDocIDSize;
         private readonly long[] visitDocValuesSize;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(long[] visitDocIDSize, long[] visitDocValuesSize)
+        public AnonymousIntersectVisitor(long[] visitDocIDSize, long[] visitDocValuesSize)
         {
             this.visitDocIDSize = visitDocIDSize;
             this.visitDocValuesSize = visitDocValuesSize;
@@ -967,10 +967,10 @@ public class TestBKD : LuceneTestCase
 
     private PointValues.IntersectVisitor GetIntersectVisitor(JavaBitSet hits, byte[][] queryMin, byte[][] queryMax, BKDConfig config)
     {
-        return new AnonymousLuceneIndexPointValuesIntersectVisitor1(hits, config, queryMin, queryMax);
+        return new AnonymousIntersectVisitor1(hits, config, queryMin, queryMax);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : IntersectVisitor
+    private sealed class AnonymousIntersectVisitor1 : IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -1049,7 +1049,7 @@ public class TestBKD : LuceneTestCase
         private readonly BKDConfig config;
         private readonly byte[][] queryMin;
         private readonly byte[][] queryMax;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor1(JavaBitSet hits, BKDConfig config, byte[][] queryMin, byte[][] queryMax)
+        public AnonymousIntersectVisitor1(JavaBitSet hits, BKDConfig config, byte[][] queryMin, byte[][] queryMax)
         {
             this.hits = hits;
             this.config = config;
@@ -1254,12 +1254,12 @@ public class TestBKD : LuceneTestCase
             IndexInput @in = dir.OpenInput("bkd", IOContext.DEFAULT);
             @in.Seek(fp);
             PointValues r = GetPointValues(@in);
-            r.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor2());
+            r.Intersect(new AnonymousIntersectVisitor2());
             @in.Dispose();
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor2 : PointValues.IntersectVisitor
     {
         internal int lastDocID = -1;
         public override void Visit(int docID)
@@ -1317,19 +1317,19 @@ public class TestBKD : LuceneTestCase
         IndexInput pointsIn = dir.OpenInput("bkd", IOContext.DEFAULT);
         pointsIn.Seek(indexFP);
         PointValues points = GetPointValues(pointsIn);
-        points.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor3(numDataDims, numBytesPerDim));
+        points.Intersect(new AnonymousIntersectVisitor3(numDataDims, numBytesPerDim));
         pointsIn.Dispose();
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor3 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor3 : PointValues.IntersectVisitor
     {
         internal byte[] previous = null;
         internal bool hasChanged = false;
         private int numDataDims;
         private int numBytesPerDim;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor3(int numDataDims, int numBytesPerDim)
+        public AnonymousIntersectVisitor3(int numDataDims, int numBytesPerDim)
         {
             this.numDataDims = numDataDims;
             this.numBytesPerDim = numBytesPerDim;
@@ -1395,17 +1395,17 @@ public class TestBKD : LuceneTestCase
             @in.Seek(fp);
             PointValues r = GetPointValues(@in);
             int[] count = new int[1];
-            r.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor4(count));
+            r.Intersect(new AnonymousIntersectVisitor4(count));
             AssertEquals(numDocs, count[0]);
             @in.Dispose();
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor4 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor4 : PointValues.IntersectVisitor
     {
         private int[] count;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor4(int[] count)
+        public AnonymousIntersectVisitor4(int[] count)
         {
             this.count = count;
         }
@@ -1468,20 +1468,20 @@ public class TestBKD : LuceneTestCase
         @in.Seek(fp);
         PointValues r = GetPointValues(@in);
         int[] count = new int[1];
-        r.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor5(count, numDims, bytesPerDim, numIndexDims));
+        r.Intersect(new AnonymousIntersectVisitor5(count, numDims, bytesPerDim, numIndexDims));
         AssertEquals(numDocs, count[0]);
         @in.Dispose();
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor5 : PointValues.IntersectVisitor
     {
         private int[] count;
         private readonly int numDims;
         private readonly int bytesPerDim;
         private readonly int numIndexDims;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor5(int[] count, int numDims, int bytesPerDim, int numIndexDims)
+        public AnonymousIntersectVisitor5(int[] count, int numDims, int bytesPerDim, int numIndexDims)
         {
             this.count = count;
             this.numDims = numDims;
@@ -1559,19 +1559,19 @@ public class TestBKD : LuceneTestCase
         pointsIn.Seek(indexFP);
         PointValues points = GetPointValues(pointsIn);
         // If all points match, then the point count is numValues
-        AssertEquals(numValues, points.EstimatePointCount(new AnonymousLuceneIndexPointValuesIntersectVisitor6()));
+        AssertEquals(numValues, points.EstimatePointCount(new AnonymousIntersectVisitor6()));
         // Return 0 if no points match
-        AssertEquals(0, points.EstimatePointCount(new AnonymousLuceneIndexPointValuesIntersectVisitor7()));
+        AssertEquals(0, points.EstimatePointCount(new AnonymousIntersectVisitor7()));
         // If only one point matches, then the point count is (actualMaxPointsInLeafNode + 1) / 2
         // in general, or maybe 2x that if the point is a split value
-        long pointCount = points.EstimatePointCount(new AnonymousLuceneIndexPointValuesIntersectVisitor8(uniquePointValue, numBytesPerDim));
+        long pointCount = points.EstimatePointCount(new AnonymousIntersectVisitor8(uniquePointValue, numBytesPerDim));
         long lastNodePointCount = numValues % maxPointsInLeafNode;
         AssertTrue("" + pointCount, pointCount == (maxPointsInLeafNode + 1) / 2 || pointCount == (lastNodePointCount + 1) / 2 || pointCount == 2 * ((maxPointsInLeafNode + 1) / 2) || pointCount == ((maxPointsInLeafNode + 1) / 2) + ((lastNodePointCount + 1) / 2)); // if the point is a split value and one leaf is not fully populated
         pointsIn.Dispose();
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor6 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor6 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID, byte[] packedValue)
         {
@@ -1587,7 +1587,7 @@ public class TestBKD : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor7 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor7 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID, byte[] packedValue)
         {
@@ -1603,12 +1603,12 @@ public class TestBKD : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor8 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor8 : PointValues.IntersectVisitor
     {
         private byte[] uniquePointValue;
         private int numBytesPerDim;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor8(byte[] uniquePointValue, int numBytesPerDim)
+        public AnonymousIntersectVisitor8(byte[] uniquePointValue, int numBytesPerDim)
         {
             this.uniquePointValue = uniquePointValue;
             this.numBytesPerDim = numBytesPerDim;

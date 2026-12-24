@@ -4,83 +4,83 @@ public class FileSystemProvider
 {
     internal static readonly FileSystemProvider Default = new();
 
-    public virtual void CheckAccess(FileSystemInfo directoryInfo, AccessMode[] modes)
+    public virtual void CheckAccess(FileSystemInfo path, AccessMode[] modes)
     {
-        if (!File.Exists(directoryInfo.FullName) && !Directory.Exists(directoryInfo.FullName))
-            throw new FileNotFoundException(directoryInfo.FullName);
+        if (!File.Exists(path.FullName) && !Directory.Exists(path.FullName))
+            throw new FileNotFoundException(path.FullName);
     }
 
-    public virtual void Copy(FileSystemInfo directoryInfo1, FileSystemInfo directoryInfo2, CopyOption[] options)
+    public virtual void Copy(FileSystemInfo source, FileSystemInfo target, CopyOption[] options)
     {
         bool overwrite = options.Any(o => o is Files.StandardCopyOptionWrapper { Option: StandardCopyOption.REPLACE_EXISTING });
-        Files.WithJavaErrors(directoryInfo2, () =>
+        Files.WithJavaErrors(target, () =>
         {
-            if (Directory.Exists(directoryInfo1.FullName))
+            if (Directory.Exists(source.FullName))
             {
-                if (File.Exists(directoryInfo2.FullName) || Directory.Exists(directoryInfo2.FullName))
+                if (File.Exists(target.FullName) || Directory.Exists(target.FullName))
                 {
                     if (!overwrite)
-                        throw new FileAlreadyExistsException($"File already exists {directoryInfo2.FullName}");
-                    if (Directory.Exists(directoryInfo2.FullName))
+                        throw new FileAlreadyExistsException($"File already exists {target.FullName}");
+                    if (Directory.Exists(target.FullName))
                         return;
-                    File.Delete(directoryInfo2.FullName);
+                    File.Delete(target.FullName);
                 }
-                Directory.CreateDirectory(directoryInfo2.FullName);
+                Directory.CreateDirectory(target.FullName);
                 return;
             }
-            File.Copy(directoryInfo1.FullName, directoryInfo2.FullName, overwrite);
+            File.Copy(source.FullName, target.FullName, overwrite);
         });
     }
 
-    public virtual void CreateDirectory(FileSystemInfo directoryInfo, FileAttribute<object>[] attrs)
+    public virtual void CreateDirectory(FileSystemInfo path, FileAttribute<object>[] attrs)
     {
-        string full = directoryInfo.FullName;
+        string full = path.FullName;
         if (Directory.Exists(full) || File.Exists(full))
             throw new FileAlreadyExistsException($"File already exists {full}");
         string? parent = Path.GetDirectoryName(Path.TrimEndingDirectorySeparator(full));
         if (parent is not null && !Directory.Exists(parent))
             throw new FileNotFoundException(parent);
-        Files.WithJavaErrors(directoryInfo, () => Directory.CreateDirectory(full));
+        Files.WithJavaErrors(path, () => Directory.CreateDirectory(full));
     }
 
-    public virtual void CreateLink(FileSystemInfo directoryInfo1, FileSystemInfo directoryInfo2)
+    public virtual void CreateLink(FileSystemInfo link, FileSystemInfo existing)
     {
-        Files.CreateHardLink(directoryInfo1, directoryInfo2);
+        Files.CreateHardLink(link, existing);
     }
 
-    public virtual void CreateSymbolicLink(FileSystemInfo directoryInfo1, FileSystemInfo directoryInfo2, FileAttribute<object>[] attrs)
+    public virtual void CreateSymbolicLink(FileSystemInfo link, FileSystemInfo target, FileAttribute<object>[] attrs)
     {
-        File.CreateSymbolicLink(directoryInfo1.FullName, directoryInfo2.FullName);
+        File.CreateSymbolicLink(link.FullName, target.FullName);
     }
 
-    public virtual void Delete(FileSystemInfo directoryInfo)
+    public virtual void Delete(FileSystemInfo path)
     {
-        if (!DeleteIfExists(directoryInfo))
-            throw new FileNotFoundException(directoryInfo.FullName);
+        if (!DeleteIfExists(path))
+            throw new FileNotFoundException(path.FullName);
     }
 
-    public virtual bool DeleteIfExists(FileSystemInfo directoryInfo)
+    public virtual bool DeleteIfExists(FileSystemInfo path)
     {
-        string full = directoryInfo.FullName;
+        string full = path.FullName;
         if (File.Exists(full) || new FileInfo(full).LinkTarget is not null)
         {
-            Files.WithJavaErrors(directoryInfo, () => File.Delete(full));
+            Files.WithJavaErrors(path, () => File.Delete(full));
             return true;
         }
         if (Directory.Exists(full) || new DirectoryInfo(full).LinkTarget is not null)
         {
-            Files.WithJavaErrors(directoryInfo, () => Directory.Delete(full));
+            Files.WithJavaErrors(path, () => Directory.Delete(full));
             return true;
         }
         return false;
     }
 
-    public virtual FileAttributeView GetFileAttributeView(FileSystemInfo directoryInfo, Type type, LinkOption[] options)
+    public virtual FileAttributeView GetFileAttributeView(FileSystemInfo path, Type type, LinkOption[] options)
     {
         throw new NotImplementedException();
     }
 
-    public virtual FileStore GetFileStore(FileSystemInfo directoryInfo)
+    public virtual FileStore GetFileStore(FileSystemInfo path)
     {
         throw new NotImplementedException();
     }
@@ -90,77 +90,77 @@ public class FileSystemProvider
         return new DirectoryInfo(uri.LocalPath);
     }
 
-    public virtual bool IsHidden(FileSystemInfo directoryInfo)
+    public virtual bool IsHidden(FileSystemInfo path)
     {
-        return File.GetAttributes(directoryInfo.FullName).HasFlag(FileAttributes.Hidden);
+        return File.GetAttributes(path.FullName).HasFlag(FileAttributes.Hidden);
     }
 
-    public virtual bool IsSameFile(FileSystemInfo directoryInfo1, FileSystemInfo directoryInfo2)
+    public virtual bool IsSameFile(FileSystemInfo path, FileSystemInfo other)
     {
-        if (string.Equals(Path.GetFullPath(directoryInfo1.FullName), Path.GetFullPath(directoryInfo2.FullName), StringComparison.Ordinal))
+        if (string.Equals(Path.GetFullPath(path.FullName), Path.GetFullPath(other.FullName), StringComparison.Ordinal))
             return true;
-        var k1 = new BasicFileAttributes(new FileInfo(directoryInfo1.FullName)).FileKey();
-        var k2 = new BasicFileAttributes(new FileInfo(directoryInfo2.FullName)).FileKey();
+        var k1 = new BasicFileAttributes(new FileInfo(path.FullName)).FileKey();
+        var k2 = new BasicFileAttributes(new FileInfo(other.FullName)).FileKey();
         return k1 is not null && k1.Equals(k2);
     }
 
-    public virtual void Move(FileSystemInfo directoryInfo1, FileSystemInfo directoryInfo2, CopyOption[] options)
+    public virtual void Move(FileSystemInfo source, FileSystemInfo target, CopyOption[] options)
     {
         // The JDK replaces an existing target on an atomic move too, on Windows and on Unix.
         bool overwrite = options.Any(o => o is Files.StandardCopyOptionWrapper { Option: StandardCopyOption.REPLACE_EXISTING or StandardCopyOption.ATOMIC_MOVE });
-        Files.WithJavaErrors(directoryInfo2, () =>
+        Files.WithJavaErrors(target, () =>
         {
-            if (Directory.Exists(directoryInfo1.FullName))
+            if (Directory.Exists(source.FullName))
             {
-                if (File.Exists(directoryInfo2.FullName) || Directory.Exists(directoryInfo2.FullName))
+                if (File.Exists(target.FullName) || Directory.Exists(target.FullName))
                 {
                     if (!overwrite)
-                        throw new FileAlreadyExistsException($"File already exists {directoryInfo2.FullName}");
-                    if (Directory.Exists(directoryInfo2.FullName))
-                        Directory.Delete(directoryInfo2.FullName);
+                        throw new FileAlreadyExistsException($"File already exists {target.FullName}");
+                    if (Directory.Exists(target.FullName))
+                        Directory.Delete(target.FullName);
                     else
-                        File.Delete(directoryInfo2.FullName);
+                        File.Delete(target.FullName);
                 }
-                Directory.Move(directoryInfo1.FullName, directoryInfo2.FullName);
+                Directory.Move(source.FullName, target.FullName);
                 return;
             }
-            File.Move(directoryInfo1.FullName, directoryInfo2.FullName, overwrite);
+            File.Move(source.FullName, target.FullName, overwrite);
         });
     }
 
-    public virtual AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo directoryInfo, HashSet<OpenOption> options, ExecutorService? executor, FileAttribute<object>[] attrs)
+    public virtual AsynchronousFileChannel NewAsynchronousFileChannel(FileSystemInfo path, HashSet<OpenOption> options, ExecutorService? executor, FileAttribute<object>[] attrs)
     {
-        return new AsynchronousFileChannelImpl(Files.OpenStream(directoryInfo, options.ToArray(), FileShare.ReadWrite, useAsync: true));
+        return new AsynchronousFileChannelImpl(Files.OpenStream(path, options.ToArray(), FileShare.ReadWrite, useAsync: true));
     }
 
-    public virtual SeekableByteChannel NewByteChannel(FileSystemInfo directoryInfo, HashSet<OpenOption> options, FileAttribute<object>[] attrs)
+    public virtual SeekableByteChannel NewByteChannel(FileSystemInfo path, HashSet<OpenOption> options, FileAttribute<object>[] attrs)
     {
-        return new FileStreamSeekableByteChannel(Files.OpenStream(directoryInfo, options.ToArray(), FileShare.ReadWrite));
+        return new FileStreamSeekableByteChannel(Files.OpenStream(path, options.ToArray(), FileShare.ReadWrite));
     }
 
-    public virtual DirectoryStream<FileSystemInfo> NewDirectoryStream(FileSystemInfo directoryInfo, Filter<FileSystemInfo> wrappedFilter)
+    public virtual DirectoryStream<FileSystemInfo> NewDirectoryStream(FileSystemInfo path, Filter<FileSystemInfo> filter)
     {
-        var entries = Files.WithJavaErrors(directoryInfo, () => new DirectoryInfo(directoryInfo.ToUri().LocalPath).GetFileSystemInfos("*"))
-            .Where(e => wrappedFilter is null || wrappedFilter.Accept(e))
+        var entries = Files.WithJavaErrors(path, () => new DirectoryInfo(path.ToUri().LocalPath).GetFileSystemInfos("*"))
+            .Where(e => filter is null || filter.Accept(e))
             .ToList();
         return new DirectoryStream<FileSystemInfo>(entries);
     }
 
-    public virtual FileChannel NewFileChannel(FileSystemInfo directoryInfo, HashSet<OpenOption> options, FileAttribute<object>[] attrs)
+    public virtual FileChannel NewFileChannel(FileSystemInfo path, HashSet<OpenOption> options, FileAttribute<object>[] attrs)
     {
-        return FileChannel.OpenDefault(directoryInfo, options.ToArray());
+        return FileChannel.OpenDefault(path, options.ToArray());
     }
 
-    public virtual Stream NewInputStream(FileSystemInfo directoryInfo, OpenOption[] options)
+    public virtual Stream NewInputStream(FileSystemInfo path, OpenOption[] options)
     {
-        return Files.OpenStream(directoryInfo, options, FileShare.ReadWrite, bufferSize: 0);
+        return Files.OpenStream(path, options, FileShare.ReadWrite, bufferSize: 0);
     }
 
-    public virtual Stream NewOutputStream(FileSystemInfo directoryInfo, params OpenOption[] options)
+    public virtual Stream NewOutputStream(FileSystemInfo path, params OpenOption[] options)
     {
         if (options.Length == 0)
-            return Files.OpenStream(directoryInfo, FileMode.Create, FileAccess.Write, FileShare.Read);
-        return Files.OpenStream(directoryInfo, options, FileShare.Read);
+            return Files.OpenStream(path, FileMode.Create, FileAccess.Write, FileShare.Read);
+        return Files.OpenStream(path, options, FileShare.Read);
     }
 
     public virtual V GetFileAttributeView<V>(System.IO.FileSystemInfo path, Type type, params LinkOption[] options)
@@ -169,11 +169,11 @@ public class FileSystemProvider
         throw new NotImplementedException();
     }
 
-    public virtual A ReadAttributes<A>(FileSystemInfo directoryInfo, Type type, LinkOption[] options)
+    public virtual A ReadAttributes<A>(FileSystemInfo path, Type type, LinkOption[] options)
         where A : BasicFileAttributes
     {
-        CheckAccess(directoryInfo, Array.Empty<AccessMode>());
-        return (A)new BasicFileAttributes(new FileInfo(directoryInfo.FullName));
+        CheckAccess(path, Array.Empty<AccessMode>());
+        return (A)new BasicFileAttributes(new FileInfo(path.FullName));
     }
 
     public virtual Dictionary<string, object> ReadAttributes(System.IO.FileSystemInfo path, string attributes, params LinkOption[] options)
@@ -181,12 +181,12 @@ public class FileSystemProvider
         throw new NotImplementedException();
     }
 
-    public virtual FileSystemInfo ReadSymbolicLink(FileSystemInfo directoryInfo)
+    public virtual FileSystemInfo ReadSymbolicLink(FileSystemInfo path)
     {
         throw new NotImplementedException();
     }
 
-    public virtual void SetAttribute(FileSystemInfo directoryInfo, string attribute, object value, LinkOption[] options)
+    public virtual void SetAttribute(FileSystemInfo path, string attribute, object value, LinkOption[] options)
     {
         throw new NotImplementedException();
     }

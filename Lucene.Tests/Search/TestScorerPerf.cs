@@ -207,7 +207,7 @@ public class TestScorerPerf : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("Average number of matches=" + (nMatches / iter));
+            JavaSystem.Out.Println("Average number of matches=" + (nMatches / iter));
         }
     }
 

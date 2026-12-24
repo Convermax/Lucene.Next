@@ -615,7 +615,7 @@ public class TestOfflineSorter : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneUtilOfflineSorterByteSequencesReader : OfflineSorter.ByteSequencesReader
+    private sealed class AnonymousByteSequencesReader : OfflineSorter.ByteSequencesReader
     {
         private bool alreadyEnded;
         public override BytesRef Next()
@@ -637,7 +637,7 @@ public class TestOfflineSorter : LuceneTestCase
         }
 
         private readonly OfflineSorter.ByteSequencesReader other;
-        public AnonymousLuceneUtilOfflineSorterByteSequencesReader(ChecksumIndexInput @in, string name, OfflineSorter.ByteSequencesReader other) : base(@in, name)
+        public AnonymousByteSequencesReader(ChecksumIndexInput @in, string name, OfflineSorter.ByteSequencesReader other) : base(@in, name)
         {
             this.other = other;
         }
@@ -652,7 +652,7 @@ public class TestOfflineSorter : LuceneTestCase
         protected override OfflineSorter.ByteSequencesReader GetReader(ChecksumIndexInput @in, string name)
         {
             OfflineSorter.ByteSequencesReader other = base.GetReader(@in, name);
-            return new AnonymousLuceneUtilOfflineSorterByteSequencesReader(@in, name, other);
+            return new AnonymousByteSequencesReader(@in, name, other);
         }
     }
 

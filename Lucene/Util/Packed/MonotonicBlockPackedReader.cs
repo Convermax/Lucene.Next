@@ -66,7 +66,7 @@ public class MonotonicBlockPackedReader : LongValues, Accountable
                 @in.ReadBytes(blocks, 0, byteCount);
                 long maskRight = ((1L << bitsPerValue) - 1);
                 int bpvMinusBlockSize = bitsPerValue - BLOCK_SIZE;
-                subReaders[i] = new AnonymousLuceneUtilLongValues(bitsPerValue, bpvMinusBlockSize, blocks, maskRight);
+                subReaders[i] = new AnonymousLongValues(bitsPerValue, bpvMinusBlockSize, blocks, maskRight);
             }
         }
 
@@ -74,7 +74,7 @@ public class MonotonicBlockPackedReader : LongValues, Accountable
         this.totalByteCount = totalByteCount;
     }
 
-    private sealed class AnonymousLuceneUtilLongValues : LongValues
+    private sealed class AnonymousLongValues : LongValues
     {
         public override long Get(long index)
         {
@@ -105,7 +105,7 @@ public class MonotonicBlockPackedReader : LongValues, Accountable
         private readonly int bpvMinusBlockSize;
         private readonly byte[] blocks;
         private readonly long maskRight;
-        public AnonymousLuceneUtilLongValues(int bitsPerValue, int bpvMinusBlockSize, byte[] blocks, long maskRight)
+        public AnonymousLongValues(int bitsPerValue, int bpvMinusBlockSize, byte[] blocks, long maskRight)
         {
             this.bitsPerValue = bitsPerValue;
             this.bpvMinusBlockSize = bpvMinusBlockSize;

@@ -228,13 +228,13 @@ public class ByteBuffer : IDisposable
         position += length;
     }
 
-    public void Get(int excindex, byte[] destination, int offset, int length)
+    public void Get(int index, byte[] destination, int offset, int length)
     {
         ArgumentNullException.ThrowIfNull(destination);
-        if (excindex < 0 || length < 0 || excindex > limit - length || offset < 0 || offset > destination.Length - length)
+        if (index < 0 || length < 0 || index > limit - length || offset < 0 || offset > destination.Length - length)
             throw new IndexOutOfRangeException();
 
-        System.Array.Copy(Array, ArrayOffset + excindex, destination, offset, length);
+        System.Array.Copy(Array, ArrayOffset + index, destination, offset, length);
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

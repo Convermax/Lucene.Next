@@ -36,8 +36,8 @@ public abstract class MultiTermQuery : Query
     /// cost terms, {@link #CONSTANT_SCORE_REWRITE} may be more performant. While for some use-cases
     /// with all high cost terms, {@link #CONSTANT_SCORE_BOOLEAN_REWRITE} may be better.
     /// </summary>
-    public static readonly MultiTermQuery.RewriteMethod CONSTANT_SCORE_BLENDED_REWRITE = new AnonymousLuceneSearchMultiTermQueryRewriteMethod();
-    private sealed class AnonymousLuceneSearchMultiTermQueryRewriteMethod : MultiTermQuery.RewriteMethod
+    public static readonly MultiTermQuery.RewriteMethod CONSTANT_SCORE_BLENDED_REWRITE = new AnonymousRewriteMethod();
+    private sealed class AnonymousRewriteMethod : MultiTermQuery.RewriteMethod
     {
         public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {
@@ -54,8 +54,8 @@ public abstract class MultiTermQuery : Query
     /// or matched documents is non-trivial. Also, it will never hit an errant {@link
     /// IndexSearcher.TooManyClauses} exception.
     /// </summary>
-    public static readonly MultiTermQuery.RewriteMethod CONSTANT_SCORE_REWRITE = new AnonymousLuceneSearchMultiTermQueryRewriteMethod1();
-    private sealed class AnonymousLuceneSearchMultiTermQueryRewriteMethod1 : MultiTermQuery.RewriteMethod
+    public static readonly MultiTermQuery.RewriteMethod CONSTANT_SCORE_REWRITE = new AnonymousRewriteMethod1();
+    private sealed class AnonymousRewriteMethod1 : MultiTermQuery.RewriteMethod
     {
         public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {

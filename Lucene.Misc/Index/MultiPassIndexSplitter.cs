@@ -74,7 +74,7 @@ public class MultiPassIndexSplitter
             }
 
             IndexWriter w = new IndexWriter(outputs[i], new IndexWriterConfig(null).SetOpenMode(OpenMode.CREATE));
-            JavaSystem.err.Println("Writing part " + (i + 1) + " ...");
+            JavaSystem.Err.Println("Writing part " + (i + 1) + " ...");
             // pass the subreaders directly, as our wrapper's numDocs/hasDeletetions are not up-to-date
             IReadOnlyList<FakeDeleteLeafIndexReader> sr = input.GetSequentialSubReadersWrapper();
             // TODO: maybe take List<IR> here?
@@ -82,18 +82,18 @@ public class MultiPassIndexSplitter
             w.Dispose();
         }
 
-        JavaSystem.err.Println("Done.");
+        JavaSystem.Err.Println("Done.");
     }
 
     public static void Main(string[] args)
     {
         if (args.Length < 5)
         {
-            JavaSystem.err.Println("Usage: MultiPassIndexSplitter -out <outputDir> -num <numParts> [-seq] <inputIndex1> [<inputIndex2 ...]");
-            JavaSystem.err.Println("\tinputIndex\tpath to input index, multiple values are ok");
-            JavaSystem.err.Println("\t-out outputDir\tpath to output directory to contain partial indexes");
-            JavaSystem.err.Println("\t-num numParts\tnumber of parts to produce");
-            JavaSystem.err.Println("\t-seq\tsequential docid-range split (default is round-robin)");
+            JavaSystem.Err.Println("Usage: MultiPassIndexSplitter -out <outputDir> -num <numParts> [-seq] <inputIndex1> [<inputIndex2 ...]");
+            JavaSystem.Err.Println("\tinputIndex\tpath to input index, multiple values are ok");
+            JavaSystem.Err.Println("\t-out outputDir\tpath to output directory to contain partial indexes");
+            JavaSystem.Err.Println("\t-num numParts\tnumber of parts to produce");
+            JavaSystem.Err.Println("\t-seq\tsequential docid-range split (default is round-robin)");
             JavaSystem.Exit(-1);
         }
 
@@ -120,7 +120,7 @@ public class MultiPassIndexSplitter
                 DirectoryInfo file = new DirectoryInfo(args[i]);
                 if (!Files.IsDirectory(file))
                 {
-                    JavaSystem.err.Println("Invalid input path - skipping: " + file);
+                    JavaSystem.Err.Println("Invalid input path - skipping: " + file);
                     continue;
                 }
 
@@ -129,13 +129,13 @@ public class MultiPassIndexSplitter
                 {
                     if (!DirectoryReader.IndexExists(dir))
                     {
-                        JavaSystem.err.Println("Invalid input index - skipping: " + file);
+                        JavaSystem.Err.Println("Invalid input index - skipping: " + file);
                         continue;
                     }
                 }
                 catch (Exception)
                 {
-                    JavaSystem.err.Println("Invalid input index - skipping: " + file);
+                    JavaSystem.Err.Println("Invalid input index - skipping: " + file);
                     continue;
                 }
 

@@ -142,7 +142,7 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
         iwc.SetMergeScheduler(cms);
         // so we write a segment every 2 indexed docs:
         iwc.SetMaxBufferedDocs(2);
-        IndexWriter w = new AnonymousLuceneIndexIndexWriter(dir, iwc);
+        IndexWriter w = new AnonymousIndexWriter(dir, iwc);
         w.AddDocument(new Document());
         w.AddDocument(new Document());
         // w writes first segment
@@ -198,9 +198,9 @@ public class TestTragicIndexWriterDeadlock : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexIndexWriter : IndexWriter
+    private sealed class AnonymousIndexWriter : IndexWriter
     {
-        public AnonymousLuceneIndexIndexWriter(Directory d, IndexWriterConfig conf) : base(d, conf)
+        public AnonymousIndexWriter(Directory d, IndexWriterConfig conf) : base(d, conf)
         {
         }
 

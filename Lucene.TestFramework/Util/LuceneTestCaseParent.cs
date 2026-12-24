@@ -1085,18 +1085,18 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 continue;
             }
 
-            points.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor(ctx, docValues));
+            points.Intersect(new AnonymousIntersectVisitor(ctx, docValues));
         }
 
         return docValues;
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         private readonly LeafReaderContext ctx;
         private readonly Dictionary<int, HashSet<BytesRef>> docValues;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(LeafReaderContext ctx, Dictionary<int, HashSet<BytesRef>> docValues)
+        public AnonymousIntersectVisitor(LeafReaderContext ctx, Dictionary<int, HashSet<BytesRef>> docValues)
         {
             this.ctx = ctx;
             this.docValues = docValues;
@@ -1831,7 +1831,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             // that when there are separate instances of
             // IndexWriter created we see "IW 0", "IW 1", "IW 2",
             // ... instead of just always "IW 0":
-            c.SetInfoStream(new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(JavaSystem.@out));
+            c.SetInfoStream(new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(JavaSystem.Out));
         }
 
         if (Rarely(r))
@@ -2236,8 +2236,8 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
             // its possible to be empty, if we "change" a value to what it had before.
             if (diff.Length > 0)
             {
-                JavaSystem.@out.Println("NOTE: LuceneTestCase: randomly changed IWC's live settings:");
-                JavaSystem.@out.Println(diff);
+                JavaSystem.Out.Println("NOTE: LuceneTestCase: randomly changed IWC's live settings:");
+                JavaSystem.Out.Println(diff);
             }
         }
     }
@@ -2622,7 +2622,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                     // will create no FC insanity in atomic case, as ParallelLeafReader has own cache key:
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeaf/CompositeReader");
+                        JavaSystem.Out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeaf/CompositeReader");
                     }
 
                     r = (r is LeafReader) ? new ParallelLeafReader((LeafReader)r) : new ParallelCompositeReader((CompositeReader)r);
@@ -2642,7 +2642,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                         // will create no FC insanity as ParallelLeafReader has own cache key:
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeafReader");
+                            JavaSystem.Out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with ParallelLeafReader");
                         }
 
                         r = new ParallelLeafReader(new FieldFilterLeafReader(ar, fields, false), new FieldFilterLeafReader(ar, fields, true));
@@ -2655,7 +2655,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                     // along our reader:
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with AssertingLeaf/DirectoryReader");
+                        JavaSystem.Out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with AssertingLeaf/DirectoryReader");
                     }
 
                     if (r is LeafReader)
@@ -2671,7 +2671,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 case 3:
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MismatchedLeaf/Directory/CodecReader");
+                        JavaSystem.Out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MismatchedLeaf/Directory/CodecReader");
                     }
 
                     if (r is LeafReader)
@@ -2691,7 +2691,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 case 4:
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MergingCodecReader");
+                        JavaSystem.Out.Println("NOTE: LuceneTestCase.wrapReader: wrapping previous reader=" + r + " with MergingCodecReader");
                     }
 
                     if (r is CodecReader)
@@ -2725,7 +2725,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("wrapReader wrapped: " + r);
+            JavaSystem.Out.Println("wrapReader wrapped: " + r);
         }
 
         return r;
@@ -2957,7 +2957,7 @@ public abstract class LuceneTestCaseParent : JUnitAssert, IDisposable
                 ex = sharedExecutor.Get();
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("NOTE: newSearcher using shared ExecutorService");
+                    JavaSystem.Out.Println("NOTE: newSearcher using shared ExecutorService");
                 }
             }
 

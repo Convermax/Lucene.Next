@@ -382,15 +382,15 @@ internal class PointValuesWriter
 
         public override void VisitDocValues(PointValues.IntersectVisitor visitor)
         {
-            @in.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(this, visitor));
+            @in.VisitDocValues(new AnonymousIntersectVisitor(this, visitor));
         }
 
-        private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+        private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
         {
             private MutableSortingPointValues pclass;
             private PointValues.IntersectVisitor visitor;
 
-            public AnonymousLuceneIndexPointValuesIntersectVisitor(MutableSortingPointValues pclass, PointValues.IntersectVisitor visitor)
+            public AnonymousIntersectVisitor(MutableSortingPointValues pclass, PointValues.IntersectVisitor visitor)
             {
                 this.pclass = pclass;
                 this.visitor = visitor;

@@ -51,14 +51,14 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
         bool indexMatchedGood = expectedIndexMatchedOutput.ContentEquals(indexMatched);
         if (!outputGood || !indexMatchedGood || false)
         {
-            JavaSystem.@out.Println("Pattern : " + pattern);
-            JavaSystem.@out.Println("Replac. : " + replacement);
-            JavaSystem.@out.Println("Input   : " + input);
-            JavaSystem.@out.Println("Output  : " + output);
-            JavaSystem.@out.Println("Expected: " + expectedOutput);
-            JavaSystem.@out.Println("Output/i: " + indexMatched);
-            JavaSystem.@out.Println("Expected: " + expectedIndexMatchedOutput);
-            JavaSystem.@out.Println();
+            JavaSystem.Out.Println("Pattern : " + pattern);
+            JavaSystem.Out.Println("Replac. : " + replacement);
+            JavaSystem.Out.Println("Input   : " + input);
+            JavaSystem.Out.Println("Output  : " + output);
+            JavaSystem.Out.Println("Expected: " + expectedOutput);
+            JavaSystem.Out.Println("Output/i: " + indexMatched);
+            JavaSystem.Out.Println("Expected: " + expectedIndexMatchedOutput);
+            JavaSystem.Out.Println();
         }
 
         AssertTrue("Output doesn't match.", outputGood);
@@ -190,10 +190,10 @@ public class TestPatternReplaceCharFilter : BaseTokenStreamTestCase
             long t = JavaSystem.NanoTime();
             if (matcher.Find())
             {
-                JavaSystem.@out.Println(matcher.Group());
+                JavaSystem.Out.Println(matcher.Group());
             }
 
-            JavaSystem.@out.Println(i + " > " + TimeUnit.NANOSECONDS.ToSeconds(JavaSystem.NanoTime() - t));
+            JavaSystem.Out.Println(i + " > " + TimeUnit.NANOSECONDS.ToSeconds(JavaSystem.NanoTime() - t));
         }
     }
 

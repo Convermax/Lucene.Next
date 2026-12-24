@@ -271,7 +271,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         return (K)old;
     }
 
-    private bool TryPut(char[] text, V value, out V oldValye)
+    private bool TryPut(char[] text, V value, out V oldValue)
     {
         if (ignoreCase)
         {
@@ -281,9 +281,8 @@ public class CharArrayMap<V> : AbstractMap<object, V>
         int slot = GetSlot(text, 0, text.Length);
         if (keys[slot] != null)
         {
-            V oldValue = values[slot];
+            oldValue = values[slot];
             values[slot] = value;
-            oldValye = oldValue;
             return true;
         }
 
@@ -295,7 +294,7 @@ public class CharArrayMap<V> : AbstractMap<object, V>
             Rehash();
         }
 
-        oldValye = default;
+        oldValue = default;
         return false;
     }
 

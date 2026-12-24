@@ -18,10 +18,10 @@ public class RawTFSimilarity : Similarity
 
     public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
     {
-        return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer(boost);
+        return new AnonymousSimScorer(boost);
     }
 
-    private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Similarity.SimScorer
+    private sealed class AnonymousSimScorer : Similarity.SimScorer
     {
         public override float Score(float freq, long norm)
         {
@@ -29,7 +29,7 @@ public class RawTFSimilarity : Similarity
         }
 
         private readonly float boost;
-        public AnonymousLuceneSearchSimilaritiesSimilaritySimScorer(float boost)
+        public AnonymousSimScorer(float boost)
         {
             this.boost = boost;
         }

@@ -49,7 +49,7 @@ public static class ExceptionUtils
     public static void PrintStackTrace<T>(this T ex)
         where T : Exception
     {
-        JavaSystem.@err.Print(ex.ToString());
+        JavaSystem.Err.Print(ex.ToString());
     }
 
     public static void InitCause(this Exception ex, Exception cause)

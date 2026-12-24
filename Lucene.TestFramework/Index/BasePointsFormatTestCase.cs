@@ -47,16 +47,16 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         PointValues values = sub.GetPointValues("dim");
         // Simple test: make sure intersect can visit every doc:
         JavaBitSet seen = new JavaBitSet();
-        values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor(seen));
+        values.Intersect(new AnonymousIntersectVisitor(seen));
         AssertEquals(20, seen.Cardinality());
         IOUtils.Dispose(r, dir);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         private JavaBitSet seen;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(JavaBitSet seen)
+        public AnonymousIntersectVisitor(JavaBitSet seen)
         {
             this.seen = seen;
         }
@@ -104,16 +104,16 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         PointValues values = sub.GetPointValues("dim");
         // Simple test: make sure intersect can visit every doc:
         JavaBitSet seen = new JavaBitSet();
-        values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor1(seen));
+        values.Intersect(new AnonymousIntersectVisitor1(seen));
         AssertEquals(20, seen.Cardinality());
         IOUtils.Dispose(r, dir);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor1 : PointValues.IntersectVisitor
     {
         private JavaBitSet seen;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor1(JavaBitSet seen)
+        public AnonymousIntersectVisitor1(JavaBitSet seen)
         {
             this.seen = seen;
         }
@@ -185,7 +185,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             if (values != null)
             {
                 JavaBitSet seen = new JavaBitSet();
-                values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor2(docIDToID, seen, liveDocs));
+                values.Intersect(new AnonymousIntersectVisitor2(docIDToID, seen, liveDocs));
                 AssertEquals(0, seen.Cardinality());
             }
         }
@@ -193,13 +193,13 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         IOUtils.Dispose(r, dir);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor2 : PointValues.IntersectVisitor
     {
         private int[] docIDToID;
         private JavaBitSet seen;
         private Bits liveDocs;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor2(int[] docIDToID, JavaBitSet seen, Bits liveDocs)
+        public AnonymousIntersectVisitor2(int[] docIDToID, JavaBitSet seen, Bits liveDocs)
         {
             this.docIDToID = docIDToID;
             this.seen = seen;
@@ -452,7 +452,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 BigInteger[] values = new BigInteger[numDims];
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  docID=" + docID);
+                    JavaSystem.Out.Println("  docID=" + docID);
                 }
 
                 byte[][] bytes = new byte[numDims][];
@@ -463,7 +463,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     NumericUtils.BigIntToSortableBytes(values[dim], numBytesPerDim, bytes[dim], 0);
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("    " + dim + " -> " + values[dim]);
+                        JavaSystem.Out.Println("    " + dim + " -> " + values[dim]);
                     }
                 }
 
@@ -480,7 +480,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: iter=" + iter);
+                    JavaSystem.Out.Println("\nTEST: iter=" + iter);
                 }
 
                 // Random N dims rect query:
@@ -499,7 +499,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  " + dim + "\n    min=" + queryMin[dim] + "\n    max=" + queryMax[dim]);
+                        JavaSystem.Out.Println("  " + dim + "\n    min=" + queryMin[dim] + "\n    max=" + queryMax[dim]);
                     }
                 }
 
@@ -513,7 +513,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     }
 
                     int docBase = ctx.docBase;
-                    dimValues.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor3(queryMin, queryMax, docBase, hits, numBytesPerDim, numDims));
+                    dimValues.Intersect(new AnonymousIntersectVisitor3(queryMin, queryMax, docBase, hits, numBytesPerDim, numDims));
                 }
 
                 for (int docID = 0; docID < numDocs; docID++)
@@ -539,7 +539,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor3 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor3 : PointValues.IntersectVisitor
     {
         private BigInteger[] queryMin;
         private BigInteger[] queryMax;
@@ -548,7 +548,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         private int numBytesPerDim;
         private readonly int numDims;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor3(BigInteger[] queryMin, BigInteger[] queryMax, int docBase, JavaBitSet hits, int numBytesPerDim, int numDims)
+        public AnonymousIntersectVisitor3(BigInteger[] queryMin, BigInteger[] queryMax, int docBase, JavaBitSet hits, int numBytesPerDim, int numDims)
         {
             this.queryMin = queryMin;
             this.queryMax = queryMax;
@@ -700,7 +700,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         int numValues = docValues.Length;
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: numValues=" + numValues + " numDims=" + numDims + " numIndexDims=" + numIndexDims + " numBytesPerDim=" + numBytesPerDim);
+            JavaSystem.Out.Println("TEST: numValues=" + numValues + " numDims=" + numDims + " numIndexDims=" + numIndexDims + " numBytesPerDim=" + numBytesPerDim);
         }
 
         // RandomIndexWriter is too slow:
@@ -849,7 +849,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("add empty doc");
+                        JavaSystem.Out.Println("add empty doc");
                     }
                 }
 
@@ -871,7 +871,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("add doc doc-to-delete");
+                        JavaSystem.Out.Println("add doc doc-to-delete");
                     }
 
                     if (Random().NextInt(5) == 1)
@@ -889,10 +889,10 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  ord=" + ord + " id=" + id);
+                    JavaSystem.Out.Println("  ord=" + ord + " id=" + id);
                     for (int dim = 0; dim < numDims; dim++)
                     {
-                        JavaSystem.@out.Println("    dim=" + dim + " value=" + new BytesRef(docValues[ord][dim]));
+                        JavaSystem.Out.Println("    dim=" + dim + " value=" + new BytesRef(docValues[ord][dim]));
                     }
                 }
 
@@ -912,7 +912,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: now force merge");
+                    JavaSystem.Out.Println("\nTEST: now force merge");
                 }
 
                 w.ForceMerge(1);
@@ -922,7 +922,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             w.Dispose();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: reader=" + r);
+                JavaSystem.Out.Println("TEST: reader=" + r);
             }
 
             NumericDocValues idValues = MultiDocValues.GetNumericValues(r, "id");
@@ -983,7 +983,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: iter=" + iter);
+                    JavaSystem.Out.Println("\nTEST: iter=" + iter);
                 }
 
                 // Random N dims rect query:
@@ -1007,7 +1007,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     for (int dim = 0; dim < numIndexDims; dim++)
                     {
-                        JavaSystem.@out.Println("  dim=" + dim + "\n    queryMin=" + new BytesRef(queryMin[dim]) + "\n    queryMax=" + new BytesRef(queryMax[dim]));
+                        JavaSystem.Out.Println("  dim=" + dim + "\n    queryMin=" + new BytesRef(queryMin[dim]) + "\n    queryMax=" + new BytesRef(queryMax[dim]));
                     }
                 }
 
@@ -1021,7 +1021,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                     }
 
                     int docBase = ctx.docBase;
-                    dimValues.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor4(numBytesPerDim, queryMin, liveDocs, docBase, hits, docIDToID, queryMax, numIndexDims));
+                    dimValues.Intersect(new AnonymousIntersectVisitor4(numBytesPerDim, queryMin, liveDocs, docBase, hits, docIDToID, queryMax, numIndexDims));
                 }
 
                 JavaBitSet expected = new JavaBitSet();
@@ -1061,7 +1061,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     if (expected[id] != hits[id])
                     {
-                        JavaSystem.@out.Println("FAIL: id=" + id);
+                        JavaSystem.Out.Println("FAIL: id=" + id);
                         failCount++;
                     }
                     else
@@ -1074,7 +1074,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     for (int docID = 0; docID < r.MaxDoc(); docID++)
                     {
-                        JavaSystem.@out.Println("  docID=" + docID + " id=" + docIDToID[docID]);
+                        JavaSystem.Out.Println("  docID=" + docID + " id=" + docIDToID[docID]);
                     }
 
                     Fail(failCount + " docs failed; " + successCount + " docs succeeded");
@@ -1087,7 +1087,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor4 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor4 : PointValues.IntersectVisitor
     {
         private int numBytesPerDim;
         private byte[][] queryMin;
@@ -1098,7 +1098,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         private readonly byte[][] queryMax;
         private readonly int numIndexDims;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor4(int numBytesPerDim, byte[][] queryMin, Bits liveDocs, int docBase, JavaBitSet hits, int[] docIDToID, byte[][] queryMax, int numIndexDims)
+        public AnonymousIntersectVisitor4(int numBytesPerDim, byte[][] queryMin, Bits liveDocs, int docBase, JavaBitSet hits, int[] docIDToID, byte[][] queryMax, int numIndexDims)
         {
             this.numBytesPerDim = numBytesPerDim;
             this.queryMin = queryMin;
@@ -1184,7 +1184,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         {
             0
         };
-        PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor5(visitDocIDSize, visitDocValuesSize);
+        PointValues.IntersectVisitor visitor = new AnonymousIntersectVisitor5(visitDocIDSize, visitDocValuesSize);
         if (Random().NextBoolean())
         {
             tree.VisitDocIDs(visitor);
@@ -1210,7 +1210,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor5 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -1229,7 +1229,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
         private readonly long[] visitDocIDSize;
         private readonly long[] visitDocValuesSize;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor5(long[] visitDocIDSize, long[] visitDocValuesSize)
+        public AnonymousIntersectVisitor5(long[] visitDocIDSize, long[] visitDocValuesSize)
         {
             this.visitDocIDSize = visitDocIDSize;
             this.visitDocValuesSize = visitDocValuesSize;
@@ -1312,7 +1312,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: now use addIndexes(CodecReader[]) to switch writers");
+                        JavaSystem.Out.Println("TEST: now use addIndexes(CodecReader[]) to switch writers");
                     }
 
                     saveW.AddIndexes(subs.ToArray());
@@ -1321,7 +1321,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: now use TestUtil.addIndexesSlowly(DirectoryReader[]) to switch writers");
+                        JavaSystem.Out.Println("TEST: now use TestUtil.addIndexesSlowly(DirectoryReader[]) to switch writers");
                     }
 
                     TestUtil.AddIndexesSlowly(saveW.w, r);
@@ -1333,7 +1333,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             // Add via directory:
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: now use addIndexes(Directory[]) to switch writers");
+                JavaSystem.Out.Println("TEST: now use addIndexes(Directory[]) to switch writers");
             }
 
             w.Dispose();
@@ -1403,7 +1403,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
 
     public virtual void TestDocCountEdgeCases()
     {
-        PointValues.IntersectVisitor visitor = new AnonymousLuceneIndexPointValuesIntersectVisitor6();
+        PointValues.IntersectVisitor visitor = new AnonymousIntersectVisitor6();
         PointValues values = GetPointValues(long.MaxValue, 1, long.MaxValue);
         long docs = values.EstimateDocCount(visitor);
         AssertEquals(1, docs);
@@ -1421,7 +1421,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         AssertEquals(1, docs);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor6 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor6 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -1446,14 +1446,14 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
             int docCount = TestUtil.NextInt(Random(), 1, maxDoc);
             long estimatedPointCount = TestUtil.NextLong(Random(), 0, size);
             PointValues values = GetPointValues(size, docCount, estimatedPointCount);
-            long docs = values.EstimateDocCount(new AnonymousLuceneIndexPointValuesIntersectVisitor7());
+            long docs = values.EstimateDocCount(new AnonymousIntersectVisitor7());
             AssertTrue(docs <= estimatedPointCount);
             AssertTrue(docs <= maxDoc);
             AssertTrue(docs >= estimatedPointCount / (size / docCount));
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor7 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor7 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -1474,11 +1474,11 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         return new AnonymousPointValues(size, docCount, estimatedPointCount);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesPointTree : PointValues.PointTree
+    private sealed class AnonymousPointTree : PointValues.PointTree
     {
         private long estimatedPointCount;
 
-        public AnonymousLuceneIndexPointValuesPointTree(long estimatedPointCount)
+        public AnonymousPointTree(long estimatedPointCount)
         {
             this.estimatedPointCount = estimatedPointCount;
         }
@@ -1538,7 +1538,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
     {
         public override PointValues.PointTree GetPointTree()
         {
-            return new AnonymousLuceneIndexPointValuesPointTree(estimatedPointCount);
+            return new AnonymousPointTree(estimatedPointCount);
         }
 
         public override byte[] GetMinPackedValue()
@@ -1611,14 +1611,14 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         AssertEquals(2, leafReader.MaxDoc());
         PointValues fPoints = leafReader.GetPointValues("f");
         AssertEquals(2, fPoints.Size());
-        fPoints.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor8());
+        fPoints.Intersect(new AnonymousIntersectVisitor8());
         PointValues gPoints = leafReader.GetPointValues("g");
         AssertEquals(2, fPoints.Size());
-        gPoints.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor9());
+        gPoints.Intersect(new AnonymousIntersectVisitor9());
         IOUtils.Dispose(reader, w2, dir1, dir2);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor8 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor8 : PointValues.IntersectVisitor
     {
         internal int expectedDoc = 0;
         public override void Visit(int docID, byte[] packedValue)
@@ -1638,7 +1638,7 @@ public abstract class BasePointsFormatTestCase : BaseIndexFileFormatTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor9 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor9 : PointValues.IntersectVisitor
     {
         internal int expectedDoc = 0;
         public override void Visit(int docID, byte[] packedValue)

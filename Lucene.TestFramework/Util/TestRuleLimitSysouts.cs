@@ -282,14 +282,14 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     public static void CheckCaptureStreams()
     {
         // Make sure we still hold the right references to wrapper streams.
-        if (JavaSystem.@out != capturedSystemOut)
+        if (JavaSystem.Out != capturedSystemOut)
         {
-            throw new InvalidOperationException("Something has changed System.out to: " + JavaSystem.@out.GetType().GetName());
+            throw new InvalidOperationException("Something has changed System.out to: " + JavaSystem.Out.GetType().GetName());
         }
 
-        if (JavaSystem.err != capturedSystemErr)
+        if (JavaSystem.Err != capturedSystemErr)
         {
-            throw new InvalidOperationException("Something has changed JavaSystem.err to: " + JavaSystem.err.GetType().GetName());
+            throw new InvalidOperationException("Something has changed System.err to: " + JavaSystem.Err.GetType().GetName());
         }
     }
 
@@ -314,7 +314,7 @@ public class TestRuleLimitSysouts : TestRuleAdapter
     /// </summary>
     private static bool IsRepeatingTestCases()
     {
-        return JavaSystem.SystemPropertyAsInt(JavaSystem.SYSPROP_ITERATIONS(), 1) > 1;
+        return JavaSystem.SystemPropertyAsInt(SysGlobals.SYSPROP_ITERATIONS, 1) > 1;
     }
 
     /// <summary>

@@ -146,7 +146,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -172,7 +172,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -245,7 +245,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -276,7 +276,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -307,7 +307,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -335,7 +335,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -363,7 +363,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed
@@ -391,7 +391,7 @@ public class TestGraphTokenizers : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter);
             }
 
             // Make new analyzer each time, because MGTF has fixed

@@ -57,9 +57,9 @@ public class Calendar
         return new DateTimeOffset(dt.ToUniversalTime()).ToUnixTimeMilliseconds();
     }
 
-    public static Calendar GetInstance(TimeZoneInfo gMT, IFormatProvider? rOOT)
+    public static Calendar GetInstance(TimeZoneInfo zone, IFormatProvider? locale)
     {
-        return new Calendar(gMT ?? TimeZoneInfo.Local);
+        return new Calendar(zone ?? TimeZoneInfo.Local);
     }
 
     public DateTime GetTime()

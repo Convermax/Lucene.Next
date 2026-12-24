@@ -6,13 +6,13 @@ public class DecimalFormatSymbols
 {
     internal CultureInfo Culture { get; }
 
-    public DecimalFormatSymbols(IFormatProvider? rOOT)
+    public DecimalFormatSymbols(IFormatProvider? locale)
     {
-        Culture = rOOT as CultureInfo ?? CultureInfo.InvariantCulture;
+        Culture = locale as CultureInfo ?? CultureInfo.InvariantCulture;
     }
 
-    public static DecimalFormatSymbols GetInstance(IFormatProvider? rOOT)
+    public static DecimalFormatSymbols GetInstance(IFormatProvider? locale)
     {
-        return new DecimalFormatSymbols(rOOT);
+        return new DecimalFormatSymbols(locale);
     }
 }

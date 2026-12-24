@@ -30,7 +30,7 @@ public abstract class WithNestedTests : IDisposable
         private TestRuleIgnoreAfterMaxFailures prevRule;
         protected override void Before()
         {
-            if (!IsPropertyEmpty(JavaSystem.SYSPROP_TESTFILTER()) || !IsPropertyEmpty(JavaSystem.SYSPROP_TESTCLASS()) || !IsPropertyEmpty(JavaSystem.SYSPROP_TESTMETHOD()) || !IsPropertyEmpty(JavaSystem.SYSPROP_ITERATIONS()))
+            if (!IsPropertyEmpty(SysGlobals.SYSPROP_TESTFILTER) || !IsPropertyEmpty(SysGlobals.SYSPROP_TESTCLASS) || !IsPropertyEmpty(SysGlobals.SYSPROP_TESTMETHOD) || !IsPropertyEmpty(SysGlobals.SYSPROP_ITERATIONS))
             {
                 // We're running with a complex test filter that is properly handled by classes
                 // which are executed by RandomizedRunner. The "outer" classes testing
@@ -41,7 +41,7 @@ public abstract class WithNestedTests : IDisposable
             }
 
             // Check zombie threads from previous suites. Don't run if zombies are around.
-            RandomizedTest.AssumeFalse(JavaSystem.HasZombieThreads());
+            RandomizedTest.AssumeFalse(RandomizedRunner.HasZombieThreads());
             TestRuleIgnoreAfterMaxFailures newRule = new TestRuleIgnoreAfterMaxFailures(int.MaxValue);
             prevRule = LuceneTestCase.ReplaceMaxFailureRule(newRule);
             RandomizedTest.AssumeFalse(FailureMarker.HadFailures());
@@ -89,8 +89,8 @@ public abstract class WithNestedTests : IDisposable
         {
             if (marker.HadFailures() && this.pclass.suppressOutputStreams)
             {
-                JavaSystem.@out.Println("sysout from nested test: " + this.pclass.GetSysOut() + "\n");
-                JavaSystem.@out.Println("syserr from nested test: " + this.pclass.GetSysErr());
+                JavaSystem.Out.Println("sysout from nested test: " + this.pclass.GetSysOut() + "\n");
+                JavaSystem.Out.Println("syserr from nested test: " + this.pclass.GetSysErr());
             }
         }
     }
@@ -99,8 +99,8 @@ public abstract class WithNestedTests : IDisposable
     {
         if (suppressOutputStreams)
         {
-            prevSysOut = JavaSystem.@out;
-            prevSysErr = JavaSystem.err;
+            prevSysOut = JavaSystem.Out;
+            prevSysErr = JavaSystem.Err;
             sysout = new MemoryStream();
             StreamWriter newOut = new StreamWriter(sysout, Encoding.UTF8);
             newOut.AutoFlush = true;
@@ -119,8 +119,8 @@ public abstract class WithNestedTests : IDisposable
     {
         if (suppressOutputStreams)
         {
-            JavaSystem.@out.Flush();
-            JavaSystem.err.Flush();
+            JavaSystem.Out.Flush();
+            JavaSystem.Err.Flush();
             JavaSystem.SetOut(prevSysOut);
             JavaSystem.SetErr(prevSysErr);
         }
@@ -146,14 +146,14 @@ public abstract class WithNestedTests : IDisposable
     protected virtual string GetSysOut()
     {
         JUnitAssert.AssertTrue(suppressOutputStreams);
-        JavaSystem.@out.Flush();
+        JavaSystem.Out.Flush();
         return sysout.ToString(Encoding.UTF8);
     }
 
     protected virtual string GetSysErr()
     {
         JUnitAssert.AssertTrue(suppressOutputStreams);
-        JavaSystem.err.Flush();
+        JavaSystem.Err.Flush();
         return syserr.ToString(Encoding.UTF8);
     }
 }

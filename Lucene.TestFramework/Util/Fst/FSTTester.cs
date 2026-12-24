@@ -327,24 +327,24 @@ public class FSTTester<T> : JUnitAssert
 
         if (LuceneTestCase.VERBOSE && pairs.Count <= 20 && fst != null)
         {
-            JavaSystem.@out.Println("Printing FST as dot file to stdout:");
-            //Writer w = new System.IO.StreamWriter(JavaSystem.@out, Encoding.Default);
-            TextWriter w = JavaSystem.@out;
+            JavaSystem.Out.Println("Printing FST as dot file to stdout:");
+            //Writer w = new System.IO.StreamWriter(JavaSystem.Out, Encoding.Default);
+            TextWriter w = JavaSystem.Out;
 
             Lucene.Util.Fst.Util.ToDot(fst, w, false, false);
             w.Flush();
-            JavaSystem.@out.Println("END dot file");
+            JavaSystem.Out.Println("END dot file");
         }
 
         if (LuceneTestCase.VERBOSE)
         {
             if (fst == null)
             {
-                JavaSystem.@out.Println("  fst has 0 nodes (fully pruned)");
+                JavaSystem.Out.Println("  fst has 0 nodes (fully pruned)");
             }
             else
             {
-                JavaSystem.@out.Println("  fst has " + fstCompiler.GetNodeCount() + " nodes and " + fstCompiler.GetArcCount() + " arcs");
+                JavaSystem.Out.Println("  fst has " + fstCompiler.GetNodeCount() + " nodes and " + fstCompiler.GetArcCount() + " arcs");
             }
         }
 
@@ -381,13 +381,13 @@ public class FSTTester<T> : JUnitAssert
 
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now verify " + pairs.Count + " terms");
+            JavaSystem.Out.Println("TEST: now verify " + pairs.Count + " terms");
             foreach (InputOutput<T> pair in pairs)
             {
                 AssertNotNull(pair);
                 AssertNotNull(pair.input);
                 AssertNotNull(pair.output);
-                JavaSystem.@out.Println("  " + InputToString(inputMode, pair.input) + ": " + outputs.OutputToString(pair.output));
+                JavaSystem.Out.Println("  " + InputToString(inputMode, pair.input) + ": " + outputs.OutputToString(pair.output));
             }
         }
 
@@ -397,7 +397,7 @@ public class FSTTester<T> : JUnitAssert
         // them correctly
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: check valid terms/next()");
+            JavaSystem.Out.Println("TEST: check valid terms/next()");
         }
 
         {
@@ -407,7 +407,7 @@ public class FSTTester<T> : JUnitAssert
                 IntsRef term = pair.input;
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: check term=" + InputToString(inputMode, term) + " output=" + fst.outputs.OutputToString(pair.output));
+                    JavaSystem.Out.Println("TEST: check term=" + InputToString(inputMode, term) + " output=" + fst.outputs.OutputToString(pair.output));
                 }
 
                 T output = Run(fst, term, null);
@@ -432,7 +432,7 @@ public class FSTTester<T> : JUnitAssert
         // find random matching word and make sure it's valid
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: verify random accepted terms");
+            JavaSystem.Out.Println("TEST: verify random accepted terms");
         }
 
         IntsRefBuilder scratch = new IntsRefBuilder();
@@ -447,7 +447,7 @@ public class FSTTester<T> : JUnitAssert
         // test IntsRefFSTEnum.seek:
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: verify seek");
+            JavaSystem.Out.Println("TEST: verify seek");
         }
 
         IntsRefFSTEnum<T> fstEnum = new IntsRefFSTEnum<T>(fst);
@@ -456,7 +456,7 @@ public class FSTTester<T> : JUnitAssert
         {
             if (LuceneTestCase.VERBOSE)
             {
-                JavaSystem.@out.Println("  iter=" + iter);
+                JavaSystem.Out.Println("  iter=" + iter);
             }
 
             if (random.NextBoolean())
@@ -476,7 +476,7 @@ public class FSTTester<T> : JUnitAssert
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                JavaSystem.@out.Println("  do non-exist seekExact term=" + InputToString(inputMode, term));
+                                JavaSystem.Out.Println("  do non-exist seekExact term=" + InputToString(inputMode, term));
                             }
 
                             seekResult = fstEnum.SeekExact(term);
@@ -486,7 +486,7 @@ public class FSTTester<T> : JUnitAssert
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                JavaSystem.@out.Println("  do non-exist seekFloor term=" + InputToString(inputMode, term));
+                                JavaSystem.Out.Println("  do non-exist seekFloor term=" + InputToString(inputMode, term));
                             }
 
                             seekResult = fstEnum.SeekFloor(term);
@@ -496,7 +496,7 @@ public class FSTTester<T> : JUnitAssert
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                JavaSystem.@out.Println("  do non-exist seekCeil term=" + InputToString(inputMode, term));
+                                JavaSystem.Out.Println("  do non-exist seekCeil term=" + InputToString(inputMode, term));
                             }
 
                             seekResult = fstEnum.SeekCeil(term);
@@ -509,7 +509,7 @@ public class FSTTester<T> : JUnitAssert
                             AssertNotNull("got null but expected term=" + InputToString(inputMode, pairs[pos].input), seekResult);
                             if (LuceneTestCase.VERBOSE)
                             {
-                                JavaSystem.@out.Println("    got " + InputToString(inputMode, seekResult.input));
+                                JavaSystem.Out.Println("    got " + InputToString(inputMode, seekResult.input));
                             }
 
                             AssertEquals("expected " + InputToString(inputMode, pairs[pos].input) + " but got " + InputToString(inputMode, seekResult.input), pairs[pos].input, seekResult.input);
@@ -522,7 +522,7 @@ public class FSTTester<T> : JUnitAssert
                             AssertNull("expected null but got " + (seekResult == null ? "null" : InputToString(inputMode, seekResult.input)), seekResult);
                             if (LuceneTestCase.VERBOSE)
                             {
-                                JavaSystem.@out.Println("    got null");
+                                JavaSystem.Out.Println("    got null");
                             }
                         }
 
@@ -539,7 +539,7 @@ public class FSTTester<T> : JUnitAssert
                 {
                     if (LuceneTestCase.VERBOSE)
                     {
-                        JavaSystem.@out.Println("  do exists seekExact term=" + InputToString(inputMode, pair.input));
+                        JavaSystem.Out.Println("  do exists seekExact term=" + InputToString(inputMode, pair.input));
                     }
 
                     seekResult = fstEnum.SeekExact(pair.input);
@@ -548,7 +548,7 @@ public class FSTTester<T> : JUnitAssert
                 {
                     if (LuceneTestCase.VERBOSE)
                     {
-                        JavaSystem.@out.Println("  do exists seekFloor " + InputToString(inputMode, pair.input));
+                        JavaSystem.Out.Println("  do exists seekFloor " + InputToString(inputMode, pair.input));
                     }
 
                     seekResult = fstEnum.SeekFloor(pair.input);
@@ -557,7 +557,7 @@ public class FSTTester<T> : JUnitAssert
                 {
                     if (LuceneTestCase.VERBOSE)
                     {
-                        JavaSystem.@out.Println("  do exists seekCeil " + InputToString(inputMode, pair.input));
+                        JavaSystem.Out.Println("  do exists seekCeil " + InputToString(inputMode, pair.input));
                     }
 
                     seekResult = fstEnum.SeekCeil(pair.input);
@@ -571,7 +571,7 @@ public class FSTTester<T> : JUnitAssert
 
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: mixed next/seek");
+            JavaSystem.Out.Println("TEST: mixed next/seek");
         }
 
         // test mixed next/seek
@@ -580,7 +580,7 @@ public class FSTTester<T> : JUnitAssert
         {
             if (LuceneTestCase.VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: iter " + iter);
+                JavaSystem.Out.Println("TEST: iter " + iter);
             }
 
             // reset:
@@ -595,7 +595,7 @@ public class FSTTester<T> : JUnitAssert
                     upto++;
                     if (LuceneTestCase.VERBOSE)
                     {
-                        JavaSystem.@out.Println("  do next");
+                        JavaSystem.Out.Println("  do next");
                     }
 
                     isDone = fstEnum.Next() == null;
@@ -618,7 +618,7 @@ public class FSTTester<T> : JUnitAssert
                                 AssertTrue(upto != -1);
                                 if (LuceneTestCase.VERBOSE)
                                 {
-                                    JavaSystem.@out.Println("  do non-exist seekFloor(" + InputToString(inputMode, term) + ")");
+                                    JavaSystem.Out.Println("  do non-exist seekFloor(" + InputToString(inputMode, term) + ")");
                                 }
 
                                 isDone = fstEnum.SeekFloor(term) == null;
@@ -627,7 +627,7 @@ public class FSTTester<T> : JUnitAssert
                             {
                                 if (LuceneTestCase.VERBOSE)
                                 {
-                                    JavaSystem.@out.Println("  do non-exist seekCeil(" + InputToString(inputMode, term) + ")");
+                                    JavaSystem.Out.Println("  do non-exist seekCeil(" + InputToString(inputMode, term) + ")");
                                 }
 
                                 isDone = fstEnum.SeekCeil(term) == null;
@@ -655,7 +655,7 @@ public class FSTTester<T> : JUnitAssert
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
-                            JavaSystem.@out.Println("  do seekCeil(" + InputToString(inputMode, pairs[upto].input) + ")");
+                            JavaSystem.Out.Println("  do seekCeil(" + InputToString(inputMode, pairs[upto].input) + ")");
                         }
 
                         isDone = fstEnum.SeekCeil(pairs[upto].input) == null;
@@ -664,7 +664,7 @@ public class FSTTester<T> : JUnitAssert
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
-                            JavaSystem.@out.Println("  do seekFloor(" + InputToString(inputMode, pairs[upto].input) + ")");
+                            JavaSystem.Out.Println("  do seekFloor(" + InputToString(inputMode, pairs[upto].input) + ")");
                         }
 
                         isDone = fstEnum.SeekFloor(pairs[upto].input) == null;
@@ -675,11 +675,11 @@ public class FSTTester<T> : JUnitAssert
                 {
                     if (!isDone)
                     {
-                        JavaSystem.@out.Println("    got " + InputToString(inputMode, fstEnum.Current().input));
+                        JavaSystem.Out.Println("    got " + InputToString(inputMode, fstEnum.Current().input));
                     }
                     else
                     {
-                        JavaSystem.@out.Println("    got null");
+                        JavaSystem.Out.Println("    got null");
                     }
                 }
 

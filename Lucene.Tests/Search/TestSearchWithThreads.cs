@@ -58,7 +58,7 @@ public class TestSearchWithThreads : LuceneTestCase
         }
 
         if (VERBOSE)
-            JavaSystem.@out.Println(numThreads + " threads did " + netSearch.Get() + " searches");
+            JavaSystem.Out.Println(numThreads + " threads did " + netSearch.Get() + " searches");
         r.Dispose();
         dir.Dispose();
     }

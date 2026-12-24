@@ -2575,7 +2575,7 @@ public class TestIndexSorting : LuceneTestCase
         iwc1.SetMergePolicy(NewLogMergePolicy());
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now index pre-sorted");
+            JavaSystem.Out.Println("TEST: now index pre-sorted");
         }
 
         RandomIndexWriter w1 = new RandomIndexWriter(random1, dir1, iwc1);
@@ -2596,7 +2596,7 @@ public class TestIndexSorting : LuceneTestCase
         Collections.Shuffle(docs, Random());
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now index with index-time sorting");
+            JavaSystem.Out.Println("TEST: now index with index-time sorting");
         }
 
         RandomIndexWriter w2 = new RandomIndexWriter(random2, dir2, iwc2);
@@ -2616,7 +2616,7 @@ public class TestIndexSorting : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now force merge");
+            JavaSystem.Out.Println("TEST: now force merge");
         }
 
         w2.ForceMerge(1);
@@ -2624,7 +2624,7 @@ public class TestIndexSorting : LuceneTestCase
         DirectoryReader r2 = w2.GetReader();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now compare r1=" + r1 + " r2=" + r2);
+            JavaSystem.Out.Println("TEST: now compare r1=" + r1 + " r2=" + r2);
         }
 
         AssertEquals(sort, GetOnlyLeafReader(r2).GetMetaData().sort);
@@ -2726,7 +2726,7 @@ public class TestIndexSorting : LuceneTestCase
         Sort sort = RandomSort();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: numDocs=" + numDocs + " use sort=" + sort);
+            JavaSystem.Out.Println("TEST: numDocs=" + numDocs + " use sort=" + sort);
         }
 
         // no index sorting, all search-time sorting:
@@ -2746,13 +2746,13 @@ public class TestIndexSorting : LuceneTestCase
             docs.Add(docValues);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: doc id=" + id);
-                JavaSystem.@out.Println("  int=" + docValues.intValue);
-                JavaSystem.@out.Println("  long=" + docValues.longValue);
-                JavaSystem.@out.Println("  float=" + docValues.floatValue);
-                JavaSystem.@out.Println("  double=" + docValues.doubleValue);
-                JavaSystem.@out.Println("  bytes=" + NewBytesRef(docValues.bytesValue));
-                JavaSystem.@out.Println("  mvf=" + Arrays.ToString(docValues.floatValues));
+                JavaSystem.Out.Println("TEST: doc id=" + id);
+                JavaSystem.Out.Println("  int=" + docValues.intValue);
+                JavaSystem.Out.Println("  long=" + docValues.longValue);
+                JavaSystem.Out.Println("  float=" + docValues.floatValue);
+                JavaSystem.Out.Println("  double=" + docValues.doubleValue);
+                JavaSystem.Out.Println("  bytes=" + NewBytesRef(docValues.bytesValue));
+                JavaSystem.Out.Println("  mvf=" + Arrays.ToString(docValues.floatValues));
             }
 
             Document doc = new Document();
@@ -2809,7 +2809,7 @@ public class TestIndexSorting : LuceneTestCase
             int maxSegmentCount = TestUtil.NextInt(Random(), 1, 5);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: now forceMerge(" + maxSegmentCount + ")");
+                JavaSystem.Out.Println("TEST: now forceMerge(" + maxSegmentCount + ")");
             }
 
             w2.ForceMerge(maxSegmentCount);
@@ -2822,23 +2822,23 @@ public class TestIndexSorting : LuceneTestCase
             int numHits = TestUtil.NextInt(Random(), 1, numDocs);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: iter=" + iter + " numHits=" + numHits);
+                JavaSystem.Out.Println("TEST: iter=" + iter + " numHits=" + numHits);
             }
 
             TopDocs hits1 = s1.Search(MatchAllDocsQuery.INSTANCE, new TopFieldCollectorManager(sort, numHits, int.MaxValue));
             TopDocs hits2 = s2.Search(MatchAllDocsQuery.INSTANCE, new TopFieldCollectorManager(sort, numHits, 1));
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  topDocs query-time sort: totalHits=" + hits1.totalHits.value);
+                JavaSystem.Out.Println("  topDocs query-time sort: totalHits=" + hits1.totalHits.value);
                 foreach (ScoreDoc scoreDoc in hits1.scoreDocs)
                 {
-                    JavaSystem.@out.Println("    " + scoreDoc.doc);
+                    JavaSystem.Out.Println("    " + scoreDoc.doc);
                 }
 
-                JavaSystem.@out.Println("  topDocs index-time sort: totalHits=" + hits2.totalHits.value);
+                JavaSystem.Out.Println("  topDocs index-time sort: totalHits=" + hits2.totalHits.value);
                 foreach (ScoreDoc scoreDoc in hits2.scoreDocs)
                 {
-                    JavaSystem.@out.Println("    " + scoreDoc.doc);
+                    JavaSystem.Out.Println("    " + scoreDoc.doc);
                 }
             }
 

@@ -16,7 +16,7 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
             GrowableByteArrayDataOutput bytes = new GrowableByteArrayDataOutput();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: iter=" + iter + " numBytes=" + numBytes);
+                JavaSystem.Out.Println("TEST: iter=" + iter + " numBytes=" + numBytes);
             }
 
             int pos = 0;
@@ -25,7 +25,7 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
                 int op = Random().NextInt(2);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  cycle pos=" + pos);
+                    JavaSystem.Out.Println("  cycle pos=" + pos);
                 }
 
                 switch (op)
@@ -36,7 +36,7 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
                             byte b = (byte)Random().NextInt(256);
                             if (VERBOSE)
                             {
-                                JavaSystem.@out.Println("    writeByte b=" + b);
+                                JavaSystem.Out.Println("    writeByte b=" + b);
                             }
 
                             expected[pos++] = b;
@@ -52,7 +52,7 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
                             Random().NextBytes(temp);
                             if (VERBOSE)
                             {
-                                JavaSystem.@out.Println("    writeBytes len=" + len + " bytes=" + Arrays.ToString(temp));
+                                JavaSystem.Out.Println("    writeBytes len=" + len + " bytes=" + Arrays.ToString(temp));
                             }
 
                             Array.Copy(temp, 0, expected, pos, temp.Length);
@@ -73,7 +73,7 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
                     Arrays.Fill(expected, pos, pos + len, (byte)0);
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("    truncate len=" + len + " newPos=" + pos);
+                        JavaSystem.Out.Println("    truncate len=" + len + " newPos=" + pos);
                     }
                 }
 
@@ -88,7 +88,7 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: save/load final bytes");
+                    JavaSystem.Out.Println("TEST: save/load final bytes");
                 }
 
                 Directory dir = NewDirectory();
@@ -134,7 +134,7 @@ public class TestGrowableByteArrayDataOutput : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("  verify...");
+            JavaSystem.Out.Println("  verify...");
         }
 
         // First verify whole thing in one blast:

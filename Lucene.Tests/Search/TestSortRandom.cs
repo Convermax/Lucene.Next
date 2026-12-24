@@ -25,7 +25,7 @@ public class TestSortRandom : LuceneTestCase
         int maxLength = TestUtil.NextInt(random, 5, 100);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: NUM_DOCS=" + NUM_DOCS + " maxLength=" + maxLength + " allowDups=" + allowDups);
+            JavaSystem.Out.Println("TEST: NUM_DOCS=" + NUM_DOCS + " maxLength=" + maxLength + " allowDups=" + allowDups);
         }
 
         int numDocs = 0;
@@ -60,7 +60,7 @@ public class TestSortRandom : LuceneTestCase
 
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  " + numDocs + ": s=" + subs);
+                    JavaSystem.Out.Println("  " + numDocs + ": s=" + subs);
                 }
 
                 br = new BytesRef(subs);
@@ -72,7 +72,7 @@ public class TestSortRandom : LuceneTestCase
                 br = null;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  " + numDocs + ": <missing>");
+                    JavaSystem.Out.Println("  " + numDocs + ": <missing>");
                 }
 
                 docValues.Add(null);
@@ -93,7 +93,7 @@ public class TestSortRandom : LuceneTestCase
         writer.Dispose();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("  reader=" + r);
+            JavaSystem.Out.Println("  reader=" + r);
         }
 
         IndexSearcher s = NewSearcher(r, false);
@@ -121,7 +121,7 @@ public class TestSortRandom : LuceneTestCase
             hits = s.Search(f, hitCount, sort, false);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter + " " + hits.totalHits + " hits; topN=" + hitCount + "; reverse=" + reverse + "; sortMissingLast=" + sortMissingLast + " sort=" + sort);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter + " " + hits.totalHits + " hits; topN=" + hitCount + "; reverse=" + reverse + "; sortMissingLast=" + sortMissingLast + " sort=" + sort);
             }
 
             // Compute expected results:
@@ -134,11 +134,11 @@ public class TestSortRandom : LuceneTestCase
             IList<BytesRef> expected = f.matchValues;
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  expected:");
+                JavaSystem.Out.Println("  expected:");
                 for (int idx = 0; idx < expected.Count; idx++)
                 {
                     BytesRef br = expected[idx];
-                    JavaSystem.@out.Println("    " + idx + ": " + (br == null ? "<missing>" : br.Utf8ToString()));
+                    JavaSystem.Out.Println("    " + idx + ": " + (br == null ? "<missing>" : br.Utf8ToString()));
                     if (idx == hitCount - 1)
                     {
                         break;
@@ -148,13 +148,13 @@ public class TestSortRandom : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  actual:");
+                JavaSystem.Out.Println("  actual:");
                 StoredFields storedFields = s.StoredFields();
                 for (int hitIDX = 0; hitIDX < hits.scoreDocs.Length; hitIDX++)
                 {
                     FieldDoc fd = (FieldDoc)hits.scoreDocs[hitIDX];
                     BytesRef br = (BytesRef)fd.fields.GetValue(0);
-                    JavaSystem.@out.Println("    " + hitIDX + ": " + (br == null ? "<missing>" : br.Utf8ToString()) + " id=" + storedFields.Document(fd.doc)["id"]);
+                    JavaSystem.Out.Println("    " + hitIDX + ": " + (br == null ? "<missing>" : br.Utf8ToString()) + " id=" + storedFields.Document(fd.doc)["id"]);
                 }
             }
 

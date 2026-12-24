@@ -86,7 +86,7 @@ public class MockIndexInputWrapper : FilterIndexInput
         EnsureOpen();
         if (dir.verboseClone)
         {
-            new Exception("clone: " + this).PrintStackTrace(JavaSystem.@out);
+            new Exception("clone: " + this).PrintStackTrace(JavaSystem.Out);
         }
 
         dir.inputCloneCount.IncrementAndGet();
@@ -114,7 +114,7 @@ public class MockIndexInputWrapper : FilterIndexInput
         EnsureOpen();
         if (dir.verboseClone)
         {
-            new Exception("slice: " + this).PrintStackTrace(JavaSystem.@out);
+            new Exception("slice: " + this).PrintStackTrace(JavaSystem.Out);
         }
 
         dir.inputCloneCount.IncrementAndGet();
@@ -128,7 +128,7 @@ public class MockIndexInputWrapper : FilterIndexInput
         EnsureOpen();
         if (dir.verboseClone)
         {
-            new Exception("slice: " + this).PrintStackTrace(JavaSystem.@out);
+            new Exception("slice: " + this).PrintStackTrace(JavaSystem.Out);
         }
 
         dir.inputCloneCount.IncrementAndGet();

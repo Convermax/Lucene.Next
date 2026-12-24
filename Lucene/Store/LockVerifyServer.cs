@@ -26,7 +26,7 @@ public class LockVerifyServer
             s.SetSoTimeout(30000);
             s.Bind(new InetSocketAddress(hostname, 0));
             InetSocketAddress localAddr = (InetSocketAddress)(s.GetLocalSocketAddress());
-            JavaSystem.@out.Println("Listening on " + localAddr + "...");
+            JavaSystem.Out.Println("Listening on " + localAddr + "...");
             // callback only for the test to start the clients:
             startClients.Accept(localAddr);
             object localLock = new object();
@@ -42,7 +42,7 @@ public class LockVerifyServer
             }
 
             // start
-            JavaSystem.@out.Println("All clients started, fire gun...");
+            JavaSystem.Out.Println("All clients started, fire gun...");
             startingGun.CountDown();
             // wait for all threads to finish
             foreach (ThreadWrapper t in threads)
@@ -50,7 +50,7 @@ public class LockVerifyServer
                 t.Join();
             }
 
-            JavaSystem.@out.Println("Server terminated.");
+            JavaSystem.Out.Println("Server terminated.");
         }
     }
 
@@ -158,7 +158,7 @@ public class LockVerifyServer
     //{
     //    if (args.Length != 2)
     //    {
-    //        JavaSystem.@out.Println("Usage: java lucene.store.LockVerifyServer bindToIp clients\n");
+    //        JavaSystem.Out.Println("Usage: java lucene.store.LockVerifyServer bindToIp clients\n");
     //        System.Exit(1);
     //    }
 

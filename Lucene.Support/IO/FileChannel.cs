@@ -48,7 +48,7 @@ public abstract class FileChannel : IDisposable
 
     public abstract FileLock Lock(long position, long size, bool shared);
 
-    public virtual MemorySegment Map(MapMode rEAD_ONLY, long startOffset, long segSize, Arena arena)
+    public virtual MemorySegment Map(MapMode mode, long startOffset, long segSize, Arena arena)
     {
         throw new NotSupportedException();
     }

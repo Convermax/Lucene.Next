@@ -116,10 +116,10 @@ public sealed class IndexReaderFunctions
 
         public override LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
-            return new AnonymousLuceneUtilLongValues(this);
+            return new AnonymousLongValues(this);
         }
 
-        private sealed class AnonymousLuceneUtilLongValues : LongValues
+        private sealed class AnonymousLongValues : LongValues
         {
             public override long LongValue()
             {
@@ -132,7 +132,7 @@ public sealed class IndexReaderFunctions
             }
 
             private readonly NoCacheConstantLongValuesSource pclass;
-            public AnonymousLuceneUtilLongValues(NoCacheConstantLongValuesSource pclass)
+            public AnonymousLongValues(NoCacheConstantLongValuesSource pclass)
             {
                 this.pclass = pclass;
             }

@@ -48,7 +48,7 @@ public class TestIntBlockPool : LuceneTestCase
     public virtual void TestTooManyAllocs()
     {
         // Use a mock allocator that doesn't waste memory
-        IntBlockPool pool = new IntBlockPool(new AnonymousLuceneUtilIntBlockPoolAllocator(0));
+        IntBlockPool pool = new IntBlockPool(new AnonymousAllocator(0));
         pool.NextBuffer();
         bool throwsException = false;
         for (int i = 0; i < int.MaxValue / INT_BLOCK_SIZE + 1; i++)
@@ -69,11 +69,11 @@ public class TestIntBlockPool : LuceneTestCase
         AssertTrue(pool.intOffset + INT_BLOCK_SIZE < pool.intOffset);
     }
 
-    private sealed class AnonymousLuceneUtilIntBlockPoolAllocator : IntBlockPool.Allocator
+    private sealed class AnonymousAllocator : IntBlockPool.Allocator
     {
         internal readonly int[] buffer = new int[0];
 
-        public AnonymousLuceneUtilIntBlockPoolAllocator(int blockSize) : base(blockSize)
+        public AnonymousAllocator(int blockSize) : base(blockSize)
         {
         }
 

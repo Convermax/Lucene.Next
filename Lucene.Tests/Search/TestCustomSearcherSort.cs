@@ -173,7 +173,7 @@ public class TestCustomSearcherSort : LuceneTestCase
     private void Log(string message)
     {
         if (VERBOSE)
-            JavaSystem.@out.Println(message);
+            JavaSystem.Out.Println(message);
     }
 
     public class CustomSearcher : IndexSearcher

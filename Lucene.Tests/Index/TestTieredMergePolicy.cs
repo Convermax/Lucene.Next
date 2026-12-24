@@ -137,7 +137,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         AssertEquals(80, w.GetDocStats().numDocs);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: delete docs");
+            JavaSystem.Out.Println("\nTEST: delete docs");
         }
 
         w.DeleteDocuments(new Term("content", "0"));
@@ -146,7 +146,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         AssertEquals(60, w.GetDocStats().numDocs);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: forceMergeDeletes2");
+            JavaSystem.Out.Println("\nTEST: forceMergeDeletes2");
         }
 
         ((TieredMergePolicy)w.GetConfig().GetMergePolicy()).SetForceMergeDeletesPctAllowed(10.0);
@@ -164,7 +164,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: iter=" + iter);
+                JavaSystem.Out.Println("TEST: iter=" + iter);
             }
 
             Directory dir = NewDirectory();
@@ -188,7 +188,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
             int targetCount = TestUtil.NextInt(Random(), 1, segmentCount);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: merge to " + targetCount + " segs (current count=" + segmentCount + ")");
+                JavaSystem.Out.Println("TEST: merge to " + targetCount + " segs (current count=" + segmentCount + ")");
             }
 
             w.ForceMerge(targetCount);
@@ -248,7 +248,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         r.Dispose();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: delete doc");
+            JavaSystem.Out.Println("\nTEST: delete doc");
         }
 
         w.DeleteDocuments(new Term("id", "" + (42 + 17)));
@@ -425,7 +425,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         tmp.SetMaxMergedSegmentMB(maxMergedSegmentSizeMB);
         if (VERBOSE)
         {
-            JavaSystem.@out.Printf(Locale.ROOT, "TEST: maxMergedSegmentSizeMB=%.2f%n", maxMergedSegmentSizeMB);
+            JavaSystem.Out.Printf(Locale.ROOT, "TEST: maxMergedSegmentSizeMB=%.2f%n", maxMergedSegmentSizeMB);
         }
 
         // create simulated 30 segment index where each segment is 1 MB
@@ -440,13 +440,13 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         int maxSegmentCountAfterForceMerge = Random().NextInt(10) + 3;
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: maxSegmentCountAfterForceMerge=" + maxSegmentCountAfterForceMerge);
+            JavaSystem.Out.Println("TEST: maxSegmentCountAfterForceMerge=" + maxSegmentCountAfterForceMerge);
         }
 
         MergePolicy.MergeSpecification specification = tmp.FindForcedMerges(infos, maxSegmentCountAfterForceMerge, SegmentsToMerge(infos), new MockMergeContext(v => v.GetDelCount()));
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: specification=" + specification);
+            JavaSystem.Out.Println("TEST: specification=" + specification);
         }
 
         AssertMaxMergedSize(specification, maxMergedSegmentSizeMB, indexTotalSizeMB, maxSegmentCountAfterForceMerge);
@@ -459,7 +459,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         int manySegmentsCount = AtLeast(100);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: manySegmentsCount=" + manySegmentsCount);
+            JavaSystem.Out.Println("TEST: manySegmentsCount=" + manySegmentsCount);
         }
 
         oneSegmentSizeMB = 0.1D;
@@ -472,7 +472,7 @@ public class TestTieredMergePolicy : BaseMergePolicyTestCase
         specification = tmp.FindForcedMerges(infos, maxSegmentCountAfterForceMerge, SegmentsToMerge(infos), new MockMergeContext(v => v.GetDelCount()));
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: specification=" + specification);
+            JavaSystem.Out.Println("TEST: specification=" + specification);
         }
 
         AssertMaxMergedSize(specification, maxMergedSegmentSizeMB, indexTotalSizeMB, maxSegmentCountAfterForceMerge);

@@ -19,7 +19,7 @@ public class TestMixedCodecs : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: " + docUpto + " of " + NUM_DOCS);
+                JavaSystem.Out.Println("TEST: " + docUpto + " of " + NUM_DOCS);
             }
 
             if (docsLeftInThisSegment == 0)
@@ -51,7 +51,7 @@ public class TestMixedCodecs : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: now delete...");
+            JavaSystem.Out.Println("\nTEST: now delete...");
         }
 
         // Random delete half the docs:

@@ -13,7 +13,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
     /// <param name = "field">the soft deletes field</param>
     /// <param name = "retentionQuerySupplier">a query supplier for the retention query</param>
     /// <param name = "in">the wrapped MergePolicy</param>
-    public SoftDeletesRetentionMergePolicy(string field, Func<Query> retentionQuerySupplier, MergePolicy @in) : base(@in, (toWrap) => new AnonymousLuceneIndexMergePolicyOneMerge(field, retentionQuerySupplier, toWrap))
+    public SoftDeletesRetentionMergePolicy(string field, Func<Query> retentionQuerySupplier, MergePolicy @in) : base(@in, (toWrap) => new AnonymousFilterOneMerge(field, retentionQuerySupplier, toWrap))
     {
         Objects.RequireNonNull(field, "field must not be null");
         Objects.RequireNonNull(retentionQuerySupplier, "retentionQuerySupplier must not be null");
@@ -21,7 +21,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
         this.retentionQuerySupplier = retentionQuerySupplier;
     }
 
-    private sealed class AnonymousLuceneIndexMergePolicyOneMerge : MergePolicy.FilterOneMerge
+    private sealed class AnonymousFilterOneMerge : MergePolicy.FilterOneMerge
     {
         public override CodecReader WrapForMerge(CodecReader reader)
         {
@@ -40,7 +40,7 @@ public sealed class SoftDeletesRetentionMergePolicy : OneMergeWrappingMergePolic
         private readonly Func<Query> retentionQuerySupplier;
         private readonly OneMerge toWrap;
 
-        public AnonymousLuceneIndexMergePolicyOneMerge(string field, Func<Query> retentionQuerySupplier, OneMerge toWrap) : base(toWrap)
+        public AnonymousFilterOneMerge(string field, Func<Query> retentionQuerySupplier, OneMerge toWrap) : base(toWrap)
         {
             this.field = field;
             this.retentionQuerySupplier = retentionQuerySupplier;

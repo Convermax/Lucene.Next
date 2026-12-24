@@ -45,7 +45,7 @@ public class HighFreqTerms
         TermStats[] terms = GetHighFreqTerms(reader, numTerms, field, comparator);
         for (int i = 0; i < terms.Length; i++)
         {
-            JavaSystem.@out.Printf(Locale.ROOT, "%s:%s \t totalTF = %,d \t docFreq = %,d \n", terms[i].field, terms[i].termtext.Utf8ToString(), terms[i].totalTermFreq, terms[i].docFreq);
+            JavaSystem.Out.Printf(Locale.ROOT, "%s:%s \t totalTF = %,d \t docFreq = %,d \n", terms[i].field, terms[i].termtext.Utf8ToString(), terms[i].totalTermFreq, terms[i].docFreq);
         }
 
         reader.Dispose();
@@ -54,7 +54,7 @@ public class HighFreqTerms
     [SuppressForbidden(reason: "System.out required: command line tool")]
     private static void Usage()
     {
-        JavaSystem.@out.Println("\n\n" + "java org.apache.lucene.misc.HighFreqTerms <index dir> [-t] [number_terms] [field]\n\t -t: order by totalTermFreq\n\n");
+        JavaSystem.Out.Println("\n\n" + "java org.apache.lucene.misc.HighFreqTerms <index dir> [-t] [number_terms] [field]\n\t -t: order by totalTermFreq\n\n");
     }
 
     /// <summary>

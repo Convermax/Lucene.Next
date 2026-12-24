@@ -23,7 +23,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
             double maxMBSortInHeap = 3.0 + (3 * Random().NextDouble());
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
+                JavaSystem.Out.Println("TEST: using Lucene60PointsFormat with maxPointsInLeafNode=" + maxPointsInLeafNode + " and maxMBSortInHeap=" + maxMBSortInHeap);
             }
 
             // sneaky impersonation!
@@ -136,14 +136,14 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         w.Dispose();
         LeafReader lr = GetOnlyLeafReader(r);
         PointValues points = lr.GetPointValues("f");
-        PointValues.IntersectVisitor allPointsVisitor = new AnonymousLuceneIndexPointValuesIntersectVisitor();
+        PointValues.IntersectVisitor allPointsVisitor = new AnonymousIntersectVisitor();
         AssertEquals(totalValues, points.EstimatePointCount(allPointsVisitor));
         AssertEquals(numDocs, points.EstimateDocCount(allPointsVisitor));
-        PointValues.IntersectVisitor noPointsVisitor = new AnonymousLuceneIndexPointValuesIntersectVisitor1();
+        PointValues.IntersectVisitor noPointsVisitor = new AnonymousIntersectVisitor1();
         // Return 0 if no points match
         AssertEquals(0, points.EstimatePointCount(noPointsVisitor));
         AssertEquals(0, points.EstimateDocCount(noPointsVisitor));
-        PointValues.IntersectVisitor onePointMatchVisitor = new AnonymousLuceneIndexPointValuesIntersectVisitor2(uniquePointValue);
+        PointValues.IntersectVisitor onePointMatchVisitor = new AnonymousIntersectVisitor2(uniquePointValue);
         // If only one point matches, then the point count is (maxPointsInLeafNode + 1) / 2
         // in general, or maybe 2x that if the point is a split value
         long pointCount = points.EstimatePointCount(onePointMatchVisitor);
@@ -163,7 +163,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         public override void Visit(int docID, byte[] packedValue)
         {
@@ -179,7 +179,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor1 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID, byte[] packedValue)
         {
@@ -195,7 +195,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor2 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID, byte[] packedValue)
         {
@@ -216,7 +216,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         }
 
         private readonly byte[] uniquePointValue;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor2(byte[] uniquePointValue)
+        public AnonymousIntersectVisitor2(byte[] uniquePointValue)
         {
             this.uniquePointValue = uniquePointValue;
         }
@@ -272,14 +272,14 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         w.Dispose();
         LeafReader lr = GetOnlyLeafReader(r);
         PointValues points = lr.GetPointValues("f");
-        PointValues.IntersectVisitor allPointsVisitor = new AnonymousLuceneIndexPointValuesIntersectVisitor3();
+        PointValues.IntersectVisitor allPointsVisitor = new AnonymousIntersectVisitor3();
         AssertEquals(totalValues, points.EstimatePointCount(allPointsVisitor));
         AssertEquals(numDocs, points.EstimateDocCount(allPointsVisitor));
-        PointValues.IntersectVisitor noPointsVisitor = new AnonymousLuceneIndexPointValuesIntersectVisitor4();
+        PointValues.IntersectVisitor noPointsVisitor = new AnonymousIntersectVisitor4();
         // Return 0 if no points match
         AssertEquals(0, points.EstimatePointCount(noPointsVisitor));
         AssertEquals(0, points.EstimateDocCount(noPointsVisitor));
-        PointValues.IntersectVisitor onePointMatchVisitor = new AnonymousLuceneIndexPointValuesIntersectVisitor5(uniquePointValue);
+        PointValues.IntersectVisitor onePointMatchVisitor = new AnonymousIntersectVisitor5(uniquePointValue);
         long pointCount = points.EstimatePointCount(onePointMatchVisitor);
         long lastNodePointCount = totalValues % maxPointsInLeafNode;
         AssertTrue("" + pointCount, pointCount == (maxPointsInLeafNode + 1) / 2 || pointCount == (lastNodePointCount + 1) / 2 || pointCount == 2 * ((maxPointsInLeafNode + 1) / 2) || pointCount == ((maxPointsInLeafNode + 1) / 2) + ((lastNodePointCount + 1) / 2) || pointCount == 4 * ((maxPointsInLeafNode + 1) / 2) || pointCount == 3 * ((maxPointsInLeafNode + 1) / 2) + ((lastNodePointCount + 1) / 2));
@@ -297,7 +297,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor3 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor3 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID, byte[] packedValue)
         {
@@ -313,7 +313,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor4 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor4 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID, byte[] packedValue)
         {
@@ -329,7 +329,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor5 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID, byte[] packedValue)
         {
@@ -353,7 +353,7 @@ public class TestLucene90PointsFormat : BasePointsFormatTestCase
         }
 
         private readonly byte[][] uniquePointValue;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor5(byte[][] uniquePointValue)
+        public AnonymousIntersectVisitor5(byte[][] uniquePointValue)
         {
             this.uniquePointValue = uniquePointValue;
         }

@@ -44,7 +44,7 @@ public class TestSysoutsLimits : WithNestedTests
         [Test]
         public virtual void TestWrite()
         {
-            JavaSystem.@out.Print(RandomizedTest.RandomAsciiLettersOfLength(10));
+            JavaSystem.Out.Print(RandomizedTest.RandomAsciiLettersOfLength(10));
         }
     }
 
@@ -60,7 +60,7 @@ public class TestSysoutsLimits : WithNestedTests
     [Fact]
     public virtual void TestNotEnforcedWhenRepeatingTestCases()
     {
-        string iters = JavaSystem.SYSPROP_ITERATIONS();
+        string iters = SysGlobals.SYSPROP_ITERATIONS;
         try
         {
             // Still apply limit for single iter.
@@ -82,7 +82,7 @@ public class TestSysoutsLimits : WithNestedTests
         [Test]
         public virtual void TestWrite()
         {
-            JavaSystem.@out.Print(RandomizedTest.RandomAsciiLettersOfLength(9));
+            JavaSystem.Out.Print(RandomizedTest.RandomAsciiLettersOfLength(9));
         }
     }
 
@@ -101,14 +101,14 @@ public class TestSysoutsLimits : WithNestedTests
         [Test]
         public virtual void TestWrite()
         {
-            JavaSystem.@out.Print("1234567890");
-            JavaSystem.@out.Print("-marker1-");
-            JavaSystem.@out.Print("-marker2-");
-            JavaSystem.@out.Flush();
-            JavaSystem.@out.Print("-marker3-");
-            JavaSystem.@out.Flush();
-            JavaSystem.@out.Print("-marker4-");
-            JavaSystem.@out.Flush();
+            JavaSystem.Out.Print("1234567890");
+            JavaSystem.Out.Print("-marker1-");
+            JavaSystem.Out.Print("-marker2-");
+            JavaSystem.Out.Flush();
+            JavaSystem.Out.Print("-marker3-");
+            JavaSystem.Out.Flush();
+            JavaSystem.Out.Print("-marker4-");
+            JavaSystem.Out.Flush();
         }
     }
 

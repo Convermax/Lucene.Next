@@ -412,7 +412,7 @@ public class TestPointValues : LuceneTestCase
         foreach (LeafReaderContext ctx in r.Leaves())
         {
             PointValues points = ctx.Reader().GetPointValues("int");
-            points.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor());
+            points.Intersect(new AnonymousIntersectVisitor());
         }
 
         r.Dispose();
@@ -420,7 +420,7 @@ public class TestPointValues : LuceneTestCase
         dir.Dispose();
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         internal int lastDocID = -1;
         public override void Visit(int docID)

@@ -169,14 +169,14 @@ public sealed class FeatureField : Field
     {
         internal override Similarity.SimScorer Scorer(float w)
         {
-            return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer(w);
+            return new AnonymousSimScorer(w);
         }
 
         private sealed class AnonymousBulkSimScorer : Similarity.BulkSimScorer
         {
-            private AnonymousLuceneSearchSimilaritiesSimilaritySimScorer pclass;
+            private AnonymousSimScorer pclass;
 
-            public AnonymousBulkSimScorer(AnonymousLuceneSearchSimilaritiesSimilaritySimScorer pclass)
+            public AnonymousBulkSimScorer(AnonymousSimScorer pclass)
             {
                 this.pclass = pclass;
             }
@@ -191,7 +191,7 @@ public sealed class FeatureField : Field
             }
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Similarity.SimScorer
+        private sealed class AnonymousSimScorer : Similarity.SimScorer
         {
             internal float DoScore(float f)
             {
@@ -210,7 +210,7 @@ public sealed class FeatureField : Field
             }
 
             private readonly float w;
-            public AnonymousLuceneSearchSimilaritiesSimilaritySimScorer(float w)
+            public AnonymousSimScorer(float w)
             {
                 this.w = w;
             }
@@ -275,14 +275,14 @@ public sealed class FeatureField : Field
 
         internal override Similarity.SimScorer Scorer(float weight)
         {
-            return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1(this, weight);
+            return new AnonymousSimScorer1(this, weight);
         }
 
         private sealed class AnonymousBulkSimScorer1 : Similarity.BulkSimScorer
         {
-            private AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1 aclass;
+            private AnonymousSimScorer1 aclass;
 
-            public AnonymousBulkSimScorer1(AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1 aclass)
+            public AnonymousBulkSimScorer1(AnonymousSimScorer1 aclass)
             {
                 this.aclass = aclass;
             }
@@ -297,7 +297,7 @@ public sealed class FeatureField : Field
             }
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1 : Similarity.SimScorer
+        private sealed class AnonymousSimScorer1 : Similarity.SimScorer
         {
             internal float DoScore(float f)
             {
@@ -317,7 +317,7 @@ public sealed class FeatureField : Field
 
             private readonly LogFunction pclass;
             private readonly float weight;
-            public AnonymousLuceneSearchSimilaritiesSimilaritySimScorer1(LogFunction pclass, float weight)
+            public AnonymousSimScorer1(LogFunction pclass, float weight)
             {
                 this.pclass = pclass;
                 this.weight = weight;
@@ -384,14 +384,14 @@ public sealed class FeatureField : Field
 
             // unbox
             float pivot = this.pivot.Value;
-            return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer2(this, weight);
+            return new AnonymousSimScorer2(this, weight);
         }
 
         private sealed class AnonymousBulkSimScorer2 : Similarity.BulkSimScorer
         {
-            private readonly AnonymousLuceneSearchSimilaritiesSimilaritySimScorer2 aclass;
+            private readonly AnonymousSimScorer2 aclass;
 
-            public AnonymousBulkSimScorer2(AnonymousLuceneSearchSimilaritiesSimilaritySimScorer2 aclass)
+            public AnonymousBulkSimScorer2(AnonymousSimScorer2 aclass)
             {
                 this.aclass = aclass;
             }
@@ -406,7 +406,7 @@ public sealed class FeatureField : Field
             }
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer2 : Similarity.SimScorer
+        private sealed class AnonymousSimScorer2 : Similarity.SimScorer
         {
             internal float DoScore(float f)
             {
@@ -429,7 +429,7 @@ public sealed class FeatureField : Field
 
             private readonly SaturationFunction pclass;
             private readonly float weight;
-            public AnonymousLuceneSearchSimilaritiesSimilaritySimScorer2(SaturationFunction pclass, float weight)
+            public AnonymousSimScorer2(SaturationFunction pclass, float weight)
             {
                 this.pclass = pclass;
                 this.weight = weight;
@@ -480,14 +480,14 @@ public sealed class FeatureField : Field
 
         internal override Similarity.SimScorer Scorer(float weight)
         {
-            return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer3(this, weight);
+            return new AnonymousSimScorer3(this, weight);
         }
 
         private sealed class AnonymousBulkSimScorer3 : Similarity.BulkSimScorer
         {
-            private readonly AnonymousLuceneSearchSimilaritiesSimilaritySimScorer3 aclass;
+            private readonly AnonymousSimScorer3 aclass;
 
-            public AnonymousBulkSimScorer3(AnonymousLuceneSearchSimilaritiesSimilaritySimScorer3 aclass)
+            public AnonymousBulkSimScorer3(AnonymousSimScorer3 aclass)
             {
                 this.aclass = aclass;
             }
@@ -502,7 +502,7 @@ public sealed class FeatureField : Field
             }
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer3 : Similarity.SimScorer
+        private sealed class AnonymousSimScorer3 : Similarity.SimScorer
         {
             internal float DoScore(float f)
             {
@@ -525,7 +525,7 @@ public sealed class FeatureField : Field
 
             private readonly SigmoidFunction pclass;
             private readonly float weight;
-            public AnonymousLuceneSearchSimilaritiesSimilaritySimScorer3(SigmoidFunction pclass, float weight)
+            public AnonymousSimScorer3(SigmoidFunction pclass, float weight)
             {
                 this.pclass = pclass;
                 this.weight = weight;

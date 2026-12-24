@@ -93,7 +93,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         IndexWriter writer = new IndexWriter(dir, NewIndexWriterConfig(analyzer).SetMaxBufferedDocs(10).SetMergePolicy(NewLogMergePolicy()));
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: config1=" + writer.GetConfig());
+            JavaSystem.Out.Println("TEST: config1=" + writer.GetConfig());
         }
 
         for (int j = 0; j < 500; j++)
@@ -112,13 +112,13 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             startDiskUsage += dir.FileLength(f);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(f + ": " + dir.FileLength(f));
+                JavaSystem.Out.Println(f + ": " + dir.FileLength(f));
             }
         }
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: start disk usage = " + startDiskUsage);
+            JavaSystem.Out.Println("TEST: start disk usage = " + startDiskUsage);
         }
 
         string startListing = ListFiles(dir);
@@ -127,7 +127,7 @@ public class TestIndexWriterForceMerge : LuceneTestCase
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND).SetMergePolicy(NewLogMergePolicy()));
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: config2=" + writer.GetConfig());
+            JavaSystem.Out.Println("TEST: config2=" + writer.GetConfig());
         }
 
         writer.ForceMerge(1);
@@ -138,13 +138,13 @@ public class TestIndexWriterForceMerge : LuceneTestCase
             finalDiskUsage += dir.FileLength(f);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println(f + ": " + dir.FileLength(f));
+                JavaSystem.Out.Println(f + ": " + dir.FileLength(f));
             }
         }
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: final disk usage = " + finalDiskUsage);
+            JavaSystem.Out.Println("TEST: final disk usage = " + finalDiskUsage);
         }
 
         // The result of the merged index is often smaller, but sometimes it could

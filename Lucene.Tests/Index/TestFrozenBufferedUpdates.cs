@@ -16,12 +16,12 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
 
         public override Terms Terms(string field)
         {
-            return new AnonymousLuceneIndexFilterLeafReaderFilterTerms(@in.Terms(field));
+            return new AnonymousFilterTerms(@in.Terms(field));
         }
 
-        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : FilterLeafReader.FilterTermsEnum
+        private sealed class AnonymousFilterTermsEnum : FilterLeafReader.FilterTermsEnum
         {
-            public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(TermsEnum @in) : base(@in)
+            public AnonymousFilterTermsEnum(TermsEnum @in) : base(@in)
             {
             }
 
@@ -31,15 +31,15 @@ public class TestFrozenBufferedUpdates : LuceneTestCase
             }
         }
 
-        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : FilterLeafReader.FilterTerms
+        private sealed class AnonymousFilterTerms : FilterLeafReader.FilterTerms
         {
-            public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms @in) : base(@in)
+            public AnonymousFilterTerms(Terms @in) : base(@in)
             {
             }
 
             public override TermsEnum GetEnumerator()
             {
-                return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(@in.GetEnumerator());
+                return new AnonymousFilterTermsEnum(@in.GetEnumerator());
             }
         }
 

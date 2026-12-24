@@ -30,11 +30,11 @@ public class GetTermInfo
     public static void DoGetTermInfo(Directory dir, Term term)
     {
         IndexReader reader = DirectoryReader.Open(dir);
-        JavaSystem.@out.Printf(Locale.ROOT, "%s:%s \t totalTF = %,d \t doc freq = %,d \n", term.Field(), term.Text(), reader.TotalTermFreq(term), reader.DocFreq(term));
+        JavaSystem.Out.Printf(Locale.ROOT, "%s:%s \t totalTF = %,d \t doc freq = %,d \n", term.Field(), term.Text(), reader.TotalTermFreq(term), reader.DocFreq(term));
     }
 
     private static void Usage()
     {
-        JavaSystem.@out.Println("\n\nusage:\n\t" + "java " + typeof(GetTermInfo).GetName() + " <index dir> field term \n\n");
+        JavaSystem.Out.Println("\n\nusage:\n\t" + "java " + typeof(GetTermInfo).GetName() + " <index dir> field term \n\n");
     }
 }

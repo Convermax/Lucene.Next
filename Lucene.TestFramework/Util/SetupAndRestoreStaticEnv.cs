@@ -92,8 +92,8 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         // if verbose: print some debugging stuff about which codecs are loaded.
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("Loaded codecs: " + string.Join(", ", Codec.AvailableCodecs()));
-            JavaSystem.@out.Println("Loaded postingsFormats: " + string.Join(", ", PostingsFormat.AvailablePostingsFormats()));
+            JavaSystem.Out.Println("Loaded codecs: " + string.Join(", ", Codec.AvailableCodecs()));
+            JavaSystem.Out.Println("Loaded postingsFormats: " + string.Join(", ", PostingsFormat.AvailablePostingsFormats()));
         }
 
         savedInfoStream = InfoStream.GetDefault();
@@ -101,7 +101,7 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         bool v = random.NextBoolean();
         if (INFOSTREAM)
         {
-            InfoStream.SetDefault(new ThreadNameFixingPrintStreamInfoStream(JavaSystem.@out));
+            InfoStream.SetDefault(new ThreadNameFixingPrintStreamInfoStream(JavaSystem.Out));
         }
         else if (v)
         {
@@ -207,7 +207,7 @@ public sealed class SetupAndRestoreStaticEnv : BeforeAfterCallback
         }
         catch (Exception e) when (e is AssumptionViolatedException || e is SkipException)
         {
-            JavaSystem.err.Println("NOTE: " + e.GetMessage() + " Suppressed codecs: " + Arrays.ToString(avoidCodecs.ToArray()));
+            JavaSystem.Err.Println("NOTE: " + e.GetMessage() + " Suppressed codecs: " + Arrays.ToString(avoidCodecs.ToArray()));
             throw;
         }
 

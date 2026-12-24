@@ -66,7 +66,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("nrtdir.deleteFile name=" + name);
+                JavaSystem.Out.Println("nrtdir.deleteFile name=" + name);
             }
 
             if (cacheDirectory.FileExists(name))
@@ -115,14 +115,14 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("nrtdir.createOutput name=" + name);
+            JavaSystem.Out.Println("nrtdir.createOutput name=" + name);
         }
 
         if (DoCacheWrite(name, context))
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  to cache");
+                JavaSystem.Out.Println("  to cache");
             }
 
             return cacheDirectory.CreateOutput(name, context);
@@ -137,7 +137,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("nrtdir.sync files=" + JavaText.Format(fileNames));
+            JavaSystem.Out.Println("nrtdir.sync files=" + JavaText.Format(fileNames));
         }
 
         foreach (string fileName in fileNames)
@@ -165,14 +165,14 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("nrtdir.openInput name=" + name);
+                JavaSystem.Out.Println("nrtdir.openInput name=" + name);
             }
 
             if (cacheDirectory.FileExists(name))
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  from cache");
+                    JavaSystem.Out.Println("  from cache");
                 }
 
                 return cacheDirectory.OpenInput(name, context);
@@ -234,7 +234,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("nrtdir.createTempOutput prefix=" + prefix + " suffix=" + suffix);
+            JavaSystem.Out.Println("nrtdir.createTempOutput prefix=" + prefix + " suffix=" + suffix);
         }
 
         // This is very ugly/messy/dangerous (can in some disastrous case maybe create too many temp
@@ -317,7 +317,7 @@ public class NRTCachingDirectory : FilterDirectory, Accountable
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("nrtdir.unCache name=" + fileName);
+                JavaSystem.Out.Println("nrtdir.unCache name=" + fileName);
             }
 
             if (!cacheDirectory.FileExists(fileName))

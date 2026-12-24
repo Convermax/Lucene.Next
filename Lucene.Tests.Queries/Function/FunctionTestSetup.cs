@@ -83,7 +83,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: setUp");
+            JavaSystem.Out.Println("TEST: setUp");
         }
 
         // prepare a small index with just a few documents.
@@ -117,7 +117,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: setUp full merge");
+                JavaSystem.Out.Println("TEST: setUp full merge");
             }
 
             iw.ForceMerge(1);
@@ -126,7 +126,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
         iw.Dispose();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: setUp done close");
+            JavaSystem.Out.Println("TEST: setUp done close");
         }
     }
 
@@ -208,7 +208,7 @@ public abstract class FunctionTestSetup : LuceneTestCase
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println(o.ToString());
+            JavaSystem.Out.Println(o.ToString());
         }
     }
 }

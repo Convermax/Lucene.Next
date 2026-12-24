@@ -50,7 +50,7 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: make 1st writer");
+                JavaSystem.Out.Println("\nTEST: make 1st writer");
             }
 
             IndexWriter iw = new IndexWriter(rd1, NewIndexWriterConfig(new MockAnalyzer(Random())));
@@ -69,7 +69,7 @@ public class TestParallelReaderEmptyIndex : LuceneTestCase
             IndexWriterConfig dontMergeConfig = new IndexWriterConfig(new MockAnalyzer(Random())).SetMergePolicy(NoMergePolicy.INSTANCE);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: make 2nd writer");
+                JavaSystem.Out.Println("\nTEST: make 2nd writer");
             }
 
             IndexWriter writer = new IndexWriter(rd1, dontMergeConfig);

@@ -611,7 +611,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             int numEntries = AtLeast(10);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: iter=" + i + " numEntries=" + numEntries);
+                JavaSystem.Out.Println("TEST: iter=" + i + " numEntries=" + numEntries);
             }
 
             for (int j = 0; j < numEntries; j++)
@@ -919,10 +919,10 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         // Makes random syns from random a / b tokens, mapping to random x / y tokens
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: make " + synCount + " syns");
-            JavaSystem.@out.Println("  bias for a over b=" + bias);
-            JavaSystem.@out.Println("  dedup=" + dedup);
-            JavaSystem.@out.Println("  flatten=" + flatten);
+            JavaSystem.Out.Println("TEST: make " + synCount + " syns");
+            JavaSystem.Out.Println("  bias for a over b=" + bias);
+            JavaSystem.Out.Println("  dedup=" + dedup);
+            JavaSystem.Out.Println("  flatten=" + flatten);
         }
 
         int maxSynLength = 0;
@@ -936,7 +936,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             maxSynLength = Math.Max(maxSynLength, syn.@in.Length);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  " + syn);
+                JavaSystem.Out.Println("  " + syn);
             }
 
             Add(b, ToTokenString(syn.@in), ToTokenString(syn.@out), syn.keepOrig);
@@ -997,24 +997,24 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
             string doc = ToTokenString(RandomBinaryChars(50, 100, bias, 'a'));
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: iter=" + iter + " doc=" + doc);
+                JavaSystem.Out.Println("TEST: iter=" + iter + " doc=" + doc);
             }
 
             Automaton expected = SlowSynFilter(doc, syns, flatten);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  expected:\n" + expected.ToDot());
+                JavaSystem.Out.Println("  expected:\n" + expected.ToDot());
                 if (flatten)
                 {
                     Automaton unflattened = ToAutomaton(aNoFlattened.TokenStream("field", new StringReader(doc)));
-                    JavaSystem.@out.Println("  actual unflattened:\n" + unflattened.ToDot());
+                    JavaSystem.Out.Println("  actual unflattened:\n" + unflattened.ToDot());
                 }
             }
 
             Automaton actual = ToAutomaton(a.TokenStream("field", new StringReader(doc)));
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  actual:\n" + actual.ToDot());
+                JavaSystem.Out.Println("  actual:\n" + actual.ToDot());
             }
 
             AssertTrue("maxLookaheadUsed=" + synFilter.GetMaxLookaheadUsed() + " maxSynLength=" + maxSynLength, synFilter.GetMaxLookaheadUsed() <= maxSynLength);
@@ -1135,7 +1135,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
         string[] tokens = doc.SplitRegex(" +");
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("  doc has " + tokens.Length + " tokens");
+            JavaSystem.Out.Println("  doc has " + tokens.Length + " tokens");
         }
 
         int i = 0;
@@ -1148,7 +1148,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
                 throw new InvalidOperationException("tokens[i].Length==1");
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("    i=" + i);
+                JavaSystem.Out.Println("    i=" + i);
             }
 
             IList<OneSyn> matches = new List<OneSyn>();
@@ -1196,7 +1196,7 @@ public class TestSynonymGraphFilter : BaseTokenStreamTestCase
                 // We have match(es) starting at this token
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  matches @ i=" + i + ": " + JavaText.Format(matches));
+                    JavaSystem.Out.Println("  matches @ i=" + i + ": " + JavaText.Format(matches));
                 }
 
                 // We keepOrig if any of the matches said to:

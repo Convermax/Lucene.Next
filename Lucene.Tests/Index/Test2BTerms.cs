@@ -54,7 +54,7 @@ public class Test2BTerms : LuceneTestCase
             if (--nextSave == 0)
             {
                 savedTerms.Add(BytesRef.DeepCopyOf(bytes));
-                JavaSystem.@out.Println("TEST: save term=" + bytes);
+                JavaSystem.Out.Println("TEST: save term=" + bytes);
                 nextSave = TestUtil.NextInt(random, 500000, 1000000);
             }
 
@@ -114,7 +114,7 @@ public class Test2BTerms : LuceneTestCase
 
     public virtual void DoTest2BTerms()
     {
-        JavaSystem.@out.Println("Starting Test2B");
+        JavaSystem.Out.Println("Starting Test2B");
         long TERM_COUNT = ((long)int.MaxValue) + 100000000;
         int TERMS_PER_DOC = TestUtil.NextInt(Random(), 100000, 1000000);
         IList<BytesRef> savedTerms = null;
@@ -147,23 +147,23 @@ public class Test2BTerms : LuceneTestCase
             doc.Add(field);
             // w.setInfoStream(System.out);
             int numDocs = (int)(TERM_COUNT / TERMS_PER_DOC);
-            JavaSystem.@out.Println("TERMS_PER_DOC=" + TERMS_PER_DOC);
-            JavaSystem.@out.Println("numDocs=" + numDocs);
+            JavaSystem.Out.Println("TERMS_PER_DOC=" + TERMS_PER_DOC);
+            JavaSystem.Out.Println("numDocs=" + numDocs);
             for (int i = 0; i < numDocs; i++)
             {
                 long t0 = JavaSystem.NanoTime();
                 w.AddDocument(doc);
-                JavaSystem.@out.Println(i + " of " + numDocs + " " + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms");
+                JavaSystem.Out.Println(i + " of " + numDocs + " " + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms");
             }
 
             savedTerms = ts.savedTerms;
-            JavaSystem.@out.Println("TEST: full merge");
+            JavaSystem.Out.Println("TEST: full merge");
             w.ForceMerge(1);
-            JavaSystem.@out.Println("TEST: close writer");
+            JavaSystem.Out.Println("TEST: close writer");
             w.Dispose();
         }
 
-        JavaSystem.@out.Println("TEST: open reader");
+        JavaSystem.Out.Println("TEST: open reader");
         IndexReader r = DirectoryReader.Open(dir);
         if (savedTerms == null)
         {
@@ -172,22 +172,22 @@ public class Test2BTerms : LuceneTestCase
 
         int numSavedTerms = savedTerms.Count;
         IList<BytesRef> bigOrdTerms = new List<BytesRef>(savedTerms.SubList(numSavedTerms - 10, numSavedTerms));
-        JavaSystem.@out.Println("TEST: test big ord terms...");
+        JavaSystem.Out.Println("TEST: test big ord terms...");
         TestSavedTerms(r, bigOrdTerms);
-        JavaSystem.@out.Println("TEST: test all saved terms...");
+        JavaSystem.Out.Println("TEST: test all saved terms...");
         TestSavedTerms(r, savedTerms);
         r.Dispose();
-        JavaSystem.@out.Println("TEST: now CheckIndex...");
+        JavaSystem.Out.Println("TEST: now CheckIndex...");
         CheckIndex.Status status = TestUtil.CheckIndex(dir);
         long tc = status.segmentInfos[0].termIndexStatus.termCount;
         AssertTrue("count " + tc + " is not > " + int.MaxValue, tc > int.MaxValue);
         dir.Dispose();
-        JavaSystem.@out.Println("TEST: done!");
+        JavaSystem.Out.Println("TEST: done!");
     }
 
     private IList<BytesRef> FindTerms(IndexReader r)
     {
-        JavaSystem.@out.Println("TEST: findTerms");
+        JavaSystem.Out.Println("TEST: findTerms");
         TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
         IList<BytesRef> savedTerms = new List<BytesRef>();
         int nextSave = TestUtil.NextInt(Random(), 500000, 1000000);
@@ -197,7 +197,7 @@ public class Test2BTerms : LuceneTestCase
             if (--nextSave == 0)
             {
                 savedTerms.Add(BytesRef.DeepCopyOf(term));
-                JavaSystem.@out.Println("TEST: add " + term);
+                JavaSystem.Out.Println("TEST: add " + term);
                 nextSave = TestUtil.NextInt(Random(), 500000, 1000000);
             }
         }
@@ -207,7 +207,7 @@ public class Test2BTerms : LuceneTestCase
 
     private void TestSavedTerms(IndexReader r, IList<BytesRef> terms)
     {
-        JavaSystem.@out.Println("TEST: run " + terms.Count + " terms on reader=" + r);
+        JavaSystem.Out.Println("TEST: run " + terms.Count + " terms on reader=" + r);
         IndexSearcher s = NewSearcher(r);
         Collections.Shuffle(terms, Random());
         TermsEnum termsEnum = MultiTerms.GetTerms(r, "field").GetEnumerator();
@@ -215,26 +215,26 @@ public class Test2BTerms : LuceneTestCase
         for (int iter = 0; iter < 10 * terms.Count; iter++)
         {
             BytesRef term = terms[Random().NextInt(terms.Count)];
-            JavaSystem.@out.Println("TEST: search " + term);
+            JavaSystem.Out.Println("TEST: search " + term);
             long t0 = JavaSystem.NanoTime();
             long count = s.Count(new TermQuery(new Term("field", term)));
             if (count <= 0)
             {
-                JavaSystem.@out.Println("  FAILED: count=" + count);
+                JavaSystem.Out.Println("  FAILED: count=" + count);
                 failed = true;
             }
 
-            JavaSystem.@out.Println("  took " + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms");
+            JavaSystem.Out.Println("  took " + TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - t0) + " ms");
             TermsEnum.SeekStatus result = termsEnum.SeekCeil(term);
             if (result != TermsEnum.SeekStatus.FOUND)
             {
                 if (result == TermsEnum.SeekStatus.END)
                 {
-                    JavaSystem.@out.Println("  FAILED: got END");
+                    JavaSystem.Out.Println("  FAILED: got END");
                 }
                 else
                 {
-                    JavaSystem.@out.Println("  FAILED: wrong term: got " + termsEnum.Term());
+                    JavaSystem.Out.Println("  FAILED: wrong term: got " + termsEnum.Term());
                 }
 
                 failed = true;

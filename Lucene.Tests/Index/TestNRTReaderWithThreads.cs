@@ -95,7 +95,7 @@ public class TestNRTReaderWithThreads : LuceneTestCase
             }
             catch (Exception ex)
             {
-                ex.PrintStackTrace(JavaSystem.@out);
+                ex.PrintStackTrace(JavaSystem.Out);
                 this.failure = ex;
                 throw new Exception(nameof(Exception), ex);
             }

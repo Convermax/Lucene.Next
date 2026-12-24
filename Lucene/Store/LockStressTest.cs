@@ -21,7 +21,7 @@ public class LockStressTest
     //{
     //    if (args.Length != 7)
     //    {
-    //        JavaSystem.@out.Println("Usage: java lucene.store.LockStressTest myID verifierHost verifierPort lockFactoryClassName lockDirName sleepTimeMS count\n" + "\n" + "  myID = int from 0 .. 255 (should be unique for test process)\n" + "  verifierHost = hostname that LockVerifyServer is listening on\n" + "  verifierPort = port that LockVerifyServer is listening on\n" + "  lockFactoryClassName = primary FSLockFactory class that we will use\n" + "  lockDirName = path to the lock directory\n" + "  sleepTimeMS = milliseconds to pause betweeen each lock obtain/release\n" + "  count = number of locking tries\n" + "\n" + "You should run multiple instances of this process, each with its own\n" + "unique ID, and each pointing to the same lock directory, to verify\n" + "that locking is working correctly.\n" + "\n" + "Make sure you are first running LockVerifyServer.");
+    //        JavaSystem.Out.Println("Usage: java lucene.store.LockStressTest myID verifierHost verifierPort lockFactoryClassName lockDirName sleepTimeMS count\n" + "\n" + "  myID = int from 0 .. 255 (should be unique for test process)\n" + "  verifierHost = hostname that LockVerifyServer is listening on\n" + "  verifierPort = port that LockVerifyServer is listening on\n" + "  lockFactoryClassName = primary FSLockFactory class that we will use\n" + "  lockDirName = path to the lock directory\n" + "  sleepTimeMS = milliseconds to pause betweeen each lock obtain/release\n" + "  count = number of locking tries\n" + "\n" + "You should run multiple instances of this process, each with its own\n" + "unique ID, and each pointing to the same lock directory, to verify\n" + "that locking is working correctly.\n" + "\n" + "Make sure you are first running LockVerifyServer.");
     //        System.Exit(1);
     //    }
 
@@ -42,7 +42,7 @@ public class LockStressTest
     {
         if (myID < 0 || myID > 255)
         {
-            JavaSystem.@out.Println("myID must be a unique int 0..255");
+            JavaSystem.Out.Println("myID must be a unique int 0..255");
             return 1;
         }
 
@@ -51,7 +51,7 @@ public class LockStressTest
         // is just for testing)
         FSDirectory lockDir = new NIOFSDirectory(lockDirPath, NoLockFactory.INSTANCE);
         InetSocketAddress addr = new InetSocketAddress(verifierHost, verifierPort);
-        JavaSystem.@out.Println("Connecting to server " + addr + " and registering as client " + myID + "...");
+        JavaSystem.Out.Println("Connecting to server " + addr + " and registering as client " + myID + "...");
         using (Socket socket = new Socket())
         {
             // wait at most 3 seconds to successfully connect, else fail
@@ -102,14 +102,14 @@ public class LockStressTest
 
                 if (i % 500 == 0)
                 {
-                    JavaSystem.@out.Println((i * 100. / count) + "% done.");
+                    JavaSystem.Out.Println((i * 100. / count) + "% done.");
                 }
 
                 Thread.Sleep(sleepTimeMS);
             }
         }
 
-        JavaSystem.@out.Println("Finished " + count + " tries.");
+        JavaSystem.Out.Println("Finished " + count + " tries.");
         return 0;
     }
 

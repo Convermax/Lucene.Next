@@ -1211,11 +1211,11 @@ public abstract class BaseKnnVectorQueryTestCase : LuceneTestCase
     /// </summary>
     private class NoLiveDocsDirectoryReader : FilterDirectoryReader
     {
-        public NoLiveDocsDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+        public NoLiveDocsDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousSubReaderWrapper())
         {
         }
 
-        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
+        private sealed class AnonymousSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
         {
             public override LeafReader Wrap(LeafReader reader)
             {

@@ -434,10 +434,10 @@ internal abstract class SpatialQuery : Query
     private static PointValues.IntersectVisitor GetEstimateVisitor(SpatialVisitor spatialVisitor, ShapeField.QueryRelation queryRelation)
     {
         Func<byte[], byte[], PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
-        return new AnonymousLuceneIndexPointValuesIntersectVisitor(innerFunction);
+        return new AnonymousIntersectVisitor(innerFunction);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -455,7 +455,7 @@ internal abstract class SpatialQuery : Query
         }
 
         private readonly Func<byte[], byte[], PointValues.Relation> innerFunction;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(Func<byte[], byte[], PointValues.Relation> innerFunction)
+        public AnonymousIntersectVisitor(Func<byte[], byte[], PointValues.Relation> innerFunction)
         {
             this.innerFunction = innerFunction;
         }
@@ -469,10 +469,10 @@ internal abstract class SpatialQuery : Query
     {
         Func<byte[], byte[], PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
         Predicate<byte[]> leafPredicate = spatialVisitor.GetLeafPredicate(queryRelation);
-        return new AnonymousLuceneIndexPointValuesIntersectVisitor1(result, leafPredicate, innerFunction);
+        return new AnonymousIntersectVisitor1(result, leafPredicate, innerFunction);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor1 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor1 : PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
         public override void Grow(int count)
@@ -519,7 +519,7 @@ internal abstract class SpatialQuery : Query
         private readonly DocIdSetBuilder result;
         private readonly Predicate<byte[]> leafPredicate;
         private readonly Func<byte[], byte[], PointValues.Relation> innerFunction;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor1(DocIdSetBuilder result, Predicate<byte[]> leafPredicate, Func<byte[], byte[], PointValues.Relation> innerFunction)
+        public AnonymousIntersectVisitor1(DocIdSetBuilder result, Predicate<byte[]> leafPredicate, Func<byte[], byte[], PointValues.Relation> innerFunction)
         {
             this.result = result;
             this.leafPredicate = leafPredicate;
@@ -534,10 +534,10 @@ internal abstract class SpatialQuery : Query
     {
         Func<byte[], byte[], PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
         Predicate<byte[]> leafPredicate = spatialVisitor.GetLeafPredicate(queryRelation);
-        return new AnonymousLuceneIndexPointValuesIntersectVisitor2(result, cost, leafPredicate, innerFunction);
+        return new AnonymousIntersectVisitor2(result, cost, leafPredicate, innerFunction);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor2 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor2 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -589,7 +589,7 @@ internal abstract class SpatialQuery : Query
         private readonly long[] cost;
         private readonly Predicate<byte[]> leafPredicate;
         private readonly Func<byte[], byte[], PointValues.Relation> innerFunction;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor2(FixedBitSet result, long[] cost, Predicate<byte[]> leafPredicate, Func<byte[], byte[], PointValues.Relation> innerFunction)
+        public AnonymousIntersectVisitor2(FixedBitSet result, long[] cost, Predicate<byte[]> leafPredicate, Func<byte[], byte[], PointValues.Relation> innerFunction)
         {
             this.result = result;
             this.cost = cost;
@@ -606,10 +606,10 @@ internal abstract class SpatialQuery : Query
     {
         Func<byte[], byte[], PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
         Predicate<byte[]> leafPredicate = spatialVisitor.GetLeafPredicate(queryRelation);
-        return new AnonymousLuceneIndexPointValuesIntersectVisitor3(result, cost, excluded, leafPredicate, innerFunction);
+        return new AnonymousIntersectVisitor3(result, cost, excluded, leafPredicate, innerFunction);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor3 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor3 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -670,7 +670,7 @@ internal abstract class SpatialQuery : Query
         private readonly FixedBitSet excluded;
         private readonly Predicate<byte[]> leafPredicate;
         private readonly Func<byte[], byte[], PointValues.Relation> innerFunction;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor3(FixedBitSet result, long[] cost, FixedBitSet excluded, Predicate<byte[]> leafPredicate, Func<byte[], byte[], PointValues.Relation> innerFunction)
+        public AnonymousIntersectVisitor3(FixedBitSet result, long[] cost, FixedBitSet excluded, Predicate<byte[]> leafPredicate, Func<byte[], byte[], PointValues.Relation> innerFunction)
         {
             this.result = result;
             this.cost = cost;
@@ -688,10 +688,10 @@ internal abstract class SpatialQuery : Query
     {
         Func<byte[], byte[], PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
         Func<byte[], Component2D.WithinRelation> leafFunction = spatialVisitor.Contains();
-        return new AnonymousLuceneIndexPointValuesIntersectVisitor4(excluded, leafFunction, cost, result, innerFunction);
+        return new AnonymousIntersectVisitor4(excluded, leafFunction, cost, result, innerFunction);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor4 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor4 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -756,7 +756,7 @@ internal abstract class SpatialQuery : Query
         private readonly long[] cost;
         private readonly FixedBitSet result;
         private readonly Func<byte[], byte[], PointValues.Relation> innerFunction;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor4(FixedBitSet excluded, Func<byte[], Component2D.WithinRelation> leafFunction, long[] cost, FixedBitSet result, Func<byte[], byte[], PointValues.Relation> innerFunction)
+        public AnonymousIntersectVisitor4(FixedBitSet excluded, Func<byte[], Component2D.WithinRelation> leafFunction, long[] cost, FixedBitSet result, Func<byte[], byte[], PointValues.Relation> innerFunction)
         {
             this.excluded = excluded;
             this.leafFunction = leafFunction;
@@ -774,10 +774,10 @@ internal abstract class SpatialQuery : Query
     {
         Func<byte[], byte[], PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
         Predicate<byte[]> leafPredicate = spatialVisitor.GetLeafPredicate(queryRelation);
-        return new AnonymousLuceneIndexPointValuesIntersectVisitor5(result, cost, leafPredicate, innerFunction);
+        return new AnonymousIntersectVisitor5(result, cost, leafPredicate, innerFunction);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor5 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor5 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -829,7 +829,7 @@ internal abstract class SpatialQuery : Query
         private readonly long[] cost;
         private readonly Predicate<byte[]> leafPredicate;
         private readonly Func<byte[], byte[], PointValues.Relation> innerFunction;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor5(FixedBitSet result, long[] cost, Predicate<byte[]> leafPredicate, Func<byte[], byte[], PointValues.Relation> innerFunction)
+        public AnonymousIntersectVisitor5(FixedBitSet result, long[] cost, Predicate<byte[]> leafPredicate, Func<byte[], byte[], PointValues.Relation> innerFunction)
         {
             this.result = result;
             this.cost = cost;
@@ -845,10 +845,10 @@ internal abstract class SpatialQuery : Query
     private static PointValues.IntersectVisitor GetShallowInverseDenseVisitor(SpatialVisitor spatialVisitor, ShapeField.QueryRelation queryRelation, FixedBitSet result)
     {
         Func<byte[], byte[], PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
-        return new AnonymousLuceneIndexPointValuesIntersectVisitor6(result, innerFunction);
+        return new AnonymousIntersectVisitor6(result, innerFunction);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor6 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor6 : PointValues.IntersectVisitor
     {
         public override void Visit(int docID)
         {
@@ -883,7 +883,7 @@ internal abstract class SpatialQuery : Query
 
         private readonly FixedBitSet result;
         private readonly Func<byte[], byte[], PointValues.Relation> innerFunction;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor6(FixedBitSet result, Func<byte[], byte[], PointValues.Relation> innerFunction)
+        public AnonymousIntersectVisitor6(FixedBitSet result, Func<byte[], byte[], PointValues.Relation> innerFunction)
         {
             this.result = result;
             this.innerFunction = innerFunction;
@@ -900,7 +900,7 @@ internal abstract class SpatialQuery : Query
         {
             Func<byte[], byte[], PointValues.Relation> innerFunction = spatialVisitor.GetInnerFunction(queryRelation);
             Predicate<byte[]> leafPredicate = spatialVisitor.GetLeafPredicate(queryRelation);
-            values.Intersect(new AnonymousLuceneIndexPointValuesIntersectVisitor7(leafPredicate, innerFunction));
+            values.Intersect(new AnonymousIntersectVisitor7(leafPredicate, innerFunction));
         }
         catch (CollectionTerminatedException)
         {
@@ -910,12 +910,12 @@ internal abstract class SpatialQuery : Query
         return false;
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor7 : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor7 : PointValues.IntersectVisitor
     {
         private Predicate<byte[]> leafPredicate;
         private Func<byte[], byte[], Relation> innerFunction;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor7(Predicate<byte[]> leafPredicate, Func<byte[], byte[], Relation> innerFunction)
+        public AnonymousIntersectVisitor7(Predicate<byte[]> leafPredicate, Func<byte[], byte[], Relation> innerFunction)
         {
             this.leafPredicate = leafPredicate;
             this.innerFunction = innerFunction;

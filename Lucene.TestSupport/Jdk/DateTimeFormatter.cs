@@ -9,9 +9,9 @@ public class DateTimeFormatter
     private bool caseInsensitive;
     private readonly string format;
 
-    public DateTimeFormatter(IFormatProvider? rOOT, bool strict, bool caseInsensitive, string format)
+    public DateTimeFormatter(IFormatProvider? locale, bool strict, bool caseInsensitive, string format)
     {
-        this.rOOT = rOOT;
+        this.rOOT = locale;
         this.strict = strict;
         this.caseInsensitive = caseInsensitive;
         this.format = format.Replace("u", "y").Replace("S", "F").Replace("[", string.Empty).Replace("]", string.Empty);

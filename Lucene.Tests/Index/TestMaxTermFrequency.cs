@@ -85,10 +85,10 @@ public class TestMaxTermFrequency : LuceneTestCase
 
         public override Similarity.SimScorer Scorer(float boost, FieldStats fieldStats, params TermStats[] termStats)
         {
-            return new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer();
+            return new AnonymousSimScorer();
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Similarity.SimScorer
+        private sealed class AnonymousSimScorer : Similarity.SimScorer
         {
             public override float Score(float freq, long norm)
             {

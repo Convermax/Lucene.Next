@@ -51,8 +51,8 @@ public abstract class ScoringRewrite<B> : TermCollectingRewrite<B>
     /// <p><b>NOTE</b>: This rewrite method will hit {@link IndexSearcher.TooManyClauses} if the number
     /// of terms exceeds {@link IndexSearcher#getMaxClauseCount}.
     /// </summary>
-    public static readonly MultiTermQuery.RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = new AnonymousLuceneSearchMultiTermQueryRewriteMethod();
-    private sealed class AnonymousLuceneSearchMultiTermQueryRewriteMethod : MultiTermQuery.RewriteMethod
+    public static readonly MultiTermQuery.RewriteMethod CONSTANT_SCORE_BOOLEAN_REWRITE = new AnonymousRewriteMethod();
+    private sealed class AnonymousRewriteMethod : MultiTermQuery.RewriteMethod
     {
         public override Query Rewrite(IndexSearcher indexSearcher, MultiTermQuery query)
         {

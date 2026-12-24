@@ -212,11 +212,11 @@ public class TestArrayUtil : LuceneTestCase
         }
 
         if (VERBOSE)
-            JavaSystem.@out.Println("Before: " + Arrays.ToString(items));
+            JavaSystem.Out.Println("Before: " + Arrays.ToString(items));
         // if you replace this with ArrayUtil.quickSort(), test should fail:
         ArrayUtil.TimSort(items);
         if (VERBOSE)
-            JavaSystem.@out.Println("Sorted: " + Arrays.ToString(items));
+            JavaSystem.Out.Println("Sorted: " + Arrays.ToString(items));
         Item last = items[0];
         for (int i = 1; i < items.Length; i++)
         {
@@ -247,11 +247,11 @@ public class TestArrayUtil : LuceneTestCase
         }
 
         if (VERBOSE)
-            JavaSystem.@out.Println("Before: " + Arrays.ToString(items));
+            JavaSystem.Out.Println("Before: " + Arrays.ToString(items));
         // if you replace this with ArrayUtil.quickSort(), test should fail:
         ArrayUtil.TimSort(items);
         if (VERBOSE)
-            JavaSystem.@out.Println("Sorted: " + Arrays.ToString(items));
+            JavaSystem.Out.Println("Sorted: " + Arrays.ToString(items));
         Item last = items[0];
         for (int i = 1; i < items.Length; i++)
         {

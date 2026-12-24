@@ -130,15 +130,15 @@ public class BKDReader : PointValues
         {
             0
         };
-        pointTree.VisitDocIDs(new AnonymousLuceneIndexPointValuesIntersectVisitor(count));
+        pointTree.VisitDocIDs(new AnonymousIntersectVisitor(count));
         return count[0] != lastLeafNodePointCount;
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         private int[] count;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(int[] count)
+        public AnonymousIntersectVisitor(int[] count)
         {
             this.count = count;
         }

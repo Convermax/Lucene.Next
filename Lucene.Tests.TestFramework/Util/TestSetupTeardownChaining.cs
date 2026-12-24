@@ -22,7 +22,7 @@ public class TestSetupTeardownChaining : WithNestedTests
         public override void SetUp()
         {
             // missing call.
-            JavaSystem.@out.Println("Hello.");
+            JavaSystem.Out.Println("Hello.");
         }
 
         [Fact]

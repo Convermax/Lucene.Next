@@ -70,7 +70,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: iter=" + i);
+                JavaSystem.Out.Println("TEST: iter=" + i);
             }
 
             for (int j = 0; j < 20; j++)
@@ -99,7 +99,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        ioe.PrintStackTrace(JavaSystem.@out);
+                        ioe.PrintStackTrace(JavaSystem.Out);
                     }
 
                     failure.ClearDoFail();
@@ -157,7 +157,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: cycle");
+                JavaSystem.Out.Println("\nTEST: cycle");
             }
 
             for (int j = 0; j < 100; j++)
@@ -171,7 +171,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: del " + delID);
+                    JavaSystem.Out.Println("TEST: del " + delID);
                 }
 
                 writer.DeleteDocuments(new Term("id", "" + delID));
@@ -197,7 +197,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: iter=" + iter);
+                JavaSystem.Out.Println("TEST: iter=" + iter);
             }
 
             for (int j = 0; j < 21; j++)
@@ -297,7 +297,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         AtomicBoolean failed = new AtomicBoolean();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: maxMergeCount=" + maxMergeCount + " maxMergeThreads=" + maxMergeThreads);
+            JavaSystem.Out.Println("TEST: maxMergeCount=" + maxMergeCount + " maxMergeThreads=" + maxMergeThreads);
         }
 
         ConcurrentMergeScheduler cms = new AnonymousConcurrentMergeScheduler1(runningMergeCount, enoughMergesWaiting, failed, maxMergeCount);
@@ -1061,7 +1061,7 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
             CountDownLatch mergeThreadsArrived = new CountDownLatch(2);
             InfoStream stream = new AnonymousInfoStream1(mergeThreadsArrived, mergeThreadsStartAfterWait, forceMergeWaits);
             using (Directory dir = NewDirectory())
-            using (IndexWriter writer = new AnonymousLuceneIndexIndexWriter(dir, new IndexWriterConfig().SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(mp).SetInfoStream(stream)))
+            using (IndexWriter writer = new AnonymousIndexWriter(dir, new IndexWriterConfig().SetMergeScheduler(new ConcurrentMergeScheduler()).SetMergePolicy(mp).SetInfoStream(stream)))
             {
                 ThreadWrapper t = new ThreadWrapper(() =>
                 {
@@ -1154,9 +1154,9 @@ public class TestConcurrentMergeScheduler : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexIndexWriter : IndexWriter
+    private sealed class AnonymousIndexWriter : IndexWriter
     {
-        public AnonymousLuceneIndexIndexWriter(Directory d, IndexWriterConfig conf) : base(d, conf)
+        public AnonymousIndexWriter(Directory d, IndexWriterConfig conf) : base(d, conf)
         {
         }
 

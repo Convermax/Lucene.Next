@@ -177,8 +177,8 @@ public abstract class TermsEnum : BytesRefIterator
     /// </summary>
      // Avoid refactoring that results in a dependency on a subclass, like
     // BaseTermsEnum. See: https://github.com/apache/lucene/issues/15317
-    public static readonly TermsEnum EMPTY = new AnonymousLuceneIndexTermsEnum();
-    private sealed class AnonymousLuceneIndexTermsEnum : TermsEnum
+    public static readonly TermsEnum EMPTY = new AnonymousTermsEnum();
+    private sealed class AnonymousTermsEnum : TermsEnum
     {
         private AttributeSource atts;
         public override AttributeSource Attributes()

@@ -123,7 +123,7 @@ public class QueryParser : QueryParserConstants
     {
         SrndQuery q;
         q = FieldsQuery();
-        Jj_consume_token(0);
+        JjConsumeToken(0);
         {
             if ("" != null)
                 return q;
@@ -161,8 +161,8 @@ public class QueryParser : QueryParserConstants
             }
 
             // to the colon
-            fieldName = Jj_consume_token(TERM);
-            Jj_consume_token(COLON);
+            fieldName = JjConsumeToken(TERM);
+            JjConsumeToken(COLON);
             if (fieldNames == null)
             {
                 fieldNames = new List<string>();
@@ -187,7 +187,7 @@ public class QueryParser : QueryParserConstants
         q = AndQuery();
         while (true)
         {
-            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+            switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
                 case OR:
                     {
@@ -199,7 +199,7 @@ public class QueryParser : QueryParserConstants
                     goto breakLabel2;
             }
 
-            oprt = Jj_consume_token(OR);
+            oprt = JjConsumeToken(OR);
             /* keep only last used operator */
             if (queries == null)
             {
@@ -229,7 +229,7 @@ public class QueryParser : QueryParserConstants
         q = NotQuery();
         while (true)
         {
-            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+            switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
                 case AND:
                     {
@@ -241,7 +241,7 @@ public class QueryParser : QueryParserConstants
                     goto breakLabel3;
             }
 
-            oprt = Jj_consume_token(AND);
+            oprt = JjConsumeToken(AND);
             /* keep only last used operator */
             if (queries == null)
             {
@@ -271,7 +271,7 @@ public class QueryParser : QueryParserConstants
         q = NQuery();
         while (true)
         {
-            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+            switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
                 case NOT:
                     {
@@ -283,7 +283,7 @@ public class QueryParser : QueryParserConstants
                     goto breakLabel4;
             }
 
-            oprt = Jj_consume_token(NOT);
+            oprt = JjConsumeToken(NOT);
             /* keep only last used operator */
             if (queries == null)
             {
@@ -313,7 +313,7 @@ public class QueryParser : QueryParserConstants
         q = WQuery();
         while (true)
         {
-            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+            switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
                 case N:
                     {
@@ -325,7 +325,7 @@ public class QueryParser : QueryParserConstants
                     goto breakLabel5;
             }
 
-            dt = Jj_consume_token(N);
+            dt = JjConsumeToken(N);
             queries = new List<SrndQuery>();
             queries.Add(q);
             q = WQuery();
@@ -351,7 +351,7 @@ public class QueryParser : QueryParserConstants
         q = PrimaryQuery();
         while (true)
         {
-            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+            switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
                 case W:
                     {
@@ -363,7 +363,7 @@ public class QueryParser : QueryParserConstants
                     goto breakLabel6;
             }
 
-            wt = Jj_consume_token(W);
+            wt = JjConsumeToken(W);
             queries = new List<SrndQuery>();
             queries.Add(q);
             q = PrimaryQuery();
@@ -385,13 +385,13 @@ public class QueryParser : QueryParserConstants
     {
         /* bracketed weighted query or weighted term */
         SrndQuery q;
-        switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+        switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
             case LPAREN:
                 {
-                    Jj_consume_token(LPAREN);
+                    JjConsumeToken(LPAREN);
                     q = FieldsQuery();
-                    Jj_consume_token(RPAREN);
+                    JjConsumeToken(RPAREN);
                     break;
                 }
 
@@ -416,7 +416,7 @@ public class QueryParser : QueryParserConstants
 
             default:
                 jj_la1[5] = jj_gen;
-                Jj_consume_token(-1);
+                JjConsumeToken(-1);
                 throw new ParseException();
         }
 
@@ -433,11 +433,11 @@ public class QueryParser : QueryParserConstants
     {
         Token oprt;
         IList<SrndQuery> queries;
-        switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+        switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
             case OR:
                 {
-                    oprt = Jj_consume_token(OR);
+                    oprt = JjConsumeToken(OR);
                     /* prefix OR */
                     queries = FieldsQueryList();
                     {
@@ -448,7 +448,7 @@ public class QueryParser : QueryParserConstants
 
             case AND:
                 {
-                    oprt = Jj_consume_token(AND);
+                    oprt = JjConsumeToken(AND);
                     /* prefix AND */
                     queries = FieldsQueryList();
                     {
@@ -459,7 +459,7 @@ public class QueryParser : QueryParserConstants
 
             case N:
                 {
-                    oprt = Jj_consume_token(N);
+                    oprt = JjConsumeToken(N);
                     /* prefix N */
                     queries = FieldsQueryList();
                     {
@@ -470,7 +470,7 @@ public class QueryParser : QueryParserConstants
 
             case W:
                 {
-                    oprt = Jj_consume_token(W);
+                    oprt = JjConsumeToken(W);
                     /* prefix W */
                     queries = FieldsQueryList();
                     {
@@ -481,7 +481,7 @@ public class QueryParser : QueryParserConstants
 
             default:
                 jj_la1[6] = jj_gen;
-                Jj_consume_token(-1);
+                JjConsumeToken(-1);
                 throw new ParseException();
         }
 
@@ -492,15 +492,15 @@ public class QueryParser : QueryParserConstants
     {
         SrndQuery q;
         List<SrndQuery> queries = new List<SrndQuery>();
-        Jj_consume_token(LPAREN);
+        JjConsumeToken(LPAREN);
         q = FieldsQuery();
         queries.Add(q);
         while (true)
         {
-            Jj_consume_token(COMMA);
+            JjConsumeToken(COMMA);
             q = FieldsQuery();
             queries.Add(q);
-            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+            switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
                 case COMMA:
                     {
@@ -515,7 +515,7 @@ public class QueryParser : QueryParserConstants
 
     breakLabel7:;
 
-        Jj_consume_token(RPAREN);
+        JjConsumeToken(RPAREN);
         {
             if ("" != null)
                 return queries;
@@ -527,11 +527,11 @@ public class QueryParser : QueryParserConstants
     public SrndQuery SimpleTerm()
     {
         Token term;
-        switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+        switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
         {
             case TERM:
                 {
-                    term = Jj_consume_token(TERM);
+                    term = JjConsumeToken(TERM);
                     {
                         if ("" != null)
                             return GetTermQuery(term.image, false);
@@ -540,7 +540,7 @@ public class QueryParser : QueryParserConstants
 
             case QUOTED:
                 {
-                    term = Jj_consume_token(QUOTED);
+                    term = JjConsumeToken(QUOTED);
                     {
                         if ("" != null)
                             return GetTermQuery(term.image.Substring(1, term.image.Length - 1), true);
@@ -549,7 +549,7 @@ public class QueryParser : QueryParserConstants
 
             case SUFFIXTERM:
                 {
-                    term = Jj_consume_token(SUFFIXTERM);
+                    term = JjConsumeToken(SUFFIXTERM);
                     /* ending in * */
                     if (!AllowedSuffix(term.image))
                     {
@@ -567,7 +567,7 @@ public class QueryParser : QueryParserConstants
 
             case TRUNCTERM:
                 {
-                    term = Jj_consume_token(TRUNCTERM);
+                    term = JjConsumeToken(TRUNCTERM);
                     /* with at least one * or ? */
                     if (!AllowedTruncation(term.image))
                     {
@@ -585,7 +585,7 @@ public class QueryParser : QueryParserConstants
 
             case TRUNCQUOTED:
                 {
-                    term = Jj_consume_token(TRUNCQUOTED);
+                    term = JjConsumeToken(TRUNCQUOTED);
                     /* eg. "9b-b,m"* */
                     if ((term.image.Length - 3) < MINIMUM_PREFIX_LENGTH)
                     {
@@ -603,7 +603,7 @@ public class QueryParser : QueryParserConstants
 
             default:
                 jj_la1[8] = jj_gen;
-                Jj_consume_token(-1);
+                JjConsumeToken(-1);
                 throw new ParseException();
         }
 
@@ -615,7 +615,7 @@ public class QueryParser : QueryParserConstants
         Token weight = null;
         while (true)
         {
-            switch ((jj_ntk == -1) ? Jj_ntk_f() : jj_ntk)
+            switch ((jj_ntk == -1) ? JjNtkF() : jj_ntk)
             {
                 case CARAT:
                     {
@@ -627,8 +627,8 @@ public class QueryParser : QueryParserConstants
                     goto breakLabel8;
             }
 
-            Jj_consume_token(CARAT);
-            weight = Jj_consume_token(NUMBER);
+            JjConsumeToken(CARAT);
+            weight = JjConsumeToken(NUMBER);
             float f;
             try
             {
@@ -670,15 +670,15 @@ public class QueryParser : QueryParserConstants
         }
         finally
         {
-            Jj_save(0, xla);
+            JjSave(0, xla);
         }
     }
 
     private bool Jj_3_1()
     {
-        if (Jj_scan_token(TERM))
+        if (JjScanToken(TERM))
             return true;
-        if (Jj_scan_token(COLON))
+        if (JjScanToken(COLON))
             return true;
         return false;
     }
@@ -786,7 +786,7 @@ public class QueryParser : QueryParserConstants
             jj_2_rtns[i] = new JJCalls();
     }
 
-    private Token Jj_consume_token(int kind)
+    private Token JjConsumeToken(int kind)
     {
         Token oldToken;
         if ((oldToken = token).next != null)
@@ -829,7 +829,7 @@ public class QueryParser : QueryParserConstants
     }
 
     private static readonly LookaheadSuccess jj_ls = new LookaheadSuccess();
-    private bool Jj_scan_token(int kind)
+    private bool JjScanToken(int kind)
     {
         if (jj_scanpos == jj_lastpos)
         {
@@ -859,7 +859,7 @@ public class QueryParser : QueryParserConstants
             }
 
             if (tok != null)
-                Jj_add_error_token(kind, i);
+                JjAddErrorToken(kind, i);
         }
 
         if (jj_scanpos.kind != kind)
@@ -900,7 +900,7 @@ public class QueryParser : QueryParserConstants
         return t;
     }
 
-    private int Jj_ntk_f()
+    private int JjNtkF()
     {
         if ((jj_nt = token.next) == null)
             return (jj_ntk = (token.next = token_source.GetNextToken()).kind);
@@ -913,7 +913,7 @@ public class QueryParser : QueryParserConstants
     private int jj_kind = -1;
     private int[] jj_lasttokens = new int[100];
     private int jj_endpos;
-    private void Jj_add_error_token(int kind, int pos)
+    private void JjAddErrorToken(int kind, int pos)
     {
         if (pos >= 100)
         {
@@ -999,8 +999,8 @@ public class QueryParser : QueryParserConstants
         }
 
         jj_endpos = 0;
-        Jj_rescan_token();
-        Jj_add_error_token(0, 0);
+        JjRescanToken();
+        JjAddErrorToken(0, 0);
         int[][] exptokseq = new int[jj_expentries.Count()][];
         for (int i = 0; i < jj_expentries.Count(); i++)
         {
@@ -1014,7 +1014,7 @@ public class QueryParser : QueryParserConstants
     /// <summary>
     /// Trace enabled.
     /// </summary>
-    public bool Trace_enabled()
+    public bool TraceEnabled()
     {
         return trace_enabled;
     }
@@ -1022,18 +1022,18 @@ public class QueryParser : QueryParserConstants
     /// <summary>
     /// Enable tracing.
     /// </summary>
-    public void Enable_tracing()
+    public void EnableTracing()
     {
     }
 
     /// <summary>
     /// Disable tracing.
     /// </summary>
-    public void Disable_tracing()
+    public void DisableTracing()
     {
     }
 
-    private void Jj_rescan_token()
+    private void JjRescanToken()
     {
         jj_rescan = true;
         for (int i = 0; i < 1; i++)
@@ -1067,7 +1067,7 @@ public class QueryParser : QueryParserConstants
         jj_rescan = false;
     }
 
-    private void Jj_save(int index, int xla)
+    private void JjSave(int index, int xla)
     {
         JJCalls p = jj_2_rtns[index];
         while (p.gen > jj_gen)

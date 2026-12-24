@@ -62,14 +62,14 @@ public class TestLongPostings : LuceneTestCase
         int NUM_DOCS = AtLeast(1000);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: NUM_DOCS=" + NUM_DOCS);
+            JavaSystem.Out.Println("TEST: NUM_DOCS=" + NUM_DOCS);
         }
 
         string s1 = GetRandomTerm(null);
         string s2 = GetRandomTerm(s1);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: s1=" + s1 + " s2=" + s2);
+            JavaSystem.Out.Println("\nTEST: s1=" + s1 + " s2=" + s2);
         }
 
         FixedBitSet isS1 = new FixedBitSet(NUM_DOCS);
@@ -123,7 +123,7 @@ public class TestLongPostings : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter + " doS1=" + doS1);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter + " doS1=" + doS1);
             }
 
             PostingsEnum postings = MultiTerms.GetTermPostingsEnum(r, "field", new BytesRef(term));
@@ -135,7 +135,7 @@ public class TestLongPostings : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: docID=" + docID + "; do next()");
+                        JavaSystem.Out.Println("TEST: docID=" + docID + "; do next()");
                     }
 
                     // nextDoc
@@ -160,7 +160,7 @@ public class TestLongPostings : LuceneTestCase
                     docID = postings.NextDoc();
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  got docID=" + docID);
+                        JavaSystem.Out.Println("  got docID=" + docID);
                     }
 
                     AssertEquals(expected, docID);
@@ -173,7 +173,7 @@ public class TestLongPostings : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("    check positions");
+                            JavaSystem.Out.Println("    check positions");
                         }
 
                         int freq = postings.Freq();
@@ -208,7 +208,7 @@ public class TestLongPostings : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: docID=" + docID + "; do advance(" + targetDocID + ")");
+                        JavaSystem.Out.Println("TEST: docID=" + docID + "; do advance(" + targetDocID + ")");
                     }
 
                     int expected = targetDocID;
@@ -232,7 +232,7 @@ public class TestLongPostings : LuceneTestCase
                     docID = postings.Advance(targetDocID);
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  got docID=" + docID);
+                        JavaSystem.Out.Println("  got docID=" + docID);
                     }
 
                     AssertEquals(expected, docID);
@@ -282,14 +282,14 @@ public class TestLongPostings : LuceneTestCase
         int NUM_DOCS = AtLeast(1000);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: NUM_DOCS=" + NUM_DOCS);
+            JavaSystem.Out.Println("TEST: NUM_DOCS=" + NUM_DOCS);
         }
 
         string s1 = GetRandomTerm(null);
         string s2 = GetRandomTerm(s1);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: s1=" + s1 + " s2=" + s2);
+            JavaSystem.Out.Println("\nTEST: s1=" + s1 + " s2=" + s2);
         }
 
         FixedBitSet isS1 = new FixedBitSet(NUM_DOCS);
@@ -353,7 +353,7 @@ public class TestLongPostings : LuceneTestCase
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter=" + iter + " doS1=" + doS1 + " term=" + term);
+                JavaSystem.Out.Println("\nTEST: iter=" + iter + " doS1=" + doS1 + " term=" + term);
             }
 
             PostingsEnum docs;
@@ -380,7 +380,7 @@ public class TestLongPostings : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: docID=" + docID + "; do next()");
+                        JavaSystem.Out.Println("TEST: docID=" + docID + "; do next()");
                     }
 
                     // nextDoc
@@ -405,7 +405,7 @@ public class TestLongPostings : LuceneTestCase
                     docID = docs.NextDoc();
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  got docID=" + docID);
+                        JavaSystem.Out.Println("  got docID=" + docID);
                     }
 
                     AssertEquals(expected, docID);
@@ -435,7 +435,7 @@ public class TestLongPostings : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: docID=" + docID + "; do advance(" + targetDocID + ")");
+                        JavaSystem.Out.Println("TEST: docID=" + docID + "; do advance(" + targetDocID + ")");
                     }
 
                     int expected = targetDocID;
@@ -459,7 +459,7 @@ public class TestLongPostings : LuceneTestCase
                     docID = docs.Advance(targetDocID);
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("  got docID=" + docID);
+                        JavaSystem.Out.Println("  got docID=" + docID);
                     }
 
                     AssertEquals(expected, docID);

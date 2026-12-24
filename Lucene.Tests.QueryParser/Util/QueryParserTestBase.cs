@@ -952,7 +952,7 @@ public abstract class QueryParserTestBase : LuceneTestCase
         result = ((BoostQuery)result).GetQuery();
         AssertTrue("result is not a BooleanQuery", result is BooleanQuery);
         if (VERBOSE)
-            JavaSystem.@out.Println("Result: " + result);
+            JavaSystem.Out.Println("Result: " + result);
         AssertTrue(((BooleanQuery)result).Clauses().Count + " does not equal: " + 2, ((BooleanQuery)result).Clauses().Count == 2);
     }
 

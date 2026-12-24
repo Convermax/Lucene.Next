@@ -73,7 +73,7 @@ public class TestFSTs : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: inputMode=" + InputModeToString(inputMode));
+                JavaSystem.Out.Println("TEST: inputMode=" + InputModeToString(inputMode));
             }
 
             for (int idx = 0; idx < strings.Length; idx++)
@@ -281,7 +281,7 @@ public class TestFSTs : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter " + iter);
+                JavaSystem.Out.Println("\nTEST: iter " + iter);
             }
 
             for (int inputMode = 0; inputMode < 2; inputMode++)
@@ -352,11 +352,11 @@ public class TestFSTs : LuceneTestCase
         {
             if (storeOrd)
             {
-                JavaSystem.@out.Println("FST stores ord");
+                JavaSystem.Out.Println("FST stores ord");
             }
             else
             {
-                JavaSystem.@out.Println("FST stores docFreq");
+                JavaSystem.Out.Println("FST stores docFreq");
             }
         }
 
@@ -367,7 +367,7 @@ public class TestFSTs : LuceneTestCase
             TermsEnum termsEnum = terms.GetEnumerator();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: got termsEnum=" + termsEnum);
+                JavaSystem.Out.Println("TEST: got termsEnum=" + termsEnum);
             }
 
             BytesRef term;
@@ -391,7 +391,7 @@ public class TestFSTs : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("TEST: codec doesn't support ord; FST stores docFreq");
+                            JavaSystem.Out.Println("TEST: codec doesn't support ord; FST stores docFreq");
                         }
 
                         storeOrd = false;
@@ -412,14 +412,14 @@ public class TestFSTs : LuceneTestCase
                 ord++;
                 if (VERBOSE && ord % 100000 == 0 && LuceneTestCase.TEST_NIGHTLY)
                 {
-                    JavaSystem.@out.Println(ord + " terms...");
+                    JavaSystem.Out.Println(ord + " terms...");
                 }
             }
 
             FST<Long> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("FST: " + docCount + " docs; " + ord + " terms; " + fstCompiler.GetNodeCount() + " nodes; " + fstCompiler.GetArcCount() + " arcs;" + " " + fst.RamBytesUsed() + " bytes");
+                JavaSystem.Out.Println("FST: " + docCount + " docs; " + ord + " terms; " + fstCompiler.GetNodeCount() + " nodes; " + fstCompiler.GetArcCount() + " arcs;" + " " + fst.RamBytesUsed() + " bytes");
             }
 
             if (ord > 0)
@@ -434,7 +434,7 @@ public class TestFSTs : LuceneTestCase
                     BytesRef randomTerm = NewBytesRef(FSTTester<object>.GetRandomString(random));
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: seek non-exist " + randomTerm.Utf8ToString() + " " + randomTerm);
+                        JavaSystem.Out.Println("TEST: seek non-exist " + randomTerm.Utf8ToString() + " " + randomTerm);
                     }
 
                     TermsEnum.SeekStatus seekResult = termsEnum.SeekCeil(randomTerm);
@@ -450,10 +450,10 @@ public class TestFSTs : LuceneTestCase
                         {
                             if (VERBOSE)
                             {
-                                JavaSystem.@out.Println("TEST: next");
+                                JavaSystem.Out.Println("TEST: next");
                                 if (storeOrd)
                                 {
-                                    JavaSystem.@out.Println("  ord=" + termsEnum.Ord());
+                                    JavaSystem.Out.Println("  ord=" + termsEnum.Ord());
                                 }
                             }
 
@@ -461,7 +461,7 @@ public class TestFSTs : LuceneTestCase
                             {
                                 if (VERBOSE)
                                 {
-                                    JavaSystem.@out.Println("  term=" + termsEnum.Term().Utf8ToString());
+                                    JavaSystem.Out.Println("  term=" + termsEnum.Term().Utf8ToString());
                                 }
 
                                 AssertNotNull(fstEnum.Next());
@@ -471,13 +471,13 @@ public class TestFSTs : LuceneTestCase
                             {
                                 if (VERBOSE)
                                 {
-                                    JavaSystem.@out.Println("  end!");
+                                    JavaSystem.Out.Println("  end!");
                                 }
 
                                 BytesRefFSTEnum<Long>.InputOutput<Long> nextResult = fstEnum.Next();
                                 if (nextResult != null)
                                 {
-                                    JavaSystem.@out.Println("expected null but got: input=" + nextResult.input.Utf8ToString() + " output=" + outputs.OutputToString(nextResult.output));
+                                    JavaSystem.Out.Println("expected null but got: input=" + nextResult.input.Utf8ToString() + " output=" + outputs.OutputToString(nextResult.output));
                                     Fail();
                                 }
 
@@ -556,7 +556,7 @@ public class TestFSTs : LuceneTestCase
                     ord++;
                     if (ord % 500000 == 0)
                     {
-                        JavaSystem.@out.Printf(Locale.ROOT, "%6.2fs: %9d...", (JavaSystem.NanoTime() - tStart) / (double)TimeUnit.SECONDS.ToNanos(1), ord);
+                        JavaSystem.Out.Printf(Locale.ROOT, "%6.2fs: %9d...", (JavaSystem.NanoTime() - tStart) / (double)TimeUnit.SECONDS.ToNanos(1), ord);
                     }
 
                     if (ord >= limit)
@@ -566,35 +566,35 @@ public class TestFSTs : LuceneTestCase
                 }
 
                 long tMid = JavaSystem.NanoTime();
-                JavaSystem.@out.Println(((tMid - tStart) / (double)TimeUnit.SECONDS.ToNanos(1)) + " sec to add all terms");
+                JavaSystem.Out.Println(((tMid - tStart) / (double)TimeUnit.SECONDS.ToNanos(1)) + " sec to add all terms");
                 FST<T> fst = FST.FromFSTReader(fstCompiler.Compile(), fstCompiler.GetFSTReader());
                 long tEnd = JavaSystem.NanoTime();
-                JavaSystem.@out.Println(((tEnd - tMid) / (double)TimeUnit.SECONDS.ToNanos(1)) + " sec to finish/pack");
+                JavaSystem.Out.Println(((tEnd - tMid) / (double)TimeUnit.SECONDS.ToNanos(1)) + " sec to finish/pack");
                 if (dirOut == null)
                 {
                     return;
                 }
 
-                JavaSystem.@out.Println(ord + " terms; " + fstCompiler.GetNodeCount() + " nodes; " + fstCompiler.GetArcCount() + " arcs; tot size " + fst.RamBytesUsed());
+                JavaSystem.Out.Println(ord + " terms; " + fstCompiler.GetNodeCount() + " nodes; " + fstCompiler.GetArcCount() + " arcs; tot size " + fst.RamBytesUsed());
                 if (fstCompiler.GetNodeCount() < 100)
                 {
                     TextWriter w = Files.NewBufferedWriter(new DirectoryInfo("out.dot"), Encoding.UTF8);
                     Util.ToDot(fst, w, false, false);
                     w.Dispose();
-                    JavaSystem.@out.Println("Wrote FST to out.dot");
+                    JavaSystem.Out.Println("Wrote FST to out.dot");
                 }
 
                 Directory dir = FSDirectory.Open(dirOut);
                 IndexOutput @out = dir.CreateOutput("fst.bin", IOContext.DEFAULT);
                 fst.Save(@out, @out);
                 @out.Dispose();
-                JavaSystem.@out.Println("Saved FST to fst.bin.");
+                JavaSystem.Out.Println("Saved FST to fst.bin.");
                 if (!verify)
                 {
                     return;
                 }
 
-                JavaSystem.@out.Println("\nNow verify...");
+                JavaSystem.Out.Println("\nNow verify...");
                 @is.Dispose();
                 @is = Files.NewBufferedReader(wordsFileIn, Encoding.UTF8);
                 ord = 0;
@@ -623,7 +623,7 @@ public class TestFSTs : LuceneTestCase
                     ord++;
                     if (ord % 500000 == 0)
                     {
-                        JavaSystem.@out.Println((JavaSystem.NanoTime() - tStart) / (double)TimeUnit.SECONDS.ToNanos(1) + "sec: " + ord + "...");
+                        JavaSystem.Out.Println((JavaSystem.NanoTime() - tStart) / (double)TimeUnit.SECONDS.ToNanos(1) + "sec: " + ord + "...");
                     }
 
                     if (ord >= limit)
@@ -633,7 +633,7 @@ public class TestFSTs : LuceneTestCase
                 }
 
                 double totSec = (JavaSystem.NanoTime() - tStart) / (double)TimeUnit.SECONDS.ToNanos(1);
-                JavaSystem.@out.Println("Verify took " + totSec + " sec + (" + (int)(totSec * 1000000000 / ord) + " nsec per lookup)");
+                JavaSystem.Out.Println("Verify took " + totSec + " sec + (" + (int)(totSec * 1000000000 / ord) + " nsec per lookup)");
             }
             finally
             {
@@ -693,7 +693,7 @@ public class TestFSTs : LuceneTestCase
             }
             else if (args[idx].StartsWith("-"))
             {
-                JavaSystem.err.Println("Unrecognized option: " + args[idx]);
+                JavaSystem.Err.Println("Unrecognized option: " + args[idx]);
                 JavaSystem.Exit(-1);
             }
             else
@@ -708,7 +708,7 @@ public class TestFSTs : LuceneTestCase
                 }
                 else
                 {
-                    JavaSystem.err.Println("Too many arguments, expected: input [output]");
+                    JavaSystem.Err.Println("Too many arguments, expected: input [output]");
                     JavaSystem.Exit(-1);
                 }
             }
@@ -718,7 +718,7 @@ public class TestFSTs : LuceneTestCase
 
         if (wordsFileIn == null)
         {
-            JavaSystem.err.Println("No input file.");
+            JavaSystem.Err.Println("No input file.");
             JavaSystem.Exit(-1);
         }
 
@@ -894,7 +894,7 @@ public class TestFSTs : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: cycle=" + cycle);
+                JavaSystem.Out.Println("TEST: cycle=" + cycle);
             }
 
             RandomIndexWriter w = new RandomIndexWriter(Random(), dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(IndexWriterConfig.OpenMode.CREATE));
@@ -905,7 +905,7 @@ public class TestFSTs : LuceneTestCase
             // final int NUM_IDS = (int) (377 * (1.0+random.nextDouble()));
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: NUM_IDS=" + NUM_IDS);
+                JavaSystem.Out.Println("TEST: NUM_IDS=" + NUM_IDS);
             }
 
             HashSet<string> allIDs = new HashSet<string>();
@@ -972,7 +972,7 @@ public class TestFSTs : LuceneTestCase
                 bool exists = !outOfBounds.Contains(id);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: TermQuery " + (exists ? "" : "non-exist ") + " id=" + id);
+                    JavaSystem.Out.Println("TEST: TermQuery " + (exists ? "" : "non-exist ") + " id=" + id);
                 }
 
                 AssertEquals((exists ? "" : "non-exist ") + "id=" + id, exists ? 1 : 0, s.Count(new TermQuery(new Term("id", id))));
@@ -992,7 +992,7 @@ public class TestFSTs : LuceneTestCase
                     nextID = null;
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: exactOnly " + (exists ? "" : "non-exist ") + "id=" + id);
+                        JavaSystem.Out.Println("TEST: exactOnly " + (exists ? "" : "non-exist ") + "id=" + id);
                     }
                 }
                 else
@@ -1013,7 +1013,7 @@ public class TestFSTs : LuceneTestCase
 
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: not exactOnly id=" + id + " nextID=" + nextID);
+                        JavaSystem.Out.Println("TEST: not exactOnly id=" + id + " nextID=" + nextID);
                     }
                 }
 
@@ -1065,7 +1065,7 @@ public class TestFSTs : LuceneTestCase
         int NUM_TERMS = (int)(1000 * RANDOM_MULTIPLIER * (1 + Random().NextDouble()));
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: NUM_TERMS=" + NUM_TERMS);
+            JavaSystem.Out.Println("TEST: NUM_TERMS=" + NUM_TERMS);
         }
 
         HashSet<string> allTerms = new HashSet<string>();
@@ -1083,13 +1083,13 @@ public class TestFSTs : LuceneTestCase
         // turn writer into reader:
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: get reader");
+            JavaSystem.Out.Println("TEST: get reader");
         }
 
         IndexReader r = w.GetReader();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: got reader=" + r);
+            JavaSystem.Out.Println("TEST: got reader=" + r);
         }
 
         IndexSearcher s = NewSearcher(r);
@@ -1101,7 +1101,7 @@ public class TestFSTs : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: term=" + term);
+                JavaSystem.Out.Println("TEST: term=" + term);
             }
 
             AssertEquals("term=" + term, 1, s.Count(new TermQuery(new Term("field", term))));
@@ -1209,7 +1209,7 @@ public class TestFSTs : LuceneTestCase
         StringWriter w = new StringWriter();
         Util.ToDot(fst, w, false, false);
         w.Dispose();
-        JavaSystem.@out.Println(w.ToString());
+        JavaSystem.Out.Println(w.ToString());
         AssertTrue(w.ToString().Contains("label=\"t/[7]\""));
     }
 

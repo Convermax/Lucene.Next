@@ -1523,11 +1523,11 @@ public class TestSortOptimization : LuceneTestCase
 
     private sealed class NoIndexDirectoryReader : FilterDirectoryReader
     {
-        public NoIndexDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+        public NoIndexDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousSubReaderWrapper())
         {
         }
 
-        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
+        private sealed class AnonymousSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
         {
             public override LeafReader Wrap(LeafReader reader)
             {

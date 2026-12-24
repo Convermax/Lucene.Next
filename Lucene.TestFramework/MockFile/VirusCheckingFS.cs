@@ -38,7 +38,7 @@ public class VirusCheckingFS : FilterFileSystemProvider
         {
             if (LuceneTestCase.VERBOSE)
             {
-                JavaSystem.@out.Println("NOTE: VirusCheckingFS now refusing to delete " + path);
+                JavaSystem.Out.Println("NOTE: VirusCheckingFS now refusing to delete " + path);
             }
 
             throw new AccessDeniedException("VirusCheckingFS is randomly refusing to delete file \"" + path + "\"");

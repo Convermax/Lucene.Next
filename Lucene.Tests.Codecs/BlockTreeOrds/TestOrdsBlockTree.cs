@@ -63,7 +63,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             terms.Add(term);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("i=" + i + " term=" + term);
+                JavaSystem.Out.Println("i=" + i + " term=" + term);
             }
 
             doc.Add(NewTextField("field", term, Field.Store.NO));
@@ -77,7 +77,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             terms.Add(term);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("i=" + i + " term=" + term);
+                JavaSystem.Out.Println("i=" + i + " term=" + term);
             }
 
             doc.Add(NewTextField("field", term, Field.Store.NO));
@@ -86,7 +86,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now forceMerge");
+            JavaSystem.Out.Println("TEST: now forceMerge");
         }
 
         w.ForceMerge(1);
@@ -113,7 +113,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: iter=" + iter + " seek to ord=" + ord + " of " + terms.Count);
+                    JavaSystem.Out.Println("TEST: iter=" + iter + " seek to ord=" + ord + " of " + terms.Count);
                 }
 
                 te.SeekExact(ord);
@@ -122,7 +122,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: iter=" + iter + " seek to term=" + terms[ord] + " ord=" + ord + " of " + terms.Count);
+                    JavaSystem.Out.Println("TEST: iter=" + iter + " seek to term=" + terms[ord] + " ord=" + ord + " of " + terms.Count);
                 }
 
                 te.SeekExact(term);
@@ -149,7 +149,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             terms.Add(term);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("i=" + i + " term=" + term);
+                JavaSystem.Out.Println("i=" + i + " term=" + term);
             }
 
             doc.Add(NewTextField("field", term, Field.Store.NO));
@@ -163,7 +163,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             terms.Add(term);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("i=" + i + " term=" + term);
+                JavaSystem.Out.Println("i=" + i + " term=" + term);
             }
 
             doc.Add(NewTextField("field", term, Field.Store.NO));
@@ -177,7 +177,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             terms.Add(term);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("i=" + i + " term=" + term);
+                JavaSystem.Out.Println("i=" + i + " term=" + term);
             }
 
             doc.Add(NewTextField("field", term, Field.Store.NO));
@@ -191,7 +191,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         {
             while (te.Next() != null)
             {
-                JavaSystem.@out.Println("TERM: " + te.Ord() + " " + te.Term().Utf8ToString());
+                JavaSystem.Out.Println("TERM: " + te.Ord() + " " + te.Term().Utf8ToString());
             }
         }
 
@@ -212,7 +212,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: seek to ord=" + i);
+                JavaSystem.Out.Println("TEST: seek to ord=" + i);
             }
 
             te.SeekExact(i);
@@ -248,7 +248,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             string term = "" + (char)i;
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("i=" + i + " term=" + term + " bytes=" + new BytesRef(term));
+                JavaSystem.Out.Println("i=" + i + " term=" + term + " bytes=" + new BytesRef(term));
             }
 
             doc.Add(NewStringField("field", term, Field.Store.NO));
@@ -263,7 +263,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             BytesRef term;
             while ((term = te.Next()) != null)
             {
-                JavaSystem.@out.Println("  " + te.Ord() + ": " + term.Utf8ToString());
+                JavaSystem.Out.Println("  " + te.Ord() + ": " + term.Utf8ToString());
             }
         }
 
@@ -291,7 +291,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             terms.Add(firstterm);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("i=" + i + " term=" + firstterm);
+                JavaSystem.Out.Println("i=" + i + " term=" + firstterm);
             }
 
             doc.Add(NewStringField("field", firstterm, Field.Store.NO));
@@ -305,7 +305,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
             terms.Add(secondterm);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("i=" + i + " term=" + secondterm + " bytes=" + new BytesRef(secondterm));
+                JavaSystem.Out.Println("i=" + i + " term=" + secondterm + " bytes=" + new BytesRef(secondterm));
             }
 
             doc.Add(NewStringField("field", secondterm, Field.Store.NO));
@@ -321,7 +321,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: " + te.Ord() + ": " + term.Utf8ToString());
+                JavaSystem.Out.Println("TEST: " + te.Ord() + ": " + term.Utf8ToString());
             }
 
             AssertEquals(ord, te.Ord());
@@ -349,7 +349,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
                 terms.Add(term);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("term=" + term);
+                    JavaSystem.Out.Println("term=" + term);
                 }
 
                 doc.Add(NewTextField("body", term, Field.Store.NO));
@@ -367,7 +367,7 @@ public class TestOrdsBlockTree : BasePostingsFormatTestCase
                 string term = "" + (char)(97 + i) + (char)(97 + j);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: check term=" + term);
+                    JavaSystem.Out.Println("TEST: check term=" + term);
                 }
 
                 AssertEquals(term, te.Next().Utf8ToString());

@@ -61,7 +61,7 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
     {
         if (testFailed && !suppressReproduceLine)
         {
-            JavaSystem.err.Println(envInfoJunit4.GetAdditionalFailureInfo(RandomizedContext.Current().GetRunnerSeedAsString(), (b) =>
+            JavaSystem.Err.Println(envInfoJunit4.GetAdditionalFailureInfo(RandomizedContext.Current().GetRunnerSeedAsString(), (b) =>
             {
                 AppendSelectorArguments(b, Optional<string>.Of(StripTestNameAugmentations(description.GetMethodName())));
             }));
@@ -103,7 +103,7 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
     {
         if (suiteFailed && !suppressReproduceLine)
         {
-            JavaSystem.err.Println(envInfoJunit4.GetAdditionalFailureInfo(RandomizedContext.Current().GetRunnerSeedAsString(), (b) =>
+            JavaSystem.Err.Println(envInfoJunit4.GetAdditionalFailureInfo(RandomizedContext.Current().GetRunnerSeedAsString(), (b) =>
             {
                 AppendSelectorArguments(b, Optional<string>.Empty());
             }));
@@ -111,7 +111,7 @@ public sealed class RunListenerPrintReproduceInfo : RunListener
 
         if (somethingFailed || LuceneTestCase.VERBOSE)
         {
-            JavaSystem.err.Println(envInfoJunit4.GetDebuggingInformation());
+            JavaSystem.Err.Println(envInfoJunit4.GetDebuggingInformation());
         }
     }
 }

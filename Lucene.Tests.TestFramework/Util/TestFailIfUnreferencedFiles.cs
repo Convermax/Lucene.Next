@@ -50,7 +50,7 @@ public class TestFailIfUnreferencedFiles : WithNestedTests
         // We are suppressing output anyway so dump the failures.
         foreach (Failure f in r.GetFailures())
         {
-            JavaSystem.@out.Println(f.GetTrace());
+            JavaSystem.Out.Println(f.GetTrace());
         }
 
         JUnitAssert.AssertEquals("Expected exactly one failure.", 1, r.GetFailureCount());

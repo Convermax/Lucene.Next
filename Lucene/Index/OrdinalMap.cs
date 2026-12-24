@@ -348,12 +348,12 @@ public class OrdinalMap : Accountable
 
                     if (Asserts.Enabled && !(it.HasNext() == false))
                         throw new InvalidOperationException("it.HasNext()==false");
-                    segmentToGlobalOrds[i] = new AnonymousLuceneUtilLongValues(newDeltas);
+                    segmentToGlobalOrds[i] = new AnonymousLongValues(newDeltas);
                     ramBytesUsed += newDeltas.RamBytesUsed();
                 }
                 else
                 {
-                    segmentToGlobalOrds[i] = new AnonymousLuceneUtilLongValues1(deltas);
+                    segmentToGlobalOrds[i] = new AnonymousLongValues1(deltas);
                     ramBytesUsed += deltas.RamBytesUsed();
                 }
 
@@ -364,7 +364,7 @@ public class OrdinalMap : Accountable
         this.ramBytesUsed = ramBytesUsed;
     }
 
-    private sealed class AnonymousLuceneUtilLongValues : LongValues
+    private sealed class AnonymousLongValues : LongValues
     {
         public override long Get(long ord)
         {
@@ -372,13 +372,13 @@ public class OrdinalMap : Accountable
         }
 
         private readonly PackedInts.Mutable newDeltas;
-        public AnonymousLuceneUtilLongValues(PackedInts.Mutable newDeltas)
+        public AnonymousLongValues(PackedInts.Mutable newDeltas)
         {
             this.newDeltas = newDeltas;
         }
     }
 
-    private sealed class AnonymousLuceneUtilLongValues1 : LongValues
+    private sealed class AnonymousLongValues1 : LongValues
     {
         public override long Get(long ord)
         {
@@ -386,7 +386,7 @@ public class OrdinalMap : Accountable
         }
 
         private readonly PackedLongValues deltas;
-        public AnonymousLuceneUtilLongValues1(PackedLongValues deltas)
+        public AnonymousLongValues1(PackedLongValues deltas)
         {
             this.deltas = deltas;
         }

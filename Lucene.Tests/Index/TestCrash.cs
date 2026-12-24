@@ -71,13 +71,13 @@ public class TestCrash : LuceneTestCase
         // before any documents were added.
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: initIndex");
+            JavaSystem.Out.Println("TEST: initIndex");
         }
 
         IndexWriter writer = InitIndex(Random(), true);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: done initIndex");
+            JavaSystem.Out.Println("TEST: done initIndex");
         }
 
         MockDirectoryWrapper dir = (MockDirectoryWrapper)writer.GetDirectory();
@@ -86,7 +86,7 @@ public class TestCrash : LuceneTestCase
         dir.SetAssertNoUnrefencedFilesOnClose(false);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now crash");
+            JavaSystem.Out.Println("TEST: now crash");
         }
 
         Crash(writer);

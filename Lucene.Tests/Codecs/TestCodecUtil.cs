@@ -260,7 +260,7 @@ public class TestCodecUtil : LuceneTestCase
         IndexOutput output = new ByteBuffersIndexOutput(@out, "temp", "temp");
         AtomicInt64 fakeChecksum = new AtomicInt64();
         // wrap the index input where we control the checksum for mocking
-        IndexOutput fakeOutput = new AnonymousLuceneStoreIndexOutput("fake", "fake", output, fakeChecksum);
+        IndexOutput fakeOutput = new AnonymousIndexOutput("fake", "fake", output, fakeChecksum);
         // bad
         fakeChecksum.Set(-1L);
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), () =>
@@ -284,7 +284,7 @@ public class TestCodecUtil : LuceneTestCase
         CodecUtil.WriteCRC(fakeOutput);
     }
 
-    private sealed class AnonymousLuceneStoreIndexOutput : IndexOutput
+    private sealed class AnonymousIndexOutput : IndexOutput
     {
         public override void Dispose()
         {
@@ -313,7 +313,7 @@ public class TestCodecUtil : LuceneTestCase
 
         private readonly IndexOutput output;
         private readonly AtomicInt64 fakeChecksum;
-        public AnonymousLuceneStoreIndexOutput(string resourceDescription, string name, IndexOutput output, AtomicInt64 fakeChecksum) : base(resourceDescription, name)
+        public AnonymousIndexOutput(string resourceDescription, string name, IndexOutput output, AtomicInt64 fakeChecksum) : base(resourceDescription, name)
         {
             this.output = output;
             this.fakeChecksum = fakeChecksum;

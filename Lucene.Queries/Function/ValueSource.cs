@@ -102,10 +102,10 @@ public abstract class ValueSource : IEquatable<object>
             var scorer = new ScorableView(scores);
             context.Put("scorer", scorer);
             FunctionValues fv = @in.GetValues(context, ctx);
-            return new AnonymousLuceneUtilLongValues(fv, scorer);
+            return new AnonymousLongValues(fv, scorer);
         }
 
-        private sealed class AnonymousLuceneUtilLongValues : LongValues
+        private sealed class AnonymousLongValues : LongValues
         {
             public override long LongValue()
             {
@@ -120,7 +120,7 @@ public abstract class ValueSource : IEquatable<object>
 
             private readonly FunctionValues fv;
             private readonly ScorableView scorer;
-            public AnonymousLuceneUtilLongValues(FunctionValues fv, ScorableView scorer)
+            public AnonymousLongValues(FunctionValues fv, ScorableView scorer)
             {
                 this.fv = fv;
                 this.scorer = scorer;

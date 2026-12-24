@@ -33,7 +33,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
         int bestCost = lattice.BestCost();
         if (VERBOSE)
         {
-            JavaSystem.@out.Printf("DEBUG: 1-BEST COST: %d\n", bestCost);
+            JavaSystem.Out.Printf("DEBUG: 1-BEST COST: %d\n", bestCost);
         }
 
         foreach (IntCursor node in lattice.BestPathNodeList())
@@ -52,7 +52,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             int cost = lattice.Cost(nbest[0]);
             if (VERBOSE)
             {
-                JavaSystem.@out.Printf("DEBUG: %d-BEST COST: %d\n", n, cost);
+                JavaSystem.Out.Printf("DEBUG: %d-BEST COST: %d\n", n, cost);
             }
 
             if (bestCost + nBestCost < cost)
@@ -346,8 +346,8 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             nodeCount = 0;
             if (VERBOSE)
             {
-                JavaSystem.@out.Printf("DEBUG: setupNodePool: n = %d\n", n);
-                JavaSystem.@out.Printf("DEBUG: setupNodePool: lattice.capacity = %d\n", capacity);
+                JavaSystem.Out.Printf("DEBUG: setupNodePool: n = %d\n", n);
+                JavaSystem.Out.Printf("DEBUG: setupNodePool: lattice.capacity = %d\n", capacity);
             }
         }
 
@@ -355,7 +355,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Printf("DEBUG: addNode: dicType=%s, wordID=%d, left=%d, right=%d, str=%s\n", dicType.ToString(), wordID, left, right, left == -1 ? "BOS" : right == -1 ? "EOS" : new string(fragment, left, right - left));
+                JavaSystem.Out.Printf("DEBUG: addNode: dicType=%s, wordID=%d, left=%d, right=%d, str=%s\n", dicType.ToString(), wordID, left, right, left == -1 ? "BOS" : right == -1 ? "EOS" : new string(fragment, left, right - left));
             }
 
             if (Asserts.Enabled && !(nodeCount < capacity))
@@ -369,7 +369,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             int node = nodeCount++;
             if (VERBOSE)
             {
-                JavaSystem.@out.Printf("DEBUG: addNode: node=%d\n", node);
+                JavaSystem.Out.Printf("DEBUG: addNode: node=%d\n", node);
             }
 
             nodeDicType[node] = dicType;
@@ -393,7 +393,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
 
             if (VERBOSE)
             {
-                JavaSystem.@out.Printf("DEBUG: addNode: wordCost=%d, leftID=%d, rightID=%d\n", nodeWordCost[node], nodeLeftID[node], nodeRightID[node]);
+                JavaSystem.Out.Printf("DEBUG: addNode: wordCost=%d, leftID=%d, rightID=%d\n", nodeWordCost[node], nodeLeftID[node], nodeRightID[node]);
             }
 
             nodeLeft[node] = left;
@@ -441,7 +441,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
                 throw new InvalidOperationException("positions[prevOffset].GetCount()==1");
             if (VERBOSE)
             {
-                JavaSystem.@out.Printf("DEBUG: setup: prevOffset=%d, endOffset=%d\n", prevOffset, endOffset);
+                JavaSystem.Out.Printf("DEBUG: setup: prevOffset=%d, endOffset=%d\n", prevOffset, endOffset);
             }
 
             this.fragment = fragment;
@@ -492,7 +492,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
                     {
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Printf("DEBUG: markUnreachable: node=%d\n", node);
+                            JavaSystem.Out.Printf("DEBUG: markUnreachable: node=%d\n", node);
                         }
 
                         nodeMark[node] = -1;
@@ -536,7 +536,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
                         nodeLeftCost[node] = leastCost;
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Printf("DEBUG: calcLeftCost: node=%d, leftNode=%d, leftCost=%d\n", node, nodeLeftNode[node], nodeLeftCost[node]);
+                            JavaSystem.Out.Printf("DEBUG: calcLeftCost: node=%d, leftNode=%d, leftCost=%d\n", node, nodeLeftNode[node], nodeLeftCost[node]);
                         }
                     }
                 }
@@ -572,7 +572,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
                         nodeRightCost[node] = leastCost;
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Printf("DEBUG: calcRightCost: node=%d, rightNode=%d, rightCost=%d\n", node, nodeRightNode[node], nodeRightCost[node]);
+                            JavaSystem.Out.Printf("DEBUG: calcRightCost: node=%d, rightNode=%d, rightCost=%d\n", node, nodeRightNode[node], nodeRightCost[node]);
                         }
                     }
                 }
@@ -676,7 +676,7 @@ public abstract class ViterbiNBest<T, U> : Viterbi<T, ViterbiNBest<T, U>.Positio
             {
                 for (int node = 0; node < nodeCount; ++node)
                 {
-                    JavaSystem.@out.Printf("DEBUG NODE: node=%d, mark=%d, cost=%d, left=%d, right=%d\n", node, nodeMark[node], Cost(node), nodeLeft[node], nodeRight[node]);
+                    JavaSystem.Out.Printf("DEBUG NODE: node=%d, mark=%d, cost=%d, left=%d, right=%d\n", node, nodeMark[node], Cost(node), nodeLeft[node], nodeRight[node]);
                 }
             }
         }

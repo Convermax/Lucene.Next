@@ -58,12 +58,12 @@ public class TermQuery : Query
                 {
                     // Assigning a dummy scorer as this is not expected to be called since scores are not
                     // needed.
-                    this.simScorer = new AnonymousLuceneSearchSimilaritiesSimilaritySimScorer();
+                    this.simScorer = new AnonymousSimScorer();
                 }
             }
         }
 
-        private sealed class AnonymousLuceneSearchSimilaritiesSimilaritySimScorer : Similarity.SimScorer
+        private sealed class AnonymousSimScorer : Similarity.SimScorer
         {
             public override float Score(float freq, long norm)
             {

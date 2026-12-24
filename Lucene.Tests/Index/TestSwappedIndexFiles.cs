@@ -53,8 +53,8 @@ public class TestSwappedIndexFiles : LuceneTestCase
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: dir1 files: " + Arrays.ToString(dir1.ListAll()));
-            JavaSystem.@out.Println("TEST: dir2 files: " + Arrays.ToString(dir2.ListAll()));
+            JavaSystem.Out.Println("TEST: dir1 files: " + Arrays.ToString(dir1.ListAll()));
+            JavaSystem.Out.Println("TEST: dir2 files: " + Arrays.ToString(dir2.ListAll()));
         }
 
         foreach (string name in dir1.ListAll())
@@ -72,7 +72,7 @@ public class TestSwappedIndexFiles : LuceneTestCase
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: swap file " + victim);
+            JavaSystem.Out.Println("TEST: swap file " + victim);
         }
 
         using (BaseDirectoryWrapper dirCopy = NewDirectory())

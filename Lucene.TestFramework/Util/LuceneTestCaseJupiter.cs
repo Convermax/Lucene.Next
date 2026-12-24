@@ -422,7 +422,7 @@ public abstract class LuceneTestCaseJupiter : LuceneTestCaseParent
             }
             else
             {
-                JavaSystem.err.Println(msg);
+                JavaSystem.Err.Println(msg);
             }
         }
 

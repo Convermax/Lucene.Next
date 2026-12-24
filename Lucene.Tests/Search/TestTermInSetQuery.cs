@@ -398,10 +398,10 @@ public class TestTermInSetQuery : LuceneTestCase
                     return null;
                 }
 
-                return new AnonymousLuceneIndexFilterLeafReaderFilterTerms(terms, this);
+                return new AnonymousFilterTerms(terms, this);
             }
 
-            private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : FilterLeafReader.FilterTerms
+            private sealed class AnonymousFilterTerms : FilterLeafReader.FilterTerms
             {
                 public override TermsEnum GetEnumerator()
                 {
@@ -410,7 +410,7 @@ public class TestTermInSetQuery : LuceneTestCase
                 }
 
                 private readonly TermsCountingLeafReaderWrapper pclass;
-                public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms terms, TermsCountingLeafReaderWrapper pclass) : base(terms)
+                public AnonymousFilterTerms(Terms terms, TermsCountingLeafReaderWrapper pclass) : base(terms)
                 {
                     this.pclass = pclass;
                 }

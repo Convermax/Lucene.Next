@@ -34,7 +34,7 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
     {
         if (DEBUG)
         {
-            JavaSystem.@out.Println("\n" + Thread.CurrentThread.GetName() + ": MRLTF.incrToken");
+            JavaSystem.Out.Println("\n" + Thread.CurrentThread.GetName() + ": MRLTF.incrToken");
         }
 
         if (!end)
@@ -47,7 +47,7 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
                     {
                         if (DEBUG)
                         {
-                            JavaSystem.@out.Println("  peek; inputPos=" + inputPos + " END");
+                            JavaSystem.Out.Println("  peek; inputPos=" + inputPos + " END");
                         }
 
                         break;
@@ -55,14 +55,14 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
 
                     if (DEBUG)
                     {
-                        JavaSystem.@out.Println("  peek; inputPos=" + inputPos + " token=" + termAtt);
+                        JavaSystem.Out.Println("  peek; inputPos=" + inputPos + " token=" + termAtt);
                     }
                 }
                 else
                 {
                     if (DEBUG)
                     {
-                        JavaSystem.@out.Println("  done peek");
+                        JavaSystem.Out.Println("  done peek");
                     }
 
                     break;
@@ -75,14 +75,14 @@ public sealed class MockRandomLookaheadTokenFilter : LookaheadTokenFilter<Lookah
         {
             if (DEBUG)
             {
-                JavaSystem.@out.Println("  return nextToken token=" + termAtt);
+                JavaSystem.Out.Println("  return nextToken token=" + termAtt);
             }
         }
         else
         {
             if (DEBUG)
             {
-                JavaSystem.@out.Println("  return nextToken END");
+                JavaSystem.Out.Println("  return nextToken END");
             }
         }
 

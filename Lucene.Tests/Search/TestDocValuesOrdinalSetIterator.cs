@@ -32,10 +32,10 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
     /// </summary>
     private static TermsEnum FakeTermsEnum(long[] ordinals)
     {
-        return new AnonymousLuceneIndexTermsEnum(ordinals);
+        return new AnonymousTermsEnum(ordinals);
     }
 
-    private sealed class AnonymousLuceneIndexTermsEnum : TermsEnum
+    private sealed class AnonymousTermsEnum : TermsEnum
     {
         internal int idx = -1;
         public override BytesRef Next()
@@ -115,7 +115,7 @@ public class TestDocValuesOrdinalSetIterator : BaseDocValuesSkipperTests
         }
 
         private readonly long[] ordinals;
-        public AnonymousLuceneIndexTermsEnum(long[] ordinals)
+        public AnonymousTermsEnum(long[] ordinals)
         {
             this.ordinals = ordinals;
         }

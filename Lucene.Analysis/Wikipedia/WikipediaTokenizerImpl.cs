@@ -57,17 +57,17 @@ internal class WikipediaTokenizerImpl
     /// <summary>
     /// Top-level table for translating characters to character classes
     /// </summary>
-    private static readonly int[] ZZ_CMAP_TOP = ZzUnpackcmap_top();
+    private static readonly int[] ZZ_CMAP_TOP = ZzUnpackcmapTop();
     private const string ZZ_CMAP_TOP_PACKED_0 = "\u0001\0\u0005Ā\u0001Ȁ\u0002Ā\u0002̀\u0001Ѐ\u0001̀\u0001Ԁ" + "\u0001؀\u0001Ā\u0001܀\u0001ࠀ\u000eĀ\u0010ऀ\u0001\u0a00\u0001\u0b00" + "\u0001ऀ\u0001ఀ\u0019ഀ\u0001\u0e00Rഀ\fऀ+ༀ\u0001က" + "!ऀ\u0002ഀ\u0004ऀ\u0001ᄀကऀ";
-    private static int[] ZzUnpackcmap_top()
+    private static int[] ZzUnpackcmapTop()
     {
         int[] result = new int[4352];
         int offset = 0;
-        offset = ZzUnpackcmap_top(ZZ_CMAP_TOP_PACKED_0, offset, result);
+        offset = ZzUnpackcmapTop(ZZ_CMAP_TOP_PACKED_0, offset, result);
         return result;
     }
 
-    private static int ZzUnpackcmap_top(string packed, int offset, int[] result)
+    private static int ZzUnpackcmapTop(string packed, int offset, int[] result)
     {
         int i = 0;
         /* index in packed string  */
@@ -88,17 +88,17 @@ internal class WikipediaTokenizerImpl
     /// <summary>
     /// Second-level tables for translating characters to character classes
     /// </summary>
-    private static readonly int[] ZZ_CMAP_BLOCKS = ZzUnpackcmap_blocks();
+    private static readonly int[] ZZ_CMAP_BLOCKS = ZzUnpackcmapBlocks();
     private const string ZZ_CMAP_BLOCKS_PACKED_0 = "\t\0\u0001\u0001\u0001\u0002\u0001\0\u0001\u0001\u0001\u0003\u0012\0\u0001\u0001" + "\u0001\0\u0001\u0004\u0001\u0005\u0002\0\u0001\u0006\u0001\a\u0004\0\u0001\b" + "\u0001\t\u0001\n\u0001\v\n\f\u0001\r\u0001\0\u0001\u000e\u0001\u000f" + "\u0001\u0010\u0001\u0005\u0001\u0011\u0002\u0012\u0001\u0013\u0005\u0012\u0001\u0014\u0011\u0012" + "\u0001\u0015\u0001\0\u0001\u0016\u0001\0\u0001\u0017\u0001\0\u0001\u0018\u0001\u0019" + "\u0002\u0012\u0001\u001a\u0001\u001b\u0001\u001c\u0001\u001d\u0001\u0014\u0004\u0012\u0001\u001e" + "\u0001\u001f\u0001 \u0001\u0012\u0001!\u0001\"\u0001#\u0003\u0012\u0001$" + "\u0001%\u0001\u0012\u0001&\u0001'\u0001(B\0\u0017\u0012\u0001\0" + "\u001f\u0012\u0001\0Ũ\u0012\n)\u0086\u0012\n)l\u0012\n)" + "v\u0012\n)v\u0012\n)w\u0012\t)v\u0012\n)" + "à\u0012\n)v\u0012\n)f\u0012\n)ƶ\u0012ŀ\0" + "Ő*`\0\u0090*\u0080\0ǀ*@\0ư+µ\0" + ";*=\u0012#\0";
-    private static int[] ZzUnpackcmap_blocks()
+    private static int[] ZzUnpackcmapBlocks()
     {
         int[] result = new int[4608];
         int offset = 0;
-        offset = ZzUnpackcmap_blocks(ZZ_CMAP_BLOCKS_PACKED_0, offset, result);
+        offset = ZzUnpackcmapBlocks(ZZ_CMAP_BLOCKS_PACKED_0, offset, result);
         return result;
     }
 
-    private static int ZzUnpackcmap_blocks(string packed, int offset, int[] result)
+    private static int ZzUnpackcmapBlocks(string packed, int offset, int[] result)
     {
         int i = 0;
         /* index in packed string  */

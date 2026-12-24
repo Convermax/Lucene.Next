@@ -235,11 +235,11 @@ public class Stream<T> : IDisposable
         return new Stream<T>(enumerable.Order(comparer));
     }
 
-    public Stream<T> Filter(Predicate<T> evenPredicate)
+    public Stream<T> Filter(Predicate<T> predicate)
     {
         Consume();
-        ArgumentNullException.ThrowIfNull(evenPredicate);
-        return new Stream<T>(enumerable.Where(v => evenPredicate(v)));
+        ArgumentNullException.ThrowIfNull(predicate);
+        return new Stream<T>(enumerable.Where(v => predicate(v)));
     }
 
     public Stream<T> Skip(int num)

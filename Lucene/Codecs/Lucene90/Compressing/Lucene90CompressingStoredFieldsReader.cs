@@ -520,7 +520,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             {
                 this.pclass.fieldsStream.Seek(startPointer);
                 this.pclass.decompressor.Decompress(this.pclass.fieldsStream, this.pclass.chunkSize, offset, Math.Min(length, this.pclass.chunkSize - offset), bytes);
-                documentInput = new AnonymousLuceneStoreDataInput(this, bytes, length);
+                documentInput = new AnonymousDataInput(this, bytes, length);
             }
             else
             {
@@ -539,7 +539,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             return new SerializedDocument(documentInput, length, numStoredFields);
         }
 
-        private sealed class AnonymousLuceneStoreDataInput : DataInput
+        private sealed class AnonymousDataInput : DataInput
         {
             internal int decompressed;
             internal void FillBuffer()
@@ -603,7 +603,7 @@ public sealed class Lucene90CompressingStoredFieldsReader : StoredFieldsReader
             private readonly int length;
             private readonly BytesRef bytes;
 
-            public AnonymousLuceneStoreDataInput(BlockState pclass, BytesRef bytes, int length)
+            public AnonymousDataInput(BlockState pclass, BytesRef bytes, int length)
             {
                 this.pclass = pclass;
                 this.length = length;

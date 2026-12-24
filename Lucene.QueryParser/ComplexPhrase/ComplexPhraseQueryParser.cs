@@ -251,8 +251,8 @@ public class ComplexPhraseQueryParser : QueryParser
                 if (qc is BooleanQuery || qc is SynonymQuery)
                 {
                     List<SpanQuery> sc = new List<SpanQuery>();
-                    BooleanQuery booleanCaluse = qc is BooleanQuery ? (BooleanQuery)qc : Convert((SynonymQuery)qc);
-                    AddComplexPhraseClause(sc, booleanCaluse);
+                    BooleanQuery booleanClause = qc is BooleanQuery ? (BooleanQuery)qc : Convert((SynonymQuery)qc);
+                    AddComplexPhraseClause(sc, booleanClause);
                     if (sc.Count > 0)
                     {
                         allSpanClauses[i] = sc[0];

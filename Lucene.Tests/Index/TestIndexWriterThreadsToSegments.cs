@@ -127,7 +127,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                 int maxExpectedSegments = oldSegmentCount + maxThreadCountPerIter.Get();
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: iter done; now verify oldSegCount=" + oldSegmentCount + " newSegCount=" + r2.Leaves().Count + " maxExpected=" + maxExpectedSegments);
+                    JavaSystem.Out.Println("TEST: iter done; now verify oldSegCount=" + oldSegmentCount + " newSegCount=" + r2.Leaves().Count + " maxExpected=" + maxExpectedSegments);
                 }
 
                 // NOTE: it won't necessarily be ==, in case some threads were strangely scheduled and never
@@ -147,7 +147,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
             maxThreadCountPerIter.Set(TestUtil.NextInt(Random(), 1, MAX_THREADS_AT_ONCE));
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: iter set maxThreadCount=" + maxThreadCountPerIter.Get());
+                JavaSystem.Out.Println("TEST: iter set maxThreadCount=" + maxThreadCountPerIter.Get());
             }
         }
 
@@ -210,7 +210,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": do index");
+                            JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": do index");
                         }
 
                         // We get to index on this cycle:
@@ -226,7 +226,7 @@ public class TestIndexWriterThreadsToSegments : LuceneTestCase
                         // We lose: no indexing for us on this cycle
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("TEST: " + Thread.CurrentThread.GetName() + ": don't index");
+                            JavaSystem.Out.Println("TEST: " + Thread.CurrentThread.GetName() + ": don't index");
                         }
                     }
 

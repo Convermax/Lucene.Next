@@ -47,9 +47,9 @@ public partial class FSTCompiler<T>
     // node in the byte[] is the target node):
     internal long lastFrozenNode;
     // Reused temporarily while building the FST:
-    const int initalArcLen = 4;
-    internal int[] numBytesPerArc = new int[initalArcLen];
-    internal int[] numLabelBytesPerArc = new int[initalArcLen];
+    const int initialArcLen = 4;
+    internal int[] numBytesPerArc = new int[initialArcLen];
+    internal int[] numLabelBytesPerArc = new int[initialArcLen];
     internal readonly FixedLengthArcsBuffer fixedLengthArcsBuffer = new FixedLengthArcsBuffer();
     internal long arcCount;
     internal long nodeCount;

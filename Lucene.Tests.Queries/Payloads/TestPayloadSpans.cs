@@ -313,7 +313,7 @@ public class TestPayloadSpans : LuceneTestCase
         {
             foreach (string payload in payloadSet)
             {
-                JavaSystem.@out.Println("match:" + payload);
+                JavaSystem.Out.Println("match:" + payload);
             }
         }
 
@@ -410,7 +410,7 @@ public class TestPayloadSpans : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nSpans Dump --");
+                    JavaSystem.Out.Println("\nSpans Dump --");
                 }
 
                 collector.Reset();

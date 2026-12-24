@@ -237,15 +237,15 @@ internal sealed class SimpleTextBKDWriter : IDisposable
     {
         MutablePointTreeReaderUtils.Sort(config, maxDoc, reader, 0, checked((int)reader.Size()));
         OneDimensionBKDWriter oneDimWriter = new OneDimensionBKDWriter(@out, this);
-        reader.VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(oneDimWriter));
+        reader.VisitDocValues(new AnonymousIntersectVisitor(oneDimWriter));
         return oneDimWriter.Finish();
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         private OneDimensionBKDWriter oneDimWriter;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(OneDimensionBKDWriter oneDimWriter)
+        public AnonymousIntersectVisitor(OneDimensionBKDWriter oneDimWriter)
         {
             this.oneDimWriter = oneDimWriter;
         }

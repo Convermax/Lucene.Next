@@ -187,7 +187,7 @@ public class TestMaxFailuresRule : WithNestedTests
         {
             // failure
             lastTest = 'F';
-            JavaSystem.@out.Println(failure.GetMessage());
+            JavaSystem.Out.Println(failure.GetMessage());
         }
 
         public void TestFinished(Description description)

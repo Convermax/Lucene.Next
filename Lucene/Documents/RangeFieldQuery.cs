@@ -267,7 +267,7 @@ public abstract class RangeFieldQuery : Query
         return new AnonymousConstantScoreWeight(this, boost, this, scoreMode);
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         internal DocIdSetBuilder.BulkAdder adder;
         public override void Grow(int count)
@@ -313,7 +313,7 @@ public abstract class RangeFieldQuery : Query
 
         private readonly RangeFieldQuery pclass;
         private readonly DocIdSetBuilder result;
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(RangeFieldQuery pclass, DocIdSetBuilder result)
+        public AnonymousIntersectVisitor(RangeFieldQuery pclass, DocIdSetBuilder result)
         {
             this.pclass = pclass;
             this.result = result;
@@ -387,7 +387,7 @@ public abstract class RangeFieldQuery : Query
     {
         internal PointValues.IntersectVisitor GetIntersectVisitor(DocIdSetBuilder result)
         {
-            return new AnonymousLuceneIndexPointValuesIntersectVisitor(this.pclass, result);
+            return new AnonymousIntersectVisitor(this.pclass, result);
         }
 
         public override ScorerSupplier ScorerSupplier(LeafReaderContext context)

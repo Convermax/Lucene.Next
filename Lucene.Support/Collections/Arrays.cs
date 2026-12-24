@@ -311,11 +311,11 @@ public class Arrays
         return idx < minLen ? idx : (a.Length != b.Length ? minLen : -1);
     }
 
-    public static void SetAll<T>(T[] friendsCopy, Func<int, T> value)
+    public static void SetAll<T>(T[] array, Func<int, T> value)
     {
-        for (int i = 0; i < friendsCopy.Length; i++)
+        for (int i = 0; i < array.Length; i++)
         {
-            friendsCopy[i] = value(i);
+            array[i] = value(i);
         }
     }
 
@@ -382,14 +382,14 @@ public class Arrays
             target[i] = right >= end || left < middle && comparer.Compare(source[left], source[right]) <= 0 ? source[left++] : source[right++];
     }
 
-    public static LongStream Stream(long[] parentSplits)
+    public static LongStream Stream(long[] source)
     {
-        return new LongStream(parentSplits);
+        return new LongStream(source);
     }
 
-    public static Stream<T> Stream<T>(IEnumerable<T> parentSplits)
+    public static Stream<T> Stream<T>(IEnumerable<T> source)
     {
-        return new Stream<T>(parentSplits);
+        return new Stream<T>(source);
     }
 
     public static IntStream Stream(IEnumerable<int> enumerable)
@@ -424,15 +424,15 @@ public class Arrays
         return arr is null ? "null" : "[" + string.Join(", ", arr.Cast<object>().Select(JavaText.Format)) + "]";
     }
 
-    public static bool DeepEquals(float[][] queryVector1, float[][] queryVector2)
+    public static bool DeepEquals(float[][] first, float[][] second)
     {
-        if (ReferenceEquals(queryVector1, queryVector2))
+        if (ReferenceEquals(first, second))
             return true;
-        if (queryVector1 is null || queryVector2 is null || queryVector1.Length != queryVector2.Length)
+        if (first is null || second is null || first.Length != second.Length)
             return false;
-        for (var i = 0; i < queryVector1.Length; i++)
+        for (var i = 0; i < first.Length; i++)
         {
-            float[] a = queryVector1[i], b = queryVector2[i];
+            float[] a = first[i], b = second[i];
             if (ReferenceEquals(a, b))
                 continue;
             if (a is null || b is null || a.Length != b.Length)
@@ -446,9 +446,9 @@ public class Arrays
         return true;
     }
 
-    public static string DeepToString(float[][] queryVector)
+    public static string DeepToString(float[][] a)
     {
-        return queryVector is null ? "null" : "[" + string.Join(", ", queryVector.Select(vector => ToString((Array)vector))) + "]";
+        return a is null ? "null" : "[" + string.Join(", ", a.Select(vector => ToString((Array)vector))) + "]";
     }
 
     public static string FormatHex(byte[] id)
@@ -456,12 +456,12 @@ public class Arrays
         return Convert.ToHexString(id).ToLowerInvariant();
     }
 
-    public static int DeepHashCode(float[][] queryVector)
+    public static int DeepHashCode(float[][] a)
     {
-        if (queryVector is null)
+        if (a is null)
             return 0;
         var result = 1;
-        foreach (var vector in queryVector)
+        foreach (var vector in a)
         {
             var hash = 0;
             if (vector is not null)

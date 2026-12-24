@@ -32,7 +32,7 @@ public class TestWildcardRandom : LuceneTestCase
         writer.Dispose();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: setUp searcher=" + searcher);
+            JavaSystem.Out.Println("TEST: setUp searcher=" + searcher);
         }
     }
 
@@ -66,7 +66,7 @@ public class TestWildcardRandom : LuceneTestCase
         string filledPattern = FillPattern(pattern);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: run wildcard pattern=" + pattern + " filled=" + filledPattern);
+            JavaSystem.Out.Println("TEST: run wildcard pattern=" + pattern + " filled=" + filledPattern);
         }
 
         Query wq = new WildcardQuery(new Term("field", filledPattern));

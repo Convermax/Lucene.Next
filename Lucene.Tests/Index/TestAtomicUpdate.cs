@@ -31,7 +31,7 @@ public class TestAtomicUpdate : LuceneTestCase
             catch (Exception e)
             {
                 failure = e;
-                e.PrintStackTrace(JavaSystem.@out);
+                e.PrintStackTrace(JavaSystem.Out);
                 throw new Exception(nameof(Exception), e);
             }
         }

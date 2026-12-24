@@ -47,7 +47,7 @@ public class TestInfoStream : LuceneTestCase
         IndexWriterConfig iwc = new IndexWriterConfig(null);
         AtomicBoolean seenTestPoint = new AtomicBoolean();
         iwc.SetInfoStream(new AnonymousInfoStream1(seenTestPoint));
-        IndexWriter iw = new AnonymousLuceneIndexIndexWriter(dir, iwc);
+        IndexWriter iw = new AnonymousIndexWriter(dir, iwc);
         iw.AddDocument(new Document());
         iw.Dispose();
         dir.Dispose();
@@ -81,9 +81,9 @@ public class TestInfoStream : LuceneTestCase
         }
     }
 
-    private sealed class AnonymousLuceneIndexIndexWriter : IndexWriter
+    private sealed class AnonymousIndexWriter : IndexWriter
     {
-        public AnonymousLuceneIndexIndexWriter(Directory d, IndexWriterConfig conf) : base(d, conf)
+        public AnonymousIndexWriter(Directory d, IndexWriterConfig conf) : base(d, conf)
         {
         }
 

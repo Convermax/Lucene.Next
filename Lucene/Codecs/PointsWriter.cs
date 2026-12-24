@@ -44,12 +44,12 @@ public abstract class PointsWriter : IDisposable
         WriteField(fieldInfo, new AnonymousPointsReader(mergeState, fieldInfo, finalMaxPointCount));
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         private MergeState.DocMap docMap;
         private PointValues.IntersectVisitor mergedVisitor;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(MergeState.DocMap docMap, PointValues.IntersectVisitor mergedVisitor)
+        public AnonymousIntersectVisitor(MergeState.DocMap docMap, PointValues.IntersectVisitor mergedVisitor)
         {
             this.docMap = docMap;
             this.mergedVisitor = mergedVisitor;
@@ -84,13 +84,13 @@ public abstract class PointsWriter : IDisposable
         }
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesPointTree : PointValues.PointTree
+    private sealed class AnonymousPointTree : PointValues.PointTree
     {
         private MergeState mergeState;
         private string fieldName;
         private long finalMaxPointCount;
 
-        public AnonymousLuceneIndexPointValuesPointTree(MergeState mergeState, string fieldName, long finalMaxPointCount)
+        public AnonymousPointTree(MergeState mergeState, string fieldName, long finalMaxPointCount)
         {
             this.mergeState = mergeState;
             this.fieldName = fieldName;
@@ -168,7 +168,7 @@ public abstract class PointsWriter : IDisposable
                 }
 
                 MergeState.DocMap docMap = mergeState.docMaps[i];
-                values.GetPointTree().VisitDocValues(new AnonymousLuceneIndexPointValuesIntersectVisitor(docMap, mergedVisitor));
+                values.GetPointTree().VisitDocValues(new AnonymousIntersectVisitor(docMap, mergedVisitor));
             }
         }
 
@@ -193,7 +193,7 @@ public abstract class PointsWriter : IDisposable
 
         public override PointValues.PointTree GetPointTree()
         {
-            return new AnonymousLuceneIndexPointValuesPointTree(mergeState, fieldName, finalMaxPointCount);
+            return new AnonymousPointTree(mergeState, fieldName, finalMaxPointCount);
         }
 
         public override byte[] GetMinPackedValue()

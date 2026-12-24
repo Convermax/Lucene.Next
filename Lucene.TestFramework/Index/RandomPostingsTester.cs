@@ -57,7 +57,7 @@ public class RandomPostingsTester : JUnitAssert
         int numFields = TestUtil.NextInt(random, 1, 5);
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: " + numFields + " fields");
+            JavaSystem.Out.Println("TEST: " + numFields + " fields");
         }
 
         maxDoc = 0;
@@ -158,7 +158,7 @@ public class RandomPostingsTester : JUnitAssert
 
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: done init postings; " + allTerms.Count() + " total terms, across " + fieldInfos.Count() + " fields");
+            JavaSystem.Out.Println("TEST: done init postings; " + allTerms.Count() + " total terms, across " + fieldInfos.Count() + " fields");
         }
     }
 
@@ -651,7 +651,7 @@ public class RandomPostingsTester : JUnitAssert
         int maxIndexOption = Arrays.AsList(Enum.GetValues<IndexOptions>()).IndexOf(maxAllowed);
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("\nTEST: now build index");
+            JavaSystem.Out.Println("\nTEST: now build index");
         }
 
         FieldInfo[] newFieldInfoArray = new FieldInfo[fields.Count];
@@ -693,10 +693,10 @@ public class RandomPostingsTester : JUnitAssert
 
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: after indexing: files=");
+            JavaSystem.Out.Println("TEST: after indexing: files=");
             foreach (string file in dir.ListAll())
             {
-                JavaSystem.@out.Println("  " + file + ": " + dir.FileLength(file) + " bytes");
+                JavaSystem.Out.Println("  " + file + ": " + dir.FileLength(file) + " bytes");
             }
         }
 
@@ -788,7 +788,7 @@ public class RandomPostingsTester : JUnitAssert
     {
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("  verifyEnum: options=" + JavaText.Format(options) + " maxTestOptions=" + maxTestOptions);
+            JavaSystem.Out.Println("  verifyEnum: options=" + JavaText.Format(options) + " maxTestOptions=" + maxTestOptions);
         }
 
         // Make sure TermsEnum really is positioned on the
@@ -829,7 +829,7 @@ public class RandomPostingsTester : JUnitAssert
 
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("  get DocsEnum (but we won't check positions) flags=" + flags);
+                    JavaSystem.Out.Println("  get DocsEnum (but we won't check positions) flags=" + flags);
                 }
 
                 threadState.reusePostingsEnum = termsEnum.Postings(prevPostingsEnum, flags);
@@ -839,7 +839,7 @@ public class RandomPostingsTester : JUnitAssert
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("  get DocsEnum");
+                    JavaSystem.Out.Println("  get DocsEnum");
                 }
 
                 if (options.Contains(Option.REUSE_ENUMS) && random.NextInt(10) < 9)
@@ -871,7 +871,7 @@ public class RandomPostingsTester : JUnitAssert
 
             if (LuceneTestCase.VERBOSE)
             {
-                JavaSystem.@out.Println("  get DocsEnum flags=" + flags);
+                JavaSystem.Out.Println("  get DocsEnum flags=" + flags);
             }
 
             threadState.reusePostingsEnum = termsEnum.Postings(prevPostingsEnum, flags);
@@ -885,15 +885,15 @@ public class RandomPostingsTester : JUnitAssert
         {
             if (prevPostingsEnum == null)
             {
-                JavaSystem.@out.Println("  got enum=" + postingsEnum);
+                JavaSystem.Out.Println("  got enum=" + postingsEnum);
             }
             else if (prevPostingsEnum == postingsEnum)
             {
-                JavaSystem.@out.Println("  got reuse enum=" + postingsEnum);
+                JavaSystem.Out.Println("  got reuse enum=" + postingsEnum);
             }
             else
             {
-                JavaSystem.@out.Println("  got enum=" + postingsEnum + " (reuse of " + prevPostingsEnum + " failed)");
+                JavaSystem.Out.Println("  got enum=" + postingsEnum + " (reuse of " + prevPostingsEnum + " failed)");
             }
         }
 
@@ -904,7 +904,7 @@ public class RandomPostingsTester : JUnitAssert
             stopAt = random.NextInt(expected.docFreq - 1);
             if (LuceneTestCase.VERBOSE)
             {
-                JavaSystem.@out.Println("  will not consume all docs (" + stopAt + " vs " + expected.docFreq + ")");
+                JavaSystem.Out.Println("  will not consume all docs (" + stopAt + " vs " + expected.docFreq + ")");
             }
         }
         else
@@ -912,7 +912,7 @@ public class RandomPostingsTester : JUnitAssert
             stopAt = expected.docFreq;
             if (LuceneTestCase.VERBOSE)
             {
-                JavaSystem.@out.Println("  consume all docs");
+                JavaSystem.Out.Println("  consume all docs");
             }
         }
 
@@ -929,26 +929,26 @@ public class RandomPostingsTester : JUnitAssert
         {
             if (options.Contains(Option.SKIPPING))
             {
-                JavaSystem.@out.Println("  skipChance=" + skipChance + " numSkips=" + numSkips);
+                JavaSystem.Out.Println("  skipChance=" + skipChance + " numSkips=" + numSkips);
             }
             else
             {
-                JavaSystem.@out.Println("  no skipping");
+                JavaSystem.Out.Println("  no skipping");
             }
 
             if (doCheckFreqs)
             {
-                JavaSystem.@out.Println("  freqAskChance=" + freqAskChance);
+                JavaSystem.Out.Println("  freqAskChance=" + freqAskChance);
             }
 
             if (doCheckPayloads)
             {
-                JavaSystem.@out.Println("  payloadCheckChance=" + payloadCheckChance);
+                JavaSystem.Out.Println("  payloadCheckChance=" + payloadCheckChance);
             }
 
             if (doCheckOffsets)
             {
-                JavaSystem.@out.Println("  offsetCheckChance=" + offsetCheckChance);
+                JavaSystem.Out.Println("  offsetCheckChance=" + offsetCheckChance);
             }
         }
 
@@ -997,7 +997,7 @@ public class RandomPostingsTester : JUnitAssert
                     int target = random.NextBoolean() ? maxDoc : PostingsEnum.NO_MORE_DOCS;
                     if (LuceneTestCase.VERBOSE)
                     {
-                        JavaSystem.@out.Println("  now advance to end (target=" + target + ")");
+                        JavaSystem.Out.Println("  now advance to end (target=" + target + ")");
                     }
 
                     AssertEquals("DocsEnum should have ended but didn't", PostingsEnum.NO_MORE_DOCS, postingsEnum.Advance(target));
@@ -1009,11 +1009,11 @@ public class RandomPostingsTester : JUnitAssert
                     {
                         if (targetDocID != -1)
                         {
-                            JavaSystem.@out.Println("  now advance to random target=" + targetDocID + " (" + expected.upto + " of " + stopAt + ") current=" + postingsEnum.DocID());
+                            JavaSystem.Out.Println("  now advance to random target=" + targetDocID + " (" + expected.upto + " of " + stopAt + ") current=" + postingsEnum.DocID());
                         }
                         else
                         {
-                            JavaSystem.@out.Println("  now advance to known-exists target=" + expected.DocID() + " (" + expected.upto + " of " + stopAt + ") current=" + postingsEnum.DocID());
+                            JavaSystem.Out.Println("  now advance to known-exists target=" + expected.DocID() + " (" + expected.upto + " of " + stopAt + ") current=" + postingsEnum.DocID());
                         }
                     }
 
@@ -1026,7 +1026,7 @@ public class RandomPostingsTester : JUnitAssert
                 expected.NextDoc();
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("  now nextDoc to " + expected.DocID() + " (" + expected.upto + " of " + stopAt + ")");
+                    JavaSystem.Out.Println("  now nextDoc to " + expected.DocID() + " (" + expected.upto + " of " + stopAt + ")");
                 }
 
                 int docID = postingsEnum.NextDoc();
@@ -1041,7 +1041,7 @@ public class RandomPostingsTester : JUnitAssert
             {
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("    now freq()=" + expected.Freq());
+                    JavaSystem.Out.Println("    now freq()=" + expected.Freq());
                 }
 
                 int freq = postingsEnum.Freq();
@@ -1066,7 +1066,7 @@ public class RandomPostingsTester : JUnitAssert
                     int pos = expected.NextPosition();
                     if (LuceneTestCase.VERBOSE)
                     {
-                        JavaSystem.@out.Println("    now nextPosition to " + pos);
+                        JavaSystem.Out.Println("    now nextPosition to " + pos);
                     }
 
                     AssertEquals("position is wrong", pos, postingsEnum.NextPosition());
@@ -1077,7 +1077,7 @@ public class RandomPostingsTester : JUnitAssert
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                JavaSystem.@out.Println("      now check expectedPayload length=" + (expectedPayload == null ? 0 : expectedPayload.length));
+                                JavaSystem.Out.Println("      now check expectedPayload length=" + (expectedPayload == null ? 0 : expectedPayload.length));
                             }
 
                             if (expectedPayload == null || expectedPayload.length == 0)
@@ -1103,7 +1103,7 @@ public class RandomPostingsTester : JUnitAssert
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                JavaSystem.@out.Println("      skip check payload length=" + (expectedPayload == null ? 0 : expectedPayload.length));
+                                JavaSystem.Out.Println("      skip check payload length=" + (expectedPayload == null ? 0 : expectedPayload.length));
                             }
                         }
                     }
@@ -1114,7 +1114,7 @@ public class RandomPostingsTester : JUnitAssert
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                JavaSystem.@out.Println("      now check offsets: startOff=" + expected.StartOffset() + " endOffset=" + expected.EndOffset());
+                                JavaSystem.Out.Println("      now check offsets: startOff=" + expected.StartOffset() + " endOffset=" + expected.EndOffset());
                             }
 
                             AssertEquals("startOffset is wrong", expected.StartOffset(), postingsEnum.StartOffset());
@@ -1124,7 +1124,7 @@ public class RandomPostingsTester : JUnitAssert
                         {
                             if (LuceneTestCase.VERBOSE)
                             {
-                                JavaSystem.@out.Println("      skip check offsets");
+                                JavaSystem.Out.Println("      skip check offsets");
                             }
                         }
                     }
@@ -1132,7 +1132,7 @@ public class RandomPostingsTester : JUnitAssert
                     {
                         if (LuceneTestCase.VERBOSE)
                         {
-                            JavaSystem.@out.Println("      now check offsets are -1");
+                            JavaSystem.Out.Println("      now check offsets are -1");
                         }
 
                         AssertEquals("startOffset isn't -1", -1, postingsEnum.StartOffset());
@@ -1539,11 +1539,11 @@ public class RandomPostingsTester : JUnitAssert
                 {
                     if (useTermOrd)
                     {
-                        JavaSystem.@out.Println("\nTEST: seek to term=" + fieldAndTerm.field + ":" + fieldAndTerm.term.Utf8ToString() + " using ord=" + fieldAndTerm.ord);
+                        JavaSystem.Out.Println("\nTEST: seek to term=" + fieldAndTerm.field + ":" + fieldAndTerm.term.Utf8ToString() + " using ord=" + fieldAndTerm.ord);
                     }
                     else
                     {
-                        JavaSystem.@out.Println("\nTEST: seek to term=" + fieldAndTerm.field + ":" + fieldAndTerm.term.Utf8ToString());
+                        JavaSystem.Out.Println("\nTEST: seek to term=" + fieldAndTerm.field + ":" + fieldAndTerm.term.Utf8ToString());
                     }
                 }
             }
@@ -1554,7 +1554,7 @@ public class RandomPostingsTester : JUnitAssert
                 fieldAndTerm = termStateTerms[idx];
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("\nTEST: seek using TermState to term=" + fieldAndTerm.field + ":" + fieldAndTerm.term.Utf8ToString());
+                    JavaSystem.Out.Println("\nTEST: seek using TermState to term=" + fieldAndTerm.field + ":" + fieldAndTerm.term.Utf8ToString());
                 }
 
                 termState = termStates[idx];
@@ -1640,7 +1640,7 @@ public class RandomPostingsTester : JUnitAssert
                 // Try same term again
                 if (LuceneTestCase.VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: try enum again on same term");
+                    JavaSystem.Out.Println("TEST: try enum again on same term");
                 }
 
                 VerifyEnum(random, threadState, fieldAndTerm.field, fieldAndTerm.term, termsEnum, maxTestOptions, maxIndexOptions, options, alwaysTestMax);

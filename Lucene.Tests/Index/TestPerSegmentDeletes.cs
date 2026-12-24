@@ -180,7 +180,7 @@ public class TestPerSegmentDeletes : LuceneTestCase
             return;
         for (int x = 0; x < bits.Length(); x++)
         {
-            JavaSystem.@out.Println(x + ":" + bits[x]);
+            JavaSystem.Out.Println(x + ":" + bits[x]);
         }
     }
 

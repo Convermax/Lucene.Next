@@ -107,10 +107,10 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
         public override LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             DoubleValues @in = inner.GetValues(ctx, scores);
-            return new AnonymousLuceneUtilLongValues(@in);
+            return new AnonymousLongValues(@in);
         }
 
-        private sealed class AnonymousLuceneUtilLongValues : LongValues
+        private sealed class AnonymousLongValues : LongValues
         {
             public override long LongValue()
             {
@@ -123,7 +123,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             }
 
             private readonly DoubleValues @in;
-            public AnonymousLuceneUtilLongValues(DoubleValues @in)
+            public AnonymousLongValues(DoubleValues @in)
             {
                 this.@in = @in;
             }
@@ -176,10 +176,10 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
         public override LongValues GetValues(LeafReaderContext ctx, DoubleValues scores)
         {
             DoubleValues @in = inner.GetValues(ctx, scores);
-            return new AnonymousLuceneUtilLongValues1(@in);
+            return new AnonymousLongValues1(@in);
         }
 
-        private sealed class AnonymousLuceneUtilLongValues1 : LongValues
+        private sealed class AnonymousLongValues1 : LongValues
         {
             public override long LongValue()
             {
@@ -192,7 +192,7 @@ public abstract class DoubleValuesSource /* : SegmentCacheable*/
             }
 
             private readonly DoubleValues @in;
-            public AnonymousLuceneUtilLongValues1(DoubleValues @in)
+            public AnonymousLongValues1(DoubleValues @in)
             {
                 this.@in = @in;
             }

@@ -218,7 +218,6 @@ internal sealed class FSTSuffixNodeCache<T> : Accountable
         private PagedGrowableWriter copiedNodeAddress;
         internal long count;
         internal long mask;
-        private FSTSuffixNodeCache<T> fSTSuffixNodeCache;
 
         // storing the byte slice from the FST for nodes we added to the hash so that we don't need to
         // look up from the FST itself, so the FST bytes can stream directly to disk as append-only
@@ -252,12 +251,6 @@ internal sealed class FSTSuffixNodeCache<T> : Accountable
                 throw new InvalidOperationException("size must be a power-of-2; got size=" + size + " mask=" + mask);
             copiedNodes = new ByteBlockPool(new ByteBlockPool.DirectAllocator());
             bytesReader = new ByteBlockPoolReverseBytesReader(copiedNodes);
-        }
-
-        public PagedGrowableHash(FSTSuffixNodeCache<T> fSTSuffixNodeCache, FSTSuffixNodeCache<T> pclass)
-        {
-            this.pclass = pclass;
-            this.fSTSuffixNodeCache = fSTSuffixNodeCache;
         }
 
         /// <summary>

@@ -96,7 +96,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("[" + Thread.CurrentThread.GetName() + "]: launch reopen thread");
+                    JavaSystem.Out.Println("[" + Thread.CurrentThread.GetName() + "]: launch reopen thread");
                 }
 
                 int iterations = 0;
@@ -121,8 +121,8 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: reopen thread hit exc");
-                    t.PrintStackTrace(JavaSystem.@out);
+                    JavaSystem.Out.Println("TEST: reopen thread hit exc");
+                    t.PrintStackTrace(JavaSystem.Out);
                 }
 
                 this.pclass.failed.Set(true);
@@ -205,7 +205,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         AssertTrue(warmCalled);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: now close SearcherManager");
+            JavaSystem.Out.Println("TEST: now close SearcherManager");
         }
 
         mgr.Dispose();
@@ -227,7 +227,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         SearcherManager searcherManager = Random().NextBoolean() ? new SearcherManager(dir, factory) : new SearcherManager(writer, Random().NextBoolean(), false, factory);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("sm created");
+            JavaSystem.Out.Println("sm created");
         }
 
         IndexSearcher searcher = searcherManager.Acquire();
@@ -248,13 +248,13 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
         thread.Start();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("THREAD started");
+            JavaSystem.Out.Println("THREAD started");
         }
 
         awaitEnterWarm.Await();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("NOW call close");
+            JavaSystem.Out.Println("NOW call close");
         }
 
         searcherManager.Dispose();
@@ -330,7 +330,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
                 triedReopen.Set(true);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("NOW call maybeRefresh");
+                    JavaSystem.Out.Println("NOW call maybeRefresh");
                 }
 
                 searcherManager.MaybeRefresh();
@@ -343,8 +343,8 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("FAIL: unexpected exc");
-                    e.PrintStackTrace(JavaSystem.@out);
+                    JavaSystem.Out.Println("FAIL: unexpected exc");
+                    e.PrintStackTrace(JavaSystem.Out);
                 }
 
                 exc[0] = e;
@@ -543,11 +543,11 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
     private class MyFilterDirectoryReader : FilterDirectoryReader
     {
-        public MyFilterDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+        public MyFilterDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousSubReaderWrapper())
         {
         }
 
-        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
+        private sealed class AnonymousSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
         {
             public override LeafReader Wrap(LeafReader reader)
             {
@@ -702,7 +702,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: index count=" + writerRef.Get().GetDocStats().maxDoc);
+                    JavaSystem.Out.Println("TEST: index count=" + writerRef.Get().GetDocStats().maxDoc);
                 }
             }
             catch (IOException ioe)
@@ -758,7 +758,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: search totCount=" + totCount);
+                    JavaSystem.Out.Println("TEST: search totCount=" + totCount);
                 }
             }
             catch (IOException ioe)
@@ -805,7 +805,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: refresh count=" + refreshCount + " aceCount=" + aceCount);
+                    JavaSystem.Out.Println("TEST: refresh count=" + refreshCount + " aceCount=" + aceCount);
                 }
             }
             catch (IOException ioe)
@@ -855,7 +855,7 @@ public class TestSearcherManager : ThreadedIndexingAndSearchingTestCase
 
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: close count=" + closeCount + " aceCount=" + aceCount);
+                    JavaSystem.Out.Println("TEST: close count=" + closeCount + " aceCount=" + aceCount);
                 }
             }
             catch (IOException ioe)

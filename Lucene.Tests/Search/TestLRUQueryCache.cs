@@ -1814,7 +1814,7 @@ public class TestLRUQueryCache : LuceneTestCase
     // a reader whose sole purpose is to not be cacheable
     private class DummyDirectoryReader : FilterDirectoryReader
     {
-        public DummyDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+        public DummyDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousSubReaderWrapper())
         {
         }
 
@@ -1835,7 +1835,7 @@ public class TestLRUQueryCache : LuceneTestCase
             }
         }
 
-        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
+        private sealed class AnonymousSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
         {
             public override LeafReader Wrap(LeafReader reader)
             {
@@ -3411,7 +3411,7 @@ public class TestLRUQueryCache : LuceneTestCase
             thread.SetPriority(ThreadPriority.Normal);
             thread.SetUncaughtExceptionHandler((t, e) =>
             {
-                JavaSystem.err.Println("Uncaught exception in thread " + t.GetName() + ": " + e.GetMessage());
+                JavaSystem.Err.Println("Uncaught exception in thread " + t.GetName() + ": " + e.GetMessage());
                 e.PrintStackTrace();
             });
             return thread;

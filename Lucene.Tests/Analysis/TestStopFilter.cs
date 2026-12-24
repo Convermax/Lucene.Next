@@ -173,7 +173,7 @@ public class TestStopFilter : BaseTokenStreamTestCase
     {
         if (VERBOSE)
         {
-            JavaSystem.@out.Println(s);
+            JavaSystem.Out.Println(s);
         }
     }
 }

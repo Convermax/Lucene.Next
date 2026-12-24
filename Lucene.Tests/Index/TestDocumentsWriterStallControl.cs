@@ -232,7 +232,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
                         }
                         catch (System.Threading.ThreadInterruptedException e)
                         {
-                            JavaSystem.@out.Println("[Waiter] got interrupted - wait count: " + sync.waiter.GetCount());
+                            JavaSystem.Out.Println("[Waiter] got interrupted - wait count: " + sync.waiter.GetCount());
                             throw new Util.ThreadInterruptedException(e);
                         }
                     }
@@ -285,7 +285,7 @@ public class TestDocumentsWriterStallControl : LuceneTestCase
                         }
                         catch (System.Threading.ThreadInterruptedException e)
                         {
-                            JavaSystem.@out.Println("[Updater] got interrupted - wait count: " + sync.waiter.GetCount());
+                            JavaSystem.Out.Println("[Updater] got interrupted - wait count: " + sync.waiter.GetCount());
                             throw new Util.ThreadInterruptedException(e);
                         }
 

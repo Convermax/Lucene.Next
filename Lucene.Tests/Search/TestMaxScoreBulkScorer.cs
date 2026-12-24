@@ -201,7 +201,7 @@ public class TestMaxScoreBulkScorer : LuceneTestCase
                     scorer.SetMinCompetitiveScore(MathUtils.NextUp(2 + 1));
                     break;
                 default:
-                    JavaSystem.@out.Println(i);
+                    JavaSystem.Out.Println(i);
                     Fail();
                     break;
             }

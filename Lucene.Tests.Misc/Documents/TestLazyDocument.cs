@@ -118,7 +118,7 @@ public class TestLazyDocument : LuceneTestCase
             }
 
             if (VERBOSE)
-                JavaSystem.@out.Println("numFieldValues == " + numFieldValues);
+                JavaSystem.Out.Println("numFieldValues == " + numFieldValues);
             AssertEquals("numFieldValues", 1 + (NUM_VALUES * FIELDS.Length), numFieldValues);
             foreach (string subfieldName in fieldValueCounts.KeySet())
             {

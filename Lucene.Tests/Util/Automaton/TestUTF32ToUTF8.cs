@@ -250,10 +250,10 @@ public class TestUTF32ToUTF8 : LuceneTestCase
                 }
                 catch (Exception)
                 {
-                    JavaSystem.@out.Println(codepoints.Length + " codepoints:");
+                    JavaSystem.Out.Println(codepoints.Length + " codepoints:");
                     for (int j = 0; j < codepoints.Length; j++)
                     {
-                        JavaSystem.@out.Println("  " + Integer.ToHexString(codepoints[j]));
+                        JavaSystem.Out.Println("  " + Integer.ToHexString(codepoints[j]));
                     }
 
                     throw;

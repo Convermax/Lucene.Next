@@ -651,6 +651,11 @@ sealed partial class Translator
     {
         ["asShortBuffer"] = "AsShortBuffer", ["asIntBuffer"] = "AsIntBuffer", ["asLongBuffer"] = "AsLongBuffer", ["asFloatBuffer"] = "AsFloatBuffer",
         ["close"] = "Dispose", ["iterator"] = "GetEnumerator", ["hashCode"] = "GetHashCode", ["getClass"] = "GetType", ["toArray"] = "ToArray",
+        // JavaCC and JFlex write these in the style of C
+        ["add_escapes"] = "AddEscapes", ["enable_tracing"] = "EnableTracing", ["disable_tracing"] = "DisableTracing", ["trace_enabled"] = "TraceEnabled",
+        ["jj_consume_token"] = "JjConsumeToken", ["jj_scan_token"] = "JjScanToken", ["jj_ntk_f"] = "JjNtkF", ["jj_save"] = "JjSave",
+        ["jj_add_error_token"] = "JjAddErrorToken", ["jj_rescan_token"] = "JjRescanToken",
+        ["zzUnpackcmap_top"] = "ZzUnpackcmapTop", ["zzUnpackcmap_blocks"] = "ZzUnpackcmapBlocks",
     };
 
     private static readonly HashSet<string> Keywords =
@@ -1210,7 +1215,7 @@ sealed partial class Translator
                 if (c == "BYTES") return Put("sizeof(" + primitive + ")", x, i + 3);
             }
 
-            if (two == "System.out") return Put("JavaSystem.@out", x, i + 3);
+            if (two is "System.out" or "System.err") return Put("JavaSystem." + Capitalized(two[7..]), x, i + 3);
             if (n == "." && char.IsUpper(name[0]))
             {
                 if (i + 4 < t.Count && t.Reads(i + 2, "values", "(", ")") && !types.ContainsKey(name)) return Put($"Enum.GetValues<{name}>()", x, i + 5);
@@ -2217,7 +2222,7 @@ sealed partial class Translator
             }
 
             foreach (Token y in reached) y.Text = up + "." + y.Text;
-            string stem = "Anonymous" + Regex.Replace(parent[0].Text, @"\W", "");
+            string stem = "Anonymous" + parent.TakeWhile(y => y.Text != "<").Last().Text.Split('.')[^1];
             string name = Enumerable.Range(1, 999).Select(j => stem + j).Prepend(stem).First(n => !taken.Contains(n));
             taken.Add(name);
             bool needsOuter = reached.Count > 0 || whole;

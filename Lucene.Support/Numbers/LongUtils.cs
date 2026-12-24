@@ -13,9 +13,9 @@ public class LongUtils
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int CompareUnsigned(long norm1, long norm2)
+    public static int CompareUnsigned(long x, long y)
     {
-        return unchecked((ulong)norm1).CompareTo(unchecked((ulong)norm2));
+        return unchecked((ulong)x).CompareTo(unchecked((ulong)y));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]

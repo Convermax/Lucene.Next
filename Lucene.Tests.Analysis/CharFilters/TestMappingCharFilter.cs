@@ -290,7 +290,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST iter=" + iter);
+                JavaSystem.Out.Println("\nTEST iter=" + iter);
             }
 
             char endLetter = (char)TestUtil.NextInt(random, 'b', 'z');
@@ -299,7 +299,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
             int numMappings = AtLeast(5);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  mappings:");
+                JavaSystem.Out.Println("  mappings:");
             }
 
             while (map.Count < numMappings)
@@ -312,7 +312,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                     builder.Add(key, value);
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("    " + key + " -> " + value);
+                        JavaSystem.Out.Println("    " + key + " -> " + value);
                     }
                 }
             }
@@ -320,7 +320,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
             NormalizeCharMap charMap = builder.Build();
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("  test random documents...");
+                JavaSystem.Out.Println("  test random documents...");
             }
 
             for (int iter2 = 0; iter2 < 100; iter2++)
@@ -328,7 +328,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                 string content = TestUtil.RandomSimpleStringRange(random, 'a', endLetter, AtLeast(1000));
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("  content=" + content);
+                    JavaSystem.Out.Println("  content=" + content);
                 }
 
                 // Do stupid dog-slow mapping:
@@ -376,7 +376,7 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                         // We found a match here!
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("    match=" + content.Substring(charIdx, matchLen) + " @ off=" + charIdx + " repl=" + matchRepl);
+                            JavaSystem.Out.Println("    match=" + content.Substring(charIdx, matchLen) + " @ off=" + charIdx + " repl=" + matchRepl);
                         }
 
                         output.Append(matchRepl);
@@ -421,13 +421,13 @@ public class TestMappingCharFilter : BaseTokenStreamTestCase
                 string expected = output.ToString();
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Print("    expected:");
+                    JavaSystem.Out.Print("    expected:");
                     for (int charIdx2 = 0; charIdx2 < expected.Length; charIdx2++)
                     {
-                        JavaSystem.@out.Print(" " + expected.CharAt(charIdx2) + "/" + inputOffsets[charIdx2]);
+                        JavaSystem.Out.Print(" " + expected.CharAt(charIdx2) + "/" + inputOffsets[charIdx2]);
                     }
 
-                    JavaSystem.@out.Println();
+                    JavaSystem.Out.Println();
                 }
 
                 MappingCharFilter mapFilter = new MappingCharFilter(charMap, new StringReader(content));

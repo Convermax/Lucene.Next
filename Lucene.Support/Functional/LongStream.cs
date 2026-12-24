@@ -34,11 +34,11 @@ public class LongStream
         return new LongStream(longs);
     }
 
-    public Stream<T> MapToObj<T>(Func<long, T> toString)
+    public Stream<T> MapToObj<T>(Func<long, T> function)
     {
         Consume();
-        ArgumentNullException.ThrowIfNull(toString);
-        return new Stream<T>(enumerable.Select(toString));
+        ArgumentNullException.ThrowIfNull(function);
+        return new Stream<T>(enumerable.Select(function));
     }
 
     public LongStream Filter(Func<long, bool> value)

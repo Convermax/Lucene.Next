@@ -30,15 +30,15 @@ public class Test2BDocs : LuceneTestCase
             w.AddDocument(doc);
             if (i % (10 * 1000 * 1000) == 0)
             {
-                JavaSystem.@out.Println("indexed: " + i);
-                JavaSystem.@out.Flush();
+                JavaSystem.Out.Println("indexed: " + i);
+                JavaSystem.Out.Flush();
             }
         }
 
         w.ForceMerge(1);
         w.Dispose();
-        JavaSystem.@out.Println("verifying...");
-        JavaSystem.@out.Flush();
+        JavaSystem.Out.Println("verifying...");
+        JavaSystem.Out.Flush();
         DirectoryReader r = DirectoryReader.Open(dir);
         BytesRef term = new BytesRef(1);
         term.bytes[0] = (byte)'a';
@@ -90,7 +90,7 @@ public class Test2BDocs : LuceneTestCase
         r.Dispose();
         dir.Dispose();
         long end = JavaSystem.NanoTime();
-        JavaSystem.@out.Println("Skip count=" + skips + " seconds=" + TimeUnit.NANOSECONDS.ToSeconds(end - start));
+        JavaSystem.Out.Println("Skip count=" + skips + " seconds=" + TimeUnit.NANOSECONDS.ToSeconds(end - start));
         if (Asserts.Enabled && !(skips > 0))
             throw new InvalidOperationException("skips>0");
     }

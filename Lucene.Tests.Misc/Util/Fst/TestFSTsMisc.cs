@@ -37,7 +37,7 @@ public class TestFSTsMisc : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("\nTEST: iter " + iter);
+                JavaSystem.Out.Println("\nTEST: iter " + iter);
             }
 
             for (int inputMode = 0; inputMode < 2; inputMode++)
@@ -63,7 +63,7 @@ public class TestFSTsMisc : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: now test UpToTwoPositiveIntOutputs");
+                JavaSystem.Out.Println("TEST: now test UpToTwoPositiveIntOutputs");
             }
 
             UpToTwoPositiveIntOutputs outputs = UpToTwoPositiveIntOutputs.GetSingleton(true);
@@ -108,7 +108,7 @@ public class TestFSTsMisc : LuceneTestCase
         {
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: now test OneOrMoreOutputs");
+                JavaSystem.Out.Println("TEST: now test OneOrMoreOutputs");
             }
 
             PositiveIntOutputs _outputs = PositiveIntOutputs.GetSingleton();

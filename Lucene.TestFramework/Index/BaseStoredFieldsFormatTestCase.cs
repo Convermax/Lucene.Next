@@ -44,7 +44,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
         Dictionary<string, Document> docs = new Dictionary<string, Document>();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: build index docCount=" + docCount);
+            JavaSystem.Out.Println("TEST: build index docCount=" + docCount);
         }
 
         FieldType customType2 = new FieldType();
@@ -58,7 +58,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
             docs.Put(id, doc);
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: add doc id=" + id);
+                JavaSystem.Out.Println("TEST: add doc id=" + id);
             }
 
             foreach (int field in fieldIDs)
@@ -82,7 +82,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 string delID = "" + rand.NextInt(i);
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: delete doc id=" + delID);
+                    JavaSystem.Out.Println("TEST: delete doc id=" + delID);
                 }
 
                 w.DeleteDocuments(new Term("id", delID));
@@ -92,7 +92,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: " + docs.Count + " docs in index; now load fields");
+            JavaSystem.Out.Println("TEST: " + docs.Count + " docs in index; now load fields");
         }
 
         if (docs.Count > 0)
@@ -105,7 +105,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                 StoredFields storedFields = r.StoredFields();
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: cycle x=" + x + " r=" + r);
+                    JavaSystem.Out.Println("TEST: cycle x=" + x + " r=" + r);
                 }
 
                 int num = AtLeast(100);
@@ -114,7 +114,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                     string testID = idsList[rand.NextInt(idsList.Length)];
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: test id=" + testID);
+                        JavaSystem.Out.Println("TEST: test id=" + testID);
                     }
 
                     TopDocs hits = s.Search(new TermQuery(new Term("id", testID)), 1);
@@ -650,11 +650,11 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
 
     private class DummyFilterDirectoryReader : FilterDirectoryReader
     {
-        public DummyFilterDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper())
+        public DummyFilterDirectoryReader(DirectoryReader @in) : base(@in, new AnonymousSubReaderWrapper())
         {
         }
 
-        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
+        private sealed class AnonymousSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
         {
             public override LeafReader Wrap(LeafReader reader)
             {
@@ -993,7 +993,7 @@ public abstract class BaseStoredFieldsFormatTestCase : BaseIndexFileFormatTestCa
                         string testID = addedIds[Random().NextInt(addedIds.Count)];
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("TEST: test id=" + testID);
+                            JavaSystem.Out.Println("TEST: test id=" + testID);
                         }
 
                         TopDocs hits = searcher.Search(new TermQuery(new Term("id", testID)), 1);

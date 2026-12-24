@@ -20,13 +20,13 @@ public class SorterBenchmark
             throw new InvalidOperationException("Disable assertions to run the benchmark");
         Random random = new Random(unchecked((int)JavaSystem.NanoTime()));
         int seed = random.NextInt();
-        JavaSystem.@out.Println("SEED: " + seed);
-        JavaSystem.@out.Println("WARMUP");
+        JavaSystem.Out.Println("SEED: " + seed);
+        JavaSystem.Out.Println("WARMUP");
         BenchmarkSorters(Strategy.RANDOM, random, seed);
-        JavaSystem.@out.Println();
+        JavaSystem.Out.Println();
         foreach (BaseSortTestCase.Strategy strategy in Enum.GetValues<Strategy>())
         {
-            JavaSystem.@out.Println(strategy);
+            JavaSystem.Out.Println(strategy);
             BenchmarkSorters(strategy, random, seed);
         }
     }
@@ -35,10 +35,10 @@ public class SorterBenchmark
     {
         foreach (SorterFactory sorterFactory in Enum.GetValues<SorterFactory>())
         {
-            JavaSystem.@out.Printf(Locale.ROOT, "  %-12s...", sorterFactory.Name());
+            JavaSystem.Out.Printf(Locale.ROOT, "  %-12s...", sorterFactory.Name());
             random = new Random(seed);
             BenchmarkSorter(strategy, sorterFactory, random);
-            JavaSystem.@out.Println();
+            JavaSystem.Out.Println();
         }
     }
 
@@ -56,7 +56,7 @@ public class SorterBenchmark
                 sorter.Sort(0, clone.Length);
             }
 
-            JavaSystem.@out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - startTimeNs));
+            JavaSystem.Out.Printf(Locale.ROOT, "%5d", TimeUnit.NANOSECONDS.ToMillis(JavaSystem.NanoTime() - startTimeNs));
         }
     }
 

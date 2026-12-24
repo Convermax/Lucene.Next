@@ -70,17 +70,17 @@ public class TestUnicodeUtil : LuceneTestCase
             int[] codePoints = s.CodePoints().ToArray();
             if (!Arrays.Equals(codePoints, 0, codePoints.Length, utf32, 0, codePoints.Length))
             {
-                JavaSystem.@out.Println("FAILED");
+                JavaSystem.Out.Println("FAILED");
                 for (int j = 0; j < s.Length; j++)
                 {
-                    JavaSystem.@out.Println("  char[" + j + "]=" + Integer.ToHexString(s.CharAt(j)));
+                    JavaSystem.Out.Println("  char[" + j + "]=" + Integer.ToHexString(s.CharAt(j)));
                 }
 
-                JavaSystem.@out.Println();
+                JavaSystem.Out.Println();
                 AssertEquals(codePoints.Length, utf32Len);
                 for (int j = 0; j < codePoints.Length; j++)
                 {
-                    JavaSystem.@out.Println("  " + Integer.ToHexString(utf32[j]) + " vs " + Integer.ToHexString(codePoints[j]));
+                    JavaSystem.Out.Println("  " + Integer.ToHexString(utf32[j]) + " vs " + Integer.ToHexString(codePoints[j]));
                 }
 
                 Fail("mismatch");

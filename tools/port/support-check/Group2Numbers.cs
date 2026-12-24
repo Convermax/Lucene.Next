@@ -398,7 +398,7 @@ internal static class Group2Numbers
             o.Mix(FmtD(MathUtils.NextUp(a)));
             o.Mix(FmtD(MathUtils.NextDown(a)));
             o.Mix(FmtD(MathUtils.Ulp(a)));
-            o.Mix(MathUtils.getExponent(a));
+            o.Mix(MathUtils.GetExponent(a));
             o.Mix(FmtD(MathUtils.ToDegrees(a)));
             o.Mix(FmtD(MathUtils.ToRadians(a)));
             o.Count(6);

@@ -65,7 +65,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
             throw new InvalidOperationException("f!=null");
         if (LuceneTestCase.LEAVE_TEMPORARY)
         {
-            JavaSystem.err.Println("INFO: Will leave temporary file: " + f.ToAbsolutePath());
+            JavaSystem.Err.Println("INFO: Will leave temporary file: " + f.ToAbsolutePath());
             return;
         }
 
@@ -115,7 +115,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
         FileSystem fs = FileSystems.GetDefault();
         if (LuceneTestCase.INFOSTREAM && Allowed(avoid, typeof(VerboseFS)))
         {
-            fs = new VerboseFS(fs, new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(JavaSystem.@out)).GetFileSystem(null);
+            fs = new VerboseFS(fs, new SetupAndRestoreStaticEnv.ThreadNameFixingPrintStreamInfoStream(JavaSystem.Out)).GetFileSystem(null);
         }
 
         Random random = randomSupplier.Get();
@@ -171,7 +171,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
 
         if (LuceneTestCase.VERBOSE)
         {
-            JavaSystem.@out.Println("filesystem: " + fs.Provider());
+            JavaSystem.Out.Println("filesystem: " + fs.Provider());
         }
 
         return fs.Provider().GetFileSystem(new Uri("file:///"));
@@ -214,7 +214,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
                     Type suiteClass = targetClassSupplier.Get();
                     if (suiteClass.IsAnnotationPresent(typeof(SuppressTempFileChecksAttribute)))
                     {
-                        JavaSystem.err.Println("WARNING: Leftover undeleted temporary files (bugUrl: " + suiteClass.GetAnnotation<SuppressTempFileChecksAttribute>(typeof(SuppressTempFileChecksAttribute)).bugUrl + "): " + e.GetMessage());
+                        JavaSystem.Err.Println("WARNING: Leftover undeleted temporary files (bugUrl: " + suiteClass.GetAnnotation<SuppressTempFileChecksAttribute>(typeof(SuppressTempFileChecksAttribute)).bugUrl + "): " + e.GetMessage());
                         return;
                     }
 
@@ -226,7 +226,7 @@ public sealed class TemporaryFilesSupplier : BeforeAfterCallback
         {
             if (tempDirBasePath != null)
             {
-                JavaSystem.err.Println("NOTE: leaving temporary files on disk at: " + tempDirBasePath);
+                JavaSystem.Err.Println("NOTE: leaving temporary files on disk at: " + tempDirBasePath);
             }
         }
 

@@ -26,7 +26,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
             IndexWriter w = null;
             if (VERBOSE)
             {
-                JavaSystem.@out.Println("TEST: iter=" + iter);
+                JavaSystem.Out.Println("TEST: iter=" + iter);
             }
 
             try
@@ -38,7 +38,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 {
                     // Do this ourselves instead of relying on LTC so
                     // we see incrementing messageID:
-                    iwc.SetInfoStream(new PrintStreamInfoStream(JavaSystem.@out));
+                    iwc.SetInfoStream(new PrintStreamInfoStream(JavaSystem.Out));
                 }
 
                 MergeScheduler ms = iwc.GetMergeScheduler();
@@ -54,7 +54,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("TEST: addIndexes LR[]");
+                            JavaSystem.Out.Println("TEST: addIndexes LR[]");
                         }
 
                         TestUtil.AddIndexesSlowly(w, r);
@@ -63,7 +63,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                     {
                         if (VERBOSE)
                         {
-                            JavaSystem.@out.Println("TEST: addIndexes Directory[]");
+                            JavaSystem.Out.Println("TEST: addIndexes Directory[]");
                         }
 
                         w.AddIndexes(new Directory[] { dirCopy });
@@ -73,7 +73,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 {
                     if (VERBOSE)
                     {
-                        JavaSystem.@out.Println("TEST: addDocument");
+                        JavaSystem.Out.Println("TEST: addDocument");
                     }
 
                     w.AddDocument(docs.NextDoc());
@@ -121,14 +121,14 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
                 any = true;
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: iter=" + iter + ": success");
+                    JavaSystem.Out.Println("TEST: iter=" + iter + ": success");
                 }
             }
             catch (InvalidOperationException ioe)
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: iter=" + iter + ": exception");
+                    JavaSystem.Out.Println("TEST: iter=" + iter + ": exception");
                     ioe.PrintStackTrace();
                 }
 
@@ -144,7 +144,7 @@ public class TestIndexWriterOutOfFileDescriptors : LuceneTestCase
             {
                 if (VERBOSE)
                 {
-                    JavaSystem.@out.Println("TEST: iter=" + iter + ": exception");
+                    JavaSystem.Out.Println("TEST: iter=" + iter + ": exception");
                     ioe.PrintStackTrace();
                 }
 

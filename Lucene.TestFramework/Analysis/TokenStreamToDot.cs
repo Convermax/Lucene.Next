@@ -47,7 +47,7 @@ public class TokenStreamToDot
             if (isFirst && posInc == 0)
             {
                 // TODO: hmm are TS's still allowed to do this...?
-                JavaSystem.err.Println("WARNING: first posInc was 0; correcting to 1");
+                JavaSystem.Err.Println("WARNING: first posInc was 0; correcting to 1");
                 posInc = 1;
             }
 

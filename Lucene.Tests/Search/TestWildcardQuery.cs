@@ -422,7 +422,7 @@ public class TestWildcardQuery : LuceneTestCase
         foreach (Query q in matchAll)
         {
             if (VERBOSE)
-                JavaSystem.@out.Println("matchAll: q=" + q + " " + q.GetType().GetName());
+                JavaSystem.Out.Println("matchAll: q=" + q + " " + q.GetType().GetName());
             ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
             AssertEquals(docs.Length, hits.Length);
         }
@@ -431,7 +431,7 @@ public class TestWildcardQuery : LuceneTestCase
         foreach (Query q in matchNone)
         {
             if (VERBOSE)
-                JavaSystem.@out.Println("matchNone: q=" + q + " " + q.GetType().GetName());
+                JavaSystem.Out.Println("matchNone: q=" + q + " " + q.GetType().GetName());
             ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
             AssertEquals(0, hits.Length);
         }
@@ -443,7 +443,7 @@ public class TestWildcardQuery : LuceneTestCase
             {
                 Query q = matchOneDocPrefix[i][j];
                 if (VERBOSE)
-                    JavaSystem.@out.Println("match 1 prefix: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
+                    JavaSystem.Out.Println("match 1 prefix: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
                 ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
                 AssertEquals(1, hits.Length);
                 AssertEquals(i, hits[0].doc);
@@ -457,7 +457,7 @@ public class TestWildcardQuery : LuceneTestCase
             {
                 Query q = matchOneDocWild[i][j];
                 if (VERBOSE)
-                    JavaSystem.@out.Println("match 1 wild: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
+                    JavaSystem.Out.Println("match 1 wild: doc=" + docs[i] + " q=" + q + " " + q.GetType().GetName());
                 ScoreDoc[] hits = searcher.Search(q, 1000).scoreDocs;
                 AssertEquals(1, hits.Length);
                 AssertEquals(i, hits[0].doc);
@@ -570,10 +570,10 @@ public class TestWildcardQuery : LuceneTestCase
 
     private static TermsEnum NextCountingTermsEnum(TermsEnum @in, AtomicInt32 counter)
     {
-        return new AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(@in, counter);
+        return new AnonymousFilterTermsEnum(@in, counter);
     }
 
-    private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum : FilterLeafReader.FilterTermsEnum
+    private sealed class AnonymousFilterTermsEnum : FilterLeafReader.FilterTermsEnum
     {
         public override BytesRef Next()
         {
@@ -582,7 +582,7 @@ public class TestWildcardQuery : LuceneTestCase
         }
 
         private readonly AtomicInt32 counter;
-        public AnonymousLuceneIndexFilterLeafReaderFilterTermsEnum(TermsEnum @in, AtomicInt32 counter) : base(@in)
+        public AnonymousFilterTermsEnum(TermsEnum @in, AtomicInt32 counter) : base(@in)
         {
             this.counter = counter;
         }
@@ -594,12 +594,12 @@ public class TestWildcardQuery : LuceneTestCase
     private class NextCountingReaderWrapper : FilterDirectoryReader
     {
         private readonly AtomicInt32 counter;
-        internal NextCountingReaderWrapper(DirectoryReader @in, AtomicInt32 counter) : base(@in, new AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper(counter))
+        internal NextCountingReaderWrapper(DirectoryReader @in, AtomicInt32 counter) : base(@in, new AnonymousSubReaderWrapper(counter))
         {
             this.counter = counter;
         }
 
-        private sealed class AnonymousLuceneIndexFilterLeafReaderFilterTerms : FilterLeafReader.FilterTerms
+        private sealed class AnonymousFilterTerms : FilterLeafReader.FilterTerms
         {
             public override TermsEnum GetEnumerator()
             {
@@ -613,7 +613,7 @@ public class TestWildcardQuery : LuceneTestCase
 
             private new readonly Terms @in;
             private readonly AtomicInt32 counter;
-            public AnonymousLuceneIndexFilterLeafReaderFilterTerms(Terms @in, AtomicInt32 counter) : base(@in)
+            public AnonymousFilterTerms(Terms @in, AtomicInt32 counter) : base(@in)
             {
                 this.@in = @in;
                 this.counter = counter;
@@ -637,7 +637,7 @@ public class TestWildcardQuery : LuceneTestCase
                     return null;
                 }
 
-                return new AnonymousLuceneIndexFilterLeafReaderFilterTerms(terms, counter);
+                return new AnonymousFilterTerms(terms, counter);
             }
 
             public override CacheHelper GetCoreCacheHelper()
@@ -651,11 +651,11 @@ public class TestWildcardQuery : LuceneTestCase
             }
         }
 
-        private sealed class AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
+        private sealed class AnonymousSubReaderWrapper : FilterDirectoryReader.SubReaderWrapper
         {
             private readonly AtomicInt32 counter;
 
-            public AnonymousLuceneIndexFilterDirectoryReaderSubReaderWrapper(AtomicInt32 counter)
+            public AnonymousSubReaderWrapper(AtomicInt32 counter)
             {
                 this.counter = counter;
             }

@@ -141,7 +141,7 @@ public class TestDocIdsWriter : LuceneTestCase
         using (IndexInput @in = dir.OpenInput("tmp", IOContext.READONCE))
         {
             int[] read = new int[ints.Length];
-            docIdsWriter.ReadInts(@in, ints.Length, new AnonymousLuceneIndexPointValuesIntersectVisitor(read), new int[ints.Length]);
+            docIdsWriter.ReadInts(@in, ints.Length, new AnonymousIntersectVisitor(read), new int[ints.Length]);
             AssertArrayEquals(ints, read);
             AssertEquals(len, @in.GetFilePointer());
         }
@@ -149,12 +149,12 @@ public class TestDocIdsWriter : LuceneTestCase
         dir.DeleteFile("tmp");
     }
 
-    private sealed class AnonymousLuceneIndexPointValuesIntersectVisitor : PointValues.IntersectVisitor
+    private sealed class AnonymousIntersectVisitor : PointValues.IntersectVisitor
     {
         internal int i = 0;
         private int[] read;
 
-        public AnonymousLuceneIndexPointValuesIntersectVisitor(int[] read)
+        public AnonymousIntersectVisitor(int[] read)
         {
             this.read = read;
         }

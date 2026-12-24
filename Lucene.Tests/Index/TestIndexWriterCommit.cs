@@ -249,7 +249,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         reader.Dispose();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: do real full merge");
+            JavaSystem.Out.Println("TEST: do real full merge");
         }
 
         writer = new IndexWriter(dir, NewIndexWriterConfig(new MockAnalyzer(Random())).SetOpenMode(OpenMode.APPEND));
@@ -257,7 +257,7 @@ public class TestIndexWriterCommit : LuceneTestCase
         writer.Dispose();
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST: writer closed");
+            JavaSystem.Out.Println("TEST: writer closed");
         }
 
         TestIndexWriter.AssertNoUnreferencedFiles(dir, "aborted writer after forceMerge");

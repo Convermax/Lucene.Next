@@ -195,7 +195,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         cfg.GetCodec().CompoundFormat().SetShouldUseCompoundFile(false);
         if (VERBOSE)
         {
-            cfg.SetInfoStream(JavaSystem.@out);
+            cfg.SetInfoStream(JavaSystem.Out);
         }
 
         IndexWriter w = new IndexWriter(dir, cfg);
@@ -681,17 +681,17 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         }
         catch (Exception t)
         {
-            JavaSystem.@out.Println("Unexpected exception: dumping fake-exception-log:...");
+            JavaSystem.Out.Println("Unexpected exception: dumping fake-exception-log:...");
             exceptionStream.Flush();
-            JavaSystem.@out.Println(exceptionLog.ToString(Encoding.UTF8));
-            JavaSystem.@out.Flush();
+            JavaSystem.Out.Println(exceptionLog.ToString(Encoding.UTF8));
+            JavaSystem.Out.Flush();
             Rethrow.DoRethrow(t);
         }
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("TEST PASSED: dumping fake-exception-log:...");
-            JavaSystem.@out.Println(exceptionLog.ToString(Encoding.UTF8));
+            JavaSystem.Out.Println("TEST PASSED: dumping fake-exception-log:...");
+            JavaSystem.Out.Println(exceptionLog.ToString(Encoding.UTF8));
         }
     }
 
@@ -852,10 +852,10 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
                 throw new InvalidOperationException();
             }
 
-            return new AnonymousLuceneStoreChecksumIndexInput(@in.ToString(), set, @in);
+            return new AnonymousChecksumIndexInput(@in.ToString(), set, @in);
         }
 
-        private sealed class AnonymousLuceneStoreChecksumIndexInput : ChecksumIndexInput
+        private sealed class AnonymousChecksumIndexInput : ChecksumIndexInput
         {
             public override void ReadBytes(byte[] b, int offset, int len)
             {
@@ -898,7 +898,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
             private readonly FixedBitSet set;
             private readonly ChecksumIndexInput @in;
 
-            public AnonymousLuceneStoreChecksumIndexInput(string resourceDescription, FixedBitSet set, ChecksumIndexInput @in) : base(resourceDescription)
+            public AnonymousChecksumIndexInput(string resourceDescription, FixedBitSet set, ChecksumIndexInput @in) : base(resourceDescription)
             {
                 this.set = set;
                 this.@in = @in;
@@ -945,7 +945,7 @@ public abstract class BaseIndexFileFormatTestCase : LuceneTestCase
         leafReader.CheckIntegrity();
         IDictionary<string, FixedBitSet> readBytesMap = readBytesWrapperDir.GetReadBytes();
         HashSet<string> unreadFiles = new HashSet<string>(dir.GetFiles());
-        JavaSystem.@out.Println(Arrays.ToString(dir.ListAll()));
+        JavaSystem.Out.Println(Arrays.ToString(dir.ListAll()));
         unreadFiles.RemoveAll(readBytesMap.KeySet());
         unreadFiles.Remove(IndexWriter.WRITE_LOCK_NAME);
         AssertTrue("Some files have not been open: " + JavaText.Format(unreadFiles), unreadFiles.IsEmpty());

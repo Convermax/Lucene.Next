@@ -1300,7 +1300,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
     {
         if (entry.bitsPerValue == 0)
         {
-            return new AnonymousLuceneUtilLongValues(entry);
+            return new AnonymousLongValues(entry);
         }
         else
         {
@@ -1314,7 +1314,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
             if (entry.blockShift >= 0)
             {
-                return new AnonymousLuceneUtilLongValues1(this, entry, slice);
+                return new AnonymousLongValues1(this, entry, slice);
             }
             else
             {
@@ -1322,18 +1322,18 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
                 if (entry.table != null)
                 {
                     long[] table = entry.table;
-                    return new AnonymousLuceneUtilLongValues2(table, values);
+                    return new AnonymousLongValues2(table, values);
                 }
                 else if (entry.gcd != 1)
                 {
                     long gcd = entry.gcd;
                     long minValue = entry.minValue;
-                    return new AnonymousLuceneUtilLongValues3(values, gcd, minValue);
+                    return new AnonymousLongValues3(values, gcd, minValue);
                 }
                 else if (entry.minValue != 0)
                 {
                     long minValue = entry.minValue;
-                    return new AnonymousLuceneUtilLongValues4(values, minValue);
+                    return new AnonymousLongValues4(values, minValue);
                 }
                 else
                 {
@@ -1343,7 +1343,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
     }
 
-    private sealed class AnonymousLuceneUtilLongValues : Lucene.Util.LongValues
+    private sealed class AnonymousLongValues : Lucene.Util.LongValues
     {
         public override long Get(long index)
         {
@@ -1351,13 +1351,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
 
         private readonly NumericEntry entry;
-        public AnonymousLuceneUtilLongValues(NumericEntry entry)
+        public AnonymousLongValues(NumericEntry entry)
         {
             this.entry = entry;
         }
     }
 
-    private sealed class AnonymousLuceneUtilLongValues1 : Lucene.Util.LongValues
+    private sealed class AnonymousLongValues1 : Lucene.Util.LongValues
     {
         internal readonly VaryingBPVReader vBPVReader;
         public override long Get(long index)
@@ -1372,13 +1372,13 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
             }
         }
 
-        public AnonymousLuceneUtilLongValues1(Lucene90DocValuesProducer pclass, NumericEntry entry, RandomAccessInput slice)
+        public AnonymousLongValues1(Lucene90DocValuesProducer pclass, NumericEntry entry, RandomAccessInput slice)
         {
             vBPVReader = new VaryingBPVReader(pclass, entry, slice);
         }
     }
 
-    private sealed class AnonymousLuceneUtilLongValues2 : Lucene.Util.LongValues
+    private sealed class AnonymousLongValues2 : Lucene.Util.LongValues
     {
         public override long Get(long index)
         {
@@ -1387,14 +1387,14 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly long[] table;
         private readonly Lucene.Util.LongValues values;
-        public AnonymousLuceneUtilLongValues2(long[] table, Lucene.Util.LongValues values)
+        public AnonymousLongValues2(long[] table, Lucene.Util.LongValues values)
         {
             this.table = table;
             this.values = values;
         }
     }
 
-    private sealed class AnonymousLuceneUtilLongValues3 : Lucene.Util.LongValues
+    private sealed class AnonymousLongValues3 : Lucene.Util.LongValues
     {
         public override long Get(long index)
         {
@@ -1404,7 +1404,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         private readonly Lucene.Util.LongValues values;
         private readonly long gcd;
         private readonly long minValue;
-        public AnonymousLuceneUtilLongValues3(Lucene.Util.LongValues values, long gcd, long minValue)
+        public AnonymousLongValues3(Lucene.Util.LongValues values, long gcd, long minValue)
         {
             this.values = values;
             this.gcd = gcd;
@@ -1412,7 +1412,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
         }
     }
 
-    private sealed class AnonymousLuceneUtilLongValues4 : Lucene.Util.LongValues
+    private sealed class AnonymousLongValues4 : Lucene.Util.LongValues
     {
         public override long Get(long index)
         {
@@ -1421,7 +1421,7 @@ internal sealed class Lucene90DocValuesProducer : DocValuesProducer
 
         private readonly Lucene.Util.LongValues values;
         private readonly long minValue;
-        public AnonymousLuceneUtilLongValues4(Lucene.Util.LongValues values, long minValue)
+        public AnonymousLongValues4(Lucene.Util.LongValues values, long minValue)
         {
             this.values = values;
             this.minValue = minValue;

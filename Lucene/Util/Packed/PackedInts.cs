@@ -875,7 +875,7 @@ public class PackedInts
 
 public static class PackedIntsFormatUtils
 {
-    public static PackedInts.Format byId(int id)
+    public static PackedInts.Format ById(int id)
     {
         foreach (PackedInts.Format format in Enum.GetValues<PackedInts.Format>())
         {

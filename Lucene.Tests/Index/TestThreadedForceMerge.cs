@@ -93,8 +93,8 @@ public class TestThreadedForceMerge : LuceneTestCase
             catch (Exception t)
             {
                 this.pclass.SetFailed();
-                JavaSystem.@out.Println(Thread.CurrentThread.GetName() + ": hit exception");
-                t.PrintStackTrace(JavaSystem.@out);
+                JavaSystem.Out.Println(Thread.CurrentThread.GetName() + ": hit exception");
+                t.PrintStackTrace(JavaSystem.Out);
             }
         }
 

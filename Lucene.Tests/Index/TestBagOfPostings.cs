@@ -28,8 +28,8 @@ public class TestBagOfPostings : LuceneTestCase
 
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("maxTermsPerDoc=" + maxTermsPerDoc);
-            JavaSystem.@out.Println("numTerms=" + numTerms);
+            JavaSystem.Out.Println("maxTermsPerDoc=" + maxTermsPerDoc);
+            JavaSystem.Out.Println("numTerms=" + numTerms);
         }
 
         for (int i = 0; i < numTerms; i++)
@@ -48,8 +48,8 @@ public class TestBagOfPostings : LuceneTestCase
         int threadCount = TestUtil.NextInt(Random(), 1, 5);
         if (VERBOSE)
         {
-            JavaSystem.@out.Println("config: " + iw.w.GetConfig());
-            JavaSystem.@out.Println("threadCount=" + threadCount);
+            JavaSystem.Out.Println("config: " + iw.w.GetConfig());
+            JavaSystem.Out.Println("threadCount=" + threadCount);
         }
 
         ThreadWrapper[] threads = new ThreadWrapper[threadCount];
