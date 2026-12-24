@@ -2,7 +2,9 @@ namespace Lucene.Support;
 
 public class Calendar
 {
-    private DateTime? dt;
+    private readonly TimeZoneInfo tz;
+    private readonly bool isUtc;
+    private DateTime dt;
     public const int DAY_OF_MONTH = 1;
     public const int MONTH = 2;
     public const int HOUR_OF_DAY = 3;
@@ -10,32 +12,38 @@ public class Calendar
     public const int SECOND = 5;
     public const int MILLISECOND = 6;
 
+    public Calendar() : this(TimeZoneInfo.Utc)
+    {
+    }
+
+    private Calendar(TimeZoneInfo tz)
+    {
+        this.tz = tz;
+        isUtc = tz.BaseUtcOffset == TimeSpan.Zero && !tz.SupportsDaylightSavingTime;
+        dt = DateTime.UtcNow;
+    }
+
+    private DateTime ToWall() => isUtc ? dt : TimeZoneInfo.ConvertTimeFromUtc(dt, tz);
+
+    private DateTime FromWall(DateTime wall) =>
+        isUtc ? DateTime.SpecifyKind(wall, DateTimeKind.Utc) : TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(wall, DateTimeKind.Unspecified), tz);
+
     public int this[int kind]
     {
         set
         {
-            var old = dt.Value;
-            switch (kind)
+            var old = ToWall();
+            DateTime updated = kind switch
             {
-                case MINUTE:
-                    dt = new DateTime(old.Year, old.Month, old.Day, old.Hour, value, old.Second, old.Millisecond, DateTimeKind.Utc);
-                    break;
-                case SECOND:
-                    dt = new DateTime(old.Year, old.Month, old.Day, old.Hour, old.Minute, value, old.Millisecond, DateTimeKind.Utc);
-                    break;
-                case MILLISECOND:
-                    dt = new DateTime(old.Year, old.Month, old.Day, old.Hour, old.Minute, old.Second, value, DateTimeKind.Utc);
-                    break;
-                case HOUR_OF_DAY:
-                    dt = new DateTime(old.Year, old.Month, old.Day, value, old.Minute, old.Second, old.Millisecond, DateTimeKind.Utc);
-                    break;
-                case MONTH:
-                    dt = new DateTime(old.Year, value + 1, old.Day, old.Hour, old.Minute, old.Second, old.Millisecond, DateTimeKind.Utc);
-                    break;
-                case DAY_OF_MONTH:
-                    dt = new DateTime(old.Year, old.Month, value, old.Hour, old.Minute, old.Second, old.Millisecond, DateTimeKind.Utc);
-                    break;
-            }
+                MINUTE => new DateTime(old.Year, old.Month, old.Day, old.Hour, 0, old.Second, old.Millisecond, DateTimeKind.Unspecified).AddMinutes(value),
+                SECOND => new DateTime(old.Year, old.Month, old.Day, old.Hour, old.Minute, 0, old.Millisecond, DateTimeKind.Unspecified).AddSeconds(value),
+                MILLISECOND => new DateTime(old.Year, old.Month, old.Day, old.Hour, old.Minute, old.Second, 0, DateTimeKind.Unspecified).AddMilliseconds(value),
+                HOUR_OF_DAY => new DateTime(old.Year, old.Month, old.Day, 0, old.Minute, old.Second, old.Millisecond, DateTimeKind.Unspecified).AddHours(value),
+                MONTH => new DateTime(old.Year, 1, 1, old.Hour, old.Minute, old.Second, old.Millisecond, DateTimeKind.Unspecified).AddMonths(value).AddDays(old.Day - 1),
+                DAY_OF_MONTH => new DateTime(old.Year, old.Month, 1, old.Hour, old.Minute, old.Second, old.Millisecond, DateTimeKind.Unspecified).AddDays(value - 1),
+                _ => old,
+            };
+            dt = FromWall(updated);
         }
     }
 
@@ -46,36 +54,42 @@ public class Calendar
 
     public long GetTimeInMillis()
     {
-        return new DateTimeOffset(dt.Value.ToUniversalTime()).ToUnixTimeMilliseconds();
+        return new DateTimeOffset(dt.ToUniversalTime()).ToUnixTimeMilliseconds();
     }
 
     public static Calendar GetInstance(TimeZoneInfo gMT, IFormatProvider? rOOT)
     {
-        return new Calendar();
+        return new Calendar(gMT ?? TimeZoneInfo.Local);
     }
 
     public DateTime GetTime()
     {
-        return dt.Value;
+        return dt;
     }
 
     public void Set(int v1, int v2, int v3, int v4, int v5, int v6)
     {
-        dt = new DateTime(v1, v2 + 1, v3, v4, v5, v6, DateTimeKind.Utc);
+        var wall = new DateTime(v1, 1, 1, 0, 0, 0, DateTimeKind.Unspecified)
+            .AddMonths(v2)
+            .AddDays(v3 - 1)
+            .AddHours(v4)
+            .AddMinutes(v5)
+            .AddSeconds(v6);
+        dt = FromWall(wall);
     }
 
     public void Clear()
     {
-        dt = null;
+        dt = FromWall(new DateTime(1970, 1, 1, 0, 0, 0, DateTimeKind.Unspecified));
     }
 
     public void Set(int v1, int v2, int v3)
     {
-        dt = new DateTime(v1, v2 + 1, v3, 0, 0, 0, DateTimeKind.Utc);
+        Set(v1, v2, v3, 0, 0, 0);
     }
 
     public void SetTime(DateTime d2)
     {
-        dt = d2;
+        dt = d2.Kind == DateTimeKind.Utc ? d2 : d2.ToUniversalTime();
     }
 }

@@ -111,7 +111,7 @@ Known to do less, and accepted:
 - A thread that is interrupted in `Monitor.Wait` may come back without the lock: a fault of .NET 11.0.1, which 9 and 10 do not have. The `lock` statement around it then ends in a `SynchronizationLockException`. Our thread pool takes the lock again; `IndexWriter` and the others do not, so do not interrupt their threads. `Thread.Join` has a fault of the same version: it goes on waiting when the interrupt came before it, and on Linux it cannot be interrupted at all.
 - `Character.IsLower` and `IsUpper` go by the category of the character. So ª, º, modifier letters, Roman numerals and circled letters are neither, and Java counts them. Lucene.Net 4.8 does the same. Everything else in `Character` agrees with Java 21 for every code point.
 - `LinkedHashMap` and `LinkedHashSet` are a plain `Dictionary` and `HashSet`: they keep the order as long as nothing is removed. Where something is, take `LinkedDictionary`.
-- `StreamUtils.Printf` prints nothing, so `CheckIndex` loses some lines. `Logger.Warning` goes to the console.
+- `Logger.Warning` goes to the console.
 - `CompletableFuture.SupplyAsync` works on the calling thread: `CheckIndex` uses one thread whatever it is told.
 - `BreakIterator.GetWordInstance` has no Thai dictionary segmentation, so `ThaiTokenizer.DBBI_AVAILABLE` is false and `ThaiTokenizer` throws `NotSupportedException`.
 - `EnumMap` inherits `Dictionary` because callers declare it as one, so it iterates in insertion order rather than enum order (`BooleanQuery` inserts its keys in enum order).

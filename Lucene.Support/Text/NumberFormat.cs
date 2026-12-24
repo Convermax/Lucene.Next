@@ -22,11 +22,11 @@ public class NumberFormat
 
     public virtual string Format(double sizeMB)
     {
-        return Convert.ToString(sizeMB, culture);
+        return DecimalFormat.FormatDouble(sizeMB, "#,##0.###", culture ?? CultureInfo.CurrentCulture, 3);
     }
 
     public virtual string Format(int value)
     {
-        return Convert.ToString(value, culture);
+        return value.ToString("#,##0.###", culture ?? CultureInfo.CurrentCulture);
     }
 }

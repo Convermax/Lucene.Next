@@ -54,7 +54,7 @@ public abstract class BreakIterator : ICloneable
     {
         if (pos + 1 >= boundaries.Length)
         {
-            pos = boundaries.Length;
+            pos = boundaries.Length - 1;
             return DONE;
         }
         return boundaries[++pos];

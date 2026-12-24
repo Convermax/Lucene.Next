@@ -224,7 +224,14 @@ public static class StreamUtils
             }
             else if (lower == 's')
             {
-                formatted = raw is null ? "null" : raw is bool b ? JavaText.Format(b) : Convert.ToString(raw, culture) ?? "null";
+                formatted = raw switch
+                {
+                    null => "null",
+                    bool b => JavaText.Format(b),
+                    float f => JavaText.Format(f),
+                    double d => JavaText.Format(d),
+                    _ => Convert.ToString(raw, culture) ?? "null",
+                };
                 if (precision >= 0 && formatted.Length > precision)
                     formatted = formatted.Substring(0, precision);
                 if (upper)
@@ -377,18 +384,37 @@ public static class StreamUtils
                     int prec = precision >= 0 ? precision : 6;
                     if (lower == 'g' && prec == 0)
                         prec = 1;
-                    string spec = lower switch
+                    string numStr;
+                    if (lower == 'g')
                     {
-                        'f' => (grouping ? "N" : "F") + prec.ToString(CultureInfo.InvariantCulture),
-                        'e' => (upper ? "E" : "e") + prec.ToString(CultureInfo.InvariantCulture),
-                        _ => (upper ? "G" : "g") + prec.ToString(CultureInfo.InvariantCulture),
-                    };
-                    string numStr = abs.ToString(spec, culture);
-                    if (lower == 'e')
+                        if (abs == 0.0)
+                        {
+                            numStr = abs.ToString("F" + (prec - 1).ToString(CultureInfo.InvariantCulture), culture);
+                        }
+                        else
+                        {
+                            char eChar = upper ? 'E' : 'e';
+                            string sci = abs.ToString(eChar + (prec - 1).ToString(CultureInfo.InvariantCulture), culture);
+                            int ei = sci.IndexOf(eChar);
+                            int exp = int.Parse(sci.AsSpan(ei + 1), CultureInfo.InvariantCulture);
+                            if (exp >= -4 && exp < prec)
+                                numStr = abs.ToString("F" + (prec - 1 - exp).ToString(CultureInfo.InvariantCulture), culture);
+                            else
+                                numStr = sci.Length - ei == 5 && sci[ei + 2] == '0' ? sci.Remove(ei + 2, 1) : sci;
+                        }
+                    }
+                    else
                     {
-                        int ei = numStr.IndexOf(upper ? 'E' : 'e');
-                        if (ei >= 0 && numStr.Length - ei == 5 && numStr[ei + 2] == '0')
-                            numStr = numStr.Remove(ei + 2, 1);
+                        string spec = lower == 'f'
+                            ? (grouping ? "N" : "F") + prec.ToString(CultureInfo.InvariantCulture)
+                            : (upper ? "E" : "e") + prec.ToString(CultureInfo.InvariantCulture);
+                        numStr = abs.ToString(spec, culture);
+                        if (lower == 'e')
+                        {
+                            int ei = numStr.IndexOf(upper ? 'E' : 'e');
+                            if (ei >= 0 && numStr.Length - ei == 5 && numStr[ei + 2] == '0')
+                                numStr = numStr.Remove(ei + 2, 1);
+                        }
                     }
                     if (altForm && lower == 'f' && prec == 0)
                     {

@@ -6,7 +6,7 @@ public class SimpleDateFormat : ICloneable
 {
     private readonly string format;
     private readonly IFormatProvider? provider;
-    private TimeZoneInfo tz;
+    private TimeZoneInfo tz = TimeZoneInfo.Local;
     internal static readonly TimeZoneInfo GMT = TimeZoneInfo.FindSystemTimeZoneById("GMT");
 
     public SimpleDateFormat(string format, IFormatProvider? provider)
@@ -24,15 +24,21 @@ public class SimpleDateFormat : ICloneable
 
     public string Format(DateTime date)
     {
-        return date.ToString(format, provider);
+        DateTime utc = date.Kind == DateTimeKind.Utc ? date : date.ToUniversalTime();
+        return TimeZoneInfo.ConvertTimeFromUtc(utc, tz).ToString(format, provider);
     }
 
     public DateTime Parse(string dateString)
     {
-        if (tz != GMT)
-            throw new NotImplementedException();
-        var dt = DateTime.ParseExact(dateString, format, provider, DateTimeStyles.AssumeUniversal);
-        return dt.ToUniversalTime();
+        try
+        {
+            var dt = DateTime.ParseExact(dateString, format, provider, DateTimeStyles.None);
+            return TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(dt, DateTimeKind.Unspecified), tz);
+        }
+        catch (FormatException e)
+        {
+            throw new ParseException(e.Message, 0, e);
+        }
     }
 
     public void SetTimeZone(TimeZoneInfo tz)
