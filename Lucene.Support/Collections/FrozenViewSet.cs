@@ -8,7 +8,7 @@ internal class FrozenViewSet<T> : ISet<T>
 
     public FrozenViewSet(ISet<T> hashSet)
     {
-        this.hashSet = hashSet;
+        this.hashSet = hashSet ?? throw new NullReferenceException();
     }
 
     public int Count => hashSet.Count;
@@ -104,4 +104,8 @@ internal class FrozenViewSet<T> : ISet<T>
     {
         return GetEnumerator();
     }
+
+    public override bool Equals(object? obj) => obj is not null && Objects.SetEquals(this, obj);
+
+    public override int GetHashCode() => Objects.SetHashCode(this);
 }

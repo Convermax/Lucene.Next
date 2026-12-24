@@ -3,7 +3,7 @@ namespace Lucene.Support;
 public class EnumSet<T1> : HashSet<T1>
     where T1 : struct, Enum
 {
-    public EnumSet(IEnumerable<T1> collection) : base(collection)
+    public EnumSet(IEnumerable<T1> collection) : base(collection.OrderBy(static v => v))
     {
     }
 
@@ -26,4 +26,8 @@ public class EnumSet<T1> : HashSet<T1>
     {
         return new EnumSet<T1>(args);
     }
+
+    public override bool Equals(object? obj) => obj is not null && Objects.SetEquals(this, obj);
+
+    public override int GetHashCode() => Objects.SetHashCode(this);
 }

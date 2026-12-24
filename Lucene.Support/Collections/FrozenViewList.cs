@@ -8,7 +8,7 @@ public class FrozenViewList<T> : IList<T>, IReadOnlyList<T>
 
     public FrozenViewList(IList<T> list)
     {
-        this.list = list;
+        this.list = list ?? throw new NullReferenceException();
     }
 
     public T this[int index] { get => list[index]; set => throw new NotSupportedException(); }
@@ -22,7 +22,7 @@ public class FrozenViewList<T> : IList<T>, IReadOnlyList<T>
         throw new NotSupportedException();
     }
 
-    public void Clear()
+    public virtual void Clear()
     {
         throw new NotSupportedException();
     }
@@ -52,7 +52,7 @@ public class FrozenViewList<T> : IList<T>, IReadOnlyList<T>
         throw new NotSupportedException();
     }
 
-    public bool Remove(T item)
+    public virtual bool Remove(T item)
     {
         throw new NotSupportedException();
     }
@@ -66,4 +66,8 @@ public class FrozenViewList<T> : IList<T>, IReadOnlyList<T>
     {
         return GetEnumerator();
     }
+
+    public override bool Equals(object? obj) => obj is not null && Objects.ListEquals(this, obj);
+
+    public override int GetHashCode() => Objects.ListHashCode(this);
 }

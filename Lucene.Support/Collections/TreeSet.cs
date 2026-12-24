@@ -1,9 +1,10 @@
+using System.Collections;
+
 namespace Lucene.Support;
 
 public class TreeSet<T1> : SortedSet<T1>, ISet<T1>, ICollection<T1>
 {
-    // Java orders strings by UTF-16 code unit; .NET's default string comparer is culture-sensitive.
-    static readonly IComparer<T1> naturalOrder = typeof(T1) == typeof(string) ? (IComparer<T1>)StringComparer.Ordinal : Comparer<T1>.Default;
+    static readonly IComparer<T1> naturalOrder = Comparator.Natural<T1>();
 
     public TreeSet() : base(naturalOrder)
     {
@@ -54,25 +55,59 @@ public class TreeSet<T1> : SortedSet<T1>, ISet<T1>, ICollection<T1>
 
     public T1 Ceiling(T1 newEntry)
     {
-        var res = this.SkipWhile(v => this.Comparer.Compare(v, newEntry) < 0).FirstOrDefault();
-        return res;
+        if (Count == 0 || Comparer.Compare(newEntry, Max!) > 0)
+            return default!;
+        return GetViewBetween(newEntry, Max!).Min!;
     }
 
     public IReadOnlySet<T1> HeadSet(T1 newEntry, bool inclusive)
     {
-        var res = new SortedSet<T1>(this.TakeWhile(v =>
+        return new HeadSetView(this, newEntry, inclusive);
+    }
+
+    private sealed class HeadSetView(TreeSet<T1> source, T1 bound, bool inclusive) : IReadOnlySet<T1>
+    {
+        private bool InRange(T1 item)
         {
-            var result = this.Comparer.Compare(v, newEntry);
-            if (inclusive)
+            int cmp = source.Comparer.Compare(item, bound);
+            return inclusive ? cmp <= 0 : cmp < 0;
+        }
+
+        public int Count
+        {
+            get
             {
-                return result <= 0;
+                int count = 0;
+                foreach (var item in source)
+                {
+                    if (!InRange(item))
+                        break;
+                    count++;
+                }
+                return count;
             }
-            else
+        }
+
+        public bool Contains(T1 item) => InRange(item) && source.Contains(item);
+
+        public IEnumerator<T1> GetEnumerator()
+        {
+            foreach (var item in source)
             {
-                return result < 0;
+                if (!InRange(item))
+                    yield break;
+                yield return item;
             }
-        }), this.Comparer);
-        return res;
+        }
+
+        IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+        public bool IsProperSubsetOf(IEnumerable<T1> other) => new SortedSet<T1>(this, source.Comparer).IsProperSubsetOf(other);
+        public bool IsProperSupersetOf(IEnumerable<T1> other) => new SortedSet<T1>(this, source.Comparer).IsProperSupersetOf(other);
+        public bool IsSubsetOf(IEnumerable<T1> other) => new SortedSet<T1>(this, source.Comparer).IsSubsetOf(other);
+        public bool IsSupersetOf(IEnumerable<T1> other) => new SortedSet<T1>(this, source.Comparer).IsSupersetOf(other);
+        public bool Overlaps(IEnumerable<T1> other) => new SortedSet<T1>(this, source.Comparer).Overlaps(other);
+        public bool SetEquals(IEnumerable<T1> other) => new SortedSet<T1>(this, source.Comparer).SetEquals(other);
     }
 
     public bool IsEmpty()
@@ -101,7 +136,11 @@ public class TreeSet<T1> : SortedSet<T1>, ISet<T1>, ICollection<T1>
     public T1 Last()
     {
         if (Count == 0)
-            throw new InvalidOperationException("set is empty");
+            throw new NoSuchElementException();
         return Max!;
     }
+
+    public override bool Equals(object? obj) => obj is not null && Objects.SetEquals(this, obj);
+
+    public override int GetHashCode() => Objects.SetHashCode(this);
 }

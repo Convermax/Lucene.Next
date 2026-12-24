@@ -6,7 +6,7 @@ public class JavaPriorityQueue<T>
 
     public JavaPriorityQueue()
     {
-        holder = new PriorityQueue<T, T>();
+        holder = new PriorityQueue<T, T>(Comparator.Natural<T>());
     }
 
     public JavaPriorityQueue(IComparer<T> anonymousIComparer)
@@ -21,17 +21,19 @@ public class JavaPriorityQueue<T>
 
     public void Offer(T cell)
     {
+        if (cell is null)
+            throw new NullReferenceException();
         holder.Enqueue(cell, cell);
     }
 
     public T Peek()
     {
-        return holder.Peek();
+        return holder.TryPeek(out T? element, out _) ? element : default!;
     }
 
     public T Poll()
     {
-        return holder.Dequeue();
+        return holder.TryDequeue(out T? element, out _) ? element : default!;
     }
 
     public bool IsEmpty()

@@ -3,20 +3,20 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Lucene.Support;
 
-internal class FrozenViewMap<TK, TV> : IDictionary<TK, TV>
+internal class FrozenViewMap<TK, TV> : IDictionary<TK, TV>, Objects.IJavaMap
 {
-    private IDictionary<TK, TV>? map;
+    private IDictionary<TK, TV> map;
 
     public FrozenViewMap(IDictionary<TK, TV>? map)
     {
-        this.map = map;
+        this.map = map ?? throw new NullReferenceException();
     }
 
     public TV this[TK key] { get => map[key]; set => throw new NotSupportedException(); }
 
-    public ICollection<TK> Keys => map.Keys;
+    public ICollection<TK> Keys => new FrozenViewCollection<TK>(map.Keys);
 
-    public ICollection<TV> Values => map.Values;
+    public ICollection<TV> Values => new FrozenViewCollection<TV>(map.Values);
 
     public int Count => map.Count;
 
@@ -29,7 +29,7 @@ internal class FrozenViewMap<TK, TV> : IDictionary<TK, TV>
 
     public void Add(KeyValuePair<TK, TV> item)
     {
-        throw new NotImplementedException();
+        throw new NotSupportedException();
     }
 
     public void Clear()
@@ -75,5 +75,15 @@ internal class FrozenViewMap<TK, TV> : IDictionary<TK, TV>
     IEnumerator IEnumerable.GetEnumerator()
     {
         return GetEnumerator();
+    }
+
+    public override bool Equals(object? obj) => obj is not null && Objects.MapEquals(this, obj);
+
+    public override int GetHashCode() => Objects.MapHashCode(this);
+
+    IEnumerable<(object? Key, object? Value)> Objects.IJavaMap.JavaEntries()
+    {
+        foreach (var entry in map)
+            yield return (entry.Key, entry.Value);
     }
 }

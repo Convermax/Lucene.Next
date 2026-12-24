@@ -50,4 +50,20 @@ internal sealed class SynchronizedList<T> : SynchronizedCollection<T>, IList<T>
             list.RemoveAt(index);
         }
     }
+
+    public override bool Equals(object? obj)
+    {
+        lock (this)
+        {
+            return obj is not null && Objects.ListEquals(this, obj);
+        }
+    }
+
+    public override int GetHashCode()
+    {
+        lock (this)
+        {
+            return Objects.ListHashCode(this);
+        }
+    }
 }

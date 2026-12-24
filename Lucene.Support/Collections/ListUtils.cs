@@ -4,7 +4,7 @@ public static class ListUtils
 {
     public static int BinarySearch<T>(this IList<T> list, T value, IComparer<T>? comparer = null)
     {
-        comparer ??= Comparer<T>.Default;
+        comparer ??= Comparator.Natural<T>();
         int low = 0, high = list.Count - 1;
         while (low <= high)
         {

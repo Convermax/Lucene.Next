@@ -2,8 +2,15 @@ using System.Collections;
 
 namespace Lucene.Support;
 
-internal sealed class FrozenViewCollection<T>(ICollection<T> collection) : ICollection<T>, IReadOnlyCollection<T>
+internal sealed class FrozenViewCollection<T> : ICollection<T>, IReadOnlyCollection<T>
 {
+    private readonly ICollection<T> collection;
+
+    public FrozenViewCollection(ICollection<T> collection)
+    {
+        this.collection = collection ?? throw new NullReferenceException();
+    }
+
     public int Count => collection.Count;
 
     public bool IsReadOnly => true;

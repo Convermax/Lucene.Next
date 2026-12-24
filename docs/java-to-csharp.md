@@ -114,6 +114,12 @@ Known to do less, and accepted:
 - `StreamUtils.Printf` prints nothing, so `CheckIndex` loses some lines. `Logger.Warning` goes to the console.
 - `CompletableFuture.SupplyAsync` works on the calling thread: `CheckIndex` uses one thread whatever it is told.
 - `BreakIterator.GetWordInstance` has no Thai dictionary segmentation, so `ThaiTokenizer.DBBI_AVAILABLE` is false and `ThaiTokenizer` throws `NotSupportedException`.
+- `EnumMap` inherits `Dictionary` because callers declare it as one, so it iterates in insertion order rather than enum order (`BooleanQuery` inserts its keys in enum order).
+- `IdentityHashMap` inherits `Dictionary` because callers declare it as one, so it rejects `null` keys.
+- `Collections.NewSetFromMap` returns a detached `HashSet` snapshot because callers declare it as one, so mutations to the map do not reflect in the set and `ConcurrentDictionary` does not yield a thread-safe set.
+- `CollectionUtils.TailMap` returns a detached `SortedDictionary` copy because callers declare it as one, not a live view.
+- `Collections.SingletonList` returns a mutable `List` because callers declare `List<T>` (`IndexWriter.cs`).
+- `EnumSet` inherits `HashSet` because callers declare it as one (`BaseTermVectorsFormatTestCase.cs`), so `Of`, `AllOf`, `ComplementOf`, and its constructor iterate in enum order while later `Add` calls append in insertion order.
 
 ## Different on purpose
 

@@ -96,4 +96,20 @@ internal sealed class SynchronizedSet<T> : SynchronizedCollection<T>, ISet<T>
             set.UnionWith(other);
         }
     }
+
+    public override bool Equals(object? obj)
+    {
+        lock (this)
+        {
+            return obj is not null && Objects.SetEquals(this, obj);
+        }
+    }
+
+    public override int GetHashCode()
+    {
+        lock (this)
+        {
+            return Objects.SetHashCode(this);
+        }
+    }
 }

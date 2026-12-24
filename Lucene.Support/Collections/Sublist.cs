@@ -8,6 +8,12 @@ namespace System.Collections.Generic
 
         public Sublist(IList<TK> list, int start, int last)
         {
+            if (start < 0)
+                throw new IndexOutOfRangeException("fromIndex = " + start);
+            if (last > list.Count)
+                throw new IndexOutOfRangeException("toIndex = " + last);
+            if (start > last)
+                throw new ArgumentException($"fromIndex({start}) > toIndex({last})");
             this.list = list;
             this.start = start;
             this.last = last;
@@ -99,5 +105,9 @@ namespace System.Collections.Generic
         {
             return GetEnumerator();
         }
+
+        public override bool Equals(object? obj) => obj is not null && Lucene.Support.Objects.ListEquals(this, obj);
+
+        public override int GetHashCode() => Lucene.Support.Objects.ListHashCode(this);
     }
 }

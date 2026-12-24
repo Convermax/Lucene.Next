@@ -4,6 +4,7 @@ public class ListIterator
 {
     private System.Collections.IList list;
     private int index;
+    private bool canRemove;
 
     public ListIterator(System.Collections.IList list, int index)
     {
@@ -13,7 +14,10 @@ public class ListIterator
 
     public object? Previous()
     {
-        return list[(index--) - 1];
+        if (index <= 0)
+            throw new NoSuchElementException();
+        canRemove = true;
+        return list[--index];
     }
 
     public int PreviousIndex()
@@ -23,6 +27,9 @@ public class ListIterator
 
     public void Remove()
     {
+        if (!canRemove)
+            throw new InvalidOperationException();
+        canRemove = false;
         list.RemoveAt(index);
     }
 }

@@ -13,7 +13,7 @@ internal class KeySetView<TK, TV> : ISet<TK>
 
     public int Count => dic.Count;
 
-    public bool IsReadOnly => false;
+    public bool IsReadOnly => dic.IsReadOnly;
 
     public bool Add(TK item)
     {
@@ -103,7 +103,7 @@ internal class KeySetView<TK, TV> : ISet<TK>
         int hash = 0;
         foreach (TK key in dic.Keys)
         {
-            hash += key.GetHashCode();
+            hash += key is null ? 0 : key.GetHashCode();
         }
         return hash;
     }

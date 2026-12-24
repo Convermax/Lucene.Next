@@ -12,13 +12,17 @@ public class JavaBitSet : ICloneable
 
     public JavaBitSet(int numBits)
     {
-        words = new ulong[numBits / 64 + 1];
+        if (numBits < 0)
+            throw new ArgumentOutOfRangeException(nameof(numBits), "nbits < 0: " + numBits);
+        words = numBits == 0 ? [] : new ulong[((numBits - 1) >> 6) + 1];
     }
 
     public bool this[int index]
     {
         get
         {
+            if (index < 0)
+                throw new IndexOutOfRangeException("bitIndex < 0: " + index);
             int word = index >> 6;
             return word < words.Length && (words[word] & (1UL << index)) != 0;
         }
@@ -33,12 +37,15 @@ public class JavaBitSet : ICloneable
 
     public void Set(int index)
     {
+        if (index < 0)
+            throw new IndexOutOfRangeException("bitIndex < 0: " + index);
         Grow((index >> 6) + 1);
         words[index >> 6] |= 1UL << index;
     }
 
     public void Set(int startIndex, int endIndex)
     {
+        CheckRange(startIndex, endIndex);
         for (int i = startIndex; i < endIndex; i++)
             Set(i);
     }
@@ -58,6 +65,8 @@ public class JavaBitSet : ICloneable
 
     public void Clear(int index)
     {
+        if (index < 0)
+            throw new IndexOutOfRangeException("bitIndex < 0: " + index);
         int word = index >> 6;
         if (word < words.Length)
             words[word] &= ~(1UL << index);
@@ -65,18 +74,22 @@ public class JavaBitSet : ICloneable
 
     public void Clear(int startIndex, int endIndex)
     {
+        CheckRange(startIndex, endIndex);
         for (int i = startIndex, end = Math.Min(endIndex, Count()); i < end; i++)
             Clear(i);
     }
 
     public void Flip(int index)
     {
+        if (index < 0)
+            throw new IndexOutOfRangeException("bitIndex < 0: " + index);
         Grow((index >> 6) + 1);
         words[index >> 6] ^= 1UL << index;
     }
 
     public void Flip(int startIndex, int endIndex)
     {
+        CheckRange(startIndex, endIndex);
         for (int i = startIndex; i < endIndex; i++)
             Flip(i);
     }
@@ -127,33 +140,66 @@ public class JavaBitSet : ICloneable
 
     public int NextSetBit(int index)
     {
-        for (int word = index >> 6; word < words.Length; word++, index = word << 6)
+        if (index < 0)
+            throw new IndexOutOfRangeException("fromIndex < 0: " + index);
+        int word = index >> 6;
+        if (word >= words.Length)
+            return -1;
+        ulong w = words[word] & (ulong.MaxValue << index);
+        while (true)
         {
-            ulong rest = words[word] >> index;
-            if (rest != 0)
-                return index + BitOperations.TrailingZeroCount(rest);
+            if (w != 0)
+                return (word << 6) + BitOperations.TrailingZeroCount(w);
+            if (++word == words.Length)
+                return -1;
+            w = words[word];
         }
-
-        return -1;
     }
 
     // Behind the last bit set there is always a clear one.
     public int NextClearBit(int index)
     {
-        while (this[index])
-            index++;
-        return index;
+        if (index < 0)
+            throw new IndexOutOfRangeException("fromIndex < 0: " + index);
+        int word = index >> 6;
+        if (word >= words.Length)
+            return index;
+        ulong w = ~words[word] & (ulong.MaxValue << index);
+        while (true)
+        {
+            if (w != 0)
+                return (word << 6) + BitOperations.TrailingZeroCount(w);
+            if (++word == words.Length)
+                return words.Length * 64;
+            w = ~words[word];
+        }
     }
 
     public int PreviousSetBit(int index)
     {
-        for (int i = Math.Min(index, Count() - 1); i >= 0; i--)
+        if (index < 0)
         {
-            if (this[i])
-                return i;
+            if (index == -1)
+                return -1;
+            throw new IndexOutOfRangeException("fromIndex < -1: " + index);
         }
-
-        return -1;
+        int word = index >> 6;
+        if (word >= words.Length)
+        {
+            word = words.Length - 1;
+            if (word < 0)
+                return -1;
+            index = (word << 6) + 63;
+        }
+        ulong w = words[word] & (ulong.MaxValue >> (63 - (index & 63)));
+        while (true)
+        {
+            if (w != 0)
+                return (word << 6) + (63 - BitOperations.LeadingZeroCount(w));
+            if (--word < 0)
+                return -1;
+            w = words[word];
+        }
     }
 
     public object Clone()
@@ -179,6 +225,16 @@ public class JavaBitSet : ICloneable
         for (int i = 0; i < words.Length; i++)
             hash ^= words[i] * (ulong)(i + 1);
         return (int)(hash >> 32 ^ hash);
+    }
+
+    private static void CheckRange(int fromIndex, int toIndex)
+    {
+        if (fromIndex < 0)
+            throw new IndexOutOfRangeException("fromIndex < 0: " + fromIndex);
+        if (toIndex < 0)
+            throw new IndexOutOfRangeException("toIndex < 0: " + toIndex);
+        if (fromIndex > toIndex)
+            throw new IndexOutOfRangeException($"fromIndex: {fromIndex} > toIndex: {toIndex}");
     }
 
     private void Grow(int count)

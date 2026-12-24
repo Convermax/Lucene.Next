@@ -2,7 +2,7 @@ using System.Diagnostics.CodeAnalysis;
 
 namespace Lucene.Support;
 
-internal sealed class SynchronizedDictionary<TKey, TValue> : SynchronizedCollection<KeyValuePair<TKey, TValue>>, IDictionary<TKey, TValue>
+internal sealed class SynchronizedDictionary<TKey, TValue> : SynchronizedCollection<KeyValuePair<TKey, TValue>>, IDictionary<TKey, TValue>, Objects.IJavaMap
 {
     private readonly IDictionary<TKey, TValue> dictionary;
 
@@ -80,6 +80,34 @@ internal sealed class SynchronizedDictionary<TKey, TValue> : SynchronizedCollect
         lock (this)
         {
             return dictionary.TryGetValue(key, out value);
+        }
+    }
+
+    public override bool Equals(object? obj)
+    {
+        lock (this)
+        {
+            return obj is not null && Objects.MapEquals(this, obj);
+        }
+    }
+
+    public override int GetHashCode()
+    {
+        lock (this)
+        {
+            return Objects.MapHashCode(this);
+        }
+    }
+
+    IEnumerable<(object? Key, object? Value)> Objects.IJavaMap.JavaEntries()
+    {
+        lock (this)
+        {
+            var copy = new (object? Key, object? Value)[dictionary.Count];
+            int i = 0;
+            foreach (var entry in dictionary)
+                copy[i++] = (entry.Key, entry.Value);
+            return copy;
         }
     }
 }

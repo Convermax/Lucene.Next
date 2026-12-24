@@ -6,7 +6,7 @@ namespace Lucene.Support;
 /// <summary>
 /// Every change replaces the array, so it can be enumerated while other threads change the set.
 /// </summary>
-public class CopyOnWriteArraySet<T> : IEnumerable<T>
+public class CopyOnWriteArraySet<T> : IEnumerable<T>, Objects.IJavaSet
 {
     private ImmutableArray<T> items = [];
 
@@ -15,4 +15,8 @@ public class CopyOnWriteArraySet<T> : IEnumerable<T>
     public IEnumerator<T> GetEnumerator() => ((IEnumerable<T>)items).GetEnumerator();
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    public override bool Equals(object? obj) => obj is not null && Objects.SetEquals(this, obj);
+
+    public override int GetHashCode() => Objects.SetHashCode(this);
 }

@@ -2,8 +2,8 @@ namespace Lucene.Support;
 
 public class TreeMap<T1, T2> : SortedDictionary<T1, T2>
 {
-    // Java orders strings by UTF-16 code unit; .NET's default string comparer is culture-sensitive.
-    static readonly IComparer<T1> naturalOrder = typeof(T1) == typeof(string) ? (IComparer<T1>)StringComparer.Ordinal : Comparer<T1>.Default;
+    static readonly IComparer<T1> naturalOrder = Comparator.Natural<T1>();
+
     public TreeMap(IComparer<T1> comparer) : base(comparer)
     {
     }
@@ -18,22 +18,27 @@ public class TreeMap<T1, T2> : SortedDictionary<T1, T2>
 
     public KeyValuePair<T1, T2>? LowerEntry(T1 v)
     {
-        var item = this.Where(kv => Comparer.Compare(kv.Key, v) < 0).TakeLast(1).ToList();
-        if (item.Count == 0)
+        KeyValuePair<T1, T2>? prev = null;
+        foreach (var kv in this)
         {
-            return null;
+            if (Comparer.Compare(kv.Key, v) >= 0)
+                break;
+            prev = kv;
         }
-        return item[0];
+        return prev;
     }
 
     public T2 ComputeIfAbsent(T1 key, Func<T1, T2> cb)
     {
-        if (TryGetValue(key, out var val))
-        {
+        if (TryGetValue(key, out var val) && val is not null)
             return val;
-        }
         val = cb(key);
-        Add(key, val);
+        if (val is not null)
+            this[key] = val;
         return val;
     }
+
+    public override bool Equals(object? obj) => obj is not null && Objects.MapEquals(this, obj);
+
+    public override int GetHashCode() => Objects.MapHashCode(this);
 }

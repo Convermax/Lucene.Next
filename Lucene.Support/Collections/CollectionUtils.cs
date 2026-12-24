@@ -63,7 +63,10 @@ public static class CollectionUtils
 
     public static TK FirstKey<TK, TV>(this SortedDictionary<TK, TV> dic)
     {
-        throw new NotImplementedException();
+        using var e = dic.Keys.GetEnumerator();
+        if (!e.MoveNext())
+            throw new NoSuchElementException();
+        return e.Current;
     }
 
     public static TK LastKey<TK, TV>(this SortedDictionary<TK, TV> dic)
@@ -120,14 +123,13 @@ public static class CollectionUtils
             }
         }
 
-        var existingValue = dic.GetValueOrDefaultNullable(key);
-        var val = remap(key, existingValue);
+        bool hasExisting = dic.TryGetValue(key, out var existingValue);
+        var val = remap(key, hasExisting ? existingValue : null);
         if (val is null)
         {
-            if (existingValue is null)
-                return null;
-            dic.Remove(key);
-            return val;
+            if (hasExisting)
+                dic.Remove(key);
+            return null;
         }
         dic[key] = val;
         return val;
@@ -178,6 +180,8 @@ public static class CollectionUtils
 
     public static void Merge<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV value, Func<TV, TV, TV> merge)
     {
+        if (value is null)
+            throw new NullReferenceException();
         if (dic is ConcurrentDictionary<TK, TV> concurrent)
         {
             lock (LockFor(concurrent, key))
@@ -203,10 +207,16 @@ public static class CollectionUtils
             return;
         }
 
-        if (!dic.TryAdd(key, value))
+        if (!dic.TryGetValue(key, out var curVal) || curVal is null)
         {
-            dic[key] = merge(dic[key], value);
+            dic[key] = value;
+            return;
         }
+        var newVal = merge(curVal, value);
+        if (newVal is null)
+            dic.Remove(key);
+        else
+            dic[key] = newVal;
     }
 
     public static ICollection<TV> Values<TK, TV>(this IDictionary<TK, TV> dic)
@@ -226,12 +236,15 @@ public static class CollectionUtils
             return concurrent.ComputeIfAbsent(key, func);
         }
 
-        if (dic.TryGetValue(key, out var val))
+        if (dic.TryGetValue(key, out var val) && val is not null)
         {
             return val;
         }
         var res = func(key);
-        dic[key] = res;
+        if (res is not null)
+        {
+            dic[key] = res;
+        }
         return res;
     }
 
@@ -317,7 +330,9 @@ public static class CollectionUtils
     public static TK? GetFirst<TK>(this LinkedList<TK> list)
         where TK : class
     {
-        return list.First?.Value;
+        if (list.First is null)
+            throw new NoSuchElementException();
+        return list.First.Value;
     }
 
     public static bool IsEmpty<TK>(this LinkedList<TK> list)
@@ -342,17 +357,21 @@ public static class CollectionUtils
 
     public static TK Pop<TK>(this Deque<TK> list)
     {
-        return list.RemoveFirst();
+        if (list.Count == 0)
+            throw new NoSuchElementException();
+        return list.RemoveFromFront();
     }
 
     public static TK Peek<TK>(this Deque<TK> list)
     {
-        return list[0];
+        return list.Count == 0 ? default! : list[0];
     }
 
     public static TK Dequeue<TK>(this Deque<TK> list)
     {
-        return list.RemoveFirst();
+        if (list.Count == 0)
+            throw new NoSuchElementException();
+        return list.RemoveFromFront();
     }
 
     public static TK? PollFirst<TK>(this Deque<TK> list)
@@ -372,21 +391,29 @@ public static class CollectionUtils
 
     public static TK RemoveFirst<TK>(this Deque<TK> list)
     {
+        if (list.Count == 0)
+            throw new NoSuchElementException();
         return list.RemoveFromFront();
     }
 
     public static TK RemoveLast<TK>(this Deque<TK> list)
     {
+        if (list.Count == 0)
+            throw new NoSuchElementException();
         return list.RemoveFromBack();
     }
 
     public static TK GetFirst<TK>(this Deque<TK> list)
     {
-        return list.Peek();
+        if (list.Count == 0)
+            throw new NoSuchElementException();
+        return list[0];
     }
 
     public static TK GetLast<TK>(this Deque<TK> list)
     {
+        if (list.Count == 0)
+            throw new NoSuchElementException();
         return list[list.Count - 1];
     }
 
@@ -467,11 +494,11 @@ public static class CollectionUtils
                 }
             }
         }
-        if (current.TryGetValue(key, out var old))
+        if (current.TryGetValue(key, out var old) && old is not null)
         {
             return old;
         }
-        current.Add(key, val);
+        current[key] = val;
         return default;
     }
 
@@ -640,7 +667,7 @@ public static class CollectionUtils
     public static TK RemoveElement<TK>(this IList<TK> dic, int index)
     {
         var val = dic[index];
-        dic.Remove(val);
+        dic.RemoveAt(index);
         return val;
     }
 
@@ -681,16 +708,14 @@ public static class CollectionUtils
 
     public static SortedDictionary<TK, TV> TailMap<TK, TV>(this SortedDictionary<TK, TV> kv, TK key, bool inclusive = true)
     {
-        ;
-        var binarySearchResult = kv.Keys.ToList().BinarySearch(key);
-        if (binarySearchResult < 0)
-            binarySearchResult = ~binarySearchResult;
-        else if (!inclusive)
-            binarySearchResult++;
-
-        var kvs = kv.Keys.Skip(binarySearchResult).Zip(kv.Values.Skip(binarySearchResult)).Select(i => new KeyValuePair<TK, TV>(i.First, i.Second));
-        var dic = new SortedDictionary<TK, TV>();
-        dic.AddAll(kvs);
+        var comparer = kv.Comparer;
+        var dic = new SortedDictionary<TK, TV>(comparer);
+        foreach (var entry in kv)
+        {
+            int cmp = comparer.Compare(entry.Key, key);
+            if (inclusive ? cmp >= 0 : cmp > 0)
+                dic.Add(entry.Key, entry.Value);
+        }
         return dic;
     }
 
@@ -736,6 +761,8 @@ public static class CollectionUtils
 
     public static TK RemoveFirstAt<TK>(this LinkedList<TK> list)
     {
+        if (list.First is null)
+            throw new NoSuchElementException();
         var first = list.First.Value;
         list.RemoveFirst();
         return first;

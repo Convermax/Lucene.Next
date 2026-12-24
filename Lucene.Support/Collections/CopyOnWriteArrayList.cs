@@ -39,4 +39,8 @@ public class CopyOnWriteArrayList<T1> : IList<T1>
     public void RemoveAt(int index) => ImmutableInterlocked.Update(ref items, current => current.RemoveAt(index));
 
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    public override bool Equals(object? obj) => obj is not null && Objects.ListEquals(this, obj);
+
+    public override int GetHashCode() => Objects.ListHashCode(this);
 }

@@ -63,7 +63,7 @@ public class PeekableEnumerator<T> : IPeekableEnumerator<T>
     public T Next()
     {
         if (!MoveNext())
-            throw new Exception();
+            throw new NoSuchElementException();
         return Current;
     }
 
