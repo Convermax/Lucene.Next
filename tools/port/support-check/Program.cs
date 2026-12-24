@@ -7,12 +7,19 @@ internal static class Program
     private static readonly (string Name, Action<CheckOut> Run)[] Groups =
     [
         ("group1", Group1Collections.Run),
+        ("group2", Group2Numbers.Run),
     ];
 
     public static int Main(string[] args)
     {
         CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         CultureInfo.CurrentUICulture = CultureInfo.InvariantCulture;
+
+        if (args.Length == 1 && args[0] == "--bench-arrays")
+        {
+            Group2Numbers.BenchArrays();
+            return 0;
+        }
 
         var requested = args.Length == 0 || (args.Length == 1 && args[0] == "all")
             ? Groups.Select(g => g.Name).ToArray()
