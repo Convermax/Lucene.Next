@@ -1149,7 +1149,7 @@ id	kind	what	verdict	reviewed	version	note	title
 17088	commit	test	no	2026-12-24	9e9140c43b0	a helper for tests that nothing of ours calls yet	Add AutomatonTestUtil.randomDeterminizedAutomaton() (#17088)
 17097	pull	api	no	2026-12-24	b6b05f6a	opt-in floor for the ACORN filtered-search threshold; default unchanged. Threshold 0 already turns ACORN off if recall of filtered kNN is poor	Add a lower bound to the filtered HNSW search threshold
 17098	commit	docs	no	2026-12-24	93c2efe778d	a comment about the stop words of CJKAnalyzer	Clarify why CJKAnalyzer uses English stopwords (#17098)
-17106	pull	bug	take	2026-12-24	3ba2c93f	insertion retry searches with the scorer left on another node (HnswGraphBuilder); only concurrent graph merges, numMergeWorkers > 1. Has tests	Fix HNSW insertion retry scoring against the wrong node
+17106	pull	bug	taken	2026-12-24	3ba2c93f	linking a node moves the scorer to other nodes; only merges with several threads get there	Fix HNSW insertion retry scoring against the wrong node
 17109	pull	speed	wait	2026-12-24	00ebdc24	joins HNSW graphs of segments with deletions in merges; large, new LiveHnswGraph class, unreviewed. Little to gain on small indexes	Enable HNSW graph joining for segments with deleted vectors
 17112	pull	speed	wait	2026-12-24	feb7b01d	Draft without measurements: batched scoring for SynonymQuery. Overlaps the fix of #17193	Enable batched scoring for SynonymQuery
 17118	pull	speed	wait	2026-12-24	f56b1545	drops the FieldExistsQuery AND for filtered kNN (AbstractKnnVectorQuery); unreviewed, needs our own measurement if a program has documents without vectors	Speed up filtered kNN on fields with missing vectors

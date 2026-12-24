@@ -98,11 +98,11 @@ public class HnswGraphBuilder : HnswBuilder
     /// <param name = "seed">the seed for a random number generator used during graph construction. Provide this
     ///     to ensure repeatable construction.</param>
     /// <param name = "graphSize">size of graph, if unknown, pass in -1</param>
-    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, int graphSize) : this(scorerSupplier, beamWidth, seed, new OnHeapHnswGraph(M, graphSize))
+    protected internal HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int M, int beamWidth, long seed, int graphSize) : this(scorerSupplier, beamWidth, seed, new OnHeapHnswGraph(M, graphSize))
     {
     }
 
-    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw) : this(scorerSupplier, beamWidth, seed, hnsw, null, new HnswGraphSearcher(new NeighborQueue(beamWidth, true), new FixedBitSet(hnsw.Size())))
+    protected internal HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw) : this(scorerSupplier, beamWidth, seed, hnsw, null, new HnswGraphSearcher(new NeighborQueue(beamWidth, true), new FixedBitSet(hnsw.Size())))
     {
     }
 
@@ -115,7 +115,7 @@ public class HnswGraphBuilder : HnswBuilder
     /// <param name = "seed">the seed for a random number generator used during graph construction. Provide this
     ///     to ensure repeatable construction.</param>
     /// <param name = "hnsw">the graph to build, can be previously initialized</param>
-    protected HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, HnswGraphSearcher graphSearcher)
+    protected internal HnswGraphBuilder(RandomVectorScorerSupplier scorerSupplier, int beamWidth, long seed, OnHeapHnswGraph hnsw, HnswLock hnswLock, HnswGraphSearcher graphSearcher)
     {
         if (hnsw.MaxConn() <= 0)
         {
@@ -361,6 +361,9 @@ public class HnswGraphBuilder : HnswBuilder
                 // not hold
                 throw new InvalidOperationException("We're not able to promote node " + node + " at level " + nodeLevel + " as entry node. But the max graph level " + curMaxLevel + " has not changed while we are inserting the node.");
             }
+            // Ahead of Java: #17106. Linking the node moved the scorer to other nodes, point it back before
+            // searching again
+            scorer.SetScoringOrdinal(node);
         }
         while (true);
     }

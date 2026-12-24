@@ -1114,6 +1114,99 @@ public abstract class HnswGraphTestCase<T> : LuceneTestCase
         ExpectThrows<InvalidOperationException>(typeof(InvalidOperationException), (() => builder.Build(size)));
     }
 
+    /// <summary>
+    /// A node whose level is above the graph's max level must retry its insertion when another thread
+    /// promotes a new entry node first. Simulates that race on a single thread and checks that the
+    /// retry still scores against the node being inserted.
+    /// </summary>
+    public virtual void TestRetryAfterLosingEntryNodePromotion()
+    {
+        similarityFunction = VectorSimilarityFunction.EUCLIDEAN;
+        int size = 64;
+        KnnVectorValues vectors = VectorValues(size, 16);
+        RandomVectorScorerSupplier scorerSupplier = BuildScorerSupplier(vectors);
+        OnHeapHnswGraph hnsw = new OnHeapHnswGraph(2, size);
+        // reserved for the simulated concurrent insertion
+        int otherNode = size - 1;
+        int[] inserting = new int[] { -1 };
+        int[] promotedLevel = new int[] { -1 };
+        UpdateableRandomVectorScorer @delegate = scorerSupplier.Scorer();
+        UpdateableRandomVectorScorer racingScorer = new AnonymousUpdateableRandomVectorScorer1(inserting, hnsw, promotedLevel, otherNode, @delegate);
+        RandomVectorScorerSupplier racingSupplier = new AnonymousRandomVectorScorerSupplier(racingScorer);
+        HnswGraphBuilder builder = new HnswGraphBuilder(racingSupplier, 10, Random().NextLong(), hnsw);
+        // start from a single level graph, so that every node above level 0 tries to promote itself
+        hnsw.AddNode(0, 0);
+        AssertTrue(hnsw.TrySetNewEntryNode(0, 0));
+        int node = 0;
+        while (promotedLevel[0] == -1)
+        {
+            node++;
+            AssertTrue("no node tried to promote itself", node < otherNode);
+            inserting[0] = node;
+            builder.AddGraphNode(node);
+        }
+        // the retry linked the node on the new level
+        AssertTrue(hnsw.GetNeighbors(promotedLevel[0], node).Size() > 0);
+
+        UpdateableRandomVectorScorer scorer = scorerSupplier.Scorer();
+        scorer.SetScoringOrdinal(node);
+        for (int level = 0; hnsw.NodeExistAtLevel(level, node); level++)
+        {
+            NeighborArray neighbors = hnsw.GetNeighbors(level, node);
+            for (int i = 0; i < neighbors.Size(); i++)
+            {
+                int neighbor = neighbors.Nodes()[i];
+                AssertEquals("score of " + node + " -> " + neighbor + " on level " + level, scorer.Score(neighbor), neighbors.GetScores(i), 0F);
+            }
+        }
+    }
+
+    private sealed class AnonymousUpdateableRandomVectorScorer1(int[] inserting, OnHeapHnswGraph hnsw, int[] promotedLevel, int otherNode, UpdateableRandomVectorScorer @delegate) : UpdateableRandomVectorScorer
+    {
+        public void SetScoringOrdinal(int ord)
+        {
+            int inserted = inserting[0];
+            int maxLevel = hnsw.NumLevels() - 1;
+            // the node being inserted is now linking its neighbors and will try to promote itself
+            // afterwards, let another thread win the promotion first
+            if (promotedLevel[0] == -1 && ord != inserted && hnsw.NodeExistAtLevel(maxLevel + 1, inserted))
+            {
+                for (int level = 0; level <= maxLevel + 1; level++)
+                {
+                    hnsw.AddNode(level, otherNode);
+                }
+
+                AssertTrue(hnsw.TryPromoteNewEntryNode(otherNode, maxLevel + 1, maxLevel));
+                promotedLevel[0] = maxLevel + 1;
+            }
+
+            @delegate.SetScoringOrdinal(ord);
+        }
+
+        public float Score(int node)
+        {
+            return @delegate.Score(node);
+        }
+
+        public int MaxOrd()
+        {
+            return @delegate.MaxOrd();
+        }
+    }
+
+    private sealed class AnonymousRandomVectorScorerSupplier(UpdateableRandomVectorScorer racingScorer) : RandomVectorScorerSupplier
+    {
+        public UpdateableRandomVectorScorer Scorer()
+        {
+            return racingScorer;
+        }
+
+        public RandomVectorScorerSupplier Copy()
+        {
+            throw new NotSupportedException();
+        }
+    }
+
     private static readonly int MERGE_DIM = 16;
     private static readonly int MERGE_M = 16;
     private static readonly int MERGE_BEAM_WIDTH = 100;
