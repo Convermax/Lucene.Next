@@ -95,7 +95,6 @@ internal static class Group2Numbers
 
     private static string TagEx(Exception ex) => ex switch
     {
-        ArithmeticException => "EX:ArithmeticException",
         FormatException => "IAE",
         _ => CheckOut.TagException(ex),
     };

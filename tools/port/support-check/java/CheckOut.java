@@ -10,6 +10,7 @@ import java.nio.file.AccessDeniedException;
 import java.nio.file.DirectoryNotEmptyException;
 import java.nio.file.FileAlreadyExistsException;
 import java.nio.file.NoSuchFileException;
+import java.text.ParseException;
 import java.util.ConcurrentModificationException;
 import java.util.NoSuchElementException;
 import java.util.zip.DataFormatException;
@@ -139,6 +140,7 @@ final class CheckOut {
         if (ex instanceof NoSuchElementException) return "NSEE";
         if (ex instanceof UnsupportedOperationException) return "UOE";
         if (ex instanceof IllegalStateException) return "ISE";
+        if (ex instanceof ArithmeticException) return "OVF";
         if (ex instanceof ConcurrentModificationException) return "CME";
         if (ex instanceof ClassCastException) return "CCE";
         if (ex instanceof BufferUnderflowException) return "BUE";
@@ -149,6 +151,7 @@ final class CheckOut {
         if (ex instanceof AccessDeniedException) return "ADE";
         if (ex instanceof DirectoryNotEmptyException) return "DNEE";
         if (ex instanceof DataFormatException) return "DFE";
+        if (ex instanceof ParseException) return "PE";
         if (ex instanceof ClosedChannelException) return "CCE_CH";
         if (ex instanceof NonReadableChannelException) return "NRCE";
         if (ex instanceof NonWritableChannelException) return "NWCE";

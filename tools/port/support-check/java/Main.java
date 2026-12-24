@@ -10,6 +10,7 @@ public final class Main {
         GROUPS.put("group1", Group1Collections::run);
         GROUPS.put("group2", Group2Numbers::run);
         GROUPS.put("group3", Group3BuffersFiles::run);
+        GROUPS.put("group4", Group4TextsTime::run);
     }
 
     public static void main(String[] args) {
