@@ -41,7 +41,7 @@ case $command in
     ;;
   speed)
     new=$1 rounds=$2; shift 2
-    for k in "$name" "$new"; do build "$k" "dotnet build tools/port/speed-check.cs -o /out/speed/$k"; done
+    for k in "$name" "$new"; do build "$k" "dotnet build tools/port/speed-check.cs -c Release -o /out/speed/$k"; done
     build "$new" "dotnet build tools/port/turns.cs -o /out/speed/turns"
     box "$new" 7,15 8g none "rm -rf /out/speed/runs; dotnet /out/speed/turns/turns.dll $rounds /out/speed/runs /out/speed/$name/speed-check.dll /out/speed/$new/speed-check.dll $(printf '%q ' "$@")"
     ;;

@@ -41,6 +41,11 @@ if (args is ["compare", var before, var after])
     return;
 }
 
+// Once a part of it was built as Debug, and nobody saw it in the numbers
+if (AppDomain.CurrentDomain.GetAssemblies().Concat([typeof(IndexWriter).Assembly, typeof(Lucene.Support.Arrays).Assembly])
+    .FirstOrDefault(a => a.GetName().Name!.StartsWith("Lucene") && a.GetCustomAttribute<DebuggableAttribute>() is { IsJITOptimizerDisabled: true }) is { } slow)
+    throw new InvalidOperationException($"{slow.GetName().Name} is not optimized, so there is nothing to measure");
+
 // ahead of what else runs here, and on Intel's hybrid processors on the fast cores
 if (OperatingSystem.IsWindows()) Process.GetCurrentProcess().PriorityClass = ProcessPriorityClass.High;
 Thread.CurrentThread.Priority = ThreadPriority.Highest;

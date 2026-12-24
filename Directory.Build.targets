@@ -1,9 +1,12 @@
 <Project>
   <!-- What a program of a single file cannot say itself in its #:project line -->
-  <ItemGroup Condition="'$(FileBasedProgram)' == 'true' And '$(LucenePackage)' == ''">
-    <!-- the library in the same configuration; by itself it would be built as Debug -->
-    <ProjectReference Update="@(ProjectReference)" AdditionalProperties="Configuration=$(Configuration)" />
-  </ItemGroup>
+  <Target Name="SameConfigurationForAll" AfterTargets="IncludeTransitiveProjectReferences" Condition="'$(FileBasedProgram)' == 'true' And '$(LucenePackage)' == ''">
+    <!-- The library in the same configuration, and also what the library itself refers to: by themselves they would be built as Debug,
+         and speed-check would measure that -->
+    <ItemGroup>
+      <ProjectReference AdditionalProperties="Configuration=$(Configuration)" />
+    </ItemGroup>
+  </Target>
   <ItemGroup Condition="'$(FileBasedProgram)' == 'true' And '$(LucenePackage)' != ''">
     <!-- -p:LucenePackage=<version>: that package in place of this checkout -->
     <ProjectReference Remove="@(ProjectReference)" />
