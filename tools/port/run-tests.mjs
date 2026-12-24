@@ -80,7 +80,7 @@ async function run([checkout, project, out], named) {
   const seconds = Number(named.timeout ?? (nightly ? 600 : 60));
   const exe = named.container
     ? ['docker', 'exec', ...(nightly ? ['-e', 'tests.nightly=true'] : []), named.container, 'timeout', '-s', 'KILL', String(seconds), 'dotnet', `/tests/${project}/${project}.dll`]
-    : [path.join(root, project, 'bin', 'Release', framework, `${project}.exe`)];
+    : [path.join(root, project, 'bin', 'Release', framework, process.platform === 'win32' ? `${project}.exe` : project)];
   const temp = path.join(path.dirname(path.resolve(out)), `temp-${project}-${process.pid}`);
   fs.mkdirSync(temp, { recursive: true });
   const logs = `${path.resolve(out)}.log`;
