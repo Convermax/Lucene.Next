@@ -1083,7 +1083,7 @@ id	kind	what	verdict	reviewed	version	note	title
 16869	pull	speed	no	2026-12-24	df092fad	Bulk ordinal ranges for SortedSet doc-values range filters, which we do not run	Add ordinalRangeIntoBitSet for SortedSetDocValues ordinal ranges
 16879	pull	speed	no	2026-12-24	60fe6f79	reuses HNSW graphs in merges through SortingCodecReader (BP reordering, addIndexes); not needed here	Reuse HNSW graphs when merging through SortingCodecReader
 16880	issue	cleanup	no	2026-12-24	0 comments	expressions module is not ported	Removal of unused class CachingExpressionValueSource?
-16882	commit	bug	take	2026-12-24	1a59f96fc6d	filtered vector search scores more nodes than its limit allows; small, merged, has a test	Fix FilteredHnswGraphSearcher overshooting the visit limit when bulk-scoring nodes gathered during expansion (#16882)
+16882	commit	bug	taken	2026-12-24	1a59f96fc6d	on main already; nodes found while expanding were all scored, whatever was left of the limit	Fix FilteredHnswGraphSearcher overshooting the visit limit when bulk-scoring nodes gathered during expansion (#16882)
 16888	commit	cleanup	no	2026-12-24	4e90c073dc1	other ways to write try and finally; nothing changes	Remove more 'success' booleans (#16888)
 16889	pull	bug	wait	2026-12-24	95ca6b28	Race lets one merge thread over maxMergeCount start; little harm, no committer has reviewed the change to stall logic	ConcurrentMergeScheduler can spawn more merge threads than maxMergeCount
 16894	pull	other	no	2026-12-24	e79c8f75	touches nothing we have, only .github, CONTRIBUTING.md, dev-docs, dev-tools	ci: add a label-triggered luceneutil benchmark workflow for pull requests

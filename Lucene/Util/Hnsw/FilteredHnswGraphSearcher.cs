@@ -175,25 +175,27 @@ public class FilteredHnswGraphSearcher : HnswGraphSearcher
                 }
             }
 
-            // Score the vectors and add them to the candidate list
-            if (bulkScores == null || bulkScores.Length < toScore.Count())
-            {
-                bulkScores = new float[toScore.Count()];
-            }
+            // Ahead of Java: #16882. Score the vectors and add them to the candidate list, without exceeding the
+            // visit limit
 
             if (Asserts.Enabled && !(toScore.upto == 0))
                 throw new InvalidOperationException("toScore.upto==0");
-            float maxScore = toScore.Count() > 0 ? scorer.BulkScore(toScore.nodes, bulkScores, toScore.size) : float.NegativeInfinity;
-            results.IncVisitedCount(toScore.Count());
+            int numToScore = (int)Math.Min(toScore.Count(), results.VisitLimit() - results.VisitedCount());
+            if (bulkScores == null || bulkScores.Length < numToScore)
+            {
+                bulkScores = new float[numToScore];
+            }
+
+            float maxScore = numToScore > 0 ? scorer.BulkScore(toScore.nodes, bulkScores, numToScore) : float.NegativeInfinity;
+            results.IncVisitedCount(Math.Max(numToScore, 0));
             if (maxScore > results.MinCompetitiveSimilarity())
             {
-                for (int i = 0; i < toScore.Count(); i++)
+                for (int i = 0; i < numToScore; i++)
                 {
-                    int idx = i + toScore.upto;
-                    float friendSimilarity = bulkScores[idx];
+                    float friendSimilarity = bulkScores[i];
                     if (friendSimilarity >= minAcceptedSimilarity)
                     {
-                        int ord = toScore.nodes[idx];
+                        int ord = toScore.nodes[i];
                         candidates.Add(ord, friendSimilarity);
                         if (results.Collect(ord, friendSimilarity))
                         {

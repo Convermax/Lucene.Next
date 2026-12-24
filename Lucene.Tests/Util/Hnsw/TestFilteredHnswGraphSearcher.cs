@@ -96,4 +96,49 @@ public class TestFilteredHnswGraphSearcher : LuceneTestCase
             return 6;
         }
     }
+
+    public virtual void TestRespectsVisitLimitWithinBatch()
+    {
+        // Entry node 0 links to accepted nodes 1..8, which land in a single scoring batch
+        int numNodes = 10;
+        OnHeapHnswGraph graph = new OnHeapHnswGraph(4, numNodes);
+        for (int node = 0; node < numNodes; node++)
+        {
+            graph.AddNode(0, node);
+        }
+
+        AssertTrue(graph.TrySetNewEntryNode(0, 0));
+        for (int node = 1; node <= 8; node++)
+        {
+            graph.GetNeighbors(0, 0).AddInOrder(node, 1F);
+        }
+
+        int[] scored = new int[1];
+        RandomVectorScorer scorer = new AnonymousRandomVectorScorer2(scored, numNodes);
+
+        FixedBitSet acceptOrds = new FixedBitSet(numNodes);
+        acceptOrds.Set(0, 9);
+        int visitLimit = 4;
+        KnnCollector collector = new TopKnnCollector(10, visitLimit, KnnSearchStrategy.Hnsw.DEFAULT);
+
+        FilteredHnswGraphSearcher.Create(collector.K(), graph, 9, acceptOrds).Search(collector, scorer, graph, acceptOrds);
+
+        AssertEquals(visitLimit, collector.VisitedCount());
+        AssertEquals(visitLimit, scored[0]);
+        AssertTrue(collector.EarlyTerminated());
+    }
+
+    private sealed class AnonymousRandomVectorScorer2(int[] scored, int numNodes) : RandomVectorScorer
+    {
+        public float Score(int node)
+        {
+            scored[0]++;
+            return node / (float)numNodes;
+        }
+
+        public int MaxOrd()
+        {
+            return numNodes;
+        }
+    }
 }
