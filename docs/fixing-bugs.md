@@ -45,6 +45,7 @@ Run them after porting or repairing more than a few lines. Usage is in the first
 | `find-stubs` | Unported members a library can reach |
 | `find-dead-overrides` | Overrides of interface defaults that never run |
 | `apply-java.py`, `java2cs.py`, `port-commit.py` | Not checks: put a Java commit into the C# files, translate a piece of Java, take such a commit through build, tests and ledger. Run on a commit that is ported already, from its parent, the first one shows what a reviewer should look at |
+| `tidy.py` | Not a check: takes out the using lines a file does not need and puts its white space in order. For the port; `main` was never swept |
 | `throw-asserts.py` | Not a check: rewrites asserts that would end the process or do nothing |
 | `compare-branches.py` | Repairs one branch has and the other lost |
 | `stacks.py` | Not a check: prints where a hanging process waits |

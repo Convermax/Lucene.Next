@@ -410,7 +410,7 @@ def main(java, commit, *parts):
         if status == 'A':
             target, space, sibling = home(path, found)
             text = open(sibling, encoding='utf-8-sig').read().replace('\r\n', '\n')
-            head = text[:text.index('\nnamespace ') + 1] + f'namespace {space};\n'
+            head = text[:re.search(r'(?m)^namespace ', text).start()] + f'namespace {space};\n\n'
             pathlib.Path(target).parent.mkdir(parents=True, exist_ok=True)
             open(target, 'w', encoding='utf-8', newline='\n').write(head + '\n'.join(after) + '\n'); print(f'{target}\n     new, {len(after)} lines')
             fresh[target] = git(java, 'show', f'{commit}:{path}'); found.setdefault(name, []).append(target); continue

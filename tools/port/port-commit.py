@@ -16,6 +16,8 @@ import subprocess
 import sys
 import time
 
+import tidy
+
 LOG = '.tmp/port-commit.log'
 TESTS = ['Lucene.Tests', 'Lucene.Tests.Analysis', 'Lucene.Tests.Codecs', 'Lucene.Tests.Queries', 'Lucene.Tests.QueryParser', 'Lucene.Tests.Misc', 'Lucene.Tests.TestFramework']
 OWN = {'Lucene': 'Lucene.Tests', 'Lucene.TestFramework': 'Lucene.Tests', 'Dummy': 'Lucene.Tests', 'Dummy.Test': 'Lucene.Tests'}
@@ -229,8 +231,14 @@ def main(java, *names):
                 if not run('git', 'grep', '-l', '--', pathlib.PurePosixPath(path).name, '*.csproj').stdout: os.remove(path); done.stdout = done.stdout.replace(f"deleted in Java; ours: ['{path}']", f'deleted: {path}')
         changed = [l[3:].strip('"') for l in git('status', '--porcelain', '-uall').splitlines()]
         if not changed: sys.exit('nothing has changed: is there anything of ours in it?')
+        ours = [f for f in changed if f.endswith('.cs') and os.path.exists(f)]
+        if not by_hand: tidy.wide(ours)  # until it compiles; tidy() takes out again what is not needed
         if not by_hand and re.search(r'[1-9]\d* by hand|cannot be translated|not here|deleted in Java', done.stdout): sys.exit('STOP: finish this one by hand')
-        for project, classes in sorted(touched(changed).items()):
+        want = sorted(touched(changed).items())
+        for project, _ in want:
+            if not build(project): sys.exit('STOP: it does not build')
+        tidy.tidy(ours)
+        for project, classes in want:
             print(project, *sorted(classes))
             if not build(project) or classes and not test(project, sorted(classes)): sys.exit('STOP: it does not build or pass')
         commit(java, name); print(f'{time.time() - start:.0f} s')
