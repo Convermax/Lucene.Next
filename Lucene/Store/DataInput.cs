@@ -211,7 +211,7 @@ public abstract class DataInput : ICloneable
         int length = ReadVInt();
         byte[] bytes = ArrayPool<byte>.Shared.Rent(length);
         ReadBytes(bytes, 0, length);
-        var result = Encoding.UTF8.GetString(bytes, 0, length);
+        var result = TextUtils.PlainText(bytes.AsSpan(0, length)) ?? Encoding.UTF8.GetString(bytes, 0, length);
         ArrayPool<byte>.Shared.Return(bytes, true);
         return result;
     }

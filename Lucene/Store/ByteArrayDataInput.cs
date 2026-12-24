@@ -1,3 +1,4 @@
+using System.Text;
 using Lucene.Util;
 
 namespace Lucene.Store;
@@ -102,28 +103,46 @@ public sealed class ByteArrayDataInput : Lucene.Store.DataInput
         }
     }
 
+    // Java's DataInput reads variable-length numbers through ReadByte, and HotSpot makes one piece of it. The JIT does not
     public override int ReadVInt()
     {
-        try
+        int i = 0;
+        for (int shift = 0; shift < 32; shift += 7)
         {
-            return base.ReadVInt();
+            byte b = bytes[pos++];
+            i |= (b & 0x7F) << shift;
+            if ((b & 0x80) == 0)
+            {
+                break;
+            }
         }
-        catch (System.IO.IOException _)
-        {
-            throw new InvalidOperationException("ByteArrayDataInput#readByte should not throw IOException");
-        }
+
+        return i;
     }
 
     public override long ReadVLong()
     {
-        try
+        long i = 0;
+        for (int shift = 0; shift < 64; shift += 7)
         {
-            return base.ReadVLong();
+            byte b = bytes[pos++];
+            i |= (long)(b & 0x7F) << shift;
+            if ((b & 0x80) == 0)
+            {
+                break;
+            }
         }
-        catch (System.IO.IOException _)
-        {
-            throw new InvalidOperationException("ByteArrayDataInput#readByte should not throw IOException");
-        }
+
+        return i;
+    }
+
+    // Java copies the bytes first. Here they are at hand, and a page of products reads thousands of stored texts
+    public override string ReadString()
+    {
+        int length = ReadVInt();
+        ReadOnlySpan<byte> utf8 = bytes.AsSpan(pos, length);
+        pos += length;
+        return TextUtils.PlainText(utf8) ?? Encoding.UTF8.GetString(utf8);
     }
 
     // NOTE: AIOOBE not EOF if you read too much

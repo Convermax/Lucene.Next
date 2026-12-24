@@ -122,10 +122,15 @@ public sealed class BytesRef : IComparable<BytesRef>, ICloneable
     /// </summary>
     public string Utf8ToString()
     {
+        if (TextUtils.PlainText(bytes.AsSpan(offset, length)) is string plain)
+        {
+            return plain;
+        }
+
         char[] @ref = ArrayPool<char>.Shared.Rent(length);
         int len = UnicodeUtil.UTF8toUTF16(bytes, offset, length, @ref);
         string result = new string(@ref, 0, len);
-        ArrayPool<char>.Shared.Return(@ref, true);
+        ArrayPool<char>.Shared.Return(@ref);
         return result;
     }
 

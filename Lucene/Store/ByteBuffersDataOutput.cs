@@ -451,7 +451,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
                 byte[] array = currentBlock.Array;
                 int startingPos = currentBlock.Position;
                 int off = currentBlock.ArrayOffset + startingPos;
-                int encodedEnd = UnicodeUtil.UTF16toUTF8(CharBuffer.Wrap(v.ToCharArray()), 0, charCount, array, off + 1);
+                int encodedEnd = UnicodeUtil.UTF16toUTF8(v, 0, charCount, array, off + 1);
                 int encodedLen = encodedEnd - (off + 1);
                 array[off] = (byte)encodedLen;
                 currentBlock.Position = (startingPos + 1 + encodedLen);
@@ -464,7 +464,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
             if (currentBlock.HasArray && currentBlock.Remaining >= byteLen)
             {
                 int startingPos = currentBlock.Position;
-                UnicodeUtil.UTF16toUTF8(CharBuffer.Wrap(v.ToCharArray()), 0, charCount, currentBlock.Array, currentBlock.ArrayOffset + startingPos);
+                UnicodeUtil.UTF16toUTF8(v, 0, charCount, currentBlock.Array, currentBlock.ArrayOffset + startingPos);
                 currentBlock.Position = (startingPos + byteLen);
             }
             else
@@ -625,7 +625,7 @@ public sealed class ByteBuffersDataOutput : Lucene.Store.DataOutput, Accountable
                 }
             }
 
-            int upTo = UnicodeUtil.UTF16toUTF8(s.ToCharArray(), i, step, buf);
+            int upTo = UnicodeUtil.UTF16toUTF8(s, i, step, buf, 0);
             WriteBytes(buf, 0, upTo);
             i += step;
         }

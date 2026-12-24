@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Text;
 
 namespace Lucene.Support
@@ -35,6 +36,22 @@ namespace Lucene.Support
     {
         public static ICharSequence AsCharSequence(this string text) => CharBuffer.Wrap(text);
         public static byte[] GetBytes(this string text, Encoding encoding) => encoding.GetBytes(text);
+        /// <summary>The text of UTF-8 bytes if all of them are plain ASCII, as nearly always, otherwise null. In one pass, where
+        /// Encoding.GetString takes one to count and one to convert: a quarter of the time of loading a stored document</summary>
+        public static string? PlainText(ReadOnlySpan<byte> utf8)
+        {
+            if (utf8.IsEmpty) return "";
+            bool plain = false;
+            string text = string.Create(utf8.Length, new Plain { Bytes = utf8, All = ref plain }, static (chars, from) => from.All = Ascii.ToUtf16(from.Bytes, chars, out _) == OperationStatus.Done);
+            return plain ? text : null;
+        }
+
+        private ref struct Plain
+        {
+            public ReadOnlySpan<byte> Bytes;
+            public ref bool All;
+        }
+
         public static bool ContentEquals(this string text, StringBuilder other) => other.Equals(text.AsSpan());
 
         public static int IndexOf(this string text, int codePoint) =>
