@@ -1,6 +1,5 @@
 using System.Numerics;
 using System.Runtime.InteropServices;
-using CSharpTest.Net.Collections;
 
 namespace Lucene.Support;
 
@@ -110,19 +109,6 @@ public class Arrays
         for (var i = 0; i < a.Length; i++)
         {
             if (!compare(a[i], b[i]))
-                return false;
-        }
-
-        return true;
-    }
-
-    public static bool Equals<T>(T[][] a, T[][] b)
-    {
-        if (a.Length != b.Length)
-            return false;
-        for (var i = 0; i < a.Length; i++)
-        {
-            if (!Enumerable.SequenceEqual(a[i], b[i]))
                 return false;
         }
 
@@ -282,19 +268,64 @@ public class Arrays
         }
     }
 
-    public static void Sort<T>(T[] scoreDocs, IComparer<T> value)
+    public static void Sort<T>(T[] array)
     {
-        MergeSort.Sort(scoreDocs, value);
+        Sort(array, 0, array.Length);
     }
 
-    public static void Sort<T>(T[] points)
+    public static void Sort<T>(T[] array, int from, int to)
     {
-        MergeSort.Sort(points, Comparator.Natural<T>());
+        // equal whole numbers cannot be told apart, so any sort does for them
+        if (typeof(T) == typeof(int) || typeof(T) == typeof(long) || typeof(T) == typeof(char) || typeof(T) == typeof(short) || typeof(T) == typeof(byte))
+            Array.Sort(array, from, to - from);
+        else
+            Sort(array, from, to, Comparator.Natural<T>());
     }
 
-    public static void Sort<T>(T[] currentDoc, int from, int to)
+    public static void Sort<T>(T[] array, IComparer<T> comparer)
     {
-        MergeSort.Sort(currentDoc, from, to - from, Comparator.Natural<T>());
+        Sort(array, 0, array.Length, comparer);
+    }
+
+    /// <summary>
+    /// Java's sort of objects leaves equal ones in their order, Array.Sort does not. It also wraps what a comparer throws
+    /// </summary>
+    public static void Sort<T>(T[] array, int from, int to, IComparer<T> comparer)
+    {
+        T[] copy = new T[to - from];
+        Array.Copy(array, from, copy, 0, copy.Length);
+        MergeSort(copy, 0, array, from, copy.Length, comparer);
+    }
+
+    // sorts length elements of target; source holds the same ones and is overwritten
+    private static void MergeSort<T>(T[] source, int sourceStart, T[] target, int targetStart, int length, IComparer<T> comparer)
+    {
+        if (length < 7)
+        {
+            for (int i = targetStart + 1; i < targetStart + length; i++)
+            {
+                T item = target[i];
+                int at = i;
+                for (; at > targetStart && comparer.Compare(target[at - 1], item) > 0; at--)
+                    target[at] = target[at - 1];
+                target[at] = item;
+            }
+
+            return;
+        }
+
+        int half = length / 2;
+        MergeSort(target, targetStart, source, sourceStart, half, comparer);
+        MergeSort(target, targetStart + half, source, sourceStart + half, length - half, comparer);
+        int left = sourceStart, middle = sourceStart + half, right = middle, end = sourceStart + length;
+        if (comparer.Compare(source[middle - 1], source[middle]) <= 0)
+        {
+            Array.Copy(source, sourceStart, target, targetStart, length);
+            return;
+        }
+
+        for (int i = targetStart; i < targetStart + length; i++)
+            target[i] = right >= end || left < middle && comparer.Compare(source[left], source[right]) <= 0 ? source[left++] : source[right++];
     }
 
     public static LongStream Stream(long[] parentSplits)
@@ -335,11 +366,6 @@ public class Arrays
     public static string? ToString(Array arr)
     {
         return arr is null ? "null" : "[" + string.Join(", ", arr.Cast<object>().Select(JavaText.Format)) + "]";
-    }
-
-    public static void Sort<T>(T[] innerTerms, int v, int innerTermCount, IComparer<T> comparer)
-    {
-        MergeSort.Sort(innerTerms, v, innerTermCount - v, comparer);
     }
 
     public static bool DeepEquals(float[][] queryVector1, float[][] queryVector2)

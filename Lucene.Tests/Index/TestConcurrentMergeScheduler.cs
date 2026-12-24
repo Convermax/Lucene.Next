@@ -1,4 +1,3 @@
-using ConcurrentCollections;
 using Lucene.Codecs;
 using Lucene.Document;
 using Lucene.Tests.Analysis;

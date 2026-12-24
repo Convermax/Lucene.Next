@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Text;
-using ConcurrentCollections;
 using Lucene.Analysis;
 using Lucene.Codecs;
 using Lucene.Codecs.Simpletext;

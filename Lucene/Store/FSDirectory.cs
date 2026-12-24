@@ -1,4 +1,3 @@
-using ConcurrentCollections;
 using Lucene.Util;
 
 namespace Lucene.Store;

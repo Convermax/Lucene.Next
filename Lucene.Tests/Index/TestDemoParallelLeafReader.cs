@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Text.RegularExpressions;
-using ConcurrentCollections;
 using Lucene.Document;
 using Lucene.Search;
 using Lucene.Store;

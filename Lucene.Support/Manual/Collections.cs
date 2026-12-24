@@ -87,9 +87,8 @@ public class Collections
 
     public static void Sort<T>(IList<T> wordList, IComparer<T> comparer)
     {
-        // Java's sort is stable; List<T>.Sort is not.
-        comparer ??= Comparator.Natural<T>();
-        var sorted = wordList.OrderBy(x => x, comparer).ToArray();
+        T[] sorted = wordList.ToArray();
+        Arrays.Sort(sorted, comparer ?? Comparator.Natural<T>());
         for (var i = 0; i < sorted.Length; i++)
         {
             wordList[i] = sorted[i];
@@ -129,11 +128,6 @@ public class Collections
     public static ISet<T> SynchronizedSet<T>(HashSet<T> value)
     {
         return new SynchronizedSet<T>(value);
-    }
-
-    public static HashSet<TK> NewSetFromMap<TK, TV>(WeakHashMap<TK, TV> weakHashMap)
-    {
-        return weakHashMap.Keys.ToHashSet();
     }
 
     public static HashSet<TK> NewSetFromMap<TK, TV>(ConcurrentDictionary<TK, TV> di)
