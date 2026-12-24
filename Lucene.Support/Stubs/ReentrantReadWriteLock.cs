@@ -71,18 +71,6 @@ public class ReentrantReadWriteLock : ReadWriteLock
                 Thread.CurrentThread.Interrupt();
         }
 
-        public bool TryLock()
-        {
-            var me = Environment.CurrentManagedThreadId;
-            lock (owner.sync)
-            {
-                if (owner.writer != 0 && owner.writer != me)
-                    return false;
-                owner.readHolds[me] = owner.readHolds.GetValueOrDefault(me) + 1;
-                return true;
-            }
-        }
-
         public override bool IsHeldByCurrentThread()
         {
             lock (owner.sync)

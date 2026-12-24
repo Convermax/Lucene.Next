@@ -3,7 +3,6 @@ namespace Lucene.Support;
 public class JavaBufferedStream : Stream
 {
     private Stream @out;
-    private int size;
     protected volatile byte[] buf;
     protected int count = 0;
 
@@ -95,10 +94,5 @@ public class JavaBufferedStream : Stream
     {
         @out.Dispose();
         base.Dispose(disposing);
-    }
-
-    public byte[] ReadNBytes(int v)
-    {
-        throw new NotImplementedException();
     }
 }

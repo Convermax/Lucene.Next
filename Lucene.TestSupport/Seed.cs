@@ -75,11 +75,6 @@ public static class AnnotationSupport
         return Optional<T>.Empty();
     }
 
-    public static Optional<object> FindAnnotation(AnnotatedElement? element, Type annotationType)
-    {
-        return Optional<object>.Empty();
-    }
-
     public static IList<Tag> FindRepeatableAnnotations(AnnotatedElement? element, Type annotationType)
     {
         return new List<Tag>();

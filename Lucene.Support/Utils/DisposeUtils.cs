@@ -24,11 +24,6 @@ public class WrapperUtils
         return new CompClass<T>(func);
     }
 
-    public static IComparer<T> Create<T>(Func<T, T, bool> func)
-    {
-        return new CompClass<T>((l, r) => func(l, r).CompareTo(false));
-    }
-
     public static IComparer<T> Create<T>(Func<T, long> func)
     {
         return new ComparableClass<T>(func);

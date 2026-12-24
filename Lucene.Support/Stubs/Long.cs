@@ -24,11 +24,7 @@ public sealed class Long : IEquatable<Long>, IComparable<Long>
     public override int GetHashCode() => value.GetHashCode();
     public int CompareTo(Long? other) => other is null ? 1 : value.CompareTo(other.value);
     public override string ToString() => value.ToString(CultureInfo.InvariantCulture);
-
-    public static int Compare(long a, long b) => a.CompareTo(b);
     public static long ValueOf(long v) => v;
-    public static long ValueOf(string s) => long.Parse(s, CultureInfo.InvariantCulture);
     public static int NumberOfTrailingZeros(long v) => BitOperations.TrailingZeroCount(unchecked((ulong)v));
-    public static int NumberOfLeadingZeros(long v) => BitOperations.LeadingZeroCount(unchecked((ulong)v));
     public static int BitCount(long v) => BitOperations.PopCount(unchecked((ulong)v));
 }

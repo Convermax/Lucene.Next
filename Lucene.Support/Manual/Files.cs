@@ -65,11 +65,6 @@ public static class Files
             new DirectoryInfo(path.ToAbsolutePath().ToString()).Create();
     }
 
-    public static void CreateDirectories(object value)
-    {
-        throw new NotImplementedException();
-    }
-
     public static void CreateDirectory(FileSystemInfo f)
     {
         if (f is VirtualFileSystemInfo dfi)
@@ -146,11 +141,6 @@ public static class Files
     public static bool Exists(FileSystemInfo location)
     {
         return File.Exists(location.FullName) || Directory.Exists(location.FullName);
-    }
-
-    public static BasicFileAttributeView GetFileAttributeView(FileSystemInfo existing, Type type)
-    {
-        throw new NotImplementedException();
     }
 
     public static bool IsDirectory(FileSystemInfo path)
@@ -427,9 +417,4 @@ public static class Files
 
     [System.Runtime.InteropServices.DllImport("libc", EntryPoint = "link", SetLastError = true)]
     private static extern int UnixLink([System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPUTF8Str)] string existing, [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.LPUTF8Str)] string link);
-
-    public static FileStore GetFileStore(FileSystemInfo fileSystemInfo)
-    {
-        throw new NotImplementedException();
-    }
 }

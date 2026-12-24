@@ -34,11 +34,6 @@ public class ThreadPoolExecutor : ExecutorService
         Init(threadCount, threadCount, 0L, TimeUnit.MILLISECONDS, false, threadFactory);
     }
 
-    public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, object unit, SynchronousQueue synchronousQueue)
-    {
-        Init(corePoolSize, maximumPoolSize, keepAliveTime, (TimeUnit)unit, true, null);
-    }
-
     public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, object unit, SynchronousQueue synchronousQueue, ThreadFactory threadFactory)
     {
         Init(corePoolSize, maximumPoolSize, keepAliveTime, (TimeUnit)unit, true, threadFactory);

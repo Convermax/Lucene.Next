@@ -5,9 +5,7 @@ namespace Lucene.Support;
 
 public class Integer
 {
-    public static int Compare(int a, int b) => a.CompareTo(b);
     public static int ValueOf(int v) => v;
-    public static int ValueOf(string s) => int.Parse(s, CultureInfo.InvariantCulture);
 
     public static int BitCount(int n)
     {

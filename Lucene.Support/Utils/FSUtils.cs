@@ -111,27 +111,12 @@ public static class FSUtils
         return new Uri(new Uri("file://"), di.FullName);
     }
 
-    public static bool EndsWith(this FileSystemInfo di, string other)
-    {
-        throw new NotImplementedException();
-    }
-
     public static bool EndsWith(this FileSystemInfo di, FileSystemInfo other)
     {
         throw new NotImplementedException();
     }
 
-    public static bool StartsWith(this FileSystemInfo di, string other)
-    {
-        throw new NotImplementedException();
-    }
-
     public static bool StartsWith(this FileSystemInfo di, FileSystemInfo other)
-    {
-        throw new NotImplementedException();
-    }
-
-    public static FileSystemInfo GetName(this FileSystemInfo di)
     {
         throw new NotImplementedException();
     }

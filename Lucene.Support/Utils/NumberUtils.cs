@@ -1,15 +1,9 @@
-using System.Globalization;
 using System.Numerics;
 
 namespace Lucene.Support;
 
 public static class NumberUtils
 {
-    public static string ToString(this BigInteger num, int radix)
-    {
-        return num.ToString($"x{radix}", CultureInfo.InvariantCulture);
-    }
-
     public static long LongValue(this BigInteger num)
     {
         return unchecked((long)(ulong)(num & ulong.MaxValue));

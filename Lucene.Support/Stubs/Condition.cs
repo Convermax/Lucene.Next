@@ -32,11 +32,6 @@ public class Condition : IDisposable
         sem.Dispose();
     }
 
-    public void Signal()
-    {
-        sem.Release();
-    }
-
     public void SignalAll()
     {
         while (sem.CurrentCount > 0)

@@ -4,12 +4,6 @@ namespace Lucene.Support;
 
 public class ShortBuffer(ByteBuffer buffer)
 {
-    public int Position
-    {
-        get { return buffer.Position / sizeof(short); }
-        set { buffer.Position = value * sizeof(short); }
-    }
-
     public int Remaining
     {
         get { return buffer.Remaining / sizeof(short); }

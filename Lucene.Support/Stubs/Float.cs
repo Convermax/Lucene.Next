@@ -12,6 +12,4 @@ public class Float
     public static bool IsInfinite(float f) => float.IsInfinity(f);
     public static float IntBitsToFloat(int bits) => BitConverter.Int32BitsToSingle(bits);
     public static int FloatToRawIntBits(float value) => BitConverter.SingleToInt32Bits(value);
-    public static int FloatToIntBits(float value) => float.IsNaN(value) ? 0x7fc00000 : BitConverter.SingleToInt32Bits(value);
-    public static float ValueOf(float value) => value;
 }

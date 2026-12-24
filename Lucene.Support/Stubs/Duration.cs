@@ -25,14 +25,6 @@ public class Duration
         return new Duration(quotient, (int)remainder * 1_000_000);
     }
 
-    public static Duration OfNanos(long nanos)
-    {
-        var (quotient, remainder) = Math.DivRem(nanos, NanosPerSecond);
-        if (remainder < 0)
-            return new Duration(quotient - 1, (int)(remainder + NanosPerSecond));
-        return new Duration(quotient, (int)remainder);
-    }
-
     public long ToNanos()
     {
         return checked((long)((Int128)seconds * NanosPerSecond + nanos));

@@ -26,12 +26,6 @@ public static class StreamUtils
         stream.Flush();
     }
 
-    public static void Println(this Stream stream)
-    {
-        stream.Write(Encoding.UTF8.GetBytes(Environment.NewLine));
-        stream.Flush();
-    }
-
     public static void Println(this TextWriter stream)
     {
         stream.WriteLine();
@@ -56,20 +50,6 @@ public static class StreamUtils
         return skipped;
     }
 
-    public static void Printf(this Stream stream, string val, params object[] args)
-    {
-        byte[] bytes = Encoding.UTF8.GetBytes(FormatJava(CultureInfo.CurrentCulture, val, args));
-        stream.Write(bytes, 0, bytes.Length);
-        stream.Flush();
-    }
-
-    public static void Printf(this Stream stream, IFormatProvider loc, string val, params object[] args)
-    {
-        byte[] bytes = Encoding.UTF8.GetBytes(FormatJava(loc, val, args));
-        stream.Write(bytes, 0, bytes.Length);
-        stream.Flush();
-    }
-
     public static void Printf(this TextWriter stream, CultureInfo loc, string val, params object[] args)
     {
         stream.Write(FormatJava(loc, val, args));
@@ -78,11 +58,6 @@ public static class StreamUtils
     public static void Printf(this TextWriter stream, string val, params object[] args)
     {
         stream.Write(FormatJava(CultureInfo.CurrentCulture, val, args));
-    }
-
-    public static void Print(this Stream stream, string val)
-    {
-        throw new NotImplementedException();
     }
 
     public static void Write(this Stream stream, int val)
@@ -482,21 +457,6 @@ public static class StreamUtils
         for (int a = 0, b = sb.Length - 1; a < b; a++, b--)
             (sb[a], sb[b]) = (sb[b], sb[a]);
         return sb.ToString();
-    }
-
-    public static long ReadVLong(this TextReader stream)
-    {
-        throw new NotImplementedException();
-    }
-
-    public static int ReadVInt(this TextReader stream)
-    {
-        throw new NotImplementedException();
-    }
-
-    public static byte ReadByte(this TextReader stream)
-    {
-        throw new NotImplementedException();
     }
 
     public static List<string> Lines(this TextReader stream)

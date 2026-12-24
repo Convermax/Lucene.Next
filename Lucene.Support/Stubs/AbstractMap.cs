@@ -18,37 +18,9 @@ public abstract class AbstractMap<T1, T2> : IReadOnlyDictionary<T1, T2>
     public abstract K? Put<K>(T1 o, K value)
         where K : class, T2;
 
-    public void PutAll<K>(IEnumerable<KeyValuePair<T1, K>> c, K? def = null)
-        where K : struct, T2
-    {
-        foreach (var kv in c)
-        {
-            this.Put(kv.Key, kv.Value);
-        }
-    }
-
     public void PutAll<TK, K>(IEnumerable<KeyValuePair<TK, K>> c, K? def = null)
         where TK : T1
         where K : struct, T2
-    {
-        foreach (var kv in c)
-        {
-            this.Put(kv.Key, kv.Value);
-        }
-    }
-
-    public void PutAll<K>(IEnumerable<KeyValuePair<T1, K>> c)
-        where K : class, T2
-    {
-        foreach (var kv in c)
-        {
-            this.Put(kv.Key, kv.Value);
-        }
-    }
-
-    public void PutAll<TK, K>(IEnumerable<KeyValuePair<TK, K>> c)
-        where TK : T1
-        where K : class, T2
     {
         foreach (var kv in c)
         {

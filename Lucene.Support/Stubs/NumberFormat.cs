@@ -25,17 +25,7 @@ public class NumberFormat
         return Convert.ToString(sizeMB, culture);
     }
 
-    public virtual string Format(float value)
-    {
-        return Convert.ToString(value, culture);
-    }
-
     public virtual string Format(int value)
-    {
-        return Convert.ToString(value, culture);
-    }
-
-    public virtual string Format(long value)
     {
         return Convert.ToString(value, culture);
     }

@@ -14,8 +14,6 @@ public class PrintWriter : IDisposable
         this.writer = new StreamWriter(stream);
     }
 
-    public void Print(string? s) => writer.Write(s);
-
     public void Println(string? s = null) => writer.WriteLine(s);
 
     public void Flush() => writer.Flush();

@@ -20,20 +20,8 @@ public abstract class AbstractCollection<T> : ICollection<T>, IDisposable
 
     public abstract bool Contains(object o);
 
-    public Stream<T> Stream()
-    {
-        return new Stream<T>(this);
-    }
-
     public void Dispose()
     {
-    }
-
-    public T[] ToArray()
-    {
-        var array = new T[Size()];
-        CopyTo(array, 0);
-        return array;
     }
 
     public bool IsEmpty()
@@ -50,14 +38,6 @@ public abstract class AbstractCollection<T> : ICollection<T>, IDisposable
                 modified = true;
         }
         return modified;
-    }
-
-    public void ForEach(Action<T> finish)
-    {
-        foreach (var item in this)
-        {
-            finish(item);
-        }
     }
 
     void ICollection<T>.Add(T item)

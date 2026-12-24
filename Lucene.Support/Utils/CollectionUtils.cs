@@ -133,26 +133,6 @@ public static class CollectionUtils
         return val;
     }
 
-    public static TV Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK, TV?, TV> remap, TV dummy = default)
-        where TV : struct
-    {
-        if (dic is ConcurrentDictionary<TK, TV> concurrent)
-        {
-            lock (LockFor(concurrent, key))
-            {
-                TV? existing = concurrent.TryGetValue(key, out var found) ? found : null;
-                var computed = remap(key, existing);
-                concurrent[key] = computed;
-                return computed;
-            }
-        }
-
-        var existingValue = dic.GetValueOrDefaultNullable(key, null);
-        var val = remap(key, existingValue);
-        dic[key] = val;
-        return val;
-    }
-
     public static TV? Compute<TK, TV>(this IDictionary<TK, TV> dic, TK key, Func<TK, TV?, TV?> remap)
         where TV : struct
     {
@@ -385,11 +365,6 @@ public static class CollectionUtils
         return list.Reverse().GetEnumerator();
     }
 
-    public static void AddFirst<TK>(this Deque<TK> list, TK val)
-    {
-        list.AddToFront(val);
-    }
-
     public static void AddLast<TK>(this Deque<TK> list, TK val)
     {
         list.AddToBack(val);
@@ -612,11 +587,6 @@ public static class CollectionUtils
         return new ListIterator(list, count);
     }
 
-    public static void Add<TK>(this IList<TK> list, int arg1, params TK[] args)
-    {
-        throw new NotImplementedException();
-    }
-
     public static void Add<TK>(this Queue<TK> list, TK val)
     {
         list.Enqueue(val);
@@ -755,16 +725,6 @@ public static class CollectionUtils
     }
 
     public static Nullable<TV> GetValueOrDefaultNullable<TK, TV>(this Dictionary<TK, TV> dic, TK key, Nullable<TV> def = null)
-        where TV : struct
-    {
-        if (dic.TryGetValue(key, out var value))
-        {
-            return value;
-        }
-        return def;
-    }
-
-    public static Nullable<TV> GetValueOrDefault<TK, TV>(this TreeMap<TK, TV> dic, TK key, Nullable<TV> def = null)
         where TV : struct
     {
         if (dic.TryGetValue(key, out var value))

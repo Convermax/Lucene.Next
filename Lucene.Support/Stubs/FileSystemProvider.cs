@@ -142,11 +142,6 @@ public class FileSystemProvider
         throw new NotImplementedException();
     }
 
-    public virtual Dictionary<string, object> ReadAttributes(System.IO.FileSystemInfo path, string attribute, object value, params LinkOption[] options)
-    {
-        throw new NotImplementedException();
-    }
-
     public virtual FileSystemInfo ReadSymbolicLink(FileSystemInfo directoryInfo)
     {
         throw new NotImplementedException();

@@ -16,14 +16,4 @@ public class Module
     {
         throw new NotImplementedException();
     }
-
-    public bool CanRead(Module module)
-    {
-        throw new NotImplementedException();
-    }
-
-    public Module AddReads()
-    {
-        throw new NotImplementedException();
-    }
 }

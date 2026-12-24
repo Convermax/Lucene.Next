@@ -17,8 +17,6 @@ public class ExtensionContext
         private readonly ConcurrentDictionary<object, object?> values = new();
 
         public void Put(object key, object? value) => values[key] = value;
-
-        public object? Get(object key) => values.TryGetValue(key, out var v) ? v : null;
     }
 
     public Store GetStore(Namespace ns) => new Store();
@@ -34,8 +32,6 @@ public class ExtensionContext
     public MethodInfo GetRequiredTestMethod() => throw new NotImplementedException();
 
     public Optional<AnnotatedElement> GetElement() => Optional<AnnotatedElement>.Empty();
-
-    public Optional<string> GetConfigurationParameter(string key) => Optional<string>.Empty();
 
     public Optional<T> GetConfigurationParameter<T>(string key, Func<string, T> transformer) => Optional<T>.Empty();
 

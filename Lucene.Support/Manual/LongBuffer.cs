@@ -5,7 +5,6 @@ namespace Lucene.Support;
 public class LongBuffer(ByteBuffer buffer)
 {
     private readonly ByteBuffer buffer = buffer;
-    public ByteOrder Order => buffer.Order;
     public int Position
     {
         get { return buffer.Position / sizeof(long); }

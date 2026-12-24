@@ -152,11 +152,6 @@ public sealed unsafe class MemorySegment
 
     public delegate int Decoder(ReadOnlySpan<byte> memory, int[] target, int count);
 
-    public static MemorySegment? OfArray(byte[] queryVector)
-    {
-        throw new NotImplementedException();
-    }
-
     public bool IsAccessibleBy(Thread currentThread)
     {
         return arena.IsAccessibleBy(currentThread);

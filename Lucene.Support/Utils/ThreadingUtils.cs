@@ -1,12 +1,9 @@
-using System.Collections.Concurrent;
 using System.Text;
 
 namespace Lucene.Support;
 
 public static class ThreadingUtils
 {
-    public static object NORM_PRIORITY { get { throw new NotImplementedException(); } }
-
     public static void Lock(this Lock @lock)
     {
         @lock.Enter();
@@ -15,12 +12,6 @@ public static class ThreadingUtils
     public static void LockInterruptibly(this Lock @lock)
     {
         @lock.Enter();
-    }
-
-    public static bool IsWriteLockHeldByCurrentThread(this ReaderWriterLockSlim @lock)
-    {
-        //TODO: find a way to check
-        return @lock.IsWriteLockHeld;
     }
     // A thread of Java always has a name.
     public static string GetName(this Thread th)
@@ -71,32 +62,6 @@ public static class ThreadingUtils
     public static void Unlock(this Lock @lock)
     {
         @lock.Exit();
-    }
-
-    public static void Acquire(this BlockingCollection<int> sem, int val)
-    {
-        foreach (var item in Enumerable.Range(0, val))
-        {
-            sem.Take();
-        }
-    }
-
-    public static bool TryAcquire(this BlockingCollection<int> sem)
-    {
-        return sem.TryTake(out var item);
-    }
-
-    public static void Release(this BlockingCollection<int> sem, int val)
-    {
-        foreach (var item in Enumerable.Range(0, val))
-        {
-            sem.Add(0);
-        }
-    }
-
-    public static void Release(this BlockingCollection<int> sem)
-    {
-        sem.Add(0);
     }
 
     public static void OnSpinWait()

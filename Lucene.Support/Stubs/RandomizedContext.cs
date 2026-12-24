@@ -94,16 +94,6 @@ public class RandomizedContext
         Volatile.Write(ref activeSeed, rootSeed);
     }
 
-    public T CloseAtEnd<T>(T resource, LifecycleScope scope) where T : IDisposable
-    {
-        lock (CloseLock)
-        {
-            var list = scope == LifecycleScope.TEST ? testToClose : suiteToClose;
-            list.Add(resource);
-        }
-        return resource;
-    }
-
     public Random GetRandom()
     {
         long seed = Volatile.Read(ref activeSeed);

@@ -33,11 +33,6 @@ public class JavaSystem
             : false;
     }
 
-    public static Properties GetProperties()
-    {
-        return new Properties(Environment.GetEnvironmentVariables());
-    }
-
     public static string GetProperty(string name, string value)
     {
         return GetProperty(name) ?? value;
@@ -46,11 +41,6 @@ public class JavaSystem
     public static string GetProperty(string name)
     {
         return Environment.GetEnvironmentVariable(name) ?? (name == "java.io.tmpdir" ? Path.GetTempPath() : null);
-    }
-
-    public static SecurityManager GetSecurityManager()
-    {
-        return new SecurityManager();
     }
 
     public static bool HasZombieThreads()
@@ -116,10 +106,5 @@ public class JavaSystem
     public static int SystemPropertyAsInt(string name, int value)
     {
         return Environment.GetEnvironmentVariable(name) is string val ? int.Parse(val, CultureInfo.InvariantCulture) : value;
-    }
-
-    public static void RunFinalization()
-    {
-        throw new NotImplementedException();
     }
 }

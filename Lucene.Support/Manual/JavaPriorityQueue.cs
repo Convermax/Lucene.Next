@@ -3,8 +3,6 @@ namespace Lucene.Support;
 public class JavaPriorityQueue<T>
 {
     private PriorityQueue<T, T> holder;
-    private int n;
-    private IComparer<T> anonymousIComparer;
 
     public JavaPriorityQueue()
     {
@@ -14,11 +12,6 @@ public class JavaPriorityQueue<T>
     public JavaPriorityQueue(IComparer<T> anonymousIComparer)
     {
         holder = new PriorityQueue<T, T>(anonymousIComparer);
-    }
-
-    public JavaPriorityQueue(int n, IComparer<T> anonymousIComparer)
-    {
-        holder = new PriorityQueue<T, T>(n, anonymousIComparer);
     }
 
     public int Count()
@@ -39,16 +32,6 @@ public class JavaPriorityQueue<T>
     public T Poll()
     {
         return holder.Dequeue();
-    }
-
-    public Stream<T> Stream()
-    {
-        throw new NotImplementedException();
-    }
-
-    public void Add(T item)
-    {
-        throw new NotImplementedException();
     }
 
     public bool IsEmpty()

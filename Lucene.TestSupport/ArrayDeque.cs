@@ -29,18 +29,4 @@ public class ArrayDeque<T> : LinkedList<T>
         base.RemoveLast();
         return value;
     }
-
-    public T? Poll()
-    {
-        if (First is null)
-        {
-            return default;
-        }
-
-        T value = First.Value;
-        base.RemoveFirst();
-        return value;
-    }
-
-    public T? Peek() => First is null ? default : First.Value;
 }

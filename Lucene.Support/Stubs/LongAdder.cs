@@ -8,11 +8,6 @@ public class LongAdder
         Interlocked.Increment(ref value);
     }
 
-    public long LongValue()
-    {
-        return Sum();
-    }
-
     public int IntValue()
     {
         return (int)Sum();

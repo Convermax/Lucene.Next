@@ -12,10 +12,6 @@ public class Calendar
 
     public int this[int kind]
     {
-        get
-        {
-            throw new NotImplementedException();
-        }
         set
         {
             var old = dt.Value;
@@ -46,11 +42,6 @@ public class Calendar
     public void SetTimeInMillis(long time)
     {
         dt = DateTimeOffset.FromUnixTimeMilliseconds(time).UtcDateTime;
-    }
-
-    public static Calendar GetInstance(TimeZone gMT, IFormatProvider? rOOT)
-    {
-        throw new NotImplementedException();
     }
 
     public long GetTimeInMillis()

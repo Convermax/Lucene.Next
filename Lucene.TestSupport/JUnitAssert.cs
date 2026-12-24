@@ -96,11 +96,6 @@ public class JUnitAssert
         }
     }
 
-    public static void AssertEquals<TK, TV>(string message, IDictionary<TK, TV> a, IDictionary<TK, TV> b, IDictionary<TK, TV> dummy = default)
-    {
-        AssertEquals(a, b, dummy);
-    }
-
     public static void AssertEquals<TK, TV>(IDictionary<TK, TV> a, IDictionary<TK, TV> b, IDictionary<TK, TV> dummy = default)
     {
         Assert.Equal(a.Count, b.Count);
@@ -182,18 +177,6 @@ public class JUnitAssert
         where T : struct
     {
         Assert.True(a.SetEquals(b), message);
-    }
-
-    public static void AssertEquals<T>(string message, ICollection<T> a, ICollection<T> b)
-        where T : class
-    {
-        Assert.Equal(a.Count, b.Count);
-        var alist = a.ToList();
-        var blist = b.ToList();
-        for (var i = 0; i < a.Count; i++)
-        {
-            Assert.True(alist[i].Equals(blist[i]));
-        }
     }
 
     public static void AssertEquals(string message, int a, int b)
@@ -311,15 +294,6 @@ public class JUnitAssert
         }
     }
 
-    public static void AssertArrayEquals(string message, double[] a, double[] b, double precision)
-    {
-        Assert.Equal(a.Length, b.Length);
-        for (var i = 0; i < a.Length; i++)
-        {
-            Assert.Equal(a[i], b[i], precision);
-        }
-    }
-
     public static void AssertArrayEquals(string message, float[] a, float[] b, float precision)
     {
         Assert.Equal(a.Length, b.Length);
@@ -398,11 +372,6 @@ public class JUnitAssert
     public static bool RandomBoolean()
     {
         return new Random().Next(0, 2) == 0;
-    }
-
-    public static JavaBitSet RandomSet()
-    {
-        throw new NotImplementedException();
     }
 
     public static bool Frequently()

@@ -1,5 +1,3 @@
 namespace Lucene.Support;
 
-public class TestAbortedException
-{
-}
+public class TestAbortedException : Exception;

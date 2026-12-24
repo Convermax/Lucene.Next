@@ -28,11 +28,6 @@ public class MatcherAssert
             return new Matcher<T>(v => v.CompareTo(val) == 0);
         }
 
-        public static Matcher<HashSet<T>> Is<T>(HashSet<T> val)
-        {
-            return new Matcher<HashSet<T>>(v => Enumerable.SequenceEqual(v, val));
-        }
-
         public static Matcher<T> Empty<T, K>()
             where T : IEnumerable<K>
         {
@@ -78,11 +73,6 @@ public class MatcherAssert
             });
         }
 
-        public static Matcher<string> MatchesRegex(string pattern)
-        {
-            return new Matcher<string>(s => s != null && System.Text.RegularExpressions.Regex.IsMatch(s, $"^(?:{pattern})$"));
-        }
-
         public static Matcher<T> Either<T>(Matcher<T> matcher)
         {
             return matcher;
@@ -91,11 +81,6 @@ public class MatcherAssert
         public static Matcher<object?> NullValue()
         {
             return new Matcher<object?>(v => v is null);
-        }
-
-        public static Matcher<T> NullValue<T>()
-        {
-            return new Matcher<T>(v => v is null);
         }
 
         public static Matcher<T> SameInstance<T>(T expected) where T : class
@@ -111,11 +96,6 @@ public class MatcherAssert
         public static Matcher<T[]> ArrayContaining<T>(params Matcher<T>[] matchers)
         {
             return new Matcher<T[]>(arr => arr != null && arr.Length == matchers.Length && arr.Zip(matchers, (v, m) => m.Matches(v)).All(b => b));
-        }
-
-        public static Matcher<object> HasToString(string expected)
-        {
-            return new Matcher<object>(v => v?.ToString() == expected);
         }
 
         public static Matcher<object> HasToString(Matcher<string> matcher)
@@ -163,11 +143,6 @@ public class MatcherAssert
             return new Matcher<float>(v => v > val);
         }
 
-        public static Matcher<double> GreaterThan(double val)
-        {
-            return new Matcher<double>(v => v > val);
-        }
-
         public static Matcher<int> GreaterThanOrEqualTo(int val)
         {
             return new Matcher<int>(v => v >= val);
@@ -181,11 +156,6 @@ public class MatcherAssert
         public static Matcher<float> GreaterThanOrEqualTo(float val)
         {
             return new Matcher<float>(v => v >= val);
-        }
-
-        public static Matcher<double> GreaterThanOrEqualTo(double val)
-        {
-            return new Matcher<double>(v => v >= val);
         }
 
         public static Matcher<int> LessThan(int val)
@@ -216,16 +186,6 @@ public class MatcherAssert
         public static Matcher<int> LessThanOrEqualTo(int val)
         {
             return new Matcher<int>(v => v <= val);
-        }
-
-        public static Matcher<float> LessThanOrEqualTo(float val)
-        {
-            return new Matcher<float>(v => v <= val);
-        }
-
-        public static Matcher<double> LessThanOrEqualTo(double val)
-        {
-            return new Matcher<double>(v => v <= val);
         }
 
         public static Matcher<Array> ArrayWithSize(int size)
@@ -273,11 +233,6 @@ public class MatcherAssert
         public static Matcher<T[]> HasItemInArray<T>(T val)
         {
             return new Matcher<T[]>(arr => arr != null && arr.Contains(val));
-        }
-
-        public static Matcher<T[]> HasItemInArray<T>(Matcher<T> matcher)
-        {
-            return new Matcher<T[]>(arr => arr != null && arr.Any(matcher.Matches));
         }
 
         public static Matcher<string> EmptyString()

@@ -1,4 +1,3 @@
-using System.Text;
 using Xunit;
 
 namespace Lucene.Support;
@@ -39,16 +38,6 @@ public class RandomizedTest : JUnitAssert
     private static char[] JavaAsciiLetter =
       [.. ("abcdefghijklmnopqrstuvwxyz" +
        "ABCDEFGHIJKLMNOPQRSTUVWXYZ")];
-    public static string RandomAsciiLettersOfLength(int v)
-    {
-        var random = GetRandom();
-        var sb = new StringBuilder(v);
-        for (var i = 0; i < v; i++)
-        {
-            sb.Append(JavaAsciiLetter[random.NextInt(0, JavaAsciiLetter.Length)]);
-        }
-        return sb.ToString();
-    }
 
     public static T RandomFrom<T>(T[] value)
     {
@@ -65,21 +54,9 @@ public class RandomizedTest : JUnitAssert
         return RandomNumbers.RandomLongBetween(GetRandom(), v1, v2);
     }
 
-    public static byte[] RandomBytesOfLength(int v)
-    {
-        var bytes = new byte[v];
-        GetRandom().NextBytes(bytes);
-        return bytes;
-    }
-
     public static long RandomLong()
     {
         return GetRandom().NextLong();
-    }
-
-    public static float RandomFloat()
-    {
-        return GetRandom().NextFloat(float.MinValue, float.MaxValue);
     }
 
     public static double RandomDouble()
@@ -90,11 +67,6 @@ public class RandomizedTest : JUnitAssert
     public static int RandomInt()
     {
         return RandomIntBetween(int.MinValue, int.MaxValue);
-    }
-
-    public static void Sleep(int v)
-    {
-        Thread.Sleep(v);
     }
 
     public static bool IsNightly()

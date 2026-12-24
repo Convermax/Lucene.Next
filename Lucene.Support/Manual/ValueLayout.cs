@@ -1,57 +1,35 @@
 namespace Lucene.Support;
 
+/// <summary>Which kind of value to read from a MemorySegment, always little-endian: the ported code asks for no other order</summary>
 public class ValueLayout
 {
-    public ByteOrder order;
+    public static readonly OfByte JAVA_BYTE = new();
+    public static readonly OfShort JAVA_SHORT_UNALIGNED = new();
+    public static readonly OfInt JAVA_INT_UNALIGNED = new();
+    public static readonly OfLong JAVA_LONG_UNALIGNED = new();
+    public static readonly OfFloat JAVA_FLOAT_UNALIGNED = new();
 
-    public static OfByte JAVA_BYTE { get; set; } = new OfByte();
-    public static OfShort JAVA_SHORT_UNALIGNED { get; set; } = new OfShort();
-    public static OfInt JAVA_INT_UNALIGNED { get; set; } = new OfInt();
-    public static OfLong JAVA_LONG_UNALIGNED { get; set; } = new OfLong();
-    public static OfFloat JAVA_FLOAT_UNALIGNED { get; set; } = new OfFloat();
+    private static T Check<T>(T layout, ByteOrder order) => order == ByteOrder.LittleEndian ? layout : throw new NotSupportedException("only little-endian");
 
-    public class OfByte : ValueLayout
-    {
-        public OfByte WithOrder(ByteOrder order)
-        {
-            this.order = order;
-            return this;
-        }
-    }
+    public class OfByte : ValueLayout;
 
     public class OfShort : ValueLayout
     {
-        public OfShort WithOrder(ByteOrder order)
-        {
-            this.order = order;
-            return this;
-        }
+        public OfShort WithOrder(ByteOrder order) => Check(this, order);
     }
 
     public class OfInt : ValueLayout
     {
-        public OfInt WithOrder(ByteOrder order)
-        {
-            this.order = order;
-            return this;
-        }
+        public OfInt WithOrder(ByteOrder order) => Check(this, order);
     }
 
     public class OfLong : ValueLayout
     {
-        public OfLong WithOrder(ByteOrder order)
-        {
-            this.order = order;
-            return this;
-        }
+        public OfLong WithOrder(ByteOrder order) => Check(this, order);
     }
 
     public class OfFloat : ValueLayout
     {
-        public OfFloat WithOrder(ByteOrder order)
-        {
-            this.order = order;
-            return this;
-        }
+        public OfFloat WithOrder(ByteOrder order) => Check(this, order);
     }
 }

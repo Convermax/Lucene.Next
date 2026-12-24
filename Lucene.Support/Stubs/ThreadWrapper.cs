@@ -10,7 +10,6 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
     private Action<ThreadWrapper, Exception>? uncaughtExceptionHandler;
     private static Action<ThreadWrapper, Exception>? defaultUncaughtExceptionHandler;
     private bool finished;
-    private Task WaitTask;
     private static int? interruptAfter = null;
 
     public ThreadWrapper(ThreadGroup group, Runnable r, string name, int stackSize)
@@ -51,8 +50,6 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
     {
         //if (interruptAfter is not int iVal)
         //    return;
-        //WaitTask = Task.Delay(iVal).ContinueWith((arg) => { if (!finished) thread.Interrupt(); });
-        //WaitTask.Start();
     }
 
     public static void SetInterruptTimer(int ms)
@@ -152,11 +149,6 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
         thread.Priority = priority;
     }
 
-    public static void OnSpinWait()
-    {
-        throw new NotImplementedException();
-    }
-
     public int CompareTo(Thread? other)
     {
         throw new NotImplementedException();
@@ -222,7 +214,6 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
 
     public void Dispose()
     {
-        //WaitTask.Dispose();
     }
 
     private ThreadWrapper(Thread th)

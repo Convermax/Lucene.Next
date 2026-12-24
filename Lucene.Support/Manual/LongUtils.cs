@@ -19,12 +19,6 @@ public class LongUtils
     }
 
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
-    public static int NumberOfLeadingZeros(int weight)
-    {
-        return BitOperations.LeadingZeroCount((uint)weight);
-    }
-
-    [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static int NumberOfLeadingZeros(long weight)
     {
         return BitOperations.LeadingZeroCount((ulong)weight);

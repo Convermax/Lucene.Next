@@ -86,11 +86,6 @@ public class Stream<T> : IDisposable
         return new LongStream(enumerable.Select(value));
     }
 
-    public Optional<T> Max()
-    {
-        throw new NotImplementedException();
-    }
-
     public IntStream MapToInt(Func<T, int> value)
     {
         return new IntStream(enumerable.Select(v => value(v)));
@@ -132,19 +127,6 @@ public class Stream<T> : IDisposable
         if (v is null)
             return new Stream<T>(new T[0]);
         return new Stream<T>(new[] { v });
-    }
-
-    public Optional<T> Reduce(Func<T, T, T> sum)
-    {
-        var result = enumerable.GetEnumerator();
-        if (!result.MoveNext())
-            return Optional<T>.Empty();
-        T res = result.Current;
-        while (result.MoveNext())
-        {
-            res = sum(res, result.Current);
-        }
-        return new Optional<T>(res);
     }
 
     public Optional<T> Max(IComparer<T> comparer)

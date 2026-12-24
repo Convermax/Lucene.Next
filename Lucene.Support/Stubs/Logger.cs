@@ -7,11 +7,6 @@ public class Logger
         return new Logger();
     }
 
-    public void Info(string v)
-    {
-        throw new NotImplementedException();
-    }
-
     public bool IsLoggable(Level level)
     {
         throw new NotImplementedException();

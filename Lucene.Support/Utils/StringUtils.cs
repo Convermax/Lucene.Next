@@ -108,11 +108,6 @@ public static class StringUtils
         str.CopyTo(start, dest, idx, end - start);
     }
 
-    public static IEnumerable<int> CodePoints(this ICharSequence str)
-    {
-        throw new NotImplementedException();
-    }
-
     public static string SubstringFromTo(this string str, int start, int end)
     {
         return str.Substring(start, end - start);

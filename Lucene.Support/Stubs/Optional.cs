@@ -64,11 +64,6 @@ public class Optional<T>
         return HasValue() ? _value : other;
     }
 
-    public T OrElseGet(Func<T> method)
-    {
-        return HasValue() ? _value : method.Invoke();
-    }
-
     public T OrElseThrow()
     {
         return HasValue() ? _value : throw new NoSuchElementException();
@@ -87,10 +82,5 @@ public class Optional<T>
     public Optional<V> Map<V>(Func<T, V> parse)
     {
         return HasValue() ? Optional<V>.Of(parse(_value)) : Optional<V>.Empty();
-    }
-
-    public void IfPresent(T module)
-    {
-        throw new NotImplementedException();
     }
 }

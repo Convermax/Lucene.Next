@@ -18,17 +18,7 @@ public class DecimalFormat : NumberFormat
         return v.ToString(format, CultureInfo.InvariantCulture);
     }
 
-    public override string Format(float v)
-    {
-        return v.ToString(format, CultureInfo.InvariantCulture);
-    }
-
     public override string Format(int v)
-    {
-        return v.ToString(format, CultureInfo.InvariantCulture);
-    }
-
-    public override string Format(long v)
     {
         return v.ToString(format, CultureInfo.InvariantCulture);
     }

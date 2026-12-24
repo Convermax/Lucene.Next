@@ -11,15 +11,14 @@ public class Locale
         this.currentCulture = currentCulture;
     }
 
-    public CultureInfo CultureInfo => currentCulture;
-
     public static implicit operator CultureInfo(Locale locale) => locale.currentCulture;
 
     public static implicit operator Locale(CultureInfo culture) => new Locale(culture);
 
-    public static CultureInfo? ROOT { get; set; } = CultureInfo.InvariantCulture;
-    public static IFormatProvider? ENGLISH { get; set; } = CultureInfo.InvariantCulture;
-    public static CultureInfo US { get; set; } = CultureInfo.GetCultureInfo("en-US");
+    public static CultureInfo ROOT => CultureInfo.InvariantCulture;
+    public static IFormatProvider ENGLISH => CultureInfo.InvariantCulture;
+    // looked up only where it is used: a container without ICU does not have it, and everything else works there
+    public static CultureInfo US => CultureInfo.GetCultureInfo("en-US");
 
     public static Locale[] GetAvailableLocales()
     {

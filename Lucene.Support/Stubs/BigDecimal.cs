@@ -6,7 +6,6 @@ public class BigDecimal
 {
     private int exponent;
     private BigInteger mantissa;
-    private int v;
 
     public BigDecimal(double value)
     {

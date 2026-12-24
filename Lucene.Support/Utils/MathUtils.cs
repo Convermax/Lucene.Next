@@ -274,8 +274,6 @@ public class MathUtils
 
     public static float Scalb(float f, int scaleFactor) => MathF.ScaleB(f, scaleFactor);
 
-    public static double Scalb(double d, int scaleFactor) => Math.ScaleB(d, scaleFactor);
-
     public static double Log1p(double v)
     {
         if (double.IsPositiveInfinity(v))

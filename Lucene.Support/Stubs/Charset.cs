@@ -12,11 +12,6 @@ public class Charset
         this.uTF8 = uTF8;
     }
 
-    public CharsetDecoder NewDecoder()
-    {
-        throw new NotImplementedException();
-    }
-
     public string Name()
     {
         var name = uTF8.WebName;

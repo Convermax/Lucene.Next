@@ -11,14 +11,4 @@ public class Result
     {
         throw new NotImplementedException();
     }
-
-    public int GetIgnoreCount()
-    {
-        throw new NotImplementedException();
-    }
-
-    public int GetRunCount()
-    {
-        throw new NotImplementedException();
-    }
 }

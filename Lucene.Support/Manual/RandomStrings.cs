@@ -177,69 +177,6 @@ public class RandomStrings
         return sb.ToString();
     }
 
-    /**
-     * Returns a random string that will have a random UTF-8 representation length between
-     * <code>minUtf8Length</code> and <code>maxUtf8Length</code>.
-     *
-     * @param minUtf8Length Minimum UTF-8 representation length (inclusive).
-     * @param maxUtf8Length Maximum UTF-8 representation length (inclusive).
-     */
-    public String ofUtf8Length(Random r, int minUtf8Length, int maxUtf8Length)
-    {
-        int length = RandomNumbers.RandomIntBetween(r, minUtf8Length, maxUtf8Length);
-        char[] buffer = new char[length * 3];
-        int bytes = length;
-        int i = 0;
-        for (; i < buffer.Length && bytes != 0; i++)
-        {
-            int t;
-            if (bytes >= 4)
-            {
-                t = r.NextInt(5);
-            }
-            else if (bytes >= 3)
-            {
-                t = r.NextInt(4);
-            }
-            else if (bytes >= 2)
-            {
-                t = r.NextInt(2);
-            }
-            else
-            {
-                t = 0;
-            }
-            if (t == 0)
-            {
-                buffer[i] = (char)RandomNumbers.RandomIntBetween(r, 0, 0x7f);
-                bytes--;
-            }
-            else if (1 == t)
-            {
-                buffer[i] = (char)RandomNumbers.RandomIntBetween(r, 0x80, 0x7ff);
-                bytes -= 2;
-            }
-            else if (2 == t)
-            {
-                buffer[i] = (char)RandomNumbers.RandomIntBetween(r, 0x800, 0xd7ff);
-                bytes -= 3;
-            }
-            else if (3 == t)
-            {
-                buffer[i] = (char)RandomNumbers.RandomIntBetween(r, 0xe000, 0xffff);
-                bytes -= 3;
-            }
-            else if (4 == t)
-            {
-                // Make a surrogate pair
-                buffer[i++] = (char)RandomNumbers.RandomIntBetween(r, 0xd800, 0xdbff); // high
-                buffer[i] = (char)RandomNumbers.RandomIntBetween(r, 0xdc00, 0xdfff);   // low
-                bytes -= 4;
-            }
-        }
-        return new String(buffer, 0, i);
-    }
-
     public static String ofAscillLetterCodeUnitsLength(Random r, int minCodeUnits, int maxCodeUnits)
     {
         int length = RandomNumbers.RandomIntBetween(r, minCodeUnits, maxCodeUnits);
