@@ -1254,12 +1254,177 @@ internal sealed class SimdVectorUtilSupport : VectorUtilSupport
 
     public long Int4BitDotProduct(byte[] int4Quantized, byte[] binaryQuantized)
     {
-        return scalar.Int4BitDotProduct(int4Quantized, binaryQuantized);
+        return Int4BitDotProductWithOffset(int4Quantized, binaryQuantized, 0, binaryQuantized.Length);
     }
 
     public long Int4DibitDotProduct(byte[] int4Quantized, byte[] dibitQuantized)
     {
-        return scalar.Int4DibitDotProduct(int4Quantized, dibitQuantized);
+        int stripeSize = dibitQuantized.Length / 2;
+        long ret0 = Int4BitDotProductWithOffset(int4Quantized, dibitQuantized, 0, stripeSize);
+        long ret1 = Int4BitDotProductWithOffset(int4Quantized, dibitQuantized, stripeSize, stripeSize);
+        return ret0 + (ret1 << 1);
+    }
+
+    private static long Int4BitDotProductWithOffset(byte[] q, byte[] d, int dOffset, int stripeSize)
+    {
+        if (stripeSize >= Vector256<byte>.Count && Avx2.IsSupported)
+        {
+            return Int4BitDotProductAvx2(q, d, dOffset, stripeSize);
+        }
+
+        if (stripeSize >= Vector128<byte>.Count && System.Runtime.Intrinsics.Arm.AdvSimd.IsSupported)
+        {
+            return Int4BitDotProductAdvSimd(q, d, dOffset, stripeSize);
+        }
+
+        var q0 = q.AsSpan(0, stripeSize);
+        var q1 = q.AsSpan(stripeSize, stripeSize);
+        var q2 = q.AsSpan(stripeSize * 2, stripeSize);
+        var q3 = q.AsSpan(stripeSize * 3, stripeSize);
+        var ds = d.AsSpan(dOffset, stripeSize);
+        return Int4BitDotProductScalarTail(q0, q1, q2, q3, ds, 0, stripeSize, 0, 0, 0, 0);
+    }
+
+    private static long Int4BitDotProductAvx2(byte[] q, byte[] d, int dOffset, int stripeSize)
+    {
+        var q0 = q.AsSpan(0, stripeSize);
+        var q1 = q.AsSpan(stripeSize, stripeSize);
+        var q2 = q.AsSpan(stripeSize * 2, stripeSize);
+        var q3 = q.AsSpan(stripeSize * 3, stripeSize);
+        var ds = d.AsSpan(dOffset, stripeSize);
+        var vq0 = MemoryMarshal.Cast<byte, Vector256<byte>>(q0);
+        var vq1 = MemoryMarshal.Cast<byte, Vector256<byte>>(q1);
+        var vq2 = MemoryMarshal.Cast<byte, Vector256<byte>>(q2);
+        var vq3 = MemoryMarshal.Cast<byte, Vector256<byte>>(q3);
+        var vd = MemoryMarshal.Cast<byte, Vector256<byte>>(ds);
+        var lut = Vector256.Create(
+            (byte)0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4,
+            0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4);
+        var mask0F = Vector256.Create((byte)0x0F);
+        var zero = Vector256<byte>.Zero;
+        var s0 = Vector256<ulong>.Zero;
+        var s1 = Vector256<ulong>.Zero;
+        var s2 = Vector256<ulong>.Zero;
+        var s3 = Vector256<ulong>.Zero;
+        int i = 0;
+        while (i < vd.Length)
+        {
+            int end = Math.Min(i + 31, vd.Length);
+            var a0 = zero;
+            var a1 = zero;
+            var a2 = zero;
+            var a3 = zero;
+            for (; i < end; i++)
+            {
+                var dv = vd[i];
+                var t0 = vq0[i] & dv;
+                var t1 = vq1[i] & dv;
+                var t2 = vq2[i] & dv;
+                var t3 = vq3[i] & dv;
+                a0 += Avx2.Shuffle(lut, t0 & mask0F) + Avx2.Shuffle(lut, (t0.AsUInt16() >>> 4).AsByte() & mask0F);
+                a1 += Avx2.Shuffle(lut, t1 & mask0F) + Avx2.Shuffle(lut, (t1.AsUInt16() >>> 4).AsByte() & mask0F);
+                a2 += Avx2.Shuffle(lut, t2 & mask0F) + Avx2.Shuffle(lut, (t2.AsUInt16() >>> 4).AsByte() & mask0F);
+                a3 += Avx2.Shuffle(lut, t3 & mask0F) + Avx2.Shuffle(lut, (t3.AsUInt16() >>> 4).AsByte() & mask0F);
+            }
+
+            s0 += Avx2.SumAbsoluteDifferences(a0, zero).AsUInt64();
+            s1 += Avx2.SumAbsoluteDifferences(a1, zero).AsUInt64();
+            s2 += Avx2.SumAbsoluteDifferences(a2, zero).AsUInt64();
+            s3 += Avx2.SumAbsoluteDifferences(a3, zero).AsUInt64();
+        }
+
+        return Int4BitDotProductScalarTail(
+            q0, q1, q2, q3, ds, i * Vector256<byte>.Count, stripeSize,
+            (long)Vector256.Sum(s0), (long)Vector256.Sum(s1), (long)Vector256.Sum(s2), (long)Vector256.Sum(s3));
+    }
+
+    private static long Int4BitDotProductAdvSimd(byte[] q, byte[] d, int dOffset, int stripeSize)
+    {
+        var q0 = q.AsSpan(0, stripeSize);
+        var q1 = q.AsSpan(stripeSize, stripeSize);
+        var q2 = q.AsSpan(stripeSize * 2, stripeSize);
+        var q3 = q.AsSpan(stripeSize * 3, stripeSize);
+        var ds = d.AsSpan(dOffset, stripeSize);
+        var vq0 = MemoryMarshal.Cast<byte, Vector128<byte>>(q0);
+        var vq1 = MemoryMarshal.Cast<byte, Vector128<byte>>(q1);
+        var vq2 = MemoryMarshal.Cast<byte, Vector128<byte>>(q2);
+        var vq3 = MemoryMarshal.Cast<byte, Vector128<byte>>(q3);
+        var vd = MemoryMarshal.Cast<byte, Vector128<byte>>(ds);
+        var s0 = Vector128<ulong>.Zero;
+        var s1 = Vector128<ulong>.Zero;
+        var s2 = Vector128<ulong>.Zero;
+        var s3 = Vector128<ulong>.Zero;
+        int i = 0;
+        while (i < vd.Length)
+        {
+            int end = Math.Min(i + 31, vd.Length);
+            var a0 = Vector128<byte>.Zero;
+            var a1 = Vector128<byte>.Zero;
+            var a2 = Vector128<byte>.Zero;
+            var a3 = Vector128<byte>.Zero;
+            for (; i < end; i++)
+            {
+                var dv = vd[i];
+                a0 += System.Runtime.Intrinsics.Arm.AdvSimd.PopCount(vq0[i] & dv);
+                a1 += System.Runtime.Intrinsics.Arm.AdvSimd.PopCount(vq1[i] & dv);
+                a2 += System.Runtime.Intrinsics.Arm.AdvSimd.PopCount(vq2[i] & dv);
+                a3 += System.Runtime.Intrinsics.Arm.AdvSimd.PopCount(vq3[i] & dv);
+            }
+
+            s0 += System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(a0)));
+            s1 += System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(a1)));
+            s2 += System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(a2)));
+            s3 += System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(System.Runtime.Intrinsics.Arm.AdvSimd.AddPairwiseWidening(a3)));
+        }
+
+        return Int4BitDotProductScalarTail(
+            q0, q1, q2, q3, ds, i * Vector128<byte>.Count, stripeSize,
+            (long)Vector128.Sum(s0), (long)Vector128.Sum(s1), (long)Vector128.Sum(s2), (long)Vector128.Sum(s3));
+    }
+
+    private static long Int4BitDotProductScalarTail(
+        ReadOnlySpan<byte> q0, ReadOnlySpan<byte> q1, ReadOnlySpan<byte> q2, ReadOnlySpan<byte> q3,
+        ReadOnlySpan<byte> ds, int i, int stripeSize, long subRet0, long subRet1, long subRet2, long subRet3)
+    {
+        if (stripeSize - i >= sizeof(ulong))
+        {
+            var uq0 = MemoryMarshal.Cast<byte, ulong>(q0.Slice(i));
+            var uq1 = MemoryMarshal.Cast<byte, ulong>(q1.Slice(i));
+            var uq2 = MemoryMarshal.Cast<byte, ulong>(q2.Slice(i));
+            var uq3 = MemoryMarshal.Cast<byte, ulong>(q3.Slice(i));
+            var ud = MemoryMarshal.Cast<byte, ulong>(ds.Slice(i));
+            for (int k = 0; k < ud.Length; k++)
+            {
+                ulong dv = ud[k];
+                subRet0 += BitOperations.PopCount(uq0[k] & dv);
+                subRet1 += BitOperations.PopCount(uq1[k] & dv);
+                subRet2 += BitOperations.PopCount(uq2[k] & dv);
+                subRet3 += BitOperations.PopCount(uq3[k] & dv);
+            }
+
+            i += ud.Length * sizeof(ulong);
+        }
+
+        if (stripeSize - i >= sizeof(uint))
+        {
+            uint dv = MemoryMarshal.Read<uint>(ds.Slice(i));
+            subRet0 += BitOperations.PopCount(MemoryMarshal.Read<uint>(q0.Slice(i)) & dv);
+            subRet1 += BitOperations.PopCount(MemoryMarshal.Read<uint>(q1.Slice(i)) & dv);
+            subRet2 += BitOperations.PopCount(MemoryMarshal.Read<uint>(q2.Slice(i)) & dv);
+            subRet3 += BitOperations.PopCount(MemoryMarshal.Read<uint>(q3.Slice(i)) & dv);
+            i += sizeof(uint);
+        }
+
+        for (; i < stripeSize; i++)
+        {
+            uint dv = ds[i];
+            subRet0 += BitOperations.PopCount(q0[i] & dv);
+            subRet1 += BitOperations.PopCount(q1[i] & dv);
+            subRet2 += BitOperations.PopCount(q2[i] & dv);
+            subRet3 += BitOperations.PopCount(q3[i] & dv);
+        }
+
+        return subRet0 + (subRet1 << 1) + (subRet2 << 2) + (subRet3 << 3);
     }
 
     public float MinMaxScalarQuantize(float[] vector, byte[] dest, float scale, float alpha, float minQuantile, float maxQuantile)

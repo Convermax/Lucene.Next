@@ -9,6 +9,10 @@ using J2N.Threading;
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using System.Runtime.InteropServices;
+using System.Runtime.Intrinsics;
+using System.Runtime.Intrinsics.Arm;
+using System.Runtime.Intrinsics.X86;
 using System.Net;
 using System.Collections.ObjectModel;
 using System.Collections.Concurrent;
@@ -424,16 +428,22 @@ public sealed class VectorUtil
     /// </summary>
     internal static int XorBitCountInt(byte[] a, byte[] b)
     {
-        int distance = 0, i = 0;
-        for (int upperBound = a.Length & -sizeof(int); i < upperBound; i += sizeof(int))
+        if (a.Length >= 64 && (Avx2.IsSupported || AdvSimd.IsSupported))
         {
-            distance += Integer.BitCount((int)(BitUtil.VH_NATIVE_INT.Get(a, i)) ^ (int)(BitUtil.VH_NATIVE_INT.Get(b, i)));
+            return XorBitCountSimd(a, b);
         }
 
-        // tail:
-        for (; i < a.Length; i++)
+        int distance = 0;
+        var va = MemoryMarshal.Cast<byte, uint>(a.AsSpan());
+        var vb = MemoryMarshal.Cast<byte, uint>(b.AsSpan());
+        for (int i = 0; i < va.Length; i++)
         {
-            distance += Integer.BitCount((a[i] ^ b[i]) & 0xFF);
+            distance += BitOperations.PopCount(va[i] ^ vb[i]);
+        }
+
+        for (int i = va.Length * sizeof(uint); i < a.Length; i++)
+        {
+            distance += BitOperations.PopCount((uint)(a[i] ^ b[i]));
         }
 
         return distance;
@@ -444,16 +454,93 @@ public sealed class VectorUtil
     /// </summary>
     internal static int XorBitCountLong(byte[] a, byte[] b)
     {
-        int distance = 0, i = 0;
-        for (int upperBound = a.Length & -sizeof(long) ; i < upperBound; i += sizeof(long) )
+        if (a.Length >= 64 && (Avx2.IsSupported || AdvSimd.IsSupported))
         {
-            distance += LongUtils.BitCount((long)(BitUtil.VH_NATIVE_LONG.Get(a, i)) ^ (long)(BitUtil.VH_NATIVE_LONG.Get(b, i)));
+            return XorBitCountSimd(a, b);
         }
 
-        // tail:
+        int distance = 0;
+        var va = MemoryMarshal.Cast<byte, ulong>(a.AsSpan());
+        var vb = MemoryMarshal.Cast<byte, ulong>(b.AsSpan());
+        for (int i = 0; i < va.Length; i++)
+        {
+            distance += BitOperations.PopCount(va[i] ^ vb[i]);
+        }
+
+        for (int i = va.Length * sizeof(ulong); i < a.Length; i++)
+        {
+            distance += BitOperations.PopCount((uint)(a[i] ^ b[i]));
+        }
+
+        return distance;
+    }
+
+    private static int XorBitCountSimd(byte[] a, byte[] b)
+    {
+        int distance = 0;
+        int i = 0;
+        if (Avx2.IsSupported && a.Length >= Vector256<byte>.Count)
+        {
+            var va = MemoryMarshal.Cast<byte, Vector256<byte>>(a.AsSpan());
+            var vb = MemoryMarshal.Cast<byte, Vector256<byte>>(b.AsSpan());
+            var lut = Vector256.Create(
+                (byte)0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4,
+                0, 1, 1, 2, 1, 2, 2, 3, 1, 2, 2, 3, 2, 3, 3, 4);
+            var mask0F = Vector256.Create((byte)0x0F);
+            var zero = Vector256<byte>.Zero;
+            var sum = Vector256<ulong>.Zero;
+            while (i < va.Length)
+            {
+                int end = Math.Min(i + 31, va.Length);
+                var acc = zero;
+                for (; i < end; i++)
+                {
+                    var x = va[i] ^ vb[i];
+                    acc += Avx2.Shuffle(lut, x & mask0F) + Avx2.Shuffle(lut, (x.AsUInt16() >>> 4).AsByte() & mask0F);
+                }
+
+                sum += Avx2.SumAbsoluteDifferences(acc, zero).AsUInt64();
+            }
+
+            distance = (int)Vector256.Sum(sum);
+            i *= Vector256<byte>.Count;
+        }
+        else if (AdvSimd.IsSupported && a.Length >= Vector128<byte>.Count)
+        {
+            var va = MemoryMarshal.Cast<byte, Vector128<byte>>(a.AsSpan());
+            var vb = MemoryMarshal.Cast<byte, Vector128<byte>>(b.AsSpan());
+            var sum = Vector128<ulong>.Zero;
+            while (i < va.Length)
+            {
+                int end = Math.Min(i + 31, va.Length);
+                var acc = Vector128<byte>.Zero;
+                for (; i < end; i++)
+                {
+                    acc += AdvSimd.PopCount(va[i] ^ vb[i]);
+                }
+
+                sum += AdvSimd.AddPairwiseWidening(AdvSimd.AddPairwiseWidening(AdvSimd.AddPairwiseWidening(acc)));
+            }
+
+            distance = (int)Vector128.Sum(sum);
+            i *= Vector128<byte>.Count;
+        }
+
+        if (a.Length - i >= sizeof(ulong))
+        {
+            var ua = MemoryMarshal.Cast<byte, ulong>(a.AsSpan(i));
+            var ub = MemoryMarshal.Cast<byte, ulong>(b.AsSpan(i));
+            for (int k = 0; k < ua.Length; k++)
+            {
+                distance += BitOperations.PopCount(ua[k] ^ ub[k]);
+            }
+
+            i += ua.Length * sizeof(ulong);
+        }
+
         for (; i < a.Length; i++)
         {
-            distance += Integer.BitCount((a[i] ^ b[i]) & 0xFF);
+            distance += BitOperations.PopCount((uint)(a[i] ^ b[i]));
         }
 
         return distance;
