@@ -21,7 +21,7 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
     /// </summary>
     public static readonly int DEFAULT_MAX_SUBWORD_SIZE = 15;
     protected readonly CharArraySet dictionary;
-    protected readonly LinkedList<CompoundToken> tokens;
+    protected readonly ArrayDeque<CompoundToken> tokens;
     protected readonly int minWordSize;
     protected readonly int minSubwordSize;
     protected readonly int maxSubwordSize;
@@ -45,7 +45,7 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
         offsetAtt = AddAttribute<OffsetAttribute>(typeof(OffsetAttribute));
         posIncAtt = AddAttribute<PositionIncrementAttribute>(typeof(PositionIncrementAttribute));
         typeAtt = AddAttribute<TypeAttribute>(typeof(TypeAttribute));
-        this.tokens = new LinkedList<CompoundToken>();
+        this.tokens = new ArrayDeque<CompoundToken>();
         if (minWordSize < 0)
         {
             throw new ArgumentException("minWordSize cannot be negative");
@@ -74,7 +74,7 @@ public abstract class CompoundWordTokenFilterBase : TokenFilter
         {
             if (Asserts.Enabled && !(current != null))
                 throw new InvalidOperationException("current!=null");
-            CompoundToken token = tokens.RemoveFirstAt();
+            CompoundToken token = tokens.Remove();
             // keep all other attributes untouched
             RestoreState(current);
             termAtt.SetEmpty().Append(token.txt);

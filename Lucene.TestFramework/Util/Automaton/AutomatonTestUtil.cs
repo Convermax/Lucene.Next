@@ -1,6 +1,5 @@
 using Lucene.Util;
 using Lucene.Util.Automaton;
-using Nito.Collections;
 
 namespace Lucene.Tests.Util.Automaton;
 
@@ -764,12 +763,12 @@ public class AutomatonTestUtil : JUnitAssert
         // TODO: cutover to iterators instead
         Transition[][] transitions1 = a1.GetSortedTransitions();
         Transition[][] transitions2 = a2.GetSortedTransitions();
-        Deque<StatePair> worklist = new Deque<StatePair>();
+        ArrayDeque<StatePair> worklist = new ArrayDeque<StatePair>();
         HashSet<StatePair> visited = new HashSet<StatePair>();
         StatePair p = new StatePair(0, 0);
         worklist.Add(p);
         visited.Add(p);
-        while (worklist.Count() > 0)
+        while (worklist.Count > 0)
         {
             p = worklist.RemoveFirst();
             if (a1.IsAccept(p.s1) && a2.IsAccept(p.s2) == false)

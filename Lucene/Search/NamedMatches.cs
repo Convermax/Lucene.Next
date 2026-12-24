@@ -1,6 +1,5 @@
 using System.Collections;
 using Lucene.Index;
-using Nito.Collections;
 
 namespace Lucene.Search;
 
@@ -54,7 +53,7 @@ public class NamedMatches : Matches
     public static IList<NamedMatches> FindNamedMatches(Matches matches)
     {
         IList<NamedMatches> nm = new List<NamedMatches>();
-        Deque<Matches> toProcess = new Deque<Matches>();
+        ArrayDeque<Matches> toProcess = new ArrayDeque<Matches>();
         toProcess.Add(matches);
         while (toProcess.Count > 0)
         {

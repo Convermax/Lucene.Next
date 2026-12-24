@@ -1,6 +1,5 @@
 using Lucene.Index;
 using Lucene.Util;
-using Nito.Collections;
 
 namespace Lucene.Search.Comparators;
 
@@ -620,7 +619,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         private readonly string field;
         private readonly bool dense;
         private readonly TermsEnum docValuesTerms;
-        private Deque<PostingsEnumAndOrd> postings;
+        private ArrayDeque<PostingsEnumAndOrd> postings;
         private DocIdSetIterator docsWithField;
         private PriorityQueue<PostingsEnumAndOrd> disjunction;
         private readonly DocIdSetIterator disjunctionIterator;
@@ -698,7 +697,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
                 Init(minOrd, maxOrd);
                 iterator.Update(disjunctionIterator);
             }
-            else if (size < postings.Count())
+            else if (size < postings.Count)
             {
                 // One or more ords got removed
                 if (Asserts.Enabled && !(postings.IsEmpty() || postings.GetFirst().ord <= minOrd))
@@ -728,7 +727,7 @@ public class TermOrdValComparator : FieldComparator<BytesRef>
         private void Init(int minOrd, int maxOrd)
         {
             int size = Math.Max(0, maxOrd - minOrd + 1);
-            postings = new Deque<PostingsEnumAndOrd>(size);
+            postings = new ArrayDeque<PostingsEnumAndOrd>(size);
             if (size > 0)
             {
                 docValuesTerms.SeekExact(minOrd);

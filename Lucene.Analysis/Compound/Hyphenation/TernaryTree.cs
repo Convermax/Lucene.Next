@@ -1,6 +1,5 @@
 using System.Globalization;
 using System.Text;
-using Nito.Collections;
 
 namespace Lucene.Analysis.Compound.Hyphenation;
 
@@ -506,7 +505,7 @@ public class TernaryTree : ICloneable
         /// <summary>
         /// Node stack
         /// </summary>
-        internal Deque<Item> ns;
+        internal ArrayDeque<Item> ns;
         /// <summary>
         /// key stack implemented with a StringBuilder
         /// </summary>
@@ -515,7 +514,7 @@ public class TernaryTree : ICloneable
         {
             this.pclass = pclass;
             cur = -1;
-            ns = new Deque<Item>();
+            ns = new ArrayDeque<Item>();
             ks = new StringBuilder();
             Rewind();
         }

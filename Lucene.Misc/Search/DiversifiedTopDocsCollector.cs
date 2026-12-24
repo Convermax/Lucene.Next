@@ -2,7 +2,6 @@ using Lucene.Index;
 using Lucene.Internal.Hppc;
 using Lucene.Search;
 using Lucene.Util;
-using Nito.Collections;
 using static Lucene.Misc.Search.DiversifiedTopDocsCollector;
 
 namespace Lucene.Misc.Search;
@@ -54,7 +53,7 @@ public abstract class DiversifiedTopDocsCollector : TopDocsCollector<ScoreDocKey
     private readonly int numHits;
     private readonly LongObjectHashMap<PriorityQueue<ScoreDocKey>> perKeyQueues;
     protected int maxNumPerKey;
-    private readonly Deque<PriorityQueue<ScoreDocKey>> sparePerKeyQueues = new Deque<PriorityQueue<ScoreDocKey>>();
+    private readonly ArrayDeque<PriorityQueue<ScoreDocKey>> sparePerKeyQueues = new ArrayDeque<PriorityQueue<ScoreDocKey>>();
     public DiversifiedTopDocsCollector(int numHits, int maxHitsPerKey) : base(new PriorityQueueWithSlowRemove(numHits, (a, b) => KEY_COMPARATOR.Compare(a, b) < 0))
     {
         this.globalQueue = (PriorityQueueWithSlowRemove)pq;

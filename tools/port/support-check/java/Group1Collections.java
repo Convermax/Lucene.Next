@@ -19,6 +19,7 @@ final class Group1Collections {
         testTreeMap(out);
         testTreeSet(out);
         testLinkedDictionary(out);
+        testArrayDeque(out);
         testPriorityQueue(out);
         testBitSet(out);
         testIdentityHashMap(out);
@@ -293,6 +294,70 @@ final class Group1Collections {
         }
         out.digestLine("rand20k");
         out.endSection("LinkedDictionary");
+    }
+
+    private static void testArrayDeque(CheckOut out) {
+        out.section("ArrayDeque");
+        ArrayDeque<String> dq = new ArrayDeque<>();
+        out.line("emptyPeek", CheckOut.fmtNullable(dq.peek()));
+        out.line("emptyPollFirst", CheckOut.fmtNullable(dq.pollFirst()));
+        out.line("emptyPop", out.catchEx(dq::pop));
+        out.line("emptyRemove", out.catchEx(() -> dq.remove()));
+        out.line("emptyGetFirst", out.catchEx(dq::getFirst));
+        out.line("emptyGetLast", out.catchEx(dq::getLast));
+        out.line("emptyRemoveFirst", out.catchEx(dq::removeFirst));
+        out.line("emptyRemoveLast", out.catchEx(dq::removeLast));
+        out.line("nullLast", out.catchEx(() -> dq.addLast(null)));
+        out.line("nullPush", out.catchEx(() -> dq.push(null)));
+        out.line("emptyText", dq.toString());
+        dq.add("b");
+        dq.add("c");
+        dq.push("a");
+        out.line("text", dq.toString());
+        out.line("removeB", dq.remove("b"));
+        out.line("removeX", dq.remove("x"));
+        out.line("rest", fmtIter(dq));
+
+        Rng rng = new Rng(808);
+        ArrayDeque<Integer> d = new ArrayDeque<>(3);
+        for (int i = 0; i < 30000; i++) {
+            // runs that grow and runs that shrink, so that the ring wraps at many sizes
+            int op = rng.nextInt(12);
+            if (i / 700 % 2 == 1 && op > 2 && op < 7) op += 4;
+            int v = rng.nextInt(100);
+            out.count();
+            if (op < 4) {
+                d.addLast(v);
+            } else if (op < 7) {
+                d.push(v);
+            } else if (op == 7) {
+                Integer first = d.pollFirst();
+                out.mix(first == null ? -1 : first);
+            } else if (op == 8 && !d.isEmpty()) {
+                out.mix(d.removeLast());
+            } else if (op == 9 && !d.isEmpty()) {
+                out.mix(d.pop());
+            } else if (op == 10) {
+                out.mix(d.remove((Object) v));
+            } else if (op == 11 && !d.isEmpty()) {
+                out.mix(d.contains(v));
+                out.mix(d.getFirst());
+                out.mix(d.getLast());
+                out.mix(d.peek());
+            }
+
+            if (i % 9973 == 0) d.clear();
+            if ((i & 127) != 127) continue;
+            out.mix(d.size());
+            for (int x : d) out.mix(x);
+            for (Iterator<Integer> it = d.descendingIterator(); it.hasNext(); ) out.mix(it.next());
+            out.mix(0);
+            for (Object x : d.toArray()) out.mix((Integer) x);
+        }
+
+        out.digestLine("rand30k");
+        out.line("randText", d.toString());
+        out.endSection("ArrayDeque");
     }
 
     private static void testPriorityQueue(CheckOut out) {
@@ -764,18 +829,7 @@ final class Group1Collections {
         Set<String> unmodKs = Collections.unmodifiableMap(ksm).keySet();
         out.line("unmodKeySetRem", out.catchEx(() -> unmodKs.remove("a")));
 
-        // Deque & LinkedList empty ops
-        Deque<String> dq = new ArrayDeque<>();
-        out.line("dqEmptyPeek", CheckOut.fmtNullable(dq.peek()));
-        out.line("dqEmptyPollFirst", CheckOut.fmtNullable(dq.pollFirst()));
-        out.line("dqEmptyPop", out.catchEx(dq::pop));
-        out.line("dqEmptyGetFirst", out.catchEx(dq::getFirst));
-        out.line("dqEmptyGetLast", out.catchEx(dq::getLast));
-        out.line("dqEmptyRemFirst", out.catchEx(dq::removeFirst));
-        out.line("dqEmptyRemLast", out.catchEx(dq::removeLast));
-
         LinkedList<String> ll = new LinkedList<>();
-        out.line("llEmptyGetFirst", out.catchEx(ll::getFirst));
         out.line("llEmptyRemFirst", out.catchEx(ll::removeFirst));
 
         // Sublist bounds & live view

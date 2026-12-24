@@ -2,7 +2,6 @@ using Lucene.Codecs;
 using Lucene.Codecs.Hnsw;
 using Lucene.Index;
 using Lucene.Internal.Hppc;
-using Nito.Collections;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
@@ -166,7 +165,7 @@ public class HnswUtil
         }
 
         IntHashSet nodesInStack = new IntHashSet();
-        Deque<int> stack = new Deque<int>();
+        ArrayDeque<int> stack = new ArrayDeque<int>();
         stack.Push(entryPoint);
         int count = 0;
         while (!stack.IsEmpty())

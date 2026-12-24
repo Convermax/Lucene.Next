@@ -1,12 +1,11 @@
 using Lucene.Analysis.TokenAttributes;
 using Lucene.Util;
-using Nito.Collections;
 
 namespace Lucene.Analysis;
 
 public abstract class GraphTokenFilter : TokenFilter
 {
-    private readonly Deque<Token> tokenPool = new Deque<Token>();
+    private readonly ArrayDeque<Token> tokenPool = new ArrayDeque<Token>();
     private readonly IList<Token> currentGraph = new List<Token>();
     /// <summary>
     /// The maximum permitted number of routes through a graph
@@ -166,7 +165,7 @@ public abstract class GraphTokenFilter : TokenFilter
 
     private Token NewToken()
     {
-        if (tokenPool.Count() == 0)
+        if (tokenPool.Count == 0)
         {
             cacheSize++;
             if (cacheSize > MAX_TOKEN_CACHE_SIZE)

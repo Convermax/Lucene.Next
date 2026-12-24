@@ -12,7 +12,7 @@ public sealed class Word2VecSynonymFilter : TokenFilter
     private readonly Word2VecSynonymProvider synonymProvider;
     private readonly int maxSynonymsPerTerm;
     private readonly float minAcceptedSimilarity;
-    private readonly LinkedList<TermAndBoost> synonymBuffer = new LinkedList<TermAndBoost>();
+    private readonly ArrayDeque<TermAndBoost> synonymBuffer = new ArrayDeque<TermAndBoost>();
     private State lastState;
     /// <summary>
     /// Apply previously built synonymProvider to incoming tokens.

@@ -5,7 +5,6 @@ using Lucene.Internal.Hppc;
 using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Packed;
-using Nito.Collections;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Codecs.Lucene90.Compressing;
@@ -42,13 +41,13 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
     private class DocData
     {
         internal readonly int numFields;
-        internal readonly Deque<FieldData> fields;
+        internal readonly ArrayDeque<FieldData> fields;
         internal readonly int posStart, offStart, payStart;
         internal DocData(int numFields, int posStart, int offStart, int payStart, Lucene90CompressingTermVectorsWriter pclass)
         {
             this.pclass = pclass;
             this.numFields = numFields;
-            this.fields = new Deque<FieldData>(numFields);
+            this.fields = new ArrayDeque<FieldData>(numFields);
             this.posStart = posStart;
             this.offStart = offStart;
             this.payStart = payStart;
@@ -80,7 +79,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
     private DocData AddDocData(int numVectorFields)
     {
         FieldData last = null;
-        for (IEnumerator<DocData> it = pendingDocs.DescendingIterator(); it.MoveNext();)
+        for (ArrayDeque<DocData>.Enumerator it = pendingDocs.DescendingIterator(); it.MoveNext();)
         {
             DocData ndoc = it.Current;
             if (!ndoc.fields.IsEmpty())
@@ -189,7 +188,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
     // total number of docs seen
     private int numDocs;
     // pending docs
-    private readonly Deque<DocData> pendingDocs;
+    private readonly ArrayDeque<DocData> pendingDocs;
     // current document
     private DocData curDoc;
     // current field
@@ -217,7 +216,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
         this.chunkSize = chunkSize;
         this.maxDocsPerChunk = maxDocsPerChunk;
         numDocs = 0;
-        pendingDocs = new Deque<DocData>();
+        pendingDocs = new ArrayDeque<DocData>();
         termSuffixes = ByteBuffersDataOutput.NewResettableInstance();
         payloadBytes = ByteBuffersDataOutput.NewResettableInstance();
         lastTerm = new BytesRef(ArrayUtil.Oversize(30, 1));
@@ -332,14 +331,14 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
 
     private bool TriggerFlush()
     {
-        return termSuffixes.Size() >= chunkSize || pendingDocs.Count() >= maxDocsPerChunk;
+        return termSuffixes.Size() >= chunkSize || pendingDocs.Count >= maxDocsPerChunk;
     }
 
     private void Flush(bool force)
     {
         if (Asserts.Enabled && !(force != TriggerFlush()))
             throw new InvalidOperationException("force!=TriggerFlush()");
-        int chunkDocs = pendingDocs.Count();
+        int chunkDocs = pendingDocs.Count;
         if (Asserts.Enabled && !(chunkDocs > 0))
             throw new InvalidOperationException(Convert.ToString(chunkDocs, CultureInfo.InvariantCulture));
         numChunks++;
@@ -347,7 +346,7 @@ public sealed class Lucene90CompressingTermVectorsWriter : TermVectorsWriter, Ac
         {
             // incomplete: we had to force this flush
             numDirtyChunks++;
-            numDirtyDocs += pendingDocs.Count();
+            numDirtyDocs += pendingDocs.Count;
         }
 
         // write the index file

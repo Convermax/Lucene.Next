@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using Lucene.Support;
-using Nito.Collections;
 
 namespace SupportCheck;
 
@@ -25,6 +24,7 @@ internal static class Group1Collections
         TestTreeMap(o);
         TestTreeSet(o);
         TestLinkedDictionary(o);
+        TestArrayDeque(o);
         TestPriorityQueue(o);
         TestBitSet(o);
         TestIdentityHashMap(o);
@@ -338,6 +338,79 @@ internal static class Group1Collections
         }
         o.DigestLine("rand20k");
         o.EndSection("LinkedDictionary");
+    }
+
+    private static void TestArrayDeque(CheckOut o)
+    {
+        o.Section("ArrayDeque");
+        var dq = new ArrayDeque<string>();
+        o.Line("emptyPeek", CheckOut.FmtNullable(dq.Peek()));
+        o.Line("emptyPollFirst", CheckOut.FmtNullable(dq.PollFirst()));
+        o.Line("emptyPop", o.Catch(() => dq.Pop()));
+        o.Line("emptyRemove", o.Catch(() => dq.Remove()));
+        o.Line("emptyGetFirst", o.Catch(() => dq.GetFirst()));
+        o.Line("emptyGetLast", o.Catch(() => dq.GetLast()));
+        o.Line("emptyRemoveFirst", o.Catch(() => dq.RemoveFirst()));
+        o.Line("emptyRemoveLast", o.Catch(() => dq.RemoveLast()));
+        o.Line("nullLast", o.Catch(() => dq.AddLast(null!)));
+        o.Line("nullPush", o.Catch(() => dq.Push(null!)));
+        o.Line("emptyText", dq.ToString());
+        dq.Add("b");
+        dq.Add("c");
+        dq.Push("a");
+        o.Line("text", dq.ToString());
+        o.Line("removeB", dq.Remove("b"));
+        o.Line("removeX", dq.Remove("x"));
+        o.Line("rest", FmtIter(dq));
+
+        var rng = new Rng(808);
+        var d = new ArrayDeque<int>(3);
+        for (int i = 0; i < 30000; i++)
+        {
+            // runs that grow and runs that shrink, so that the ring wraps at many sizes
+            int op = rng.NextInt(12);
+            if (i / 700 % 2 == 1 && op is > 2 and < 7)
+                op += 4;
+            int v = rng.NextInt(100);
+            o.Count();
+            if (op < 4)
+                d.AddLast(v);
+            else if (op < 7)
+                d.Push(v);
+            else if (op == 7)
+                o.Mix(d.IsEmpty() ? -1 : d.PollFirst());
+            else if (op == 8 && !d.IsEmpty())
+                o.Mix(d.RemoveLast());
+            else if (op == 9 && !d.IsEmpty())
+                o.Mix(d.Pop());
+            else if (op == 10)
+                o.Mix(d.Remove(v));
+            else if (op == 11 && !d.IsEmpty())
+            {
+                o.Mix(d.Contains(v));
+                o.Mix(d.GetFirst());
+                o.Mix(d.GetLast());
+                o.Mix(d.Peek());
+            }
+
+            if (i % 9973 == 0)
+                d.Clear();
+            if ((i & 127) != 127)
+                continue;
+            o.Mix(d.Count);
+            foreach (int x in d)
+                o.Mix(x);
+            for (var it = d.DescendingIterator(); it.MoveNext();)
+                o.Mix(it.Current);
+            int[] all = new int[d.Count + 1];
+            d.CopyTo(all, 1);
+            foreach (int x in all)
+                o.Mix(x);
+        }
+
+        o.DigestLine("rand30k");
+        o.Line("randText", d.ToString());
+        o.EndSection("ArrayDeque");
     }
 
     private static void TestPriorityQueue(CheckOut o)
@@ -827,17 +900,7 @@ internal static class Group1Collections
         var unmodKs = Collections.UnmodifiableMap(ksm).KeySet();
         o.Line("unmodKeySetRem", o.Catch(() => unmodKs.Remove("a")));
 
-        var dq = new Deque<string>();
-        o.Line("dqEmptyPeek", CheckOut.FmtNullable(dq.Peek()));
-        o.Line("dqEmptyPollFirst", CheckOut.FmtNullable(dq.PollFirst()));
-        o.Line("dqEmptyPop", o.Catch(() => dq.Pop()));
-        o.Line("dqEmptyGetFirst", o.Catch(() => dq.GetFirst()));
-        o.Line("dqEmptyGetLast", o.Catch(() => dq.GetLast()));
-        o.Line("dqEmptyRemFirst", o.Catch(() => dq.RemoveFirst()));
-        o.Line("dqEmptyRemLast", o.Catch(() => dq.RemoveLast()));
-
         var ll = new LinkedList<string>();
-        o.Line("llEmptyGetFirst", o.CatchVal(() => ll.GetFirst(), x => CheckOut.FmtNullable(x)));
         o.Line("llEmptyRemFirst", o.Catch(() => ll.RemoveFirstAt()));
 
         var baseList = new List<int> { 10, 20, 30, 40, 50 };

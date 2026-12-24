@@ -32,7 +32,7 @@ public class Word2VecSynonymProvider
             throw new ArgumentException("Term must not be null");
         }
 
-        LinkedList<TermAndBoost> result = new LinkedList<TermAndBoost>();
+        ArrayDeque<TermAndBoost> result = new ArrayDeque<TermAndBoost>();
         float[] query = word2VecModel.VectorValue(term);
         if (query != null)
         {

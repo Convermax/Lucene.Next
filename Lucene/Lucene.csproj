@@ -51,9 +51,6 @@
     <None Include="Util\VirtualMethod.cs" />
   </ItemGroup>
 
-  <ItemGroup>
-    <PackageReference Include="Nito.Collections.Deque" Version="1.2.1" />
-  </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Lucene.Support\Lucene.Support.csproj" />

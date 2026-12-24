@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using System.Runtime.CompilerServices;
-using Nito.Collections;
 
 namespace Lucene.Support;
 
@@ -313,106 +312,14 @@ public static class CollectionUtils
         return first.Value;
     }
 
-    public static TK? PollFirst<TK>(this LinkedList<TK> list, TK? dummy = null)
-        where TK : struct
-    {
-        var first = list.First;
-        if (first is null)
-        {
-            return null;
-        }
-        list.Remove(first);
-        return first.Value;
-    }
-
-    public static TK? GetFirst<TK>(this LinkedList<TK> list)
-        where TK : class
-    {
-        if (list.First is null)
-            throw new NoSuchElementException();
-        return list.First.Value;
-    }
-
     public static bool IsEmpty<TK>(this LinkedList<TK> list)
     {
-        return !list.Any();
+        return list.Count == 0;
     }
 
     public static void Add<TK>(this LinkedList<TK> list, TK val)
     {
         list.AddLast(val);
-    }
-
-    public static void Add<TK>(this Deque<TK> list, TK val)
-    {
-        list.AddToBack(val);
-    }
-
-    public static void Push<TK>(this Deque<TK> list, TK val)
-    {
-        list.AddToFront(val);
-    }
-
-    public static TK Pop<TK>(this Deque<TK> list)
-    {
-        if (list.Count == 0)
-            throw new NoSuchElementException();
-        return list.RemoveFromFront();
-    }
-
-    public static TK Peek<TK>(this Deque<TK> list)
-    {
-        return list.Count == 0 ? default! : list[0];
-    }
-
-    public static TK Dequeue<TK>(this Deque<TK> list)
-    {
-        if (list.Count == 0)
-            throw new NoSuchElementException();
-        return list.RemoveFromFront();
-    }
-
-    public static TK? PollFirst<TK>(this Deque<TK> list)
-    {
-        return list.Count == 0 ? default : list.RemoveFromFront();
-    }
-
-    public static IEnumerator<TK> DescendingIterator<TK>(this Deque<TK> list)
-    {
-        return list.Reverse().GetEnumerator();
-    }
-
-    public static void AddLast<TK>(this Deque<TK> list, TK val)
-    {
-        list.AddToBack(val);
-    }
-
-    public static TK RemoveFirst<TK>(this Deque<TK> list)
-    {
-        if (list.Count == 0)
-            throw new NoSuchElementException();
-        return list.RemoveFromFront();
-    }
-
-    public static TK RemoveLast<TK>(this Deque<TK> list)
-    {
-        if (list.Count == 0)
-            throw new NoSuchElementException();
-        return list.RemoveFromBack();
-    }
-
-    public static TK GetFirst<TK>(this Deque<TK> list)
-    {
-        if (list.Count == 0)
-            throw new NoSuchElementException();
-        return list[0];
-    }
-
-    public static TK GetLast<TK>(this Deque<TK> list)
-    {
-        if (list.Count == 0)
-            throw new NoSuchElementException();
-        return list[list.Count - 1];
     }
 
     public static TK GetFirst<TK>(this IList<TK> list)

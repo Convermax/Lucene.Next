@@ -1,6 +1,5 @@
 using System.Text;
 using Lucene.Tests.Util;
-using Nito.Collections;
 using static Lucene.Search.DocIdSetIterator;
 
 namespace Lucene.Util.Hnsw;
@@ -340,7 +339,7 @@ public class TestHnswUtil : LuceneTestCase
             }
 
             // System.out.println("  isRooted level=" + level + " entryPoint=" + entryPoint);
-            Deque<int> stack = new Deque<int>();
+            ArrayDeque<int> stack = new ArrayDeque<int>();
             stack.Push(entryPoint);
             while (!stack.IsEmpty())
             {

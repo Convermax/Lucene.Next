@@ -3,7 +3,6 @@ using System.Text;
 using Lucene.Documents;
 using Lucene.Index;
 using Lucene.Util;
-using Nito.Collections;
 using static Lucene.Index.PointValues;
 using static Lucene.Util.ArrayUtil;
 
@@ -332,7 +331,7 @@ public class IndexSortSortedNumericDocValuesRangeQuery : NumericDocValuesRangeQu
         // node that contains `value`.
         // While the logic looks a bit complicated due to the fact that the PointTree API doesn't allow
         // moving back to previous siblings, this effectively performs a binary search.
-        Deque<PointValues.PointTree> stack = new Deque<PointTree>();
+        ArrayDeque<PointValues.PointTree> stack = new ArrayDeque<PointTree>();
         while (true)
         {
             // Move to the next node

@@ -30,7 +30,7 @@ public sealed class ShingleFilter : TokenFilter
     /// The sequence of input stream tokens (or filler tokens, if necessary) that will be composed to
     /// form output shingles.
     /// </summary>
-    private LinkedList<InputWindowToken> inputWindow = new LinkedList<InputWindowToken>();
+    private ArrayDeque<InputWindowToken> inputWindow = new ArrayDeque<InputWindowToken>();
     /// <summary>
     /// The number of input tokens in the next output token. This is the "n" in "token n-grams".
     /// </summary>
@@ -259,7 +259,7 @@ public sealed class ShingleFilter : TokenFilter
         {
             bool isAllFiller = true;
             InputWindowToken nextToken = null;
-            IEnumerator<InputWindowToken> iter = inputWindow.GetEnumerator();
+            ArrayDeque<InputWindowToken>.Enumerator iter = inputWindow.GetEnumerator();
             for (int gramNum = 1; iter.MoveNext() && builtGramSize < gramSize.GetValue(); ++gramNum)
             {
                 nextToken = iter.Current;
@@ -456,7 +456,7 @@ public sealed class ShingleFilter : TokenFilter
         InputWindowToken firstToken = null;
         if (inputWindow.Count > 0)
         {
-            firstToken = inputWindow.RemoveFirstAt();
+            firstToken = inputWindow.Remove();
         }
 
         while (inputWindow.Count < maxShingleSize)

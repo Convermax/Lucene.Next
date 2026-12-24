@@ -669,7 +669,7 @@ sealed partial class Translator
         ["Map", "HashMap", "LinkedHashMap", "TreeMap", "SortedMap", "NavigableMap", "ConcurrentHashMap", "ConcurrentMap"];
 
     private static readonly HashSet<string> Collections =
-        [.. Maps, "List", "ArrayList", "Set", "HashSet", "Collection", "LinkedHashSet", "TreeSet", "Deque", "Queue"];
+        [.. Maps, "List", "ArrayList", "Set", "HashSet", "Collection", "LinkedHashSet", "TreeSet", "Deque", "ArrayDeque", "Queue"];
 
     private static readonly HashSet<string> References = ["BytesRef", "CharsRef", "IntsRef", "LongsRef"];
 
@@ -698,7 +698,7 @@ sealed partial class Translator
             ["Integer"] = "int", ["Long"] = "long", ["Float"] = "float", ["Double"] = "double", ["Boolean"] = "bool", ["Byte"] = "byte",
             ["Short"] = "short", ["Character"] = "char", ["List"] = "IList", ["ArrayList"] = "List", ["ConcurrentHashMap"] = "ConcurrentDictionary",
             ["ConcurrentMap"] = "ConcurrentDictionary", ["Map"] = "Dictionary", ["HashMap"] = "Dictionary", ["Set"] = "HashSet",
-            ["Collection"] = "ICollection", ["Iterator"] = "IEnumerator", ["Iterable"] = "IEnumerable", ["Comparator"] = "IComparer",
+            ["Collection"] = "ICollection", ["Deque"] = "ArrayDeque", ["Iterator"] = "IEnumerator", ["Iterable"] = "IEnumerable", ["Comparator"] = "IComparer",
             ["Supplier"] = "Func", ["Function"] = "Func", ["BiFunction"] = "Func", ["Consumer"] = "Action", ["BiConsumer"] = "Action",
             ["Predicate"] = "Predicate", ["CharSequence"] = "ICharSequence", ["AtomicInteger"] = "AtomicInt32", ["Void"] = "JavaVoid",
             ["ClassCastException"] = "InvalidCastException", ["ArrayStoreException"] = "ArrayTypeMismatchException",

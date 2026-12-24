@@ -11,7 +11,6 @@ using Lucene.Internal.Tests;
 using Lucene.Search;
 using Lucene.Store;
 using Lucene.Util;
-using Nito.Collections;
 using static Lucene.Index.IndexWriterConfig;
 using static Lucene.Index.MergePolicy;
 using static Lucene.Index.Sorter;
@@ -247,7 +246,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
     private readonly HashSet<SegmentCommitInfo> mergingSegments = new HashSet<SegmentCommitInfo>();
     private readonly MergeScheduler mergeScheduler;
     private readonly HashSet<SegmentMerger> runningAddIndexesMerges = new HashSet<SegmentMerger>();
-    private readonly Deque<MergePolicy.OneMerge> pendingMerges = new Deque<MergePolicy.OneMerge>();
+    private readonly ArrayDeque<MergePolicy.OneMerge> pendingMerges = new ArrayDeque<MergePolicy.OneMerge>();
     private readonly HashSet<MergePolicy.OneMerge> runningMerges = new HashSet<MergePolicy.OneMerge>();
     private readonly IList<MergePolicy.OneMerge> mergeExceptions = new List<MergePolicy.OneMerge>();
     private readonly Merges merges;
@@ -2575,7 +2574,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 throw new InvalidOperationException("this writer hit an unrecoverable error; cannot merge", tragedy.Get());
             }
 
-            if (pendingMerges.Count() == 0)
+            if (pendingMerges.Count == 0)
             {
                 return null;
             }
@@ -2602,7 +2601,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 throw new InvalidOperationException("this writer hit an unrecoverable error; cannot merge", tragedy.Get());
             }
 
-            return pendingMerges.Count() != 0;
+            return pendingMerges.Count != 0;
         }
     }
 
@@ -2984,7 +2983,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                 infoStream.Message("IW", "waitForMerges");
             }
 
-            while (pendingMerges.Count() > 0 || runningMerges.Count() > 0)
+            while (pendingMerges.Count > 0 || runningMerges.Count() > 0)
             {
                 DoWait();
             }
@@ -3588,7 +3587,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
 
     private class AddIndexesMergeSource : MergeScheduler.MergeSource
     {
-        private readonly Deque<MergePolicy.OneMerge> pendingAddIndexesMerges = new Deque<MergePolicy.OneMerge>();
+        private readonly ArrayDeque<MergePolicy.OneMerge> pendingAddIndexesMerges = new ArrayDeque<MergePolicy.OneMerge>();
         private readonly IndexWriter writer;
         public AddIndexesMergeSource(IndexWriter writer)
         {
@@ -3622,7 +3621,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
                     return null;
                 }
 
-                MergePolicy.OneMerge merge = pendingAddIndexesMerges.Dequeue();
+                MergePolicy.OneMerge merge = pendingAddIndexesMerges.Remove();
                 this.pclass.runningMerges.Add(merge);
                 return merge;
             }
@@ -5676,7 +5675,7 @@ public class IndexWriter : IDisposable, TwoPhaseCommit, Accountable, MergePolicy
             pendingMerges.Add(merge);
             if (infoStream.IsEnabled("IW"))
             {
-                infoStream.Message("IW", "add merge to pendingMerges: " + SegString(merge.segments) + " [total " + pendingMerges.Count() + " pending]");
+                infoStream.Message("IW", "add merge to pendingMerges: " + SegString(merge.segments) + " [total " + pendingMerges.Count + " pending]");
             }
 
             merge.mergeGen = mergeGen;

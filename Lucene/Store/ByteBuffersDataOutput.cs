@@ -1,5 +1,4 @@
 using Lucene.Util;
-using Nito.Collections;
 
 namespace Lucene.Store;
 
@@ -23,7 +22,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
     /// </summary>
     public sealed class ByteBufferRecycler
     {
-        private readonly Deque<ByteBuffer> reuse = new Deque<ByteBuffer>();
+        private readonly ArrayDeque<ByteBuffer> reuse = new ArrayDeque<ByteBuffer>();
         private readonly IntFunction<ByteBuffer> @delegate;
         public ByteBufferRecycler(IntFunction<ByteBuffer> @delegate)
         {
@@ -94,7 +93,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
     /// <summary>
     /// Blocks storing data.
     /// </summary>
-    private readonly Deque<ByteBuffer> blocks = new Deque<ByteBuffer>();
+    private readonly ArrayDeque<ByteBuffer> blocks = new ArrayDeque<ByteBuffer>();
     /// <summary>
     /// Cumulative RAM usage across all blocks.
     /// </summary>
@@ -280,7 +279,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
     /// </summary>
     public byte[] ToArrayCopy()
     {
-        if (blocks.Count() == 0)
+        if (blocks.Count == 0)
         {
             return EMPTY_BYTE_ARRAY;
         }
@@ -362,7 +361,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
     public long Size()
     {
         long size = 0;
-        int blockCount = blocks.Count();
+        int blockCount = blocks.Count;
         if (blockCount >= 1)
         {
             long fullBlockSize = (blockCount - 1L) * BlockSize();
@@ -548,7 +547,7 @@ public sealed class ByteBuffersDataOutput : DataOutput, Accountable
 
     private void AppendBlock()
     {
-        if (blocks.Count() >= MAX_BLOCKS_BEFORE_BLOCK_EXPANSION && blockBits < maxBitsPerBlock)
+        if (blocks.Count >= MAX_BLOCKS_BEFORE_BLOCK_EXPANSION && blockBits < maxBitsPerBlock)
         {
             RewriteToBlockSize(blockBits + 1);
             if (blocks.GetLast().HasRemaining)

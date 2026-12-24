@@ -1,7 +1,6 @@
 using System.Text;
 using Lucene.Internal.Hppc;
 using Lucene.Search;
-using Nito.Collections;
 
 namespace Lucene.Util.Automaton;
 
@@ -429,12 +428,12 @@ public sealed class Operations
         Transition[][] transitions2 = a2.GetSortedTransitions();
         Automaton c = new Automaton();
         c.CreateState();
-        Deque<StatePair> worklist = new Deque<StatePair>();
+        ArrayDeque<StatePair> worklist = new ArrayDeque<StatePair>();
         Dictionary<StatePair, StatePair> newstates = new Dictionary<StatePair, StatePair>();
         StatePair p = new StatePair(0, 0, 0);
         worklist.Add(p);
         newstates.Put(p, p);
-        while (worklist.Count() > 0)
+        while (worklist.Count > 0)
         {
             p = worklist.RemoveFirst();
             c.SetAccept(p.s, a1.IsAccept(p.s1) && a2.IsAccept(p.s2));
@@ -736,7 +735,7 @@ public sealed class Operations
         FrozenIntSet initialset = new FrozenIntSet(new int[] { 0 }, BitMixer.Mix(0) + 1, 0);
         // Create state 0:
         b.CreateState();
-        Deque<FrozenIntSet> worklist = new Deque<FrozenIntSet>();
+        ArrayDeque<FrozenIntSet> worklist = new ArrayDeque<FrozenIntSet>();
         Dictionary<IntSet, int> newstate = new Dictionary<IntSet, int>();
         worklist.Add(initialset);
         b.SetAccept(0, a.IsAccept(0));
@@ -750,7 +749,7 @@ public sealed class Operations
         // LUCENE-9981: approximate conversion from what used to be a limit on number of states, to
         // maximum "effort":
         long effortLimit = workLimit * (long)10;
-        while (worklist.Count() > 0)
+        while (worklist.Count > 0)
         {
             // TODO (LUCENE-9983): these int sets really do not need to be sorted, and we are paying
             // a high (unnecessary) price for that!  really we just need a low-overhead Map<int,int>
@@ -876,7 +875,7 @@ public sealed class Operations
             return false;
         }
 
-        Deque<int> workList = new Deque<int>();
+        ArrayDeque<int> workList = new ArrayDeque<int>();
         JavaBitSet seen = new JavaBitSet(a.GetNumStates());
         workList.Add(0);
         seen.Set(0);
@@ -1036,7 +1035,7 @@ public sealed class Operations
             return live;
         }
 
-        Deque<int> workList = new Deque<int>();
+        ArrayDeque<int> workList = new ArrayDeque<int>();
         live.Set(0);
         workList.Add(0);
         Transition t = new Transition();
@@ -1083,7 +1082,7 @@ public sealed class Operations
         }
 
         Automaton a2 = builder.Finish();
-        Deque<int> workList = new Deque<int>();
+        ArrayDeque<int> workList = new ArrayDeque<int>();
         JavaBitSet live = new JavaBitSet(numStates);
         JavaBitSet acceptBits = a.GetAcceptStates();
         int s = 0;
@@ -1564,7 +1563,7 @@ public sealed class Operations
     {
         JavaBitSet onStack = new JavaBitSet(a.GetNumStates());
         JavaBitSet visited = new JavaBitSet(a.GetNumStates());
-        var stack = new Deque<int>();
+        var stack = new ArrayDeque<int>();
         // Assuming that the initial state is 0.
         stack.Push(0);
         int upto = 0;

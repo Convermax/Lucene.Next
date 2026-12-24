@@ -9,7 +9,6 @@ using Lucene.Store;
 using Lucene.Util;
 using Lucene.Util.Automaton;
 using Lucene.Util.Hnsw;
-using Nito.Collections;
 using static Lucene.Index.CheckIndex.Status;
 using static Lucene.Index.PointValues;
 using static Lucene.Search.DocIdSetIterator;
@@ -3009,7 +3008,7 @@ public sealed class CheckIndex : IDisposable
     {
         IntIntHashMap connectedNodes = new IntIntHashMap(numNodesOnLayer);
         int entryPoint = hnswGraph.EntryNode();
-        Deque<int> stack = new Deque<int>();
+        ArrayDeque<int> stack = new ArrayDeque<int>();
         stack.Push(entryPoint);
         while (!stack.IsEmpty())
         {
