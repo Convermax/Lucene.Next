@@ -19,7 +19,7 @@ box() {
 exec docker run --rm --init --name lucene-$name-\$\$ --cgroup-parent lucene.slice --cpuset-cpus $cpus --memory $memory --memory-swap $memory --oom-score-adj 1000 --network $network \
   -v $home/work:/work -v $home/repo.git:$home/repo.git:ro -v $home/nuget:/nuget -v $home/out:/out --tmpfs /tmp:exec,size=10g -w /work/$name lucene-work bash -c $(printf %q "$*")"
 }
-build() { box "$1" 2-6,10-14 16g bridge "set -o pipefail; ( $2 ) 2>&1 | grep -E ' (error|warning) |rror\(s\)|Elapsed' | sort -u"; }
+build() { box "$1" 2-6,10-14 16g bridge "set -o pipefail; ( $2 ) 2>&1 | { grep -E ' (error|warning) |rror\(s\)|Elapsed' || :; } | sort -u"; }
 
 command=$1; name=$2; shift 2 || { sed -n '2,11s/^# \{0,1\}//p' "$0"; exit 1; }
 case $command in
