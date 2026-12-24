@@ -15,7 +15,7 @@ import sys
 USUAL = ['System', 'System.Collections.Concurrent',
          'System.Collections.Generic', 'System.Collections.ObjectModel', 'System.Diagnostics', 'System.Globalization', 'System.Linq', 'System.Numerics',
          'System.Text', 'System.Text.RegularExpressions', 'System.Threading']
-LEFT_ALONE = ('tools/', 'Snowball/Algorithms/')
+LEFT_ALONE = ('tools/', 'Snowball/Ext/')
 USING = re.compile(r'\s*using\s+(static\s+)?[\w.<>]+(\s*=\s*[\w.<>, ]+)?\s*;')
 MEMBER = re.compile(r'(///|\[|(?:public|protected|internal|private)\b(?!\s+(?:get|set|init|add|remove)\b))')
 
