@@ -313,6 +313,58 @@ public class TestHTMLStripCharFilter : BaseTokenStreamTestCase
         }
     }
 
+    public virtual void TestLoneTrailingHighSurrogate()
+    {
+        string input = "hello world\uD83D";
+        AssertEquals(input, Strip(input));
+    }
+
+    /// <summary>
+    /// A reader may return fewer chars than asked for. Here, a short read leaves a single free slot in
+    /// the scanner buffer while a tag is still being matched, and the next char to read is a high
+    /// surrogate.
+    /// </summary>
+    public virtual void TestHighSurrogateAfterShortRead()
+    {
+        int bufferSize = HTMLStripCharFilter.GetInitialBufferSize();
+        StringBuilder sb = new StringBuilder("<s kflrgx ");
+        int firstRead = sb.Length;
+        // The scanner consumes "<s" and moves the remaining 8 chars to the start of its buffer.
+        int secondRead = bufferSize - (firstRead - 2) - 1;
+        while (sb.Length < firstRead + secondRead)
+        {
+            sb.Append(sb.Length % 7 == 0 ? ' ' : 'a');
+        }
+
+        sb.Append("\uD83D\uDE00 tail> end");
+        string input = sb.ToString();
+        System.IO.TextReader shortReads = new AnonymousFilterReader(firstRead, secondRead, input);
+        using (HTMLStripCharFilter filter = new HTMLStripCharFilter(shortReads))
+        {
+            AssertEquals(" end", ReadAll(filter));
+        }
+    }
+
+    private sealed class AnonymousFilterReader(int firstRead, int secondRead, string input) : System.IO.StringReader(input)
+    {
+        private int call;
+
+        public override int Read(char[] cbuf, int off, int len)
+        {
+            call++;
+            if (call == 1)
+            {
+                len = Math.Min(len, firstRead);
+            }
+            else if (call == 2)
+            {
+                len = Math.Min(len, secondRead);
+            }
+
+            return base.Read(cbuf, off, len);
+        }
+    }
+
     private static string Strip(string input)
     {
         using (HTMLStripCharFilter filter = new HTMLStripCharFilter(new System.IO.StringReader(input)))

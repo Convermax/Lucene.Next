@@ -964,7 +964,11 @@ public abstract class BaseTokenStreamTestCase : LuceneTestCase
                     }
                     catch (Exception re)
                     {
-                        AssertTrue(MockReaderWrapper.IsMyEvilException(re));
+                        if (!MockReaderWrapper.IsMyEvilException(re))
+                        {
+                            // Not the exception we injected: rethrow so that the real failure is reported.
+                            throw;
+                        }
                     }
 
                     try

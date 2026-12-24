@@ -50,6 +50,11 @@ public class TestClassicAnalyzer : BaseTokenStreamTestCase
         AssertAnalyzesTo(a, "ab cd " + longTerm + "a xy z", new string[] { "ab", "cd", "xy", "z" });
     }
 
+    public virtual void TestLoneTrailingHighSurrogate()
+    {
+        AssertAnalyzesTo(a, "hello world\uD83D", new string[] { "hello", "world" });
+    }
+
     public virtual void TestAlphanumeric()
     {
         // alphanumeric tokens

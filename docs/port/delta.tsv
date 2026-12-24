@@ -312,5 +312,5 @@ e04eaa2f7ce	2026-12-21	core	16	606	ported		Fix repeated advanceExact in OverlayS
 f7f11f86932	2026-12-21	core,test-framework	118	59	ported		Make KnnVectorValues.iterator() return independent iterators for sparse fields (#17071)
 f5b80d27eb9	2026-12-22	test-framework	0	4	ported		Keep docids in indexing order in testIteratorsAreIndependent (#17198)
 3c4ff900f80	2026-12-22	core	7	0	ported		[branch_11x] Deprecate BinaryDocValues#binaryValues
-7944d22aae7	2026-12-22	analysis/common,core,test-framework	331	101	todo		Fix JFlex-generated scanners losing input or throwing on an unpaired trailing high surrogate (#17190)
+7944d22aae7	2026-12-22	analysis/common,core,test-framework	331	101	ported		Fix JFlex-generated scanners losing input or throwing on an unpaired trailing high surrogate (#17190)
 02ea8d1dd88	2026-12-22	core,test-framework	182	197	todo		[11.x] Remove BinaryDocValues#binaryValues(...) methods (#17205)

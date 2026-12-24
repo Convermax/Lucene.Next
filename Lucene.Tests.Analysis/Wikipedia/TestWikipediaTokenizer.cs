@@ -14,6 +14,13 @@ public class TestWikipediaTokenizer : BaseTokenStreamTestCase
         AssertTokenStreamContents(tf, new string[] { "This", "is", "a", "foo" }, new int[] { 0, 5, 8, 21 }, new int[] { 4, 7, 9, 24 }, new string[] { "<ALPHANUM>", "<ALPHANUM>", "<ALPHANUM>", CATEGORY }, new int[] { 1, 1, 1, 1 }, text.Length);
     }
 
+    public virtual void TestLoneTrailingHighSurrogate()
+    {
+        WikipediaTokenizer tf = new WikipediaTokenizer();
+        tf.SetReader(new System.IO.StringReader("hello world\uD83D"));
+        AssertTokenStreamContents(tf, new string[] { "hello", "world" });
+    }
+
     public virtual void TestHandwritten()
     {
         // make sure all tokens are in only one type

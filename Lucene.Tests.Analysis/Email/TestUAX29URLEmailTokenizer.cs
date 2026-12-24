@@ -64,6 +64,13 @@ public class TestUAX29URLEmailTokenizer : BaseTokenStreamTestCase
         BaseTokenStreamTestCase.AssertTokenStreamContents(tokenizer, new string[] { "testing", "1234" });
     }
 
+    public virtual void TestLoneTrailingHighSurrogate()
+    {
+        UAX29URLEmailTokenizer tokenizer = new UAX29URLEmailTokenizer(NewAttributeFactory());
+        tokenizer.SetReader(new System.IO.StringReader("hello world\uD83D"));
+        BaseTokenStreamTestCase.AssertTokenStreamContents(tokenizer, new string[] { "hello", "world" });
+    }
+
     private Analyzer a, urlAnalyzer, emailAnalyzer;
     public override void SetUp()
     {

@@ -324,6 +324,51 @@ public class TestStandardAnalyzer : BaseTokenStreamTestCase, IDisposable
         BaseTokenStreamTestCase.AssertTokenStreamContents(tokenizer, new string[] { "testing", "1234" });
     }
 
+    public virtual void TestLoneTrailingHighSurrogate()
+    {
+        StandardTokenizer tokenizer = new StandardTokenizer();
+        tokenizer.SetReader(new System.IO.StringReader("hello world\uD83D"));
+        BaseTokenStreamTestCase.AssertTokenStreamContents(tokenizer, new string[] { "hello", "world" });
+    }
+
+    /// <summary>
+    /// The scanner must not lose or split anything when its reader hands out one char at a time.
+    /// </summary>
+    public virtual void TestSurrogatesWithOneCharReads()
+    {
+        string input = "hello wor\uD83D\uDE00ld \uD83D\uDE00\uD83D\uDE00 \uD83D end\uD83D";
+        foreach (int maxTokenLength in new int[] { 2, 3, 4, 5, StandardAnalyzer.DEFAULT_MAX_TOKEN_LENGTH })
+        {
+            StandardTokenizer expected = new StandardTokenizer();
+            expected.SetMaxTokenLength(maxTokenLength);
+            expected.SetReader(new System.IO.StringReader(input));
+            IList<string> expectedTerms = new List<string>();
+            CharTermAttribute termAtt = expected.GetAttribute<CharTermAttribute>(typeof(CharTermAttribute));
+            expected.Reset();
+            while (expected.IncrementToken())
+            {
+                expectedTerms.Add(termAtt.ToString());
+            }
+
+            expected.End();
+            expected.Dispose();
+            AssertTrue(expectedTerms.ToString(), String.Join("", expectedTerms).EndsWith("end"));
+
+            StandardTokenizer tokenizer = new StandardTokenizer();
+            tokenizer.SetMaxTokenLength(maxTokenLength);
+            tokenizer.SetReader(new AnonymousFilterReader(input));
+            BaseTokenStreamTestCase.AssertTokenStreamContents(tokenizer, expectedTerms.ToArray());
+        }
+    }
+
+    private sealed class AnonymousFilterReader(string input) : System.IO.StringReader(input)
+    {
+        public override int Read(char[] cbuf, int off, int len)
+        {
+            return base.Read(cbuf, off, Math.Min(len, 1));
+        }
+    }
+
     private Analyzer a;
     public TestStandardAnalyzer()
     {

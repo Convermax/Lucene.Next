@@ -197,12 +197,7 @@ internal class ClassicTokenizerImpl
     /// Error messages for {@link #ZZ_UNKNOWN_ERROR}, {@link #ZZ_NO_MATCH}, and {@link
     /// #ZZ_PUSHBACK_2BIG} respectively.
     /// </summary>
-    private static readonly string[] ZZ_ERROR_MSG = new[]
-    {
-        "Unknown internal scanner error",
-        "Error: could not match input",
-        "Error: pushback value was too large"
-    };
+    private static readonly string[] ZZ_ERROR_MSG = new string[] { "Unknown internal scanner error", "Error: could not match input", "Error: pushback value was too large" };
     /// <summary>
     /// ZZ_ATTRIBUTE[aState] contains the attributes of state {@code aState}
     /// </summary>
@@ -250,7 +245,7 @@ internal class ClassicTokenizerImpl
     /// This buffer contains the current text to be matched and is the source of the {@link #yytext()}
     /// string.
     /// </summary>
-    private char[] zzBuffer = new char[ZZ_BUFFERSIZE];
+    private char[] zzBuffer = new char[Math.Min(ZZ_BUFFERSIZE, ZzMaxBufferLen())];
     /// <summary>
     /// Text position at the last accepting state.
     /// </summary>
@@ -275,8 +270,9 @@ internal class ClassicTokenizerImpl
     /// <summary>
     /// The number of occupied positions in {@link #zzBuffer} beyond {@link #zzEndRead}.
     ///
-    /// <p>When a lead/high surrogate has been read from the input stream into the final {@link
-    /// #zzBuffer} position, this will have a value of 1; otherwise, it will have a value of 0.
+    /// <p>When the last char read from the input is a lead/high surrogate, {@link #zzRefill} will hold
+    /// it back at {@code zzBuffer[zzEndRead]} until the next refill, and {@code zzFinalHighSurrogate}
+    /// will be 1. Otherwise, it will be 0.
     /// </summary>
     private int zzFinalHighSurrogate = 0;
     /// <summary>
@@ -340,7 +336,7 @@ internal class ClassicTokenizerImpl
     /// <summary>
     /// Returns the maximum size of the scanner buffer, which limits the size of tokens.
     /// </summary>
-    private int ZzMaxBufferLen()
+    private static int ZzMaxBufferLen()
     {
         return int.MaxValue;
     }
@@ -369,11 +365,14 @@ internal class ClassicTokenizerImpl
     /// <exception cref = "java.io.IOException">if any I/O-Error occurs</exception>
     private bool ZzRefill()
     {
+        /* a high surrogate held back by the previous refill is part of the input again */
+        bool heldBack = zzFinalHighSurrogate > 0;
+        zzEndRead += zzFinalHighSurrogate;
+        zzFinalHighSurrogate = 0;
+
         /* first: make room (if you can) */
         if (zzStartRead > 0)
         {
-            zzEndRead += zzFinalHighSurrogate;
-            zzFinalHighSurrogate = 0;
             Array.Copy(zzBuffer, zzStartRead, zzBuffer, 0, zzEndRead - zzStartRead);
             /* translate stored positions */
             zzEndRead -= zzStartRead;
@@ -383,50 +382,35 @@ internal class ClassicTokenizerImpl
         }
 
         /* is the buffer big enough? */
-        if (zzCurrentPos >= zzBuffer.Length - zzFinalHighSurrogate)
+        if (zzEndRead >= zzBuffer.Length && ZzCanGrow())
         {
-            /* if not: blow it up */
-            char[] newBuffer = new char[zzBuffer.Length * 2];
+            /* if not, and it can grow: blow it up */
+            char[] newBuffer = new char[Math.Min(zzBuffer.Length * 2, ZzMaxBufferLen())];
             Array.Copy(zzBuffer, 0, newBuffer, 0, zzBuffer.Length);
             zzBuffer = newBuffer;
-            zzEndRead += zzFinalHighSurrogate;
-            zzFinalHighSurrogate = 0;
         }
 
         /* fill the buffer with new input */
         int requested = zzBuffer.Length - zzEndRead;
         int numRead = zzReader.Read(zzBuffer, zzEndRead, requested);
-        /* not supposed to occur according to specification of java.io.Reader */
-        if (numRead == 0)
+        if (requested == 0)
         {
-            return true;
-            //throw new IOException("Reader returned 0 characters. See JFlex examples/zero-reader for a workaround.");
+            throw new EndOfStreamException("Scan buffer limit reached [" + zzBuffer.Length + "]");
         }
 
+        // a .NET reader returns 0 at the end of the text, where Java returns -1: that is the last line of this method
         if (numRead > 0)
         {
             zzEndRead += numRead;
             if (Char.IsHighSurrogate(zzBuffer[zzEndRead - 1]))
             {
-                if (numRead == requested)
+                /* might be half of a character. Hold it back until the next refill has read more */
+                --zzEndRead;
+                zzFinalHighSurrogate = 1;
+                if (numRead == 1 && !heldBack)
                 {
-                    // We requested too few chars to encode a full Unicode character
-                    --zzEndRead;
-                    zzFinalHighSurrogate = 1;
-                }
-                else
-                {
-                    // There is room in the buffer for at least one more char
-                    // Expecting to read a paired low surrogate char
-                    int c = zzReader.Read();
-                    if (c == -1)
-                    {
-                        return true;
-                    }
-                    else
-                    {
-                        zzBuffer[zzEndRead++] = (char)(c);
-                    }
+                    /* Get more input. The recursion can only be one level deep, because of !heldBack. */
+                    return ZzRefill();
                 }
             }
 
@@ -434,8 +418,9 @@ internal class ClassicTokenizerImpl
             return false;
         }
 
-        /* numRead < 0 ==> end of stream */
-        return true;
+        /* When we get here, numRead is 0 and the reader is at the end of the stream. If the previous
+        refill held back a high surrogate, that high surrogate is now a single last new input. */
+        return !heldBack;
     }
 
     /// <summary>
@@ -471,9 +456,10 @@ internal class ClassicTokenizerImpl
         zzEOFDone = false;
         YyResetPosition();
         zzLexicalState = YYINITIAL;
-        if (zzBuffer.Length > ZZ_BUFFERSIZE)
+        int initBufferSize = Math.Min(ZZ_BUFFERSIZE, ZzMaxBufferLen());
+        if (zzBuffer.Length > initBufferSize)
         {
-            zzBuffer = new char[ZZ_BUFFERSIZE];
+            zzBuffer = new char[initBufferSize];
         }
     }
 
