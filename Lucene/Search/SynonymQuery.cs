@@ -298,6 +298,9 @@ public sealed class SynonymQuery : Query
             internal IList<ImpactsEnum> impacts;
             internal IList<float> termBoosts;
             internal long cost;
+            // Ahead of Java: #17193, where a segment has only one of the terms, blocks without a competitive hit are skipped
+            private bool topLevelScoringClause = false;
+
             private void Init()
             {
                 if (iterators != null)
@@ -340,6 +343,11 @@ public sealed class SynonymQuery : Query
                 }
             }
 
+            public override void SetTopLevelScoringClause()
+            {
+                topLevelScoringClause = true;
+            }
+
             public override Scorer Get(long leadCost)
             {
                 Init();
@@ -355,7 +363,7 @@ public sealed class SynonymQuery : Query
                     TermScorer scorer;
                     if (this.pclass.scoreMode == ScoreMode.TOP_SCORES)
                     {
-                        scorer = new TermScorer(impacts[0], this.pclass.simWeight, norms);
+                        scorer = new TermScorer(impacts[0], this.pclass.simWeight, norms, topLevelScoringClause);
                     }
                     else
                     {

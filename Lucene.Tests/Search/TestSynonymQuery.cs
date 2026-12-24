@@ -1,6 +1,7 @@
 using J2N;
 using Lucene.Document;
 using Lucene.Index;
+using Lucene.Search.Similarities;
 using Lucene.Tests.Index;
 using Lucene.Tests.Search;
 using Lucene.Tests.Util;
@@ -398,5 +399,90 @@ public class TestSynonymQuery : LuceneTestCase
         q = new SynonymQuery.Builder("f").AddTerm(new Term("f"), 1F).AddTerm(new Term("f"), 1F).Build();
         AssertEquals(q.GetTerms().Count, 2);
         AssertEquals(searcher.Rewrite(q), q);
+    }
+
+    public virtual void TestSingleTermInSegmentExposesImpacts()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (DirectoryReader reader = IndexSingleTermBlocks(dir))
+        {
+            IndexSearcher searcher = NewSearcher(reader);
+            // The pseudo term gets the stats of "a", so BM25 scores both queries the same way
+            searcher.SetSimilarity(new BM25Similarity());
+            LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
+            // "b" is not indexed, so "a" is the only synonym in the segment
+            Query query = new SynonymQuery.Builder("f").AddTerm(new Term("f", "a")).AddTerm(new Term("f", "b")).Build();
+            // Weight#scorer doesn't mark the scorer as top-level, like for a clause of a BooleanQuery
+            Scorer scorer = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+            Scorer termScorer = searcher.CreateWeight(new TermQuery(new Term("f", "a")), ScoreMode.TOP_SCORES, 1F).Scorer(context);
+            int upTo = -1;
+            do
+            {
+                int target = upTo + 1;
+                upTo = termScorer.AdvanceShallow(target);
+                AssertEquals(upTo, scorer.AdvanceShallow(target));
+                AssertEquals(termScorer.GetMaxScore(upTo), scorer.GetMaxScore(upTo), 0F);
+            }
+            while (upTo != DocIdSetIterator.NO_MORE_DOCS);
+        }
+    }
+
+    public virtual void TestSingleTermInSegmentSkipsNonCompetitiveBlocks()
+    {
+        using (Lucene.Store.Directory dir = NewDirectory())
+        using (DirectoryReader reader = IndexSingleTermBlocks(dir))
+        {
+            IndexSearcher searcher = NewSearcher(reader);
+            searcher.SetSimilarity(new BM25Similarity());
+            LeafReaderContext context = searcher.GetIndexReader().Leaves()[0];
+            int docFreq = context.Reader().DocFreq(new Term("f", "a"));
+            // A boost below 1 wraps the term scorer in FreqBoostTermScorer
+            foreach (float boost in new float[] { 1F, 0.5F })
+            {
+                Query query = new SynonymQuery.Builder("f").AddTerm(new Term("f", "a"), boost).AddTerm(new Term("f", "b")).Build();
+                Weight weight = searcher.CreateWeight(searcher.Rewrite(query), ScoreMode.TOP_SCORES, 1F);
+                ScorerSupplier supplier = weight.ScorerSupplier(context);
+                supplier.SetTopLevelScoringClause();
+                Scorer scorer = supplier.Get(long.MaxValue);
+                DocIdSetIterator iterator = scorer.GetEnumerator();
+                AssertEquals(0, iterator.NextDoc());
+                // Doc 0 has the top score, so the blocks where every doc has "a" once can't compete
+                scorer.SetMinCompetitiveScore(MathUtils.NextUp(scorer.Score()));
+                int numVisited = 1;
+                while (iterator.NextDoc() != DocIdSetIterator.NO_MORE_DOCS)
+                {
+                    numVisited++;
+                }
+
+                AssertTrue("visited " + numVisited + " of " + docFreq + " docs", numVisited < docFreq);
+
+                CheckHits.CheckTopScores(Random(), query, searcher);
+            }
+        }
+    }
+
+    // The 2048 docs that contain "a" make 8 full postings blocks with the default codec. The first
+    // 10 docs contain "a" 10 times and all others once, so only the first block has top hits.
+    private static DirectoryReader IndexSingleTermBlocks(Lucene.Store.Directory dir)
+    {
+        // Without norms, scores only depend on the frequency of "a"
+        FieldType ft = new FieldType(TextField.TYPE_NOT_STORED);
+        ft.SetOmitNorms(true);
+        // The default codec writes impacts for every block, unlike some random postings formats.
+        // LogMergePolicy keeps docs in insertion order when merging down to one segment.
+        Lucene.Index.IndexWriterConfig iwc = NewIndexWriterConfig().SetCodec(TestUtil.GetDefaultCodec()).SetMergePolicy(NewLogMergePolicy());
+        using (Lucene.Index.IndexWriter w = new Lucene.Index.IndexWriter(dir, iwc))
+        {
+            for (int i = 0; i < 2048; ++i)
+            {
+                Lucene.Document.Document doc = new Lucene.Document.Document();
+                doc.Add(new Lucene.Document.Field("f", i < 10 ? "a ".Repeat(10) : "a", ft));
+                w.AddDocument(doc);
+            }
+
+            w.ForceMerge(1);
+        }
+
+        return DirectoryReader.Open(dir);
     }
 }

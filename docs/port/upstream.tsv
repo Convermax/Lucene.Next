@@ -1196,7 +1196,7 @@ id	kind	what	verdict	reviewed	version	note	title
 17189	pull	other	no	2026-12-24	a64e15f6	touches nothing we have, only join	Account for join scores in PointInSetIncludingScoreQuery#ramBytesUsed
 17191	pull	speed	no	2026-12-24	04c73ff0	RoaringDocIdSet is built only by LRUQueryCache, which is off by default; large unreviewed change	Improve RoaringDocIdSet
 17192	pull	api	no	2026-12-24	50184d0f	Draft: new MemorySegment views of binary doc values, a Java-specific public API; not needed here	Expose BinaryDocValues values as MemorySegment views for mmapped dire…
-17193	pull	bug	take	2026-12-24	522c59ef	SynonymQuery.cs:358 passes ImpactsEnum to the PostingsEnum ctor of TermScorer: no block skipping or real max score when one term is in the segment	Restore SynonymQuery skipping when a segment has only one of its terms
+17193	pull	bug	taken	2026-12-24	522c59ef	the scorer of the one term got no impacts, so every match was collected	Restore SynonymQuery skipping when a segment has only one of its terms
 17194	pull	feature	no	2026-12-24	f5b5672d	New Khmer analyzer, not in our build	Add KhmerBigramFilter and KhmerAnalyzer
 17195	commit	docs	no	2026-12-24	022ac7163bb	comments about #16660	Clarify block and field skipping in Lucene90 stored fields. (#17195)
 17196	pull	other	no	2026-12-24	dbdc3bbe	touches nothing we have, only sandbox	Fix SortedNumericDocValuesMultiRangeQuery matching docs without a value
