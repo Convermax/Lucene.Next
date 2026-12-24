@@ -1,0 +1,9 @@
+# Commits that changed only using lines and white space. The compiled assemblies stayed the same.
+# git blame --ignore-revs-file .git-blame-ignore-revs <file>
+
+# Remove the using lines that no file needs
+ff5a76c032a386eec0db78585cd61d3d9be0be9d
+# Put white space in order
+9732dec7043a44fc06ad324df9bd65058d1a72f5
+# Drop the stand-in for Xunit from the library
+1622ae90ef94f951d5c0487bcba363d2efb51973
