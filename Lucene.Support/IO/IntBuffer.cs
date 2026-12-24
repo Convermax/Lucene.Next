@@ -58,4 +58,10 @@ public class IntBuffer(ByteBuffer buffer)
             h = unchecked(31 * h + buffer.GetInt(pos + i * sizeof(int)));
         return h;
     }
+
+    public override string ToString()
+    {
+        int cap = buffer.Limit / sizeof(int);
+        return $"{GetType().FullName}[pos={buffer.Position / sizeof(int)} lim={cap} cap={cap}]";
+    }
 }

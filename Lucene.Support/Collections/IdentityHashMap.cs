@@ -51,4 +51,6 @@ public class IdentityHashMap<T1, T2> : Dictionary<T1, T2>, Objects.IIdentityMap
             hash += RuntimeHelpers.GetHashCode(kv.Key) ^ RuntimeHelpers.GetHashCode(kv.Value);
         return hash;
     }
+
+    public override string ToString() => JavaText.FormatCollection(this);
 }

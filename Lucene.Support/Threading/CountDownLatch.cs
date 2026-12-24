@@ -60,4 +60,9 @@ public class CountDownLatch
     {
         return Volatile.Read(ref m_remain);
     }
+
+    public override string ToString()
+    {
+        return $"{GetType().FullName}[Count = {GetCount()}]";
+    }
 }

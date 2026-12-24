@@ -216,6 +216,8 @@ public class ThreadWrapper : IComparable<Thread>, IDisposable
     {
     }
 
+    public override string ToString() => JavaText.Format(thread);
+
     private ThreadWrapper(Thread th)
     {
         this.thread = th;

@@ -979,7 +979,32 @@ internal static class Group1Collections
         im2[ik] = iv1;
         o.Line("idMapObjEqSameValRef", Objects.Equals((object)im1, (object)im2));
 
-        o.Count(44);
+        var bsStr = new JavaBitSet();
+        o.Line("bs.strEmpty", bsStr.ToString());
+        bsStr.Set(1);
+        bsStr.Set(5);
+        bsStr.Set(65);
+        o.Line("bs.str", bsStr.ToString());
+        var tmStr = new TreeMap<string, int> { ["b"] = 2, ["a"] = 1 };
+        o.Line("tm.str", tmStr.ToString());
+        var tsStr = new TreeSet<int> { 3, 1, 2 };
+        o.Line("ts.str", tsStr.ToString());
+        var slStr = Collections.SingletonList("x");
+        o.Line("sl.str", JavaText.Format(slStr));
+        var ssStr = Collections.Singleton("y");
+        o.Line("ss.str", ssStr.ToString());
+        var smStr = Collections.SingletonMap("k", 7);
+        o.Line("sm.str", smStr.ToString());
+        o.Line("em.str", Collections.EmptyMap<string, int>().ToString());
+        o.Line("el.str", Collections.EmptyList<int>().ToString());
+        o.Line("es.str", Collections.EmptySet<int>().ToString());
+        var cowLStr = new CopyOnWriteArrayList<int> { 4, 5 };
+        o.Line("cowL.str", cowLStr.ToString());
+        var cowSStr = new CopyOnWriteArraySet<int>();
+        cowSStr.Add(8);
+        o.Line("cowS.str", cowSStr.ToString());
+
+        o.Count(56);
         o.EndSection("EqualityHash");
     }
 }

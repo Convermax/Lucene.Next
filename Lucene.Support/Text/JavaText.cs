@@ -19,8 +19,9 @@ public static class JavaText
         bool b => Format(b),
         float f => Format(f),
         double d => Format(d),
+        Thread thread => Format(thread),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
-        IEnumerable items and not Array when !HasText(items.GetType()) => Format(items),
+        IEnumerable items and not Array when !HasText(items.GetType()) => FormatCollection(items),
         _ when value.GetType() is { IsGenericType: true } type && type.GetGenericTypeDefinition() == typeof(KeyValuePair<,>) =>
             $"{Format(type.GetProperty("Key")!.GetValue(value))}={Format(type.GetProperty("Value")!.GetValue(value))}",
         _ => value.ToString() ?? "null"
@@ -28,12 +29,39 @@ public static class JavaText
 
     private static bool HasText(Type type) => type.GetMethod(nameof(ToString), Type.EmptyTypes)!.DeclaringType != typeof(object);
 
-    private static string Format(IEnumerable items)
+    internal static string FormatCollection(IEnumerable items)
     {
-        bool map = Array.Exists(items.GetType().GetInterfaces(), i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IDictionary<,>));
+        bool map = items is IDictionary || Array.Exists(items.GetType().GetInterfaces(), i =>
+            i.IsGenericType && (i.GetGenericTypeDefinition() == typeof(IDictionary<,>) || i.GetGenericTypeDefinition() == typeof(IReadOnlyDictionary<,>)));
+        if (map)
+        {
+            string entries = string.Join(", ", items.Cast<object?>().Select(item =>
+            {
+                if (item is DictionaryEntry de)
+                    return $"{FormatMapItem(de.Key, items)}={FormatMapItem(de.Value, items)}";
+                if (item is not null && item.GetType() is { IsGenericType: true } kt && kt.GetGenericTypeDefinition() == typeof(KeyValuePair<,>))
+                    return $"{FormatMapItem(kt.GetProperty("Key")!.GetValue(item), items)}={FormatMapItem(kt.GetProperty("Value")!.GetValue(item), items)}";
+                return Format(item);
+            }));
+            return $"{{{entries}}}";
+        }
         string text = string.Join(", ", items.Cast<object?>().Select(item => ReferenceEquals(item, items) ? "(this Collection)" : Format(item)));
-        return map ? $"{{{text}}}" : $"[{text}]";
+        return $"[{text}]";
     }
+
+    private static string FormatMapItem(object? item, object map) => ReferenceEquals(item, map) ? "(this Map)" : Format(item);
+
+    private static string Format(Thread thread) => $"Thread[#{thread.ManagedThreadId},{thread.GetName()},{JavaPriority(thread.Priority)},]";
+
+    private static int JavaPriority(ThreadPriority priority) => priority switch
+    {
+        ThreadPriority.Lowest => 1,
+        ThreadPriority.BelowNormal => 3,
+        ThreadPriority.Normal => 5,
+        ThreadPriority.AboveNormal => 7,
+        ThreadPriority.Highest => 10,
+        _ => 5,
+    };
 
     private static string Special(double value) => double.IsNaN(value) ? "NaN" : value > 0 ? "Infinity" : "-Infinity";
 

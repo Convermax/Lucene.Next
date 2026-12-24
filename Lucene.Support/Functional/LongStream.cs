@@ -176,4 +176,9 @@ public class LongSummaryStatistics
     public long Min { get; internal set; }
     public long Count { get; internal set; }
     public long Sum { get; internal set; }
+
+    public override string ToString()
+    {
+        return $"{GetType().Name}{{count={Count.ToString(System.Globalization.CultureInfo.InvariantCulture)}, sum={Sum.ToString(System.Globalization.CultureInfo.InvariantCulture)}, min={Min.ToString(System.Globalization.CultureInfo.InvariantCulture)}, average={Average.ToString("F6", System.Globalization.CultureInfo.InvariantCulture)}, max={Max.ToString(System.Globalization.CultureInfo.InvariantCulture)}}}";
+    }
 }

@@ -100,7 +100,7 @@ internal sealed class AsynchronousFileChannelImpl : AsynchronousFileChannel
         {
             return null!;
         }
-        return new FileLock(() => stream.Unlock(position, size)) { ChannelOpen = () => open };
+        return new FileLock(() => stream.Unlock(position, size)) { ChannelOpen = () => open, Position = position, Size = size, Shared = shared };
     }
 
     public override void Write<A>(ByteBuffer src, long position, A attachment, CompletionHandler<int, A> handler)

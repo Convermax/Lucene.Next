@@ -286,6 +286,9 @@ final class Group5StreamsOptional {
         out.line("long.maxEmpty", LongStream.of().max().isPresent());
         out.line("long.max", LongStream.of(5L, -2L, 9L).max().orElseThrow());
         out.line("long.sumWrap", LongStream.of(Long.MAX_VALUE, 1L).sum());
+        out.line("long.statsStr", LongStream.of(10L, 20L).summaryStatistics().toString());
+        out.line("dbl.statsStr", DoubleStream.of(1.5, 2.5).summaryStatistics().toString());
+        out.count(2);
         OptionalDouble avgEmpty = LongStream.of().average();
         out.line("long.avgEmpty", avgEmpty.isPresent());
         out.line("long.avgEmptyThrow", out.catchEx(() -> LongStream.of().average().orElseThrow()));

@@ -17,4 +17,6 @@ public class Charset
         var name = uTF8.WebName;
         return name.StartsWith("windows-", StringComparison.Ordinal) ? name : name.ToUpperInvariant();
     }
+
+    public override string ToString() => Name();
 }

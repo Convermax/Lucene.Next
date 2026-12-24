@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Numerics;
 
 namespace Lucene.Support;
@@ -106,5 +107,27 @@ public class BigDecimal
                 return new BigDecimal(d);
         }
         throw new NotImplementedException(b.Value.GetType().Name);
+    }
+
+    public override string ToString()
+    {
+        string sign = mantissa.Sign < 0 ? "-" : "";
+        string coeff = BigInteger.Abs(mantissa).ToString(CultureInfo.InvariantCulture);
+        long scale = -(long)exponent;
+        int len = coeff.Length;
+        long adjusted = -scale + (len - 1);
+        if (scale >= 0 && adjusted >= -6)
+        {
+            if (scale == 0)
+                return sign + coeff;
+            long pad = scale - len;
+            if (pad >= 0)
+                return $"{sign}0.{new string('0', (int)pad)}{coeff}";
+            int point = (int)-pad;
+            return $"{sign}{coeff[..point]}.{coeff[point..]}";
+        }
+        string body = len > 1 ? $"{coeff[0]}.{coeff[1..]}" : coeff;
+        string expSign = adjusted >= 0 ? "+" : "";
+        return $"{sign}{body}E{expSign}{adjusted.ToString(CultureInfo.InvariantCulture)}";
     }
 }

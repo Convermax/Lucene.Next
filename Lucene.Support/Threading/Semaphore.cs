@@ -95,4 +95,9 @@ public sealed class Semaphore
             return drained;
         }
     }
+
+    public override string ToString()
+    {
+        return $"{GetType().FullName}[Permits = {AvailablePermits()}]";
+    }
 }

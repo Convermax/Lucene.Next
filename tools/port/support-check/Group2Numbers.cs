@@ -662,6 +662,12 @@ internal static class Group2Numbers
         o.Line("bdExactPosExp", new BigDecimal(new BigInteger(3), 2).ToBigIntegerExact().ToString(CultureInfo.InvariantCulture));
         o.Line("bdExactNegExpOk", new BigDecimal(new BigInteger(300), -2).ToBigIntegerExact().ToString(CultureInfo.InvariantCulture));
         o.Line("bdExactNegExpFail", CatchArith(o, () => _ = new BigDecimal(new BigInteger(305), -2).ToBigIntegerExact()));
+        o.Line("bdStr01", new BigDecimal(0.1).ToString());
+        o.Line("bdStrPlain", new BigDecimal(new BigInteger(123), -2).ToString());
+        o.Line("bdStrSciPos", new BigDecimal(new BigInteger(123), 2).ToString());
+        o.Line("bdStrSciNeg", new BigDecimal(new BigInteger(123), -9).ToString());
+        o.Line("bdStrZero", new BigDecimal(new BigInteger(0), 0).ToString());
+        o.Count(5);
 
         o.Line("biEmpty", CatchArith(o, () => _ = NumberUtils.CreateBigInteger([])));
         o.Line("biPos", NumberUtils.CreateBigInteger([0x01, 0x02]).ToString(CultureInfo.InvariantCulture));

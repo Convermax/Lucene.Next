@@ -19,4 +19,6 @@ public class CopyOnWriteArraySet<T> : IEnumerable<T>, Objects.IJavaSet
     public override bool Equals(object? obj) => obj is not null && Objects.SetEquals(this, obj);
 
     public override int GetHashCode() => Objects.SetHashCode(this);
+
+    public override string ToString() => JavaText.FormatCollection(this);
 }

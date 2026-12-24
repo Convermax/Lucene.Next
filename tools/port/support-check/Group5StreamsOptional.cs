@@ -259,6 +259,9 @@ internal static class Group5StreamsOptional
         @out.Line("long.maxEmpty", LongStream.Of().Max().IsPresent());
         @out.Line("long.max", LongStream.Of(5L, -2L, 9L).Max().OrElseThrow());
         @out.Line("long.sumWrap", LongStream.Of(long.MaxValue, 1L).Sum());
+        @out.Line("long.statsStr", LongStream.Of(10L, 20L).SummaryStatistics().ToString());
+        @out.Line("dbl.statsStr", new DoubleStream([1.5, 2.5]).SummaryStatistics().ToString());
+        @out.Count(2);
         var avgEmpty = LongStream.Of().Average();
         @out.Line("long.avgEmpty", avgEmpty.IsPresent());
         @out.Line("long.avgEmptyThrow", @out.Catch(() => LongStream.Of().Average().OrElseThrow()));

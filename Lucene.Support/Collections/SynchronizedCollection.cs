@@ -80,4 +80,12 @@ internal class SynchronizedCollection<T> : ICollection<T>
     {
         return GetEnumerator();
     }
+
+    public override string ToString()
+    {
+        lock (this)
+        {
+            return JavaText.FormatCollection(this);
+        }
+    }
 }

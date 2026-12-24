@@ -130,4 +130,24 @@ public class RunnableFuture<T1> : Future<T1>
             Monitor.PulseAll(sync);
         }
     }
+
+    public override string ToString()
+    {
+        string typeName = GetType().FullName ?? GetType().Name;
+        int tick = typeName.IndexOf('`');
+        if (tick >= 0)
+            typeName = typeName[..tick];
+        string state;
+        lock (sync)
+        {
+            state = cancelled
+                ? "[Cancelled]"
+                : exception is not null
+                    ? "[Completed exceptionally]"
+                    : done
+                        ? "[Completed normally]"
+                        : "[Not completed]";
+        }
+        return typeName + state;
+    }
 }

@@ -36,6 +36,8 @@ public class Locale
 
     public string ToLanguageTag() => currentCulture.Name;
 
+    public override string ToString() => currentCulture.Name.Replace('-', '_');
+
     public class Builder
     {
         private string languageTag = "";

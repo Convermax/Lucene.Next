@@ -101,4 +101,10 @@ public class SingleBuffer(ByteBuffer buffer)
         }
         return h;
     }
+
+    public override string ToString()
+    {
+        int cap = buffer.Limit / sizeof(float);
+        return $"{GetType().FullName}[pos={Position} lim={cap} cap={cap}]";
+    }
 }

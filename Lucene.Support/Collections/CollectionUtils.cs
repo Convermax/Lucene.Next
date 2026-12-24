@@ -8,7 +8,7 @@ public static class CollectionUtils
 {
     public static string MapToString<TK, TV>(this IDictionary<TK, TV> map)
     {
-        return "{" + string.Join(", ", map.Select(kv => $"{kv.Key}={kv.Value}")) + "}";
+        return JavaText.FormatCollection(map);
     }
 
     public static TV? Put<TK, TV>(this IDictionary<TK, TV> dic, TK key, TV val)

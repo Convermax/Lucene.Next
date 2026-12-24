@@ -58,6 +58,8 @@ public class ByteBuffer : IDisposable
         return h;
     }
 
+    public override string ToString() => $"{GetType().FullName}[pos={position} lim={limit} cap={Capacity}]";
+
     public int Remaining
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]

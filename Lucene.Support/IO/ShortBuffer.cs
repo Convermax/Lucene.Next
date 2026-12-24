@@ -85,4 +85,10 @@ public class ShortBuffer(ByteBuffer buffer)
             h = unchecked(31 * h + buffer.GetShort(pos + i * sizeof(short)));
         return h;
     }
+
+    public override string ToString()
+    {
+        int cap = buffer.Limit / sizeof(short);
+        return $"{GetType().FullName}[pos={buffer.Position / sizeof(short)} lim={cap} cap={cap}]";
+    }
 }

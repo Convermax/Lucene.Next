@@ -62,6 +62,7 @@ public class Collections
 
         public override bool Equals(object? obj) => obj is not null && Objects.MapEquals(this, obj);
         public override int GetHashCode() => 0;
+        public override string ToString() => "{}";
         IEnumerable<(object? Key, object? Value)> Objects.IJavaMap.JavaEntries() => [];
     }
 
@@ -95,6 +96,7 @@ public class Collections
         public void UnionWith(IEnumerable<T> other) => throw new NotSupportedException();
         public override bool Equals(object? obj) => obj is not null && Objects.SetEquals(this, obj);
         public override int GetHashCode() => 0;
+        public override string ToString() => "[]";
     }
 
     public static IComparer<T> ReverseOrder<T>(IComparer<T>? order)
@@ -147,6 +149,7 @@ public class Collections
         public void UnionWith(IEnumerable<T> other) => throw new NotSupportedException();
         public override bool Equals(object? obj) => obj is not null && Objects.SetEquals(this, obj);
         public override int GetHashCode() => Objects.SetHashCode(this);
+        public override string ToString() => JavaText.FormatCollection(this);
     }
 
     public static void Sort<T>(IList<T> wordList)
@@ -272,6 +275,7 @@ public class Collections
 
         public override bool Equals(object? obj) => obj is not null && Objects.MapEquals(this, obj);
         public override int GetHashCode() => Objects.MapHashCode(this);
+        public override string ToString() => JavaText.FormatCollection(this);
         IEnumerable<(object? Key, object? Value)> Objects.IJavaMap.JavaEntries()
         {
             yield return (key, value);

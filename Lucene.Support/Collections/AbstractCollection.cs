@@ -67,4 +67,6 @@ public abstract class AbstractCollection<T> : ICollection<T>, IDisposable
     {
         return GetEnumerator();
     }
+
+    public override string ToString() => JavaText.FormatCollection(this);
 }

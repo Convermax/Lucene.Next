@@ -59,4 +59,6 @@ public abstract class AbstractList<T1> : IList<T1>, IReadOnlyList<T1>
     {
         return GetEnumerator();
     }
+
+    public override string ToString() => JavaText.FormatCollection(this);
 }

@@ -81,6 +81,8 @@ internal class FrozenViewMap<TK, TV> : IDictionary<TK, TV>, Objects.IJavaMap
 
     public override int GetHashCode() => Objects.MapHashCode(this);
 
+    public override string ToString() => JavaText.FormatCollection(this);
+
     IEnumerable<(object? Key, object? Value)> Objects.IJavaMap.JavaEntries()
     {
         foreach (var entry in map)

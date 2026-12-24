@@ -483,6 +483,24 @@ final class Group4TextsTime {
         out.line("tu.nullSrc", out.catchEx(() -> TimeUnit.SECONDS.convert(1, null)));
         out.digestLine("timeUnit");
 
+        StringBuilder tuStr = new StringBuilder();
+        for (int i = 0; i < units.length; i++) {
+            if (i > 0) tuStr.append(',');
+            tuStr.append(units[i].toString());
+        }
+        out.line("tu.str", tuStr.toString());
+        out.line("inst.epoch", java.time.Instant.ofEpochMilli(0).toString());
+        out.line("inst.ms", java.time.Instant.ofEpochMilli(1700000000123L).toString());
+        out.line("inst.ns", java.time.Instant.ofEpochSecond(1700000000L, 123456700).toString());
+        out.line("ft.epoch", java.nio.file.attribute.FileTime.fromMillis(0).toString());
+        out.line("ft.trim1", java.nio.file.attribute.FileTime.fromMillis(1700000000100L).toString());
+        out.line("ft.trim2", java.nio.file.attribute.FileTime.fromMillis(1700000000120L).toString());
+        out.line("ft.ns", java.nio.file.attribute.FileTime.from(java.time.Instant.ofEpochSecond(1700000000L, 123456700)).toString());
+        out.line("cs.utf8", java.nio.charset.StandardCharsets.UTF_8.toString());
+        out.line("loc.us", Locale.US.toString());
+        out.line("loc.root", Locale.ROOT.toString());
+        out.count(11);
+
         out.endSection("DurationTimeUnit");
     }
 

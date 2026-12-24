@@ -41,4 +41,6 @@ public class TreeMap<T1, T2> : SortedDictionary<T1, T2>
     public override bool Equals(object? obj) => obj is not null && Objects.MapEquals(this, obj);
 
     public override int GetHashCode() => Objects.MapHashCode(this);
+
+    public override string ToString() => JavaText.FormatCollection(this);
 }

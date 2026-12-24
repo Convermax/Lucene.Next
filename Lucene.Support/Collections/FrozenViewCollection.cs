@@ -28,4 +28,6 @@ internal sealed class FrozenViewCollection<T> : ICollection<T>, IReadOnlyCollect
     public void Clear() => throw new NotSupportedException();
 
     public bool Remove(T item) => throw new NotSupportedException();
+
+    public override string ToString() => JavaText.FormatCollection(this);
 }

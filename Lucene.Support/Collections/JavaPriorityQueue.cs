@@ -45,4 +45,6 @@ public class JavaPriorityQueue<T>
     {
         return holder.UnorderedItems.Select(v => v.Element).ToArray();
     }
+
+    public override string ToString() => JavaText.FormatCollection(holder.UnorderedItems.Select(v => v.Element));
 }

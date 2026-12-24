@@ -227,6 +227,31 @@ public class JavaBitSet : ICloneable
         return (int)(hash >> 32 ^ hash);
     }
 
+    public override string ToString()
+    {
+        var sb = new System.Text.StringBuilder("{");
+        int i = NextSetBit(0);
+        if (i != -1)
+        {
+            sb.Append(i);
+            while (true)
+            {
+                if (++i < 0)
+                    break;
+                if ((i = NextSetBit(i)) < 0)
+                    break;
+                int endOfRun = NextClearBit(i);
+                do
+                {
+                    sb.Append(", ").Append(i);
+                }
+                while (++i != endOfRun);
+            }
+        }
+        sb.Append('}');
+        return sb.ToString();
+    }
+
     private static void CheckRange(int fromIndex, int toIndex)
     {
         if (fromIndex < 0)

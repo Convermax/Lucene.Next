@@ -11,6 +11,9 @@ public class FileLock : IDisposable
 
     private bool released;
     internal Func<bool>? ChannelOpen;
+    internal long Position;
+    internal long Size = long.MaxValue;
+    internal bool Shared;
 
     public void Dispose()
     {
@@ -28,5 +31,10 @@ public class FileLock : IDisposable
             return;
         value();
         released = true;
+    }
+
+    public override string ToString()
+    {
+        return $"{GetType().FullName}[{Position}:{Size} {(Shared ? "shared" : "exclusive")} {(IsValid() ? "valid" : "invalid")}]";
     }
 }

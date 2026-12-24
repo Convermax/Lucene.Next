@@ -14,4 +14,6 @@ public class LinkedHashMap<T1, T2> : Dictionary<T1, T2>
     {
         return this.Keys.ToHashSet();
     }
+
+    public override string ToString() => JavaText.FormatCollection(this);
 }

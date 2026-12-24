@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Lucene.Support;
 
 public class LocalDateTime : IEquatable<LocalDateTime>
@@ -26,6 +28,32 @@ public class LocalDateTime : IEquatable<LocalDateTime>
 
     public bool Equals(LocalDateTime? other)
     {
-        return dateTime.Equals(other.dateTime);
+        return other is not null && dateTime.Equals(other.dateTime);
+    }
+
+    public override bool Equals(object? obj)
+    {
+        return obj is LocalDateTime other && Equals(other);
+    }
+
+    public override int GetHashCode()
+    {
+        return dateTime.GetHashCode();
+    }
+
+    public override string ToString()
+    {
+        string baseText = dateTime.ToString("yyyy-MM-dd'T'HH:mm", CultureInfo.InvariantCulture);
+        int nanos = (int)(dateTime.Ticks % TimeSpan.TicksPerSecond) * 100;
+        if (dateTime.Second == 0 && nanos == 0)
+            return baseText;
+        baseText += ":" + dateTime.Second.ToString("D2", CultureInfo.InvariantCulture);
+        if (nanos == 0)
+            return baseText;
+        if (nanos % 1_000_000 == 0)
+            return $"{baseText}.{(nanos / 1_000_000).ToString("D3", CultureInfo.InvariantCulture)}";
+        if (nanos % 1_000 == 0)
+            return $"{baseText}.{(nanos / 1_000).ToString("D6", CultureInfo.InvariantCulture)}";
+        return $"{baseText}.{nanos.ToString("D9", CultureInfo.InvariantCulture)}";
     }
 }

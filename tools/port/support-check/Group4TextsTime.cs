@@ -539,6 +539,19 @@ internal static class Group4TextsTime
         @out.Line("tu.nullSrc", @out.Catch(() => TimeUnit.SECONDS.Convert(1, null!)));
         @out.DigestLine("timeUnit");
 
+        @out.Line("tu.str", string.Join(",", units.Select(u => u.ToString())));
+        @out.Line("inst.epoch", new Instant(DateTime.UnixEpoch).ToString());
+        @out.Line("inst.ms", new Instant(DateTimeOffset.FromUnixTimeMilliseconds(1700000000123L).UtcDateTime).ToString());
+        @out.Line("inst.ns", new Instant(DateTimeOffset.FromUnixTimeSeconds(1700000000L).UtcDateTime.AddTicks(1234567)).ToString());
+        @out.Line("ft.epoch", new FileTime(DateTime.UnixEpoch).ToString());
+        @out.Line("ft.trim1", new FileTime(DateTimeOffset.FromUnixTimeMilliseconds(1700000000100L).UtcDateTime).ToString());
+        @out.Line("ft.trim2", new FileTime(DateTimeOffset.FromUnixTimeMilliseconds(1700000000120L).UtcDateTime).ToString());
+        @out.Line("ft.ns", new FileTime(DateTimeOffset.FromUnixTimeSeconds(1700000000L).UtcDateTime.AddTicks(1234567)).ToString());
+        @out.Line("cs.utf8", new Charset(Encoding.UTF8).ToString());
+        @out.Line("loc.us", new Locale(Locale.US).ToString());
+        @out.Line("loc.root", new Locale(Locale.ROOT).ToString());
+        @out.Count(11);
+
         @out.EndSection("DurationTimeUnit");
     }
 

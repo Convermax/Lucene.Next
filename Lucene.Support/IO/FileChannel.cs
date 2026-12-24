@@ -191,7 +191,7 @@ internal class FileChannelImpl : FileChannel
         {
             return null;
         }
-        return new FileLock(() => stream.Unlock(position, size)) { ChannelOpen = () => open };
+        return new FileLock(() => stream.Unlock(position, size)) { ChannelOpen = () => open, Position = position, Size = size, Shared = shared };
     }
 
     // Windows reports ERROR_LOCK_VIOLATION, Unix the errno EAGAIN or EACCES.

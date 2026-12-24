@@ -70,4 +70,6 @@ public class FrozenViewList<T> : IList<T>, IReadOnlyList<T>
     public override bool Equals(object? obj) => obj is not null && Objects.ListEquals(this, obj);
 
     public override int GetHashCode() => Objects.ListHashCode(this);
+
+    public override string ToString() => JavaText.FormatCollection(this);
 }

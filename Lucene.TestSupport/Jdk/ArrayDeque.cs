@@ -29,4 +29,6 @@ public class ArrayDeque<T> : LinkedList<T>
         base.RemoveLast();
         return value;
     }
+
+    public override string ToString() => "[" + string.Join(", ", this.Select(item => ReferenceEquals(item, this) ? "(this Collection)" : JavaText.Format(item))) + "]";
 }

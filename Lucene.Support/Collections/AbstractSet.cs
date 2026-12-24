@@ -113,4 +113,6 @@ public abstract class AbstractSet<T1> : ISet<T1>, IReadOnlySet<T1>
     {
         return GetEnumerator();
     }
+
+    public override string ToString() => JavaText.FormatCollection(this);
 }

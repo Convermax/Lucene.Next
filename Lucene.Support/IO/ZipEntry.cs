@@ -18,4 +18,6 @@ public class ZipEntry
     {
         return entry.Name;
     }
+
+    public override string ToString() => entry.Name;
 }

@@ -454,7 +454,20 @@ internal static class Group6Threads
         acc.Accumulate(3L);
         acc.Accumulate(9L);
         @out.Line("lacc", $"{acc.Get()}:{acc}");
-        @out.Count(13);
+        var tw = new ThreadWrapper(() => { }, "fmt-worker");
+        string twStr = tw.ToString();
+        string rawStr = JavaText.Format(new Thread(() => { }) { Name = "fmt-worker" });
+        @out.Line("tw.strFmt", twStr.StartsWith("Thread[#", StringComparison.Ordinal) && twStr.EndsWith(",fmt-worker,5,]", StringComparison.Ordinal));
+        @out.Line("thr.strFmt", rawStr.StartsWith("Thread[#", StringComparison.Ordinal) && rawStr.EndsWith(",fmt-worker,5,]", StringComparison.Ordinal));
+        var cdl = new CountDownLatch(3);
+        @out.Line("cdl.str", cdl.ToString()[(cdl.ToString().IndexOf('['))..]);
+        var sem = new Lucene.Support.Semaphore(2);
+        @out.Line("sem.str", sem.ToString()[(sem.ToString().IndexOf('['))..]);
+        var cfDone = new CompletableFuture<int>(7);
+        @out.Line("cf.doneStr", cfDone.ToString()[(cfDone.ToString().IndexOf('['))..]);
+        var cfInc = new CompletableFuture<int>();
+        @out.Line("cf.incStr", cfInc.ToString()[(cfInc.ToString().IndexOf('['))..]);
+        @out.Count(19);
 
         @out.EndSection("ThreadsAndAtomics");
     }

@@ -44,4 +44,6 @@ public abstract class AbstractMap<T1, T2> : IReadOnlyDictionary<T1, T2>
     {
         return GetEnumerator();
     }
+
+    public override string ToString() => JavaText.FormatCollection(this);
 }

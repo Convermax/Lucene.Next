@@ -937,7 +937,31 @@ final class Group1Collections {
         im2.put(ik, iv1);
         out.line("idMapObjEqSameValRef", Objects.equals((Object) im1, (Object) im2));
 
-        out.count(44);
+        BitSet bsStr = new BitSet();
+        out.line("bs.strEmpty", bsStr.toString());
+        bsStr.set(1);
+        bsStr.set(5);
+        bsStr.set(65);
+        out.line("bs.str", bsStr.toString());
+        TreeMap<String, Integer> tmStr = new TreeMap<>();
+        tmStr.put("b", 2);
+        tmStr.put("a", 1);
+        out.line("tm.str", tmStr.toString());
+        TreeSet<Integer> tsStr = new TreeSet<>(Arrays.asList(3, 1, 2));
+        out.line("ts.str", tsStr.toString());
+        out.line("sl.str", Collections.singletonList("x").toString());
+        out.line("ss.str", Collections.singleton("y").toString());
+        out.line("sm.str", Collections.singletonMap("k", 7).toString());
+        out.line("em.str", Collections.emptyMap().toString());
+        out.line("el.str", Collections.emptyList().toString());
+        out.line("es.str", Collections.emptySet().toString());
+        CopyOnWriteArrayList<Integer> cowLStr = new CopyOnWriteArrayList<>(Arrays.asList(4, 5));
+        out.line("cowL.str", cowLStr.toString());
+        CopyOnWriteArraySet<Integer> cowSStr = new CopyOnWriteArraySet<>();
+        cowSStr.add(8);
+        out.line("cowS.str", cowSStr.toString());
+
+        out.count(56);
         out.endSection("EqualityHash");
     }
 }

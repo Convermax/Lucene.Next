@@ -544,7 +544,12 @@ final class Group2Numbers {
         out.line("bdExactPosExp", new BigDecimal(BigInteger.valueOf(3)).movePointRight(2).toBigIntegerExact().toString());
         out.line("bdExactNegExpOk", new BigDecimal(BigInteger.valueOf(300)).movePointLeft(2).toBigIntegerExact().toString());
         out.line("bdExactNegExpFail", out.catchEx(() -> new BigDecimal(BigInteger.valueOf(305)).movePointLeft(2).toBigIntegerExact()));
-        out.count(2);
+        out.line("bdStr01", new BigDecimal(0.1).toString());
+        out.line("bdStrPlain", new BigDecimal(BigInteger.valueOf(123), 2).toString());
+        out.line("bdStrSciPos", new BigDecimal(BigInteger.valueOf(123), -2).toString());
+        out.line("bdStrSciNeg", new BigDecimal(BigInteger.valueOf(123), 9).toString());
+        out.line("bdStrZero", BigDecimal.ZERO.toString());
+        out.count(7);
 
         // NumberUtils.CreateBigInteger
         out.line("biEmpty", out.catchEx(() -> new BigInteger(new byte[0])));

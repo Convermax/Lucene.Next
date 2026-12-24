@@ -1,3 +1,5 @@
+using System.Globalization;
+
 namespace Lucene.Support;
 
 public class LocalDate
@@ -17,5 +19,10 @@ public class LocalDate
     public LocalDateTime AtStartOfDay()
     {
         return new LocalDateTime(dateTime.Date);
+    }
+
+    public override string ToString()
+    {
+        return dateTime.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
     }
 }

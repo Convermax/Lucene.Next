@@ -225,6 +225,8 @@ public class WeakHashMap<T1, T2> : IDictionary<T1, T2>, Objects.IJavaMap
 
     public override int GetHashCode() => Objects.MapHashCode(this);
 
+    public override string ToString() => JavaText.FormatCollection(this);
+
     IEnumerable<(object? Key, object? Value)> Objects.IJavaMap.JavaEntries()
     {
         ExpungeStaleEntries();

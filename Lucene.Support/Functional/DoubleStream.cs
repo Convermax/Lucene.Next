@@ -101,4 +101,9 @@ public class DoubleSummaryStatistics
     public double Min { get; internal set; }
     public long Count { get; internal set; }
     public double Sum { get; internal set; }
+
+    public override string ToString()
+    {
+        return $"{GetType().Name}{{count={Count.ToString(System.Globalization.CultureInfo.InvariantCulture)}, sum={Sum.ToString("F6", System.Globalization.CultureInfo.InvariantCulture)}, min={Min.ToString("F6", System.Globalization.CultureInfo.InvariantCulture)}, average={Average.ToString("F6", System.Globalization.CultureInfo.InvariantCulture)}, max={Max.ToString("F6", System.Globalization.CultureInfo.InvariantCulture)}}}";
+    }
 }

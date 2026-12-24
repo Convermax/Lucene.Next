@@ -28,4 +28,6 @@ public class EnumMap<T1, T2> : Dictionary<T1, T2>
     public override bool Equals(object? obj) => obj is not null && Objects.MapEquals(this, obj);
 
     public override int GetHashCode() => Objects.MapHashCode(this);
+
+    public override string ToString() => JavaText.FormatCollection(this);
 }

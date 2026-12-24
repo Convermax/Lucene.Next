@@ -451,7 +451,23 @@ final class Group6Threads {
         acc.accumulate(3L);
         acc.accumulate(9L);
         out.line("lacc", acc.get() + ":" + acc);
-        out.count(13);
+        Thread tw = new Thread(() -> {}, "fmt-worker");
+        String twStr = tw.toString();
+        out.line("tw.strFmt", twStr.startsWith("Thread[#") && twStr.contains(",fmt-worker,5,"));
+        out.line("thr.strFmt", twStr.startsWith("Thread[#") && twStr.contains(",fmt-worker,5,"));
+        CountDownLatch cdl = new CountDownLatch(3);
+        String cdlStr = cdl.toString();
+        out.line("cdl.str", cdlStr.substring(cdlStr.indexOf('[')));
+        Semaphore sem = new Semaphore(2);
+        String semStr = sem.toString();
+        out.line("sem.str", semStr.substring(semStr.indexOf('[')));
+        CompletableFuture<Integer> cfDone = CompletableFuture.completedFuture(7);
+        String cfDoneStr = cfDone.toString();
+        out.line("cf.doneStr", cfDoneStr.substring(cfDoneStr.indexOf('[')));
+        CompletableFuture<Integer> cfInc = new CompletableFuture<>();
+        String cfIncStr = cfInc.toString();
+        out.line("cf.incStr", cfIncStr.substring(cfIncStr.indexOf('[')));
+        out.count(19);
 
         out.endSection("ThreadsAndAtomics");
     }

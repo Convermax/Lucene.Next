@@ -3,18 +3,20 @@ namespace Lucene.Support;
 public class TimeUnit
 {
     private readonly long nanos;
+    private readonly string name;
 
-    private TimeUnit(long nanos)
+    private TimeUnit(long nanos, string name)
     {
         this.nanos = nanos;
+        this.name = name;
     }
 
-    public static TimeUnit MILLISECONDS { get; } = new TimeUnit(1_000_000L);
-    public static TimeUnit SECONDS { get; } = new TimeUnit(1_000_000_000L);
-    public static TimeUnit MINUTES { get; } = new TimeUnit(60 * 1_000_000_000L);
-    public static TimeUnit NANOSECONDS { get; } = new TimeUnit(1L);
-    public static TimeUnit HOURS { get; } = new TimeUnit(60 * 60 * 1_000_000_000L);
-    public static TimeUnit DAYS { get; } = new TimeUnit(24 * 60 * 60 * 1_000_000_000L);
+    public static TimeUnit MILLISECONDS { get; } = new TimeUnit(1_000_000L, "MILLISECONDS");
+    public static TimeUnit SECONDS { get; } = new TimeUnit(1_000_000_000L, "SECONDS");
+    public static TimeUnit MINUTES { get; } = new TimeUnit(60 * 1_000_000_000L, "MINUTES");
+    public static TimeUnit NANOSECONDS { get; } = new TimeUnit(1L, "NANOSECONDS");
+    public static TimeUnit HOURS { get; } = new TimeUnit(60 * 60 * 1_000_000_000L, "HOURS");
+    public static TimeUnit DAYS { get; } = new TimeUnit(24 * 60 * 60 * 1_000_000_000L, "DAYS");
 
     public long Convert(long sourceDuration, TimeUnit sourceUnit)
     {
@@ -43,4 +45,6 @@ public class TimeUnit
     {
         return SECONDS.Convert(v, this);
     }
+
+    public override string ToString() => name;
 }

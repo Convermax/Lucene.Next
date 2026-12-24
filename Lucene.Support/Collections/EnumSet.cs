@@ -30,4 +30,6 @@ public class EnumSet<T1> : HashSet<T1>
     public override bool Equals(object? obj) => obj is not null && Objects.SetEquals(this, obj);
 
     public override int GetHashCode() => Objects.SetHashCode(this);
+
+    public override string ToString() => JavaText.FormatCollection(this);
 }

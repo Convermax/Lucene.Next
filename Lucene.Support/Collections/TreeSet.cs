@@ -143,4 +143,6 @@ public class TreeSet<T1> : SortedSet<T1>, ISet<T1>, ICollection<T1>
     public override bool Equals(object? obj) => obj is not null && Objects.SetEquals(this, obj);
 
     public override int GetHashCode() => Objects.SetHashCode(this);
+
+    public override string ToString() => JavaText.FormatCollection(this);
 }

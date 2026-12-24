@@ -128,4 +128,21 @@ public class CompletableFuture<T1> : Future<T1>
     {
         return new CompletableFuture<JavaVoid>(value as JavaVoid);
     }
+
+    public override string ToString()
+    {
+        var task = tcs.Task;
+        string typeName = GetType().FullName ?? GetType().Name;
+        int tick = typeName.IndexOf('`');
+        if (tick >= 0)
+            typeName = typeName[..tick];
+        string state = task.IsCanceled
+            ? "[Completed exceptionally: CancellationException]"
+            : task.IsFaulted
+                ? $"[Completed exceptionally: {task.Exception!.InnerExceptions[0].GetType().Name}]"
+                : task.IsCompletedSuccessfully
+                    ? "[Completed normally]"
+                    : "[Not completed]";
+        return typeName + state;
+    }
 }

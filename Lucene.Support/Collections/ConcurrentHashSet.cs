@@ -24,4 +24,6 @@ public sealed class ConcurrentHashSet<T> : ICollection<T>, IReadOnlyCollection<T
     IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
     void ICollection<T>.Add(T item) => Add(item);
     bool ICollection<T>.Remove(T item) => TryRemove(item);
+
+    public override string ToString() => JavaText.FormatCollection(this);
 }

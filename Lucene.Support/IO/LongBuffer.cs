@@ -162,6 +162,12 @@ public class LongBuffer
         return h;
     }
 
+    public override string ToString()
+    {
+        int cap = LimitInLongs;
+        return $"{GetType().FullName}[pos={Position} lim={cap} cap={cap}]";
+    }
+
     public static LongBuffer Wrap(long[] src)
     {
         ArgumentNullException.ThrowIfNull(src);

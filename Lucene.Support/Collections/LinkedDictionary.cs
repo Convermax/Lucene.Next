@@ -70,6 +70,8 @@ public sealed class LinkedDictionary<TK, TV> : IDictionary<TK, TV>, Objects.IJav
 
     public override int GetHashCode() => Objects.MapHashCode(this);
 
+    public override string ToString() => JavaText.FormatCollection(this);
+
     IEnumerable<(object? Key, object? Value)> Objects.IJavaMap.JavaEntries()
     {
         foreach (var entry in order)
