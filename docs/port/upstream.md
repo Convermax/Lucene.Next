@@ -39,7 +39,8 @@ An issue that an open pull request solves gets the verdict of the pull request, 
 
 **Yes:**
 
-- A bug, if the faulty code is in our build and the fix is clear. In the core always, elsewhere if it is small.
+- A bug that programs run into, if the faulty code is in our build and the fix is clear.
+- Any other bug in the core, if the change is small and has a test that shows it.
 - Speed and memory, if many programs run through that code and a measurement here shows the gain. What the author measured is a reason to try it, not a proof.
 
 **No:**
@@ -48,15 +49,16 @@ An issue that an open pull request solves gets the verdict of the pull request, 
 - Renamed, moved or removed public classes. It costs us now, and once more when Java decides otherwise.
 - What a committer of Lucene objects to for a technical reason that nobody has answered.
 - Large rewrites. Every later Java commit in these files would have to be placed by hand.
+- What helps nobody: a clearer message for a mistake nobody makes, a repair of a class nobody uses. Each change we have before Java costs work when Java comes to it, so it has to be worth that.
 
 In doubt it is `wait`.
 
 ## Making an early change
 
-1. Read the pull request as if nobody had reviewed it. Many have not been. Is the bug real in our code? Does the test fail without the change, and for the reason given?
+1. Read the pull request as if nobody had reviewed it. Many have not been. Is the bug real in our code? Is the fix right, or does it bring another fault? Of the first 25 we wanted, two were not worth it when tried, and one fix would have hung a thread that never started.
 2. `python tools/port/apply-java.py <clone> $(python tools/port/upstream.py range <number>)` puts it into the C#, as for a commit. The clone is the one that `fetch` keeps, `.tmp/port/upstream/lucene.git` of the main checkout. For an issue without a pull request the fix is our own. Then its test goes into the class where Java would put it.
 3. Mark every place that is now different from the Java with `// Ahead of Java: #<number>`. Whoever ports the next commit there has to know that the difference is meant.
-4. Run the gate and the test classes ([../testing.md](../testing.md)). If it is about speed, measure ([../performance.md](../performance.md)).
+4. See the new test fail without the change: `git worktree add --detach <folder> HEAD`, copy the changed test files there, build, run them. A test that passes there too proves nothing. Then run the gate and the test classes with the change ([../testing.md](../testing.md)). If it is about speed, measure both builds in turn, on data like that of real programs ([../performance.md](../performance.md)).
 5. One commit per item. The subject says what changes, as always. The body starts with `Ahead of Java: #<number>`, and the row changes to `taken` in the same commit.
 
 ## When Java decides

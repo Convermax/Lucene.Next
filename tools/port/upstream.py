@@ -214,7 +214,8 @@ def news():
             by = ', '.join(f"#{p['number']} ({p['state'].lower()})" for p in state.get('closedByPullRequestsReferences', {}).get('nodes', []))
             print(f"{id:>9} {table[id]['verdict']:<5} {state['state'].lower()} {(state.get('stateReason') or '').lower()} {(state.get('closedAt') or '')[:10]} {((state.get('mergeCommit') or {}).get('oid') or '')[:11]} {by}  {table[id]['title'][:90]}")
     marked = set(re.findall(re.escape(MARK) + r'(\d+)', run('git', 'grep', '-hE', MARK, '--', '*.cs', check=False)))
-    if early - marked: print('\n== taken, but no place in the code says so:', *sorted(early - marked))
+    silent = {id for id in early - marked if table[id]['what'] != 'test' and not table[id]['note'].startswith('by #')}  # an issue names its pull request
+    if silent: print('\n== taken, but no place in the code says so:', *sorted(silent))
     if marked - early: print('\n== marked in the code as ours, but not "taken" in the table:', *sorted(marked - early))
 
 
