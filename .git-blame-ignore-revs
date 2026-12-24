@@ -7,3 +7,5 @@ ff5a76c032a386eec0db78585cd61d3d9be0be9d
 9732dec7043a44fc06ad324df9bd65058d1a72f5
 # Drop the stand-in for Xunit from the library
 1622ae90ef94f951d5c0487bcba363d2efb51973
+# Give the stand-ins a project and a namespace of their own
+dfe35b8ab518faf791fb282777345b3877c61efa
