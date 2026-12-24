@@ -478,44 +478,8 @@ static partial class Layout
         return " ";
     }
 
-    [GeneratedRegex(@"^\s*\*? ?")]
-    private static partial Regex Margin { get; }
-
-    [GeneratedRegex(@"\n(?=@)")]
-    private static partial Regex NextTag { get; }
-
     /// <summary>A Javadoc comment as C# documentation.</summary>
-    private static List<string> Documentation(string comment)
-    {
-        List<string> lines = [.. comment[3..^2].Split('\n').Select(line => Margin.Replace(line, "").TrimEnd())];
-        while (lines.Count > 0 && lines[0] == "") lines.RemoveAt(0);
-        while (lines.Count > 0 && lines[^1] == "") lines.RemoveAt(lines.Count - 1);
-        int tags = lines.FindIndex(line => line.StartsWith('@'));
-        if (tags < 0) tags = lines.Count;
-        List<string> found = [];
-        if (tags > 0) found = ["/// <summary>", .. lines.Take(tags).Select(line => "/// " + line)];
-        while (found.Count > 1 && found[^1] == "/// ") found.RemoveAt(found.Count - 1);
-        if (found.Count > 0) found.Add("/// </summary>");
-        if (tags == lines.Count) return found;
-        foreach (string tag in NextTag.Split(string.Join('\n', lines.Skip(tags))))
-        {
-            var (name, rest) = Partition(tag);
-            rest = rest.Trim();
-            var (first, description) = Partition(rest);
-            string element = name switch
-            {
-                "@param" => $"<param name = \"{first}\">{description}</param>",
-                "@return" => $"<returns>{rest}</returns>",
-                "@throws" => $"<exception cref = \"{first}\">{description}</exception>",
-                _ => $"<remarks>{tag.Trim()}</remarks>",
-            };
-            found.AddRange(element.Split('\n').Select(line => "/// " + line.Trim()));
-        }
-
-        return found;
-    }
-
-    private static (string Head, string Tail) Partition(string text) => text.Split(' ', 2) is [var head, var tail] ? (head, tail) : (text, "");
+    private static List<string> Documentation(string comment) => Comments.FromJavadoc(comment);
 
     [GeneratedRegex(@"^\s*(?:(?:public|protected|internal|private) )?[A-Z]\w*\(.*\)$")]
     private static partial Regex ConstructorHead { get; }

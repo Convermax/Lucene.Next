@@ -2,6 +2,7 @@
 #:include shared/Tool.cs
 #:include shared/Java.cs
 #:include shared/Modules.cs
+#:include shared/Comments.cs
 #:include shared/Translator.cs
 
 // Translates a piece of Java into C# in the style of this code. A help for typing, not a converter: read the result against the

@@ -3,6 +3,7 @@
 #:include shared/Modules.cs
 #:include shared/Twins.cs
 #:include shared/Java.cs
+#:include shared/Comments.cs
 #:include shared/Translator.cs
 #:include shared/SequenceMatcher.cs
 
