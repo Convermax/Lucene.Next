@@ -1,9 +1,11 @@
+using System.Collections;
 using System.Globalization;
 
 namespace Lucene.Support;
 
 /// <summary>
-/// Texts as Java writes them. Its numbers have a point and a digit after it, and an exponent below 0.001 and from 10,000,000 on
+/// Texts as Java writes them. Its numbers have a point and a digit after it, and an exponent below 0.001 and from 10,000,000 on. Its collections
+/// show what is in them, where those of .NET give the name of their type
 /// </summary>
 public static class JavaText
 {
@@ -18,8 +20,20 @@ public static class JavaText
         float f => Format(f),
         double d => Format(d),
         IFormattable formattable => formattable.ToString(null, CultureInfo.InvariantCulture),
+        IEnumerable items and not Array when !HasText(items.GetType()) => Format(items),
+        _ when value.GetType() is { IsGenericType: true } type && type.GetGenericTypeDefinition() == typeof(KeyValuePair<,>) =>
+            $"{Format(type.GetProperty("Key")!.GetValue(value))}={Format(type.GetProperty("Value")!.GetValue(value))}",
         _ => value.ToString() ?? "null"
     };
+
+    private static bool HasText(Type type) => type.GetMethod(nameof(ToString), Type.EmptyTypes)!.DeclaringType != typeof(object);
+
+    private static string Format(IEnumerable items)
+    {
+        bool map = Array.Exists(items.GetType().GetInterfaces(), i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IDictionary<,>));
+        string text = string.Join(", ", items.Cast<object?>().Select(item => ReferenceEquals(item, items) ? "(this Collection)" : Format(item)));
+        return map ? $"{{{text}}}" : $"[{text}]";
+    }
 
     private static string Special(double value) => double.IsNaN(value) ? "NaN" : value > 0 ? "Infinity" : "-Infinity";
 
