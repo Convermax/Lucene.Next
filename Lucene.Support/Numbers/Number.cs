@@ -81,10 +81,16 @@ public class Number : IComparable<Number>
         }
         if (b is float f)
         {
+            if (float.IsNaN(f)) return 0L;
+            if (f >= long.MaxValue) return long.MaxValue;
+            if (f <= long.MinValue) return long.MinValue;
             return (long)f;
         }
         if (b is double d)
         {
+            if (double.IsNaN(d)) return 0L;
+            if (d >= long.MaxValue) return long.MaxValue;
+            if (d <= long.MinValue) return long.MinValue;
             return (long)d;
         }
         if (b is decimal m)
@@ -106,19 +112,25 @@ public class Number : IComparable<Number>
         }
         if (b is long l)
         {
-            return checked((int)l);
+            return unchecked((int)l);
         }
         if (b is float f)
         {
-            return checked((int)f);
+            if (float.IsNaN(f)) return 0;
+            if (f >= int.MaxValue) return int.MaxValue;
+            if (f <= int.MinValue) return int.MinValue;
+            return (int)f;
         }
         if (b is double d)
         {
-            return checked((int)d);
+            if (double.IsNaN(d)) return 0;
+            if (d >= int.MaxValue) return int.MaxValue;
+            if (d <= int.MinValue) return int.MinValue;
+            return (int)d;
         }
         if (b is decimal m)
         {
-            return checked((int)m);
+            return (int)m;
         }
         if (b is BigInteger bi)
         {
@@ -138,12 +150,24 @@ public class Number : IComparable<Number>
 
     public int CompareTo(Number? other)
     {
+        if (other is null)
+            throw new NullReferenceException();
+        if (b is double d1 && other.b is double d2)
+            return DoubleUtils.Compare(d1, d2);
+        if (b is float f1 && other.b is float f2)
+            return FloatUtils.Compare(f1, f2);
         return ((IComparable)b).CompareTo(other.b);
     }
 
     public override bool Equals(object? obj)
     {
-        return obj is Number other && b.Equals(other.b);
+        if (obj is not Number other)
+            return false;
+        if (b is double d1 && other.b is double d2)
+            return DoubleUtils.DoubleToInt64Bits(d1) == DoubleUtils.DoubleToInt64Bits(d2);
+        if (b is float f1 && other.b is float f2)
+            return FloatUtils.FloatToIntBits(f1) == FloatUtils.FloatToIntBits(f2);
+        return b.Equals(other.b);
     }
 
     public Type GetUnderlyingType()
@@ -153,6 +177,13 @@ public class Number : IComparable<Number>
 
     public override int GetHashCode()
     {
+        if (b is double d)
+        {
+            long bits = DoubleUtils.DoubleToInt64Bits(d);
+            return (int)(bits ^ (bits >>> 32));
+        }
+        if (b is float f)
+            return FloatUtils.FloatToIntBits(f);
         return b.GetHashCode();
     }
 

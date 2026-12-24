@@ -22,7 +22,7 @@ public sealed class Long : IEquatable<Long>, IComparable<Long>
     public bool Equals(Long? other) => other is not null && value == other.value;
     public override bool Equals(object? other) => other is Long number && value == number.value;
     public override int GetHashCode() => value.GetHashCode();
-    public int CompareTo(Long? other) => other is null ? 1 : value.CompareTo(other.value);
+    public int CompareTo(Long? other) => other is null ? throw new NullReferenceException() : value.CompareTo(other.value);
     public override string ToString() => value.ToString(CultureInfo.InvariantCulture);
     public static long ValueOf(long v) => v;
     public static int NumberOfTrailingZeros(long v) => BitOperations.TrailingZeroCount(unchecked((ulong)v));

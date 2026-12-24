@@ -23,18 +23,38 @@ public class MathUtils
     // Java rounds a half up, Math.Round of .NET rounds it to the even neighbour.
     public static long Round(double value)
     {
-        double floor = Math.Floor(value);
-        return (long)(value - floor >= 0.5 ? floor + 1 : floor);
+        long longBits = DoubleUtils.DoubleToRawInt64Bits(value);
+        long biasedExp = (longBits & 0x7FF0000000000000L) >> 52;
+        long shift = (52 + 1023 - 1) - biasedExp;
+        if ((shift & -64) == 0)
+        {
+            long r = (longBits & 0x000FFFFFFFFFFFFFL) | 0x0010000000000000L;
+            if (longBits < 0)
+                r = -r;
+            return ((r >> (int)shift) + 1) >> 1;
+        }
+        return (long)value;
     }
 
     public static int Round(float value)
     {
-        float floor = MathF.Floor(value);
-        return (int)(value - floor >= 0.5f ? floor + 1 : floor);
+        int intBits = FloatUtils.FloatToRawIntBits(value);
+        int biasedExp = (intBits & 0x7F800000) >> 23;
+        int shift = (23 + 127 - 1) - biasedExp;
+        if ((shift & -32) == 0)
+        {
+            int r = (intBits & 0x007FFFFF) | 0x00800000;
+            if (intBits < 0)
+                r = -r;
+            return ((r >> shift) + 1) >> 1;
+        }
+        return (int)value;
     }
 
     public static int CeilDiv(int x, int y)
     {
+        if (x == int.MinValue && y == -1)
+            return int.MinValue;
         int q = x / y;
         // if the signs are the same and modulo not zero, round up
         if ((x ^ y) >= 0 && (q * y != x))
@@ -46,6 +66,8 @@ public class MathUtils
 
     public static long CeilDiv(long x, long y)
     {
+        if (x == long.MinValue && y == -1L)
+            return long.MinValue;
         long q = x / y;
         // if the signs are the same and modulo not zero, round up
         if ((x ^ y) >= 0 && (q * y != x))
@@ -57,6 +79,8 @@ public class MathUtils
 
     public static long FloorDiv(long x, long y)
     {
+        if (x == long.MinValue && y == -1L)
+            return long.MinValue;
         long q = x / y;
         // if the signs are different and modulo not zero, round down
         if ((x ^ y) < 0 && (q * y != x))
@@ -68,6 +92,8 @@ public class MathUtils
 
     public static long FloorMod(long x, long y)
     {
+        if (x == long.MinValue && y == -1L)
+            return 0L;
         long r = x % y;
         if ((x ^ y) < 0 && r != 0)
         {
@@ -278,6 +304,8 @@ public class MathUtils
     {
         if (double.IsPositiveInfinity(v))
             return v;
+        if (v > 1e16)
+            return Math.Log(v);
         var u = 1.0 + v;
         // Kahan's correction for the rounding of 1 + v
         return u == 1.0 ? v : v * Math.Log(u) / (u - 1.0);

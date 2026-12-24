@@ -9,17 +9,35 @@ public class BigDecimal
 
     public BigDecimal(double value)
     {
-        var mantissa = (BigInteger)value;
-        var exponent = 0;
-        double scaleFactor = 1;
-        while (Math.Abs(value * scaleFactor - (double)mantissa) > 0)
+        if (double.IsNaN(value) || double.IsInfinity(value))
+            throw new FormatException("Infinite or NaN");
+        long bits = BitConverter.DoubleToInt64Bits(value);
+        int sign = (bits >> 63) == 0 ? 1 : -1;
+        int exp = (int)((bits >> 52) & 0x7FFL);
+        long sig = exp == 0 ? (bits & 0xFFFFFFFFFFFFFL) << 1 : (bits & 0xFFFFFFFFFFFFFL) | (1L << 52);
+        exp -= 1075;
+        if (sig == 0)
         {
-            exponent -= 1;
-            scaleFactor *= 10;
-            mantissa = (BigInteger)(value * scaleFactor);
+            this.mantissa = BigInteger.Zero;
+            this.exponent = 0;
+            return;
         }
-        this.mantissa = mantissa;
-        this.exponent = exponent;
+        while ((sig & 1L) == 0)
+        {
+            sig >>= 1;
+            exp++;
+        }
+        BigInteger m = sign * new BigInteger(sig);
+        if (exp >= 0)
+        {
+            this.mantissa = m << exp;
+            this.exponent = 0;
+        }
+        else
+        {
+            this.mantissa = m * BigInteger.Pow(5, -exp);
+            this.exponent = exp;
+        }
     }
 
     public BigDecimal(decimal value)
@@ -50,8 +68,12 @@ public class BigDecimal
     {
         if (exponent == 0)
             return mantissa;
-
-        throw new NotImplementedException();
+        if (exponent > 0)
+            return mantissa * BigInteger.Pow(10, exponent);
+        BigInteger q = BigInteger.DivRem(mantissa, BigInteger.Pow(10, -exponent), out BigInteger rem);
+        if (!rem.IsZero)
+            throw new ArithmeticException("Rounding necessary");
+        return q;
     }
 
     public BigInteger ToBigInteger()

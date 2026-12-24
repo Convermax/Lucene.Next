@@ -11,7 +11,15 @@ public static class NumberUtils
 
     public static long BitCount(this BigInteger num)
     {
-        return num.GetBitLength();
+        if (num.IsZero)
+            return 0;
+        byte[] bytes = num.Sign >= 0
+            ? num.ToByteArray(isUnsigned: true, isBigEndian: false)
+            : (-num - 1).ToByteArray(isUnsigned: true, isBigEndian: false);
+        long count = 0;
+        foreach (byte b in bytes)
+            count += BitOperations.PopCount(b);
+        return count;
     }
 
     public static int IntValue(this BigInteger num)
@@ -46,53 +54,39 @@ public static class NumberUtils
 
     public static BigInteger CreateBigInteger(int sign, byte[] val)
     {
+        if (sign is < -1 or > 1)
+            throw new FormatException("Invalid signum value");
         if (sign == 0)
+        {
+            foreach (byte b in val)
+            {
+                if (b != 0)
+                    throw new FormatException("signum-magnitude mismatch");
+            }
             return BigInteger.Zero;
-        if (sign == -1)
-            return -CreateBigInteger(val);
-        else return new BigInteger(val, true, isBigEndian: true);
+        }
+        var mag = new BigInteger(val, isUnsigned: true, isBigEndian: true);
+        return sign < 0 ? -mag : mag;
     }
 
     public static BigInteger CreateBigInteger(byte[] val)
     {
-        int firstNonNull = 0;
-        //var neg = (val[0] & 0x80) > 0;
-        //switch (val[0])
-        //{
-        //    case 0:
-        //        firstNonNull = 1;
-        //        for (; firstNonNull < val.Length; firstNonNull++)
-        //        {
-        //            if (val[firstNonNull] != 0)
-        //                break;
-        //        }
-        //        break;
-        //    case 255:
-        //        firstNonNull = 1;
-        //        for (; firstNonNull < val.Length; firstNonNull++)
-        //        {
-        //            if (val[firstNonNull] != 255)
-        //                break;
-        //        }
-        //        break;
-        //    default:
-        //        firstNonNull = 0;
-        //        break;
-        //}
-
-        var res = new BigInteger(val.AsSpan(firstNonNull), isUnsigned: false, isBigEndian: true);
-
-        return res;
+        if (val.Length == 0)
+            throw new FormatException("Zero length BigInteger");
+        return new BigInteger(val, isUnsigned: false, isBigEndian: true);
     }
 
     public static BigInteger CreateBigInteger(int numBits, System.Random rnd)
     {
-        var result = BigInteger.Zero;
-        while (result.BitCount() != numBits)
-        {
-            result |= rnd.Next(0, 2);
-            result = result << 1;
-        }
-        return result;
+        if (numBits < 0)
+            throw new ArgumentException("numBits must be non-negative");
+        if (numBits == 0)
+            return BigInteger.Zero;
+        int numBytes = (numBits + 7) >> 3;
+        byte[] buf = new byte[numBytes];
+        rnd.NextBytes(buf);
+        int excessBits = (numBytes << 3) - numBits;
+        buf[0] &= (byte)(0xFF >> excessBits);
+        return new BigInteger(buf, isUnsigned: true, isBigEndian: true);
     }
 }

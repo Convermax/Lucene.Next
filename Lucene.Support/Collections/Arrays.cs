@@ -1,4 +1,3 @@
-using System.Numerics;
 using System.Runtime.InteropServices;
 
 namespace Lucene.Support;
@@ -7,54 +6,40 @@ public class Arrays
 {
     public static bool Equals(float[] a, float[] b)
     {
-        return FPEquals(a, b);
+        if (ReferenceEquals(a, b))
+            return true;
+        if (a is null || b is null || a.Length != b.Length)
+            return false;
+        var ia = MemoryMarshal.Cast<float, int>(a);
+        var ib = MemoryMarshal.Cast<float, int>(b);
+        int i = ia.CommonPrefixLength(ib);
+        if (i == ia.Length)
+            return true;
+        for (; i < a.Length; i++)
+        {
+            if (FloatUtils.FloatToIntBits(a[i]) != FloatUtils.FloatToIntBits(b[i]))
+                return false;
+        }
+        return true;
     }
 
     public static bool Equals(double[] a, double[] b)
     {
-        return FPEquals(a, b);
-    }
-
-    private static bool FPEquals<T>(T[] a, T[] b)
-        where T : struct, IEquatable<T>
-    {
         if (ReferenceEquals(a, b))
             return true;
-        if (a is null || b is null)
+        if (a is null || b is null || a.Length != b.Length)
             return false;
-        if (a.Length != b.Length)
-            return false;
-        switch (a.Length)
+        var ia = MemoryMarshal.Cast<double, long>(a);
+        var ib = MemoryMarshal.Cast<double, long>(b);
+        int i = ia.CommonPrefixLength(ib);
+        if (i == ia.Length)
+            return true;
+        for (; i < a.Length; i++)
         {
-            case 0: return true;
-            case 1: return a[0].Equals(b[0]);
-            default:
-                int floatSlots = Vector<T>.Count;
-                bool isSmall = a.Length < floatSlots;
-                int ceiling = isSmall
-                    ? 0
-                    : a.Length - a.Length % floatSlots;
-
-                for (int i = ceiling; i < a.Length; i++)
-                {
-                    if (!a[i].Equals(b[i]))
-                        return false;
-                }
-
-                if (isSmall)
-                    return true;
-
-                int numVectors = a.Length / floatSlots;
-                ReadOnlySpan<Vector<T>> leftVecArray = MemoryMarshal.Cast<T, Vector<T>>(a);
-                ReadOnlySpan<Vector<T>> rightVecArray = MemoryMarshal.Cast<T, Vector<T>>(b);
-                for (int i = 0; i < numVectors; i++)
-                {
-                    if (!leftVecArray[i].Equals(rightVecArray[i]))
-                        return false;
-                }
-
-                return true;
+            if (DoubleUtils.DoubleToInt64Bits(a[i]) != DoubleUtils.DoubleToInt64Bits(b[i]))
+                return false;
         }
+        return true;
     }
 
     public static bool Equals<T>(T[] a, T[] b)
@@ -77,22 +62,18 @@ public class Arrays
 
         return Enumerable.SequenceEqual(a, b);
     }
-    //public static bool Equals<T>(T[] a, T[] b, T? dummy = default(T))
-    //    where T : class
-    //{
-    //    return Enumerable.SequenceEqual(a, b);
-    //}
+
     public static bool Equals<T>(T[] a, T[] b, T? dummy = default(T))
         where T : class, IEquatable<object>
     {
         if (ReferenceEquals(a, b))
             return true;
-        if (a is null || b is null)
+        if (a is null || b is null || a.Length != b.Length)
             return false;
 
         for (var i = 0; i < a.Length; i++)
         {
-            if (!a[i].Equals(b[i]))
+            if (!Objects.Equals(a[i]!, b[i]!))
                 return false;
         }
 
@@ -103,7 +84,7 @@ public class Arrays
     {
         if (ReferenceEquals(a, b))
             return true;
-        if (a is null || b is null)
+        if (a is null || b is null || a.Length != b.Length)
             return false;
 
         for (var i = 0; i < a.Length; i++)
@@ -122,6 +103,8 @@ public class Arrays
 
     public static T[] CopyOf<T>(T[] original, int newLength)
     {
+        if (newLength < 0)
+            throw new ArgumentOutOfRangeException(nameof(newLength));
         var copy = new T[newLength];
         Array.Copy(original, 0, copy, 0, Math.Min(original.Length, newLength));
         return copy;
@@ -134,6 +117,7 @@ public class Arrays
 
     public static int BinarySearch<T>(T[] docs, int resultIndex, int length, T upper)
     {
+        CheckRange(docs.Length, resultIndex, length);
         return Array.BinarySearch(docs, resultIndex, length - resultIndex, upper, Comparator.Natural<T>());
     }
 
@@ -150,6 +134,10 @@ public class Arrays
     public static int Compare<T>(T[] a, int aFromIndex, int aToIndex, T[] b, int bFromIndex, int bToIndex)
         where T : struct, IComparable<T>
     {
+        if (a is null || b is null)
+            throw new NullReferenceException();
+        CheckRange(a.Length, aFromIndex, aToIndex);
+        CheckRange(b.Length, bFromIndex, bToIndex);
         int aLength = aToIndex - aFromIndex;
         int bLength = bToIndex - bFromIndex;
         int length = Math.Min(aLength, bLength);
@@ -182,11 +170,13 @@ public class Arrays
     public static int CompareUnsigned(byte[] a, int aFromIndex, int aToIndex,
                                       byte[] b, int bFromIndex, int bToIndex)
     {
+        if (a is null || b is null)
+            throw new NullReferenceException();
+        CheckRange(a.Length, aFromIndex, aToIndex);
+        CheckRange(b.Length, bFromIndex, bToIndex);
         int aLength = aToIndex - aFromIndex;
         int bLength = bToIndex - bFromIndex;
-        int i = Mismatch(a, aFromIndex,
-                                       b, bFromIndex,
-                                       Math.Min(aLength, bLength));
+        int i = Mismatch(a, aFromIndex, b, bFromIndex, Math.Min(aLength, bLength));
         if (i >= 0)
         {
             return a[aFromIndex + i].CompareTo(b[bFromIndex + i]);
@@ -203,6 +193,7 @@ public class Arrays
 
     public static void Fill<T>(T[] values, int off, int length, T v)
     {
+        CheckRange(values.Length, off, length);
         Array.Fill(values, v, off, length - off);
     }
 
@@ -216,6 +207,33 @@ public class Arrays
         if (array is null)
             return 0;
         int hc = 1;
+        if (typeof(T) == typeof(float))
+        {
+            foreach (float val in (float[])(object)array)
+                hc = unchecked(31 * hc + FloatUtils.FloatToIntBits(val));
+            return hc;
+        }
+        if (typeof(T) == typeof(double))
+        {
+            foreach (double val in (double[])(object)array)
+            {
+                long bits = DoubleUtils.DoubleToInt64Bits(val);
+                hc = unchecked(31 * hc + (int)(bits ^ (bits >>> 32)));
+            }
+            return hc;
+        }
+        if (typeof(T) == typeof(long))
+        {
+            foreach (long val in (long[])(object)array)
+                hc = unchecked(31 * hc + (int)(val ^ (val >>> 32)));
+            return hc;
+        }
+        if (typeof(T) == typeof(bool))
+        {
+            foreach (bool val in (bool[])(object)array)
+                hc = unchecked(31 * hc + (val ? 1231 : 1237));
+            return hc;
+        }
         foreach (T val in array)
         {
             hc = unchecked(31 * hc + (val is null ? 0 : val.GetHashCode()));
@@ -227,12 +245,14 @@ public class Arrays
                                T[] b, int bFromIndex, int bToIndex)
         where T : IEquatable<T>
     {
+        if (a is null || b is null)
+            throw new NullReferenceException();
+        CheckRange(a.Length, aFromIndex, aToIndex);
+        CheckRange(b.Length, bFromIndex, bToIndex);
         int aLength = aToIndex - aFromIndex;
         int bLength = bToIndex - bFromIndex;
         int length = Math.Min(aLength, bLength);
-        int i = Mismatch(a, aFromIndex,
-                                       b, bFromIndex,
-                                       length);
+        int i = Mismatch(a, aFromIndex, b, bFromIndex, length);
         return (i < 0 && aLength != bLength) ? length : i;
     }
 
@@ -241,10 +261,39 @@ public class Arrays
                                int length)
         where T : IEquatable<T>
     {
-        int i = 0;
-        for (; i < length; i++)
+        if (typeof(T) == typeof(byte))
         {
-            if (!a[aFromIndex + i].Equals(b[bFromIndex + i]))
+            var sa = ((byte[])(object)a).AsSpan(aFromIndex, length);
+            var sb = ((byte[])(object)b).AsSpan(bFromIndex, length);
+            int idx = sa.CommonPrefixLength(sb);
+            return idx == length ? -1 : idx;
+        }
+        if (typeof(T) == typeof(float))
+        {
+            var fa = (float[])(object)a;
+            var fb = (float[])(object)b;
+            for (int i = 0; i < length; i++)
+            {
+                if (FloatUtils.FloatToIntBits(fa[aFromIndex + i]) != FloatUtils.FloatToIntBits(fb[bFromIndex + i]))
+                    return i;
+            }
+            return -1;
+        }
+        if (typeof(T) == typeof(double))
+        {
+            var da = (double[])(object)a;
+            var db = (double[])(object)b;
+            for (int i = 0; i < length; i++)
+            {
+                if (DoubleUtils.DoubleToInt64Bits(da[aFromIndex + i]) != DoubleUtils.DoubleToInt64Bits(db[bFromIndex + i]))
+                    return i;
+            }
+            return -1;
+        }
+        var eq = EqualityComparer<T>.Default;
+        for (int i = 0; i < length; i++)
+        {
+            if (!eq.Equals(a[aFromIndex + i], b[bFromIndex + i]))
                 return i;
         }
         return -1;
@@ -252,12 +301,13 @@ public class Arrays
 
     public static int Mismatch(byte[] a, byte[] b)
     {
-        int length = Math.Min(a.Length, b.Length);
-        if (a == b)
+        if (a is null || b is null)
+            throw new NullReferenceException();
+        if (ReferenceEquals(a, b))
             return -1;
-
-        int i = Mismatch(a, 0, b, 0, length);
-        return (i < 0 && a.Length != b.Length) ? length : i;
+        int idx = a.AsSpan().CommonPrefixLength(b);
+        int minLen = Math.Min(a.Length, b.Length);
+        return idx < minLen ? idx : (a.Length != b.Length ? minLen : -1);
     }
 
     public static void SetAll<T>(T[] friendsCopy, Func<int, T> value)
@@ -275,6 +325,7 @@ public class Arrays
 
     public static void Sort<T>(T[] array, int from, int to)
     {
+        CheckRange(array.Length, from, to);
         // equal whole numbers cannot be told apart, so any sort does for them
         if (typeof(T) == typeof(int) || typeof(T) == typeof(long) || typeof(T) == typeof(char) || typeof(T) == typeof(short) || typeof(T) == typeof(byte))
             Array.Sort(array, from, to - from);
@@ -290,8 +341,10 @@ public class Arrays
     /// <summary>
     /// Java's sort of objects leaves equal ones in their order, Array.Sort does not. It also wraps what a comparer throws
     /// </summary>
-    public static void Sort<T>(T[] array, int from, int to, IComparer<T> comparer)
+    public static void Sort<T>(T[] array, int from, int to, IComparer<T>? comparer)
     {
+        CheckRange(array.Length, from, to);
+        comparer ??= Comparator.Natural<T>();
         T[] copy = new T[to - from];
         Array.Copy(array, from, copy, 0, copy.Length);
         MergeSort(copy, 0, array, from, copy.Length, comparer);
@@ -350,12 +403,14 @@ public class Arrays
 
     public static IntStream Stream(int[] buffer, int v1, int v2)
     {
-        return new IntStream(buffer.Skip(v1).Take(v2));
+        Objects.CheckFromToIndex(v1, v2, buffer.Length);
+        return new IntStream(buffer.Skip(v1).Take(v2 - v1));
     }
 
     public static LongStream Stream(long[] buffer, int v1, int v2)
     {
-        return new LongStream(buffer.Skip(v1).Take(v2));
+        Objects.CheckFromToIndex(v1, v2, buffer.Length);
+        return new LongStream(buffer.Skip(v1).Take(v2 - v1));
     }
 
     public static string? ToString<T>(T[]? max)
@@ -419,5 +474,15 @@ public class Arrays
             result = unchecked(31 * result + hash);
         }
         return result;
+    }
+
+    private static void CheckRange(int arrayLength, int fromIndex, int toIndex)
+    {
+        if (fromIndex > toIndex)
+            throw new ArgumentException($"fromIndex({fromIndex}) > toIndex({toIndex})");
+        if (fromIndex < 0)
+            throw new IndexOutOfRangeException(fromIndex.ToString());
+        if (toIndex > arrayLength)
+            throw new IndexOutOfRangeException(toIndex.ToString());
     }
 }

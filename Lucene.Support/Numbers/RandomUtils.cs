@@ -9,6 +9,8 @@ public static class RandomUtils
 
     public static int NextInt(this Random random, int num)
     {
+        if (num <= 0)
+            throw new ArgumentException("bound must be positive");
         return random.Next(num);
     }
 
@@ -42,27 +44,37 @@ public static class RandomUtils
 
     public static int NextInt(this Random random)
     {
-        return random.Next();
+        Span<byte> buf = stackalloc byte[4];
+        random.NextBytes(buf);
+        return BitConverter.ToInt32(buf);
     }
 
     public static int NextInt(this Random random, int min, int max)
     {
+        if (min >= max)
+            throw new ArgumentException("bound must be greater than origin");
         return random.Next(min, max);
     }
 
     public static long NextLong(this Random random, long num)
     {
+        if (num <= 0)
+            throw new ArgumentException("bound must be positive");
         return random.NextInt64(num);
     }
 
     public static long NextLong(this Random random, long min, long max)
     {
+        if (min >= max)
+            throw new ArgumentException("bound must be greater than origin");
         return random.NextInt64(min, max);
     }
 
     public static long NextLong(this Random random)
     {
-        return random.NextInt64(long.MinValue, long.MaxValue);
+        Span<byte> buf = stackalloc byte[8];
+        random.NextBytes(buf);
+        return BitConverter.ToInt64(buf);
     }
 
     public static float NextFloat(this Random random)
@@ -72,16 +84,19 @@ public static class RandomUtils
 
     public static float NextFloat(this Random random, float arg)
     {
-        return random.NextSingle() * arg;
+        if (!(arg > 0.0f && float.IsFinite(arg)))
+            throw new ArgumentException("bound must be positive");
+        float r = random.NextSingle() * arg;
+        return r >= arg ? MathUtils.NextDown(arg) : r;
     }
 
     public static float NextFloat(this Random random, float min, float max)
     {
+        if (!(min < max && float.IsFinite(min) && float.IsFinite(max)))
+            throw new ArgumentException("bound must be greater than origin");
         double range = (double)max - (double)min;
-        double sample = random.NextDouble();
-        double scaled = (sample * range) + min;
-        float f = (float)scaled;
-        return f;
+        float f = (float)(random.NextDouble() * range + min);
+        return f >= max ? MathUtils.NextDown(max) : f;
     }
 
     public static double NextGaussian(this Random rand)

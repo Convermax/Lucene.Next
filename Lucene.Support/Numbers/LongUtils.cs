@@ -48,6 +48,10 @@ public class LongUtils
     /// <summary>The number that a text means, with digits and letters up to the radix</summary>
     public static long ToInt64(string v, int radix)
     {
+        if (v is null)
+            throw new FormatException("Cannot parse null string");
+        if (radix < 2 || radix > 36)
+            throw new FormatException($"radix {radix} out of range");
         bool negative = v.StartsWith('-');
         ReadOnlySpan<char> digits = v.AsSpan(negative || v.StartsWith('+') ? 1 : 0);
         if (digits.IsEmpty)
@@ -66,6 +70,8 @@ public class LongUtils
 
     public static string ToString(long i, int radix)
     {
+        if (radix < 2 || radix > 36)
+            radix = 10;
         Span<char> text = stackalloc char[65];
         int at = text.Length;
         long rest = i;

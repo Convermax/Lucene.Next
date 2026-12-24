@@ -39,10 +39,8 @@ public class StrictMath
     {
         if (float.IsNaN(aY) || float.IsNaN(bY))
             return float.NaN;
-        if (float.NegativeZero == aY && bY == 0)
-            return 0;
-        if (float.NegativeZero == bY && aY == 0)
-            return 0;
+        if (aY == 0.0f && bY == 0.0f)
+            return (float.IsNegative(aY) && float.IsNegative(bY)) ? float.NegativeZero : 0.0f;
         return Math.Max(aY, bY);
     }
 
@@ -50,10 +48,8 @@ public class StrictMath
     {
         if (double.IsNaN(aY) || double.IsNaN(bY))
             return double.NaN;
-        if (double.NegativeZero == aY && bY == 0)
-            return 0;
-        if (double.NegativeZero == bY && aY == 0)
-            return 0;
+        if (aY == 0.0 && bY == 0.0)
+            return (double.IsNegative(aY) && double.IsNegative(bY)) ? double.NegativeZero : 0.0;
         return Math.Max(aY, bY);
     }
 
@@ -66,10 +62,8 @@ public class StrictMath
     {
         if (float.IsNaN(aY) || float.IsNaN(bY))
             return float.NaN;
-        if (float.NegativeZero == aY && bY == 0)
-            return float.NegativeZero;
-        if (float.NegativeZero == bY && aY == 0)
-            return float.NegativeZero;
+        if (aY == 0.0f && bY == 0.0f)
+            return (float.IsNegative(aY) || float.IsNegative(bY)) ? float.NegativeZero : 0.0f;
         return Math.Min(aY, bY);
     }
 
@@ -77,10 +71,8 @@ public class StrictMath
     {
         if (double.IsNaN(aY) || double.IsNaN(bY))
             return double.NaN;
-        if (double.NegativeZero == aY && bY == 0)
-            return double.NegativeZero;
-        if (double.NegativeZero == bY && aY == 0)
-            return double.NegativeZero;
+        if (aY == 0.0 && bY == 0.0)
+            return (double.IsNegative(aY) || double.IsNegative(bY)) ? double.NegativeZero : 0.0;
         return Math.Min(aY, bY);
     }
 

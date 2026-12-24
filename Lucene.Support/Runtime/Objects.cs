@@ -1,5 +1,4 @@
 using System.Collections;
-using System.Globalization;
 using System.Runtime.CompilerServices;
 
 namespace Lucene.Support;
@@ -520,13 +519,18 @@ public class Objects
 
     public static T RequireNonNullElseGet<T>(T? @in, Func<T> value)
     {
-        if (@in is null)
-            return value();
-        return @in;
+        if (@in is not null)
+            return @in;
+        if (value is null)
+            throw new NullReferenceException("supplier");
+        T res = value();
+        if (res is null)
+            throw new NullReferenceException("supplier");
+        return res;
     }
 
     public static string ToString(object input)
     {
-        return Convert.ToString(input, CultureInfo.InvariantCulture);
+        return input is null ? "null" : JavaText.Format(input);
     }
 }

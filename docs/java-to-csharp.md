@@ -120,6 +120,7 @@ Known to do less, and accepted:
 - `CollectionUtils.TailMap` returns a detached `SortedDictionary` copy because callers declare it as one, not a live view.
 - `Collections.SingletonList` returns a mutable `List` because callers declare `List<T>` (`IndexWriter.cs`).
 - `EnumSet` inherits `HashSet` because callers declare it as one (`BaseTermVectorsFormatTestCase.cs`), so `Of`, `AllOf`, `ComplementOf`, and its constructor iterate in enum order while later `Add` calls append in insertion order.
+- `Arrays.AsList` returns a detached mutable `List` because callers declare `List<T>`.
 
 ## Different on purpose
 
