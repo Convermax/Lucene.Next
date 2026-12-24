@@ -503,7 +503,13 @@ public static class StreamUtils
 
     public static int Available(this Stream stream)
     {
-        return (int)stream.Length;
+        ArgumentNullException.ThrowIfNull(stream);
+        if (!stream.CanSeek)
+            return 0;
+        long remaining = stream.Length - stream.Position;
+        if (remaining <= 0)
+            return 0;
+        return remaining > int.MaxValue ? int.MaxValue : (int)remaining;
     }
 
     public static StreamWriter WithFlush(this StreamWriter stream)

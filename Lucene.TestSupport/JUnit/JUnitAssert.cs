@@ -120,10 +120,27 @@ public class JUnitAssert
         Assert.Equal<T>(a, b);
     }
 
-    public static void AssertSame<T>(string message, T a, T b)
+    private static void WithMessage(string? message, Action check)
+    {
+        if (string.IsNullOrEmpty(message))
+        {
+            check();
+            return;
+        }
+        try
+        {
+            check();
+        }
+        catch (Xunit.Sdk.XunitException ex)
+        {
+            throw new AssertionFailedError($"{message}\n{ex.Message}", ex);
+        }
+    }
+
+    public static void AssertSame<T>(string? message, T a, T b)
         where T : class
     {
-        Assert.Same(a, b);
+        WithMessage(message, () => Assert.Same(a, b));
     }
 
     public static void AssertSame<T>(Nullable<T> a, Nullable<T> b, T dummy = default)
@@ -150,21 +167,35 @@ public class JUnitAssert
     }
 
     public static void AssertNotSame<T>(T a, T b)
+        where T : class
     {
         Assert.NotSame(a, b);
     }
 
-    public static void AssertNotSame<T>(string message, T a, T b)
+    public static void AssertNotSame<T>(T a, T b, T dummy = default)
+        where T : struct
     {
-        Assert.NotSame(a, b);
+        Assert.NotEqual(a, b);
     }
 
-    public static void AssertEquals<T>(string message, T a, T b)
+    public static void AssertNotSame<T>(string? message, T a, T b)
+        where T : class
+    {
+        WithMessage(message, () => Assert.NotSame(a, b));
+    }
+
+    public static void AssertNotSame<T>(string? message, T a, T b, T dummy = default)
+        where T : struct
+    {
+        WithMessage(message, () => Assert.NotEqual(a, b));
+    }
+
+    public static void AssertEquals<T>(string? message, T a, T b)
     {
         if (a is System.Collections.IEnumerable and not string && !IsCollection(a))
             Assert.True(Equals(a, b), $"{message}: {a} and {b}");
         else
-            Assert.Equal(a, b);
+            WithMessage(message, () => Assert.Equal(a, b));
     }
 
     public static void AssertEquals(ListUtils.Nothing a, System.Collections.IEnumerable b) => AssertEquals(null, a, b);
@@ -179,19 +210,19 @@ public class JUnitAssert
         Assert.True(a.SetEquals(b), message);
     }
 
-    public static void AssertEquals(string message, int a, int b)
+    public static void AssertEquals(string? message, int a, int b)
     {
-        Assert.True(a.Equals(b));
+        WithMessage(message, () => Assert.Equal(a, b));
     }
 
-    public static void AssertEquals(string message, float a, float b, float precision)
+    public static void AssertEquals(string? message, float a, float b, float precision)
     {
-        Assert.Equal(a, b, precision);
+        WithMessage(message, () => Assert.Equal(a, b, precision));
     }
 
-    public static void AssertEquals(string message, double a, double b, double precision)
+    public static void AssertEquals(string? message, double a, double b, double precision)
     {
-        Assert.Equal(a, b, precision);
+        WithMessage(message, () => Assert.Equal(a, b, precision));
     }
 
     public static void AssertEquals(float a, float b, float precision)
@@ -223,10 +254,10 @@ public class JUnitAssert
 
     // JUnit asks equals(), so arrays differ unless they are the same one, and a query decides itself.
     // xUnit compares whatever can be enumerated by its elements, which is right for collections only.
-    public static void AssertNotEquals<T>(string message, T a, T b)
+    public static void AssertNotEquals<T>(string? message, T a, T b)
     {
         if (IsCollection(a) && a is not Array)
-            Assert.NotEqual(a, b);
+            WithMessage(message, () => Assert.NotEqual(a, b));
         else
             Assert.False(Equals(a, b), $"{message}: {a}");
     }
@@ -284,23 +315,29 @@ public class JUnitAssert
         }
     }
 
-    public static void AssertArrayEquals<T>(string message, T[] a, T[] b)
+    public static void AssertArrayEquals<T>(string? message, T[] a, T[] b)
         where T : IComparable<T>
     {
-        Assert.Equal(a.Length, b.Length);
-        for (var i = 0; i < a.Length; i++)
+        WithMessage(message, () =>
         {
-            Assert.Equal(0, a[i].CompareTo(b[i]));
-        }
+            Assert.Equal(a.Length, b.Length);
+            for (var i = 0; i < a.Length; i++)
+            {
+                Assert.Equal(0, a[i].CompareTo(b[i]));
+            }
+        });
     }
 
-    public static void AssertArrayEquals(string message, float[] a, float[] b, float precision)
+    public static void AssertArrayEquals(string? message, float[] a, float[] b, float precision)
     {
-        Assert.Equal(a.Length, b.Length);
-        for (var i = 0; i < a.Length; i++)
+        WithMessage(message, () =>
         {
-            Assert.Equal(a[i], b[i], precision);
-        }
+            Assert.Equal(a.Length, b.Length);
+            for (var i = 0; i < a.Length; i++)
+            {
+                Assert.Equal(a[i], b[i], precision);
+            }
+        });
     }
 
     public static void AssertNull<T>(T a)
@@ -318,9 +355,9 @@ public class JUnitAssert
         Assert.True(a);
     }
 
-    public static void AssertNull<T>(string message, T a)
+    public static void AssertNull<T>(string? message, T a)
     {
-        Assert.Null(a);
+        WithMessage(message, () => Assert.Null(a));
     }
 
     public static void AssertNotNull<T>(T a)
@@ -328,14 +365,14 @@ public class JUnitAssert
         Assert.NotNull(a);
     }
 
-    public static void AssertNotNull<T>(string message, T a)
+    public static void AssertNotNull<T>(string? message, T a)
     {
-        Assert.NotNull(a);
+        WithMessage(message, () => Assert.NotNull(a));
     }
 
-    public static void AssertFalse(string message, bool a)
+    public static void AssertFalse(string? message, bool a)
     {
-        Assert.False(a);
+        Assert.False(a, message);
     }
 
     public static void AssertTrue(string message, bool a)
@@ -354,9 +391,9 @@ public class JUnitAssert
         return Assert.Throws<T>(cb);
     }
 
-    public static void AssertThrows(string description, Type type, Action cb)
+    public static void AssertThrows(string? description, Type type, Action cb)
     {
-        Assert.Throws(type, cb);
+        WithMessage(description, () => Assert.Throws(type, cb));
     }
 
     public static void Fail()
@@ -379,8 +416,8 @@ public class JUnitAssert
         return new Random().Next(0, 10) != 0;
     }
 
-    public static void AssertArrayEquals(string descrption, Array fields1, Array fields2)
+    public static void AssertArrayEquals(string? descrption, Array fields1, Array fields2)
     {
-        Assert.Equal(fields1, fields2);
+        WithMessage(descrption, () => Assert.Equal(fields1, fields2));
     }
 }

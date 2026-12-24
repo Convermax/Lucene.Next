@@ -14,6 +14,7 @@ public class ThreadPoolExecutor : ExecutorService
     private int maximumPoolSize;
     private long keepAliveNanos;
     private bool synchronousHandoff;
+    private int queueCapacity = int.MaxValue;
     private ThreadFactory? threadFactory;
     private bool shutdown;
     private bool stop;
@@ -37,7 +38,15 @@ public class ThreadPoolExecutor : ExecutorService
     public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, object unit, SynchronousQueue synchronousQueue, ThreadFactory threadFactory)
     {
         ArgumentNullException.ThrowIfNull(synchronousQueue);
-        Init(corePoolSize, maximumPoolSize, keepAliveTime, (TimeUnit)unit, true, threadFactory);
+        if (synchronousQueue.QueueCapacity > 0)
+        {
+            queueCapacity = synchronousQueue.QueueCapacity;
+            Init(corePoolSize, maximumPoolSize, keepAliveTime, (TimeUnit)unit, false, threadFactory);
+        }
+        else
+        {
+            Init(corePoolSize, maximumPoolSize, keepAliveTime, (TimeUnit)unit, true, threadFactory);
+        }
     }
 
     public ThreadPoolExecutor(int corePoolSize, int maximumPoolSize, long keepAliveTime, TimeUnit unit, LinkedBlockingQueue<Runnable> workQueue, ThreadFactory threadFactory)
@@ -100,13 +109,21 @@ public class ThreadPoolExecutor : ExecutorService
             {
                 toStart = CreateWorkerLocked(command);
             }
-            else
+            else if (queue.Count < queueCapacity)
             {
                 queue.Enqueue(command);
                 if (workers.Count == 0 && maximumPoolSize > 0)
                     toStart = CreateWorkerLocked(null);
                 else
                     Monitor.Pulse(sync);
+            }
+            else if (workers.Count < maximumPoolSize)
+            {
+                toStart = CreateWorkerLocked(command);
+            }
+            else
+            {
+                throw new RejectedExecutionException("Thread pool queue is full");
             }
         }
 

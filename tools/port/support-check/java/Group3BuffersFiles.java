@@ -1110,7 +1110,15 @@ final class Group3BuffersFiles {
                 jbos.write(new byte[] { 'J' }, 0, 1);
             }
             out.line("jbs.out", jbosTarget.toString(StandardCharsets.US_ASCII));
-            out.count();
+            try (ByteArrayInputStream baisAvail = new ByteArrayInputStream(new byte[] { 1, 2, 3, 4, 5 })) {
+                out.line("avail.full", baisAvail.available());
+                baisAvail.read();
+                baisAvail.read();
+                out.line("avail.mid", baisAvail.available());
+                baisAvail.readNBytes(3);
+                out.line("avail.eof", baisAvail.available());
+            }
+            out.count(4);
         } catch (IOException e) {
             throw new RuntimeException(e);
         } finally {

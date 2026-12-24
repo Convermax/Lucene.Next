@@ -1258,7 +1258,16 @@ internal static class Group3BuffersFiles
                 jbos.Write(new byte[] { (byte)'J' }, 0, 1);
             }
             @out.Line("jbs.out", Encoding.ASCII.GetString(jbosTarget.ToArray()));
-            @out.Count();
+            using (var msAvail = new MemoryStream(new byte[] { 1, 2, 3, 4, 5 }))
+            {
+                @out.Line("avail.full", msAvail.Available());
+                msAvail.ReadByte();
+                msAvail.ReadByte();
+                @out.Line("avail.mid", msAvail.Available());
+                msAvail.ReadExactly(new byte[3]);
+                @out.Line("avail.eof", msAvail.Available());
+            }
+            @out.Count(4);
         }
         finally
         {
