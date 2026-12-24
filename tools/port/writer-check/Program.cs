@@ -157,9 +157,10 @@ void Mapped()
         while (!Volatile.Read(ref done))
         {
             if (Volatile.Read(ref open) is not { } input) continue;
+            IndexInput? mine = null;
             try
             {
-                IndexInput mine = (IndexInput)input.Clone();
+                mine = (IndexInput)input.Clone();
                 RandomAccessInput numbers = mine.RandomAccessSlice(0, mine.Length());
                 while (true)
                 {
@@ -171,6 +172,8 @@ void Mapped()
                 }
             }
             catch (ObjectDisposedException) { }
+            // On main, as in the Java it mirrors, a clone made at the very moment of closing finds no memory to share.
+            catch (NullReferenceException) when (mine == null) { }
             catch (Exception e) { errors.Catch(() => throw e); }
         }
     });
